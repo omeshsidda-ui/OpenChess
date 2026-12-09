@@ -1,0 +1,166 @@
+// Run with: node tests/browser/smoke.cjs
+// Optionally set PLAYWRIGHT_CORE to a playwright-core module path and CHROMIUM to the browser executable.
+// Start the web dev server separately; BASE_URL defaults to http://localhost:3000.
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const base = process.env.BASE_URL || 'http://localhost:3000';
+const pgn =
+  '[Event "Browser smoke"]\n[White "Smoke White"]\n[Black "Smoke Black"]\n[Result "*"]\n\n1. a3 a6 2. h3 h6 3. Nf3 Nf6 4. d4 d5 5. c4 e6 6. Nc3 Be7 7. Bf4 O-O 8. e3 c5 *';
+(async () => {
+  const browser = await chromium.launch({
+    executablePath:
+      process.env.CHROMIUM ||
+      (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
+    args: ['--no-sandbox'],
+  });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const button = (name) => page.getByRole('button', { name, exact: true });
+  const current = () => page.locator('.current-move').innerText();
+  try {
+    await page.goto(base);
+    await page.getByRole('heading', { name: 'Game Review' }).first().waitFor();
+    fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
+    await page.screenshot({
+      path: '/tmp/openchess-qa/screenshots/demo-dark-desktop.png',
+      fullPage: true,
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+      path: '/tmp/openchess-qa/screenshots/demo-dark-mobile.png',
+      fullPage: true,
+    });
+    const initialMobile = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    assert.ok(
+      initialMobile.scroll <= initialMobile.client,
+      `initial mobile overflow: ${JSON.stringify(initialMobile)}`,
+    );
+    await page.setViewportSize({ width: 1440, height: 900 });
+    assert.match(await current(), /Nf6/);
+    await button('Previous move').click();
+    assert.match(await current(), /Qh5/);
+    await button('Next move').click();
+    assert.match(await current(), /Nf6/);
+    await page.keyboard.press('ArrowLeft');
+    assert.match(await current(), /Qh5/);
+    await page.keyboard.press('ArrowRight');
+    assert.match(await current(), /Nf6/);
+    await page.getByRole('button', { name: 'Retry mistake' }).click();
+    assert.match(await current(), /Qh5/);
+    await page.getByRole('button', { name: /^g7 / }).click();
+    await page.getByRole('button', { name: 'g6', exact: true }).click();
+    await page.getByText('Correct. You found the recommended move.').waitFor();
+    await button('Import game').click();
+    await page.getByPlaceholder(/\[White/).fill(pgn);
+    await button('Open game').click();
+    await page.getByText('Smoke White', { exact: true }).waitFor();
+    assert.equal(await current(), 'Start');
+    await page.getByText(/Anderssen.s Opening/).waitFor();
+    await button('Analyze game').click();
+    await button('Cancel').waitFor();
+    await button('Cancel').click();
+    await page.locator('.analysis-status').getByText(/idle/i).waitFor();
+    const started = Date.now();
+    await button('Analyze game').click();
+    await page.locator('.graph path').first().waitFor({ timeout: 30000 });
+    const firstMs = Date.now() - started;
+    await page
+      .locator('.analysis-status')
+      .getByText(/complete.*100%/i)
+      .waitFor({ timeout: 90000 });
+    console.log(
+      `Analysis: first evaluation ${firstMs} ms, complete ${Date.now() - started} ms`,
+    );
+    await button('Next move').click();
+    assert.match(await current(), /a3/);
+    await button('Share').click();
+    await page.getByText(/Game link (copied|is in the address bar)/).waitFor();
+    const share = await page.evaluate(async () =>
+      location.hash ? location.href : await navigator.clipboard.readText(),
+    );
+    assert.ok(share.includes('#'), 'share URL contains hash');
+    await button('Import game').click();
+    await button('Open demo game').click();
+    await button('Import game').click();
+    await button('Saved games').click();
+    await page
+      .getByRole('button', { name: /Smoke White.*Smoke Black/ })
+      .first()
+      .click();
+    await page.getByText('Smoke White', { exact: true }).waitFor();
+    await page
+      .locator('.analysis-status')
+      .getByText(/complete/i)
+      .waitFor({ timeout: 10000 });
+    await page.goto(share);
+    await page.getByText('Smoke White', { exact: true }).waitFor();
+    assert.match(await current(), /a3/);
+    await page.goto(base);
+    await button('Import game').click();
+    await page.getByPlaceholder(/\[White/).fill('7k/P7/8/8/8/8/8/7K w - - 0 1');
+    await button('Open game').click();
+    await page.getByRole('button', { name: /^a7 white p/ }).click();
+    await page.getByRole('button', { name: 'a8', exact: true }).click();
+    await page
+      .getByRole('dialog', { name: 'Choose promotion piece' })
+      .waitFor();
+    await button('Promote to knight').click();
+    await page.getByRole('button', { name: 'a8 white n' }).waitFor();
+    await page.locator('.theme-btn').click();
+    assert.equal(
+      await page.locator('html').getAttribute('data-theme'),
+      'light',
+    );
+    await page.reload();
+    assert.equal(
+      await page.locator('html').getAttribute('data-theme'),
+      'light',
+    );
+    fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
+    await page.screenshot({
+      path: '/tmp/openchess-qa/screenshots/desktop.png',
+      fullPage: true,
+    });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.reload();
+    await page.getByRole('heading', { name: 'Game Review' }).first().waitFor();
+    const dimensions = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    await page.screenshot({
+      path: '/tmp/openchess-qa/screenshots/mobile.png',
+      fullPage: true,
+    });
+    assert.ok(
+      dimensions.scroll <= dimensions.client,
+      `mobile overflow: ${JSON.stringify(dimensions)}`,
+    );
+    assert.deepEqual(errors, [], 'uncaught page errors');
+    console.log(
+      'PASS: demo navigation/retry, keyboard, PGN/FEN, promotion, opening, cancellation/restart, local analysis, saved review, share, theme, mobile width',
+    );
+  } catch (error) {
+    fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
+    await page
+      .screenshot({
+        path: '/tmp/openchess-qa/screenshots/failure.png',
+        fullPage: true,
+      })
+      .catch(() => {});
+    console.error(error);
+    console.error('Page errors:', errors);
+    process.exitCode = 1;
+  } finally {
+    await browser.close();
+  }
+})();

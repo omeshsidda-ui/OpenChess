@@ -1,0 +1,27 @@
+{
+  "name": "@openchess/web",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@openchess/core": "workspace:*",
+    "@openchess/engine-uci": "workspace:*",
+    "@openchess/review-engine": "workspace:*",
+    "chess.js": "1.4.0",
+    "dexie": "^4.2.1",
+    "dexie-react-hooks": "^4.2.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "vite": "^7.3.0"
+  }
+}

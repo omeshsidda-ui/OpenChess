@@ -1,0 +1,285 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
+import { reviewGame } from '@openchess/review-engine';
+import { ReviewWorkspace } from './ui/ReviewWorkspace';
+import { demoEvaluations, demoPgn, demoTree } from './demo';
+import { useAnalysis, type Evaluations } from './useAnalysis';
+import { ImportDialog } from './ImportDialog';
+import { db, decodeShare, encodeShare, type ImportedGame } from './data';
+
+const demoNodes = mainline(demoTree);
+const demoId = 'openchess-demo';
+const openingBook = import('./data/openings').catch(() => null);
+
+function errorText(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export default function App() {
+  const [tree, setTree] = useState<MoveTree>(demoTree);
+  const [currentId, setCurrentId] = useState(demoNodes[6].id);
+  const [game, setGame] = useState<{
+    id: string;
+    pgn: string;
+    source?: ImportedGame['source'];
+  }>({ id: demoId, pgn: demoPgn });
+  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
+    localStorage.getItem('openchess-theme') === 'light' ? 'light' : 'dark',
+  );
+  const [isImportOpen, setImportOpen] = useState(false);
+  const [retry, setRetry] = useState<{ parentId: string; best: string }>();
+  const [notice, setNotice] = useState('');
+  const analysis = useAnalysis(demoEvaluations());
+  const saved = useLiveQuery(
+    () => db.games.orderBy('savedAt').reverse().toArray(),
+    [],
+    [],
+  );
+  const [openingLookup, setOpeningLookup] =
+    useState<Awaited<typeof openingBook>>(null);
+  useEffect(() => {
+    void openingBook.then(setOpeningLookup);
+  }, []);
+  const nodes = useMemo(() => mainline(tree), [tree]);
+  const book = useMemo(() => {
+    const openingMoves = new Set<string>();
+    let name = '';
+    for (let position = 1; position < nodes.length; position++) {
+      const node = nodes[position];
+      if (
+        !node.uci ||
+        !openingLookup?.isOpeningMove(nodes[position - 1].fen, node.uci)
+      )
+        break;
+      openingMoves.add(node.id);
+      const match = openingLookup.lookupOpeningPosition(node.fen);
+      if (match) name = `${match.eco} · ${match.name}`;
+    }
+    return { ids: openingMoves, name };
+  }, [nodes, openingLookup]);
+  const report = useMemo(
+    () => reviewGame(nodes, analysis.evaluations, book.ids),
+    [nodes, analysis.evaluations, book.ids],
+  );
+  const root = tree.nodes[tree.rootId];
+  const current = tree.nodes[currentId] ?? root;
+  const activeGame = useRef(game.id);
+  const shareVersion = useRef(0);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('openchess-theme', theme);
+  }, [theme]);
+
+  function open(
+    pgn: string,
+    entry?: ImportedGame,
+    ply?: number,
+    clearHash = true,
+  ) {
+    const parsed = parseGame(pgn);
+    if (clearHash) shareVersion.current++;
+    const line = mainline(parsed);
+    const selected = line[Math.min(line.length - 1, Math.max(0, ply ?? 0))];
+    const id =
+      entry?.id ?? (pgn === demoPgn ? demoId : `local-${crypto.randomUUID()}`);
+    activeGame.current = id;
+    setGame({ id, pgn, source: entry?.source });
+    setTree(parsed);
+    setCurrentId(selected.id);
+    setRetry(undefined);
+    setNotice('');
+    setImportOpen(false);
+    const imported: Evaluations = {};
+    for (const [position, evaluation] of Object.entries(
+      entry?.evaluations ?? {},
+    )) {
+      const node = line[Number(position)];
+      if (node)
+        imported[node.id] = {
+          cp: evaluation.cp ?? null,
+          mate: evaluation.mate ?? null,
+          pv: evaluation.pv ?? [],
+          depth: 0,
+        };
+    }
+    analysis.reset(id === demoId ? demoEvaluations() : imported);
+    if (clearHash && location.hash)
+      history.replaceState(null, '', location.pathname + location.search);
+
+    if (id !== demoId) {
+      if (!entry) {
+        void db.games
+          .put({
+            id,
+            pgn,
+            source: 'paste',
+            white: parsed.tags.White ?? 'White',
+            black: parsed.tags.Black ?? 'Black',
+            result: parsed.tags.Result ?? '*',
+            savedAt: Date.now(),
+          })
+          .catch(() => {});
+      } else {
+        void db.games.put({ ...entry, savedAt: Date.now() }).catch(() => {});
+      }
+      void db.reviews
+        .get(id)
+        .then((review) => {
+          if (
+            activeGame.current === id &&
+            review &&
+            review.payload &&
+            typeof review.payload === 'object'
+          ) {
+            analysis.restore(review.payload as Evaluations);
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  useEffect(() => {
+    function loadHash() {
+      const version = ++shareVersion.current;
+      void decodeShare(location.hash)
+        .then((decoded) => {
+          if (decoded && version === shareVersion.current)
+            open(decoded.pgn, undefined, decoded.ply, false);
+        })
+        .catch(() => {
+          if (version === shareVersion.current)
+            setNotice('This game link could not be opened.');
+        });
+    }
+    loadHash();
+    window.addEventListener('hashchange', loadHash);
+    return () => window.removeEventListener('hashchange', loadHash);
+    // The listener opens a fresh game and uses stable state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function navigate(id: string) {
+    setCurrentId(id);
+    setRetry(undefined);
+    setNotice('');
+  }
+
+  function move(uci: string) {
+    try {
+      const played = playMove(tree, current.id, uci);
+      if (retry && retry.parentId === current.id) {
+        if (retry.best !== uci) {
+          setNotice(
+            'That move is legal. Look for a reply that addresses the threat and try again.',
+          );
+          return;
+        }
+        setNotice('Correct. You found the recommended move.');
+        setRetry(undefined);
+      } else {
+        setNotice('');
+      }
+      setTree(played.tree);
+      setCurrentId(played.nodeId);
+    } catch {
+      setNotice('That move is not legal in this position.');
+    }
+  }
+
+  function startRetry() {
+    const best = report.moves[current.id]?.bestMove;
+    if (!best || !current.parentId) return;
+    setRetry({ parentId: current.parentId, best });
+    setCurrentId(current.parentId);
+    setNotice('Find the better move. Select a piece, then its destination.');
+  }
+
+  async function share() {
+    try {
+      const ply = nodes.findIndex((node) => node.id === current.id);
+      const url = new URL(location.href);
+      url.hash = await encodeShare(game.pgn, ply < 0 ? undefined : ply);
+      if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+      try {
+        await navigator.clipboard.writeText(url.href);
+        setNotice('Game link copied.');
+      } catch {
+        setNotice('Game link is in the address bar.');
+        history.replaceState(null, '', url.href);
+      }
+    } catch {
+      setNotice('This game could not be copied as a link.');
+    }
+  }
+
+  function analyze() {
+    const id = game.id;
+    void analysis.start(
+      nodes,
+      book.ids,
+      current.id,
+      (payload) => {
+        if (activeGame.current === id && id !== demoId) {
+          void db.reviews
+            .put({ id, gameId: id, createdAt: Date.now(), payload })
+            .catch(() => {
+              setNotice(
+                'The review is ready. Browser storage could not save it.',
+              );
+            });
+        }
+      },
+      analysis.status === 'complete' || id === demoId,
+      game.source === 'lichess',
+    );
+  }
+
+  return (
+    <>
+      <ReviewWorkspace
+        nodes={tree.nodes}
+        currentId={current.id}
+        mainline={nodes.map((node) => node.id)}
+        review={report}
+        evaluation={analysis.evaluations[current.id]}
+        evaluations={analysis.evaluations}
+        theme={theme}
+        white={tree.tags.White ?? 'White'}
+        black={tree.tags.Black ?? 'Black'}
+        opening={book.name}
+        isRetrying={Boolean(retry)}
+        notice={notice}
+        analysisStatus={analysis.status}
+        analysisProgress={analysis.progress}
+        analysisError={analysis.error}
+        onAnalyze={analyze}
+        onCancel={analysis.cancel}
+        onNavigate={navigate}
+        onMove={move}
+        onRetry={startRetry}
+        onThemeChange={() =>
+          setTheme((value) => (value === 'dark' ? 'light' : 'dark'))
+        }
+        onImport={() => setImportOpen(true)}
+        onShare={() => void share()}
+      />
+      {isImportOpen && (
+        <ImportDialog
+          saved={saved}
+          onClose={() => setImportOpen(false)}
+          onDemo={() => open(demoPgn, undefined, 6)}
+          onOpen={(pgn, entry) => {
+            try {
+              open(pgn, entry);
+              return '';
+            } catch (cause) {
+              return errorText(cause);
+            }
+          }}
+        />
+      )}
+    </>
+  );
+}

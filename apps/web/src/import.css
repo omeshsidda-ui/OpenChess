@@ -1,0 +1,152 @@
+.import-dialog {
+  width: min(540px, calc(100% - 28px));
+  max-height: calc(100dvh - 36px);
+  padding: 0;
+  border: 1px solid #3a4652;
+  border-radius: 16px;
+  background: #171f28;
+  color: #f2efe2;
+  box-shadow: 0 24px 90px #07090d99;
+}
+.import-dialog::backdrop {
+  background: #080d14a6;
+  backdrop-filter: blur(4px);
+}
+[data-theme='light'] .import-dialog {
+  background: #f9faf6;
+  color: #182823;
+  border-color: #c3d0c7;
+}
+.import-shell {
+  padding: clamp(16px, 5vw, 25px);
+}
+.import-header,
+.import-tabs,
+.import-field > span,
+.import-primary,
+.import-games button,
+.import-result,
+.import-demo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.import-header {
+  justify-content: space-between;
+  margin-bottom: 19px;
+}
+.import-header h2 {
+  margin: 0;
+  font:
+    700 30px Georgia,
+    serif;
+}
+.import-dialog button {
+  cursor: pointer;
+  font: inherit;
+}
+.import-dialog :is(button, input, textarea):focus-visible {
+  outline: 2px solid #7acba4;
+  outline-offset: 2px;
+}
+.import-icon,
+.import-demo {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 8px;
+}
+.import-tabs {
+  gap: 3px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #7d918655;
+  margin-bottom: 17px;
+}
+.import-tabs button {
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 8px 9px;
+  border-bottom: 2px solid transparent;
+  font-size: 0.88rem;
+}
+.import-tabs button[aria-pressed='true'] {
+  border-color: #7acba4;
+  font-weight: 700;
+}
+.import-form,
+.import-field {
+  display: grid;
+  gap: 10px;
+}
+.import-field {
+  font-size: 0.9rem;
+}
+.import-field :is(input, textarea) {
+  font: inherit;
+  color: inherit;
+  padding: 11px;
+  border: 1px solid #7d918680;
+  border-radius: 8px;
+  background: #74878710;
+  width: 100%;
+}
+.import-field textarea {
+  resize: vertical;
+  min-height: 145px;
+}
+.import-primary {
+  justify-content: center;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #9de0bf;
+  color: #112d20;
+  font-weight: 700 !important;
+}
+.import-primary:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+.import-error {
+  color: #f69684;
+}
+[data-theme='light'] .import-error {
+  color: #942d20;
+}
+.import-games {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #7d918655;
+  border-radius: 8px;
+  max-height: 240px;
+  overflow: auto;
+}
+.import-games li + li {
+  border-top: 1px solid #7d918655;
+}
+.import-games button {
+  justify-content: space-between;
+  width: 100%;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 9px 11px;
+  text-align: left;
+}
+.import-games button:hover {
+  background: #7d91862b;
+}
+.import-result {
+  flex: none;
+  font-size: 0.8rem;
+}
+.import-empty {
+  opacity: 0.78;
+}
+.import-demo {
+  margin-top: 13px;
+  padding-left: 0;
+  font-size: 0.9rem !important;
+}

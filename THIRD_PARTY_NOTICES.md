@@ -1,0 +1,14 @@
+# Third-party notices
+
+OpenChess code and the original OpenChess piece artwork are licensed under MIT. The runtime uses the following separately licensed components. Upstream license text and copyright notices are retained in the distributed build.
+
+| Component | License | Source |
+| --- | --- | --- |
+| React, React DOM, Scheduler | MIT | [React](https://github.com/facebook/react/blob/main/LICENSE) |
+| chess.js | BSD-2-Clause | [chess.js](https://github.com/jhlywa/chess.js/blob/v1.4.0/LICENSE) |
+| PGN Parser and PGN Types | Apache-2.0 | [PGN Parser](https://github.com/mliebelt/pgn-parser) · [PGN Types](https://github.com/mliebelt/pgn-types) |
+| Dexie and Dexie React Hooks | Apache-2.0 | [Dexie](https://github.com/dexie/Dexie.js/blob/master/LICENSE) |
+| Lucide | ISC, with MIT notices for icons derived from Feather | [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
+| Lichess opening names and lines | CC0-1.0 | [Pinned source](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074) · [CC0 text](apps/web/public/openings/CC0.txt) |
+
+The local evaluator is OpenChess source code using chess.js for move generation. Browser imports contact the selected external chess service.

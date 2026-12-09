@@ -1,0 +1,775 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { Chess, type Square } from 'chess.js';
+import { BoardArrow } from './BoardArrow';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Home,
+  Moon,
+  Play,
+  RotateCcw,
+  Share2,
+  Sun,
+  Upload,
+} from 'lucide-react';
+import './review.css';
+
+export type MoveNode = {
+  id: string;
+  parentId: string | null;
+  children: readonly string[];
+  fen: string;
+  san: string | null;
+  uci: string | null;
+};
+export type MoveReview = {
+  label: string;
+  coach: string;
+  bestMove: string | null;
+  loss: number | null;
+};
+export type ReviewData = {
+  moves: Readonly<Record<string, MoveReview>>;
+  turningPoints: readonly string[];
+  accuracy: { white: number | null; black: number | null };
+};
+export type ReviewWorkspaceProps = {
+  nodes: Readonly<Record<string, MoveNode>>;
+  currentId: string;
+  mainline: readonly string[];
+  review: ReviewData;
+  evaluation?: {
+    cp: number | null;
+    mate: number | null;
+    pv?: readonly string[];
+  };
+  evaluations?: Readonly<
+    Record<string, { cp: number | null; mate: number | null }>
+  >;
+  white?: string;
+  black?: string;
+  opening?: string;
+  notice?: string;
+  isRetrying?: boolean;
+  analysisStatus?: string;
+  analysisProgress?: number;
+  analysisError?: string | null;
+  onAnalyze?: () => void;
+  onCancel?: () => void;
+  theme: 'dark' | 'light';
+  onNavigate: (id: string) => void;
+  onMove: (uci: string) => void;
+  onRetry: () => void;
+  onThemeChange: () => void;
+  onImport: () => void;
+  onShare: () => void;
+};
+
+const paths: Record<string, React.ReactNode> = {
+  p: (
+    <>
+      <circle cx="24" cy="13" r="5" />
+      <path d="M18 19 Q14 25 16 30 L12 36 Q11 39 14 40 H34 Q37 39 36 36 L32 30 Q34 25 30 19 Q24 22 18 19Z" />
+    </>
+  ),
+  r: (
+    <>
+      <path d="M12 8 H17 V13 H21 V8 H27 V13 H31 V8 H36 V18 L32 22 L33 34 L36 37 V40 H12 V37 L15 34 L16 22 L12 18Z" />
+      <path d="M16 22 H32 M15 34 H33" />
+    </>
+  ),
+  n: (
+    <>
+      <path d="M12 40 H37 L35 34 Q36 23 30 15 Q27 11 22 9 L19 5 L16 13 L11 18 L9 25 Q10 28 14 27 L19 24 L22 25 Q19 31 15 34Z" />
+      <circle cx="20" cy="16" r="1" fill="currentColor" />
+      <path d="M15 34 H35" />
+    </>
+  ),
+  b: (
+    <>
+      <path d="M24 7 Q29 11 29 15 Q29 18 27 20 Q33 24 31 31 L35 36 L36 40 H12 L13 36 L17 31 Q15 24 21 20 Q19 18 19 15 Q19 11 24 7Z" />
+      <circle cx="24" cy="6" r="2" />
+      <path d="M21 15 L27 20 M17 31 H31 M13 36 H35" />
+    </>
+  ),
+  q: (
+    <>
+      <path d="M13 15 L17 29 H31 L35 15 L28 22 L24 12 L20 22Z M17 29 L14 36 V40 H34 V36 L31 29Z" />
+      <circle cx="12" cy="13" r="2.5" />
+      <circle cx="24" cy="9" r="2.5" />
+      <circle cx="36" cy="13" r="2.5" />
+      <path d="M15 35 H33" />
+    </>
+  ),
+  k: (
+    <>
+      <path d="M24 4 V13 M20 8 H28 M24 17 Q17 10 13 16 Q8 23 16 30 L14 36 V40 H34 V36 L32 30 Q40 23 35 16 Q31 10 24 17Z" />
+      <path d="M16 30 H32 M14 36 H34" />
+    </>
+  ),
+};
+function Piece({ type, color }: { type: string; color: string }) {
+  return (
+    <svg className={`piece ${color}`} viewBox="0 0 48 48" aria-hidden="true">
+      <g strokeLinejoin="round" strokeLinecap="round" strokeWidth="2">
+        {paths[type]}
+      </g>
+    </svg>
+  );
+}
+const formatEval = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
+export function ReviewWorkspace(p: ReviewWorkspaceProps) {
+  const [promotion, setPromotion] = useState<{
+    from: string;
+    to: string;
+  } | null>(null);
+  const [selected, setSelected] = useState<string | null>(null),
+    [filter, setFilter] = useState<'All moves' | 'Key moves' | 'Mistakes'>(
+      'All moves',
+    ),
+    [expanded, setExpanded] = useState(true),
+    [playing, setPlaying] = useState(false);
+  const moveList = useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const list = moveList.current;
+    const active = list?.querySelector<HTMLElement>('.current');
+    if (!list || !active) return;
+    const frame = list.getBoundingClientRect();
+    const row = active.getBoundingClientRect();
+    if (row.bottom > frame.bottom)
+      list.scrollTop += row.bottom - frame.bottom + 4;
+    if (row.top < frame.top) list.scrollTop += row.top - frame.top - 4;
+  }, [p.currentId, filter, expanded]);
+  const node = p.nodes[p.currentId] || p.nodes[p.mainline[0]];
+  const chess = useMemo(() => {
+    try {
+      return new Chess(node?.fen);
+    } catch {
+      return new Chess();
+    }
+  }, [node?.fen]);
+  const board = chess.board();
+  const index = Math.max(0, p.mainline.indexOf(p.currentId));
+  const move = p.review.moves[p.currentId];
+  const alternative = useMemo(() => {
+    const uci = move?.bestMove;
+    const parent = node.parentId && p.nodes[node.parentId];
+    if (!uci || !parent || uci === node.uci) return null;
+    try {
+      return new Chess(parent.fen).move({
+        from: uci.slice(0, 2),
+        to: uci.slice(2, 4),
+        promotion: uci[4],
+      }).san;
+    } catch {
+      return null;
+    }
+  }, [move?.bestMove, node, p.nodes]);
+  const evalValue =
+    p.evaluation?.mate != null
+      ? p.evaluation.mate > 0 ||
+        (p.evaluation.mate === 0 && chess.turn() === 'b')
+        ? 3
+        : -3
+      : (p.evaluation?.cp || 0) / 100;
+  const evalLabel =
+    p.evaluation?.mate != null
+      ? `#${p.evaluation.mate}`
+      : p.evaluation?.cp != null
+        ? formatEval(evalValue)
+        : '—';
+  const destinations = selected
+    ? chess
+        .moves({ square: selected as Square, verbose: true })
+        .map((m) => m.to)
+    : [];
+  const navigate = (i: number) =>
+    p.onNavigate(p.mainline[Math.min(p.mainline.length - 1, Math.max(0, i))]);
+  React.useEffect(() => {
+    if (!playing) return;
+    if (index >= p.mainline.length - 1) {
+      setPlaying(false);
+      return;
+    }
+    const timer = setTimeout(() => navigate(index + 1), 900);
+    return () => clearTimeout(timer);
+  }, [playing, index, p.mainline]);
+  const clickSquare = (sq: string) => {
+    if (selected && destinations.includes(sq as Square)) {
+      if (
+        chess.get(selected as Square)?.type === 'p' &&
+        (sq[1] === '8' || sq[1] === '1')
+      )
+        setPromotion({ from: selected, to: sq });
+      else p.onMove(selected + sq);
+      setSelected(null);
+    } else {
+      const piece = chess.get(sq as Square);
+      setSelected(piece?.color === chess.turn() ? sq : null);
+    }
+  };
+  React.useEffect(() => {
+    setSelected(null);
+    setPromotion(null);
+  }, [p.currentId]);
+  React.useEffect(() => {
+    const handle = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          'input, textarea, select, [contenteditable=true], [role=dialog]',
+        ) ||
+        document.querySelector('dialog[open], [role=dialog]')
+      )
+        return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        p.onNavigate(node?.parentId || p.mainline[Math.max(0, index - 1)]);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        p.onNavigate(node.children[0] || node.id);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        navigate(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        navigate(p.mainline.length - 1);
+      }
+    };
+    window.addEventListener('keydown', handle);
+    return () => window.removeEventListener('keydown', handle);
+  }, [p.currentId, p.mainline, node]);
+  const line = p.mainline
+    .slice(1)
+    .map((id) => p.nodes[id])
+    .filter(Boolean);
+  const graph = line.map((n, i) => {
+    const e = p.evaluations?.[n.id];
+    if (!e || (e.cp == null && e.mate == null)) return null;
+    const y = Math.max(
+      -3,
+      Math.min(
+        3,
+        e.mate != null
+          ? e.mate > 0 || (e.mate === 0 && n.fen.split(' ')[1] === 'b')
+            ? 3
+            : -3
+          : (e.cp || 0) / 100,
+      ),
+    );
+    return {
+      x: 10 + (i / Math.max(1, line.length - 1)) * 380,
+      y: 64 - y * 17,
+      id: n.id,
+    };
+  });
+  const graphPath = graph
+    .map((q, i) => (q ? `${i && graph[i - 1] ? 'L' : 'M'}${q.x} ${q.y}` : ''))
+    .join(' ');
+  const currentPoint = graph.find((point) => point?.id === p.currentId);
+  const graphSegments: NonNullable<(typeof graph)[number]>[][] = [];
+  graph.forEach((point, i) => {
+    if (!point) return;
+    if (!i || !graph[i - 1]) graphSegments.push([]);
+    graphSegments.at(-1)!.push(point);
+  });
+  const moveNumbers = [
+    ...new Set(
+      line.map((node) => Number(p.nodes[node.parentId!].fen.split(' ')[5])),
+    ),
+  ];
+  const ticks =
+    moveNumbers.length <= 5
+      ? moveNumbers
+      : Array.from(
+          { length: 5 },
+          (_, i) => moveNumbers[Math.round((i * (moveNumbers.length - 1)) / 4)],
+        );
+  const displayed = line.filter(
+    (n) =>
+      filter === 'All moves' ||
+      (filter === 'Key moves'
+        ? p.review.turningPoints.includes(n.id)
+        : /mistake|blunder|inaccuracy/i.test(
+            p.review.moves[n.id]?.label || '',
+          )),
+  );
+  return (
+    <div className={`review-app ${p.theme}`}>
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark">♟</span> OpenChess
+        </div>
+        <div className="crumb">
+          <Home size={15} />
+          <ChevronRight size={14} /> <span>Game Review</span>
+        </div>
+        <div className="top-actions">
+          <button
+            className="outline"
+            aria-label="Import game"
+            onClick={p.onImport}
+          >
+            <Upload size={16} /> <span>Import game</span>
+          </button>
+          <button className="plain" aria-label="Share" onClick={p.onShare}>
+            <Share2 size={17} />
+            <span>Share</span>
+          </button>
+          <button
+            className="theme-btn"
+            aria-label={
+              p.theme === 'dark'
+                ? 'Switch to light theme'
+                : 'Switch to dark theme'
+            }
+            onClick={p.onThemeChange}
+          >
+            {p.theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}{' '}
+            <span>{p.theme === 'dark' ? 'Dark' : 'Light'}</span>
+            <ChevronDown size={13} />
+          </button>
+        </div>
+      </header>
+      <main>
+        <div className="page-title">
+          <h1>Game Review</h1>
+          <p>Find the moves that changed your game.</p>
+          {p.opening && <div className="opening">{p.opening}</div>}
+        </div>
+        <div className="workspace">
+          <section
+            className="board-column"
+            aria-label="Chess board and controls"
+          >
+            <div className="player">
+              <span className="avatar black-avatar" />
+              <div>
+                <strong>{p.black || 'Black'}</strong>
+                <small>Black pieces</small>
+              </div>
+            </div>
+            <div className="board-wrap">
+              <div className="eval-rail">
+                <span>+3.0</span>
+                <div className="rail">
+                  <div
+                    className="rail-white"
+                    style={{
+                      height: `${Math.max(4, Math.min(96, 50 + (evalValue / 6) * 100))}%`,
+                    }}
+                  />
+                  <b
+                    style={{
+                      bottom: `${Math.max(4, Math.min(96, 50 + (evalValue / 6) * 100))}%`,
+                    }}
+                  >
+                    {evalLabel}
+                  </b>
+                </div>
+                <span>−3.0</span>
+              </div>
+              <div className="board-area">
+                <div className="ranks">
+                  {[8, 7, 6, 5, 4, 3, 2, 1].map((x) => (
+                    <span key={x}>{x}</span>
+                  ))}
+                </div>
+                <div className="chessboard">
+                  {board.flat().map((piece, i) => {
+                    const sq =
+                      String.fromCharCode(97 + (i % 8)) +
+                      (8 - Math.floor(i / 8));
+                    const last = node?.uci?.slice(2, 4) === sq;
+                    return (
+                      <button
+                        key={sq}
+                        className={`square ${(Math.floor(i / 8) + (i % 8)) % 2 ? 'square-dark' : 'square-light'} ${selected === sq ? 'selected' : ''} ${last ? 'last-square' : ''}`}
+                        onClick={() => clickSquare(sq)}
+                        aria-label={`${sq}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
+                      >
+                        <span
+                          className={
+                            destinations.includes(sq as Square)
+                              ? 'destination'
+                              : ''
+                          }
+                        />
+                        {last && (
+                          <span className="last-badge">
+                            {move?.label?.toLowerCase().includes('blunder')
+                              ? '??'
+                              : '•'}
+                          </span>
+                        )}
+                        {piece && (
+                          <Piece type={piece.type} color={piece.color} />
+                        )}
+                      </button>
+                    );
+                  })}
+                  {!p.isRetrying && !selected && (
+                    <BoardArrow move={p.evaluation?.pv?.[0]} />
+                  )}
+                </div>
+                <div className="files">
+                  {'abcdefgh'.split('').map((x) => (
+                    <span key={x}>{x}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="player white-player">
+              <span className="avatar white-avatar" />
+              <div>
+                <strong>{p.white || 'White'}</strong>
+                <small>White pieces</small>
+              </div>
+            </div>
+            <div className="controls">
+              <button aria-label="First move" onClick={() => navigate(0)}>
+                <ChevronsLeft />
+              </button>
+              <button
+                aria-label="Previous move"
+                onClick={() =>
+                  p.onNavigate(
+                    node?.parentId || p.mainline[Math.max(0, index - 1)],
+                  )
+                }
+              >
+                <ChevronLeft />
+              </button>
+              <button
+                className="play"
+                aria-label={playing ? 'Pause' : 'Play moves'}
+                onClick={() => setPlaying(!playing)}
+              >
+                {playing ? (
+                  <span className="pause-icon">Ⅱ</span>
+                ) : (
+                  <Play fill="currentColor" size={19} />
+                )}
+              </button>
+              <button
+                aria-label="Next move"
+                onClick={() => p.onNavigate(node.children[0] || node.id)}
+              >
+                <ChevronRight />
+              </button>
+              <button
+                aria-label="Last move"
+                onClick={() => navigate(p.mainline.length - 1)}
+              >
+                <ChevronsRight />
+              </button>
+              <span className="control-divider" />
+              <span className="current-move">
+                {!p.mainline.includes(p.currentId)
+                  ? `Variation · ${node?.san || 'move'}`
+                  : index
+                    ? `${p.nodes[node.parentId!].fen.split(' ')[5]}${p.nodes[node.parentId!].fen.split(' ')[1] === 'w' ? '.' : '...'} ${node.san}`
+                    : 'Start'}
+              </span>
+            </div>
+            {node.children.length > 1 && (
+              <div className="variations" aria-label="Available lines">
+                {node.children.map((id, branch) => (
+                  <button
+                    type="button"
+                    key={id}
+                    onClick={() => p.onNavigate(id)}
+                  >
+                    {branch === 0 ? 'Main line' : 'Variation'} ·{' '}
+                    {p.nodes[id].san}
+                  </button>
+                ))}
+              </div>
+            )}
+            {promotion && (
+              <div
+                className="promotion-overlay"
+                role="dialog"
+                aria-label="Choose promotion piece"
+              >
+                <div className="promotion-box">
+                  <strong>Promote pawn</strong>
+                  <div>
+                    {['q', 'r', 'b', 'n'].map((piece) => (
+                      <button
+                        key={piece}
+                        aria-label={`Promote to ${{ q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }[piece]}`}
+                        onClick={() => {
+                          p.onMove(promotion.from + promotion.to + piece);
+                          setPromotion(null);
+                        }}
+                      >
+                        <Piece type={piece} color={chess.turn()} />
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={() => setPromotion(null)}>Cancel</button>
+                </div>
+              </div>
+            )}
+          </section>
+          <section className="analysis-column">
+            <div className="panel graph-panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Game Review</h2>
+                </div>
+                <div className="accuracy">
+                  <div>
+                    <small>White</small>
+                    <strong>
+                      {p.review.accuracy.white == null
+                        ? '—'
+                        : Number(p.review.accuracy.white).toFixed(1) + '%'}
+                    </strong>
+                  </div>
+                  <div>
+                    <small>Black</small>
+                    <strong>
+                      {p.review.accuracy.black == null
+                        ? '—'
+                        : Number(p.review.accuracy.black).toFixed(1) + '%'}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+              <div className="graph">
+                <div className="graph-labels">
+                  <span>+3.0</span>
+                  <span>+1.5</span>
+                  <span>0.0</span>
+                  <span>−1.5</span>
+                  <span>−3.0</span>
+                </div>
+                <svg
+                  viewBox="0 0 400 128"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Game evaluation graph"
+                >
+                  <defs>
+                    <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                      <stop stopColor="#96e1bb" stopOpacity=".5" />
+                      <stop offset="1" stopColor="#96e1bb" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  {[13, 38, 64, 90, 115].map((y) => (
+                    <line
+                      key={y}
+                      x1="10"
+                      y1={y}
+                      x2="390"
+                      y2={y}
+                      stroke="currentColor"
+                      opacity=".14"
+                    />
+                  ))}
+                  {graphPath && (
+                    <>
+                      {graphSegments
+                        .filter((segment) => segment.length > 1)
+                        .map((segment) => (
+                          <path
+                            key={segment[0].id}
+                            d={`M${segment[0].x} 115 ${segment.map((q) => `L${q.x} ${q.y}`).join(' ')} L${segment.at(-1)!.x} 115 Z`}
+                            fill="url(#area)"
+                          />
+                        ))}
+                      {currentPoint && (
+                        <line
+                          x1={currentPoint.x}
+                          x2={currentPoint.x}
+                          y1="13"
+                          y2="115"
+                          stroke="currentColor"
+                          strokeDasharray="3 4"
+                          opacity=".4"
+                        />
+                      )}
+                      <path
+                        d={graphPath}
+                        fill="none"
+                        stroke="#91dfb6"
+                        strokeWidth="2.5"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                      {graph.map(
+                        (q) =>
+                          q && (
+                            <circle
+                              key={q.id}
+                              cx={q.x}
+                              cy={q.y}
+                              r={q.id === p.currentId ? 5 : 7}
+                              fill={
+                                q.id === p.currentId ? '#ff927e' : 'transparent'
+                              }
+                              onClick={() => p.onNavigate(q.id)}
+                              style={{ cursor: 'pointer' }}
+                            />
+                          ),
+                      )}
+                    </>
+                  )}
+                </svg>
+              </div>
+              <div className="graph-axis">
+                {ticks.map((tick) => (
+                  <span key={tick}>{tick}</span>
+                ))}
+              </div>
+            </div>
+            <div className="panel coach-panel">
+              <div className="coach-heading">
+                <span className="coach-icon">
+                  {move?.label?.toLowerCase().includes('blunder') ? '??' : '!'}
+                </span>
+                <div>
+                  <h2>
+                    {move && move.label !== 'unscored'
+                      ? move.label[0].toUpperCase() + move.label.slice(1)
+                      : move
+                        ? 'Move insight'
+                        : 'Your game, at a glance'}
+                    {node?.san ? ` — ${node.san}` : ''}
+                  </h2>
+                </div>
+                {move?.loss != null &&
+                  move.loss > 0 &&
+                  move.label !== 'book' && (
+                    <span className="loss">
+                      −{Math.abs(move.loss || 0).toFixed(1)} pp
+                    </span>
+                  )}
+              </div>
+              {p.notice && (
+                <p className="notice" role="status" aria-live="polite">
+                  {p.notice}
+                </p>
+              )}
+              <p>
+                {move?.coach ||
+                  'Explore your game move by move to see where the position shifted.'}
+              </p>
+              {alternative && move?.loss && move.loss >= 3 ? (
+                <p className="best-move">
+                  Try <strong>{alternative}</strong> instead.
+                </p>
+              ) : null}
+              {move?.bestMove &&
+                move.loss != null &&
+                move.loss >= 7 &&
+                move.label !== 'book' && (
+                  <button className="retry" onClick={p.onRetry}>
+                    <RotateCcw size={17} /> Retry mistake
+                  </button>
+                )}
+            </div>
+            <div className="analysis-status" role="status" aria-live="polite">
+              <span>
+                {p.analysisError ||
+                  (p.analysisStatus
+                    ? `${p.analysisStatus}${p.analysisProgress != null ? ` · ${Math.round(p.analysisProgress * 100)}%` : ''}`
+                    : '')}
+              </span>
+              {['sweeping', 'refining'].includes(p.analysisStatus || '') ? (
+                <button onClick={p.onCancel}>Cancel</button>
+              ) : (
+                p.onAnalyze && (
+                  <button onClick={p.onAnalyze}>Analyze game</button>
+                )
+              )}
+            </div>
+            <div className="panel moves-panel">
+              <div className="moves-heading">
+                <div>
+                  <h2>Move list</h2>
+                </div>
+                <button
+                  className="expand"
+                  aria-label="Toggle move list"
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  <ChevronDown size={19} />
+                </button>
+                <div className="filters">
+                  {(['All moves', 'Key moves', 'Mistakes'] as const).map(
+                    (f) => (
+                      <button
+                        key={f}
+                        onClick={() => setFilter(f)}
+                        className={filter === f ? 'active' : ''}
+                      >
+                        {f}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+              {expanded && (
+                <>
+                  <div className="mobile-filters filters">
+                    {(['All moves', 'Key moves', 'Mistakes'] as const).map(
+                      (f) => (
+                        <button
+                          key={f}
+                          onClick={() => setFilter(f)}
+                          className={filter === f ? 'active' : ''}
+                        >
+                          {f}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                  <div className="move-list" ref={moveList}>
+                    {displayed.length ? (
+                      displayed.map((n) => {
+                        const [, , , , , fullmove] =
+                          p.nodes[n.parentId!].fen.split(' ');
+                        const isWhite =
+                          p.nodes[n.parentId!].fen.split(' ')[1] === 'w';
+                        const r = p.review.moves[n.id];
+                        return (
+                          <button
+                            key={n.id}
+                            className={`move-row ${n.id === p.currentId ? 'current' : ''}`}
+                            aria-current={
+                              n.id === p.currentId ? 'step' : undefined
+                            }
+                            onClick={() => p.onNavigate(n.id)}
+                          >
+                            <span className="move-number">
+                              {fullmove}
+                              {isWhite ? '.' : '...'}
+                            </span>
+                            <strong>{n.san}</strong>
+                            <span className="move-label">{r?.label || ''}</span>
+                            <span className="move-score">
+                              {r && r.label !== 'book' && r.loss
+                                ? `−${Math.abs(r.loss).toFixed(1)} pp`
+                                : ''}
+                            </span>
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <p className="empty">No moves in this view.</p>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}
