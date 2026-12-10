@@ -10,7 +10,7 @@ Match Report is the adopted interface. On phones the coach appears before the bo
 
 ## Verification
 
-The previously recorded Chromium run under `/OpenChess/` reached its first evaluation in about 0.31 seconds and finished a 16-ply fixture in about 3.66 seconds on the development machine. The recorded mobile check used a 390 × 844 viewport. Neither result establishes real-phone performance. This documentation pass inspected source and did not rerun the app or tests.
+The previously recorded Chromium run under `/OpenChess/` reached its first evaluation in about 0.31 seconds and finished a 16-ply fixture in about 3.66 seconds on the development machine. The recorded mobile check used a 390 × 844 viewport. Neither result establishes real-phone performance. The [Match Report CI run](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48564742300) passed typechecking, unit tests, production build, and desktop and mobile Chromium smoke checks, including font loading and decoding all twelve Spatial pieces. Physical iPhone Safari remains unverified.
 
 ## Next task
 
