@@ -1,0 +1,42 @@
+name: Render four iPhone design studies
+on:
+  push:
+    branches: [preview/render-iphone-studies]
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright-core install --with-deps chromium
+      - name: Render real app screens
+        run: |
+          mkdir -p /tmp/study-fonts apps/web/public/study-fonts
+          for family in sans mono; do
+            tarball=$(npm pack --silent --pack-destination /tmp/study-fonts "@fontsource/ibm-plex-$family")
+            tar -xzf "/tmp/study-fonts/$tarball" -C /tmp/study-fonts
+            cp /tmp/study-fonts/package/files/ibm-plex-$family-latin-{400,600}-normal.woff2 apps/web/public/study-fonts/
+          done
+          pnpm dev --host 127.0.0.1 > /tmp/openchess-vite.log 2>&1 &
+          for i in {1..50}; do if curl -sf http://127.0.0.1:3000 >/dev/null; then break; fi; sleep 1; done
+          node scripts/render-iphone-options.cjs
+      - name: Save screenshots and project-local skill
+        run: |
+          git switch -c design/iphone-studies 9ea92b62a5bcb18491a2bea55573dcf8d51b3ca4
+          git clone --quiet https://github.com/pbakaus/impeccable /tmp/impeccable
+          git -C /tmp/impeccable checkout --quiet ea6c368455ab63a77ae59aabe933fa560691c019
+          cp -R /tmp/impeccable/.agents/skills/impeccable .agents/skills/
+          cp /tmp/impeccable/LICENSE .agents/skills/impeccable/LICENSE
+          if [ -f /tmp/impeccable/NOTICE ]; then cp /tmp/impeccable/NOTICE .agents/skills/impeccable/NOTICE; fi
+          printf '\nUse the project-local [Impeccable skill](../../.agents/skills/impeccable/SKILL.md) for design critique and audits. Installed from [upstream revision ea6c3684](https://github.com/pbakaus/impeccable/tree/ea6c368455ab63a77ae59aabe933fa560691c019) using its manual Codex installation.\n' >> docs/design/README.md
+          git add docs/design .agents/skills/impeccable
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add four iPhone review design studies and Impeccable skill'
+          git push origin HEAD:refs/heads/design/iphone-studies
