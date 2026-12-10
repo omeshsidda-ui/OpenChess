@@ -506,8 +506,8 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 >
                   <defs>
                     <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
-                      <stop stopColor="#96e1bb" stopOpacity=".5" />
-                      <stop offset="1" stopColor="#96e1bb" stopOpacity="0" />
+                      <stop stopColor="var(--accent-ink)" stopOpacity=".5" />
+                      <stop offset="1" stopColor="var(--accent-ink)" stopOpacity="0" />
                     </linearGradient>
                   </defs>
                   {[13, 38, 64, 90, 115].map((y) => (
@@ -546,7 +546,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                       <path
                         d={graphPath}
                         fill="none"
-                        stroke="#91dfb6"
+                        stroke="var(--accent-ink)"
                         strokeWidth="2.5"
                         vectorEffect="non-scaling-stroke"
                       />
@@ -559,7 +559,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                               cy={q.y}
                               r={q.id === p.currentId ? 5 : 7}
                               fill={
-                                q.id === p.currentId ? '#ff927e' : 'transparent'
+                                q.id === p.currentId ? 'var(--warning-ink)' : 'transparent'
                               }
                               onClick={() => p.onNavigate(q.id)}
                               style={{ cursor: 'pointer' }}

@@ -43,6 +43,12 @@ for (const [license, packages] of Object.entries(report)) {
 }
 
 if (output) {
+  for (const [name, path] of [
+    ['Spatial chess pieces', '../apps/web/public/pieces/spatial/LICENSE'],
+    ['IBM Plex', '../apps/web/public/fonts/LICENSE.txt'],
+  ]) {
+    notices.push(name + '\n\n' + readFileSync(new URL(path, import.meta.url), 'utf8'));
+  }
   mkdirSync(output, { recursive: true });
   writeFileSync(
     join(output, 'LICENSE'),

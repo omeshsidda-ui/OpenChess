@@ -2,20 +2,15 @@
   width: min(540px, calc(100% - 28px));
   max-height: calc(100dvh - 36px);
   padding: 0;
-  border: 1px solid #3a4652;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: #171f28;
-  color: #f2efe2;
+  background: var(--surface);
+  color: var(--ink);
   box-shadow: 0 24px 90px #07090d99;
 }
 .import-dialog::backdrop {
   background: #080d14a6;
   backdrop-filter: blur(4px);
-}
-[data-theme='light'] .import-dialog {
-  background: #f9faf6;
-  color: #182823;
-  border-color: #c3d0c7;
 }
 .import-shell {
   padding: clamp(16px, 5vw, 25px);
@@ -38,15 +33,14 @@
 .import-header h2 {
   margin: 0;
   font:
-    700 30px Georgia,
-    serif;
+    700 30px var(--font-display);
 }
 .import-dialog button {
   cursor: pointer;
   font: inherit;
 }
 .import-dialog :is(button, input, textarea):focus-visible {
-  outline: 2px solid #7acba4;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .import-icon,
@@ -59,7 +53,7 @@
 .import-tabs {
   gap: 3px;
   flex-wrap: wrap;
-  border-bottom: 1px solid #7d918655;
+  border-bottom: 1px solid var(--line);
   margin-bottom: 17px;
 }
 .import-tabs button {
@@ -71,7 +65,7 @@
   font-size: 0.88rem;
 }
 .import-tabs button[aria-pressed='true'] {
-  border-color: #7acba4;
+  border-color: var(--focus-ring);
   font-weight: 700;
 }
 .import-form,
@@ -86,9 +80,9 @@
   font: inherit;
   color: inherit;
   padding: 11px;
-  border: 1px solid #7d918680;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #74878710;
+  background: var(--canvas);
   width: 100%;
 }
 .import-field textarea {
@@ -100,8 +94,8 @@
   padding: 10px 14px;
   border: 0;
   border-radius: 8px;
-  background: #9de0bf;
-  color: #112d20;
+  background: var(--action);
+  color: var(--on-action);
   font-weight: 700 !important;
 }
 .import-primary:disabled {
@@ -109,22 +103,19 @@
   cursor: progress;
 }
 .import-error {
-  color: #f69684;
-}
-[data-theme='light'] .import-error {
-  color: #942d20;
+  color: var(--warning-ink);
 }
 .import-games {
   margin: 12px 0;
   padding: 0;
   list-style: none;
-  border: 1px solid #7d918655;
+  border: 1px solid var(--line);
   border-radius: 8px;
   max-height: 240px;
   overflow: auto;
 }
 .import-games li + li {
-  border-top: 1px solid #7d918655;
+  border-top: 1px solid var(--line);
 }
 .import-games button {
   justify-content: space-between;
@@ -136,7 +127,7 @@
   text-align: left;
 }
 .import-games button:hover {
-  background: #7d91862b;
+  background: var(--tint);
 }
 .import-result {
   flex: none;

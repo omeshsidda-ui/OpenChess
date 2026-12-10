@@ -1,9 +1,11 @@
 # Third-party notices
 
-OpenChess code and the original OpenChess piece artwork are licensed under MIT. The runtime uses the following separately licensed components. Upstream license text and copyright notices are retained in the distributed build.
+OpenChess code is licensed under MIT. The runtime uses the following separately licensed components. Upstream license text and copyright notices are retained in the distributed build.
 
 | Component | License | Source |
 | --- | --- | --- |
+| Spatial chess pieces, Maurizio Monge | MIT | [Artwork revision](https://github.com/lichess-org/lila/tree/444375493f955e8863cc39b6780a456183a8d3a0/public/piece/spatial) · [Artist](https://github.com/maurimo/chess-art) · [Bundled license](apps/web/public/pieces/spatial/LICENSE) |
+| IBM Plex Sans and IBM Plex Mono | SIL OFL-1.1 | [Font revision](https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b) · [Bundled license](apps/web/public/fonts/LICENSE.txt) |
 | React, React DOM, Scheduler | MIT | [React](https://github.com/facebook/react/blob/main/LICENSE) |
 | chess.js | BSD-2-Clause | [chess.js](https://github.com/jhlywa/chess.js/blob/v1.4.0/LICENSE) |
 | PGN Parser and PGN Types | Apache-2.0 | [PGN Parser](https://github.com/mliebelt/pgn-parser) · [PGN Types](https://github.com/mliebelt/pgn-types) |
