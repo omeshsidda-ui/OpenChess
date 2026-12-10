@@ -1,6 +1,6 @@
 # Web app guide
 
-Read the [root guide](../../AGENTS.md) first.
+Read the [root guide](../../AGENTS.md) and the [design system](../../docs/design/README.md) before changing the interface.
 
 - `src/App.tsx` coordinates both layouts. Keep the active game, selected move, theme, analysis session, and retry state shared.
 - Desktop uses `src/ui/ReviewWorkspace.tsx`. At 680px and below, `src/useMobileFlow.ts` coordinates Games, Summary, and Guided Review. Move lists, overflow menus, import, and retry use the existing screen and history state.

@@ -1,23 +1,9 @@
 .mobile-summary {
-  --ms-bg: #141917;
-  --ms-card: #1e2521;
-  --ms-line: #303a34;
-  --ms-text: #f0f3eb;
-  --ms-muted: #94a198;
-  --ms-accent: #b7e3b9;
-  background: var(--ms-bg);
-  color: var(--ms-text);
+  background: var(--canvas);
+  color: var(--ink);
   min-height: 100dvh;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-ui);
   padding-bottom: 115px;
-}
-.mobile-summary.light {
-  --ms-bg: #f4f5ef;
-  --ms-card: #fff;
-  --ms-line: #dce3da;
-  --ms-text: #25342a;
-  --ms-muted: #748277;
-  --ms-accent: #427f56;
 }
 .mobile-summary * {
   box-sizing: border-box;
@@ -32,14 +18,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
-  border-bottom: 1px solid var(--ms-line);
+  border-bottom: 1px solid var(--line);
 }
 .ms-header button {
   display: grid;
   place-items: center;
   border: 0;
   background: transparent;
-  color: var(--ms-text);
+  color: var(--ink);
   padding: 7px;
 }
 .ms-header div {
@@ -50,7 +36,7 @@
 .ms-header span {
   font-size: 9px;
   letter-spacing: 0.19em;
-  color: var(--ms-accent);
+  color: var(--accent-ink);
   font-weight: 800;
 }
 .ms-header strong {
@@ -70,7 +56,7 @@
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.15em;
-  color: var(--ms-accent);
+  color: var(--accent-ink);
 }
 .ms-eyebrow {
   display: flex;
@@ -85,7 +71,7 @@
   background: #a9dfae;
 }
 .ms-intro h1 {
-  font-family: Georgia, serif;
+  font-family: var(--font-display);
   font-size: 36px;
   line-height: 1.07;
   letter-spacing: -0.035em;
@@ -93,11 +79,11 @@
   margin: 14px 0 10px;
 }
 .ms-intro h1 em {
-  color: var(--ms-accent);
+  color: var(--accent-ink);
   font-weight: 400;
 }
 .ms-intro p {
-  color: var(--ms-muted);
+  color: var(--ink-muted);
   font-size: 13px;
   margin: 0;
 }
@@ -105,8 +91,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--ms-card);
-  border: 1px solid var(--ms-line);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 13px;
   margin-bottom: 31px;
@@ -131,7 +117,7 @@
 .ms-player-grid small {
   font-size: 9px;
   letter-spacing: 0.12em;
-  color: var(--ms-muted);
+  color: var(--ink-muted);
   font-weight: 800;
 }
 .ms-opening strong {
@@ -141,7 +127,7 @@
   white-space: nowrap;
 }
 .ms-opening > svg {
-  color: var(--ms-muted);
+  color: var(--ink-muted);
 }
 .ms-section {
   margin-bottom: 31px;
@@ -153,7 +139,7 @@
   margin-bottom: 19px;
 }
 .ms-section-heading h2 {
-  font-family: Georgia, serif;
+  font-family: var(--font-display);
   font-size: 23px;
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -167,7 +153,7 @@
 .ms-chart-axis {
   display: flex;
   justify-content: space-between;
-  color: var(--ms-muted);
+  color: var(--ink-muted);
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.11em;
@@ -187,17 +173,17 @@
 }
 .ms-gridline,
 .ms-midline {
-  stroke: var(--ms-line);
+  stroke: var(--line);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 .ms-midline {
-  stroke: var(--ms-muted);
+  stroke: var(--ink-muted);
   stroke-dasharray: 3 4;
   opacity: 0.55;
 }
 .ms-graph-line {
-  stroke: var(--ms-accent);
+  stroke: var(--accent-ink);
   stroke-width: 2.5;
   fill: none;
   stroke-linecap: round;
@@ -205,7 +191,7 @@
 }
 .ms-graph-dot {
   fill: #e38c79;
-  stroke: var(--ms-bg);
+  stroke: var(--canvas);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
@@ -219,14 +205,14 @@
   border-radius: 50%;
 }
 .ms-chart-hit:focus-visible {
-  outline: 2px solid var(--ms-accent);
+  outline: 2px solid var(--accent-ink);
 }
 .ms-chart-empty {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--ms-muted);
+  color: var(--ink-muted);
   font-size: 12px;
 }
 .ms-moments {
@@ -235,7 +221,7 @@
 .ms-moments > span {
   font-size: 9px;
   letter-spacing: 0.13em;
-  color: var(--ms-muted);
+  color: var(--ink-muted);
   font-weight: 800;
 }
 .ms-moments > div {
@@ -249,10 +235,10 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--ms-card);
-  border: 1px solid var(--ms-line);
-  border-radius: 8px;
-  color: var(--ms-text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  color: var(--ink);
   font-size: 11px;
   font-weight: 700;
   padding: 8px;
@@ -262,11 +248,11 @@
   color: #eaa08b;
 }
 .ms-moments svg {
-  color: var(--ms-muted);
+  color: var(--ink-muted);
 }
 .ms-hint {
   font-size: 10px;
-  color: var(--ms-muted);
+  color: var(--ink-muted);
 }
 .ms-player-grid {
   display: grid;
@@ -274,8 +260,8 @@
   gap: 9px;
 }
 .ms-player-grid > div {
-  background: var(--ms-card);
-  border: 1px solid var(--ms-line);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 11px;
   padding: 12px;
   display: grid;
@@ -325,7 +311,7 @@
 }
 .ms-table-head {
   padding: 0 8px 9px;
-  color: var(--ms-muted);
+  color: var(--ink-muted);
   font-size: 9px;
   letter-spacing: 0.1em;
   font-weight: 800;
@@ -336,7 +322,7 @@
 }
 .ms-table-row {
   padding: 10px 8px;
-  border-top: 1px solid var(--ms-line);
+  border-top: 1px solid var(--line);
   font-size: 12px;
 }
 .ms-table-row > span {
@@ -374,7 +360,7 @@
 }
 .ms-status {
   font-size: 11px;
-  color: var(--ms-muted);
+  color: var(--ink-muted);
 }
 .ms-sticky {
   position: fixed;
@@ -383,8 +369,8 @@
   left: 0;
   right: 0;
   padding: 13px 22px max(14px, env(safe-area-inset-bottom));
-  background: var(--ms-bg);
-  border-top: 1px solid var(--ms-line);
+  background: var(--canvas);
+  border-top: 1px solid var(--line);
   text-align: center;
 }
 .ms-sticky button {
@@ -410,12 +396,12 @@
 }
 .ms-sticky small {
   display: block;
-  color: var(--ms-muted);
+  color: var(--ink-muted);
   font-size: 10px;
   margin-top: 7px;
 }
 .ms-intro h1 span {
-  color: var(--ms-muted);
+  color: var(--ink-muted);
   font: 400 0.55em system-ui;
 }
 .ms-intro h1 {

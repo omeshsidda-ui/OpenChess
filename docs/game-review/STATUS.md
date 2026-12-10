@@ -6,10 +6,12 @@ Source inspection at [4df64e1](https://github.com/omeshsidda-ui/OpenChess/tree/4
 
 The original TypeScript evaluator returns a single line. The reviewer ranks qualifying moves by estimated loss and can describe a mating line, a fork or an immediate capture of the moved piece. Shallow search can change the verdict. Retry can reject an equally good move. [Engine contract](../../packages/engine-uci/README.md) · [Review code](../../packages/review-engine/src/index.ts)
 
+The web screens now share theme tokens. Guided review places the coach below the board and uses a text verdict with larger navigation targets. [Interface design guide](../design/README.md)
+
 ## Verification
 
 The previously recorded Chromium run under `/OpenChess/` reached its first evaluation in about 0.31 seconds and finished a 16-ply fixture in about 3.66 seconds on the development machine. The recorded mobile check used a 390 × 844 viewport. Neither result establishes real-phone performance. This documentation pass inspected source and did not rerun the app or tests.
 
 ## Next task
 
-Create a reproducible endgame retry fixture with two drawing moves and a plausible losing move. Record the FEN including the halfmove clock, move history if relevant, all three moves, and tablebase outcomes from the mover’s perspective. Exercise the current retry flow and capture the observed verdicts before changing it. The next implementation should credit both draws and show how the losing move is punished. [Acceptance criteria](ROADMAP.md)
+Confirm the revised guided screen on iPhone Safari, including a short viewport, both themes, and a long explanation. Then create a reproducible endgame retry fixture with two drawing moves and a plausible losing move. Record the FEN including the halfmove clock, move history if relevant, all three moves, and tablebase outcomes from the mover’s perspective. Exercise the current retry flow and capture the observed verdicts before changing it. The next implementation should credit both draws and show how the losing move is punished. [Acceptance criteria](ROADMAP.md)

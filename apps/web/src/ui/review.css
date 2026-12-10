@@ -1,7 +1,7 @@
 :root {
-  font-family: system-ui, sans-serif;
-  color: #f5f3e8;
-  background: #0b1119;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--canvas);
   font-synthesis: none;
 }
 * {
@@ -15,40 +15,24 @@ button {
   cursor: pointer;
 }
 button:focus-visible {
-  outline: 3px solid #9ce6bf;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .review-app {
-  --bg: #0c131c;
-  --panel: #151e28;
-  --border: #34404c;
-  --muted: #a7b2bc;
-  --text: #f5f2e7;
-  --mint: #98e2bc;
-  --coral: #ff907d;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--canvas);
+  color: var(--ink);
   min-height: 100vh;
-}
-.review-app.light {
-  --bg: #edf0e8;
-  --panel: #fffef9;
-  --border: #ccd4ca;
-  --muted: #62716b;
-  --text: #1d302a;
-  --mint: #76cfa0;
-  --coral: #cf6655;
 }
 .topbar {
   height: 72px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   padding: 0 5%;
   gap: 28px;
 }
 .brand {
-  font-family: Georgia, serif;
+  font-family: var(--font-display);
   font-size: 25px;
   white-space: nowrap;
 }
@@ -58,16 +42,16 @@ button:focus-visible {
   vertical-align: -2px;
 }
 .crumb {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--line);
   padding-left: 25px;
   display: flex;
   align-items: center;
   gap: 11px;
-  color: var(--muted);
+  color: var(--ink-muted);
   font-size: 13px;
 }
 .crumb span {
-  color: var(--text);
+  color: var(--ink);
 }
 .top-actions {
   margin-left: auto;
@@ -83,7 +67,7 @@ button:focus-visible {
   justify-content: center;
   gap: 8px;
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   border: 0;
 }
 .top-actions button {
@@ -93,11 +77,11 @@ button:focus-visible {
 }
 .top-actions .outline,
 .top-actions .theme-btn {
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
 }
 .top-actions .outline {
-  border-color: var(--text);
+  border-color: var(--ink);
 }
 main {
   max-width: 1320px;
@@ -117,12 +101,11 @@ main {
 }
 .page-title h1 {
   font:
-    48px/1 Georgia,
-    serif;
+    48px/1 var(--font-display);
   margin: 8px 0;
 }
 .page-title p {
-  color: var(--muted);
+  color: var(--ink-muted);
   font-size: 16px;
   margin: 0;
 }
@@ -147,12 +130,12 @@ main {
   display: block;
 }
 .player strong {
-  font-family: Georgia, serif;
+  font-family: var(--font-display);
   font-size: 18px;
 }
 .player small {
   font-size: 11px;
-  color: var(--muted);
+  color: var(--ink-muted);
   margin-top: 1px;
 }
 .avatar {
@@ -171,7 +154,7 @@ main {
 .player-tag {
   font-size: 9px;
   letter-spacing: 0.12em;
-  color: var(--muted);
+  color: var(--ink-muted);
   margin-left: auto;
 }
 .board-wrap {
@@ -185,7 +168,7 @@ main {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  color: var(--muted);
+  color: var(--ink-muted);
   font-size: 10px;
   font-weight: 700;
   padding-bottom: 23px;
@@ -209,7 +192,7 @@ main {
   position: absolute;
   left: 50%;
   transform: translate(-50%, 50%);
-  background: var(--mint);
+  background: var(--action);
   color: #10291d;
   border-radius: 5px;
   padding: 4px;
@@ -283,7 +266,7 @@ main {
   display: grid;
   grid-template-rows: repeat(8, 1fr);
   font-size: 11px;
-  color: var(--muted);
+  color: var(--ink-muted);
   align-items: center;
 }
 .files {
@@ -293,15 +276,15 @@ main {
   text-align: center;
   align-items: end;
   font-size: 11px;
-  color: var(--muted);
+  color: var(--ink-muted);
 }
 .white-player {
   padding-top: 14px;
 }
 .controls {
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: var(--panel);
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -319,14 +302,14 @@ main {
 .controls .play {
   width: 39px;
   height: 39px;
-  background: var(--mint);
+  background: var(--action);
   color: #11271d;
   border-radius: 50%;
 }
 .control-divider {
   height: 25px;
   width: 1px;
-  background: var(--border);
+  background: var(--line);
 }
 .current-move {
   font-size: 12px;
@@ -340,15 +323,14 @@ main {
   min-width: 0;
 }
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 11px;
   overflow: hidden;
 }
 .panel h2 {
   font:
-    23px/1.1 Georgia,
-    serif;
+    23px/1.1 var(--font-display);
   margin: 4px 0 0;
 }
 .panel-heading {
@@ -356,7 +338,7 @@ main {
   justify-content: space-between;
   align-items: center;
   padding: 18px 20px 15px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .accuracy {
   display: flex;
@@ -366,7 +348,7 @@ main {
   text-align: center;
 }
 .accuracy div + div {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--line);
 }
 .accuracy small,
 .accuracy strong {
@@ -374,7 +356,7 @@ main {
 }
 .accuracy small {
   font-size: 11px;
-  color: var(--muted);
+  color: var(--ink-muted);
 }
 .accuracy strong {
   font-size: 16px;
@@ -390,7 +372,7 @@ main {
   flex-direction: column;
   justify-content: space-between;
   font-size: 10px;
-  color: var(--muted);
+  color: var(--ink-muted);
   padding: 0 9px 0 0;
 }
 .graph svg {
@@ -402,12 +384,12 @@ main {
   display: flex;
   justify-content: space-between;
   padding: 5px 20px 14px 51px;
-  color: var(--muted);
+  color: var(--ink-muted);
   font-size: 10px;
 }
 .coach-panel {
   padding: 17px 19px;
-  background: linear-gradient(120deg, var(--panel), #241f25);
+  background: linear-gradient(120deg, var(--surface), #241f25);
 }
 .light .coach-panel {
   background: linear-gradient(120deg, #fffef9, #fff1ec);
@@ -419,7 +401,7 @@ main {
 }
 .coach-heading h2 {
   font-size: 21px;
-  color: var(--coral);
+  color: var(--warning-ink);
 }
 .coach-icon {
   display: grid;
@@ -427,14 +409,14 @@ main {
   width: 32px;
   height: 32px;
   flex: none;
-  background: var(--coral);
+  background: var(--warning-ink);
   border-radius: 50%;
   color: #17221e;
   font-weight: 800;
 }
 .loss {
   margin-left: auto;
-  background: var(--coral);
+  background: var(--warning-ink);
   color: #26302b;
   padding: 4px 7px;
   border-radius: 6px;
@@ -445,21 +427,21 @@ main {
   font-size: 13px;
   line-height: 1.5;
   margin: 13px 0;
-  color: var(--text);
+  color: var(--ink);
 }
 .coach-panel .best-move {
-  color: var(--muted);
+  color: var(--ink-muted);
 }
 .coach-panel .notice {
-  color: var(--mint);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 .retry {
   width: 100%;
   border: 0;
   border-radius: 7px;
-  background: var(--mint);
-  color: #143226;
+  background: var(--action);
+  color: var(--on-action);
   padding: 11px;
   font-weight: 700;
   display: flex;
@@ -471,7 +453,7 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--muted);
+  color: var(--ink-muted);
   font-size: 11px;
   min-height: 0;
 }
@@ -481,7 +463,7 @@ main {
 .analysis-status button {
   background: transparent;
   border: 0;
-  color: var(--mint);
+  color: var(--accent-ink);
   font-size: 11px;
   cursor: pointer;
 }
@@ -490,7 +472,7 @@ main {
   align-items: center;
   justify-content: space-between;
   padding: 15px 19px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .filters {
   display: flex;
@@ -500,13 +482,13 @@ main {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   font-size: 10px;
   font-weight: 700;
   padding: 7px 9px;
 }
 .filters button.active {
-  background: var(--mint);
+  background: var(--action);
   color: #122b20;
 }
 .move-list {
@@ -521,9 +503,9 @@ main {
   width: 100%;
   text-align: left;
   border: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   padding: 8px;
   font-size: 12px;
 }
@@ -536,14 +518,14 @@ main {
 }
 .move-number,
 .move-label {
-  color: var(--muted);
+  color: var(--ink-muted);
 }
 .move-score {
-  color: var(--coral);
+  color: var(--warning-ink);
   text-align: right;
 }
 .empty {
-  color: var(--muted);
+  color: var(--ink-muted);
   font-size: 12px;
 }
 .expand,
@@ -552,13 +534,13 @@ main {
 }
 footer {
   text-align: center;
-  color: var(--muted);
+  color: var(--ink-muted);
   font-size: 9px;
   letter-spacing: 0.16em;
   padding: 36px 0;
 }
 footer span {
-  color: var(--mint);
+  color: var(--accent-ink);
   padding: 0 8px;
 }
 @media (max-width: 850px) {
@@ -668,7 +650,7 @@ footer span {
   }
 }
 .opening {
-  color: var(--mint);
+  color: var(--accent-ink);
   font-size: 11px;
   margin-top: 9px;
 }
@@ -700,8 +682,8 @@ footer span {
   place-items: center;
 }
 .promotion-box {
-  background: var(--panel);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 20px;
   text-align: center;
@@ -711,10 +693,10 @@ footer span {
   margin: 12px 0;
 }
 .promotion-box button {
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--canvas);
+  color: var(--ink);
   padding: 5px;
 }
 .promotion-box > div button {
@@ -742,15 +724,15 @@ footer span {
   padding-top: 8px;
 }
 .variations button {
-  color: var(--muted);
-  background: var(--panel);
-  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 7px;
   padding: 5px 9px;
   font-size: 12px;
 }
 .variations button:hover {
-  color: var(--text);
+  color: var(--ink);
 }
 .analysis-status button {
   min-height: 30px;
@@ -775,8 +757,8 @@ main {
 }
 .top-actions button:hover,
 .controls button:not(.play):hover {
-  background: color-mix(in srgb, var(--panel) 82%, var(--mint));
-  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 82%, var(--action));
+  border-radius: var(--control-radius);
 }
 @media (max-width: 680px) {
   .page-title {

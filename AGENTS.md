@@ -2,6 +2,8 @@
 
 OpenChess is a static React and TypeScript chess review app. Work from the repository root with Node.js 24 and the pnpm version pinned in `package.json`. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification commands.
 
+For frontend changes, follow the [OpenChess design system](docs/design/README.md). For visual alternatives, use the project-local [designs skill](.agents/skills/designs/SKILL.md).
+
 ## Game Review work
 
 Before changing analysis, grading, coaching, turning points, retry, or their review UI and benchmarks, read [the Game Review guide](docs/game-review/README.md) and [current status](docs/game-review/STATUS.md). In the same change, update STATUS.md with the outcome, evidence or checks run, outstanding gaps, and next task. Update the design, research inventory, or roadmap when the change affects them. Keep review progress in that folder. When integrating concurrent work, reconcile the handoff with the latest main branch.

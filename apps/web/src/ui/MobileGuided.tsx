@@ -7,7 +7,6 @@ import {
   List,
   MoreHorizontal,
   RotateCcw,
-  Sparkles,
 } from 'lucide-react';
 import { Piece } from './Piece';
 import { BoardArrow } from './BoardArrow';
@@ -133,40 +132,6 @@ export function MobileGuided(p: Props) {
           <strong>{valueLabel}</strong>
           <span>WHITE</span>
         </div>
-        <section className="guided-coach">
-          <div className="guided-coach-title">
-            <span className="guided-symbol">
-              {p.isRetrying ? (
-                <Sparkles size={17} />
-              ) : review?.label?.toLowerCase().includes('blunder') ? (
-                '??'
-              ) : (
-                '!'
-              )}
-            </span>
-            <div>
-              <strong>
-                {p.isRetrying
-                  ? 'Find a better move'
-                  : review
-                    ? review.label[0].toUpperCase() + review.label.slice(1)
-                    : 'Starting position'}
-                {!p.isRetrying && node?.san ? ` · ${node.san}` : ''}
-              </strong>
-            </div>
-            {review?.loss != null &&
-              review.loss > 0 &&
-              review.label !== 'book' &&
-              !p.isRetrying && <b>−{Math.abs(review.loss).toFixed(1)} pp</b>}
-          </div>
-          <p role="status" aria-live="polite">
-            {p.notice ||
-              (p.isRetrying
-                ? 'Select a piece, then choose a square.'
-                : review?.coach ||
-                  'Step through your game to discover the moments that mattered.')}
-          </p>
-        </section>
         <div className="guided-player">
           <span className="guided-avatar black-avatar" />
           <strong>{p.black || 'Black'}</strong>
@@ -220,6 +185,31 @@ export function MobileGuided(p: Props) {
           <strong>{p.white || 'White'}</strong>
           <small>WHITE</small>
         </div>
+        <section className="guided-coach">
+          <div className="guided-coach-title">
+            <div>
+              <strong>
+                {p.isRetrying
+                  ? 'Find a better move'
+                  : review
+                    ? review.label[0].toUpperCase() + review.label.slice(1)
+                    : 'Starting position'}
+                {!p.isRetrying && node?.san ? ` · ${node.san}` : ''}
+              </strong>
+            </div>
+            {review?.loss != null &&
+              review.loss > 0 &&
+              review.label !== 'book' &&
+              !p.isRetrying && <b>−{Math.abs(review.loss).toFixed(1)} pp</b>}
+          </div>
+          <p role="status" aria-live="polite">
+            {p.notice ||
+              (p.isRetrying
+                ? 'Select a piece, then choose a square.'
+                : review?.coach ||
+                  'Step through your game to discover the moments that mattered.')}
+          </p>
+        </section>
         {!p.isRetrying && (
           <div className="guided-scrubber">
             <button
