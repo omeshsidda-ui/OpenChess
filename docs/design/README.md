@@ -17,3 +17,5 @@ Reuse [Piece](../../apps/web/src/ui/Piece.tsx), [BoardArrow](../../apps/web/src/
 Use the same game and move when comparing screenshots. Check desktop, 390 × 844 and a shorter phone in both themes. Inspect long coach text, legal destinations, retry, promotion, move lists and keyboard focus. Run the desktop and mobile browser suites. Record real iPhone Safari separately from desktop Chromium viewport checks.
 
 For requests for visual alternatives use the repository's [designs skill](../../.agents/skills/designs/SKILL.md). It renders the actual app. For mobile decisions, also inspect the actual phone viewport. The skill and its MIT license are copied from [David Ondrej’s pinned revision](https://github.com/davidondrej/skills/tree/e358988f76eb6b257efdcad51409e6003189383e/skills/designs).
+
+Use the project-local [Impeccable skill](../../.agents/skills/impeccable/SKILL.md) for design critique and audits. Installed from [upstream revision ea6c3684](https://github.com/pbakaus/impeccable/tree/ea6c368455ab63a77ae59aabe933fa560691c019) using its manual Codex installation.
