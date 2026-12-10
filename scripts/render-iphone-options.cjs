@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { chromium, devices } = require('playwright-core');
-const output = 'docs/design/iphone-studies';
+const output = '/tmp/iphone-studies';
 const options = [
   ['scoresheet', ['#f7f8fa','#fff','#191c20','#52606d','#c5ccd4','#244dd8','#fff','#dce1e7','#8394a6','#aac2ff'], `
     .guided-header {border-bottom:2px solid var(--ink)}
@@ -40,7 +40,7 @@ const options = [
   fs.mkdirSync(output,{recursive:true});
   const browser=await chromium.launch();
   try {
-    const page=await browser.newPage({...devices['iPhone 13'],defaultBrowserType:undefined,deviceScaleFactor:2});
+    const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:844},deviceScaleFactor:2});
     await page.goto('http://127.0.0.1:3000');
     await page.getByRole('button',{name:/Scholar/}).click();
     await page.getByRole('button',{name:'Start review',exact:true}).click();
@@ -70,6 +70,9 @@ const options = [
       assert.equal(await page.locator('.guided-board button').count(),64);
       const board=await page.locator('.guided-board').boundingBox(),footer=await page.locator('.guided-controls').boundingBox();
       assert.ok(board.y+board.height<=footer.y+1 && footer.y+footer.height<=page.viewportSize().height+1);
+      const panel=await page.locator('.guided-coach p').boundingBox();
+      assert.ok(panel.y+panel.height<=footer.y+1,name+' coach must fit');
+      await page.locator('.guided-strip .active').evaluate(el=>{el.parentElement.scrollLeft=el.offsetLeft-el.parentElement.offsetLeft-el.parentElement.clientWidth/2+el.offsetWidth/2});
       await page.screenshot({path:output+'/'+name+'.png'});
       await style.evaluate(el=>el.remove());
     }

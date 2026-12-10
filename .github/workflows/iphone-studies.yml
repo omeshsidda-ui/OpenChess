@@ -30,13 +30,9 @@ jobs:
           node scripts/render-iphone-options.cjs
       - name: Save screenshots and project-local skill
         run: |
-          git switch -c design/iphone-studies 9ea92b62a5bcb18491a2bea55573dcf8d51b3ca4
-          git clone --quiet https://github.com/pbakaus/impeccable /tmp/impeccable
-          git -C /tmp/impeccable checkout --quiet ea6c368455ab63a77ae59aabe933fa560691c019
-          cp -R /tmp/impeccable/.agents/skills/impeccable .agents/skills/
-          cp /tmp/impeccable/LICENSE .agents/skills/impeccable/LICENSE
-          if [ -f /tmp/impeccable/NOTICE ]; then cp /tmp/impeccable/NOTICE .agents/skills/impeccable/NOTICE; fi
-          printf '\nUse the project-local [Impeccable skill](../../.agents/skills/impeccable/SKILL.md) for design critique and audits. Installed from [upstream revision ea6c3684](https://github.com/pbakaus/impeccable/tree/ea6c368455ab63a77ae59aabe933fa560691c019) using its manual Codex installation.\n' >> docs/design/README.md
-          git add docs/design .agents/skills/impeccable
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add four iPhone review design studies and Impeccable skill'
+          git fetch origin design/iphone-studies
+          git switch -c design/iphone-studies FETCH_HEAD
+          cp /tmp/iphone-studies/*.png docs/design/iphone-studies/
+          git add docs/design/iphone-studies
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Frame mobile comparisons at full 390 by 844 viewport'
           git push origin HEAD:refs/heads/design/iphone-studies
