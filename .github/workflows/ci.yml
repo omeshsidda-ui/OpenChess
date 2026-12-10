@@ -25,6 +25,7 @@ jobs:
             sleep 1
           done
           pnpm test:browser
+          pnpm test:browser:mobile
       - uses: actions/upload-artifact@v4
         with:
           name: openchess-static

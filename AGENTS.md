@@ -1,0 +1,29 @@
+# OpenChess coding guide
+
+OpenChess is a static React and TypeScript chess review app. Work from the repository root with Node.js 24 and the pnpm version pinned in `package.json`. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification commands.
+
+## Where changes belong
+
+| Area | Entry point | Responsibility |
+| --- | --- | --- |
+| Chess rules | `packages/core/src/index.ts` | Parse PGN/FEN and variations, model the move tree, and apply legal moves |
+| Evaluation | `packages/engine-uci/src/index.ts` and `worker.ts` | Run cancellable position searches in browser workers |
+| Review | `packages/review-engine/src/index.ts` | Turn evaluations into classifications, accuracy, turning points, and coaching |
+| App | `apps/web/src/App.tsx` | Coordinate the active game, review, persistence, sharing, and responsive UI |
+| Browser tests | `tests/browser/` | Exercise the desktop workspace and the mobile review flow against a running app |
+
+Read [the web guide](apps/web/AGENTS.md) when editing the app. Keep chess rules, evaluation, and review logic in their existing packages so the web app can reuse them across layouts.
+
+## Contracts to preserve
+
+- Move nodes carry a FEN and parent/child links. The first child continues the mainline. Use the existing immutable move-tree operations for branching and legal moves. Keep SAN for display and coordinate moves for the engine and replay.
+- Engine scores use White's perspective. Centipawns and mate scores are distinct, and mate zero represents terminal checkmate. Follow the engine [scoring contract](packages/engine-uci/README.md) when changing evaluation or review logic.
+- Analysis runs in the browser. Preserve worker cancellation and disposal when a search is superseded. Keep external requests scoped to the existing provider imports and optional Lichess evaluation.
+- Keep static hosting under a repository subpath working. Preserve compatibility with existing share links and locally saved games when changing data formats.
+- Preserve attribution for the pinned CC0 openings dataset and review the license of any new runtime dependency. The build generates third-party notices.
+
+## Before handing off
+
+- Run `pnpm typecheck` and the relevant Vitest suite for code changes. Run `pnpm build` for changes that affect runtime or packaging.
+- For UI and navigation changes, run both browser suites. Verify the affected flow at desktop and phone widths, including browser Back when navigation changes.
+- Use deterministic fixtures for chess and provider behavior. Report which checks ran, any remaining verification gaps, and the affected flow.

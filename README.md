@@ -37,7 +37,7 @@ pnpm check:licenses
 pnpm build
 ```
 
-With the app running, use `pnpm test:browser` with Chromium installed. Set `CHROMIUM` to the browser executable when needed. The smoke runner is in [tests/browser](tests/browser).
+With the app running, use `pnpm test:browser` with Chromium installed. Set `CHROMIUM` to the browser executable when needed. Use `pnpm test:browser:mobile` to exercise the mobile review flow. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and [AGENTS.md](AGENTS.md) for the code map.
 
 ## Next review pass
 

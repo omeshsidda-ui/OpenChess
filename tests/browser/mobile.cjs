@@ -1,4 +1,4 @@
-// Run against the development server with: node tests/browser/mobile.cjs
+// Run against a running app with: pnpm test:browser:mobile
 // BASE_URL, PLAYWRIGHT_CORE, and CHROMIUM may override the defaults.
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
@@ -10,7 +10,9 @@ const out = '/tmp/openchess-qa/screenshots';
 fs.mkdirSync(out, { recursive: true });
 (async () => {
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+    executablePath:
+      process.env.CHROMIUM ||
+      (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
     args: ['--no-sandbox'],
   });
   try {

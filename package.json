@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:licenses": "node scripts/licenses.mjs",
-    "test:browser": "node tests/browser/smoke.cjs"
+    "test:browser": "node tests/browser/smoke.cjs",
+    "test:browser:mobile": "node tests/browser/mobile.cjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
