@@ -6,6 +6,8 @@ For frontend changes, follow the approved [Match Report design system](docs/desi
 
 ## Game Review work
 
+Our goal is a free, open-source Game Review covering every player-facing capability of Chess.com Game Review, including paid capabilities, with comparable or better measured quality. Follow the [parity research plan](docs/game-review/PARITY-RESEARCH-PLAN.md) to document coverage and gaps. Extend the review where player testing supports an improvement. Use the approved OpenChess design language.
+
 Before changing analysis, grading, coaching, turning points, retry, or their review UI and benchmarks, read [the Game Review guide](docs/game-review/README.md) and [current status](docs/game-review/STATUS.md). In the same change, update STATUS.md with the outcome, evidence or checks run, outstanding gaps, and next task. Update the design, research inventory, or roadmap when the change affects them. Keep review progress in that folder. When integrating concurrent work, reconcile the handoff with the latest main branch.
 
 ## Where changes belong

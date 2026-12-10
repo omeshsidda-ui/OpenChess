@@ -12,6 +12,10 @@ Match Report is the adopted interface. On phones the coach appears before the bo
 
 The previously recorded Chromium run under `/OpenChess/` reached its first evaluation in about 0.31 seconds and finished a 16-ply fixture in about 3.66 seconds on the development machine. The recorded mobile check used a 390 × 844 viewport. Neither result establishes real-phone performance. The [Match Report CI run](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48564742300) passed typechecking, unit tests, production build, and desktop and mobile Chromium smoke checks, including font loading and decoding all twelve Spatial pieces. Physical iPhone Safari remains unverified.
 
-## Next task
+## Research handoff
+
+Three GPT-6 Luna planning agents contributed scope, screen documentation and benchmark work packages. The [parity research plan](PARITY-RESEARCH-PLAN.md) is ready. The feature inventory and platform walkthroughs are pending. The next research task is the pilot game with dated source records and a screen-by-screen trace.
+
+## Next engineering task
 
 Confirm Match Report and the new Spatial pieces on iPhone Safari, including a short viewport, both themes, and a long explanation. Then create a reproducible endgame retry fixture with two drawing moves and a plausible losing move. Record the FEN including the halfmove clock, move history if relevant, all three moves, and tablebase outcomes from the mover’s perspective. Exercise the current retry flow and capture the observed verdicts before changing it. The next implementation should credit both draws and show how the losing move is punished. [Acceptance criteria](ROADMAP.md)
