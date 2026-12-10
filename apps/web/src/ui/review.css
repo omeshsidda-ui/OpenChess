@@ -97,7 +97,7 @@ main {
   font-size: 9px;
   letter-spacing: 0.16em;
   font-weight: 700;
-  color: #8dbda4;
+  color: var(--accent-ink);
 }
 .page-title h1 {
   font:
@@ -193,7 +193,7 @@ main {
   left: 50%;
   transform: translate(-50%, 50%);
   background: var(--action);
-  color: #10291d;
+  color: var(--on-action);
   border-radius: 5px;
   padding: 4px;
   font-size: 10px;
@@ -220,16 +220,16 @@ main {
   justify-content: center;
 }
 .square-light {
-  background: #eee9d5;
+  background: var(--board-light);
 }
 .square-dark {
-  background: #748b6c;
+  background: var(--board-dark);
 }
 .square.last-square {
-  background: #d5a276;
+  background: var(--board-last);
 }
 .square.selected {
-  box-shadow: inset 0 0 0 4px #9de4ba;
+  box-shadow: inset 0 0 0 4px var(--board-outline);
 }
 .piece {
   width: 88%;
@@ -237,18 +237,6 @@ main {
   position: relative;
   z-index: 1;
   filter: drop-shadow(0 1px 0 #0005);
-}
-.piece.w g {
-  fill: #f6f2df;
-  stroke: #17231d;
-}
-.piece.b g {
-  fill: #19211d;
-  stroke: #0b100d;
-}
-.piece.b path,
-.piece.b circle {
-  stroke: #0b100d;
 }
 .destination {
   position: absolute;
@@ -303,7 +291,7 @@ main {
   width: 39px;
   height: 39px;
   background: var(--action);
-  color: #11271d;
+  color: var(--on-action);
   border-radius: 50%;
 }
 .control-divider {
@@ -389,10 +377,10 @@ main {
 }
 .coach-panel {
   padding: 17px 19px;
-  background: linear-gradient(120deg, var(--surface), #241f25);
+  background: var(--surface);
 }
 .light .coach-panel {
-  background: linear-gradient(120deg, #fffef9, #fff1ec);
+  background: var(--surface);
 }
 .coach-heading {
   display: flex;
@@ -411,13 +399,13 @@ main {
   flex: none;
   background: var(--warning-ink);
   border-radius: 50%;
-  color: #17221e;
+  color: var(--on-action);
   font-weight: 800;
 }
 .loss {
   margin-left: auto;
   background: var(--warning-ink);
-  color: #26302b;
+  color: var(--on-action);
   padding: 4px 7px;
   border-radius: 6px;
   font-size: 12px;
@@ -489,7 +477,7 @@ main {
 }
 .filters button.active {
   background: var(--action);
-  color: #122b20;
+  color: var(--on-action);
 }
 .move-list {
   max-height: 185px;
@@ -510,11 +498,11 @@ main {
   font-size: 12px;
 }
 .move-row.current {
-  background: #3b302f;
+  background: var(--tint);
   border-radius: 5px;
 }
 .light .move-row.current {
-  background: #f4dfd5;
+  background: var(--tint);
 }
 .move-number,
 .move-label {
@@ -664,8 +652,8 @@ footer span {
   top: 2px;
   z-index: 3;
   border-radius: 50%;
-  background: #ff907d;
-  color: #17231d;
+  background: var(--action);
+  color: var(--on-action);
   font-size: 10px;
   font-weight: 800;
   min-width: 16px;
@@ -712,7 +700,7 @@ footer span {
   inset: 0;
   width: 100%;
   height: 100%;
-  color: #f5ad5b;
+  color: var(--board-arrow);
   opacity: 0.86;
   pointer-events: none;
   z-index: 3;
@@ -741,7 +729,7 @@ footer span {
 .light .analysis-status button,
 .light .opening,
 .light .coach-panel .notice {
-  color: #206447;
+  color: var(--accent-ink);
 }
 .page-title {
   padding-top: 26px;
@@ -774,4 +762,19 @@ main {
   .white-player {
     padding-top: 8px;
   }
+}
+
+.chessboard, .guided-board {
+  outline: 1px solid var(--board-outline);
+  border-radius: 3px;
+  isolation: isolate;
+}
+.piece { object-fit: contain; pointer-events: none; user-select: none; }
+.square:focus-visible { outline: 3px dashed #38271e; outline-offset: -4px; z-index: 4; }
+.square:has(.piece) .destination {
+  width: 92%; height: 92%; background: transparent;
+  border: 4px solid #58412bb3;
+}
+.current-move, .move-number, .move-score, .files, .ranks {
+  font-family: var(--font-notation);
 }

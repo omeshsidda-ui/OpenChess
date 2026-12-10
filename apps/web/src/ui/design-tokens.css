@@ -1,31 +1,59 @@
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-SemiBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
-  --canvas: #111916;
-  --surface: #1b2520;
-  --line: #39473e;
-  --ink: #f5f4ea;
-  --ink-muted: #b1beb4;
-  --action: #a8dfb7;
-  --on-action: #152d1e;
-  --accent-ink: #a8dfb7;
-  --warning-ink: #ffa58d;
-  --focus-ring: #a9e4cb;
+  color-scheme: light;
+  --canvas: #faf6ef;
+  --surface: #fffbf5;
+  --line: #c8b9a9;
+  --ink: #271f1a;
+  --ink-muted: #67584c;
+  --action: #a03922;
+  --on-action: #fffaf5;
+  --accent-ink: var(--action);
+  --warning-ink: var(--action);
+  --focus-ring: #84351e;
+  --tint: color-mix(in srgb, var(--action) 12%, var(--surface));
+  --board-light: #e5d9c6;
+  --board-dark: #aa8c74;
+  --board-last: #ebbb82;
+  --board-outline: #6b4e3b;
+  --board-arrow: #553624;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --control-radius: 8px;
+  --control-radius: 6px;
   --touch-target: 44px;
-  --font-ui: system-ui, sans-serif;
-  --font-display: Georgia, serif;
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: var(--font-ui);
+  --font-notation: "IBM Plex Mono", ui-monospace, monospace;
 }
-
-.light {
-  --canvas: #f3f4ed;
-  --surface: #fffef9;
-  --line: #c9d3c8;
-  --ink: #1b2a21;
-  --ink-muted: #54665a;
-  --action: #a1d8b1;
-  --accent-ink: #306543;
-  --warning-ink: #9d402e;
-  --focus-ring: #185d41;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #211c19;
+  --surface: #2d2622;
+  --line: #594a40;
+  --ink: #faf1e5;
+  --ink-muted: #c4b3a3;
+  --action: #eda387;
+  --on-action: #312018;
+  --focus-ring: #ffc2a1;
 }

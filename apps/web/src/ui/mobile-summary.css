@@ -68,7 +68,7 @@
   height: 6px;
   width: 6px;
   border-radius: 50%;
-  background: #a9dfae;
+  background: var(--action);
 }
 .ms-intro h1 {
   font-family: var(--font-display);
@@ -102,10 +102,10 @@
   height: 40px;
   display: grid;
   place-items: center;
-  background: #32483a;
+  background: var(--tint);
   border-radius: 9px;
   font-size: 25px;
-  color: #c9ebc8;
+  color: var(--ink);
 }
 .ms-opening div:nth-child(2) {
   display: grid;
@@ -190,7 +190,7 @@
   stroke-linejoin: round;
 }
 .ms-graph-dot {
-  fill: #e38c79;
+  fill: var(--action);
   stroke: var(--canvas);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
@@ -245,7 +245,7 @@
 }
 .ms-moments i {
   font-style: normal;
-  color: #eaa08b;
+  color: var(--warning-ink);
 }
 .ms-moments svg {
   color: var(--ink-muted);
@@ -341,8 +341,8 @@
   width: 23px;
   height: 23px;
   border-radius: 6px;
-  background: #334c3a;
-  color: #a9e4b5;
+  background: var(--tint);
+  color: var(--ink);
   font-size: 11px;
   font-weight: 800;
 }
@@ -378,8 +378,8 @@
   height: 50px;
   border: 0;
   border-radius: 10px;
-  background: #b7e3b9;
-  color: #1c3022;
+  background: var(--action);
+  color: var(--on-action);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -402,7 +402,7 @@
 }
 .ms-intro h1 span {
   color: var(--ink-muted);
-  font: 400 0.55em system-ui;
+  font: 400 0.55em var(--font-ui);
 }
 .ms-intro h1 {
   font-size: 28px;

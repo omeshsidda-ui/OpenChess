@@ -39,6 +39,7 @@ export function MobileGuided(p: Props) {
   }, [node?.fen]);
   const index = p.mainline.indexOf(p.currentId);
   const review = p.review.moves[p.currentId];
+  const canRetry = Boolean(review?.bestMove && review.loss != null && review.loss >= 7 && review.label !== 'book');
   const pvMove = p.evaluation?.pv?.[0];
   const arrowMove =
     !p.isRetrying &&
@@ -120,6 +121,31 @@ export function MobileGuided(p: Props) {
         </button>
       </header>
       <div className="guided-body">
+        <section className="guided-coach">
+          <div className="guided-coach-title">
+            <div>
+              <strong>
+                {p.isRetrying
+                  ? 'Find a better move'
+                  : review
+                    ? review.label[0].toUpperCase() + review.label.slice(1)
+                    : 'Starting position'}
+                {!p.isRetrying && node?.san ? ` · ${node.san}` : ''}
+              </strong>
+            </div>
+            {review?.loss != null &&
+              review.loss > 0 &&
+              review.label !== 'book' &&
+              !p.isRetrying && <b>−{Math.abs(review.loss).toFixed(1)} pp</b>}
+          </div>
+          <p role="status" aria-live="polite">
+            {p.notice ||
+              (p.isRetrying
+                ? 'Select a piece, then choose a square.'
+                : review?.coach ||
+                  'Step through your game to discover the moments that mattered.')}
+          </p>
+        </section>
         <div className="guided-eval">
           <span>BLACK</span>
           <div className="guided-eval-track">
@@ -185,31 +211,6 @@ export function MobileGuided(p: Props) {
           <strong>{p.white || 'White'}</strong>
           <small>WHITE</small>
         </div>
-        <section className="guided-coach">
-          <div className="guided-coach-title">
-            <div>
-              <strong>
-                {p.isRetrying
-                  ? 'Find a better move'
-                  : review
-                    ? review.label[0].toUpperCase() + review.label.slice(1)
-                    : 'Starting position'}
-                {!p.isRetrying && node?.san ? ` · ${node.san}` : ''}
-              </strong>
-            </div>
-            {review?.loss != null &&
-              review.loss > 0 &&
-              review.label !== 'book' &&
-              !p.isRetrying && <b>−{Math.abs(review.loss).toFixed(1)} pp</b>}
-          </div>
-          <p role="status" aria-live="polite">
-            {p.notice ||
-              (p.isRetrying
-                ? 'Select a piece, then choose a square.'
-                : review?.coach ||
-                  'Step through your game to discover the moments that mattered.')}
-          </p>
-        </section>
         {!p.isRetrying && (
           <div className="guided-scrubber">
             <button
@@ -268,15 +269,12 @@ export function MobileGuided(p: Props) {
           </>
         ) : (
           <>
-            {review?.bestMove &&
-              review.loss != null &&
-              review.loss >= 7 &&
-              review.label !== 'book' && (
-                <button className="guided-secondary" onClick={p.onRetry}>
+            {canRetry && (
+                <button className="guided-primary" onClick={p.onRetry}>
                   <RotateCcw size={16} /> Retry mistake
                 </button>
               )}
-            <button className="guided-primary" onClick={p.onNextKey}>
+            <button className={canRetry ? 'guided-secondary' : 'guided-primary'} onClick={p.onNextKey}>
               {p.hasNextKey ? 'Next key move' : 'Finish review'}{' '}
               <ChevronRight size={17} />
             </button>

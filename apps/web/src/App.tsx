@@ -36,7 +36,7 @@ export default function App() {
     source?: ImportedGame['source'];
   }>({ id: demoId, pgn: demoPgn });
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    localStorage.getItem('openchess-theme') === 'light' ? 'light' : 'dark',
+    localStorage.getItem('openchess-theme') === 'dark' ? 'dark' : 'light',
   );
   const [isImportOpen, setImportOpen] = useState(false);
   const [retry, setRetry] = useState<{ parentId: string; best: string }>();
@@ -80,6 +80,9 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content', theme === 'light' ? '#faf6ef' : '#211c19',
+    );
     localStorage.setItem('openchess-theme', theme);
   }, [theme]);
 

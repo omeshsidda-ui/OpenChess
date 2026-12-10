@@ -2,7 +2,7 @@
 
 OpenChess is a static React and TypeScript chess review app. Work from the repository root with Node.js 24 and the pnpm version pinned in `package.json`. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification commands.
 
-For frontend changes, follow the [OpenChess design system](docs/design/README.md). For visual alternatives, use the project-local [designs skill](.agents/skills/designs/SKILL.md).
+For frontend changes, follow the approved [Match Report design system](docs/design/README.md). For visual alternatives, use the project-local [designs skill](.agents/skills/designs/SKILL.md).
 
 ## Game Review work
 
