@@ -1,28 +1,12 @@
 .guided {
-  --bg: #0c131c;
-  --panel: #151e28;
-  --border: #34404c;
-  --muted: #a7b2bc;
-  --text: #f5f2e7;
-  --mint: #98e2bc;
-  --coral: #ff907d;
   position: fixed;
   inset: 0;
   z-index: 5;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--canvas);
+  color: var(--ink);
   display: flex;
   flex-direction: column;
-  font-family: system-ui, sans-serif;
-}
-.guided.light {
-  --bg: #edf0e8;
-  --panel: #fffef9;
-  --border: #ccd4ca;
-  --muted: #62716b;
-  --text: #1d302a;
-  --mint: #76cfa0;
-  --coral: #cf6655;
+  font-family: var(--font-ui);
 }
 .guided button {
   font: inherit;
@@ -35,11 +19,11 @@
   align-items: center;
   gap: 12px;
   padding: 0 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .guided-header button {
   border: 0;
-  color: var(--text);
+  color: var(--ink);
   background: transparent;
   padding: 5px;
 }
@@ -52,12 +36,11 @@
 }
 .guided-header strong {
   font:
-    700 19px Georgia,
-    serif;
+    700 19px var(--font-display);
 }
 .guided-header small {
   font-size: 10px;
-  color: var(--muted);
+  color: var(--ink-muted);
   margin-top: 3px;
 }
 .guided-body {
@@ -75,14 +58,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted);
+  color: var(--ink-muted);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.06em;
   padding: 2px 1px 8px;
 }
 .guided-eval strong {
-  color: var(--text);
+  color: var(--ink);
   font-size: 11px;
   letter-spacing: 0;
 }
@@ -95,31 +78,18 @@
 }
 .guided-eval-track div {
   height: 100%;
-  background: var(--mint);
+  background: var(--action);
   border-radius: 10px;
 }
 .guided-coach {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  padding: var(--space-3) 0;
   margin-bottom: 8px;
 }
 .guided-coach-title {
   display: flex;
   align-items: center;
   gap: 9px;
-}
-.guided-symbol {
-  width: 29px;
-  height: 29px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--coral);
-  color: #18251d;
-  font-weight: 800;
-  flex: none;
 }
 .guided-coach-title div {
   flex: 1;
@@ -132,25 +102,24 @@
 .guided-coach-title small {
   font-size: 8px;
   letter-spacing: 0.12em;
-  color: var(--muted);
+  color: var(--ink-muted);
   font-weight: 700;
 }
 .guided-coach-title strong {
   font:
-    700 16px Georgia,
-    serif;
-  color: var(--coral);
+    700 16px var(--font-display);
+  color: var(--ink);
   margin-top: 2px;
 }
 .guided-coach-title b {
   font-size: 10px;
-  color: var(--coral);
+  color: var(--warning-ink);
 }
 .guided-coach p {
   font-size: 11px;
   line-height: 1.35;
   margin: 7px 0;
-  color: var(--text);
+  color: var(--ink);
 }
 .guided-coach-actions {
   display: flex;
@@ -164,8 +133,8 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  background: var(--mint);
-  color: #143226;
+  background: var(--action);
+  color: var(--on-action);
   border: 0;
   border-radius: 5px;
   font-size: 10px;
@@ -174,8 +143,8 @@
 }
 .guided-coach-actions button + button {
   background: transparent;
-  color: var(--mint);
-  border: 1px solid var(--border);
+  color: var(--accent-ink);
+  border: 1px solid var(--line);
 }
 .guided-player {
   height: 27px;
@@ -187,7 +156,7 @@
 }
 .guided-player small {
   font-size: 8px;
-  color: var(--muted);
+  color: var(--ink-muted);
   margin-left: auto;
   letter-spacing: 0.1em;
 }
@@ -214,7 +183,7 @@
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   text-align: center;
-  color: var(--muted);
+  color: var(--ink-muted);
   font-size: 9px;
   width: min(100%, calc(100dvh - 340px));
   align-self: center;
@@ -233,16 +202,16 @@
 .guided-strip button {
   flex: none;
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  color: var(--text);
+  color: var(--ink);
   padding: 5px 9px;
   font-size: 11px;
 }
 .guided-strip button.active {
-  background: var(--mint);
-  color: #143226;
-  border-color: var(--mint);
+  background: var(--action);
+  color: var(--on-action);
+  border-color: var(--action);
   font-weight: 700;
 }
 .guided-strip small {
@@ -255,13 +224,13 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  border-top: 1px solid var(--border);
-  background: var(--panel);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
   padding: 0 12px max(0px, env(safe-area-inset-bottom));
 }
 .guided-controls button {
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   border: 0;
   display: flex;
   align-items: center;
@@ -272,8 +241,8 @@
   width: 20px;
 }
 .guided-controls .guided-moves {
-  background: var(--mint);
-  color: #143226;
+  background: var(--action);
+  color: var(--on-action);
   border-radius: 7px;
   gap: 6px;
   font-size: 12px;
@@ -337,8 +306,8 @@
 .guided-controls .guided-primary {
   flex: 1;
   max-width: 260px;
-  background: var(--mint);
-  color: #143226;
+  background: var(--action);
+  color: var(--on-action);
   border-radius: 7px;
   gap: 7px;
   font-size: 13px;
@@ -346,7 +315,7 @@
   padding: 11px 14px;
 }
 .guided-controls .guided-secondary {
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 7px;
   font-size: 12px;
   font-weight: 700;
@@ -387,7 +356,7 @@
   display: grid;
   place-items: center;
   border: 0;
-  color: var(--text);
+  color: var(--ink);
   background: transparent;
   min-width: 32px;
   min-height: 40px;
@@ -396,8 +365,8 @@
   opacity: 0.3;
 }
 .guided-coach p {
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: 15px;
+  line-height: 1.45;
 }
 .guided-controls .guided-secondary {
   gap: 5px;
@@ -406,4 +375,11 @@
 @media (max-height: 720px) {
   .guided-board, .guided-files { width: min(100%, calc(100dvh - 335px)); }
   .guided-scrubber { flex-shrink: 0; }
+}
+
+.guided-header button,
+.guided-controls button,
+.guided-scrubber > button {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
 }

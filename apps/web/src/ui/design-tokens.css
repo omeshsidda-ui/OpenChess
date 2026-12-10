@@ -1,0 +1,31 @@
+:root {
+  --canvas: #111916;
+  --surface: #1b2520;
+  --line: #39473e;
+  --ink: #f5f4ea;
+  --ink-muted: #b1beb4;
+  --action: #a8dfb7;
+  --on-action: #152d1e;
+  --accent-ink: #a8dfb7;
+  --warning-ink: #ffa58d;
+  --focus-ring: #a9e4cb;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --control-radius: 8px;
+  --touch-target: 44px;
+  --font-ui: system-ui, sans-serif;
+  --font-display: Georgia, serif;
+}
+
+.light {
+  --canvas: #f3f4ed;
+  --surface: #fffef9;
+  --line: #c9d3c8;
+  --ink: #1b2a21;
+  --ink-muted: #54665a;
+  --action: #a1d8b1;
+  --accent-ink: #306543;
+  --warning-ink: #9d402e;
+  --focus-ring: #185d41;
+}
