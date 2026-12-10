@@ -25,3 +25,9 @@ The [Luna research snapshot](parity/README.md) contains six work packages, a sou
 ## Next engineering task
 
 Extend candidate grading beyond the single verified king-and-pawn position. Start with unseen positions with two drawing defenses and a plausible losing move. Compare same-budget candidate lines against independent tablebase outcomes, let players replay the punishment from their attempted move, and record false rejections. Then blind-test whether players recognize the same idea in a fresh position after OpenChess and Chess.com reviews. Physical iPhone Safari and direct competitor walkthroughs remain open. [Implementation order](parity/implementation-map.md)
+
+## Repository handoff
+
+All three design branches were previously merged through PRs #1–3. Main now also includes the iPhone study renderer and parity evidence pilot scripts. Their workflows run on manual dispatch. The renderer publishes screenshots as an Actions artifact. This integration changes tooling and leaves the next Game Review engineering task above in place.
+
+Six historical CI runs failed during Chromium dependency installation. Commit 9266feb pinned Ubuntu 24.04 and later runs passed. A separate failed PR #2 run exposed no job details. Consult the Actions check for the specific commit when investigating a red mark.

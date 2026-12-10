@@ -1,7 +1,6 @@
 name: Game Review evidence pilot
 on:
-  push:
-    branches: [research/parity-evidence-pilot]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

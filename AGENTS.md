@@ -35,3 +35,9 @@ Read [the web guide](apps/web/AGENTS.md) when editing the app. Keep chess rules,
 - Run `pnpm typecheck` and the relevant Vitest suite for code changes. Run `pnpm build` for changes that affect runtime or packaging.
 - For UI and navigation changes, run both browser suites. Verify the affected flow at desktop and phone widths, including browser Back when navigation changes.
 - Use deterministic fixtures for chess and provider behavior. Report which checks ran, any remaining verification gaps, and the affected flow.
+
+## Branches and GitHub checks
+
+Use main for direct updates when the owner requests them. Before creating a remote branch, check whether the work needs a pull request. Use manually dispatched workflows and downloadable artifacts for one-off previews or evidence collection. After integration, fetch main, verify each retired branch tip is its ancestor, and remove the merged branch when cleanup is authorized. Preserve any branch with new commits.
+
+Keep browser CI on the verified Ubuntu 24.04 runner. When changing the runner or Playwright version, verify Chromium installation with system dependencies and run both smoke suites against the production build. After pushing, check the GitHub Actions result for the exact commit. If it fails, inspect the first failing step and record the cause and fix in the handoff.
