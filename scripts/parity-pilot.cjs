@@ -7,7 +7,7 @@ const {chromium}=require('playwright-core');
  const log=async(id)=>console.log('PILOT',id,(await page.locator('body').innerText()).replace(/\s+/g,' ').slice(0,2400));
  await page.goto('http://127.0.0.1:3000');
  await btn('Import game').click();
- await page.getByPlaceholder(/\[White/).fill('[Event "Parity pilot"]\n[White "Pilot White"]\n[Black "Pilot Black"]\n[Result "0-1"]\n\n1. e4 e5 2. f3 Nc6 3. g4 Qh4# 0-1');
+ await page.getByPlaceholder(/\[White/).fill('[Event "Parity pilot"]\n[White "Pilot White"]\n[Black "Pilot Black"]\n[Result "0-1"]\n\n1. f3 e5 2. g4 Qh4# 0-1');
  await btn('Open game').click(); await btn('Start review').waitFor();
  await log('summary-early');await page.waitForTimeout(10000);await log('summary-settled');
  await btn('Start review').click();await page.locator('.guided-board').waitFor();await log('guided');
