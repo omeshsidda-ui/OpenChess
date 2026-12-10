@@ -132,7 +132,7 @@ const pgn =
     });
     await page.setViewportSize({ width: 375, height: 812 });
     await page.reload();
-    await page.getByRole('heading', { name: 'Game Review' }).first().waitFor();
+    await page.getByRole('heading', { name: 'Games' }).first().waitFor();
     const dimensions = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
       client: document.documentElement.clientWidth,

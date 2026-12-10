@@ -1,0 +1,135 @@
+// Run against the development server with: node tests/browser/mobile.cjs
+// BASE_URL, PLAYWRIGHT_CORE, and CHROMIUM may override the defaults.
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
+const pgn =
+  '[Event "Mobile smoke"]\n[White "Mobile White"]\n[Black "Mobile Black"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *';
+const out = '/tmp/openchess-qa/screenshots';
+fs.mkdirSync(out, { recursive: true });
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+    args: ['--no-sandbox'],
+  });
+  try {
+    for (const viewport of [
+      { width: 375, height: 667 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({
+        viewport,
+        permissions: ['clipboard-read', 'clipboard-write'],
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      const button = (name) => page.getByRole('button', { name, exact: true });
+      const noOverflow = async (label) => {
+        const size = await page.evaluate(() => ({
+          scroll: document.documentElement.scrollWidth,
+          client: document.documentElement.clientWidth,
+        }));
+        assert.ok(
+          size.scroll <= size.client,
+          `${label}: horizontal overflow ${JSON.stringify(size)}`,
+        );
+      };
+      try {
+        await page.goto(base);
+        await page.getByText('Games', { exact: true }).first().waitFor();
+        await noOverflow('games');
+        await page.screenshot({
+          path: `${out}/mobile-${viewport.width}-games.png`,
+          fullPage: true,
+        });
+        await page.getByRole('button', { name: /Scholar/ }).click();
+        await page.getByText('Game summary', { exact: true }).first().waitFor();
+        await noOverflow('summary');
+        await page.screenshot({
+          path: `${out}/mobile-${viewport.width}-summary.png`,
+          fullPage: true,
+        });
+        await button('Start review').click();
+        await page.locator('.guided-board').waitFor();
+        await noOverflow('guided');
+        await page.screenshot({
+          path: `${out}/mobile-${viewport.width}-guided.png`,
+          fullPage: true,
+        });
+        await button('Retry mistake').click();
+        await button('Exit retry').waitFor();
+        await button('Exit retry').click();
+        await button('Retry mistake').waitFor();
+        await button('Retry mistake').click();
+        await button('Reveal move').click();
+        await page.getByText(/g6/).first().waitFor();
+        await page.goBack();
+        await button('Retry mistake').waitFor();
+        await button('Retry mistake').click();
+        await button('g7 black p').click();
+        await button('g6').click();
+        await page
+          .getByText('Correct. You found the recommended move.')
+          .waitFor();
+        const board = await page.locator('.guided-board').boundingBox();
+        const controls = await page.locator('.guided-controls').boundingBox();
+        assert.ok(
+          board.y + board.height <= controls.y &&
+            controls.y + controls.height <= viewport.height + 1,
+        );
+        await button('Move list').click();
+        await page.getByRole('dialog', { name: 'Moves' }).waitFor();
+        await page.keyboard.press('Escape');
+        await page
+          .getByRole('dialog', { name: 'Moves' })
+          .waitFor({ state: 'hidden' });
+        await button('More options').click();
+        await button('Share').click();
+        const shared = await page.evaluate(async () =>
+          location.hash ? location.href : await navigator.clipboard.readText(),
+        );
+        assert.ok(shared.includes('#g='), 'shared URL contains game');
+        await page.goto(shared);
+        await page.locator('.guided-board').waitFor();
+        await page.getByRole('button', { name: 'Back', exact: true }).click();
+        await page.getByText('Game summary', { exact: true }).first().waitFor();
+        await page.getByRole('button', { name: 'Go back' }).click();
+        await page
+          .getByRole('heading', { name: 'Games', exact: true })
+          .waitFor();
+        await button('Import game').click();
+        await page.getByPlaceholder(/\[White/).fill(pgn);
+        await button('Open game').click();
+        await page.getByText('Game summary', { exact: true }).first().waitFor();
+        await page.getByText('Mobile White', { exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Go back' }).click();
+        await page
+          .getByRole('button', { name: /Mobile White.*Mobile Black/ })
+          .waitFor();
+        await page.screenshot({
+          path: `${out}/mobile-${viewport.width}-imported.png`,
+          fullPage: true,
+        });
+        assert.deepEqual(errors, []);
+      } catch (error) {
+        await page
+          .screenshot({
+            path: `${out}/mobile-${viewport.width}-failure.png`,
+            fullPage: true,
+          })
+          .catch(() => {});
+        throw error;
+      } finally {
+        await context.close();
+      }
+    }
+    console.log('PASS: mobile flows at 375×667 and 390×844');
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

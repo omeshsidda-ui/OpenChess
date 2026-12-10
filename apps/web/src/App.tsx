@@ -2,7 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
 import { reviewGame } from '@openchess/review-engine';
-import { ReviewWorkspace } from './ui/ReviewWorkspace';
+import { MobileGames } from './ui/MobileGames';
+import { MobileSummary } from './ui/MobileSummary';
+import { MobileGuided } from './ui/MobileGuided';
+import { MobileSheet } from './ui/MobileSheet';
+import { useMobileFlow } from './useMobileFlow';
+import {
+  ReviewWorkspace,
+  type ReviewWorkspaceProps,
+} from './ui/ReviewWorkspace';
 import { demoEvaluations, demoPgn, demoTree } from './demo';
 import { useAnalysis, type Evaluations } from './useAnalysis';
 import { ImportDialog } from './ImportDialog';
@@ -17,6 +25,9 @@ function errorText(error: unknown) {
 }
 
 export default function App() {
+  const flow = useMobileFlow();
+  const [pendingAnalysis, queueAnalysis] = useState<string>();
+  const retryOrigin = useRef<string | undefined>(undefined);
   const [tree, setTree] = useState<MoveTree>(demoTree);
   const [currentId, setCurrentId] = useState(demoNodes[6].id);
   const [game, setGame] = useState<{
@@ -104,9 +115,25 @@ export default function App() {
           depth: 0,
         };
     }
+    queueAnalysis(undefined);
+    if (window.matchMedia('(max-width: 680px)').matches) {
+      if (!clearHash) {
+        // Consume the deep link once. Internal Back entries must not reimport it.
+        history.replaceState(history.state, '', location.pathname + location.search);
+        flow.visit({ screen: 'summary' });
+      }
+      flow.visit(
+        { screen: clearHash ? 'summary' : 'guided' },
+        clearHash && history.state?.openChessScreen?.overlay === 'import',
+      );
+    }
     analysis.reset(id === demoId ? demoEvaluations() : imported);
     if (clearHash && location.hash)
-      history.replaceState(null, '', location.pathname + location.search);
+      history.replaceState(
+        history.state,
+        '',
+        location.pathname + location.search,
+      );
 
     if (id !== demoId) {
       if (!entry) {
@@ -134,9 +161,20 @@ export default function App() {
             typeof review.payload === 'object'
           ) {
             analysis.restore(review.payload as Evaluations);
+          } else if (
+            activeGame.current === id &&
+            window.matchMedia('(max-width: 680px)').matches
+          ) {
+            queueAnalysis(id);
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (
+            activeGame.current === id &&
+            window.matchMedia('(max-width: 680px)').matches
+          )
+            queueAnalysis(id);
+        });
     }
   }
 
@@ -178,6 +216,11 @@ export default function App() {
         }
         setNotice('Correct. You found the recommended move.');
         setRetry(undefined);
+        if (flow.mobile && retryOrigin.current) {
+          setCurrentId(retryOrigin.current);
+          flow.back('guided');
+          return;
+        }
       } else {
         setNotice('');
       }
@@ -191,6 +234,8 @@ export default function App() {
   function startRetry() {
     const best = report.moves[current.id]?.bestMove;
     if (!best || !current.parentId) return;
+    retryOrigin.current = current.id;
+    if (flow.mobile) flow.visit({ screen: 'guided', overlay: 'retry' });
     setRetry({ parentId: current.parentId, best });
     setCurrentId(current.parentId);
     setNotice('Find the better move. Select a piece, then its destination.');
@@ -207,7 +252,7 @@ export default function App() {
         setNotice('Game link copied.');
       } catch {
         setNotice('Game link is in the address bar.');
-        history.replaceState(null, '', url.href);
+        history.replaceState(history.state, '', url.href);
       }
     } catch {
       setNotice('This game could not be copied as a link.');
@@ -236,39 +281,118 @@ export default function App() {
     );
   }
 
+  useEffect(() => {
+    if (pendingAnalysis !== game.id) return;
+    queueAnalysis(undefined);
+    analyze();
+  }, [pendingAnalysis, game.id]);
+
+  useEffect(() => {
+    if (flow.mobile && flow.route.overlay !== 'retry' && retry) {
+      setCurrentId(retryOrigin.current ?? current.id);
+      setRetry(undefined);
+      setNotice('');
+    }
+  }, [flow.route, flow.mobile, retry]);
+
+  function showImport() {
+    if (flow.mobile)
+      flow.visit(
+        { screen: flow.route.screen, overlay: 'import' },
+        Boolean(flow.route.overlay),
+      );
+    else setImportOpen(true);
+  }
+  function showMove(id: string) {
+    navigate(id);
+    flow.visit({ screen: 'guided' }, flow.route.screen === 'guided');
+  }
+  const keys = nodes.filter((node) => report.turningPoints.includes(node.id));
+  const nextKey = keys.find(
+    (node) => nodes.indexOf(node) > nodes.indexOf(current),
+  );
+  const props: ReviewWorkspaceProps = {
+    nodes: tree.nodes,
+    currentId: current.id,
+    mainline: nodes.map((node) => node.id),
+    review: report,
+    evaluation: analysis.evaluations[current.id],
+    evaluations: analysis.evaluations,
+    white: tree.tags.White ?? 'White',
+    black: tree.tags.Black ?? 'Black',
+    opening: book.name,
+    isRetrying: Boolean(retry),
+    notice,
+    analysisStatus: analysis.status,
+    analysisProgress: analysis.progress,
+    analysisError: analysis.error,
+    onAnalyze: analyze,
+    onCancel: analysis.cancel,
+    theme,
+    onNavigate: navigate,
+    onMove: move,
+    onRetry: startRetry,
+    onShare: () => void share(),
+    onImport: showImport,
+    onThemeChange: () =>
+      setTheme((value) => (value === 'dark' ? 'light' : 'dark')),
+  };
+  function reveal() {
+    if (!retry) return;
+    const played = playMove(tree, retry.parentId, retry.best);
+    setNotice(`Recommended move: ${played.tree.nodes[played.nodeId].san}.`);
+  }
+  const more = () => flow.visit({ screen: flow.route.screen, overlay: 'more' });
   return (
     <>
-      <ReviewWorkspace
-        nodes={tree.nodes}
-        currentId={current.id}
-        mainline={nodes.map((node) => node.id)}
-        review={report}
-        evaluation={analysis.evaluations[current.id]}
-        evaluations={analysis.evaluations}
-        theme={theme}
-        white={tree.tags.White ?? 'White'}
-        black={tree.tags.Black ?? 'Black'}
-        opening={book.name}
-        isRetrying={Boolean(retry)}
-        notice={notice}
-        analysisStatus={analysis.status}
-        analysisProgress={analysis.progress}
-        analysisError={analysis.error}
-        onAnalyze={analyze}
-        onCancel={analysis.cancel}
-        onNavigate={navigate}
-        onMove={move}
-        onRetry={startRetry}
-        onThemeChange={() =>
-          setTheme((value) => (value === 'dark' ? 'light' : 'dark'))
-        }
-        onImport={() => setImportOpen(true)}
-        onShare={() => void share()}
-      />
-      {isImportOpen && (
+      {!flow.mobile ? (
+        <ReviewWorkspace {...props} />
+      ) : flow.route.screen === 'games' ? (
+        <MobileGames
+          saved={saved}
+          onOpen={(entry) => open(entry.pgn, entry)}
+          onDemo={() => open(demoPgn, undefined, 6)}
+          onImport={showImport}
+          theme={theme}
+          onThemeChange={props.onThemeChange}
+        />
+      ) : flow.route.screen === 'summary' ? (
+        <MobileSummary
+          {...props}
+          onNavigate={showMove}
+          onMore={more}
+          onBack={() => flow.back('games')}
+          onStart={() => showMove(keys[0]?.id ?? nodes[1]?.id ?? root.id)}
+        />
+      ) : (
+        <MobileGuided
+          {...props}
+          onBack={() => flow.back('summary')}
+          onReveal={reveal}
+          onExitRetry={() => flow.back('guided')}
+          onMoves={() => flow.visit({ screen: 'guided', overlay: 'moves' })}
+          onMore={more}
+          hasNextKey={Boolean(nextKey)}
+          onNextKey={() =>
+            nextKey ? navigate(nextKey.id) : flow.back('summary')
+          }
+        />
+      )}
+      {flow.mobile &&
+        (flow.route.overlay === 'moves' || flow.route.overlay === 'more') && (
+          <MobileSheet
+            {...props}
+            kind={flow.route.overlay}
+            onNavigate={navigate}
+            onClose={() => flow.back(flow.route.screen)}
+          />
+        )}
+      {(flow.mobile ? flow.route.overlay === 'import' : isImportOpen) && (
         <ImportDialog
           saved={saved}
-          onClose={() => setImportOpen(false)}
+          onClose={() =>
+            flow.mobile ? flow.back(flow.route.screen) : setImportOpen(false)
+          }
           onDemo={() => open(demoPgn, undefined, 6)}
           onOpen={(pgn, entry) => {
             try {

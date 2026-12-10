@@ -150,3 +150,14 @@
   padding-left: 0;
   font-size: 0.9rem !important;
 }
+@media (max-width: 700px) {
+  .import-dialog { width:100%; max-width:none; height:100%; max-height:100dvh; margin:0; border:0; border-radius:0; }
+  .import-shell { min-height:100dvh; padding:24px 22px max(24px, env(safe-area-inset-bottom)); }
+  .import-header { margin-bottom:25px; }
+  .import-header h2 { font-size:32px; }
+  .import-tabs { flex-wrap:nowrap; overflow-x:auto; gap:0; margin:0 -2px 24px; }
+  .import-tabs button { flex:none; padding:12px 10px; }
+  .import-field textarea { min-height:220px; }
+  .import-primary { min-height:50px; margin-top:8px; }
+  .import-games { max-height:45dvh; }
+}
