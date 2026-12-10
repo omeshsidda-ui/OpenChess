@@ -39,11 +39,4 @@ pnpm build
 
 With the app running, use `pnpm test:browser` with Chromium installed. Set `CHROMIUM` to the browser executable when needed. Use `pnpm test:browser:mobile` to exercise the mobile review flow. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and [AGENTS.md](AGENTS.md) for the code map.
 
-## Next review pass
-
-The initial Chromium baseline used the browser smoke suite against a static build under `/OpenChess/`. Its 16-ply fixture showed a first evaluation in about 0.31 seconds and completed in about 3.66 seconds on the development machine. Treat this as a single-run baseline for comparisons on the same host. Mobile layout was checked at a 390 × 844 viewport.
-
-
-- Benchmark a pinned permissive WASM engine against the current local evaluator. Compare cold start, time to first score, full-review time, memory, and tactical agreement. Test a real iPhone in addition to desktop and mobile viewport emulation.
-- Add fixtures for quiet defensive moves, equivalent retry moves, endgame draws, and deeper-search label changes. Validate coaching against the replayable line before adding more motifs or special labels.
-- Use the browser smoke test as a regression gate for PGN import, cancellation, saved reviews, sharing, and narrow-screen navigation.
+See the [Game Review guide](docs/game-review/README.md) for the current status, research, design, and roadmap.

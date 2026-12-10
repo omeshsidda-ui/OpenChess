@@ -1,0 +1,16 @@
+# Review design
+
+## Current path from game to lesson
+
+1. The [core](../../packages/core/src/index.ts) parses PGN/FEN and preserves a move tree. Nodes carry positions and parent/child relationships. Use SAN for display and UCI coordinates for engine moves.
+2. The [worker interface](../../packages/engine-uci/src/index.ts) accepts a position, budget and optional history. Results carry White-centric centipawns or mate, depth and a principal variation. Preserve cancellation when the active game changes. A bare FEN cannot reconstruct repetition history.
+3. The [reviewer](../../packages/review-engine/src/index.ts) maps centipawns to a 0–100 score with `100 / (1 + exp(-0.00368208 * cp))`. Mate is handled separately. It compares adjacent positions from the mover’s perspective, clips improvements to zero loss, and assigns the first legal engine choice zero loss when scores exist. Book and unscored moves are excluded from accuracy. Per-side accuracy averages `100 * exp(-loss / 20)` over eligible moves. Loss of at least seven percentage points qualifies a turning point.
+4. The [app](../../apps/web/src/App.tsx) presents the report, replays lines, and stores reviews locally. Preserve saved games, share links, subpath hosting, and worker cancellation when introducing a new result format.
+
+## Proposed evolution
+
+Keep the existing input and board flow. Compare candidate moves from the same position with comparable search budgets. Record engine identity, search effort and score perspective alongside candidate lines. Distinguish exact tablebase outcomes from approximate search. If deeper search reverses a judgment, surface the uncertainty and avoid a categorical lesson.
+
+For each coaching claim, retain the played move, the alternative, the opponent’s reply and the shortest continuation that demonstrates the consequence. A fork detector can identify attacked targets. Claiming material gain also requires checking the defense and resulting balance. Replay from the correct starting position. Use a narrow factual explanation when the evidence supports only that.
+
+Evaluate candidate retries before rewarding them. The first milestone uses exact endgame outcomes. Later work must define and validate a tolerance for approximate engine scores. Keep analysis local by default and preserve compatibility when reading older persisted reports.
