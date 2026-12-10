@@ -1,0 +1,38 @@
+name: Render four iPhone design studies
+on:
+  push:
+    branches: [preview/render-iphone-studies]
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright-core install --with-deps chromium
+      - name: Render real app screens
+        run: |
+          mkdir -p /tmp/study-fonts apps/web/public/study-fonts
+          for family in sans mono; do
+            tarball=$(npm pack --silent --pack-destination /tmp/study-fonts "@fontsource/ibm-plex-$family")
+            tar -xzf "/tmp/study-fonts/$tarball" -C /tmp/study-fonts
+            cp /tmp/study-fonts/package/files/ibm-plex-$family-latin-{400,600}-normal.woff2 apps/web/public/study-fonts/
+          done
+          pnpm dev --host 127.0.0.1 > /tmp/openchess-vite.log 2>&1 &
+          for i in {1..50}; do if curl -sf http://127.0.0.1:3000 >/dev/null; then break; fi; sleep 1; done
+          node scripts/render-iphone-options.cjs
+      - name: Save screenshots and project-local skill
+        run: |
+          git fetch origin design/iphone-studies
+          git switch -c design/iphone-studies FETCH_HEAD
+          cp /tmp/iphone-studies/*.png docs/design/iphone-studies/
+          git add docs/design/iphone-studies
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Frame mobile comparisons at full 390 by 844 viewport'
+          git push origin HEAD:refs/heads/design/iphone-studies
