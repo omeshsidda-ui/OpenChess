@@ -4,7 +4,7 @@
 
 Give an implementer enough evidence to build and test a free OpenChess equivalent of every discoverable player-facing Chess.com Game Review capability. Include paid capabilities, differences across platforms and dependencies on adjacent products. Use the Match Report design language for OpenChess. Treat feature coverage, chess correctness, and whether the player learns from the review as three separate outcomes. Beyond-parity ideas get their own backlog.
 
-This is the plan for the research sprint. Its candidate topics are questions to investigate. The [current handoff](STATUS.md) records shipped OpenChess behavior. The [roadmap](ROADMAP.md) governs implementation.
+The [first research snapshot](parity/README.md) records results, fixtures and outstanding evidence. This is the plan for the research sprint. Its candidate topics are questions to investigate. The [current handoff](STATUS.md) records shipped OpenChess behavior. The [roadmap](ROADMAP.md) governs implementation.
 
 ## Orchestration
 
@@ -34,7 +34,7 @@ Also search official release videos by title and timestamp, and official iOS/And
 
 Starting points include the [Chess.com help center](https://support.chess.com/), [move-classification guide](https://support.chess.com/en/articles/8572705-how-are-moves-classified-what-is-a-blunder-or-brilliant-etc), [Game Review entry](https://www.chess.com/analysis), [membership comparison](https://www.chess.com/membership) and [OpenChess research inventory](RESEARCH.md). The earlier research pass encountered an access block on the classification article. Never infer a proprietary formula, engine budget, or coach implementation from a matching example. Link official illustrations and create original wireframes and OpenChess screenshots for the repo.
 
-**Pilot fixture.** Use `1. e4 e5 2. f3 Nc6 3. g4 Qh4# 0-1` to check move numbering, terminal mate, selected ply, suggested defense, retry and reopening. The board establishes the mate. Log the comparator’s label and suggested move only after observation. If a product declines to review a short game, document the boundary and continue the pilot on a longer fixture.
+**Pilot fixture.** Use `1. f3 e5 2. g4 Qh4# 0-1` and the negative control `1. e4 e5 2. f3 Nc6 3. g4 Qh4+ *` (only `Ke2` escapes) to check move numbering, terminal mate, selected ply, suggested defense, retry and reopening. The board establishes the mate. Log the comparator’s label and suggested move only after observation. If a product declines to review a short game, document the boundary and continue the pilot on a longer fixture.
 
 ## Implementation-ready record
 

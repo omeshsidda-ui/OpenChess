@@ -14,8 +14,8 @@ The previously recorded Chromium run under `/OpenChess/` reached its first evalu
 
 ## Research handoff
 
-Three GPT-6 Luna planning agents contributed scope, screen documentation and benchmark work packages. The [parity research plan](PARITY-RESEARCH-PLAN.md) is ready. The feature inventory and platform walkthroughs are pending. The next research task is the pilot game with dated source records and a screen-by-screen trace.
+The [Luna research snapshot](parity/README.md) contains six work packages, a source ledger, actual OpenChess walkthrough and independent ground truth. The [pilot](parity/pilot.md) confirmed the opening trap omission and pinned two valid drawing moves in a Black-to-move endgame. Public iOS/Android descriptions were verified. Current competitor tiers, exact screens and alternate retry behavior still need direct walkthroughs; record them using [the ledger](parity/sources.md).
 
 ## Next engineering task
 
-Confirm Match Report and the new Spatial pieces on iPhone Safari, including a short viewport, both themes, and a long explanation. Then create a reproducible endgame retry fixture with two drawing moves and a plausible losing move. Record the FEN including the halfmove clock, move history if relevant, all three moves, and tablebase outcomes from the mover’s perspective. Exercise the current retry flow and capture the observed verdicts before changing it. The next implementation should credit both draws and show how the losing move is punished. [Acceptance criteria](ROADMAP.md)
+Reproduce the all-book Fool’s Mate case through PGN import. Retain the opening name while surfacing 2.g4, showing the legal mate and taking the player to the losing decision. Ensure the companion position allows Ke2 and is never reported as terminal mate. Verify ordinary opening moves, empty accuracy and mobile navigation. Afterward use the pinned five-move fixture for equivalent retry acceptance. Real iPhone Safari validation of Match Report remains open. [Implementation order](parity/implementation-map.md)
