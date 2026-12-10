@@ -1,6 +1,6 @@
 # Game Review parity research · 10 December 2026
 
-**First engineering finding:** importing Fool’s Mate in OpenChess preserved the opening name but classified every move as book. The player reached Finish review without being shown why 2.g4 loses. Start with this reproducible failure; the next milestone already has an exact five-move retry fixture. [Pilot and fixtures](pilot.md)
+**First engineering finding:** importing Fool’s Mate in OpenChess preserved the opening name but classified every move as book. The player reached Finish review without being shown why 2.g4 loses. The pilot records the original behavior. The [current handoff](../STATUS.md) tracks the shipped trap fix and five-move retry lesson. [Pilot and fixtures](pilot.md)
 
 | Read this | Use it to |
 | --- | --- |

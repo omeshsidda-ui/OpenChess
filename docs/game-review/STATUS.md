@@ -2,13 +2,19 @@
 
 ## Shipped baseline
 
-Source inspection at [4df64e1](https://github.com/omeshsidda-ui/OpenChess/tree/4df64e12fc3e0de8ff859d62190e306dcf0146d0). The demo uses recorded results. Imported games receive a bounded browser search and selected turning points receive more time. The UI supports replay, retry, sharing and local saves. Retry checks the recommended move. Lichess imports can reuse provider evaluations. [App overview](../../README.md)
+Source inspection at [4df64e1](https://github.com/omeshsidda-ui/OpenChess/tree/4df64e12fc3e0de8ff859d62190e306dcf0146d0). The demo uses recorded results. Imported games receive a bounded browser search and selected turning points receive more time. The UI supports replay, retry, sharing and local saves. Ordinary retries check the recommended move. Lichess imports can reuse provider evaluations. [App overview](../../README.md)
 
-The original TypeScript evaluator returns a single line. The reviewer ranks qualifying moves by estimated loss and can describe a mating line, a fork or an immediate capture of the moved piece. Shallow search can change the verdict. Retry can reject an equally good move. [Engine contract](../../packages/engine-uci/README.md) · [Review code](../../packages/review-engine/src/index.ts)
+The original TypeScript evaluator returns a single line. The reviewer ranks qualifying moves by estimated loss and can describe a mating line, a fork or an immediate capture of the moved piece. Shallow search can change the verdict. Outside the verified drawing lesson, retry can still reject an equally good move. [Engine contract](../../packages/engine-uci/README.md) · [Review code](../../packages/review-engine/src/index.ts)
 
 Match Report is the adopted interface. On phones the coach appears before the board and retry is the primary action on mistakes. Desktop, mobile and promotion use locally bundled Spatial artwork. [Design rules and reference](../design/README.md)
 
+## Opening trap and drawing defense
+
+Opening recognition keeps the title while the sweep evaluates the decision immediately before a played checkmate. Importing Fool’s Mate surfaces 2.g4 and the played Qh4#. The Ke2 control stays nonterminal. For the [verified Black-to-move lesson](parity/pilot.md), local grading credits Kh6 and Kxg6 and identifies the promotion threat after any of the three losing king moves. These outcomes cover this exact position and halfmove clock. No general tablebase is bundled.
+
 ## Verification
+
+For this change, typechecking, 23 Vitest tests, the production build, the license check, and both Chromium browser suites passed. At 375 × 667 and 390 × 844 the production app imported Fool’s Mate, kept its opening title and opened guided review at 2.g4. The same suites imported the endgame lesson, tried a losing move, and accepted both draws. Unit tests cover all five legal moves and the Ke2 control.
 
 The previously recorded Chromium run under `/OpenChess/` reached its first evaluation in about 0.31 seconds and finished a 16-ply fixture in about 3.66 seconds on the development machine. The recorded mobile check used a 390 × 844 viewport. Neither result establishes real-phone performance. The [Match Report CI run](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48564742300) passed typechecking, unit tests, production build, and desktop and mobile Chromium smoke checks, including font loading and decoding all twelve Spatial pieces. Physical iPhone Safari remains unverified.
 
@@ -18,4 +24,4 @@ The [Luna research snapshot](parity/README.md) contains six work packages, a sou
 
 ## Next engineering task
 
-Reproduce the all-book Fool’s Mate case through PGN import. Retain the opening name while surfacing 2.g4, showing the legal mate and taking the player to the losing decision. Ensure the companion position allows Ke2 and is never reported as terminal mate. Verify ordinary opening moves, empty accuracy and mobile navigation. Afterward use the pinned five-move fixture for equivalent retry acceptance. Real iPhone Safari validation of Match Report remains open. [Implementation order](parity/implementation-map.md)
+Extend candidate grading beyond the single verified king-and-pawn position. Start with unseen positions with two drawing defenses and a plausible losing move. Compare same-budget candidate lines against independent tablebase outcomes, let players replay the punishment from their attempted move, and record false rejections. Then blind-test whether players recognize the same idea in a fresh position after OpenChess and Chess.com reviews. Physical iPhone Safari and direct competitor walkthroughs remain open. [Implementation order](parity/implementation-map.md)

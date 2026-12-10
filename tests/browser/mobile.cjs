@@ -114,6 +114,48 @@ fs.mkdirSync(out, { recursive: true });
           path: `${out}/mobile-${viewport.width}-imported.png`,
           fullPage: true,
         });
+        for (const lesson of [
+          {
+            moves: '1. f3 e5 2. g4 Qh4# 0-1',
+            target: /game continued with Qh4#/,
+          },
+          {
+            moves:
+              '[SetUp "1"]\n[FEN "8/8/6P1/7k/4K3/8/8/8 b - - 0 1"]\n\n1... Kg5 *',
+            target: /White can play g7/,
+          },
+        ]) {
+          await button('Import game').click();
+          await page.getByPlaceholder(/\[White/).fill(lesson.moves);
+          await button('Open game').click();
+          if (lesson.moves.startsWith('1.')) {
+            await page
+              .getByText(/Fool.s Mate/)
+              .first()
+              .waitFor();
+            await page
+              .getByRole('button', { name: /2\. g4/ })
+              .first()
+              .waitFor();
+          }
+          await button('Start review').click();
+          await page.getByText(lesson.target).first().waitFor();
+          if (lesson.moves.startsWith('[')) {
+            await button('Retry mistake').click();
+            await button('h5 black k').click();
+            await button('g4').click();
+            await page.getByText(/White can play g7/).waitFor();
+            await button('h5 black k').click();
+            await button('h6').click();
+            await page.getByText(/Kh6 draws/).waitFor();
+            await button('Retry mistake').click();
+            await button('h5 black k').click();
+            await button('g6 white p').click();
+            await page.getByText(/leaves bare kings/).waitFor();
+          }
+          await button('Back').click();
+          await button('Go back').click();
+        }
         assert.deepEqual(errors, []);
       } catch (error) {
         await page

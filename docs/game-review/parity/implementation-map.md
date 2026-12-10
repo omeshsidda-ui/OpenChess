@@ -20,4 +20,4 @@ Inspected release snapshot [1b84e05](https://github.com/omeshsidda-ui/OpenChess/
 3. Benchmark a pinned stronger engine and calibrate labels. Measure stability, compare favorable alternatives and ground coaching in playable continuations.
 4. Evaluate key-moment selection versus independent instructors before adding phase and performance estimates. Require held-out evidence for rating claims. [Evaluation](evaluation.md)
 
-Run typecheck, relevant unit tests and build for runtime changes, both browser suites for UI changes, and a physical-device check for claims about Safari. Record commands, fixtures and results in [status](../STATUS.md). The current research changes documentation only.
+Run typecheck, relevant unit tests and build for runtime changes, both browser suites for UI changes, and a physical-device check for claims about Safari. Record commands, fixtures and results in [status](../STATUS.md). The table above records the original research snapshot. The opening-trap fix and exact five-move retry lesson are implemented. See the current handoff for verification and remaining work.

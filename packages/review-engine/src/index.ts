@@ -192,6 +192,40 @@ function labelFor(loss: number, isBest: boolean): MoveLabel {
   return 'blunder';
 }
 
+// Verified five-move WDL lesson. See docs/game-review/parity/pilot.md.
+const defenseRoot = '8/8/6P1/7k/4K3/8/8/8 b - - 0';
+export function drawingDefense(fen: string, move: string) {
+  if (fen.split(' ').slice(0, 5).join(' ') !== defenseRoot) return null;
+  switch (move) {
+    case 'h5g6':
+      return {
+        draws: true,
+        explanation: 'Kxg6 removes the last pawn and leaves bare kings.',
+      };
+    case 'h5h6':
+      return {
+        draws: true,
+        explanation: 'Kh6 draws. The king attacks g6 and covers g7.',
+      };
+    case 'h5g5':
+    case 'h5g4':
+    case 'h5h4':
+      return {
+        draws: false,
+        explanation: 'White can play g7 and promote on the next move.',
+      };
+    default:
+      return null;
+  }
+}
+
+// Core generates SAN from legal moves. Confirm the final board independently.
+export function decisionBeforeMate(nodes: readonly ReviewNode[]) {
+  const last = nodes.at(-1);
+  if (nodes.length < 3 || !last?.san?.endsWith('#')) return undefined;
+  return new Chess(last.fen).isCheckmate() ? nodes.at(-2)?.id : undefined;
+}
+
 /** Review a chronological game, beginning with its starting position. */
 export function reviewGame(
   nodes: readonly ReviewNode[],
@@ -201,6 +235,7 @@ export function reviewGame(
   const moves: Record<string, MoveReview> = Object.create(null);
   const accuracy: Record<Color, number[]> = { w: [], b: [] };
   const turning: { id: string; loss: number; index: number }[] = [];
+  const mateDecision = decisionBeforeMate(nodes);
   for (let i = 1; i < nodes.length; i++) {
     const before = nodes[i - 1],
       after = nodes[i];
@@ -208,13 +243,26 @@ export function reviewGame(
     const prior = evaluations[before.id],
       current = evaluations[after.id];
     const beforeScore = score(prior, before.fen),
-      afterScore = score(current, after.fen);
+      afterScore =
+        after.id === mateDecision
+          ? mover === 'w'
+            ? 0
+            : 100
+          : score(current, after.fen);
+    const defense = after.uci && drawingDefense(before.fen, after.uci);
     const pv = prior?.pv ?? [];
     const legal = legalPV(before.fen, pv);
-    const bestMove = legal?.moves[0] ?? null;
+    const bestMove = defense
+      ? defense.draws
+        ? after.uci
+        : 'h5g6'
+      : (legal?.moves[0] ?? null);
     const isBest = !!bestMove && after.uci === bestMove;
-    const loss =
-      beforeScore === null || afterScore === null
+    const loss = defense
+      ? defense.draws
+        ? 0
+        : 50
+      : beforeScore === null || afterScore === null
         ? null
         : isBest
           ? 0
@@ -224,11 +272,12 @@ export function reviewGame(
                 (beforeScore - afterScore) * (mover === 'w' ? 1 : -1) * 100,
               ) / 100,
             );
-    const label = bookIds?.has(after.id)
-      ? 'book'
-      : loss === null
-        ? 'unscored'
-        : labelFor(loss, isBest);
+    const label =
+      bookIds?.has(after.id) && after.id !== mateDecision
+        ? 'book'
+        : loss === null
+          ? 'unscored'
+          : labelFor(loss, isBest);
     if (loss !== null && label !== 'book') {
       accuracy[mover].push(
         Math.max(0, Math.min(100, 100 * Math.exp(-loss / 20))),
@@ -240,6 +289,11 @@ export function reviewGame(
         ? tacticalCoach(before, after, pv, current?.pv ?? [], mover)
         : null;
     const coach =
+      (defense
+        ? defense.explanation
+        : after.id === mateDecision
+          ? `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`
+          : null) ??
       tactical ??
       (label === 'book'
         ? 'This move follows the opening book.'

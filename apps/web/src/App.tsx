@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
-import { reviewGame } from '@openchess/review-engine';
+import { decisionBeforeMate, drawingDefense, reviewGame } from '@openchess/review-engine';
 import { MobileGames } from './ui/MobileGames';
 import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
@@ -67,6 +67,8 @@ export default function App() {
       const match = openingLookup.lookupOpeningPosition(node.fen);
       if (match) name = `${match.eco} · ${match.name}`;
     }
+    const mateDecision = decisionBeforeMate(nodes);
+    if (mateDecision) openingMoves.delete(mateDecision);
     return { ids: openingMoves, name };
   }, [nodes, openingLookup]);
   const report = useMemo(
@@ -163,7 +165,12 @@ export default function App() {
             review.payload &&
             typeof review.payload === 'object'
           ) {
-            analysis.restore(review.payload as Evaluations);
+            const cached = review.payload as Evaluations;
+            const mateDecision = decisionBeforeMate(line);
+            const decision = line.findIndex(node => node.id === mateDecision);
+            if (decision > 0 && !cached[line[decision - 1].id]?.pv?.length)
+              queueAnalysis(id);
+            analysis.restore(cached);
           } else if (
             activeGame.current === id &&
             window.matchMedia('(max-width: 680px)').matches
@@ -211,17 +218,18 @@ export default function App() {
     try {
       const played = playMove(tree, current.id, uci);
       if (retry && retry.parentId === current.id) {
-        if (retry.best !== uci) {
+        const defense = drawingDefense(current.fen, uci);
+        if (defense ? !defense.draws : retry.best !== uci) {
           setNotice(
-            'That move is legal. Look for a reply that addresses the threat and try again.',
+            defense?.explanation ?? 'That move is legal. Try the recommended line or explore your move on the board.',
           );
           return;
         }
-        setNotice('Correct. You found the recommended move.');
+        setNotice(defense?.explanation ?? 'Correct. You found the recommended move.');
         setRetry(undefined);
-        if (flow.mobile && retryOrigin.current) {
+        if ((flow.mobile || defense) && retryOrigin.current) {
           setCurrentId(retryOrigin.current);
-          flow.back('guided');
+          if (flow.mobile) flow.back('guided');
           return;
         }
       } else {

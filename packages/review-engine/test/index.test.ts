@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { reviewGame, type Evaluation, type ReviewNode } from '../src/index';
+import {
+  drawingDefense,
+  reviewGame,
+  type Evaluation,
+  type ReviewNode,
+} from '../src/index';
 
 function game(ucis: string[], fen?: string): ReviewNode[] {
   const chess = new Chess(fen);
@@ -119,4 +124,29 @@ describe('reviewGame', () => {
     expect(reviewGame([], {}).turningPoints).toEqual([]);
     expect(reviewGame([], {}).accuracy).toEqual({ white: null, black: null });
   });
+});
+
+it('surfaces the losing book move only when the played reply really mates', () => {
+  const nodes = game(['f2f3', 'e7e5', 'g2g4', 'd8h4']);
+  const book = new Set(nodes.map((n) => n.id));
+  const report = reviewGame(nodes, { '2': ev(0, ['e2e4']) }, book);
+  expect(report.turningPoints).toEqual(['3']);
+  expect(report.moves['3'].coach).toContain('Qh4#');
+  expect(report.accuracy.black).toBeNull();
+  const control = game(['e2e4', 'e7e5', 'f2f3', 'b8c6', 'g2g4', 'd8h4']);
+  expect(new Chess(control.at(-1)!.fen).moves()).toEqual(['Ke2']);
+  const quiet = reviewGame(control, {}, new Set(control.map((n) => n.id)));
+  expect(quiet.turningPoints).toEqual([]);
+  expect(quiet.moves['5'].label).toBe('book');
+});
+
+it('grades all five legal defenses against the independently verified WDL lesson', () => {
+  const fen = '8/8/6P1/7k/4K3/8/8/8 b - - 0 1';
+  for (const move of new Chess(fen).moves({ verbose: true })) {
+    const draws = ['Kh6', 'Kxg6'].includes(move.san);
+    expect(drawingDefense(fen, move.lan)?.draws).toBe(draws);
+    const report = reviewGame(game([move.lan], fen), {});
+    expect(report.moves['1'].label).toBe(draws ? 'best' : 'blunder');
+  }
+  expect(drawingDefense(fen, 'h5h8')).toBeNull();
 });
