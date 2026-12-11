@@ -46,7 +46,10 @@ fs.mkdirSync(out, { recursive: true });
         await page.getByText('OpenChess', { exact: true }).first().waitFor();
         await noOverflow('games');
         await page.evaluate(() => document.fonts.ready);
-        const lastSample = await page.locator('.game-line').last().boundingBox();
+        const lastSample = await page
+          .locator('.game-line')
+          .last()
+          .boundingBox();
         const footer = await page.locator('.library-footer').boundingBox();
         assert.ok(
           lastSample.y + lastSample.height <= footer.y,
@@ -58,12 +61,42 @@ fs.mkdirSync(out, { recursive: true });
           fullPage: true,
         });
         await page.getByRole('button', { name: /Scholar/ }).click();
-        await page.getByText('Game summary', { exact: true }).first().waitFor();
+        await page
+          .getByRole('heading', { name: 'Game Review', exact: true })
+          .waitFor();
         await noOverflow('summary');
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-summary.png`,
           fullPage: true,
         });
+        await button('All move types').click();
+        assert.equal(await page.locator('.ms-grade').count(), 8);
+        await noOverflow('expanded grades');
+        await button('Show less').click();
+        const moment = page.locator('.ms-moments button').first();
+        const move = await moment.locator('strong').innerText();
+        await moment.click();
+        await page.locator('.guided-board').waitFor();
+        assert.equal(
+          (
+            await page.locator('.guided-strip button.active').textContent()
+          ).trim(),
+          move,
+        );
+        await page.goBack();
+        await button('Review ' + move).click();
+        await page.locator('.guided-board').waitFor();
+        assert.equal(
+          (
+            await page.locator('.guided-strip button.active').textContent()
+          ).trim(),
+          move,
+        );
+        await page.goBack();
+        await button('Explore from starting position').click();
+        await page.locator('.guided-board').waitFor();
+        await page.goBack();
+        await button('Start review').waitFor();
         await button('Start review').click();
         await page.locator('.guided-board').waitFor();
         await noOverflow('guided');
@@ -108,7 +141,9 @@ fs.mkdirSync(out, { recursive: true });
         await page.goto(shared);
         await page.locator('.guided-board').waitFor();
         await page.getByRole('button', { name: 'Back', exact: true }).click();
-        await page.getByText('Game summary', { exact: true }).first().waitFor();
+        await page
+          .getByRole('heading', { name: 'Game Review', exact: true })
+          .waitFor();
         await page.getByRole('button', { name: 'Go back' }).click();
         await page
           .getByRole('heading', { name: 'OpenChess', exact: true })
@@ -116,7 +151,9 @@ fs.mkdirSync(out, { recursive: true });
         await button('Review a Game').click();
         await page.getByPlaceholder(/\[White/).fill(pgn);
         await button('Open game').click();
-        await page.getByText('Game summary', { exact: true }).first().waitFor();
+        await page
+          .getByRole('heading', { name: 'Game Review', exact: true })
+          .waitFor();
         await page.getByText('Mobile White', { exact: true }).waitFor();
         await page.getByRole('button', { name: 'Go back' }).click();
         await page
@@ -176,9 +213,12 @@ fs.mkdirSync(out, { recursive: true });
         await noOverflow('drawing defense retry');
         await button('Back').click();
         await button('Go back').click();
-        await page.locator('.game-line').getByRole('button', {
-          name: /Drawing Defense White.*Drawing Defense Black/,
-        }).click();
+        await page
+          .locator('.game-line')
+          .getByRole('button', {
+            name: /Drawing Defense White.*Drawing Defense Black/,
+          })
+          .click();
         await button('Start review').click();
         await drawingRetry.checkDrawingRetry(page, { browserBack: true });
         assert.deepEqual(errors, []);

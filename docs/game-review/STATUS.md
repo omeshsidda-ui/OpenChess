@@ -4,6 +4,12 @@
 
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Track platform-specific gaps in [screen comparisons](parity/screens.md). Full parity remains unverified.
 
+## 2026-12-11 · Mobile Game Review summary
+
+The [summary comparison](parity/screens.md#s2-summary-comparison--11-december-2026) records the new reference and gaps. The coach highlights the highest-loss turning point when available. The filled graph, comparison columns, expandable grades, key moves and game counts reuse existing analysis. No scoring changes.
+
+Passed typecheck, 29 tests, license check, production build and both Chromium suites under /OpenChess/. Mobile checks include exact move selection from a marker and the key list, Back, starting position and grade expansion at 375 × 667 and 390 × 844. Also inspected saved light mode. Next, compare the same game on a physical phone and validate proposed skill and rating metrics before adding them.
+
 ## 2026-12-11 · Mobile design update
 
 Applied the approved Classic Refined and Modern Native combination across the library, import, summary, guided review, retry and move list. The sample review keeps its board aligned when entering retry at 390 × 844. Short phones reserve room for the move strip. Analysis and grading remain unchanged.

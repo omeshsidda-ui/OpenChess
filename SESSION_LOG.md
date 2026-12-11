@@ -90,3 +90,9 @@
 - Integrated the selected Classic Refined and Modern Native styles, updated the design guide and captures, and added a browser assertion that the sample list clears the footer. Preview-only data stays out of the app.
 - All 12 dark mobile captures matched the approved previews pixel for pixel on the final Chromium run at 390 × 844. Checked light mode and 375 × 667. Freed 12px for the move strip on short phones and confirmed no vertical overflow in the sample guided body or retry.
 - Node 24 and pnpm 11.25.0 passed typecheck, 29 tests, license checks, build and both Chromium suites including browser Back under /OpenChess/. Vite still warns about chunk sizes. Physical iPhone Safari and paid review comparisons remain open.
+
+## 2026-12-11 · Mobile Game Review summary
+
+- Reworked S2 only using the supplied summary references and bundled coach and pawn artwork. Updated the design captures and coverage notes. AGY assisted with the key moment and browser Back regression test.
+- Node 24 and pnpm 11.25.0 passed typecheck, 29 tests, license checks, production build and both Chromium suites on the subpath. Checked both themes and the expanded table. Vite still reports large chunks.
+- The games in the references differ. Same-game scoring comparison, physical Safari, Brilliant, Great, Skills, Game Rating and advanced grades remain open. The two secondary Vercel projects previously expected public instead of apps/web/dist. Verify the main open-chess deployment separately.

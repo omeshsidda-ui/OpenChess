@@ -22,6 +22,12 @@ The eight supplied 588 × 1280 captures show the iOS interface. App version, tie
 | S1 Settings and import | Photos 2–3 inform list navigation. Photo 4 shows profile grouping. | Account, premium and social sections omitted. Provider and PGN forms need direct comparison. |
 | S2–S6 Review | Photos 5, 6 and 8 show computer play, live play and matchmaking. They inform board, player and coach presentation. | Paid review layout, timing, gestures, completion and retry remain unverified. |
 
+## S2 summary comparison · 11 December 2026
+
+A second set of portrait screenshots shows OpenChess before the update (1–2) and the upper and lower Game Review summary (4 and 3, 625 × 1280 dark mobile captures). Platform, build, subscription tier and effective viewport are unconfirmed. The games differ, so these images establish layout only.
+
+The [updated summary](../../design/screens/summary.png) and [expanded breakdown](../../design/screens/summary-expanded.png) show the Scholar’s Mate sample in Chromium at 390 × 844. The coach, graph, player columns, centered move badges and fixed action follow the reference. OpenChess uses local pawn artwork, outlines the higher accuracy and shows a turning point explanation. The chart shortcut opens the starting position and the gear opens review options. Skills, Brilliant, Great, game rating and phase grades remain gaps. The lower section shows key moves and observed game counts. No locked stats or new game action.
+
 ## Initial evidence
 
 | Surface | Chess.com evidence | OpenChess evidence |
