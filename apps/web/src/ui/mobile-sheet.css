@@ -8,11 +8,11 @@
   padding: 10px 20px max(20px, env(safe-area-inset-bottom));
   border: 1px solid var(--line);
   border-bottom: 0;
-  border-radius: 20px 20px 0 0;
-  background: var(--surface);
   color: var(--ink);
   overflow: auto;
   box-shadow: 0 -12px 50px #0006;
+  border-radius: 22px 22px 0 0;
+  background: var(--surface);
 }
 .mobile-sheet::backdrop {
   background: #0009;
@@ -32,8 +32,8 @@
 }
 .mobile-sheet-header h2 {
   margin: 0;
-  font:
-    850 20px var(--font-display);
+  font: 850 20px var(--font-display);
+  font-size: 19px;
 }
 .mobile-sheet button {
   color: inherit;
@@ -102,4 +102,8 @@
 }
 .mobile-sheet-variation {
   margin-left: auto;
+}
+.mobile-sheet-actions button {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
 }

@@ -45,6 +45,13 @@ fs.mkdirSync(out, { recursive: true });
         await page.goto(base);
         await page.getByText('OpenChess', { exact: true }).first().waitFor();
         await noOverflow('games');
+        await page.evaluate(() => document.fonts.ready);
+        const lastSample = await page.locator('.game-line').last().boundingBox();
+        const footer = await page.locator('.library-footer').boundingBox();
+        assert.ok(
+          lastSample.y + lastSample.height <= footer.y,
+          'The last sample game should fit above the fixed footer',
+        );
         await checkLibrary(page, pgn);
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-games.png`,

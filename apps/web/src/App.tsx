@@ -120,7 +120,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'light' ? '#f4f3ef' : '#22211f');
+      ?.setAttribute('content', theme === 'light' ? '#f4f3ef' : '#201f1d');
     localStorage.setItem('openchess-theme', theme);
   }, [theme]);
 

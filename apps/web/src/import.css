@@ -608,3 +608,127 @@
     flex: 1;
   }
 }
+
+@media (max-width: 680px) {
+  .import-dialog {
+    background: var(--screen-background);
+    color: var(--ink);
+  }
+
+  :root .import-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 1px #ffffff65,
+      0 3px var(--action-edge),
+      0 4px 7px #0002;
+    text-shadow: 0 1px 2px #2237135e;
+    border-radius: 13px;
+    font-weight: 880;
+    letter-spacing: -0.15px;
+  }
+
+  .import-header h2 {
+    font-size: 18px;
+    font-weight: 850;
+  }
+
+  .import-shell {
+    padding-inline: 16px;
+    gap: 18px;
+  }
+
+  .import-header {
+    position: relative;
+    justify-content: center;
+    height: 44px;
+  }
+
+  .import-icon {
+    position: absolute;
+    right: 0;
+  }
+
+  .import-tabs {
+    background: var(--well);
+    border-radius: 13px;
+    border: none;
+    flex-shrink: 0;
+  }
+
+  .import-tabs button {
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  .import-tabs button[aria-pressed='true'] {
+    background: var(--selected-tab);
+    box-shadow: none;
+    color: var(--active-tab);
+  }
+
+  .import-form {
+    gap: 19px;
+  }
+
+  .import-field {
+    gap: 12px;
+  }
+
+  .import-field-label {
+    font-size: 15px;
+  }
+
+  .import-field-bar {
+    gap: 12px;
+  }
+
+  .import-tool {
+    border-radius: 11px;
+    box-shadow: 0 2px 2px #0002;
+  }
+
+  .import-field textarea {
+    background: var(--surface);
+    border-radius: 14px;
+    padding-block: 15px;
+  }
+
+  .import-field input[type='text'] {
+    background: var(--surface);
+    border-radius: 14px;
+    padding-block: 15px;
+  }
+
+  .import-games {
+    border-radius: 14px;
+    background: var(--surface);
+  }
+
+  .import-games li button {
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    padding: 14px;
+  }
+
+  .import-games li {
+    margin: 0;
+  }
+
+  .import-players {
+    font-size: 13px;
+  }
+
+  .import-result-badge {
+    border-radius: 7px;
+  }
+
+  .import-demo {
+    color: var(--accent-ink);
+    font-size: 14px;
+  }
+
+  .import-field textarea:focus-visible {
+    outline-offset: -2px;
+  }
+}

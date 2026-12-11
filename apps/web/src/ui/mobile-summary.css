@@ -2,13 +2,12 @@
   --ms-plot-bg: color-mix(in srgb, var(--canvas) 78%, var(--surface));
   --ms-eval-white: #eeece6;
   --ms-eval-black: #171614;
-
-  background: var(--canvas);
-  color: var(--ink);
   min-height: 100dvh;
   font-family: var(--font-ui);
   padding-bottom: calc(76px + env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
+  background: var(--screen-background);
+  color: var(--ink);
 }
 
 .mobile-summary.light {
@@ -36,13 +35,14 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  height: calc(50px + env(safe-area-inset-top));
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: env(safe-area-inset-top) 8px 0;
-  background: var(--canvas);
   border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+  border: 0;
+  height: calc(48px + env(safe-area-inset-top));
 }
 
 .ms-header button {
@@ -70,9 +70,9 @@
 }
 
 .ms-header strong {
-  font-size: 17px;
-  font-weight: 800;
   letter-spacing: -0.01em;
+  font-size: 18px;
+  font-weight: 850;
 }
 
 .ms-progress {
@@ -93,21 +93,29 @@
   padding: 10px 12px 12px;
   display: flex;
   flex-direction: column;
+  padding-inline: 16px;
+  padding-top: 0;
   gap: 10px;
 }
 
 /* Matchup header */
 .ms-intro {
   padding: 2px 0 2px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 0;
 }
 
 .ms-intro h1 {
   margin: 0 0 3px;
-  font-size: 18px;
   line-height: 1.2;
-  letter-spacing: -0.02em;
   font-weight: 800;
   overflow-wrap: anywhere;
+  letter-spacing: -0.4px;
+  font-size: 18px;
+  margin-bottom: 1px;
 }
 
 .ms-intro h1 span {
@@ -120,21 +128,21 @@
 .ms-intro p {
   margin: 0;
   color: var(--ink-muted);
-  font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 13px;
 }
 
 /* Card sections */
 .ms-section {
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 10px;
   margin: 0;
+  padding: 14px;
+  border-radius: 16px;
+  border: 0;
 }
 
 .ms-section-heading {
@@ -147,10 +155,10 @@
 
 .ms-section-heading h2 {
   margin: 0;
-  font-size: 13px;
   font-weight: 800;
-  letter-spacing: -0.01em;
   line-height: 1.2;
+  font-size: 16px;
+  letter-spacing: -0.35px;
 }
 
 .ms-hint {
@@ -163,24 +171,25 @@
 .ms-player-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 11px;
 }
 
 .ms-player-grid > div {
-  background: var(--canvas);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 9px 10px;
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   column-gap: 8px;
-  row-gap: 6px;
   align-items: center;
   min-width: 0;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 15px;
+  padding: 12px;
+  row-gap: 8px;
 }
 
 .ms-player-grid > div.is-leader {
-  border-color: var(--action);
+  background: var(--leader);
+  border-color: #94bd554f;
 }
 
 .ms-piece {
@@ -211,30 +220,30 @@
 }
 
 .ms-player-grid small {
-  font-size: 9px;
   letter-spacing: 0.1em;
   color: var(--ink-muted);
   font-weight: 800;
   line-height: 1.1;
+  font-size: 10px;
 }
 
 .ms-player-grid strong {
-  font-size: 12px;
   font-weight: 800;
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 14px;
 }
 
 .ms-player-grid b {
   grid-column: 1 / -1;
-  font-size: 25px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   padding-top: 2px;
+  font-size: 28px;
 }
 
 .ms-player-grid > div.is-leader b {
@@ -243,10 +252,10 @@
 
 .ms-acc-track {
   grid-column: 1 / -1;
-  height: 4px;
   border-radius: 999px;
   background: var(--tint);
   overflow: hidden;
+  height: 5px;
 }
 
 .ms-acc-track span {
@@ -257,7 +266,7 @@
 }
 
 .ms-player-grid > div.is-leader .ms-acc-track span {
-  background: var(--action);
+  background: var(--action-top);
 }
 
 /* Evaluation Graph */
@@ -284,11 +293,11 @@
 }
 
 .ms-chart {
-  height: 88px;
   position: relative;
-  background: var(--ms-plot-bg);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  background: var(--plot);
+  border-radius: 9px;
+  height: 79px;
 }
 
 .ms-chart svg {
@@ -360,17 +369,21 @@
 
 /* Key Moments */
 .ms-moments {
-  margin-top: 8px;
-  padding-top: 8px;
   border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 1px;
 }
 
 .ms-moments > span {
   display: block;
-  font-size: 9px;
-  letter-spacing: 0.1em;
   color: var(--ink-muted);
   font-weight: 800;
+  font-size: 12px;
+  text-transform: lowercase;
+  letter-spacing: 0;
 }
 
 .ms-moments > div {
@@ -380,6 +393,7 @@
   margin-top: 6px;
   padding-bottom: 2px;
   scrollbar-width: none;
+  padding: 0;
 }
 
 .ms-moments > div::-webkit-scrollbar {
@@ -401,6 +415,7 @@
   white-space: nowrap;
   padding: 5px 7px;
   transition: border-color 0.12s ease;
+  min-height: 32px;
 }
 
 .ms-moments button:hover {
@@ -414,11 +429,11 @@
   min-width: 18px;
   height: 18px;
   padding: 0 3px;
-  border-radius: 4px;
   font-size: 10px;
   font-weight: 800;
   background: var(--tint);
   color: var(--ink);
+  border-radius: 50%;
 }
 
 .ms-moments svg {
@@ -451,9 +466,11 @@
 }
 
 .ms-table-row {
-  padding: 5px 4px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
+  min-height: 29px;
+  height: 29px;
+  padding: 2px 0;
 }
 
 .ms-table-row > span {
@@ -479,14 +496,14 @@
   font-family: var(--font-notation);
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 5px;
   background: var(--tint);
   color: var(--ink);
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
 }
 
 /* Classification badge colors (used in breakdown & key moments) */
@@ -561,6 +578,8 @@
   padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
   background: var(--canvas);
   border-top: 1px solid var(--line);
+  border: 0;
+  padding-inline: 16px;
 }
 
 .ms-sticky button {
@@ -595,4 +614,57 @@
   .ms-sticky button {
     transition: none;
   }
+}
+
+:root .ms-sticky button {
+  background: var(--primary);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 1px #ffffff65,
+    0 3px var(--action-edge),
+    0 4px 7px #0002;
+  text-shadow: 0 1px 2px #2237135e;
+  border-radius: 13px;
+  font-weight: 880;
+  letter-spacing: -0.15px;
+}
+
+.ms-players {
+  background: none;
+  padding: 0;
+}
+
+.ms-players .ms-section-heading {
+  display: flex;
+  margin-bottom: 7px;
+}
+
+.ms-moments > span:first-letter {
+  text-transform: uppercase;
+}
+
+@media (max-height: 740px) {
+  .ms-header {
+    height: calc(50px + env(safe-area-inset-top));
+  }
+}
+
+.ms-players h2 {
+  font-size: 14px;
+}
+
+.ms-section:not(.ms-players) {
+  padding: 11px 14px;
+}
+
+.ms-players .ms-player-grid > div {
+  padding: 9px 12px;
+}
+
+.ms-players .ms-player-grid b {
+  font-size: 25px;
+}
+
+.ms-breakdown .ms-section-heading {
+  margin-bottom: 3px;
 }

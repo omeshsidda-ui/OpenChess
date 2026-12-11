@@ -4,6 +4,12 @@
 
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Track platform-specific gaps in [screen comparisons](parity/screens.md). Full parity remains unverified.
 
+## 2026-12-11 · Mobile design update
+
+Applied the approved Classic Refined and Modern Native combination across the library, import, summary, guided review, retry and move list. The sample review keeps its board aligned when entering retry at 390 × 844. Short phones reserve room for the move strip. Analysis and grading remain unchanged.
+
+Checked 12 mobile states in Chromium against the approved OpenChess previews, plus the saved light theme and 375 × 667 layout. See the [updated captures](../design/README.md#current-mobile-interface). Next, verify safe areas and browser navigation on a physical iPhone and compare the same game and ply against paid review captures when available.
+
 ## Shipped baseline
 
 Source inspection at [4df64e1](https://github.com/omeshsidda-ui/OpenChess/tree/4df64e12fc3e0de8ff859d62190e306dcf0146d0). The demo uses recorded results. Imported games receive a bounded browser search and selected turning points receive more time. The UI supports replay, retry, sharing and local saves. Ordinary retries check the recommended move. Lichess imports can reuse provider evaluations. [App overview](../../README.md)

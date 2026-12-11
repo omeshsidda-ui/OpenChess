@@ -68,3 +68,25 @@
 - Implemented the dark-first mobile Home, game history and options, provider shortcuts, file and clipboard import, board preferences, local resume and updated review flow. Integrated AGY drafts for import and summary. Added original knight and coach artwork, bundled Nunito Sans with its OFL notice, and kept the current local analysis engine.
 - Verified with Node 24 and pnpm 11.25.0. Typecheck, 29 tests, license checks, build and both Chromium suites passed under /OpenChess/. Mobile coverage includes settings, browser Back, simulated Lichess import, file validation, saved move restoration, game search and deletion at 375 × 667 and 390 × 844. Opened all three additional samples. Captures are in docs/design/screens.
 - Paid review states, timing, physical iPhone Safari and exact visual fidelity remain unverified. Compare the same paid review game and move when references are available. Vite still warns about main and openings bundle sizes.
+
+## 2026-12-11 · Main deployment check
+
+- Pushed 9068f95 and confirmed origin/main. The open-chess production alias served the expected asset hashes. Chromium reached Retry mistake from the sample at 390 × 844.
+- GitHub Actions run 48883053039 passed typechecking, unit tests and build. Chromium installation was still pending at the handoff check.
+- The combined status is red. Vercel reports STATIC_BUILD_NO_OUT_DIR for both openchess and openchessy. They expect public instead of apps/web/dist. If retained, set the output directory on those two projects to apps/web/dist for a repository-root build. No deployment settings changed.
+
+## 2026-12-11 · Mobile Home design studies
+
+- Rendered Classic Refined, Modern Native, Premium Playful and Minimal Sport on the real first-visit dark Home from 9068f95. AGY supplied initial Classic and Sport CSS. At 390 × 844 and 375 × 667 all four fit the sample list above the footer. The current short-phone view needs scrolling to expose the last 42px. Tested the offline comparison viewer on desktop and mobile Chromium.
+- Selection, saved-game and light-theme integration remain open. No variant shipped. GitHub Actions run 48883053039 subsequently passed including both browser suites.
+
+## 2026-12-11 · Classic Refined and Modern Native blend
+
+- Combined the centered wordmark, warm palette and dimensional actions with grouped lists and softer surfaces in temporary preview CSS. AGY contributed guided review styling. Rendered 12 dark mobile states from the existing production bundle at 390 × 844 with fictional history and provider examples. Checked all 12 in the gallery at phone and desktop widths.
+- The sample board stays aligned between review and retry. Preview only. Persistent integration, light mode and short-phone verification of this combination remain open.
+
+## 2026-12-11 · Approved mobile design integration
+
+- Integrated the selected Classic Refined and Modern Native styles, updated the design guide and captures, and added a browser assertion that the sample list clears the footer. Preview-only data stays out of the app.
+- All 12 dark mobile captures matched the approved previews pixel for pixel on the final Chromium run at 390 × 844. Checked light mode and 375 × 667. Freed 12px for the move strip on short phones and confirmed no vertical overflow in the sample guided body or retry.
+- Node 24 and pnpm 11.25.0 passed typecheck, 29 tests, license checks, build and both Chromium suites including browser Back under /OpenChess/. Vite still warns about chunk sizes. Physical iPhone Safari and paid review comparisons remain open.
