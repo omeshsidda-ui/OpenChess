@@ -4,6 +4,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const drawingRetry = require('./drawing-retry.cjs');
 const base = process.env.BASE_URL || 'http://localhost:3000';
 const pgn =
   '[Event "Browser smoke"]\n[White "Smoke White"]\n[Black "Smoke Black"]\n[Result "*"]\n\n1. a3 a6 2. h3 h6 3. Nf3 Nf6 4. d4 d5 5. c4 e6 6. Nc3 Be7 7. Bf4 O-O 8. e3 c5 *';
@@ -75,6 +76,23 @@ const pgn =
     await page.getByRole('button', { name: /^g7 / }).click();
     await page.getByRole('button', { name: 'g6', exact: true }).click();
     await page.getByText('Correct. You found the recommended move.').waitFor();
+    await button('Import game').click();
+    await page.getByPlaceholder(/\[White/).fill(drawingRetry.pgn);
+    await button('Open game').click();
+    await button('Next move').click();
+    await drawingRetry.checkDrawingRetry(page);
+    await button('Import game').click();
+    await button('Open demo game').click();
+    await button('Import game').click();
+    await button('Saved games').click();
+    await page.getByRole('button', {
+      name: /Drawing Defense White.*Drawing Defense Black/,
+    }).click();
+    await page.locator('.theme-btn').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    await button('Next move').click();
+    await drawingRetry.checkDrawingRetry(page);
+    await page.locator('.theme-btn').click();
     await button('Import game').click();
     await page.getByPlaceholder(/\[White/).fill(pgn);
     await button('Open game').click();

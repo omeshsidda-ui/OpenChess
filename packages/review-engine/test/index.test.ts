@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
+import lessons from '../src/drawing-defenses.json';
 import {
   drawingDefense,
+  gradeRetry,
   reviewGame,
   type Evaluation,
   type ReviewNode,
@@ -140,13 +142,48 @@ it('surfaces the losing book move only when the played reply really mates', () =
   expect(quiet.moves['5'].label).toBe('book');
 });
 
-it('grades all five legal defenses against the independently verified WDL lesson', () => {
-  const fen = '8/8/6P1/7k/4K3/8/8/8 b - - 0 1';
-  for (const move of new Chess(fen).moves({ verbose: true })) {
-    const draws = ['Kh6', 'Kxg6'].includes(move.san);
-    expect(drawingDefense(fen, move.lan)?.draws).toBe(draws);
-    const report = reviewGame(game([move.lan], fen), {});
-    expect(report.moves['1'].label).toBe(draws ? 'best' : 'blunder');
+it.each(Object.entries(lessons))('grades every legal defense at %s', (position, lesson) => {
+  const fen = `${position} 1`;
+  const moves = new Chess(fen).moves({ verbose: true }).map((move) => move.lan);
+  expect(moves.sort()).toEqual([
+    ...Object.keys(lesson.draws),
+    ...Object.keys(lesson.losses),
+  ].sort());
+  expect(Object.keys(lesson.draws)).toHaveLength(2);
+
+  for (const move of moves) {
+    const draws = Object.hasOwn(lesson.draws, move);
+    const verdict = gradeRetry(fen, move, lesson.preferred);
+    expect(verdict).toMatchObject({ accepted: draws, verified: true });
+    const report = reviewGame(game([move], fen), {});
+    expect(report.moves['1']).toMatchObject({
+      label: draws ? 'best' : 'blunder',
+      bestMove: draws ? move : lesson.preferred,
+      loss: draws ? 0 : 50,
+      coach: verdict.explanation,
+    });
+    expect(report.turningPoints).toEqual(draws ? [] : ['1']);
+    if (draws) {
+      expect(verdict.punishment).toBeUndefined();
+    } else {
+      expect(verdict.punishment?.length).toBeGreaterThan(0);
+      const replay = game([move, ...verdict.punishment!], fen);
+      expect(replay.at(-1)?.san).toContain('=Q');
+    }
   }
-  expect(drawingDefense(fen, 'h5h8')).toBeNull();
+
+  expect(drawingDefense(fen, 'a1a8')).toBeNull();
+  const firstDraw = Object.keys(lesson.draws)[0];
+  expect(drawingDefense(`${position} 10`, firstDraw)?.draws).toBe(true);
+  expect(drawingDefense(fen.replace(' 0 1', ' 1 1'), firstDraw)).toBeNull();
+});
+
+it('keeps the recommended-move verdict for positions without verified outcomes', () => {
+  const fen = new Chess().fen();
+  expect(gradeRetry(fen, 'e2e4', 'e2e4')).toMatchObject({
+    accepted: true, verified: false,
+  });
+  expect(gradeRetry(fen, 'd2d4', 'e2e4')).toMatchObject({
+    accepted: false, verified: false,
+  });
 });

@@ -3,6 +3,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const drawingRetry = require('./drawing-retry.cjs');
 const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const pgn =
   '[Event "Mobile smoke"]\n[White "Mobile White"]\n[Black "Mobile Black"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *';
@@ -156,6 +157,19 @@ fs.mkdirSync(out, { recursive: true });
           await button('Back').click();
           await button('Go back').click();
         }
+        await button('Import game').click();
+        await page.getByPlaceholder(/\[White/).fill(drawingRetry.pgn);
+        await button('Open game').click();
+        await button('Start review').click();
+        await drawingRetry.checkDrawingRetry(page, { browserBack: true });
+        await noOverflow('drawing defense retry');
+        await button('Back').click();
+        await button('Go back').click();
+        await page.getByRole('button', {
+          name: /Drawing Defense White.*Drawing Defense Black/,
+        }).click();
+        await button('Start review').click();
+        await drawingRetry.checkDrawingRetry(page, { browserBack: true });
         assert.deepEqual(errors, []);
       } catch (error) {
         await page

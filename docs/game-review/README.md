@@ -4,6 +4,6 @@ OpenChess aims to give players a free local review they can question at the boar
 
 Read the [parity research findings](parity/README.md) for the source ledger, feature catalog, screen designs, scoring model, observed failures and verified fixtures. Use the [parity research plan](PARITY-RESEARCH-PLAN.md) to coordinate feature discovery, screen specifications, and comparative quality tests.
 
-The first verified lessons cover a named opening ending in mate and an endgame with two drawing defenses. Start with [current status](STATUS.md) for the handoff and next task. Read [design](DESIGN.md) before changing the analysis contract, [research](RESEARCH.md) when selecting data or dependencies, and [the roadmap](ROADMAP.md) for milestone acceptance criteria.
+The first verified lessons cover a named opening ending in mate and three endgames with two drawing defenses apiece. Start with [current status](STATUS.md) for the handoff and next task. Read [design](DESIGN.md) before changing the analysis contract, [research](RESEARCH.md) when selecting data or dependencies, and [the roadmap](ROADMAP.md) for milestone acceptance criteria.
 
 Keep the handoff short enough to read before opening the code. For a completed change, name the player-visible outcome, link the implementation or fixture, record the checks actually run and their limits, and replace the next task. Keep proposed capabilities on the roadmap until evidence supports marking them shipped.

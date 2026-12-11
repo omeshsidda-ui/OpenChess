@@ -55,6 +55,10 @@ export type ReviewWorkspaceProps = {
   opening?: string;
   notice?: string;
   isRetrying?: boolean;
+  isReplaying?: boolean;
+  retryAction: { label: string; onClick: () => void };
+  onExitRetry: () => void;
+  onRevealRetry?: () => void;
   analysisStatus?: string;
   analysisProgress?: number;
   analysisError?: string | null;
@@ -147,6 +151,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     return () => clearTimeout(timer);
   }, [playing, index, p.mainline]);
   const clickSquare = (sq: string) => {
+    if (p.isReplaying) return;
     if (selected && destinations.includes(sq as Square)) {
       if (
         chess.get(selected as Square)?.type === 'p' &&
@@ -338,6 +343,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                         key={sq}
                         className={`square ${(Math.floor(i / 8) + (i % 8)) % 2 ? 'square-dark' : 'square-light'} ${selected === sq ? 'selected' : ''} ${last ? 'last-square' : ''}`}
                         onClick={() => clickSquare(sq)}
+                        aria-disabled={p.isReplaying}
                         aria-label={`${sq}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
                       >
                         <span
@@ -613,7 +619,22 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   Try <strong>{alternative}</strong> instead.
                 </p>
               ) : null}
-              {move?.bestMove &&
+              {p.isRetrying && (
+                <div className="desktop-retry-actions">
+                  <button className="retry" onClick={p.retryAction.onClick}>
+                    {p.retryAction.label}
+                  </button>
+                  {p.onRevealRetry && (
+                    <button className="retry-secondary" onClick={p.onRevealRetry}>
+                      Reveal move
+                    </button>
+                  )}
+                  <button className="retry-secondary" onClick={p.onExitRetry}>
+                    Exit retry
+                  </button>
+                </div>
+              )}
+              {!p.isRetrying && move?.bestMove &&
                 move.loss != null &&
                 move.loss >= 7 &&
                 move.label !== 'book' && (

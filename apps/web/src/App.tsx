@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
-import { decisionBeforeMate, drawingDefense, reviewGame } from '@openchess/review-engine';
+import {
+  decisionBeforeMate,
+  gradeRetry,
+  reviewGame,
+} from '@openchess/review-engine';
 import { MobileGames } from './ui/MobileGames';
 import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
@@ -18,6 +22,15 @@ import { db, decodeShare, encodeShare, type ImportedGame } from './data';
 
 const demoNodes = mainline(demoTree);
 const demoId = 'openchess-demo';
+type Retry = {
+  parentId: string;
+  best: string;
+  attempt?: {
+    remaining: readonly string[];
+    position?: ReturnType<typeof playMove>;
+  };
+};
+const retryPrompt = 'Find the better move. Select a piece, then its destination.';
 const openingBook = import('./data/openings').catch(() => null);
 
 function errorText(error: unknown) {
@@ -39,7 +52,7 @@ export default function App() {
     localStorage.getItem('openchess-theme') === 'dark' ? 'dark' : 'light',
   );
   const [isImportOpen, setImportOpen] = useState(false);
-  const [retry, setRetry] = useState<{ parentId: string; best: string }>();
+  const [retry, setRetry] = useState<Retry>();
   const [notice, setNotice] = useState('');
   const analysis = useAnalysis(demoEvaluations());
   const saved = useLiveQuery(
@@ -215,19 +228,23 @@ export default function App() {
   }
 
   function move(uci: string) {
+    if (retry?.attempt?.position) return;
     try {
       const played = playMove(tree, current.id, uci);
       if (retry && retry.parentId === current.id) {
-        const defense = drawingDefense(current.fen, uci);
-        if (defense ? !defense.draws : retry.best !== uci) {
-          setNotice(
-            defense?.explanation ?? 'That move is legal. Try the recommended line or explore your move on the board.',
-          );
+        const verdict = gradeRetry(current.fen, uci, retry.best);
+        setNotice(verdict.explanation);
+        if (!verdict.accepted) {
+          setRetry({
+            ...retry,
+            attempt: verdict.punishment
+              ? { remaining: [uci, ...verdict.punishment] }
+              : undefined,
+          });
           return;
         }
-        setNotice(defense?.explanation ?? 'Correct. You found the recommended move.');
         setRetry(undefined);
-        if ((flow.mobile || defense) && retryOrigin.current) {
+        if ((flow.mobile || verdict.verified) && retryOrigin.current) {
           setCurrentId(retryOrigin.current);
           if (flow.mobile) flow.back('guided');
           return;
@@ -249,7 +266,30 @@ export default function App() {
     if (flow.mobile) flow.visit({ screen: 'guided', overlay: 'retry' });
     setRetry({ parentId: current.parentId, best });
     setCurrentId(current.parentId);
-    setNotice('Find the better move. Select a piece, then its destination.');
+    setNotice(retryPrompt);
+  }
+
+  function exitRetry() {
+    if (flow.mobile) flow.back('guided');
+    else if (retryOrigin.current) navigate(retryOrigin.current);
+  }
+
+  function stepPunishment() {
+    const attempt = retry?.attempt;
+    if (!retry || !attempt) return;
+    const [uci, ...remaining] = attempt.remaining;
+    if (!uci) {
+      setRetry({ ...retry, attempt: undefined });
+      setNotice(retryPrompt);
+      return;
+    }
+    const position = playMove(
+      attempt.position?.tree ?? tree,
+      attempt.position?.nodeId ?? retry.parentId,
+      uci,
+    );
+    setRetry({ ...retry, attempt: { remaining, position } });
+    setNotice(`Replay · ${position.tree.nodes[position.nodeId].san}`);
   }
 
   async function share() {
@@ -322,17 +362,33 @@ export default function App() {
   const nextKey = keys.find(
     (node) => nodes.indexOf(node) > nodes.indexOf(current),
   );
+  const attempt = retry?.attempt;
+  const preview = attempt?.position;
+  const retryAction = attempt
+    ? {
+        label: !preview
+          ? 'Replay punishment'
+          : attempt.remaining.length
+            ? 'Next replay move'
+            : 'Try again',
+        onClick: stepPunishment,
+      }
+    : { label: 'Reveal move', onClick: reveal };
   const props: ReviewWorkspaceProps = {
-    nodes: tree.nodes,
-    currentId: current.id,
+    nodes: preview?.tree.nodes ?? tree.nodes,
+    currentId: preview?.nodeId ?? current.id,
     mainline: nodes.map((node) => node.id),
     review: report,
-    evaluation: analysis.evaluations[current.id],
+    evaluation: preview ? undefined : analysis.evaluations[current.id],
     evaluations: analysis.evaluations,
     white: tree.tags.White ?? 'White',
     black: tree.tags.Black ?? 'Black',
     opening: book.name,
     isRetrying: Boolean(retry),
+    isReplaying: Boolean(preview),
+    retryAction,
+    onRevealRetry: attempt && !preview ? reveal : undefined,
+    onExitRetry: exitRetry,
     notice,
     analysisStatus: analysis.status,
     analysisProgress: analysis.progress,
@@ -379,8 +435,6 @@ export default function App() {
         <MobileGuided
           {...props}
           onBack={() => flow.back('summary')}
-          onReveal={reveal}
-          onExitRetry={() => flow.back('guided')}
           onMoves={() => flow.visit({ screen: 'guided', overlay: 'moves' })}
           onMore={more}
           hasNextKey={Boolean(nextKey)}

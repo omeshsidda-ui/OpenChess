@@ -1,0 +1,46 @@
+{
+  "8/8/6P1/7k/4K3/8/8/8 b - - 0": {
+    "preferred": "h5g6",
+    "draws": {
+      "h5g6": "Kxg6 removes the last pawn and leaves bare kings.",
+      "h5h6": "Kh6 draws. The king attacks g6 and covers g7."
+    },
+    "explanation": "White can play g7 and promote on the following turn.",
+    "losses": {
+      "h5g5": ["g6g7", "g5h6", "g7g8q"],
+      "h5h4": ["g6g7", "h4h5", "g7g8q"],
+      "h5g4": ["g6g7", "g4h5", "g7g8q"]
+    }
+  },
+  "8/1Pk5/8/8/8/5K2/8/8 b - - 0": {
+    "preferred": "c7b7",
+    "draws": {
+      "c7b7": "Kxb7 removes the last pawn and leaves bare kings.",
+      "c7b8": "Kb8 draws. The king blocks promotion and can capture the pawn."
+    },
+    "explanation": "White can promote immediately with b8=Q.",
+    "losses": {
+      "c7d8": ["b7b8q"],
+      "c7d7": ["b7b8q"],
+      "c7d6": ["b7b8q"],
+      "c7c6": ["b7b8q"],
+      "c7b6": ["b7b8q"]
+    }
+  },
+  "8/8/3k2P1/8/8/8/6K1/8 b - - 0": {
+    "preferred": "d6e7",
+    "draws": {
+      "d6e7": "Ke7 draws. If White plays g7, Kf7 covers g8.",
+      "d6e6": "Ke6 draws. If White plays g7, Kf7 covers g8."
+    },
+    "explanation": "White can play g7 and win by promoting.",
+    "losses": {
+      "d6d7": ["g6g7", "d7e8", "g7g8q"],
+      "d6c7": ["g6g7", "c7d8", "g7g8q"],
+      "d6c6": ["g6g7", "c6d7", "g7g8q"],
+      "d6e5": ["g6g7", "e5f6", "g7g8q"],
+      "d6d5": ["g6g7", "d5e6", "g7g8q"],
+      "d6c5": ["g6g7", "c5d6", "g7g8q"]
+    }
+  }
+}

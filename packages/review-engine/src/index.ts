@@ -1,4 +1,7 @@
 import { Chess, type Square, type Color } from 'chess.js';
+import { drawingDefense } from './drawing-defense';
+
+export { drawingDefense, gradeRetry } from './drawing-defense';
 
 export type ReviewNode = {
   id: string;
@@ -192,33 +195,6 @@ function labelFor(loss: number, isBest: boolean): MoveLabel {
   return 'blunder';
 }
 
-// Verified five-move WDL lesson. See docs/game-review/parity/pilot.md.
-const defenseRoot = '8/8/6P1/7k/4K3/8/8/8 b - - 0';
-export function drawingDefense(fen: string, move: string) {
-  if (fen.split(' ').slice(0, 5).join(' ') !== defenseRoot) return null;
-  switch (move) {
-    case 'h5g6':
-      return {
-        draws: true,
-        explanation: 'Kxg6 removes the last pawn and leaves bare kings.',
-      };
-    case 'h5h6':
-      return {
-        draws: true,
-        explanation: 'Kh6 draws. The king attacks g6 and covers g7.',
-      };
-    case 'h5g5':
-    case 'h5g4':
-    case 'h5h4':
-      return {
-        draws: false,
-        explanation: 'White can play g7 and promote on the next move.',
-      };
-    default:
-      return null;
-  }
-}
-
 // Core generates SAN from legal moves. Confirm the final board independently.
 export function decisionBeforeMate(nodes: readonly ReviewNode[]) {
   const last = nodes.at(-1);
@@ -252,11 +228,7 @@ export function reviewGame(
     const defense = after.uci && drawingDefense(before.fen, after.uci);
     const pv = prior?.pv ?? [];
     const legal = legalPV(before.fen, pv);
-    const bestMove = defense
-      ? defense.draws
-        ? after.uci
-        : 'h5g6'
-      : (legal?.moves[0] ?? null);
+    const bestMove = (defense && defense.bestMove) || legal?.moves[0] || null;
     const isBest = !!bestMove && after.uci === bestMove;
     const loss = defense
       ? defense.draws

@@ -34,3 +34,17 @@ Black to move: `8/8/6P1/7k/4K3/8/8/8 b - - 0 1`. Fresh position, no castling or 
 | Kg4 | −2 | Reject — loss |
 
 Generated and probed with python-chess and the pinned KPvK WDL table. The confirmation applies to outcomes; this probe did not compute a distance-to-mate or unique punishment line. Future UI tests should also cover an illegal move, reveal, Back and app reopening. [Table file](https://github.com/niklasf/python-chess/blob/0ae24c0791c05276a67fa1f54b8170f051168ce3/data/syzygy/regular/KPvK.rtbw) · [Probe script](https://github.com/omeshsidda-ui/OpenChess/blob/55d9fd3099a7b5deef9e146353e25581fc6f37ac/scripts/parity-truth.py)
+
+## Expanded drawing-defense check
+
+The [review fixtures](../../../packages/review-engine/src/drawing-defenses.json) add two independently verified positions. Black moves first with a halfmove clock of zero in all three lessons.
+
+| Position | Drawing moves | Losing moves | Example replay |
+| --- | --- | --- | --- |
+| `8/8/6P1/7k/4K3/8/8/8 b - - 0 1` | Kxg6, Kh6 | Kg5, Kh4, Kg4 | Kg5, g7, Kh6, g8=Q |
+| `8/1Pk5/8/8/8/5K2/8/8 b - - 0 1` | Kxb7, Kb8 | Kd8, Kd7, Kd6, Kc6, Kb6 | Kd8, b8=Q+ |
+| `8/8/3k2P1/8/8/8/6K1/8 b - - 0 1` | Ke7, Ke6 | Kd7, Kc7, Kc6, Ke5, Kd5, Kc5 | Kc6, g7, Kd7, g8=Q |
+
+Run `python scripts/parity-drawing-defenses.py` with python-chess installed. It independently checks every legal move and every ply of each punishment against the pinned KPvK and KQvK tables. The application uses the verified outcomes locally.
+
+Run `node scripts/parity-candidates.mjs` from the repo root after installing dependencies. It gives each candidate’s child position the same local search budget, capped at depth 18 and 280 ms, and prints the completed depth, score and principal variation. In the recorded Node 24 Cloud run, using the review's 7-point loss threshold relative to the best candidate rejected 1 of 6 draws (Kh6 in the first position) and accepted 0 of 14 losses. Exact grading produced 0 of 6 false rejections and 0 of 14 false accepts. The cutoff is experimental. These three positions were selected for their drawing defenses, and wall-clock search depth can vary by machine.

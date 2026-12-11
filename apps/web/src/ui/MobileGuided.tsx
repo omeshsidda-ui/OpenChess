@@ -15,8 +15,6 @@ import './mobile-guided.css';
 
 type Props = ReviewWorkspaceProps & {
   onBack: () => void;
-  onReveal: () => void;
-  onExitRetry: () => void;
   onMoves: () => void;
   onNextKey: () => void;
   onMore: () => void;
@@ -93,6 +91,7 @@ export function MobileGuided(p: Props) {
     return () => window.removeEventListener('keydown', step);
   }, [p, previous, next, promotion]);
   const squareClick = (square: string) => {
+    if (p.isReplaying) return;
     if (selected && legal.includes(square as Square)) {
       if (
         chess.get(selected as Square)?.type === 'p' &&
@@ -126,7 +125,7 @@ export function MobileGuided(p: Props) {
             <div>
               <strong>
                 {p.isRetrying
-                  ? 'Find a better move'
+                  ? (p.isReplaying ? 'Replay punishment' : 'Find a better move')
                   : review
                     ? review.label[0].toUpperCase() + review.label.slice(1)
                     : 'Starting position'}
@@ -176,6 +175,7 @@ export function MobileGuided(p: Props) {
                   key={square}
                   className={`square ${(Math.floor(i / 8) + (i % 8)) % 2 ? 'square-dark' : 'square-light'} ${selected === square ? 'selected' : ''} ${last ? 'last-square' : ''}`}
                   onClick={() => squareClick(square)}
+                  aria-disabled={p.isReplaying}
                   aria-label={`${square}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
                 >
                   <span
@@ -263,8 +263,13 @@ export function MobileGuided(p: Props) {
             <button className="guided-secondary" onClick={p.onExitRetry}>
               Exit retry
             </button>
-            <button className="guided-primary" onClick={p.onReveal}>
-              Reveal move
+            {p.onRevealRetry && (
+              <button className="guided-secondary" onClick={p.onRevealRetry}>
+                Reveal move
+              </button>
+            )}
+            <button className="guided-primary" onClick={p.retryAction.onClick}>
+              {p.retryAction.label}
             </button>
           </>
         ) : (
