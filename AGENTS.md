@@ -2,11 +2,13 @@
 
 OpenChess is a static React and TypeScript chess review app. Work from the repository root with Node.js 24 and the pnpm version pinned in `package.json`. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification commands.
 
-For frontend changes, follow the approved [Match Report design system](docs/design/README.md). For visual alternatives, use the project-local [designs skill](.agents/skills/designs/SKILL.md).
+For frontend changes, follow the [Game Review design guide](docs/design/README.md). Use the project-local [designs skill](.agents/skills/designs/SKILL.md) only when visual alternatives are requested.
 
 ## Game Review work
 
-Our goal is a free, open-source Game Review covering every player-facing capability of Chess.com Game Review, including paid capabilities, with comparable or better measured quality. Follow the [parity research plan](docs/game-review/PARITY-RESEARCH-PLAN.md) to document coverage and gaps. Extend the review where player testing supports an improvement. Use the approved OpenChess design language.
+Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota.
+
+Target every player-facing feature, including screen order, layout, visual hierarchy, controls, gestures, animation, feedback, analysis, coaching and retry outcomes. Follow the [parity research plan](docs/game-review/PARITY-RESEARCH-PLAN.md) to compare the same game and state on each platform. Document gaps and unknowns. Defer enhancements beyond parity. Implement independently with original or appropriately licensed assets and preserve third-party notices.
 
 Before changing analysis, grading, coaching, turning points, retry, or their review UI and benchmarks, read [the Game Review guide](docs/game-review/README.md) and [current status](docs/game-review/STATUS.md). In the same change, update STATUS.md with the outcome, evidence or checks run, outstanding gaps, and next task. Update the design, research inventory, or roadmap when the change affects them. Keep review progress in that folder. When integrating concurrent work, reconcile the handoff with the latest main branch.
 

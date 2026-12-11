@@ -46,6 +46,7 @@ if (output) {
   for (const [name, path] of [
     ['Spatial chess pieces', '../apps/web/public/pieces/spatial/LICENSE'],
     ['IBM Plex', '../apps/web/public/fonts/LICENSE.txt'],
+    ['Nunito Sans', '../apps/web/public/fonts/NunitoSans-LICENSE.txt'],
   ]) {
     notices.push(name + '\n\n' + readFileSync(new URL(path, import.meta.url), 'utf8'));
   }

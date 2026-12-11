@@ -2,7 +2,7 @@
 
 ## Outcome and scope
 
-Give an implementer enough evidence to build and test a free OpenChess equivalent of every discoverable player-facing Chess.com Game Review capability. Include paid capabilities, differences across platforms and dependencies on adjacent products. Use the Match Report design language for OpenChess. Treat feature coverage, chess correctness, and whether the player learns from the review as three separate outcomes. Beyond-parity ideas get their own backlog.
+Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Record platform and tier differences and adjacent dependencies. Measure feature coverage, screen and interaction fidelity, chess correctness and teaching quality separately. Keep beyond-parity ideas in a separate backlog.
 
 The [first research snapshot](parity/README.md) records results, fixtures and outstanding evidence. This is the plan for the research sprint. Its candidate topics are questions to investigate. The [current handoff](STATUS.md) records shipped OpenChess behavior. The [roadmap](ROADMAP.md) governs implementation.
 
@@ -38,7 +38,7 @@ Starting points include the [Chess.com help center](https://support.chess.com/),
 
 ## Implementation-ready record
 
-For every feature capture a stable ID, player goal, platform/tier, prerequisites, trigger, expected output, alternate and failure paths, source IDs, observed OpenChess behavior at a commit, intended differences, affected code, acceptance scenario, dependencies and next verification step. Give every screen a linked ID and specify the 390 × 844 and short-phone layouts alongside desktop. Use the [approved design guide](../design/README.md) for OpenChess wireframes.
+For every feature capture a stable ID, player goal, platform/tier, prerequisites, trigger, expected output, alternate and failure paths, source IDs, observed OpenChess behavior at a commit, intended differences, affected code, acceptance scenario, dependencies and next verification step. Give every screen a linked ID and specify the 390 × 844 and short-phone layouts alongside desktop. Follow the [design guide](../design/README.md) for paired screenshots and interaction checks. Record missing references and discrepancies for each state.
 
 **Worked example — retry.** From a reviewed mistake, enter retry and reconstruct the position immediately before the played move. Record what each reference platform does with a recommended move, a different legal defense, an illegal move, reveal and Back. For OpenChess, use a tablebase-verified fixture with two drawing defenses and one losing move. Accept both draws, show the consequence of the loss, and restore the original reviewed ply on exit. The tablebase criterion is an OpenChess acceptance decision. Chess.com’s treatment of the second defense remains an observation to collect.
 

@@ -1,6 +1,8 @@
 # Game Review
 
-OpenChess aims to give players a free local review they can question at the board. A useful lesson identifies a decision, shows what the opponent can do, lets the player try a defense, and credits other sound moves.
+Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Follow the [design guide](../design/README.md) and track [screen fidelity](parity/screens.md) alongside feature coverage, chess correctness and teaching quality.
+
+Reviews run locally. A useful lesson identifies a decision, shows what the opponent can do, lets the player try a defense, and credits other sound moves.
 
 Read the [parity research findings](parity/README.md) for the source ledger, feature catalog, screen designs, scoring model, observed failures and verified fixtures. Use the [parity research plan](PARITY-RESEARCH-PLAN.md) to coordinate feature discovery, screen specifications, and comparative quality tests.
 

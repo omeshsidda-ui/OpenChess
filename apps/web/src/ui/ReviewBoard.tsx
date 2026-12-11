@@ -141,6 +141,7 @@ export function ReviewBoard({
             >
               {destinations.includes(square as Square) && <span className="destination" />}
               {showRanks && file === 0 && <span className="guided-rank" aria-hidden="true">{rank}</span>}
+              {showRanks && rank===1 && <span className="guided-file" aria-hidden="true">{square[0]}</span>}
               {last && <span className="last-badge" aria-hidden="true">{badge}</span>}
               <div
                 className={travel ? 'review-piece sliding' : 'review-piece'}

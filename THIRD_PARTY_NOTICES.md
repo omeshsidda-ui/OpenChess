@@ -16,3 +16,7 @@ OpenChess code is licensed under MIT. The runtime uses the following separately 
 | Lichess opening names and lines | CC0-1.0 | [Pinned source](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074) · [CC0 text](apps/web/public/openings/CC0.txt) |
 
 The local evaluator is OpenChess source code using chess.js for move generation. Browser imports contact the selected external chess service.
+
+## Nunito Sans
+
+Latin variable weights from @fontsource-variable/nunito-sans 5.3.1. [SIL Open Font License 1.1](apps/web/public/fonts/NunitoSans-LICENSE.txt).

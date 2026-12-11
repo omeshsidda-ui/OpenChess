@@ -1,5 +1,13 @@
 # Game Review roadmap
 
+Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota.
+
+## First milestone · Paid review experience
+
+Document each [screen and transition](parity/screens.md) by platform, including failures and recovery. Compare matching games and positions, close verified gaps, and publish remaining differences against the [four scorecards](parity/evaluation.md). Require evidence for each claimed match and verify the whole flow without payment or sign-in. Keep improvements beyond the reference in a separate backlog.
+
+## Analysis and coaching work supporting parity
+
 [Current status](STATUS.md) records what has shipped. Each milestone below has an observable completion condition.
 
 1. **Capture the baseline.** Assemble complete games and positions spanning a missed punishment, a quiet defense, near-equivalent moves, a false tactical motif and a verdict that changes with deeper search. Record the selected moment, coaching text, replay and retry verdict. Reserve unseen games for later comparisons.
@@ -8,6 +16,6 @@
 3. **Benchmark stronger analysis.** Compare the local evaluator, pinned reference Stockfish and a permissive WASM candidate. Measure cold start, time to first evaluation, full-review time, memory, tactical agreement and cancellation. Test on a real iPhone as well as desktop. Record budgets and device details so another agent can repeat the comparison.
 4. **Explain one critical decision.** The initial replay compares the played move with a stronger alternative and shows the tested reply. Expand the evidence to the opponent’s strongest defense across a held-out set. Include negative examples where a seemingly identical tactic fails. Review lesson accuracy on held-out positions.
 5. **Select lessons across a game.** Cover good defenses, quiet moves and conversions as well as tactical errors. Avoid spending multiple lessons on one underlying mistake. Blind-test selected moments and explanations against Chess.com on the same games, with ratings and time controls recorded.
-6. **Adapt lessons and practice.** Use plausible human alternatives and recurring errors to generate retries. Check whether players can recognize the idea in a new position. Track latency and cost so the core review remains available free.
+6. **Adapt lessons and practice.** Use plausible human alternatives and recurring errors to generate retries. Check whether players can recognize the idea in a new position. Track latency and cost so the entire review remains available free.
 
 For app changes, retain browser regression coverage for import, cancellation, saved reviews, sharing and narrow-screen navigation. Run the applicable checks in the [root coding guide](../../AGENTS.md).

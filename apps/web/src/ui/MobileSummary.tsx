@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ChevronRight,
   MoreHorizontal,
-  Sparkles,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import './mobile-summary.css';
@@ -13,6 +12,13 @@ type MobileSummaryProps = ReviewWorkspaceProps & {
   onBack: () => void;
   onStart: () => void;
   onMore: () => void;
+};
+
+type ChartPoint = {
+  id: string;
+  x: number;
+  y: number;
+  index: number;
 };
 
 const categories = [
@@ -26,12 +32,20 @@ const categories = [
   { label: 'Blunder', key: 'blunder', symbol: '??' },
 ] as const;
 
+const categorySymbols: Record<string, string> = Object.fromEntries(
+  categories.map((category) => [category.key, category.symbol]),
+);
+
+const clampAccuracy = (value: number | null) =>
+  value == null ? 0 : Math.max(0, Math.min(100, value));
+
 export function MobileSummary(p: MobileSummaryProps) {
   const moves = p.mainline
     .slice(1)
     .map((id) => p.nodes[id])
     .filter(Boolean);
-  const points = p.mainline.map((id, i) => {
+
+  const points: (ChartPoint | null)[] = p.mainline.map((id, i) => {
     const node = p.nodes[id];
     const e = p.evaluations?.[id];
     if (!node || !e || (e.cp == null && e.mate == null)) return null;
@@ -48,14 +62,41 @@ export function MobileSummary(p: MobileSummaryProps) {
       index: i,
     };
   });
+
   const path = points
     .map((point, i) =>
       point ? `${i && points[i - 1] ? 'L' : 'M'}${point.x},${point.y}` : '',
     )
+    .filter(Boolean)
     .join(' ');
+
+  const areaPaths: string[] = [];
+  let segment: ChartPoint[] = [];
+  const flushSegment = () => {
+    if (segment.length >= 2) {
+      const first = segment[0];
+      const last = segment[segment.length - 1];
+      const segmentLine = segment
+        .map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${pt.x},${pt.y}`)
+        .join(' ');
+      areaPaths.push(`${segmentLine} L${last.x},62 L${first.x},62 Z`);
+    }
+    segment = [];
+  };
+  for (const point of points) {
+    if (point) {
+      segment.push(point);
+    } else {
+      flushSegment();
+    }
+  }
+  flushSegment();
+  const areaPath = areaPaths.join(' ');
+
   const moments = p.review.turningPoints
     .filter((id) => p.mainline.includes(id))
     .slice(0, 3);
+
   const count = (key: string, side: 'w' | 'b') =>
     moves.filter((node) => {
       const parent = node.parentId && p.nodes[node.parentId];
@@ -65,37 +106,91 @@ export function MobileSummary(p: MobileSummaryProps) {
         p.review.moves[node.id]?.label.toLowerCase() === key
       );
     }).length;
+
   const accuracy = (value: number | null) =>
     value == null ? '—' : `${value.toFixed(1)}%`;
+
+  const whiteAcc = p.review.accuracy.white;
+  const blackAcc = p.review.accuracy.black;
+  const whiteLeads =
+    whiteAcc != null && blackAcc != null && whiteAcc > blackAcc;
+  const blackLeads =
+    whiteAcc != null && blackAcc != null && blackAcc > whiteAcc;
+
   return (
     <div className={`mobile-summary ${p.theme}`}>
       <header className="ms-header">
-        <button onClick={p.onBack} aria-label="Go back">
-          <ArrowLeft size={21} />
+        <button type="button" onClick={p.onBack} aria-label="Go back">
+          <ArrowLeft size={20} />
         </button>
         <div>
-          <span>OPENCHESS</span>
           <strong>Game summary</strong>
         </div>
-        <button onClick={p.onMore} aria-label="More options">
-          <MoreHorizontal size={23} />
+        <button type="button" onClick={p.onMore} aria-label="More options">
+          <MoreHorizontal size={20} />
         </button>
       </header>
+
       <main className="ms-content">
+        {(p.analysisStatus === 'refining' ||
+          p.analysisStatus === 'sweeping') && (
+          <div className="ms-progress" role="status">
+            Analyzing game · {Math.round((p.analysisProgress ?? 0) * 100)}%
+            <progress max={1} value={p.analysisProgress ?? 0} />
+          </div>
+        )}
         <div className="ms-intro">
           <h1>
-            {p.white} <span>vs</span> {p.black}
+            {p.white || 'White'} <span>vs</span> {p.black || 'Black'}
           </h1>
           <p>{p.opening || 'Opening not identified'}</p>
         </div>
+
+        <section className="ms-section ms-players">
+          <div className="ms-section-heading">
+            <div>
+              <h2>Accuracy</h2>
+            </div>
+          </div>
+          <div className="ms-player-grid">
+            <div className={whiteLeads ? 'is-leader' : undefined}>
+              <span className="ms-piece white-piece" aria-hidden="true">
+                ♔
+              </span>
+              <span>
+                <small>WHITE</small>
+                <strong>{p.white || 'White'}</strong>
+              </span>
+              <b>{accuracy(whiteAcc)}</b>
+              <div className="ms-acc-track" aria-hidden="true">
+                <span style={{ width: `${clampAccuracy(whiteAcc)}%` }} />
+              </div>
+            </div>
+            <div className={blackLeads ? 'is-leader' : undefined}>
+              <span className="ms-piece black-piece" aria-hidden="true">
+                ♚
+              </span>
+              <span>
+                <small>BLACK</small>
+                <strong>{p.black || 'Black'}</strong>
+              </span>
+              <b>{accuracy(blackAcc)}</b>
+              <div className="ms-acc-track" aria-hidden="true">
+                <span style={{ width: `${clampAccuracy(blackAcc)}%` }} />
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section className="ms-section ms-evaluation">
           <div className="ms-section-heading">
             <div>
               <h2>Evaluation</h2>
             </div>
-          </div>
-          <div className="ms-chart-labels">
-            <span>WHITE +3</span>
+            <div className="ms-chart-labels">
+              <span>WHITE +3</span>
+              <span>BLACK -3</span>
+            </div>
           </div>
           <div className="ms-chart">
             <svg
@@ -105,10 +200,12 @@ export function MobileSummary(p: MobileSummaryProps) {
               role="img"
             >
               <defs>
-                <linearGradient id="ms-chart-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop stopColor="#a1dfb5" stopOpacity=".28" />
-                  <stop offset="1" stopColor="#a1dfb5" stopOpacity="0" />
-                </linearGradient>
+                <clipPath id="ms-clip-white">
+                  <rect x="0" y="0" width="320" height="62" />
+                </clipPath>
+                <clipPath id="ms-clip-black">
+                  <rect x="0" y="62" width="320" height="62" />
+                </clipPath>
               </defs>
               {[14, 38, 62, 86, 110].map((y) => (
                 <line
@@ -120,6 +217,20 @@ export function MobileSummary(p: MobileSummaryProps) {
                   className={y === 62 ? 'ms-midline' : 'ms-gridline'}
                 />
               ))}
+              {areaPath && (
+                <>
+                  <path
+                    d={areaPath}
+                    className="ms-area-white"
+                    clipPath="url(#ms-clip-white)"
+                  />
+                  <path
+                    d={areaPath}
+                    className="ms-area-black"
+                    clipPath="url(#ms-clip-black)"
+                  />
+                </>
+              )}
               {path && (
                 <path
                   d={path}
@@ -144,6 +255,7 @@ export function MobileSummary(p: MobileSummaryProps) {
                 point && (
                   <button
                     key={point.id}
+                    type="button"
                     className="ms-chart-hit"
                     style={{
                       left: `${(point.x / 320) * 100}%`,
@@ -173,17 +285,19 @@ export function MobileSummary(p: MobileSummaryProps) {
                     : undefined;
                   const n = parent?.fen.split(' ')[5] || '';
                   const side = parent?.fen.split(' ')[1];
+                  const label = p.review.moves[id]?.label?.toLowerCase() ?? '';
+                  const symbol = categorySymbols[label] ?? '!';
                   return (
-                    <button key={id} onClick={() => p.onNavigate(id)}>
-                      <i>
-                        {p.review.moves[id]?.label === 'blunder'
-                          ? '??'
-                          : p.review.moves[id]?.label === 'mistake'
-                            ? '?'
-                            : '!'}
-                      </i>
-                      {n}
-                      {side === 'b' ? '...' : '.'} {node?.san}
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => p.onNavigate(id)}
+                    >
+                      <i className={label || undefined}>{symbol}</i>
+                      <span>
+                        {n}
+                        {side === 'b' ? '...' : '.'} {node?.san}
+                      </span>
                       <ChevronRight size={13} />
                     </button>
                   );
@@ -192,32 +306,7 @@ export function MobileSummary(p: MobileSummaryProps) {
             </div>
           )}
         </section>
-        <section className="ms-section ms-players">
-          <div className="ms-section-heading">
-            <div>
-              <h2>Accuracy</h2>
-            </div>
-            <span className="ms-hint">Higher is better</span>
-          </div>
-          <div className="ms-player-grid">
-            <div>
-              <span className="ms-piece white-piece">♔</span>
-              <span>
-                <small>WHITE</small>
-                <strong>{p.white || 'White'}</strong>
-              </span>
-              <b>{accuracy(p.review.accuracy.white)}</b>
-            </div>
-            <div>
-              <span className="ms-piece black-piece">♚</span>
-              <span>
-                <small>BLACK</small>
-                <strong>{p.black || 'Black'}</strong>
-              </span>
-              <b>{accuracy(p.review.accuracy.black)}</b>
-            </div>
-          </div>
-        </section>
+
         <section className="ms-section ms-breakdown">
           <div className="ms-section-heading">
             <div>
@@ -229,29 +318,39 @@ export function MobileSummary(p: MobileSummaryProps) {
             <span>WHITE</span>
             <span>BLACK</span>
           </div>
-          {categories.map((category) => (
-            <div className="ms-table-row" key={category.key}>
-              <span>
-                <i className={`ms-symbol ${category.key}`}>{category.symbol}</i>
-                {category.label}
-              </span>
-              <b>{count(category.key, 'w')}</b>
-              <b>{count(category.key, 'b')}</b>
-            </div>
-          ))}
+          {categories.map((category) => {
+            const whiteCount = count(category.key, 'w');
+            const blackCount = count(category.key, 'b');
+            return (
+              <div className="ms-table-row" key={category.key}>
+                <span>
+                  <i className={`ms-symbol ${category.key}`} aria-hidden="true">
+                    {category.symbol}
+                  </i>
+                  {category.label}
+                </span>
+                <b className={whiteCount === 0 ? 'is-zero' : undefined}>
+                  {whiteCount}
+                </b>
+                <b className={blackCount === 0 ? 'is-zero' : undefined}>
+                  {blackCount}
+                </b>
+              </div>
+            );
+          })}
         </section>
-        {p.analysisStatus && p.analysisStatus !== 'idle' && (
+
+        {p.analysisError && (
           <p className="ms-status" role="status">
-            {p.analysisError ||
-              `${p.analysisStatus}${p.analysisProgress != null ? ` · ${Math.round(p.analysisProgress * 100)}%` : ''}`}
+            {p.analysisError}
           </p>
         )}
       </main>
+
       <div className="ms-sticky">
-        <button onClick={p.onStart}>
-          <Sparkles size={18} />
+        <button type="button" onClick={p.onStart}>
           <span>Start review</span>
-          <ArrowRight size={19} />
+          <ArrowRight size={18} />
         </button>
       </div>
     </div>

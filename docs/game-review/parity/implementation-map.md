@@ -1,5 +1,7 @@
 # OpenChess implementation map
 
+For current priorities, follow the [paid Game Review parity roadmap](../ROADMAP.md). The tasks below reflect the inspected snapshot.
+
 Inspected release snapshot [1b84e05](https://github.com/omeshsidda-ui/OpenChess/tree/1b84e05a4e9b3f50a7d0def11b78f86c4185562c). Product claims and eligibility have their own [source ledger](sources.md). Presence in code, exercised behavior and quality parity are separate statuses.
 
 | Feature IDs | Code owner and current behavior | Next change or verification |

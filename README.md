@@ -1,6 +1,14 @@
 # OpenChess
 
+Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. See the [Game Review status](docs/game-review/STATUS.md) for what works today.
+
 OpenChess is an MIT-licensed chess review workspace that runs as a static web app. Import a game, find a turning point, replay the engine’s line, and retry a mistake. No account is required.
+
+## On a phone
+
+Start with a sample game or choose Chess.com, Lichess or PGN / FEN. The summary shows accuracy and key moments. Tap **Start review** to try the moves yourself. **Continue Review** returns to your last reviewed mainline move in this browser. Use **My Games** to search saved games or copy a PGN.
+
+[Home](docs/design/screens/home.png) · [Summary](docs/design/screens/summary.png) · [Guided review](docs/design/screens/guided.png)
 
 ## Run locally
 

@@ -1,141 +1,535 @@
+import { useEffect, useState } from 'react';
 import {
-  ArrowRight,
+  ArrowLeft,
   ChevronRight,
-  Clock3,
+  Search,
+  Settings,
+  History,
+  Info,
+  Grid2X2,
   Moon,
-  Plus,
+  FileText,
+  Star,
+  Ellipsis,
+  Copy,
+  Share2,
+  Trash2,
+  X,
+  Timer,
+  Play,
+  BookOpen,
+  ExternalLink,
   Sun,
 } from 'lucide-react';
-import { Chess } from 'chess.js';
-import { mainline } from '@openchess/core';
-import type { ImportedGame } from '../data';
-import { demoTree } from '../demo';
+import { encodeShare, type ImportedGame } from '../data';
+import type { LibraryPage } from '../useMobileFlow';
 import { Piece } from './Piece';
 import './mobile-games.css';
 
 type Props = {
+  page: LibraryPage;
+  options?: ImportedGame;
+  onOptions(gameId: string): void;
+  onDelete(gameId: string): Promise<void>;
   saved: ImportedGame[];
+  onPage(page: LibraryPage): void;
+  onBack(): void;
   onOpen(game: ImportedGame): void;
   onDemo(): void;
-  onImport(): void;
+  onImport(source?: 'chess.com' | 'lichess' | 'paste'): void;
   onThemeChange(): void;
   theme: 'light' | 'dark';
+  resume: { id: string; ply: number } | null;
+  onResume(entry: ImportedGame | undefined, ply: number): void;
 };
 
-const demoBoard = new Chess(mainline(demoTree)[6].fen).board();
+const tabs = [
+  ['games', 'Home', Pawn],
+  ['history', 'My Games', History],
+  ['settings', 'Settings', Settings],
+] as const;
+const project = 'https://github.com/omeshsidda-ui/OpenChess';
+const licenses = import.meta.env.DEV
+  ? project + '/blob/main/THIRD_PARTY_NOTICES.md'
+  : import.meta.env.BASE_URL + 'THIRD_PARTY_LICENSES.txt';
+const titles = {
+  games: 'OpenChess',
+  history: 'Game History',
+  settings: 'Settings',
+  board: 'Board',
+  about: 'About OpenChess',
+};
 
-function MiniBoard() {
+function Pawn() {
   return (
-    <div className="games-mini-board" aria-hidden="true">
-      {demoBoard.flat().map((piece, index) => (
-        <span
-          key={index}
-          className={
-            (Math.floor(index / 8) + (index % 8)) % 2 ? 'dark-square' : ''
-          }
-        >
-          {piece && <Piece type={piece.type} color={piece.color} />}
-        </span>
-      ))}
-    </div>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 32 38"
+      width="26"
+      height="30"
+      fill="currentColor"
+    >
+      <circle cx="16" cy="8" r="7" />
+      <path d="M9 14h14q4 2 0 5H9q-4-3 0-5m3 5h8q0 7 7 11H5q7-4 7-11M5 31h22q3 0 3 5H2q0-5 3-5" />
+    </svg>
   );
 }
 
-function dateLabel(value?: string | number) {
-  if (!value) return 'Saved game';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? 'Saved game'
-    : date.toLocaleDateString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      });
+const examples = [
+  ['Fool’s Mate', '1. f3 e5 2. g4 Qh4# 0-1'],
+  [
+    'Légal’s Mate',
+    '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0',
+  ],
+  [
+    'Opera Game',
+    '1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0',
+  ],
+].map(([title, moves], index) => {
+  const white = index === 2 ? 'Morphy' : 'White';
+  const black = index === 2 ? 'Duke & Count' : 'Black';
+  const result = moves.split(' ').at(-1)!;
+  const game: ImportedGame = {
+    id: 'example-' + index,
+    source: 'paste',
+    white,
+    black,
+    result,
+    pgn: `[Event "${title}"]\n[White "${white}"]\n[Black "${black}"]\n[Result "${result}"]\n\n${moves}`,
+  };
+  return { title, game, count: moves.split('.').length - 1 };
+});
+
+function BoardPreferences() {
+  const [prefs, setPrefs] = useState(() => ({
+    ...document.documentElement.dataset,
+  }));
+  function set(key: string, value: string) {
+    document.documentElement.dataset[key] = value;
+    localStorage.setItem('openchess-' + key, value);
+    setPrefs({ ...prefs, [key]: value });
+  }
+  return (
+    <>
+      <div className="board-sample" aria-hidden="true">
+        {[...'rnbqkbnrpppppppp'].map((type, i) => (
+          <span key={i}>
+            <Piece color="b" type={type} />
+          </span>
+        ))}
+      </div>
+      <label className="pref">
+        Board color
+        <select
+          value={prefs.board ?? 'green'}
+          onChange={(e) => set('board', e.target.value)}
+        >
+          <option value="green">Green</option>
+          <option value="blue">Blue</option>
+          <option value="wood">Wood</option>
+        </select>
+      </label>
+      {Object.entries({
+        coordinates: 'Show coordinates',
+        motion: 'Move animation',
+        highlight: 'Highlight last move',
+        hints: 'Show legal moves',
+      }).map(([key, label]) => (
+        <label className="pref" key={key}>
+          {label}
+          <input
+            type="checkbox"
+            role="switch"
+            checked={prefs[key] !== 'off'}
+            onChange={(e) => set(key, e.target.checked ? 'on' : 'off')}
+          />
+        </label>
+      ))}
+    </>
+  );
 }
 
-export function MobileGames({
-  saved,
+function GameOptions({
+  game,
+  onClose,
   onOpen,
-  onDemo,
-  onImport,
-  onThemeChange,
-  theme,
-}: Props) {
+  onDelete,
+}: {
+  game: ImportedGame;
+  onClose(): void;
+  onOpen(): void;
+  onDelete: Props['onDelete'];
+}) {
+  const [status, setStatus] = useState('');
+  const [confirm, setConfirm] = useState(false);
+  async function copy(link: boolean) {
+    try {
+      const url = new URL(location.href);
+      if (link) url.hash = await encodeShare(game.pgn);
+      await navigator.clipboard.writeText(link ? url.href : game.pgn);
+      setStatus(link ? 'Game link copied.' : 'PGN copied.');
+    } catch {
+      setStatus('Could not copy this game.');
+    }
+  }
+  async function remove() {
+    try {
+      await onDelete(game.id);
+    } catch {
+      setStatus('Could not delete this game.');
+    }
+  }
   return (
-    <main className={`mobile-games ${theme}`}>
-      <header className="games-header">
-        <div className="games-brand">
-          <span aria-hidden="true">♞</span> OpenChess
+    <dialog
+      ref={(node) => {
+        if (node && !node.open) node.showModal();
+      }}
+      className="mobile-sheet"
+      aria-label="Game options"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <section className="mobile-sheet-actions">
+        <div className="mobile-sheet-header">
+          <strong>
+            {game.white} vs {game.black}
+          </strong>
+          <button aria-label="Close options" onClick={onClose}>
+            <X />
+          </button>
         </div>
-        <button
-          className="games-theme"
-          onClick={onThemeChange}
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-        >
-          {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
-        </button>
-      </header>
-      <div className="games-content">
-        <h1>Games</h1>
-        <button className="games-import" onClick={onImport}>
-          <Plus size={20} />
-          <span>Import game</span>
-          <ArrowRight size={19} />
-        </button>
-        <button className="games-demo" onClick={onDemo}>
-          <div className="games-demo-copy">
-            <h2>Scholar’s Mate</h2>
-            <span className="games-demo-link">
-              Open game <ArrowRight size={16} />
-            </span>
-          </div>
-          <MiniBoard />
-        </button>
-        <div className="games-section-heading recent-heading">
-          <h2>Recent games</h2>
-          {saved.length > 0 && <span>{saved.length} saved</span>}
-        </div>
-        {saved.length ? (
-          <div className="games-list">
-            {saved.map((game) => (
-              <button
-                key={game.id}
-                className="games-row"
-                onClick={() => onOpen(game)}
-              >
-                <span className="games-row-icon" aria-hidden="true">
-                  ♟
-                </span>
-                <span className="games-row-main">
-                  <strong>
-                    {game.white} <span>vs</span> {game.black}
-                  </strong>
-                  <small>
-                    {dateLabel(game.savedAt || game.playedAt)} ·{' '}
-                    {game.source === 'paste'
-                      ? 'Imported'
-                      : game.source === 'lichess'
-                        ? 'Lichess'
-                        : 'Chess.com'}
-                  </small>
-                </span>
-                <span className="games-row-result">{game.result}</span>
-                <ChevronRight size={17} />
-              </button>
-            ))}
-          </div>
+        {confirm ? (
+          <>
+            <p>Delete the game and its saved review from this browser?</p>
+            <button onClick={remove}>
+              <Trash2 />
+              Delete permanently
+            </button>
+            <button onClick={onClose}>Cancel</button>
+          </>
         ) : (
-          <div className="games-empty">
-            <span>
-              <Clock3 size={19} />
-            </span>
-            <div>
-              <strong>No saved games</strong>
-              <p>Imported games appear here.</p>
-            </div>
-          </div>
+          <>
+            <button onClick={onOpen}>
+              <Play />
+              Open review
+            </button>
+            <button onClick={() => copy(true)}>
+              <Share2 />
+              Copy game link
+            </button>
+            <button onClick={() => copy(false)}>
+              <Copy />
+              Copy PGN
+            </button>
+            <button onClick={() => setConfirm(true)}>
+              <Trash2 />
+              Delete game
+            </button>
+          </>
         )}
-      </div>
+        <span role="status">{status}</span>
+      </section>
+    </dialog>
+  );
+}
+
+export function MobileGames(p: Props) {
+  const { page, saved, onPage, onImport } = p;
+  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const options = p.options;
+  const home = page === 'games';
+  const history = page === 'history';
+  const resumeGame = saved.find((g) => g.id === p.resume?.id);
+  const resume =
+    p.resume && (resumeGame || p.resume.id === 'openchess-demo')
+      ? p.resume
+      : null;
+  const games = home
+    ? saved.slice(0, 4)
+    : saved.filter(
+        (g) =>
+          !search ||
+          ((filter === 'all' || g.source === filter) &&
+            [g.white, g.black]
+              .join(' ')
+              .toLowerCase()
+              .includes(query.trim().toLowerCase())),
+      );
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
+  return (
+    <main className="library">
+      <header className="library-header">
+        {home ? (
+          <span />
+        ) : (
+          <button aria-label="Go back" onClick={p.onBack}>
+            <ArrowLeft />
+          </button>
+        )}
+        <h1>
+          {home && <Pawn />}
+          {titles[page]}
+        </h1>
+        {history ? (
+          <button
+            aria-label="Search games"
+            aria-expanded={search}
+            onClick={() => setSearch(!search)}
+          >
+            {search ? <X /> : <Search />}
+          </button>
+        ) : home ? (
+          <button aria-label="About OpenChess" onClick={() => onPage('about')}>
+            <Info size={21} />
+          </button>
+        ) : null}
+      </header>
+      {home && (
+        <>
+          <button
+            className="spotlight"
+            onClick={() =>
+              resume ? p.onResume(resumeGame, resume.ply) : p.onDemo()
+            }
+          >
+            <strong>{resume ? 'Continue Review' : 'Game Review'}</strong>
+            <span>
+              {resumeGame
+                ? resumeGame.white + ' vs ' + resumeGame.black
+                : 'Scholar’s Mate'}
+            </span>
+            <b>
+              {resume ? 'Resume' : 'Try sample'}
+              <ChevronRight size={17} />
+            </b>
+          </button>
+          <h2>Import Game</h2>
+          <div className="sources">
+            <button onClick={() => onImport('chess.com')}>
+              <Pawn />
+              Chess.com
+            </button>
+            <button onClick={() => onImport('lichess')}>
+              <Piece color="w" type="n" />
+              Lichess
+            </button>
+            <button onClick={() => onImport('paste')}>
+              <FileText />
+              PGN / FEN
+            </button>
+          </div>
+        </>
+      )}
+      {history && search && (
+        <div className="game-search">
+          <input
+            autoFocus
+            type="search"
+            placeholder="Search players"
+            aria-label="Search players"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select
+            aria-label="Game source"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="all">All games</option>
+            <option value="paste">PGN / FEN</option>
+            <option value="chess.com">Chess.com</option>
+            <option value="lichess">Lichess</option>
+          </select>
+        </div>
+      )}
+      {home && (
+        <h2>
+          {saved.length ? 'Game History' : 'Sample Games'}
+          {saved.length > 0 && (
+            <>
+              <small>{saved.length}</small>
+              <button onClick={() => onPage('history')}>View All</button>
+            </>
+          )}
+        </h2>
+      )}
+      {(home || history) &&
+        games.map((g) => (
+          <div className="game-line" key={g.id}>
+            <button onClick={() => p.onOpen(g)}>
+              <Timer />
+              <span className="players matchup">
+                <strong>{g.white}</strong>
+                <strong>{g.black}</strong>
+              </span>
+              {g.accuracy &&
+                (g.accuracy.white != null || g.accuracy.black != null) && (
+                  <span
+                    className="game-accuracy"
+                    aria-label="White and Black accuracy"
+                  >
+                    {[g.accuracy.white, g.accuracy.black].map((score, i) => (
+                      <span key={i}>
+                        {score == null ? '—' : score.toFixed(1) + '%'}
+                      </span>
+                    ))}
+                  </span>
+                )}
+              <span className="score" data-result={g.result}>
+                {g.result === '*' ? '—' : g.result}
+              </span>
+              <span className="review-star">
+                <Star size={20} fill="currentColor" />
+              </span>
+            </button>
+            {history && (
+              <button
+                aria-label={'Options for ' + g.white + ' vs ' + g.black}
+                onClick={() => p.onOptions(g.id)}
+              >
+                <Ellipsis />
+              </button>
+            )}
+          </div>
+        ))}
+      {home &&
+        !saved.length &&
+        examples.map(({ title, game, count }, i) => (
+          <div className="game-line" key={title}>
+            <button onClick={() => p.onOpen(game)}>
+              <span className="sample-piece">
+                <Piece type={['q', 'n', 'r'][i]} color="w" />
+              </span>
+              <span className="players">
+                <strong>{title}</strong>
+                <small>{count} moves</small>
+              </span>
+              <span className="review-star">
+                <Star size={20} fill="currentColor" />
+              </span>
+            </button>
+          </div>
+        ))}
+      {history && !games.length && (
+        <div className="no-games">
+          <BookOpen size={44} />
+          <h2>{saved.length ? 'No matching games' : 'No games yet'}</h2>
+          <p>
+            {saved.length
+              ? 'Try another player or source.'
+              : 'Your imported games will appear here.'}
+          </p>
+        </div>
+      )}
+      {page === 'settings' && (
+        <>
+          <h2>Appearance</h2>
+          <label className="pref">
+            {p.theme === 'dark' ? <Moon /> : <Sun />}Dark mode
+            <input
+              type="checkbox"
+              role="switch"
+              checked={p.theme === 'dark'}
+              onChange={p.onThemeChange}
+            />
+          </label>
+          <button className="pref" onClick={() => onPage('board')}>
+            <Grid2X2 />
+            Board
+            <ChevronRight />
+          </button>
+          <h2>OpenChess</h2>
+          <button className="pref" onClick={() => onPage('about')}>
+            <Info />
+            About OpenChess
+            <ChevronRight />
+          </button>
+          <a className="pref" href={project}>
+            <ExternalLink />
+            Source code
+            <ChevronRight />
+          </a>
+          <a className="pref" href={licenses}>
+            <FileText />
+            Third-party licenses
+            <ChevronRight />
+          </a>
+        </>
+      )}
+      {page === 'board' && <BoardPreferences />}
+      {page === 'about' && (
+        <>
+          <div className="about">
+            <Pawn />
+            <h2>OpenChess</h2>
+            <p>
+              Free, open-source chess review. Games and analysis stay in this
+              browser. Username imports contact the selected provider. Lichess
+              games may also use cloud evaluations.
+            </p>
+          </div>
+          <a className="pref" href={project}>
+            Source code
+            <ExternalLink />
+          </a>
+          <a
+            className="pref"
+            href={
+              import.meta.env.DEV
+                ? project + '/blob/main/LICENSE'
+                : import.meta.env.BASE_URL + 'LICENSE'
+            }
+          >
+            MIT license
+            <ExternalLink />
+          </a>
+        </>
+      )}
+      <footer className="library-footer">
+        {(home || history) && (
+          <button className="review-game" onClick={() => onImport()}>
+            Review a Game
+          </button>
+        )}
+        <nav aria-label="Main">
+          {tabs.map(([target, label, Icon]) => (
+            <button
+              key={target}
+              aria-current={
+                target === page ||
+                (target === 'settings' &&
+                  (page === 'board' || page === 'about'))
+                  ? 'page'
+                  : undefined
+              }
+              onClick={() => {
+                if (target !== page) onPage(target);
+                else window.scrollTo(0, 0);
+              }}
+            >
+              <Icon />
+              {label}
+            </button>
+          ))}
+        </nav>
+      </footer>
+      {options && (
+        <GameOptions
+          game={options}
+          onClose={p.onBack}
+          onDelete={p.onDelete}
+          onOpen={() => p.onOpen(options)}
+        />
+      )}
     </main>
   );
 }

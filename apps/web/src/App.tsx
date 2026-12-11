@@ -37,7 +37,8 @@ type Retry = {
     position?: ReturnType<typeof playMove>;
   };
 };
-const retryPrompt = 'Find the better move. Select a piece, then its destination.';
+const retryPrompt =
+  'Find the better move. Select a piece, then its destination.';
 const openingBook = import('./data/openings').catch(() => null);
 
 function errorText(error: unknown) {
@@ -56,7 +57,21 @@ export default function App() {
     source?: ImportedGame['source'];
   }>({ id: demoId, pgn: demoPgn });
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    localStorage.getItem('openchess-theme') === 'dark' ? 'dark' : 'light',
+    localStorage.getItem('openchess-theme') === 'light' ? 'light' : 'dark',
+  );
+  const [resume, setResume] = useState<{ id: string; ply: number } | null>(
+    () => {
+      try {
+        const value = JSON.parse(
+          localStorage.getItem('review-position') ?? 'null',
+        );
+        return typeof value?.id === 'string' && Number.isSafeInteger(value.ply)
+          ? value
+          : null;
+      } catch {
+        return null;
+      }
+    },
   );
   const [isImportOpen, setImportOpen] = useState(false);
   const [retry, setRetry] = useState<Retry>();
@@ -103,11 +118,37 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      'content', theme === 'light' ? '#faf6ef' : '#211c19',
-    );
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'light' ? '#f4f3ef' : '#22211f');
     localStorage.setItem('openchess-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (!flow.mobile || flow.route.screen !== 'guided' || retry || lineReplay)
+      return;
+    const ply = nodes.indexOf(current);
+    if (ply < 0) return;
+    const position = { id: game.id, ply };
+    setResume(position);
+    localStorage.setItem('review-position', JSON.stringify(position));
+  }, [
+    flow.mobile,
+    flow.route.screen,
+    game.id,
+    current,
+    nodes,
+    retry,
+    lineReplay,
+  ]);
+
+  useEffect(() => {
+    if (analysis.status !== 'complete' || game.id === demoId || !openingLookup)
+      return;
+    void db.games
+      .update(game.id, { accuracy: report.accuracy })
+      .catch(() => {});
+  }, [analysis.status, game.id, openingLookup, report]);
 
   function open(
     pgn: string,
@@ -146,12 +187,19 @@ export default function App() {
     if (window.matchMedia('(max-width: 680px)').matches) {
       if (!clearHash) {
         // Consume the deep link once. Internal Back entries must not reimport it.
-        history.replaceState(history.state, '', location.pathname + location.search);
+        history.replaceState(
+          history.state,
+          '',
+          location.pathname + location.search,
+        );
         flow.visit({ screen: 'summary' });
       }
       flow.visit(
         { screen: clearHash ? 'summary' : 'guided' },
-        clearHash && history.state?.openChessScreen?.overlay === 'import',
+        clearHash &&
+          ['import', 'options'].includes(
+            history.state?.openChessScreen?.overlay,
+          ),
       );
     }
     analysis.reset(id === demoId ? demoEvaluations() : imported);
@@ -189,7 +237,7 @@ export default function App() {
           ) {
             const cached = review.payload as Evaluations;
             const mateDecision = decisionBeforeMate(line);
-            const decision = line.findIndex(node => node.id === mateDecision);
+            const decision = line.findIndex((node) => node.id === mateDecision);
             if (decision > 0 && !cached[line[decision - 1].id]?.pv?.length)
               queueAnalysis(id);
             analysis.restore(cached);
@@ -427,7 +475,11 @@ export default function App() {
   const lines = report.moves[current.id]?.lines;
   const coachingActions = [
     { label: 'Show consequence', title: 'Played move', line: lines?.played },
-    { label: 'Show better line', title: 'Better line', line: lines?.alternative },
+    {
+      label: 'Show better line',
+      title: 'Better line',
+      line: lines?.alternative,
+    },
   ].flatMap(({ label, title, line }) =>
     line ? [{ label, onClick: () => showCoachingLine(title, line) }] : [],
   );
@@ -479,6 +531,11 @@ export default function App() {
     onThemeChange: () =>
       setTheme((value) => (value === 'dark' ? 'light' : 'dark')),
   };
+  function finishReview() {
+    localStorage.removeItem('review-position');
+    setResume(null);
+    flow.back('summary');
+  }
   function reveal() {
     if (!retry) return;
     const played = playMove(tree, retry.parentId, retry.best);
@@ -489,12 +546,42 @@ export default function App() {
     <>
       {!flow.mobile ? (
         <ReviewWorkspace {...props} />
-      ) : flow.route.screen === 'games' ? (
+      ) : flow.route.screen !== 'summary' && flow.route.screen !== 'guided' ? (
         <MobileGames
+          page={flow.route.screen}
+          options={
+            flow.route.overlay === 'options'
+              ? saved.find((entry) => entry.id === flow.route.gameId)
+              : undefined
+          }
+          onOptions={(gameId) =>
+            flow.visit({ screen: 'history', overlay: 'options', gameId })
+          }
+          onDelete={async (id) => {
+            if (activeGame.current === id) analysis.cancel();
+            await db.transaction('rw', db.games, db.reviews, async () => {
+              await db.games.delete(id);
+              await db.reviews.delete(id);
+            });
+            if (resume?.id === id) {
+              localStorage.removeItem('review-position');
+              setResume(null);
+            }
+            flow.back('history');
+          }}
+          onPage={(screen) => flow.visit({ screen })}
+          onBack={() => flow.back('games')}
+          resume={resume}
+          onResume={(entry, ply) => {
+            open(entry?.pgn ?? demoPgn, entry, ply);
+            flow.visit({ screen: 'guided' });
+          }}
           saved={saved}
           onOpen={(entry) => open(entry.pgn, entry)}
           onDemo={() => open(demoPgn, undefined, 6)}
-          onImport={showImport}
+          onImport={(source) =>
+            flow.visit({ screen: flow.route.screen, overlay: 'import', source })
+          }
           theme={theme}
           onThemeChange={props.onThemeChange}
         />
@@ -513,9 +600,7 @@ export default function App() {
           onMoves={() => flow.visit({ screen: 'guided', overlay: 'moves' })}
           onMore={more}
           hasNextKey={Boolean(nextKey)}
-          onNextKey={() =>
-            nextKey ? navigate(nextKey.id) : flow.back('summary')
-          }
+          onNextKey={() => (nextKey ? navigate(nextKey.id) : finishReview())}
         />
       )}
       {flow.mobile &&
@@ -529,6 +614,7 @@ export default function App() {
         )}
       {(flow.mobile ? flow.route.overlay === 'import' : isImportOpen) && (
         <ImportDialog
+          initialTab={flow.mobile ? flow.route.source : undefined}
           saved={saved}
           onClose={() =>
             flow.mobile ? flow.back(flow.route.screen) : setImportOpen(false)

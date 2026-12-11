@@ -1,6 +1,28 @@
 # Review screens, transitions and layouts
 
-IDs below specify the OpenChess experience and the observation script for Chess.com. Publisher descriptions confirm functions, not pixel placement. These original wireframes follow [Match Report](../../design/README.md).
+Match the paid Chess.com Game Review experience in free, MIT-licensed OpenChess. Use the [design guide](../../design/README.md) for visual decisions. The evidence table and wireframes below document the initial investigation.
+
+## Comparison protocol
+
+For each screen ID, link the feature IDs and [source evidence](sources.md). Record platform, version, paid tier, date, viewport, orientation, theme, game, ply and board orientation. Add IDs for newly observed screens. Keep platform variants separate.
+
+- Compare paired views for entry, loading, partial results, summary, ordinary moves, mistakes, hints, replay, retry success and failure, completion, reopening and errors.
+- Compare content order, board bounds, controls, labels, typography, color, spacing and overlays. Record each difference and the expected result.
+- Exercise taps, drag, scrolling, stepping, transitions, cancellation and Back. Verify timing from recordings or live interaction. A still image cannot establish motion.
+- Mark each comparison matched, different or unverified. Record free access and OpenChess branding as intentional differences. Verify keyboard and reduced-motion behavior separately.
+
+## Mobile comparison · 11 December 2026
+
+The eight supplied 588 × 1280 captures show the iOS interface. App version, tier and effective viewport are unconfirmed. Do not publish personal details from the originals. At 390px width their proportions suggest 12px gutters, approximately 63px history rows and a 54px primary action including its lower edge.
+
+| State | Evidence and implementation | Outstanding difference |
+| --- | --- | --- |
+| S1 Home | Photo 7. [OpenChess Home](../../design/screens/home.png) uses a centered wordmark, illustrated review action, import shortcuts and a fixed lower action. | Three tabs, original art and review-only content. |
+| S1 History | Photo 1. Search, compact saved rows and a review star. | OpenChess stores both players and their scores. Imports do not always identify which side the user played. |
+| S1 Settings and import | Photos 2–3 inform list navigation. Photo 4 shows profile grouping. | Account, premium and social sections omitted. Provider and PGN forms need direct comparison. |
+| S2–S6 Review | Photos 5, 6 and 8 show computer play, live play and matchmaking. They inform board, player and coach presentation. | Paid review layout, timing, gestures, completion and retry remain unverified. |
+
+## Initial evidence
 
 | Surface | Chess.com evidence | OpenChess evidence |
 | --- | --- | --- |
@@ -9,7 +31,7 @@ IDs below specify the OpenChess experience and the observation script for Chess.
 | Native iOS | C1 describes coaching; no observed native controls, gestures, tier or screen order | Web product; real Safari verification outstanding |
 | Native Android | C2 describes coaching, game rating and stage review; layout unobserved | Web product; physical Android behavior unverified |
 
-## Screen graph
+## Baseline screen graph
 
 Games/import (S1) → loading/summary (S2) → guided decision (S3) → retry (S4) or move list/variation (S5). Back from S4/S5 restores S3 at the originating ply. Finish → summary → games → reopen (S6). Desktop can show summary, selected position and line together. A change in pane need not be a new route.
 
@@ -22,7 +44,7 @@ Games/import (S1) → loading/summary (S2) → guided decision (S3) → retry (S
 | S5 Explore · F07, F09, F13 | Move list or side line; select or play legal move. Support keyboard stepping and touch targets. | Close overlay without losing context; expose a clear route back to mainline. Verify aria names and focus restoration. |
 | S6 Finish/reopen · F12, F17 | Summary, saved game; proposed practice continuation. | Reopen with old saved format or no cached evaluations. Clarify which information travels in a share link. |
 
-## Layout specifications
+## Historical OpenChess wireframes
 
 ```text
 Desktop — simultaneous context
@@ -43,4 +65,4 @@ Desktop — simultaneous context
 [Retry mistake | Next | Moves]             [Exit retry | Reveal move]
 ```
 
-At 375 × 667 keep navigation reachable, let long text scroll, and preserve a square board. Test portrait and landscape, both themes, long names, promotion overlay, keyboard-only navigation and Back. Avoid adding a second dominant action on a mistake. Use the actual [selected visual study](../../design/iphone-studies/match-report.png) as the color/type reference. Verify each Chess.com platform with the same screen IDs while allowing different structures. [Evidence ledger](sources.md)
+Check desktop, 390 × 844 and 375 × 667. Keep navigation reachable and the board square. Test portrait and landscape, both themes, long names, promotion, keyboard navigation and Back.

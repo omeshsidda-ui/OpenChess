@@ -37,6 +37,7 @@ button:focus-visible {
   white-space: nowrap;
 }
 .brand-mark {
+  color: #94bc55;
   font-family: serif;
   font-size: 30px;
   vertical-align: -2px;

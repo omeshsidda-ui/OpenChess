@@ -4,6 +4,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const drawingRetry = require('./drawing-retry.cjs');
+const checkLibrary = require('./library.cjs');
 const { checkCoachingLines } = require('./coaching-lines.cjs');
 const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const pgn =
@@ -42,8 +43,9 @@ fs.mkdirSync(out, { recursive: true });
       };
       try {
         await page.goto(base);
-        await page.getByText('Games', { exact: true }).first().waitFor();
+        await page.getByText('OpenChess', { exact: true }).first().waitFor();
         await noOverflow('games');
+        await checkLibrary(page, pgn);
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-games.png`,
           fullPage: true,
@@ -102,9 +104,9 @@ fs.mkdirSync(out, { recursive: true });
         await page.getByText('Game summary', { exact: true }).first().waitFor();
         await page.getByRole('button', { name: 'Go back' }).click();
         await page
-          .getByRole('heading', { name: 'Games', exact: true })
+          .getByRole('heading', { name: 'OpenChess', exact: true })
           .waitFor();
-        await button('Import game').click();
+        await button('Review a Game').click();
         await page.getByPlaceholder(/\[White/).fill(pgn);
         await button('Open game').click();
         await page.getByText('Game summary', { exact: true }).first().waitFor();
@@ -128,7 +130,7 @@ fs.mkdirSync(out, { recursive: true });
             target: /White can play g7/,
           },
         ]) {
-          await button('Import game').click();
+          await button('Review a Game').click();
           await page.getByPlaceholder(/\[White/).fill(lesson.moves);
           await button('Open game').click();
           if (lesson.moves.startsWith('1.')) {
@@ -159,7 +161,7 @@ fs.mkdirSync(out, { recursive: true });
           await button('Back').click();
           await button('Go back').click();
         }
-        await button('Import game').click();
+        await button('Review a Game').click();
         await page.getByPlaceholder(/\[White/).fill(drawingRetry.pgn);
         await button('Open game').click();
         await button('Start review').click();
@@ -167,7 +169,7 @@ fs.mkdirSync(out, { recursive: true });
         await noOverflow('drawing defense retry');
         await button('Back').click();
         await button('Go back').click();
-        await page.getByRole('button', {
+        await page.locator('.game-line').getByRole('button', {
           name: /Drawing Defense White.*Drawing Defense Black/,
         }).click();
         await button('Start review').click();

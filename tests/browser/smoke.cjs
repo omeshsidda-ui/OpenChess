@@ -37,21 +37,22 @@ const pgn =
     assert.equal(faces, 12, 'all twelve piece assets load on the demo board');
     const fontsLoaded = await page.evaluate(async () => {
       const faces = await Promise.all([
+        document.fonts.load('800 16px "Nunito Sans"'),
         document.fonts.load('400 16px "IBM Plex Sans"'),
         document.fonts.load('600 20px "IBM Plex Sans"'),
         document.fonts.load('400 14px "IBM Plex Mono"'),
       ]);
       return faces.every((matches) => matches.length > 0);
     });
-    assert.ok(fontsLoaded, 'local Match Report fonts are available');
+    assert.ok(fontsLoaded, 'local interface fonts are available');
     fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
     await page.screenshot({
-      path: '/tmp/openchess-qa/screenshots/demo-light-desktop.png',
+      path: '/tmp/openchess-qa/screenshots/demo-dark-desktop.png',
       fullPage: true,
     });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({
-      path: '/tmp/openchess-qa/screenshots/demo-light-mobile.png',
+      path: '/tmp/openchess-qa/screenshots/demo-dark-mobile.png',
       fullPage: true,
     });
     const initialMobile = await page.evaluate(() => ({
@@ -104,7 +105,7 @@ const pgn =
       name: /Drawing Defense White.*Drawing Defense Black/,
     }).click();
     await page.locator('.theme-btn').click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
     await button('Next move').click();
     await drawingRetry.checkDrawingRetry(page);
     await page.locator('.theme-btn').click();
@@ -164,16 +165,16 @@ const pgn =
       .waitFor();
     await button('Promote to knight').click();
     await page.getByRole('button', { name: 'a8 white n' }).waitFor();
-    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     await page.locator('.theme-btn').click();
     assert.equal(
       await page.locator('html').getAttribute('data-theme'),
-      'dark',
+      'light',
     );
     await page.reload();
     assert.equal(
       await page.locator('html').getAttribute('data-theme'),
-      'dark',
+      'light',
     );
     fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
     await page.screenshot({
@@ -182,7 +183,7 @@ const pgn =
     });
     await page.setViewportSize({ width: 375, height: 812 });
     await page.reload();
-    await page.getByRole('heading', { name: 'Games' }).first().waitFor();
+    await page.getByRole('heading', { name: 'OpenChess' }).first().waitFor();
     const dimensions = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
       client: document.documentElement.clientWidth,

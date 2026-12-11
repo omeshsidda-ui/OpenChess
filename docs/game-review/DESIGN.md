@@ -10,7 +10,7 @@
 
 ## Proposed evolution
 
-Keep the existing input and board flow. Compare candidate moves from the same position with comparable search budgets. Record engine identity, search effort and score perspective alongside candidate lines. Distinguish exact tablebase outcomes from approximate search. If deeper search reverses a judgment, surface the uncertainty and avoid a categorical lesson.
+Match the paid Game Review input and board interactions under the [free, MIT-licensed OpenChess goal](../../AGENTS.md#game-review-work). Preserve legal moves and replay state as the flow changes. Compare candidate moves from the same position with comparable search budgets. Record engine identity, search effort and score perspective alongside candidate lines. Distinguish exact tablebase outcomes from approximate search. If deeper search reverses a judgment, surface the uncertainty and avoid a categorical lesson.
 
 For each coaching claim, retain the played move, the alternative, the opponent’s reply and the shortest continuation that demonstrates the consequence. A fork detector can identify attacked targets. Claiming material gain also requires checking the defense and resulting balance. Replay from the correct starting position. Use a narrow factual explanation when the evidence supports only that.
 

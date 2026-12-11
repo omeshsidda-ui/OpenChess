@@ -1,12 +1,16 @@
 # Current Game Review status
 
+## First priority
+
+Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Track platform-specific gaps in [screen comparisons](parity/screens.md). Full parity remains unverified.
+
 ## Shipped baseline
 
 Source inspection at [4df64e1](https://github.com/omeshsidda-ui/OpenChess/tree/4df64e12fc3e0de8ff859d62190e306dcf0146d0). The demo uses recorded results. Imported games receive a bounded browser search and selected turning points receive more time. The UI supports replay, retry, sharing and local saves. Ordinary retries check the recommended move. Lichess imports can reuse provider evaluations. [App overview](../../README.md)
 
 The original TypeScript evaluator returns a single line. The reviewer ranks qualifying moves by estimated loss and can describe a mating line, a fork or an immediate capture of the moved piece. Shallow search can change the verdict. Ordinary retries confirm the suggested move and leave other legal moves ungraded. The three verified drawing lessons accept both draws and reject every verified loss. [Engine contract](../../packages/engine-uci/README.md) · [Review code](../../packages/review-engine/src/index.ts)
 
-Match Report is the adopted interface. On phones the coach appears before the board and retry is the primary action on mistakes. Desktop, mobile and promotion use locally bundled Spatial artwork. [Design rules and reference](../design/README.md)
+The [mobile library](../../apps/web/src/ui/MobileGames.tsx) now opens on Home with samples, direct imports, searchable history, board preferences and a resume action for the last mainline position. The [summary](../../apps/web/src/ui/MobileSummary.tsx) compares player accuracy and shows analysis progress. [Guided review](../../apps/web/src/ui/MobileGuided.tsx) uses an illustrated coach, in-board coordinates, move navigation and fixed controls. The dark theme is the first-visit default. On phones the coach appears before the board and retry is the primary action on mistakes. Desktop, mobile and promotion use locally bundled Spatial artwork. [Design guide and historical baseline](../design/README.md)
 
 ## Opening trap and drawing defense
 
@@ -24,6 +28,8 @@ The production build passed typechecking, 29 unit tests, license checks, and bot
 
 ## Verification
 
+The mobile redesign passed typechecking, 29 unit tests, license checks, the production build and both Chromium suites under `/OpenChess/`. The [library checks](../../tests/browser/library.cjs) exercise theme and board settings, simulated Lichess results, oversized and valid file imports, resume after reload, search, copy, deletion and browser Back at 375 × 667 and 390 × 844. The build warns about main and openings chunk sizes. See [screen evidence](parity/screens.md) for the limits of the supplied references.
+
 The coaching change passed root and review-package typechecking, 29 unit tests, the production build, license checks, and both Chromium browser suites. The browser tests cover both lines, Escape on desktop, browser Back at both phone widths, leaving an uncertain attempt ungraded, and a tablebase-backed quiet defense after reopening. The full public PGN pilot also surfaced 43...Rxc2 as a Miss and demonstrated 43...Rb5#. Python-chess independently confirmed the game record and the alternative mate.
 
 The drawing-defense expansion passed root and review-package typechecking, 26 Vitest tests, the production build, license checks, and the desktop and mobile Chromium browser suites. The browser tests imported a new lesson, replayed a different losing move from the one in the game, returned from replay via Exit or browser Back, accepted both draws, and repeated the flow after reopening the saved game. Desktop reopened in dark mode. Mobile used 375 × 667 and 390 × 844 viewports.
@@ -40,7 +46,7 @@ The [Luna research snapshot](parity/README.md) contains six work packages, a sou
 
 ## Next engineering task
 
-Capture signed-in Chess.com output for the checked-in public PGN and the drawing-defense controls. Blind-test transfer to fresh positions with the same ideas. Then benchmark stronger local analysis on held-out positions and measure false rejections and false accepts before grading approximate retry alternatives. Physical iPhone Safari and direct competitor walkthroughs remain open. [Implementation order](parity/implementation-map.md)
+Capture the paid review flow from entry through completion, including transitions, retry and recovery. Compare matching OpenChess states and prioritize the first verified gap. Capture signed-in Chess.com output for the checked-in public PGN and the drawing-defense controls. Blind-test transfer to fresh positions with the same ideas. Then benchmark stronger local analysis on held-out positions and measure false rejections and false accepts before grading approximate retry alternatives. Physical iPhone Safari and direct competitor walkthroughs remain open. [Implementation order](parity/implementation-map.md)
 
 ## Repository handoff
 

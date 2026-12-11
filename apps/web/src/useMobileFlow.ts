@@ -1,10 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
-type Screen = 'games' | 'summary' | 'guided';
-type Overlay = 'import' | 'more' | 'moves' | 'retry' | 'line';
+export type LibraryPage = 'games' | 'history' | 'settings' | 'board' | 'about';
+type Screen = LibraryPage | 'summary' | 'guided';
+type Overlay = 'options' | 'import' | 'more' | 'moves' | 'retry' | 'line';
 interface Route {
   screen: Screen;
   overlay?: Overlay;
+  gameId?: string;
+  source?: 'paste' | 'lichess' | 'chess.com';
 }
 const library: Route = { screen: 'games' };
 const narrow = window.matchMedia('(max-width: 680px)');

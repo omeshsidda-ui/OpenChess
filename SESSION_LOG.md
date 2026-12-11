@@ -47,3 +47,24 @@
 - Integrated react-chessboard 5.12.4 for desktop and mobile with Spatial pieces, click and keyboard input, and legal mouse and touch dragging. The built-in timer could cut a slide short in Chromium, so the adapter now animates from exact move-tree steps and uses the package to render the board and handle dragging.
 - Verified typechecking, 29 unit tests, production build, license checks, desktop and mobile Chromium suites, and a visible intermediate knight position. Also exercised mouse and emulated touch retry, keyboard retry, and reduced motion.
 - Physical iPhone Safari and the board-first mobile layout and button polish are the next UI checks and changes.
+
+## 2026-12-11 · Game Review goal audit
+
+- Compared the proposed screen and interaction fidelity goal with both agent guides, Match Report, the research plan, screen specifications and roadmap. The guides still require Match Report. Platform references and the scope of free access remain open.
+- Documentation inspection only. No product goal, app or design rules changed. No tests run.
+
+## 2026-12-11 · Paid Game Review parity first
+
+- Updated both agent guides, design guidance, the optional designs skill and Game Review planning documents. Full paid Game Review parity is the first priority for free, MIT-licensed OpenChess. Match Report remains a historical reference.
+- Checked local Markdown links and whitespace. Documentation only. Runtime tests were skipped. Signed-in comparisons and physical-device verification remain open.
+
+## 2026-12-11 · Mobile reference review
+
+- Compared eight supplied 588 × 1280 references with MobileGames, mobile navigation and saved evaluations. Home, history and settings have direct examples. The board shots show play and matchmaking. Paid review screens and motion still need references.
+- AGY timed out reading the full set, then converted measured spacing for 390px and suggested short-phone checks. A proposed Continue Review action needs persisted move progress. No app changes or runtime tests.
+
+## 2026-12-11 · Mobile library and Game Review redesign
+
+- Implemented the dark-first mobile Home, game history and options, provider shortcuts, file and clipboard import, board preferences, local resume and updated review flow. Integrated AGY drafts for import and summary. Added original knight and coach artwork, bundled Nunito Sans with its OFL notice, and kept the current local analysis engine.
+- Verified with Node 24 and pnpm 11.25.0. Typecheck, 29 tests, license checks, build and both Chromium suites passed under /OpenChess/. Mobile coverage includes settings, browser Back, simulated Lichess import, file validation, saved move restoration, game search and deletion at 375 × 667 and 390 × 844. Opened all three additional samples. Captures are in docs/design/screens.
+- Paid review states, timing, physical iPhone Safari and exact visual fidelity remain unverified. Compare the same paid review game and move when references are available. Vite still warns about main and openings bundle sizes.

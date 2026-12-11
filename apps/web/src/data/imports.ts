@@ -10,6 +10,7 @@ export interface ImportedGame {
   playedAt?: string;
   url?: string;
   savedAt?: number;
+  accuracy?: { white: number | null; black: number | null };
   evaluations?: Record<number, ImportedEvaluation>;
 }
 type ImportedEvaluation = { cp?: number; mate?: number; pv?: string[] };

@@ -1,5 +1,7 @@
 # Player-facing feature catalog
 
+For the [free, MIT-licensed paid Game Review parity goal](../../../AGENTS.md#game-review-work), pair each acceptance scenario with its [screen and interaction checks](screens.md). Track paid-only capabilities even when access to reference evidence is pending. Verify every implemented feature without sign-in, payment or quotas.
+
 Snapshot and evidence keys are in [sources.md](sources.md). This is a discovery inventory. Of 17 capability families, publisher text directly confirms three (F08, F14, F15). The other 14 are investigation and implementation targets. The denominator counts our families, not all capabilities in the competitor. No signed-in cross-product behavior has been verified. OpenChess status here refers to the inspected snapshot.
 
 | ID / goal | Chess.com evidence | OpenChess baseline → acceptance scenario |

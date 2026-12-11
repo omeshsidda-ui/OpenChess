@@ -1,59 +1,110 @@
 @font-face {
-  font-family: "IBM Plex Sans";
-  src: url("/fonts/IBMPlexSans-Regular.woff2") format("woff2");
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/IBMPlexSans-Regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "IBM Plex Sans";
-  src: url("/fonts/IBMPlexSans-SemiBold.woff2") format("woff2");
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/IBMPlexSans-SemiBold.woff2') format('woff2');
   font-style: normal;
   font-weight: 600 900;
   font-display: swap;
 }
 @font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/IBMPlexMono-Regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('/fonts/NunitoSans.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
-  --canvas: #faf6ef;
-  --surface: #fffbf5;
-  --line: #c8b9a9;
-  --ink: #271f1a;
-  --ink-muted: #67584c;
-  --action: #a03922;
-  --on-action: #fffaf5;
-  --accent-ink: var(--action);
-  --warning-ink: var(--action);
-  --focus-ring: #84351e;
-  --tint: color-mix(in srgb, var(--action) 12%, var(--surface));
-  --board-light: #e5d9c6;
-  --board-dark: #aa8c74;
-  --board-last: #ebbb82;
-  --board-outline: #6b4e3b;
-  --board-arrow: #553624;
+  --canvas: #f4f3ef;
+  --surface: #fff;
+  --line: #deddd9;
+  --ink: #292825;
+  --ink-muted: #625f59;
+  --action: #528533;
+  --action-top: #689f3e;
+  --action-edge: #386325;
+  --on-action: white;
+  --accent-ink: #41751d;
+  --warning-ink: #b54629;
+  --focus-ring: #427425;
+  --tint: color-mix(in srgb, var(--action) 14%, var(--surface));
+  --board-light: #eeeed2;
+  --board-dark: #769655;
+  --board-last: #f6f669;
+  --board-outline: #355923;
+  --board-arrow: #e8912a;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --control-radius: 6px;
+  --control-radius: 8px;
   --touch-target: 44px;
-  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-ui: 'Nunito Sans', 'IBM Plex Sans', system-ui, sans-serif;
   --font-display: var(--font-ui);
-  --font-notation: "IBM Plex Mono", ui-monospace, monospace;
+  --font-notation: 'IBM Plex Mono', monospace;
+  --raised: linear-gradient(#ffffff0c, #0000000b), var(--surface);
+  --primary: linear-gradient(var(--action-top), var(--action));
 }
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #211c19;
-  --surface: #2d2622;
-  --line: #594a40;
-  --ink: #faf1e5;
-  --ink-muted: #c4b3a3;
-  --action: #eda387;
-  --on-action: #312018;
-  --focus-ring: #ffc2a1;
+  --canvas: #22211f;
+  --surface: #3c3a37;
+  --line: #ffffff14;
+  --ink: #fafafa;
+  --ink-muted: #bdbbb8;
+  --action: #699847;
+  --action-top: #95bf5a;
+  --action-edge: #4b7031;
+  --accent-ink: #a6d66b;
+  --warning-ink: #ff947b;
+  --focus-ring: #bfed87;
+}
+:root[data-board='blue'] {
+  --board-dark: #7596ae;
+  --board-light: #dee8ec;
+}
+:root[data-board='wood'] {
+  --board-dark: #ae7959;
+  --board-light: #f0d6b0;
+}
+:root[data-coordinates='off'] :is(.guided-rank, .guided-file) {
+  display: none;
+}
+:root[data-hints='off'] .destination {
+  display: none;
+}
+:root[data-motion='off'] .review-board .review-piece.sliding,
+:root[data-motion='off'] .review-board .review-piece.sliding > [role='button'] {
+  animation: none;
+}
+:root[data-highlight='off'] .square.last-square {
+  background: var(--board-dark);
+}
+:root[data-highlight='off'] .square.last-square.square-light {
+  background: var(--board-light);
+}
+:root :is(.ms-sticky button, .import-primary, .coach-panel .retry) {
+  background: var(--primary);
+  border: 0;
+  box-shadow: 0 3px var(--action-edge);
+  font-weight: 900;
+  color: white;
+  font-size: 17px;
+  min-height: 48px;
+  text-shadow: 0 1px 2px #0003;
+}
+:root :is(.ms-sticky button, .import-primary, .coach-panel .retry):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px var(--action-edge);
 }
