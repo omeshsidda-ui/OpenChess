@@ -31,3 +31,5 @@ Extend candidate grading beyond the single verified king-and-pawn position. Star
 All three design branches were previously merged through PRs #1–3. Main now also includes the iPhone study renderer and parity evidence pilot scripts. Their workflows run on manual dispatch. The renderer publishes screenshots as an Actions artifact. This integration changes tooling and leaves the next Game Review engineering task above in place.
 
 Six historical CI runs failed during Chromium dependency installation. Commit 9266feb pinned Ubuntu 24.04 and later runs passed. A separate failed PR #2 run exposed no job details. Consult the Actions check for the specific commit when investigating a red mark.
+
+The red mark on commit `f3821b2` came from failed Vercel statuses for `openchess` and `openchessy`. Vercel reported success for `open-chess`, and GitHub Actions passed. The connected Vercel account could not retrieve the projects or deployment logs. Check both GitHub status APIs before reporting the branch as green.
