@@ -13,3 +13,37 @@
 
 - Updated [AGENTS.md](AGENTS.md#session-log) to require entries for meaningful changes, verified findings, decisions, and blockers that affect future work. Routine sessions can skip the log.
 - Reconciled the Game Review guide, research index, and [status](docs/game-review/STATUS.md) with the shipped coaching work, verified checks, and remaining comparison. The documentation diff passed `git diff --check`.
+
+## 2026-12-11 · Game Review improvement assessment
+
+- Read the project handoff, research and design docs at `bbd9833` and traced the live analysis and retry code. Refinement starts from the first four turning points found by the shallow sweep. Ordinary retry confirms the recommended move and leaves other legal moves ungraded.
+- Recommended a benchmark for same-position candidate analysis as the next engineering step, with multi-answer retry as the first player-facing use. Start with the checked-in public PGN and exact controls, then test held-out games and physical iPhone Safari. Keep signed-in same-game capture as a separate comparison task.
+- The public Chess.com web help request returned HTTP 403 in this workspace. The comparison uses the repository's source ledger. No new engine benchmark or signed-in comparison was run.
+
+## 2026-12-11 · Board motion and review controls assessment
+
+- Traced both board renderers and the shared move tree with two GPT-6 Luna subagents. Each renderer mounts piece images in square buttons, which explains the instant position changes. The tree already records parent positions and exact UCI moves for ordinary navigation and temporary coaching and punishment lines.
+- Compared react-chessboard, cm-chessboard, and Chessground. Recommended a shared native animation layer driven by actual move transitions and a review-button polish pass in Match Report. Keep react-chessboard as the leading replacement candidate if the board scope grows to drag-and-drop or richer annotations.
+- Research only. No dependency or runtime changes were made. Browser and physical-device checks remain for implementation.
+
+## 2026-12-11 · Board library recommendation for drag-and-drop
+
+- With touch drag-and-drop and richer board interactions in scope, recommended react-chessboard 5.12.4 as the first candidate to integrate. Verified its MIT package metadata, React 19 peer compatibility with the app, controlled position API, touch and mouse sensors, square click and drop callbacks, animation options, and custom pieces and arrows.
+- Compared the current scoped Chessground package, cm-chessboard, and chessboard-element. Keep OpenChess's move tree and legal-move/retry logic authoritative at the adapter. Mobile touch, keyboard parity, and interrupted replay still need an integration check. No app code or dependencies were changed.
+
+## 2026-12-11 · Chessground licensing assessment
+
+- Checked upstream Chessground's GPL-3.0-or-later terms, GNU GPL sections 5–6 and the GNU GPL FAQ against OpenChess's MIT notice and static Vite distribution. A direct import is a viable GPL distribution path for the combined app, with existing MIT notices and grants retained for OpenChess code. An MIT-only combined release would require a separate license grant or a different board.
+- The current build invokes `scripts/licenses.mjs`, which rejects GPL production dependencies and emits only the current project license and third-party notices. A Chessground integration would need an explicit packaging policy change and matching source delivery. No runtime or licensing changes were made.
+
+## 2026-12-11 · Mobile review redesign plan
+
+- Compared the user-provided OpenChess and Chess.com screenshots. The screenshots show different plies, so use matching start, ordinary move, and mistake states for future comparisons. Plan a compact verdict, a stable board and move strip, and a clear primary action with secondary review actions.
+- Adopt the selected MIT react-chessboard first through a shared controlled adapter. Then redesign the mobile review using the OpenChess Match Report visual language. Check short-phone fit, press feedback, keyboard access, real touch drag, reduced motion, and replay navigation.
+- The screenshots establish layout and hierarchy. Motion and playback quality remain unverified. No app or dependency changes were made.
+
+## 2026-12-11 · Shared animated review board
+
+- Integrated react-chessboard 5.12.4 for desktop and mobile with Spatial pieces, click and keyboard input, and legal mouse and touch dragging. The built-in timer could cut a slide short in Chromium, so the adapter now animates from exact move-tree steps and uses the package to render the board and handle dragging.
+- Verified typechecking, 29 unit tests, production build, license checks, desktop and mobile Chromium suites, and a visible intermediate knight position. Also exercised mouse and emulated touch retry, keyboard retry, and reduced motion.
+- Physical iPhone Safari and the board-first mobile layout and button polish are the next UI checks and changes.

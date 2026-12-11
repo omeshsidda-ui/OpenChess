@@ -16,6 +16,12 @@ Opening recognition keeps the title while the sweep evaluates the decision immed
 
 For significant errors, **Show consequence** replays the played move and the engine’s reply or a verified continuation. **Show better line** starts from the same position and shows the alternative, including the tested reply when available. Both layouts distinguish engine lines from verified lines. Closing the line restores the reviewed ply. A position can receive **Miss** when a verified mate in one was available and the local search estimates a loss of at least seven percentage points in winning chances after the move played. [Coaching pilot](parity/pilot.md#replayable-coaching-pilot)
 
+## Board interaction
+
+Desktop and mobile share an MIT-licensed react-chessboard adapter with click, keyboard and drag input. A one-move step in either direction slides pieces using the move tree, including both pieces in castling. A direct jump displays the selected position. Reduced motion disables the slide. The app continues to validate moves and handle promotion and retry. [Shared board](../../apps/web/src/ui/ReviewBoard.tsx)
+
+The production build passed typechecking, 29 unit tests, license checks, and both Chromium browser suites. The desktop smoke test measured the knight between squares during a backward step. Additional Chromium checks exercised mouse drag, emulated touch drag at 390 × 844, keyboard retry and reduced motion. Physical iPhone Safari and the mobile layout and button redesign remain open.
+
 ## Verification
 
 The coaching change passed root and review-package typechecking, 29 unit tests, the production build, license checks, and both Chromium browser suites. The browser tests cover both lines, Escape on desktop, browser Back at both phone widths, leaving an uncertain attempt ungraded, and a tablebase-backed quiet defense after reopening. The full public PGN pilot also surfaced 43...Rxc2 as a Miss and demonstrated 43...Rb5#. Python-chess independently confirmed the game record and the alternative mate.

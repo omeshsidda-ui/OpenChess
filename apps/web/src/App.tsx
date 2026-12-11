@@ -238,7 +238,7 @@ export default function App() {
   }
 
   function move(uci: string) {
-    if (lineReplay || retry?.attempt?.position) return;
+    if (lineReplay || retry?.attempt?.position) return false;
     try {
       const played = playMove(tree, current.id, uci);
       if (retry && retry.parentId === current.id) {
@@ -251,21 +251,23 @@ export default function App() {
               ? { remaining: [uci, ...verdict.punishment] }
               : undefined,
           });
-          return;
+          return false;
         }
         setRetry(undefined);
         if ((flow.mobile || verdict.verified) && retryOrigin.current) {
           setCurrentId(retryOrigin.current);
           if (flow.mobile) flow.back('guided');
-          return;
+          return false;
         }
       } else {
         setNotice('');
       }
       setTree(played.tree);
       setCurrentId(played.nodeId);
+      return true;
     } catch {
       setNotice('That move is not legal in this position.');
+      return false;
     }
   }
 

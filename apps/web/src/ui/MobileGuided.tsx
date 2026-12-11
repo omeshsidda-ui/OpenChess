@@ -9,7 +9,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { Piece } from './Piece';
-import { BoardArrow } from './BoardArrow';
+import { ReviewBoard } from './ReviewBoard';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import './mobile-guided.css';
 
@@ -73,7 +73,7 @@ export function MobileGuided(p: Props) {
   const next = node.children[0];
   useEffect(() => {
     function step(event: KeyboardEvent) {
-      if (p.isRetrying || p.coachingReplay || promotion || document.querySelector('dialog[open]'))
+      if (event.defaultPrevented || p.isRetrying || p.coachingReplay || promotion || document.querySelector('dialog[open]'))
         return;
       const targets: Record<string, string | undefined | null> = {
         ArrowLeft: previous,
@@ -90,16 +90,22 @@ export function MobileGuided(p: Props) {
     window.addEventListener('keydown', step);
     return () => window.removeEventListener('keydown', step);
   }, [p, previous, next, promotion]);
+  const attemptMove = (from: string, to: string) => {
+    if (p.isReplaying || promotion) return false;
+    const moves = chess.moves({ square: from as Square, verbose: true });
+    const move = moves.find((candidate) => candidate.to === to);
+    if (!move) return false;
+    setSelected(null);
+    if (move.promotion) {
+      setPromotion({ from, to });
+      return false;
+    }
+    return p.onMove(from + to);
+  };
   const squareClick = (square: string) => {
-    if (p.isReplaying) return;
+    if (p.isReplaying || promotion) return;
     if (selected && legal.includes(square as Square)) {
-      if (
-        chess.get(selected as Square)?.type === 'p' &&
-        (square[1] === '8' || square[1] === '1')
-      )
-        setPromotion({ from: selected, to: square });
-      else p.onMove(selected + square);
-      setSelected(null);
+      attemptMove(selected, square);
     } else {
       const piece = chess.get(square as Square);
       setSelected(piece?.color === chess.turn() ? square : null);
@@ -170,45 +176,20 @@ export function MobileGuided(p: Props) {
           <strong>{p.black || 'Black'}</strong>
           <small>BLACK</small>
         </div>
-        <div className="guided-board">
-          {chess
-            .board()
-            .flat()
-            .map((piece, i) => {
-              const square =
-                String.fromCharCode(97 + (i % 8)) + (8 - Math.floor(i / 8));
-              const last = node?.uci?.slice(2, 4) === square;
-              return (
-                <button
-                  key={square}
-                  className={`square ${(Math.floor(i / 8) + (i % 8)) % 2 ? 'square-dark' : 'square-light'} ${selected === square ? 'selected' : ''} ${last ? 'last-square' : ''}`}
-                  onClick={() => squareClick(square)}
-                  aria-disabled={p.isReplaying}
-                  aria-label={`${square}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
-                >
-                  <span
-                    className={
-                      legal.includes(square as Square) ? 'destination' : ''
-                    }
-                  />
-                  {i % 8 === 0 && (
-                    <span className="guided-rank">{8 - Math.floor(i / 8)}</span>
-                  )}
-                  {last && (
-                    <span className="last-badge">
-                      {review?.label?.toLowerCase().includes('blunder')
-                        ? '??'
-                        : review?.label?.toLowerCase().includes('mistake')
-                          ? '?'
-                          : '•'}
-                    </span>
-                  )}
-                  {piece && <Piece type={piece.type} color={piece.color} />}
-                </button>
-              );
-            })}
-          <BoardArrow move={arrowMove} />
-        </div>
+        <ReviewBoard
+          className="guided-board"
+          chess={chess}
+          move={node.uci}
+          parentFen={node.parentId ? p.nodes[node.parentId]?.fen : undefined}
+          badge={review?.label === 'blunder' ? '??' : review?.label === 'mistake' ? '?' : '•'}
+          arrow={arrowMove}
+          locked={Boolean(p.isReplaying || promotion)}
+          selected={selected}
+          destinations={legal}
+          onSquare={squareClick}
+          onDrop={attemptMove}
+          showRanks
+        />
         <div className="guided-files">
           {'abcdefgh'.split('').map((file) => (
             <span key={file}>{file}</span>

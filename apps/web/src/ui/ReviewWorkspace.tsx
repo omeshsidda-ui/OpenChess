@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
-import { BoardArrow } from './BoardArrow';
+import { ReviewBoard } from './ReviewBoard';
 import { Piece } from './Piece';
 import {
   ChevronDown,
@@ -74,7 +74,7 @@ export type ReviewWorkspaceProps = {
   onCancel?: () => void;
   theme: 'dark' | 'light';
   onNavigate: (id: string) => void;
-  onMove: (uci: string) => void;
+  onMove: (uci: string) => boolean;
   onRetry: () => void;
   onThemeChange: () => void;
   onImport: () => void;
@@ -112,7 +112,6 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
       return new Chess();
     }
   }, [node?.fen]);
-  const board = chess.board();
   const index = Math.max(0, p.mainline.indexOf(p.currentId));
   const move = p.review.moves[p.currentId];
   const alternative = useMemo(() => {
@@ -162,19 +161,25 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     const timer = setTimeout(() => navigate(index + 1), 900);
     return () => clearTimeout(timer);
   }, [playing, index, p.mainline, p.coachingReplay]);
-  const clickSquare = (sq: string) => {
-    if (p.isReplaying) return;
-    if (selected && destinations.includes(sq as Square)) {
-      if (
-        chess.get(selected as Square)?.type === 'p' &&
-        (sq[1] === '8' || sq[1] === '1')
-      )
-        setPromotion({ from: selected, to: sq });
-      else p.onMove(selected + sq);
-      setSelected(null);
+  const attemptMove = (from: string, to: string) => {
+    if (p.isReplaying || promotion) return false;
+    const moves = chess.moves({ square: from as Square, verbose: true });
+    const move = moves.find((candidate) => candidate.to === to);
+    if (!move) return false;
+    setSelected(null);
+    if (move.promotion) {
+      setPromotion({ from, to });
+      return false;
+    }
+    return p.onMove(from + to);
+  };
+  const clickSquare = (square: string) => {
+    if (p.isReplaying || promotion) return;
+    if (selected && destinations.includes(square as Square)) {
+      attemptMove(selected, square);
     } else {
-      const piece = chess.get(sq as Square);
-      setSelected(piece?.color === chess.turn() ? sq : null);
+      const piece = chess.get(square as Square);
+      setSelected(piece?.color === chess.turn() ? square : null);
     }
   };
   React.useEffect(() => {
@@ -185,7 +190,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     const handle = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (
-        p.coachingReplay ||
+        event.defaultPrevented || p.coachingReplay ||
         target?.closest(
           'input, textarea, select, [contenteditable=true], [role=dialog]',
         ) ||
@@ -345,44 +350,19 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                     <span key={x}>{x}</span>
                   ))}
                 </div>
-                <div className="chessboard">
-                  {board.flat().map((piece, i) => {
-                    const sq =
-                      String.fromCharCode(97 + (i % 8)) +
-                      (8 - Math.floor(i / 8));
-                    const last = node?.uci?.slice(2, 4) === sq;
-                    return (
-                      <button
-                        key={sq}
-                        className={`square ${(Math.floor(i / 8) + (i % 8)) % 2 ? 'square-dark' : 'square-light'} ${selected === sq ? 'selected' : ''} ${last ? 'last-square' : ''}`}
-                        onClick={() => clickSquare(sq)}
-                        aria-disabled={p.isReplaying}
-                        aria-label={`${sq}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
-                      >
-                        <span
-                          className={
-                            destinations.includes(sq as Square)
-                              ? 'destination'
-                              : ''
-                          }
-                        />
-                        {last && (
-                          <span className="last-badge">
-                            {move?.label?.toLowerCase().includes('blunder')
-                              ? '??'
-                              : '•'}
-                          </span>
-                        )}
-                        {piece && (
-                          <Piece type={piece.type} color={piece.color} />
-                        )}
-                      </button>
-                    );
-                  })}
-                  {!p.isRetrying && !selected && (
-                    <BoardArrow move={p.evaluation?.pv?.[0]} />
-                  )}
-                </div>
+                <ReviewBoard
+                  className="chessboard"
+                  chess={chess}
+                  move={node.uci}
+                  parentFen={node.parentId ? p.nodes[node.parentId]?.fen : undefined}
+                  badge={move?.label === 'blunder' ? '??' : '•'}
+                  arrow={!p.isRetrying && !selected ? p.evaluation?.pv?.[0] : undefined}
+                  locked={Boolean(p.isReplaying || promotion)}
+                  selected={selected}
+                  destinations={destinations}
+                  onSquare={clickSquare}
+                  onDrop={attemptMove}
+                />
                 <div className="files">
                   {'abcdefgh'.split('').map((x) => (
                     <span key={x}>{x}</span>

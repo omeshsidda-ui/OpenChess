@@ -65,7 +65,20 @@ const pgn =
     await page.setViewportSize({ width: 1440, height: 900 });
     assert.match(await current(), /Nf6/);
     await checkCoachingLines(page);
-    await button('Previous move').click();
+    const knightGlided = await page.evaluate(async () => {
+      document.querySelector('[aria-label="Previous move"]').click();
+      for (let frame = 0; frame < 32; frame++) {
+        await new Promise(requestAnimationFrame);
+        const piece = document.querySelector(
+          '.chessboard [data-square="g8"] .review-piece.sliding',
+        );
+        if (!piece?.querySelector('[data-piece="bN"]')) continue;
+        const { f: offset } = new DOMMatrix(getComputedStyle(piece).transform);
+        if (offset > 4 && offset < piece.offsetHeight * 2 - 4) return true;
+      }
+      return false;
+    });
+    assert.ok(knightGlided, 'the knight travels through an intermediate position');
     assert.match(await current(), /Qh5/);
     await button('Next move').click();
     assert.match(await current(), /Nf6/);
