@@ -4,7 +4,7 @@
 
 Source inspection at [4df64e1](https://github.com/omeshsidda-ui/OpenChess/tree/4df64e12fc3e0de8ff859d62190e306dcf0146d0). The demo uses recorded results. Imported games receive a bounded browser search and selected turning points receive more time. The UI supports replay, retry, sharing and local saves. Ordinary retries check the recommended move. Lichess imports can reuse provider evaluations. [App overview](../../README.md)
 
-The original TypeScript evaluator returns a single line. The reviewer ranks qualifying moves by estimated loss and can describe a mating line, a fork or an immediate capture of the moved piece. Shallow search can change the verdict. Outside the three verified drawing lessons, retry can still reject an equally good move. [Engine contract](../../packages/engine-uci/README.md) · [Review code](../../packages/review-engine/src/index.ts)
+The original TypeScript evaluator returns a single line. The reviewer ranks qualifying moves by estimated loss and can describe a mating line, a fork or an immediate capture of the moved piece. Shallow search can change the verdict. Ordinary retries confirm the suggested move and leave other legal moves ungraded. The three verified drawing lessons accept both draws and reject every verified loss. [Engine contract](../../packages/engine-uci/README.md) · [Review code](../../packages/review-engine/src/index.ts)
 
 Match Report is the adopted interface. On phones the coach appears before the board and retry is the primary action on mistakes. Desktop, mobile and promotion use locally bundled Spatial artwork. [Design rules and reference](../design/README.md)
 
@@ -12,7 +12,13 @@ Match Report is the adopted interface. On phones the coach appears before the bo
 
 Opening recognition keeps the title while the sweep evaluates the decision immediately before a played checkmate. Importing Fool’s Mate surfaces 2.g4 and the played Qh4#. The Ke2 control stays nonterminal. For the [verified Black-to-move lesson](parity/pilot.md), local grading credits Kh6 and Kxg6 and identifies the promotion threat after any of the three losing king moves. Two more verified Black-to-move lessons cover blocking immediate promotion and reaching the promotion square in time. In each of the three positions, retry accepts both draws. For a losing attempt, **Replay punishment** starts with the player’s actual move and steps through the winning promotion. The line is temporary and **Try again** returns to the starting position. Exact grading is scoped to the three verified positions at halfmove clock zero. [Fixtures and evidence](parity/pilot.md#expanded-drawing-defense-check)
 
+## Replayable coaching
+
+For significant errors, **Show consequence** replays the played move and the engine’s reply or a verified continuation. **Show better line** starts from the same position and shows the alternative, including the tested reply when available. Both layouts distinguish engine lines from verified lines. Closing the line restores the reviewed ply. A position can receive **Miss** when a verified mate in one was available and the local search estimates a loss of at least seven percentage points in winning chances after the move played. [Coaching pilot](parity/pilot.md#replayable-coaching-pilot)
+
 ## Verification
+
+The coaching change passed root and review-package typechecking, 29 unit tests, the production build, license checks, and both Chromium browser suites. The browser tests cover both lines, Escape on desktop, browser Back at both phone widths, leaving an uncertain attempt ungraded, and a tablebase-backed quiet defense after reopening. The full public PGN pilot also surfaced 43...Rxc2 as a Miss and demonstrated 43...Rb5#. Python-chess independently confirmed the game record and the alternative mate.
 
 The drawing-defense expansion passed root and review-package typechecking, 26 Vitest tests, the production build, license checks, and the desktop and mobile Chromium browser suites. The browser tests imported a new lesson, replayed a different losing move from the one in the game, returned from replay via Exit or browser Back, accepted both draws, and repeated the flow after reopening the saved game. Desktop reopened in dark mode. Mobile used 375 × 667 and 390 × 844 viewports.
 
@@ -24,11 +30,11 @@ The previously recorded Chromium run under `/OpenChess/` reached its first evalu
 
 ## Research handoff
 
-The [Luna research snapshot](parity/README.md) contains six work packages, a source ledger, actual OpenChess walkthrough and independent ground truth. The [pilot](parity/pilot.md) confirmed the opening trap omission and pinned two valid drawing moves in a Black-to-move endgame. Public iOS/Android descriptions were verified. Current competitor tiers, exact screens and alternate retry behavior still need direct walkthroughs; record them using [the ledger](parity/sources.md).
+The [Luna research snapshot](parity/README.md) contains six work packages, a source ledger, actual OpenChess walkthrough and independent ground truth. The [pilot](parity/pilot.md) confirmed the opening trap omission and pinned two valid drawing moves in a Black-to-move endgame. Official web, mobile, and membership guides now confirm Show, Best, mobile retry hints, and published tier differences. Signed-in same-game outputs, exact alternate retry behavior, and hands-on native screens still need direct walkthroughs; record them using [the ledger](parity/sources.md).
 
 ## Next engineering task
 
-Blind-test whether players recognize these drawing ideas in a fresh position after OpenChess and Chess.com reviews. Use held-out positions with multiple defenses, including positions with White to move. Then benchmark stronger analysis on that set and use the observed false rejections and false accepts to calibrate grading beyond verified positions. Physical iPhone Safari and direct competitor walkthroughs remain open. [Implementation order](parity/implementation-map.md)
+Capture signed-in Chess.com output for the checked-in public PGN and the drawing-defense controls. Blind-test transfer to fresh positions with the same ideas. Then benchmark stronger local analysis on held-out positions and measure false rejections and false accepts before grading approximate retry alternatives. Physical iPhone Safari and direct competitor walkthroughs remain open. [Implementation order](parity/implementation-map.md)
 
 ## Repository handoff
 

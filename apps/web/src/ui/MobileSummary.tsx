@@ -21,6 +21,7 @@ const categories = [
   { label: 'Excellent', key: 'excellent', symbol: '!' },
   { label: 'Good', key: 'good', symbol: '✓' },
   { label: 'Inaccuracy', key: 'inaccuracy', symbol: '?!' },
+  { label: 'Miss', key: 'miss', symbol: '×' },
   { label: 'Mistake', key: 'mistake', symbol: '?' },
   { label: 'Blunder', key: 'blunder', symbol: '??' },
 ] as const;

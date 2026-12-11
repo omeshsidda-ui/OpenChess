@@ -4,6 +4,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const drawingRetry = require('./drawing-retry.cjs');
+const { checkCoachingLines } = require('./coaching-lines.cjs');
 const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const pgn =
   '[Event "Mobile smoke"]\n[White "Mobile White"]\n[Black "Mobile Black"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *';
@@ -57,6 +58,7 @@ fs.mkdirSync(out, { recursive: true });
         await button('Start review').click();
         await page.locator('.guided-board').waitFor();
         await noOverflow('guided');
+        await checkCoachingLines(page, { browserBack: true });
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-guided.png`,
           fullPage: true,

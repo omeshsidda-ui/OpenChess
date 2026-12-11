@@ -1,6 +1,6 @@
 # Coaching, hints and retries
 
-**F08–F11.** The iOS and Android publisher descriptions explicitly advertise reviewing games with a coach move by move. Their nearby description of receiving hints while playing the coach concerns a different activity. Current Game Review hint ordering, alternate-move acceptance, personalized wording and tier limits require observation. [Source ledger](sources.md)
+**F08–F11.** The iOS and Android publisher descriptions explicitly advertise reviewing games with a coach move by move. Their nearby description of receiving hints while playing the coach concerns a different activity. Chess.com’s mobile guide now confirms a hint in Game Review retry. Hint ordering, alternate-move acceptance and personalized wording still require observation. [Source ledger](sources.md)
 
 ## Evidence for a lesson
 
@@ -20,7 +20,7 @@ Store the reviewed parent position, played move, proposed improvement, strongest
 4. For a mistake, show the opponent’s concrete reply and allow another attempt. A staged hint can expose the threat, then the idea, then the move. Preserve an explicit reveal action and distinguish solved, revealed and skipped for learning metrics.
 5. On exit or browser Back restore the original reviewed ply. After success let the player explore either verified continuation. Opening a move list, changing orientation or reopening a review should preserve the documented navigation behavior.
 
-Today the app compares the attempt to one recommended UCI string. In the demo the existing browser suite exercises wrong-position avoidance, success, reveal and Back; the genuine mate pilot exposes an earlier failure to choose a teachable moment. Test selected ply, board FEN and return location at every transition. [App implementation](../../../apps/web/src/App.tsx) · [Mobile browser suite](../../../tests/browser/mobile.cjs) · [Evidence and tests](pilot.md)
+OpenChess credits the exact outcomes of the three verified drawing lessons. Elsewhere the suggested move succeeds and other legal moves stay ungraded. The browser suite covers replay, reveal, successful retry and Back. Test selected ply, board FEN and return location at every transition. [App implementation](../../../apps/web/src/App.tsx) · [Mobile browser suite](../../../tests/browser/mobile.cjs) · [Evidence and tests](pilot.md)
 
 ## Beyond parity
 

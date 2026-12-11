@@ -27,6 +27,15 @@ async function checkDrawingRetry(page, { browserBack } = {}) {
     await button('c6 black k').waitFor();
   };
 
+  await button('Show better line').click();
+  await button('e7 black k').waitFor();
+  await button('Next line move').click();
+  await button('g7 white p').waitFor();
+  await button('Next line move').click();
+  await button('f7 black k').waitFor();
+  await button('Close line').click();
+  await button('d7 black k').waitFor();
+
   await start();
   await startPunishment({ reveal: true });
   if (browserBack) await page.goBack();

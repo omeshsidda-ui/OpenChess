@@ -56,6 +56,14 @@ export type ReviewWorkspaceProps = {
   notice?: string;
   isRetrying?: boolean;
   isReplaying?: boolean;
+  coachingActions: readonly { label: string; onClick: () => void }[];
+  coachingReplay?: {
+    title: string;
+    source: 'engine' | 'checkmate' | 'tablebase';
+    hasNext: boolean;
+    onNext: () => void;
+    onClose: () => void;
+  };
   retryAction: { label: string; onClick: () => void };
   onExitRetry: () => void;
   onRevealRetry?: () => void;
@@ -143,13 +151,17 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     p.onNavigate(p.mainline[Math.min(p.mainline.length - 1, Math.max(0, i))]);
   React.useEffect(() => {
     if (!playing) return;
+    if (p.coachingReplay) {
+      setPlaying(false);
+      return;
+    }
     if (index >= p.mainline.length - 1) {
       setPlaying(false);
       return;
     }
     const timer = setTimeout(() => navigate(index + 1), 900);
     return () => clearTimeout(timer);
-  }, [playing, index, p.mainline]);
+  }, [playing, index, p.mainline, p.coachingReplay]);
   const clickSquare = (sq: string) => {
     if (p.isReplaying) return;
     if (selected && destinations.includes(sq as Square)) {
@@ -173,6 +185,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     const handle = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (
+        p.coachingReplay ||
         target?.closest(
           'input, textarea, select, [contenteditable=true], [role=dialog]',
         ) ||
@@ -195,7 +208,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     };
     window.addEventListener('keydown', handle);
     return () => window.removeEventListener('keydown', handle);
-  }, [p.currentId, p.mainline, node]);
+  }, [p.currentId, p.mainline, p.coachingReplay, node]);
   const line = p.mainline
     .slice(1)
     .map((id) => p.nodes[id])
@@ -247,7 +260,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
       filter === 'All moves' ||
       (filter === 'Key moves'
         ? p.review.turningPoints.includes(n.id)
-        : /mistake|blunder|inaccuracy/i.test(
+        : /mistake|blunder|inaccuracy|miss/i.test(
             p.review.moves[n.id]?.label || '',
           )),
   );
@@ -384,7 +397,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 <small>White pieces</small>
               </div>
             </div>
-            <div className="controls">
+            <div className="controls" inert={Boolean(p.coachingReplay)}>
               <button aria-label="First move" onClick={() => navigate(0)}>
                 <ChevronsLeft />
               </button>
@@ -430,7 +443,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                     : 'Start'}
               </span>
             </div>
-            {node.children.length > 1 && (
+            {!p.coachingReplay && node.children.length > 1 && (
               <div className="variations" aria-label="Available lines">
                 {node.children.map((id, branch) => (
                   <button
@@ -472,7 +485,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
             )}
           </section>
           <section className="analysis-column">
-            <div className="panel graph-panel">
+            <div className="panel graph-panel" inert={Boolean(p.coachingReplay)}>
               <div className="panel-heading">
                 <div>
                   <h2>Game Review</h2>
@@ -583,65 +596,93 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
               </div>
             </div>
             <div className="panel coach-panel">
-              <div className="coach-heading">
-                <span className="coach-icon">
-                  {move?.label?.toLowerCase().includes('blunder') ? '??' : '!'}
-                </span>
-                <div>
-                  <h2>
-                    {move && move.label !== 'unscored'
-                      ? move.label[0].toUpperCase() + move.label.slice(1)
-                      : move
-                        ? 'Move insight'
-                        : 'Your game, at a glance'}
-                    {node?.san ? ` — ${node.san}` : ''}
-                  </h2>
-                </div>
-                {move?.loss != null &&
-                  move.loss > 0 &&
-                  move.label !== 'book' && (
-                    <span className="loss">
-                      −{Math.abs(move.loss || 0).toFixed(1)} pp
-                    </span>
-                  )}
-              </div>
-              {p.notice && (
-                <p className="notice" role="status" aria-live="polite">
-                  {p.notice}
-                </p>
-              )}
-              <p>
-                {move?.coach ||
-                  'Explore your game move by move to see where the position shifted.'}
-              </p>
-              {alternative && move?.loss && move.loss >= 3 ? (
-                <p className="best-move">
-                  Try <strong>{alternative}</strong> instead.
-                </p>
-              ) : null}
-              {p.isRetrying && (
-                <div className="desktop-retry-actions">
-                  <button className="retry" onClick={p.retryAction.onClick}>
-                    {p.retryAction.label}
-                  </button>
-                  {p.onRevealRetry && (
-                    <button className="retry-secondary" onClick={p.onRevealRetry}>
-                      Reveal move
+              {p.coachingReplay ? (
+                <>
+                  <h2>{p.coachingReplay.title}</h2>
+                  <p role="status" aria-live="polite">
+                    {p.coachingReplay.source === 'engine' ? 'Engine line' : 'Verified line'} · {node.san}
+                  </p>
+                  <div className="desktop-retry-actions">
+                    {p.coachingReplay.hasNext && (
+                      <button className="retry" onClick={p.coachingReplay.onNext}>
+                        Next line move
+                      </button>
+                    )}
+                    <button className="retry-secondary" onClick={p.coachingReplay.onClose}>
+                      Close line
                     </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="coach-heading">
+                    <span className="coach-icon">
+                      {move?.label?.toLowerCase().includes('blunder') ? '??' : '!'}
+                    </span>
+                    <div>
+                      <h2>
+                        {move && move.label !== 'unscored'
+                          ? move.label[0].toUpperCase() + move.label.slice(1)
+                          : move
+                            ? 'Move insight'
+                            : 'Your game, at a glance'}
+                        {node?.san ? ` — ${node.san}` : ''}
+                      </h2>
+                    </div>
+                    {move?.loss != null &&
+                      move.loss > 0 &&
+                      move.label !== 'book' && (
+                        <span className="loss">
+                          −{Math.abs(move.loss || 0).toFixed(1)} pp
+                        </span>
+                      )}
+                  </div>
+                  {p.notice && (
+                    <p className="notice" role="status" aria-live="polite">
+                      {p.notice}
+                    </p>
                   )}
-                  <button className="retry-secondary" onClick={p.onExitRetry}>
-                    Exit retry
-                  </button>
-                </div>
+                  <p>
+                    {move?.coach ||
+                      'Explore your game move by move to see where the position shifted.'}
+                  </p>
+                  {alternative && move?.loss && move.loss >= 3 ? (
+                    <p className="best-move">
+                      Try <strong>{alternative}</strong> instead.
+                    </p>
+                  ) : null}
+                  {!p.isRetrying && p.coachingActions.length > 0 && (
+                    <div className="coaching-actions">
+                      {p.coachingActions.map(({ label, onClick }) => (
+                        <button key={label} onClick={onClick}>{label}</button>
+                      ))}
+                    </div>
+                  )}
+                  {p.isRetrying && (
+                    <div className="desktop-retry-actions">
+                      <button className="retry" onClick={p.retryAction.onClick}>
+                        {p.retryAction.label}
+                      </button>
+                      {p.onRevealRetry && (
+                        <button className="retry-secondary" onClick={p.onRevealRetry}>
+                          Reveal move
+                        </button>
+                      )}
+                      <button className="retry-secondary" onClick={p.onExitRetry}>
+                        Exit retry
+                      </button>
+                    </div>
+                  )}
+                  {!p.isRetrying && move?.bestMove &&
+                    move.loss != null &&
+                    move.loss >= 7 &&
+                    move.label !== 'book' && (
+                      <button className="retry" onClick={p.onRetry}>
+                        <RotateCcw size={17} /> Retry mistake
+                      </button>
+                    )}
+                </>
               )}
-              {!p.isRetrying && move?.bestMove &&
-                move.loss != null &&
-                move.loss >= 7 &&
-                move.label !== 'book' && (
-                  <button className="retry" onClick={p.onRetry}>
-                    <RotateCcw size={17} /> Retry mistake
-                  </button>
-                )}
             </div>
             <div className="analysis-status" role="status" aria-live="polite">
               <span>
@@ -658,7 +699,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 )
               )}
             </div>
-            <div className="panel moves-panel">
+            <div className="panel moves-panel" inert={Boolean(p.coachingReplay)}>
               <div className="moves-heading">
                 <div>
                   <h2>Move list</h2>

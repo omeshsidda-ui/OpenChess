@@ -437,6 +437,21 @@ main {
   justify-content: center;
   gap: 8px;
 }
+.coaching-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-block: 4px;
+}
+.coaching-actions button {
+  min-height: var(--touch-target);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+}
 .desktop-retry-actions {
   display: flex;
   align-items: center;

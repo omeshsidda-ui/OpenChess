@@ -73,7 +73,7 @@ export function MobileGuided(p: Props) {
   const next = node.children[0];
   useEffect(() => {
     function step(event: KeyboardEvent) {
-      if (p.isRetrying || promotion || document.querySelector('dialog[open]'))
+      if (p.isRetrying || p.coachingReplay || promotion || document.querySelector('dialog[open]'))
         return;
       const targets: Record<string, string | undefined | null> = {
         ArrowLeft: previous,
@@ -115,7 +115,7 @@ export function MobileGuided(p: Props) {
           <strong>Game Review</strong>
           {p.opening && <small>{p.opening}</small>}
         </div>
-        <button aria-label="More options" onClick={p.onMore}>
+        <button aria-label="More options" onClick={p.onMore} disabled={Boolean(p.coachingReplay)}>
           <MoreHorizontal size={22} />
         </button>
       </header>
@@ -124,26 +124,34 @@ export function MobileGuided(p: Props) {
           <div className="guided-coach-title">
             <div>
               <strong>
-                {p.isRetrying
+                {p.coachingReplay ? p.coachingReplay.title : p.isRetrying
                   ? (p.isReplaying ? 'Replay punishment' : 'Find a better move')
                   : review
                     ? review.label[0].toUpperCase() + review.label.slice(1)
                     : 'Starting position'}
-                {!p.isRetrying && node?.san ? ` · ${node.san}` : ''}
+                {!p.isRetrying && !p.coachingReplay && node?.san ? ` · ${node.san}` : ''}
               </strong>
             </div>
             {review?.loss != null &&
               review.loss > 0 &&
               review.label !== 'book' &&
-              !p.isRetrying && <b>−{Math.abs(review.loss).toFixed(1)} pp</b>}
+              !p.isRetrying && !p.coachingReplay && <b>−{Math.abs(review.loss).toFixed(1)} pp</b>}
           </div>
           <p role="status" aria-live="polite">
-            {p.notice ||
-              (p.isRetrying
+            {p.coachingReplay
+              ? `${p.coachingReplay.source === 'engine' ? 'Engine line' : 'Verified line'} · ${node.san}`
+              : p.notice || (p.isRetrying
                 ? 'Select a piece, then choose a square.'
                 : review?.coach ||
                   'Step through your game to discover the moments that mattered.')}
           </p>
+          {!p.isRetrying && !p.coachingReplay && p.coachingActions.length > 0 && (
+            <div className="coaching-actions">
+              {p.coachingActions.map(({ label, onClick }) => (
+                <button key={label} onClick={onClick}>{label}</button>
+              ))}
+            </div>
+          )}
         </section>
         <div className="guided-eval">
           <span>BLACK</span>
@@ -211,7 +219,7 @@ export function MobileGuided(p: Props) {
           <strong>{p.white || 'White'}</strong>
           <small>WHITE</small>
         </div>
-        {!p.isRetrying && (
+        {!p.isRetrying && !p.coachingReplay && (
           <div className="guided-scrubber">
             <button
               aria-label="Previous move"
@@ -258,7 +266,18 @@ export function MobileGuided(p: Props) {
         )}
       </div>
       <nav className="guided-controls" aria-label="Review controls">
-        {p.isRetrying ? (
+        {p.coachingReplay ? (
+          <>
+            <button className="guided-secondary" onClick={p.coachingReplay.onClose}>
+              Close line
+            </button>
+            {p.coachingReplay.hasNext && (
+              <button className="guided-primary" onClick={p.coachingReplay.onNext}>
+                Next line move
+              </button>
+            )}
+          </>
+        ) : p.isRetrying ? (
           <>
             <button className="guided-secondary" onClick={p.onExitRetry}>
               Exit retry

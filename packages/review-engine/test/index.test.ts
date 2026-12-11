@@ -93,6 +93,10 @@ describe('reviewGame', () => {
     });
     expect(result.moves['6']).toMatchObject({ label: 'blunder', loss: 50 });
     expect(result.moves['6'].coach).toContain('allows checkmate');
+    expect(result.moves['6'].lines).toEqual({
+      played: { source: 'checkmate', moves: ['g8f6', 'h5f7'] },
+      alternative: { source: 'engine', moves: ['g7g6', 'h5f3'] },
+    });
     expect(result.moves['7'].loss).toBe(0);
   });
   it('excludes book moves from accuracy and turning points', () => {
@@ -153,12 +157,12 @@ it.each(Object.entries(lessons))('grades every legal defense at %s', (position, 
 
   for (const move of moves) {
     const draws = Object.hasOwn(lesson.draws, move);
-    const verdict = gradeRetry(fen, move, lesson.preferred);
+    const verdict = gradeRetry(fen, move, lesson.preferred[0]);
     expect(verdict).toMatchObject({ accepted: draws, verified: true });
     const report = reviewGame(game([move], fen), {});
     expect(report.moves['1']).toMatchObject({
       label: draws ? 'best' : 'blunder',
-      bestMove: draws ? move : lesson.preferred,
+      bestMove: draws ? move : lesson.preferred[0],
       loss: draws ? 0 : 50,
       coach: verdict.explanation,
     });
@@ -184,6 +188,45 @@ it('keeps the recommended-move verdict for positions without verified outcomes',
     accepted: true, verified: false,
   });
   expect(gradeRetry(fen, 'd2d4', 'e2e4')).toMatchObject({
-    accepted: false, verified: false,
+    accepted: false, verified: false, uncertain: true,
+  });
+});
+
+it('shows a missed mate and the opponent’s predicted reply from the same position', () => {
+  const nodes = game(['f2f3', 'e7e5', 'g2g4', 'b8c6', 'f1g2']);
+  const report = reviewGame(nodes, {
+    '3': ev(null, ['d8h4'], -1),
+    '4': ev(-160, ['b1c3', 'g8f6']),
+  });
+  expect(report.moves['4']).toMatchObject({
+    label: 'miss',
+    lines: {
+      played: { source: 'engine', moves: ['b8c6', 'b1c3', 'g8f6'] },
+      alternative: { source: 'checkmate', moves: ['d8h4'] },
+    },
+  });
+  expect(report.turningPoints).toContain('4');
+  expect(nodes[5].uci).not.toBe(report.moves['4'].lines?.played?.moves[1]);
+});
+
+it('does not offer a better line with an illegal reply or a consequence with no legal reply', () => {
+  const nodes = game(['e2e4']);
+  const report = reviewGame(nodes, {
+    '0': ev(100, ['d2d4', 'e7e4']),
+    '1': ev(-200, ['e7e3']),
+  });
+  expect(report.moves['1'].lines).toBeUndefined();
+});
+
+it('shows the checkmate available after a mistake even when the opponent played another move', () => {
+  const nodes = game(['f2f3', 'e7e5', 'g2g4', 'b8c6']);
+  const report = reviewGame(nodes, {
+    '2': ev(0, ['e2e4', 'g8f6']),
+    '3': ev(null, ['d8h4'], -1),
+  });
+  expect(report.turningPoints).toContain('3');
+  expect(report.moves['3'].lines?.played).toEqual({
+    source: 'checkmate',
+    moves: ['g2g4', 'd8h4'],
   });
 });

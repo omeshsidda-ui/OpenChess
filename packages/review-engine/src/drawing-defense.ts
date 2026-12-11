@@ -1,7 +1,7 @@
 import fixtures from './drawing-defenses.json';
 
 type Lesson = {
-  preferred: string;
+  preferred: readonly string[];
   draws: Record<string, string>;
   explanation: string;
   losses: Record<string, readonly string[]>;
@@ -19,7 +19,8 @@ export function drawingDefense(fen: string, move: string) {
   if (Object.hasOwn(lesson.losses, move))
     return {
       draws: false,
-      bestMove: lesson.preferred,
+      bestMove: lesson.preferred[0],
+      alternative: lesson.preferred,
       explanation: lesson.explanation,
       punishment: lesson.losses[move],
     } as const;
@@ -28,6 +29,7 @@ export function drawingDefense(fen: string, move: string) {
 
 export function gradeRetry(fen: string, move: string, recommendation: string): {
   accepted: boolean;
+  uncertain?: true;
   verified: boolean;
   explanation: string;
   punishment?: readonly string[];
@@ -44,8 +46,9 @@ export function gradeRetry(fen: string, move: string, recommendation: string): {
   return {
     accepted,
     verified: false,
+    uncertain: accepted ? undefined : true,
     explanation: accepted
       ? 'Correct. You found the recommended move.'
-      : 'That move is legal. Try the recommended line or explore your move on the board.',
+      : 'This move is legal. The review can’t tell whether it’s as strong as the suggested move.',
   };
 }

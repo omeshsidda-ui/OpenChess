@@ -5,6 +5,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const drawingRetry = require('./drawing-retry.cjs');
+const { checkCoachingLines } = require('./coaching-lines.cjs');
 const base = process.env.BASE_URL || 'http://localhost:3000';
 const pgn =
   '[Event "Browser smoke"]\n[White "Smoke White"]\n[Black "Smoke Black"]\n[Result "*"]\n\n1. a3 a6 2. h3 h6 3. Nf3 Nf6 4. d4 d5 5. c4 e6 6. Nc3 Be7 7. Bf4 O-O 8. e3 c5 *';
@@ -63,6 +64,7 @@ const pgn =
     );
     await page.setViewportSize({ width: 1440, height: 900 });
     assert.match(await current(), /Nf6/);
+    await checkCoachingLines(page);
     await button('Previous move').click();
     assert.match(await current(), /Qh5/);
     await button('Next move').click();

@@ -36,6 +36,10 @@ Read [the web guide](apps/web/AGENTS.md) when editing the app. Keep chess rules,
 - For UI and navigation changes, run both browser suites. Verify the affected flow at desktop and phone widths, including browser Back when navigation changes.
 - Use deterministic fixtures for chess and provider behavior. Report which checks ran, any remaining verification gaps, and the affected flow.
 
+## Session log
+
+At the end of every session, every agent must append a dated entry to [SESSION_LOG.md](SESSION_LOG.md) before handing off. Record the task, changes or findings, checks and results, unresolved limits, and the next task. Include an entry for a research-only or blocked session and add the log to the same commit when the session includes an authorized repository update. Keep earlier entries and leave out credentials and private data.
+
 ## Branches and GitHub checks
 
 Use main for direct updates when the owner requests them. Before creating a remote branch, check whether the work needs a pull request. Use manually dispatched workflows and downloadable artifacts for one-off previews or evidence collection. After integration, fetch main, verify each retired branch tip is its ancestor, and remove the merged branch when cleanup is authorized. Preserve any branch with new commits.

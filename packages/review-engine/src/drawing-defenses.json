@@ -1,6 +1,6 @@
 {
   "8/8/6P1/7k/4K3/8/8/8 b - - 0": {
-    "preferred": "h5g6",
+    "preferred": ["h5g6"],
     "draws": {
       "h5g6": "Kxg6 removes the last pawn and leaves bare kings.",
       "h5h6": "Kh6 draws. The king attacks g6 and covers g7."
@@ -13,7 +13,7 @@
     }
   },
   "8/1Pk5/8/8/8/5K2/8/8 b - - 0": {
-    "preferred": "c7b7",
+    "preferred": ["c7b7"],
     "draws": {
       "c7b7": "Kxb7 removes the last pawn and leaves bare kings.",
       "c7b8": "Kb8 draws. The king blocks promotion and can capture the pawn."
@@ -28,7 +28,7 @@
     }
   },
   "8/8/3k2P1/8/8/8/6K1/8 b - - 0": {
-    "preferred": "d6e7",
+    "preferred": ["d6e7", "g6g7", "e7f7", "g7g8q", "f7g8"],
     "draws": {
       "d6e7": "Ke7 draws. If White plays g7, Kf7 covers g8.",
       "d6e6": "Ke6 draws. If White plays g7, Kf7 covers g8."

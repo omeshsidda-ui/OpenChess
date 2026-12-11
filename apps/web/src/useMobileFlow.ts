@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 type Screen = 'games' | 'summary' | 'guided';
-type Overlay = 'import' | 'more' | 'moves' | 'retry';
+type Overlay = 'import' | 'more' | 'moves' | 'retry' | 'line';
 interface Route {
   screen: Screen;
   overlay?: Overlay;

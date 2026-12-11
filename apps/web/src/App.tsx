@@ -5,6 +5,7 @@ import {
   decisionBeforeMate,
   gradeRetry,
   reviewGame,
+  type CoachingLine,
 } from '@openchess/review-engine';
 import { MobileGames } from './ui/MobileGames';
 import { MobileSummary } from './ui/MobileSummary';
@@ -22,6 +23,12 @@ import { db, decodeShare, encodeShare, type ImportedGame } from './data';
 
 const demoNodes = mainline(demoTree);
 const demoId = 'openchess-demo';
+type LineReplay = {
+  title: string;
+  source: CoachingLine['source'];
+  position: ReturnType<typeof playMove>;
+  remaining: readonly string[];
+};
 type Retry = {
   parentId: string;
   best: string;
@@ -53,6 +60,7 @@ export default function App() {
   );
   const [isImportOpen, setImportOpen] = useState(false);
   const [retry, setRetry] = useState<Retry>();
+  const [lineReplay, setLineReplay] = useState<LineReplay>();
   const [notice, setNotice] = useState('');
   const analysis = useAnalysis(demoEvaluations());
   const saved = useLiveQuery(
@@ -116,6 +124,7 @@ export default function App() {
     activeGame.current = id;
     setGame({ id, pgn, source: entry?.source });
     setTree(parsed);
+    setLineReplay(undefined);
     setCurrentId(selected.id);
     setRetry(undefined);
     setNotice('');
@@ -222,13 +231,14 @@ export default function App() {
   }, []);
 
   function navigate(id: string) {
+    if (lineReplay) return;
     setCurrentId(id);
     setRetry(undefined);
     setNotice('');
   }
 
   function move(uci: string) {
-    if (retry?.attempt?.position) return;
+    if (lineReplay || retry?.attempt?.position) return;
     try {
       const played = playMove(tree, current.id, uci);
       if (retry && retry.parentId === current.id) {
@@ -292,6 +302,35 @@ export default function App() {
     setNotice(`Replay · ${position.tree.nodes[position.nodeId].san}`);
   }
 
+  function showCoachingLine(title: string, line: CoachingLine) {
+    const [first, ...remaining] = line.moves;
+    if (!current.parentId || !first || retry) return;
+    setLineReplay({
+      title,
+      source: line.source,
+      position: playMove(tree, current.parentId, first),
+      remaining,
+    });
+    if (flow.mobile) flow.visit({ screen: 'guided', overlay: 'line' });
+  }
+
+  function advanceCoachingLine() {
+    if (!lineReplay) return;
+    const [uci, ...remaining] = lineReplay.remaining;
+    if (!uci) return;
+    const { tree: replayTree, nodeId } = lineReplay.position;
+    setLineReplay({
+      ...lineReplay,
+      position: playMove(replayTree, nodeId, uci),
+      remaining,
+    });
+  }
+
+  function closeCoachingLine() {
+    setLineReplay(undefined);
+    if (flow.mobile && flow.route.overlay === 'line') flow.back('guided');
+  }
+
   async function share() {
     try {
       const ply = nodes.findIndex((node) => node.id === current.id);
@@ -346,6 +385,25 @@ export default function App() {
     }
   }, [flow.route, flow.mobile, retry]);
 
+  useEffect(() => {
+    if (flow.mobile && flow.route.overlay !== 'line') setLineReplay(undefined);
+  }, [flow.mobile, flow.route]);
+
+  useEffect(() => {
+    if (!lineReplay) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (
+        event.key === 'Escape' &&
+        !document.querySelector('dialog[open], [role=dialog]')
+      ) {
+        event.preventDefault();
+        closeCoachingLine();
+      }
+    }
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [lineReplay, flow.mobile, flow.route]);
+
   function showImport() {
     if (flow.mobile)
       flow.visit(
@@ -363,7 +421,14 @@ export default function App() {
     (node) => nodes.indexOf(node) > nodes.indexOf(current),
   );
   const attempt = retry?.attempt;
-  const preview = attempt?.position;
+  const preview = lineReplay?.position ?? attempt?.position;
+  const lines = report.moves[current.id]?.lines;
+  const coachingActions = [
+    { label: 'Show consequence', title: 'Played move', line: lines?.played },
+    { label: 'Show better line', title: 'Better line', line: lines?.alternative },
+  ].flatMap(({ label, title, line }) =>
+    line ? [{ label, onClick: () => showCoachingLine(title, line) }] : [],
+  );
   const retryAction = attempt
     ? {
         label: !preview
@@ -386,6 +451,14 @@ export default function App() {
     opening: book.name,
     isRetrying: Boolean(retry),
     isReplaying: Boolean(preview),
+    coachingActions,
+    coachingReplay: lineReplay && {
+      title: lineReplay.title,
+      source: lineReplay.source,
+      hasNext: lineReplay.remaining.length > 0,
+      onNext: advanceCoachingLine,
+      onClose: closeCoachingLine,
+    },
     retryAction,
     onRevealRetry: attempt && !preview ? reveal : undefined,
     onExitRetry: exitRetry,
@@ -434,7 +507,7 @@ export default function App() {
       ) : (
         <MobileGuided
           {...props}
-          onBack={() => flow.back('summary')}
+          onBack={lineReplay ? closeCoachingLine : () => flow.back('summary')}
           onMoves={() => flow.visit({ screen: 'guided', overlay: 'moves' })}
           onMore={more}
           hasNextKey={Boolean(nextKey)}

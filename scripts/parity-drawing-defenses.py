@@ -25,12 +25,17 @@ def main():
                 root = chess.Board(f"{position} 1")
                 assert root.is_valid() and tablebase.probe_wdl(root) == 0, position
                 draws, losses = lesson["draws"], lesson["losses"]
-                assert len(draws) == 2 and lesson["preferred"] in draws, position
+                assert len(draws) == 2 and lesson["preferred"][0] in draws, position
                 legal = {move.uci() for move in root.legal_moves}
                 assert legal == draws.keys() | losses.keys(), position
                 assert not (draws.keys() & losses.keys()), position
 
-                for move in legal:
+                defense = root.copy()
+                for move in lesson["preferred"]:
+                    defense.push_uci(move)
+                    assert tablebase.probe_wdl(defense) == 0, (position, move)
+
+                for move in sorted(legal):
                     board = root.copy()
                     san = board.san(chess.Move.from_uci(move))
                     board.push_uci(move)

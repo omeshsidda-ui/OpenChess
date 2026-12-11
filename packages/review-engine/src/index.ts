@@ -23,12 +23,22 @@ export type MoveLabel =
   | 'good'
   | 'inaccuracy'
   | 'mistake'
+  | 'miss'
   | 'blunder'
   | 'unscored';
+export type CoachingLine = {
+  moves: readonly string[];
+  source: 'engine' | 'checkmate' | 'tablebase';
+};
+export type CoachingLines = {
+  played?: CoachingLine;
+  alternative?: CoachingLine;
+};
 export type MoveReview = {
   label: MoveLabel;
   coach: string;
   bestMove: string | null;
+  lines?: CoachingLines;
   /** Expected win percentage points lost, from the mover's perspective. */ loss:
     | number
     | null;
@@ -76,9 +86,8 @@ function legalPV(
     const board = new Chess(fen);
     const moves: string[] = [];
     for (const move of pv) {
-      if (!play(board, move)) break;
+      if (board.isGameOver() || !play(board, move)) break;
       moves.push(move);
-      if (board.isGameOver()) break;
     }
     return { board, moves };
   } catch {
@@ -102,11 +111,10 @@ function pieceName(type: string): string {
 function tacticalCoach(
   before: ReviewNode,
   after: ReviewNode,
-  pv: readonly string[],
-  replyPV: readonly string[],
+  line: ReturnType<typeof legalPV>,
+  reply: ReturnType<typeof legalPV>,
   mover: Color,
 ): string | null {
-  const reply = legalPV(after.fen, replyPV);
   if (
     reply &&
     reply.moves.length > 0 &&
@@ -114,7 +122,6 @@ function tacticalCoach(
     reply.board.turn() === mover
   )
     return `This allows checkmate in the engine line beginning ${sanFor(after.fen, reply.moves[0])}.`;
-  const line = legalPV(before.fen, pv);
   if (
     line &&
     line.moves.length > 0 &&
@@ -148,7 +155,7 @@ function tacticalCoach(
   if (
     after.uci &&
     /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(after.uci) &&
-    replyPV.length
+    reply?.moves.length
   ) {
     try {
       const position = new Chess(after.fen);
@@ -159,12 +166,12 @@ function tacticalCoach(
         piece &&
         piece.color === mover &&
         !['p', 'k'].includes(piece.type) &&
-        replyPV[0].slice(2, 4) === square
+        reply.moves[0].slice(2, 4) === square
       ) {
         const capture = position.move({
-          from: replyPV[0].slice(0, 2),
+          from: reply.moves[0].slice(0, 2),
           to: square,
-          promotion: replyPV[0][4],
+          promotion: reply.moves[0][4],
         });
         if (capture?.captured)
           return `The engine line captures the ${pieceName(piece.type)} on ${square} with ${capture.san}.`;
@@ -226,8 +233,7 @@ export function reviewGame(
             : 100
           : score(current, after.fen);
     const defense = after.uci && drawingDefense(before.fen, after.uci);
-    const pv = prior?.pv ?? [];
-    const legal = legalPV(before.fen, pv);
+    const legal = legalPV(before.fen, prior?.pv ?? []);
     const bestMove = (defense && defense.bestMove) || legal?.moves[0] || null;
     const isBest = !!bestMove && after.uci === bestMove;
     const loss = defense
@@ -244,22 +250,32 @@ export function reviewGame(
                 (beforeScore - afterScore) * (mover === 'w' ? 1 : -1) * 100,
               ) / 100,
             );
+    const teachable = loss !== null && loss >= 3 && !isBest;
+    const reply = teachable ? legalPV(after.fen, current?.pv ?? []) : null;
+    const missedMate =
+      teachable &&
+      loss >= 7 &&
+      legal?.moves.length === 1 &&
+      legal.board.isCheckmate() &&
+      !reply?.board.isCheckmate() &&
+      current?.mate == null;
     const label =
       bookIds?.has(after.id) && after.id !== mateDecision
         ? 'book'
         : loss === null
           ? 'unscored'
-          : labelFor(loss, isBest);
+          : missedMate
+            ? 'miss'
+            : labelFor(loss, isBest);
     if (loss !== null && label !== 'book') {
       accuracy[mover].push(
         Math.max(0, Math.min(100, 100 * Math.exp(-loss / 20))),
       );
       if (loss >= 7) turning.push({ id: after.id, loss, index: i });
     }
-    const tactical =
-      loss !== null && loss >= 3 && !isBest
-        ? tacticalCoach(before, after, pv, current?.pv ?? [], mover)
-        : null;
+    const tactical = teachable
+      ? tacticalCoach(before, after, legal, reply, mover)
+      : null;
     const coach =
       (defense
         ? defense.explanation
@@ -278,7 +294,39 @@ export function reviewGame(
               : bestMove
                 ? `Consider ${sanFor(before.fen, bestMove)}, the engine’s preferred move.`
                 : 'This move worsens the position according to the engine.');
-    moves[after.id] = { label, coach, bestMove, loss };
+    const lines: CoachingLines = {};
+    if (teachable && label !== 'book' && after.uci) {
+      if (defense && !defense.draws) {
+        lines.played = {
+          moves: [after.uci, ...defense.punishment],
+          source: 'tablebase',
+        };
+        lines.alternative = { moves: defense.alternative, source: 'tablebase' };
+      } else {
+        const playedMate = after.id === mateDecision && nodes[i + 1].uci;
+        if (playedMate) {
+          lines.played = { moves: [after.uci, playedMate], source: 'checkmate' };
+        } else if (reply?.moves.length) {
+          lines.played = {
+            moves: [after.uci, ...reply.moves],
+            source: reply.board.isCheckmate() ? 'checkmate' : 'engine',
+          };
+        }
+        if (legal?.moves.length && (legal.moves.length > 1 || legal.board.isGameOver())) {
+          lines.alternative = {
+            moves: legal.moves,
+            source: legal.board.isCheckmate() ? 'checkmate' : 'engine',
+          };
+        }
+      }
+    }
+    moves[after.id] = {
+      label,
+      coach,
+      bestMove,
+      loss,
+      ...(lines.played || lines.alternative ? { lines } : {}),
+    };
   }
   const average = (values: number[]) =>
     values.length

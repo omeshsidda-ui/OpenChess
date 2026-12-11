@@ -48,3 +48,11 @@ The [review fixtures](../../../packages/review-engine/src/drawing-defenses.json)
 Run `python scripts/parity-drawing-defenses.py` with python-chess installed. It independently checks every legal move and every ply of each punishment against the pinned KPvK and KQvK tables. The application uses the verified outcomes locally.
 
 Run `node scripts/parity-candidates.mjs` from the repo root after installing dependencies. It gives each candidate’s child position the same local search budget, capped at depth 18 and 280 ms, and prints the completed depth, score and principal variation. In the recorded Node 24 Cloud run, using the review's 7-point loss threshold relative to the best candidate rejected 1 of 6 draws (Kh6 in the first position) and accepted 0 of 14 losses. Exact grading produced 0 of 6 false rejections and 0 of 14 false accepts. The cutoff is experimental. These three positions were selected for their drawing defenses, and wall-clock search depth can vary by machine.
+
+## Replayable coaching pilot
+
+The full [public game PGN](fixtures/hikaru-jacky72.pgn) is the same game available in [Chess.com Game Review](https://www.chess.com/analysis/game/live/132172223047/review). OpenChess imported the 1-minute game and reached a completed local review in Chromium. At 43...Rxc2 it showed **Miss**, played 44.Bh3+ in the consequence line, and showed 43...Rb5# in the better line. The close action restored 43...Rxc2 each time. Python-chess independently confirmed the two played moves and checkmate after 43...Rb5#. The bundled search can return a different legal reply at a different completed depth.
+
+The automated controls include a game where White plays g4 and Black plays Nc6 despite having Qh4#, and a quiet Black defense where Ke7 g7 Kf7 holds the draw. The Syzygy probe verifies the full drawing continuation. Both desktop and mobile tests replay the shared lines and return to the reviewed ply. The existing two-draw fixtures still check all 20 candidates across the three endgames.
+
+The public Chess.com documentation comparison confirms the analogous Show/Best flow and mobile Retry hints. The public analysis page was retrievable, but the browser session could not start for a same-game review. No competitor verdict, retry decision or learning outcome was recorded. See the [source ledger](sources.md) for the published evidence.

@@ -18,3 +18,12 @@ The ledger separates published product descriptions, hands-on observations, hist
 ## Capture needed for the next evidence update
 
 Use a user-authorized desktop or native session, original PGN, and one longer game with a missed punishment. Log product build, locale, actual account tier, date, device and entry path. Record the review start, settings, summary, one praised and one critical move, retry attempts, reveal, exit, reopen and all visible limits. Timestamp any permitted recording. Collect web and each native platform independently. When access is gated, record the gate and tier that encountered it. Cover free and paid separately; unknown means unobserved. Link source material and use original diagrams for OpenChess.
+
+## 2026-12-11 update
+
+| Evidence | What it establishes |
+| --- | --- |
+| [Chess.com web Game Review help](https://support.chess.com/en/articles/8584089-how-does-game-review-work) and [mobile Game Review help](https://support.chess.com/en/articles/10328363-how-do-i-use-game-review-on-the-app) | Published Highlights, key moves, played and best lines, retry feedback, mobile hints, settings, and optional coach audio. |
+| [Move classifications](https://support.chess.com/en/articles/8572705-how-are-moves-classified-what-is-a-blunder-or-brilliant-etc), [Game Rating](https://support.chess.com/en/articles/10773754-how-is-game-rating-calculated-in-game-review) and [Skills](https://support.chess.com/en/articles/16243840-what-are-skills-on-chess-com) | Published classification behavior, per-game estimated performance, and in-review recognition of good habits. |
+| [Membership tiers](https://support.chess.com/en/articles/8562418-what-does-each-level-of-premium-membership-get-me) | Basic publishes one full review per day, Platinum unlimited review and Diamond unlimited coach explanations and additional analysis settings. |
+| [Public game PGN](fixtures/hikaru-jacky72.pgn) and [coaching pilot](pilot.md#replayable-coaching-pilot) | Exact game for an OpenChess walkthrough and a future same-game comparison. No signed-in Chess.com output was captured. |
