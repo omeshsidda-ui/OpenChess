@@ -38,7 +38,7 @@ Read [the web guide](apps/web/AGENTS.md) when editing the app. Keep chess rules,
 
 ## Session log
 
-At the end of every session, every agent must append a dated entry to [SESSION_LOG.md](SESSION_LOG.md) before handing off. Record the task, changes or findings, checks and results, unresolved limits, and the next task. Include an entry for a research-only or blocked session and add the log to the same commit when the session includes an authorized repository update. Keep earlier entries and leave out credentials and private data.
+At the end of a session, every agent must append a dated entry to [SESSION_LOG.md](SESSION_LOG.md) if they made a meaningful change, verified a finding, made a decision, or hit a blocker that affects future work. Record what happened, what you checked, and what remains open. Routine sessions with no new information can skip the log. Include the entry in the same commit when committing related changes. Keep earlier entries and leave out credentials and private data.
 
 ## Branches and GitHub checks
 

@@ -42,4 +42,4 @@ All three design branches were previously merged through PRs #1–3. Main now al
 
 Six historical CI runs failed during Chromium dependency installation. Commit 9266feb pinned Ubuntu 24.04 and later runs passed. A separate failed PR #2 run exposed no job details. Consult the Actions check for the specific commit when investigating a red mark.
 
-The red mark on commit `f3821b2` came from failed Vercel statuses for `openchess` and `openchessy`. Vercel reported success for `open-chess`, and GitHub Actions passed. The connected Vercel account could not retrieve the projects or deployment logs. Check both GitHub status APIs before reporting the branch as green.
+The [coaching release](https://github.com/omeshsidda-ui/OpenChess/commit/0ef3f177050d806031757b757f43d4e5442323e2) passed [GitHub Actions](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48731247231) and deployed to Vercel’s `open-chess` project. The `openchess` and `openchessy` deployments failed again, leaving the combined commit status red. Vercel returned 404 for their build logs. The cause remains unverified.
