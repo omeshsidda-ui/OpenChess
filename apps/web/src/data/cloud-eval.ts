@@ -1,3 +1,4 @@
+import { providerFetch } from './provider-fetch';
 export interface CloudEvaluation {
   cp?: number;
   mate?: number;
@@ -11,7 +12,7 @@ export async function fetchCloudEvaluation(
 ): Promise<CloudEvaluation | null> {
   const url = new URL('https://lichess.org/api/cloud-eval');
   url.searchParams.set('fen', fen);
-  const response = await fetch(url, { signal });
+  const response = await providerFetch(url, { signal });
   if (response.status === 404) return null;
   if (!response.ok)
     throw new Error(`Cloud evaluation unavailable (${response.status}).`);

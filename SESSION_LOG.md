@@ -108,3 +108,14 @@
 - Published the approved reviewer as 024b8ac. GitHub verification and the combined deployment status passed. On the live site the board stayed fixed through retry, replay, flipping and browser Back.
 - Updated both agent guides, contributor and product guidance, the local visual alternatives skill, web design tokens and Impeccable examples, the screen gallery and the Game Review handoff and research inventory. Retired the old phone wireframes from current guidance. Preserved earlier findings as dated evidence.
 - Rendered 12 mobile states from the production bundle, using fictional history and provider data. Checked the 14 gallery images, repository Markdown links and anchors, CSS color values, design metadata and whitespace. Documentation only. Physical Safari and matched reference walkthroughs remain open.
+
+## 2026-12-12 · Recent games discovery
+
+- Walked the existing build in Chromium at 390 and 1280px. A fixture Lichess import opened the mobile summary. Reload retained the selected game in history and cleared the username. Desktop opened the demo. No runtime changes.
+- Recommended optional device-local usernames on Home, five completed games per source separate from saved history, and analysis on selection. Reviewed [Chess.com API conditions and caching](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it) and [Lichess request limits](https://lichess.org/page/api-tips). Resolve Chess.com naming, UI and non-affiliation requirements before expanding integration.
+- Verify live imports and freshness from a normal browser network. Workspace requests returned Chess.com 403 challenges and Lichess 404 responses. No live sync or coaching parity established.
+
+## 2026-12-12 · Provider imports
+
+- Added per-origin queues for imports and cloud evaluation, streamed cancellation, persisted 429 cooldowns and limited finished-game imports across archive boundaries. Antigravity assisted with adapters and fixtures. The queue is tab-local.
+- Node 24 typecheck, 38 tests and build passed before the final metadata sorting optimization. All 14 data tests passed after it. Live provider availability remains unverified.
