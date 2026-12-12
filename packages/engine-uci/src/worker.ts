@@ -277,6 +277,7 @@ self.onmessage = (
       };
     };
     let previous: NonNullable<PositionEval['candidates']>['previous'];
+    let alternativeMate: string | null | undefined;
     let defenses: NonNullable<PositionEval['candidates']>['defenses'];
     const roots = ordered(fast(chess)._moves());
     const played = roots.some((move) => uci(move) === event.data.compareMove)
@@ -327,8 +328,26 @@ self.onmessage = (
             };
           result = iteration;
           completedDepth = depth;
+          const mating = result.score >= MATE - 100;
           if (
-            depth === 4 &&
+            kernel &&
+            depth >= 2 &&
+            mating &&
+            played &&
+            result.pv[0] === played &&
+            result.pv.length > 1 &&
+            alternativeMate === undefined
+          ) {
+            alternativeMate = kernel.otherMate(played);
+          }
+          // A completed mate versus forced loss can be decisive before
+          // the normal depth gate. Still audit replies at four plies.
+          const decisive =
+            mating && result.runnerUp && result.runnerUp.score <= -MATE + 100;
+          if (
+            !defenses &&
+            !alternativeMate &&
+            (depth === 4 || (depth >= 2 && decisive)) &&
             kernel &&
             played &&
             result.pv[0] === played &&
@@ -345,7 +364,10 @@ self.onmessage = (
             if (audit)
               defenses = {
                 count: audit.count,
-                lines: audit.lines.map(asWhite),
+                lines: audit.lines.map((line) => ({
+                  ...asWhite(line),
+                  depth: 4,
+                })),
               };
           }
         } catch (error) {
@@ -372,6 +394,7 @@ self.onmessage = (
         played: output.comparison,
         ...(previous && { previous }),
         ...(defenses && { defenses }),
+        ...(alternativeMate !== undefined && { alternativeMate }),
         ...(result.runnerUp ? { runnerUp: asWhite(result.runnerUp) } : {}),
       };
     }

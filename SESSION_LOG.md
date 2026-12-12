@@ -183,3 +183,11 @@ Added full-window defense checks and conservative classification gates. All 95 l
 
 ## 2026-12-12 · Show all ten judgments
 Integrated Hydrogen’s badge and filter work. Kept desktop details collapsed after checking the rendered page. Updated the eight-row mobile test to assert the full label sequence. Typecheck, 100 Vitest tests, notices, production build and both browser suites passed. The 30-position rerun showed mixed results, recorded in STATUS. New whole-game checks and report estimates are next.
+
+## 2026-12-12 · Phase 2 reports and defensive checks
+
+Implemented ordinary bands, two-depth tie handling, missed drawing opportunities, forced reply exclusions, phase grades and an explicitly experimental relative game rating. The [design](docs/game-review/DESIGN.md#phase-2-scoring-and-reporting) records assumptions and exclusions. Updated the current screens, reference comparison, implementation map, roadmap and handoff.
+
+Hydrogen supplied synthetic judgment controls and reviewed scoring risks. Added input validation and explicit tests for reply coverage, interrupted audits and swapped tied choices. Compared three tactical games at Quick and Deep. Both runs agreed on 77/83 labels, with different individual disagreements. Separate Stockfish checks exposed a second mating move and a forced queen offer. Added a bounded alternative mate search, depth exception for proven opposite mates and regressions. See [status](docs/game-review/STATUS.md#phase-2-reports-and-stability--12-december-2026) for limits and the separate 30-position comparison.
+
+Typecheck, 124 tests, notices, build, both Chromium suites, mobile report width checks and a byte-identical WebAssembly rebuild passed. Bundle warning persists. Next tackle grounded coaching and new whole-game validation. Rating calibration, matched review evidence and physical Safari checks remain open.

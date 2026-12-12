@@ -281,3 +281,41 @@ it('grades queen offers only with stable compensation and no easy alternative', 
   }
   expect(labels).toEqual(['brilliant', 'best', 'brilliant', 'blunder']);
 });
+
+it.each([
+  [
+    '1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 21',
+    'a4d7',
+    null,
+    'brilliant',
+  ],
+  [
+    'r1bk2nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1 w - - 1 22',
+    'f3f6',
+    'f3f7',
+    'best',
+  ],
+])(
+  'separates a unique queen sacrifice from another forced mate at %s',
+  async (fen, uci, other, label) => {
+    const { reviewGame } = await import('../../review-engine/src');
+    const root = run({
+      fen,
+      compareMove: uci,
+      depth: other ? 4 : 2,
+      budgetMs: 10000,
+    });
+    expect(root.candidates?.alternativeMate).toBe(other);
+    const move = new Chess(fen).move(uci);
+    const report = reviewGame(
+      [
+        { id: 'root', fen, san: null, uci: null },
+        { id: 'next', fen: move.after, uci, san: move.san },
+      ],
+      { root, next: run({ fen: move.after, depth: 2 }) },
+      undefined,
+      {},
+    );
+    expect(report.moves.next.label).toBe(label);
+  },
+);

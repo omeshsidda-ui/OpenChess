@@ -1,3 +1,5 @@
+import { gameRating } from './performance';
+import { ordinaryGrade } from './grading';
 import { Chess, type Color } from 'chess.js';
 import type { CandidateEvidence } from '@openchess/engine-uci';
 import { decisionEvidence, specialGrade } from './decision';
@@ -45,6 +47,7 @@ export type CoachingLines = {
   alternative?: CoachingLine;
 };
 export type MoveReview = {
+  forced?: boolean;
   evidence?: NonNullable<ReturnType<typeof decisionEvidence>>;
   label: MoveLabel;
   coach: string;
@@ -55,6 +58,7 @@ export type MoveReview = {
     | null;
 };
 export type ReviewReport = {
+  rating?: ReturnType<typeof gameRating>;
   phases: ReturnType<typeof phaseScores>;
   moves: Record<string, MoveReview>;
   turningPoints: string[];
@@ -117,20 +121,23 @@ function sanFor(fen: string, uci: string): string {
     return uci;
   }
 }
-function labelFor(loss: number, isBest: boolean): MoveLabel {
-  if (isBest) return 'best';
-  if (loss < 1) return 'excellent';
-  if (loss < 3) return 'good';
-  if (loss < 7) return 'inaccuracy';
-  if (loss < 15) return 'mistake';
-  return 'blunder';
-}
-
 // Core generates SAN from legal moves. Confirm the final board independently.
 export function decisionBeforeMate(nodes: readonly ReviewNode[]) {
   const last = nodes.at(-1);
   if (nodes.length < 3 || !last?.san?.endsWith('#')) return undefined;
   return new Chess(last.fen).isCheckmate() ? nodes.at(-2)?.id : undefined;
+}
+
+// The web sweep recomputes the report as each result arrives. Cache
+// move counts by immutable node without retaining finished games.
+const forcedNodes = new WeakMap<ReviewNode, boolean>();
+function soleReply(node: ReviewNode) {
+  let forced = forcedNodes.get(node);
+  if (forced === undefined) {
+    forced = new Chess(node.fen).moves().length === 1;
+    forcedNodes.set(node, forced);
+  }
+  return forced;
 }
 
 /** Review a chronological game, beginning with its starting position. */
@@ -141,7 +148,7 @@ export function reviewGame(
   tags?: Readonly<Record<string, string>>,
 ): ReviewReport {
   const moves: Record<string, MoveReview> = Object.create(null);
-  const accuracy: Record<Color, number[]> = { w: [], b: [] };
+  const losses: Record<Color, number[]> = { w: [], b: [] };
   const turning: { id: string; loss: number; index: number }[] = [];
   const mateDecision = decisionBeforeMate(nodes);
   const phases = decisionPhases(nodes);
@@ -175,25 +182,50 @@ export function reviewGame(
     const defense = after.uci && drawingDefense(before.fen, after.uci);
     const legal = legalPV(before.fen, prior?.pv ?? []);
     const bestMove = (defense && defense.bestMove) || legal?.moves[0] || null;
-    const tied = prior?.candidates;
-    const equalChoice =
-      tied &&
-      tied.parentFen === before.fen &&
-      tied.best.depth >= 4 &&
-      prior?.depth === tied.best.depth &&
-      bestMove === tied.best.pv[0] &&
-      tied.played.pv[0] === after.uci &&
-      prior.cp === tied.played.cp &&
-      prior.mate === tied.played.mate &&
-      tied.best.cp === prior.cp &&
-      tied.best.mate === prior.mate &&
-      tied.previous &&
-      tied.previous.best.cp === tied.previous.played.cp &&
-      tied.previous.best.mate === tied.previous.played.mate;
+    const evidence =
+      tags &&
+      prior?.candidates &&
+      decisionEvidence(
+        nodes,
+        i,
+        prior.candidates,
+        phases.get(after.id)!,
+        !!bookIds?.has(after.id),
+        tags,
+      );
+    // A provider or deeper sweep may share a first move with a local
+    // ranking while assigning it a different score. Keep those sources apart.
+    const previousMove = moves[before.id];
+    const opponentLoss =
+      previousMove?.label === 'book' ? null : previousMove?.loss;
+    const childScore = score(current, after.fen);
+    const disagrees =
+      current &&
+      childScore !== null &&
+      evidence &&
+      after.uci === bestMove &&
+      (current.mate !== null || current.depth >= evidence.best.line.depth) &&
+      (mover === 'w' ? childScore : 100 - childScore) < 35;
+    const special =
+      evidence &&
+      prior?.candidates &&
+      !disagrees &&
+      !defense &&
+      after.id !== mateDecision &&
+      bestMove === evidence.best.line.pv[0] &&
+      prior.depth === evidence.best.line.depth &&
+      prior.cp === evidence.best.line.cp &&
+      prior.mate === evidence.best.line.mate
+        ? specialGrade(evidence, prior.candidates, opponentLoss)
+        : undefined;
+    const equalChoice = special === 'best';
+    const forced =
+      beforeScore !== null &&
+      afterScore !== null &&
+      !defense &&
+      soleReply(before);
     const isBest =
-      !!bestMove &&
-      (after.uci === bestMove ||
-        (!!equalChoice && !defense && after.id !== mateDecision));
+      forced || (!!bestMove && (after.uci === bestMove || equalChoice));
     const loss = defense
       ? defense.draws
         ? 0
@@ -208,7 +240,7 @@ export function reviewGame(
                 (beforeScore - afterScore) * (mover === 'w' ? 1 : -1) * 100,
               ) / 100,
             );
-    const teachable = loss !== null && loss >= 3 && !isBest;
+    const teachable = loss !== null && loss >= 5 && !isBest;
     const reply = teachable
       ? legalPV(after.fen, paired ? candidate.pv.slice(1) : (current?.pv ?? []))
       : null;
@@ -219,25 +251,6 @@ export function reviewGame(
       legal.board.isCheckmate() &&
       !reply?.board.isCheckmate() &&
       current?.mate == null;
-    const evidence =
-      tags &&
-      prior?.candidates &&
-      decisionEvidence(
-        nodes,
-        i,
-        prior.candidates,
-        phases.get(after.id)!,
-        !!bookIds?.has(after.id),
-        tags,
-      );
-    const special =
-      evidence &&
-      !defense &&
-      after.id !== mateDecision &&
-      bestMove === evidence.best.line.pv[0] &&
-      loss !== null
-        ? specialGrade(evidence, prior!.candidates!, moves[before.id]?.loss)
-        : undefined;
     const label =
       bookIds?.has(after.id) && after.id !== mateDecision
         ? 'book'
@@ -247,40 +260,46 @@ export function reviewGame(
             ? special
             : missedMate
               ? 'miss'
-              : labelFor(loss, isBest);
-    if (loss !== null && label !== 'book') {
-      accuracy[mover].push(moveAccuracy(loss));
+              : ordinaryGrade(loss, isBest);
+    if (loss !== null && label !== 'book' && !forced) {
+      losses[mover].push(loss);
       if (label === 'brilliant' || label === 'great')
         turning.push({ id: after.id, loss: 0, index: i });
       if (loss >= 7) turning.push({ id: after.id, loss, index: i });
     }
-    const coach =
-      label === 'brilliant'
-        ? 'You offered material and the engine found compensation even if your opponent accepts.'
-        : label === 'great'
-          ? 'You found a critical move. The next best option gives up much of your position.'
-          : defense
-            ? defense.explanation
-            : after.id === mateDecision
-              ? `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`
-              : label === 'book'
-                ? 'This move follows the opening book.'
-                : label === 'unscored'
-                  ? 'There is not enough evaluation data to assess this move.'
-                  : label === 'best'
-                    ? 'This matches the engine’s first choice.'
-                    : label === 'excellent' || label === 'good'
-                      ? 'This move keeps the position close to the engine’s evaluation.'
-                      : buildLossCoaching({
-                          beforeFen: before.fen,
-                          afterFen: after.fen,
-                          mover,
-                          lineMoves: legal?.moves ?? [],
-                          replyMoves: reply?.moves ?? [],
-                          bestSan: bestMove
-                            ? sanFor(before.fen, bestMove)
-                            : null,
-                        });
+    const coach = (() => {
+      if (forced && label !== 'book')
+        return 'This was the only legal move. It does not affect accuracy.';
+      if (defense) return defense.explanation;
+      if (after.id === mateDecision)
+        return `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`;
+      switch (label) {
+        case 'brilliant':
+          return 'You offered material and the engine found compensation even if your opponent accepts.';
+        case 'great':
+          return 'You found a critical move. The next best option gives up much of your position.';
+        case 'book':
+          return 'This move follows the opening book.';
+        case 'unscored':
+          return 'There is not enough evaluation data to assess this move.';
+        case 'best':
+          return equalChoice
+            ? 'This move scored as well as the engine’s first choice in two searches.'
+            : 'This matches the engine’s first choice.';
+        case 'excellent':
+        case 'good':
+          return 'This move keeps the position close to the engine’s evaluation.';
+        default:
+          return buildLossCoaching({
+            beforeFen: before.fen,
+            afterFen: after.fen,
+            mover,
+            lineMoves: legal?.moves ?? [],
+            replyMoves: reply?.moves ?? [],
+            bestSan: bestMove ? sanFor(before.fen, bestMove) : null,
+          });
+      }
+    })();
     const lines: CoachingLines = {};
     if (teachable && label !== 'book' && after.uci) {
       if (defense && !defense.draws) {
@@ -315,6 +334,7 @@ export function reviewGame(
     }
     moves[after.id] = {
       ...(evidence ? { evidence } : {}),
+      ...(forced && { forced }),
       label,
       coach,
       bestMove,
@@ -328,6 +348,13 @@ export function reviewGame(
     turningPoints: turning
       .sort((a, b) => b.loss - a.loss || a.index - b.index)
       .map((x) => x.id),
-    accuracy: { white: average(accuracy.w), black: average(accuracy.b) },
+    accuracy: {
+      white: average(losses.w.map(moveAccuracy)),
+      black: average(losses.b.map(moveAccuracy)),
+    },
+    rating:
+      tags && !Object.values(moves).some((m) => m.label === 'unscored')
+        ? gameRating(tags, losses)
+        : undefined,
   };
 }

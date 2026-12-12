@@ -46,6 +46,7 @@ export type MoveReview = {
   loss: number | null;
 };
 export type ReviewData = {
+  rating?: ReviewReport['rating'];
   phases: ReviewReport['phases'];
   moves: Readonly<Record<string, MoveReview>>;
   turningPoints: readonly string[];
@@ -617,7 +618,10 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   </div>
                 </div>
               </div>
-              <PhaseAccuracy phases={p.review.phases} />
+              <PhaseAccuracy
+                phases={p.review.phases}
+                rating={p.review.rating}
+              />
               <div className="graph">
                 <div className="graph-labels">
                   <span>+3.0</span>
@@ -811,7 +815,10 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                     {move?.coach ||
                       'Explore your game move by move to see where the position shifted.'}
                   </p>
-                  {alternative && move?.loss && move.loss >= 3 ? (
+                  {alternative &&
+                  move?.loss &&
+                  move.loss >= 5 &&
+                  move.label !== 'book' ? (
                     <p className="best-move">
                       Try <strong>{alternative}</strong> instead.
                     </p>

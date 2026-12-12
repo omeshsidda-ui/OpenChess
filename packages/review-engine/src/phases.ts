@@ -1,3 +1,4 @@
+import { ordinaryGrade } from './grading';
 import type { MoveReview, ReviewNode } from './index';
 
 export type Phase = 'Opening' | 'Middlegame' | 'Endgame';
@@ -55,14 +56,24 @@ export function phaseScores(
     const turn = nodes[i - 1].fen.split(' ')[1];
     const phase = decisions.get(nodes[i].id)!;
     const move = moves[nodes[i].id];
-    if (!move || move.label === 'book' || move.loss === null) continue;
+    if (!move || move.forced || move.label === 'book' || move.loss === null)
+      continue;
     const row = phases.get(phase) ?? { phase, white: [], black: [] };
-    row[turn === 'w' ? 'white' : 'black'].push(moveAccuracy(move.loss));
+    row[turn === 'w' ? 'white' : 'black'].push(move.loss);
     phases.set(phase, row);
+  }
+  function assess(losses: number[]) {
+    const count = losses.length;
+    const mean = count ? losses.reduce((a, b) => a + b, 0) / count : 0;
+    return {
+      count,
+      accuracy: average(losses.map(moveAccuracy)),
+      ...(count >= 3 && { assessment: ordinaryGrade(mean) }),
+    };
   }
   return [...phases.values()].map(({ phase, white, black }) => ({
     phase,
-    white: { count: white.length, accuracy: average(white) },
-    black: { count: black.length, accuracy: average(black) },
+    white: assess(white),
+    black: assess(black),
   }));
 }

@@ -1,0 +1,610 @@
+import { Chess } from 'chess.js';
+import { describe, expect, it } from 'vitest';
+import type { CandidateEvidence, LineScore } from '@openchess/engine-uci';
+import { reviewGame, type ReviewNode } from '../src';
+import { decisionEvidence, specialGrade } from '../src/decision';
+
+function buildNodes(fen: string, ucis: readonly string[]): ReviewNode[] {
+  const chess = new Chess(fen);
+  const nodes: ReviewNode[] = [
+    { id: '0', fen: chess.fen(), san: null, uci: null },
+  ];
+  ucis.forEach((uci, index) => {
+    const move = chess.move({
+      from: uci.slice(0, 2),
+      to: uci.slice(2, 4),
+      promotion: uci[4],
+    });
+    nodes.push({ id: String(index + 1), fen: chess.fen(), san: move.san, uci });
+  });
+  return nodes;
+}
+
+function line(
+  pv: string[],
+  cp: number | null,
+  depth: number,
+  mate: number | null = null,
+): LineScore {
+  return { cp, mate, pv, depth };
+}
+
+function makeEvidence(
+  parentFen: string,
+  best: LineScore,
+  played: LineScore,
+  runnerUp?: LineScore,
+  previous?: CandidateEvidence['previous'],
+  defenses?: CandidateEvidence['defenses'],
+): CandidateEvidence {
+  return {
+    source: 'openchess-local',
+    parentFen,
+    budgetMs: 250,
+    legalMoves: new Chess(parentFen).moves().length,
+    best,
+    played,
+    ...(runnerUp ? { runnerUp } : {}),
+    ...(previous ? { previous } : {}),
+    ...(defenses ? { defenses } : {}),
+  };
+}
+
+function gradeDirect(
+  fen: string,
+  uci: string,
+  candidates: CandidateEvidence,
+  opponentLoss?: number | null,
+) {
+  const nodes = buildNodes(fen, [uci]);
+  const decision = decisionEvidence(nodes, 1, candidates, 'Endgame', false, {});
+  expect(decision).toBeDefined();
+  return specialGrade(decision!, candidates, opponentLoss);
+}
+
+describe('specialGrade', () => {
+  describe('Great quiet save', () => {
+    const quietFen = '3r2k1/5ppp/8/8/8/6P1/3B1P1P/6K1 w - - 0 1';
+    const bestPv = ['d2e3', 'd8d1', 'g1g2', 'g8f8'];
+    const badPv = ['g1g2', 'd8d2', 'h2h3', 'd2a2'];
+
+    it('awards great to a quiet saving move when every alternative loses badly, even without opponent error', () => {
+      const best4 = line(bestPv, 10, 4);
+      const runner4 = line(badPv, -220, 4);
+      const prev = {
+        best: line(bestPv.slice(0, 3), 15, 3),
+        played: line(bestPv.slice(0, 3), 15, 3),
+        runnerUp: line(badPv.slice(0, 3), -200, 3),
+      };
+      const candidates = makeEvidence(quietFen, best4, best4, runner4, prev);
+
+      expect(gradeDirect(quietFen, 'd2e3', candidates, 0)).toBe('great');
+      expect(gradeDirect(quietFen, 'd2e3', candidates, null)).toBe('great');
+
+      const nodes = buildNodes(quietFen, ['d2e3']);
+      const report = reviewGame(
+        nodes,
+        {
+          '0': { ...best4, candidates },
+          '1': { cp: 10, mate: null, pv: bestPv.slice(1), depth: 4 },
+        },
+        new Set(),
+        {},
+      );
+      expect(report.moves['1'].label).toBe('great');
+      expect(report.turningPoints).toEqual(['1']);
+      for (const [depth, childCp] of [
+        [5, 10],
+        [4, -400],
+      ]) {
+        const checked = reviewGame(
+          nodes,
+          {
+            '0': { ...best4, depth, candidates },
+            '1': { cp: childCp, mate: null, pv: bestPv.slice(1), depth: 4 },
+          },
+          new Set(),
+          {},
+        );
+        expect(checked.moves['1'].label).toBe('best');
+      }
+    });
+
+    it('rejects captures, non-losing alternatives, or losing best moves as negative controls', () => {
+      const captureFen = '3r2k1/5pp1/7p/8/8/6P1/3R1P1P/6K1 w - - 0 1';
+      const capPv = ['d2d8', 'g8h7', 'g1g2', 'h7g6'];
+      const capAltPv = ['g1g2', 'd8d2', 'h2h3', 'd2a2'];
+      const capCandidates = makeEvidence(
+        captureFen,
+        line(capPv, 10, 4),
+        line(capPv, 10, 4),
+        line(capAltPv, -220, 4),
+        {
+          best: line(capPv.slice(0, 3), 15, 3),
+          played: line(capPv.slice(0, 3), 15, 3),
+          runnerUp: line(capAltPv.slice(0, 3), -200, 3),
+        },
+      );
+      expect(gradeDirect(captureFen, 'd2d8', capCandidates, 0)).toBeUndefined();
+
+      const mildAlt = makeEvidence(
+        quietFen,
+        line(bestPv, 10, 4),
+        line(bestPv, 10, 4),
+        line(badPv, -150, 4),
+        {
+          best: line(bestPv.slice(0, 3), 15, 3),
+          played: line(bestPv.slice(0, 3), 15, 3),
+          runnerUp: line(badPv.slice(0, 3), -150, 3),
+        },
+      );
+      expect(gradeDirect(quietFen, 'd2e3', mildAlt, 0)).toBeUndefined();
+
+      const stillLosing = makeEvidence(
+        quietFen,
+        line(bestPv, -80, 4),
+        line(bestPv, -80, 4),
+        line(badPv, -250, 4),
+        {
+          best: line(bestPv.slice(0, 3), -80, 3),
+          played: line(bestPv.slice(0, 3), -80, 3),
+          runnerUp: line(badPv.slice(0, 3), -250, 3),
+        },
+      );
+      expect(gradeDirect(quietFen, 'd2e3', stillLosing, 0)).toBeUndefined();
+    });
+  });
+
+  describe('Great opponent error', () => {
+    const startFen = '6k1/5pp1/7p/8/3N4/7P/5PP1/6K1 b - - 0 1';
+    const nodes = buildNodes(startFen, ['g8f8', 'd4f5']);
+    const afterOppFen = nodes[1].fen;
+    const bestPv = ['d4f5', 'f8g8', 'f5e7', 'g8h8'];
+    const altPv = ['d4b5', 'f8e7', 'g1f1', 'e7d7'];
+    const candidates = makeEvidence(
+      afterOppFen,
+      line(bestPv, 240, 4),
+      line(bestPv, 240, 4),
+      line(altPv, 20, 4),
+      {
+        best: line(bestPv.slice(0, 3), 230, 3),
+        played: line(bestPv.slice(0, 3), 230, 3),
+        runnerUp: line(altPv.slice(0, 3), 20, 3),
+      },
+    );
+
+    it('awards great when capitalizing on an opponent error >= 10 win%', () => {
+      const report = reviewGame(
+        nodes,
+        {
+          '0': { cp: 0, mate: null, pv: ['g8h7'], depth: 4 },
+          '1': { cp: 240, mate: null, pv: bestPv, depth: 4, candidates },
+          '2': { cp: 240, mate: null, pv: bestPv.slice(1), depth: 4 },
+        },
+        new Set(),
+        {},
+      );
+      expect(report.moves['1'].loss).toBeGreaterThanOrEqual(10);
+      expect(report.moves['2'].label).toBe('great');
+    });
+
+    it('rejects great when opponent error < 10 win% or best < 180 or runner-up > 50', () => {
+      const noErrorReport = reviewGame(
+        nodes,
+        {
+          '0': { cp: 210, mate: null, pv: ['g8h7'], depth: 4 },
+          '1': { cp: 240, mate: null, pv: bestPv, depth: 4, candidates },
+          '2': { cp: 240, mate: null, pv: bestPv.slice(1), depth: 4 },
+        },
+        new Set(),
+        {},
+      );
+      expect(noErrorReport.moves['1'].loss).toBeLessThan(10);
+      expect(noErrorReport.moves['2'].label).toBe('best');
+
+      const belowBestGate = makeEvidence(
+        afterOppFen,
+        line(bestPv, 150, 4),
+        line(bestPv, 150, 4),
+        line(altPv, 20, 4),
+        {
+          best: line(bestPv.slice(0, 3), 150, 3),
+          played: line(bestPv.slice(0, 3), 150, 3),
+          runnerUp: line(altPv.slice(0, 3), 20, 3),
+        },
+      );
+      expect(
+        gradeDirect(afterOppFen, 'd4f5', belowBestGate, 15),
+      ).toBeUndefined();
+    });
+  });
+
+  describe('Black conversion Miss', () => {
+    const startFen = '6k1/5pp1/7p/8/2b5/7P/5PP1/4R1K1 w - - 0 1';
+    const nodes = buildNodes(startFen, ['g1h2', 'c4a2']);
+    const afterWhiteFen = nodes[1].fen;
+    const bestPv = ['c4e6', 'e1e6', 'f7e6', 'h2g3'];
+    const playedPv = ['c4a2', 'e1e2', 'a2e6', 'e2b2'];
+    const runnerPv = ['c4d5', 'e1e5', 'd5e6', 'h2g3'];
+    const candidates = makeEvidence(
+      afterWhiteFen,
+      line(bestPv, -240, 4),
+      line(playedPv, 0, 4),
+      line(runnerPv, -20, 4),
+      {
+        best: line(bestPv.slice(0, 3), -230, 3),
+        played: line(playedPv.slice(0, 3), 0, 3),
+        runnerUp: line(runnerPv.slice(0, 3), -20, 3),
+      },
+    );
+
+    it('awards miss to Black when failing to convert a >= 10 win% opponent error', () => {
+      const report = reviewGame(
+        nodes,
+        {
+          '0': { cp: 0, mate: null, pv: ['e1e4'], depth: 4 },
+          '1': { cp: -240, mate: null, pv: bestPv, depth: 4, candidates },
+          '2': { cp: 0, mate: null, pv: playedPv.slice(1), depth: 4 },
+        },
+        new Set(),
+        {},
+      );
+      expect(report.moves['1'].loss).toBeGreaterThanOrEqual(10);
+      expect(report.moves['2'].label).toBe('miss');
+      expect(report.turningPoints).toContain('2');
+    });
+
+    it('rejects miss when White had no >= 10 win% error or Black kept > 50 cp', () => {
+      const noWhiteError = reviewGame(
+        nodes,
+        {
+          '0': { cp: -210, mate: null, pv: ['e1e4'], depth: 4 },
+          '1': { cp: -240, mate: null, pv: bestPv, depth: 4, candidates },
+          '2': { cp: 0, mate: null, pv: playedPv.slice(1), depth: 4 },
+        },
+        new Set(),
+        {},
+      );
+      expect(noWhiteError.moves['1'].loss).toBeLessThan(10);
+      expect(noWhiteError.moves['2'].label).toBe('blunder');
+
+      const stillAdvantage = makeEvidence(
+        afterWhiteFen,
+        line(bestPv, -240, 4),
+        line(playedPv, -80, 4),
+        line(runnerPv, -20, 4),
+        {
+          best: line(bestPv.slice(0, 3), -230, 3),
+          played: line(playedPv.slice(0, 3), -80, 3),
+          runnerUp: line(runnerPv.slice(0, 3), -20, 3),
+        },
+      );
+      expect(
+        gradeDirect(afterWhiteFen, 'c4a2', stillAdvantage, 20),
+      ).toBeUndefined();
+    });
+  });
+
+  describe('Rejection of forced move', () => {
+    const forcedFen = '7k/8/5K2/7R/8/8/8/8 b - - 0 1';
+    const twoMoveFen = '7k/8/4K3/7R/8/8/8/8 b - - 0 1';
+
+    it('rejects forced single-move positions', () => {
+      const forcedPv = ['h8g8', 'h5g5', 'g8f8', 'g5a5'];
+      const forcedCandidates = makeEvidence(
+        forcedFen,
+        line(forcedPv, 0, 4),
+        line(forcedPv, 0, 4),
+        undefined,
+        {
+          best: line(forcedPv.slice(0, 3), 0, 3),
+          played: line(forcedPv.slice(0, 3), 0, 3),
+          runnerUp: line(forcedPv.slice(0, 3), 300, 3),
+        },
+      );
+      expect(forcedCandidates.legalMoves).toBe(1);
+      expect(
+        gradeDirect(forcedFen, 'h8g8', forcedCandidates, 25),
+      ).toBeUndefined();
+
+      const report = reviewGame(
+        buildNodes(forcedFen, ['h8g8']),
+        {
+          '0': {
+            cp: 0,
+            mate: null,
+            pv: forcedPv,
+            depth: 4,
+            candidates: forcedCandidates,
+          },
+          '1': { cp: 0, mate: null, pv: forcedPv.slice(1), depth: 4 },
+        },
+        new Set(),
+        {},
+      );
+      expect(report.moves['1'].label).toBe('best');
+    });
+
+    it('awards great in the positive control with two legal moves where the alternative loses', () => {
+      const savePv = ['h8g8', 'h5g5', 'g8f8', 'g5a5'];
+      const losePv = ['h8g7', 'h5g5', 'g7f8', 'e6f6'];
+      const twoCandidates = makeEvidence(
+        twoMoveFen,
+        line(savePv, 0, 4),
+        line(savePv, 0, 4),
+        line(losePv, 300, 4),
+        {
+          best: line(savePv.slice(0, 3), 0, 3),
+          played: line(savePv.slice(0, 3), 0, 3),
+          runnerUp: line(losePv.slice(0, 3), 280, 3),
+        },
+      );
+      expect(twoCandidates.legalMoves).toBe(2);
+      expect(gradeDirect(twoMoveFen, 'h8g8', twoCandidates, 0)).toBe('great');
+    });
+  });
+
+  describe('Equally sound alternatives', () => {
+    const fen = '6k1/5pp1/7p/8/3N4/7P/5PP1/6K1 w - - 0 1';
+    const pvA = ['d4f5', 'g8h7', 'f5e7', 'g7g6'];
+    const pvB = ['d4b5', 'g8f8', 'b5c7', 'f8e7'];
+
+    it('rejects tied and near-equal sound alternatives', () => {
+      const tiedPlayedAlt = makeEvidence(
+        fen,
+        line(pvA, 240, 4),
+        line(pvB, 240, 4),
+        line(pvB, 240, 4),
+        {
+          best: line(pvA.slice(0, 3), 240, 3),
+          played: line(pvB.slice(0, 3), 240, 3),
+          runnerUp: line(pvB.slice(0, 3), 240, 3),
+        },
+      );
+      expect(gradeDirect(fen, 'd4b5', tiedPlayedAlt, 20)).toBe('best');
+
+      const earlier = tiedPlayedAlt.previous!;
+      expect(
+        gradeDirect(
+          fen,
+          'd4b5',
+          {
+            ...tiedPlayedAlt,
+            previous: {
+              best: earlier.runnerUp,
+              played: earlier.played,
+              runnerUp: earlier.best,
+            },
+          },
+          20,
+        ),
+      ).toBe('best');
+      const tiedPlayedBest = makeEvidence(
+        fen,
+        line(pvA, 240, 4),
+        line(pvA, 240, 4),
+        line(pvB, 240, 4),
+        {
+          best: line(pvA.slice(0, 3), 240, 3),
+          played: line(pvA.slice(0, 3), 240, 3),
+          runnerUp: line(pvB.slice(0, 3), 240, 3),
+        },
+      );
+      expect(gradeDirect(fen, 'd4f5', tiedPlayedBest, 20)).toBeUndefined();
+
+      const report = reviewGame(
+        buildNodes(fen, ['d4b5']),
+        {
+          '0': {
+            cp: 240,
+            mate: null,
+            pv: pvA,
+            depth: 4,
+            candidates: tiedPlayedAlt,
+          },
+          '1': { cp: 240, mate: null, pv: pvB.slice(1), depth: 4 },
+        },
+        new Set(),
+        {},
+      );
+      expect(report.moves['1']).toMatchObject({ label: 'best', loss: 0 });
+
+      const nearEqual = makeEvidence(
+        fen,
+        line(pvA, 240, 4),
+        line(pvA, 240, 4),
+        line(pvB, 120, 4),
+        {
+          best: line(pvA.slice(0, 3), 240, 3),
+          played: line(pvA.slice(0, 3), 240, 3),
+          runnerUp: line(pvB.slice(0, 3), 120, 3),
+        },
+      );
+      expect(gradeDirect(fen, 'd4f5', nearEqual, 20)).toBeUndefined();
+    });
+
+    it('awards great in the positive control once the runner-up is unsound', () => {
+      const clearBest = makeEvidence(
+        fen,
+        line(pvA, 240, 4),
+        line(pvA, 240, 4),
+        line(pvB, 20, 4),
+        {
+          best: line(pvA.slice(0, 3), 240, 3),
+          played: line(pvA.slice(0, 3), 240, 3),
+          runnerUp: line(pvB.slice(0, 3), 20, 3),
+        },
+      );
+      expect(gradeDirect(fen, 'd4f5', clearBest, 20)).toBe('great');
+    });
+  });
+
+  describe('Rank instability', () => {
+    const fen = '6k1/5pp1/7p/8/3N4/7P/5PP1/6K1 w - - 0 1';
+    const pvA = ['d4f5', 'g8h7', 'f5e7', 'g7g6'];
+    const pvB = ['d4b5', 'g8f8', 'b5c7', 'f8e7'];
+
+    it('rejects great when depth-1 best move flips or fails threshold or tie-breaks only at depth 4', () => {
+      const flipped = makeEvidence(
+        fen,
+        line(pvA, 240, 4),
+        line(pvA, 240, 4),
+        line(pvB, 20, 4),
+        {
+          best: line(pvB.slice(0, 3), 230, 3),
+          played: line(pvA.slice(0, 3), 230, 3),
+          runnerUp: line(pvA.slice(0, 3), 20, 3),
+        },
+      );
+      expect(gradeDirect(fen, 'd4f5', flipped, 20)).toBeUndefined();
+
+      const prevTied = makeEvidence(
+        fen,
+        line(pvA, 240, 4),
+        line(pvA, 240, 4),
+        line(pvB, 20, 4),
+        {
+          best: line(pvA.slice(0, 3), 230, 3),
+          played: line(pvA.slice(0, 3), 230, 3),
+          runnerUp: line(pvB.slice(0, 3), 230, 3),
+        },
+      );
+      expect(gradeDirect(fen, 'd4f5', prevTied, 20)).toBeUndefined();
+
+      const prevRunnerHigh = makeEvidence(
+        fen,
+        line(pvA, 240, 4),
+        line(pvA, 240, 4),
+        line(pvB, 20, 4),
+        {
+          best: line(pvA.slice(0, 3), 230, 3),
+          played: line(pvA.slice(0, 3), 230, 3),
+          runnerUp: line(pvB.slice(0, 3), 90, 3),
+        },
+      );
+      expect(gradeDirect(fen, 'd4f5', prevRunnerHigh, 20)).toBeUndefined();
+    });
+
+    it('rejects miss when Black best move flips between depth 3 and depth 4', () => {
+      const missFen = '6k1/5pp1/7p/8/2b5/7P/5PP1/4R1K1 b - - 0 1';
+      const bestPv = ['c4e6', 'e1e6', 'f7e6', 'g1f1'];
+      const altPv = ['c4d5', 'e1e5', 'd5e6', 'g1f1'];
+      const playedPv = ['c4a2', 'e1e2', 'a2e6', 'e2b2'];
+
+      const unstableMiss = makeEvidence(
+        missFen,
+        line(bestPv, -240, 4),
+        line(playedPv, 0, 4),
+        line(altPv, -20, 4),
+        {
+          best: line(altPv.slice(0, 3), -230, 3),
+          played: line(playedPv.slice(0, 3), 0, 3),
+          runnerUp: line(bestPv.slice(0, 3), -20, 3),
+        },
+      );
+      expect(gradeDirect(missFen, 'c4a2', unstableMiss, 20)).toBeUndefined();
+
+      const stableMiss = makeEvidence(
+        missFen,
+        line(bestPv, -240, 4),
+        line(playedPv, 0, 4),
+        line(altPv, -20, 4),
+        {
+          best: line(bestPv.slice(0, 3), -230, 3),
+          played: line(playedPv.slice(0, 3), 0, 3),
+          runnerUp: line(altPv.slice(0, 3), -20, 3),
+        },
+      );
+      expect(gradeDirect(missFen, 'c4a2', stableMiss, 20)).toBe('miss');
+    });
+  });
+
+  describe('Ordinary trades and brilliant sacrifice', () => {
+    it('awards brilliant in the positive control for a sound piece sacrifice across all legal replies', () => {
+      const fen = '6k1/5p1p/6p1/8/8/1B6/4Q3/6K1 w - - 0 1';
+      const mainPv = ['b3f7', 'g8f7', 'e2d3', 'f7g7'];
+      const altPv = ['e2c4', 'g8g7', 'c4f4', 'f7f5'];
+      const defenseLines = [
+        line(['b3f7', 'g8f7', 'e2d3', 'f7g7'], 120, 4),
+        line(['b3f7', 'g8h8', 'e2c4', 'h8g7'], 160, 4),
+      ];
+      const candidates = makeEvidence(
+        fen,
+        line(mainPv, 120, 4),
+        line(mainPv, 120, 4),
+        line(altPv, 20, 4),
+        {
+          best: line(mainPv.slice(0, 3), 120, 3),
+          played: line(mainPv.slice(0, 3), 120, 3),
+          runnerUp: line(altPv.slice(0, 3), 20, 3),
+        },
+        { count: 4, lines: defenseLines },
+      );
+
+      expect(gradeDirect(fen, 'b3f7', candidates, 0)).toBe('brilliant');
+
+      const report = reviewGame(
+        buildNodes(fen, ['b3f7']),
+        {
+          '0': { cp: 120, mate: null, pv: mainPv, depth: 4, candidates },
+          '1': { cp: 120, mate: null, pv: mainPv.slice(1), depth: 4 },
+        },
+        new Set(),
+        {},
+      );
+      expect(report.moves['1'].label).toBe('brilliant');
+    });
+
+    it('rejects equal piece trades (cost < 2) and immediate recapture trades (net > -2)', () => {
+      const equalTradeFen = '6k1/5b1p/6p1/8/8/1B6/4Q3/6K1 w - - 0 1';
+      const equalMain = ['b3f7', 'g8f7', 'e2d3', 'f7g7'];
+      const equalAlt = ['e2c4', 'g8g7', 'c4f4', 'h7h6'];
+      const equalCandidates = makeEvidence(
+        equalTradeFen,
+        line(equalMain, 120, 4),
+        line(equalMain, 120, 4),
+        line(equalAlt, 20, 4),
+        {
+          best: line(equalMain.slice(0, 3), 120, 3),
+          played: line(equalMain.slice(0, 3), 120, 3),
+          runnerUp: line(equalAlt.slice(0, 3), 20, 3),
+        },
+        {
+          count: 4,
+          lines: [
+            line(['b3f7', 'g8f7', 'e2d3', 'f7g7'], 120, 4),
+            line(['b3f7', 'g8h8', 'e2c4', 'h8g7'], 160, 4),
+          ],
+        },
+      );
+      expect(
+        gradeDirect(equalTradeFen, 'b3f7', equalCandidates, 15),
+      ).toBeUndefined();
+
+      const recaptureFen = '6k1/5p1p/2n3p1/8/8/1B6/2Q5/6K1 w - - 0 1';
+      const recapMain = ['b3f7', 'g8f7', 'c2c6', 'f7g7'];
+      const recapAlt = ['c2c4', 'g8g7', 'c4f4', 'f7f5'];
+      const recapCandidates = makeEvidence(
+        recaptureFen,
+        line(recapMain, 120, 4),
+        line(recapMain, 120, 4),
+        line(recapAlt, 20, 4),
+        {
+          best: line(recapMain.slice(0, 3), 120, 3),
+          played: line(recapMain.slice(0, 3), 120, 3),
+          runnerUp: line(recapAlt.slice(0, 3), 20, 3),
+        },
+        {
+          count: 4,
+          lines: [
+            line(['b3f7', 'g8f7', 'c2c6', 'f7g7'], 120, 4),
+            line(['b3f7', 'g8h8', 'c2a4', 'h8g7'], 160, 4),
+          ],
+        },
+      );
+      expect(
+        gradeDirect(recaptureFen, 'b3f7', recapCandidates, 15),
+      ).toBeUndefined();
+    });
+  });
+});

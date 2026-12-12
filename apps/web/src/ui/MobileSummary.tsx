@@ -312,7 +312,7 @@ export function MobileSummary(p: MobileSummaryProps) {
               ))}
             </div>
           ))}
-          <PhaseAccuracy phases={p.review.phases} />
+          <PhaseAccuracy phases={p.review.phases} rating={p.review.rating} />
         </section>
       </main>
       <div className="ms-sticky">

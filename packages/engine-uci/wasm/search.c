@@ -154,3 +154,62 @@ static int countLeaves(const Position *p, int depth) {
   return n;
 }
 API(perft) int perft(int depth) { return countLeaves(&root, depth); }
+
+// Conservative veto for special grades. Try any other root move, including a
+// quiet threat. Thereafter attackers search checks and check evasions only.
+// Defenders always search ALL legal replies. A positive result proves mate,
+// a negative result says nothing about longer or quieter wins.
+static int forcingMate(const Position *p, int ply) {
+  if (((++nodes & 127) == 0 && poll())) {
+    stopped = 1;
+    return 0;
+  }
+  const int attack = p->side == root.side;
+  const int checked = check(p, p->side);
+  Key hash = key(p);
+  positions[prior + ply] = hash;
+  const int draw = drawn(p, ply, hash);
+  if ((draw || ply == 7) && (attack || !checked))
+    return 0;
+  int legal = 0;
+  List moves;
+  generate(p, &moves);
+  for (int i = 0; i < moves.count; i++) {
+    Position child = *p;
+    play(&child, moves.moves[i]);
+    if (check(&child, p->side))
+      continue;
+    legal = 1;
+    // A legal defense rules out checkmate at this node.
+    if (draw || ply == 7)
+      return 0;
+    if (attack && !checked && !check(&child, child.side))
+      continue;
+    int wins = forcingMate(&child, ply + 1);
+    if (stopped || wins == attack)
+      return wins;
+  }
+  return !attack && (legal || checked);
+}
+
+API(otherMate) int otherMate(Move excluded) {
+  stopped = 0;
+  positions[prior] = key(&root);
+  List moves;
+  generate(&root, &moves);
+  for (int i = 0; i < moves.count; i++) {
+    Move m = moves.moves[i];
+    if (m == excluded)
+      continue;
+    Position child = root;
+    play(&child, m);
+    if (check(&child, root.side))
+      continue;
+    int wins = forcingMate(&child, 1);
+    if (stopped)
+      return -1;
+    if (wins)
+      return m;
+  }
+  return 0;
+}

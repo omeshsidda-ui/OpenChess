@@ -7,6 +7,7 @@ type Kernel = {
   place(square: number, piece: number): void;
   remember(): void;
   branch(move: number, depth: number, beta: number): number;
+  otherMate(excluded: number): number;
   line(index: number): number;
   perft(depth: number): number;
 };
@@ -17,6 +18,19 @@ function index(square: string) {
 }
 function square(i: number) {
   return String.fromCharCode(97 + (i & 7)) + ((i >> 4) + 1);
+}
+
+function encode(uci: string) {
+  return (
+    index(uci) |
+    (index(uci.slice(2)) << 7) |
+    ((uci[4] ? pieces.indexOf(uci[4]) : 0) << 14)
+  );
+}
+function decode(m: number) {
+  return (
+    square(m & 127) + square((m >> 7) & 127) + (m >> 14 ? pieces[m >> 14] : '')
+  );
 }
 
 // Only normalized FENs from chess.js cross this boundary.
@@ -61,20 +75,17 @@ export function createSearch(expired: () => boolean) {
       load(kernel, fen);
     },
     perft: kernel.perft,
+    otherMate(played: string) {
+      const m = kernel.otherMate(encode(played));
+      return m < 0 ? undefined : m === 0 ? null : decode(m);
+    },
     search(uci: string, depth: number, beta: number): SearchLine | undefined {
-      const move =
-        index(uci) |
-        (index(uci.slice(2)) << 7) |
-        ((uci[4] ? pieces.indexOf(uci[4]) : 0) << 14);
+      const move = encode(uci);
       const score = kernel.branch(move, depth, Math.min(100000, beta));
       if (score > 100000) return;
       const pv: string[] = [];
       for (let m = kernel.line(0); m; m = kernel.line(pv.length)) {
-        pv.push(
-          square(m & 127) +
-            square((m >> 7) & 127) +
-            (m >> 14 ? pieces[m >> 14] : ''),
-        );
+        pv.push(decode(m));
       }
       return { score, pv };
     },

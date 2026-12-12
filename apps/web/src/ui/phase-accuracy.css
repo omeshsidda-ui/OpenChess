@@ -20,3 +20,21 @@
   line-height: 1.4;
   color: var(--ink-muted);
 }
+.phase-accuracy td {
+  padding-block: 4px;
+}
+.phase-verdict {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  color: var(--grade-text);
+  font-size: 12px;
+}
+.phase-accuracy summary {
+  min-height: 44px;
+}
+.game-rating tbody tr:last-child {
+  font-weight: 850;
+  color: var(--accent-ink);
+}

@@ -70,3 +70,19 @@ it('gives checkmate precedence over the fifty-move draw', () => {
   expect(kernel.search('f7g7', 2, Infinity)).toEqual({ score: -99999, pv: [] });
   expect(kernel.search('f7f6', 2, Infinity)).toEqual({ score: 0, pv: [] });
 });
+
+it('finds a second mating attack beginning with a quiet queen move', () => {
+  const kernel = createSearch(() => false);
+  kernel.prepare(
+    'r1bk2nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1 w - - 1 22',
+    [],
+  );
+  expect(kernel.otherMate('f3f6')).toBe('f3f7');
+  kernel.prepare(
+    '1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 21',
+    [],
+  );
+  expect(kernel.otherMate('a4d7')).toBeNull();
+  kernel.prepare(new Chess().fen(), []);
+  expect(kernel.otherMate('e2e4')).toBeNull();
+});

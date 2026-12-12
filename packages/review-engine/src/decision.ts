@@ -21,12 +21,14 @@ function inspect(fen: string, side: Color, line: LineScore, depth: number) {
 
   let delta = 0,
     trough = 0;
+  let recovered = false;
   for (const event of events) {
     const promotion = event.promotion
       ? PIECE_VALUES[event.promotion] - PIECE_VALUES.p
       : 0;
     delta += (event.side === side ? 1 : -1) * (event.capturedValue + promotion);
     trough = Math.min(trough, delta);
+    if (event.ply >= 2 && delta > -2) recovered = true;
   }
   return {
     line,
@@ -40,6 +42,7 @@ function inspect(fen: string, side: Color, line: LineScore, depth: number) {
           .map((move) => move.lan),
     checks: events.filter((e) => e.check).map((e) => e.uci),
     material: {
+      recovered,
       trough,
       net: replay.netGain,
       recaptureEstimate: replay.worstCaseNetGain,
@@ -144,7 +147,8 @@ export function refinementRoots(
       roots.add(i);
     }
   }
-  const offers: number[] = [],
+  const checkingOffers: number[] = [],
+    offers: number[] = [],
     evasions: number[] = [];
   for (let i = 1; i < nodes.length; i++) {
     const move = nodes[i];
@@ -175,17 +179,20 @@ export function refinementRoots(
         PIECE_VALUES[piece.type] >= 3 &&
         board.isAttacked(target, board.turn()))
     )
-      offers.push(i - 1);
+      (board.isCheck() ? checkingOffers : offers).push(i - 1);
     else if (nodes[i - 1].san?.endsWith('+')) evasions.push(i - 1);
   }
-  for (const root of [...offers, ...evasions].slice(0, 2)) roots.add(root);
+  for (const root of [...checkingOffers, ...offers, ...evasions].slice(0, 2))
+    roots.add(root);
   return roots;
 }
 
 // Scores are oriented to the decision maker. These are conservative OpenChess
 // gates in centipawns, independent of displayed win percentages.
 function value(line: LineScore, side: Color) {
-  return (side === 'w' ? 1 : -1) * (line.cp ?? Math.sign(line.mate!) * 10000);
+  return (
+    (side === 'w' ? 1 : -1) * (line.cp ?? Math.sign(line.mate!) * Infinity)
+  );
 }
 
 type Decision = NonNullable<ReturnType<typeof decisionEvidence>>;
@@ -197,28 +204,73 @@ export function specialGrade(
   const prev = data.previous,
     second = d.runnerUp;
   const depth = d.best.line.depth;
-  if (!prev || !second || d.book || depth < 4 || d.tied || d.legalMoves < 2)
-    return;
+  if (!prev || !second || d.book || d.legalMoves < 2) return;
   const side = d.mover,
     played = d.played.line.pv[0];
   for (const line of [prev.best, prev.played, prev.runnerUp])
     if (!inspect(d.parentFen, side, line, depth - 1)) return;
-  if (
-    prev.played.pv[0] !== played ||
-    prev.best.pv[0] !== d.best.line.pv[0] ||
-    prev.best.pv[0] === prev.runnerUp.pv[0]
-  )
+  if (prev.played.pv[0] !== played || prev.best.pv[0] === prev.runnerUp.pv[0])
     return;
   const passes = [
     prev,
     { best: d.best.line, played: d.played.line, runnerUp: second.line },
   ];
+  // A short search can still produce a complete mate tree. Grant the
+  // depth exception only when both passes force opposite outcomes.
+  if (
+    depth < 4 &&
+    !passes.every(
+      (p) =>
+        p.best.mate !== null &&
+        value(p.best, side) > 0 &&
+        p.runnerUp.mate !== null &&
+        value(p.runnerUp, side) < 0 &&
+        p.played.pv[0] === p.best.pv[0],
+    )
+  )
+    return;
+  // A ranked alternative may be the played move, but cannot have
+  // two different scores. Rank three cannot beat rank two.
+  for (const p of passes) {
+    const first = value(p.best, side),
+      next = value(p.runnerUp, side),
+      actual = value(p.played, side);
+    if (next > first || (played !== p.best.pv[0] && actual > next)) return;
+    for (const candidate of [p.best, p.runnerUp]) {
+      if (
+        candidate.pv[0] === played &&
+        (candidate.cp !== p.played.cp || candidate.mate !== p.played.mate)
+      )
+        return;
+    }
+  }
+  if (
+    d.tied &&
+    played !== d.best.line.pv[0] &&
+    // Tied moves can swap order. Both choices must still share the top
+    // score at the prior depth.
+    [prev.best, prev.runnerUp].some(
+      (line) =>
+        line.pv[0] === d.best.line.pv[0] &&
+        line.cp === prev.best.cp &&
+        line.mate === prev.best.mate,
+    ) &&
+    passes.every(
+      (p) => p.best.cp === p.played.cp && p.best.mate === p.played.mate,
+    )
+  )
+    return 'best';
+  if (prev.best.pv[0] !== d.best.line.pv[0]) return;
   const opportunity = (opponentLoss ?? 0) >= 10;
   if (played !== d.best.line.pv[0]) {
     if (
       opportunity &&
       passes.every(
-        (p) => value(p.best, side) >= 180 && value(p.played, side) <= 50,
+        (p) =>
+          (value(p.best, side) >= 180 && value(p.played, side) <= 50) ||
+          (value(p.best, side) >= -50 &&
+            value(p.best, side) <= 50 &&
+            value(p.played, side) <= -180),
       )
     )
       return 'miss';
@@ -233,6 +285,7 @@ export function specialGrade(
     )
   )
     return;
+  if (d.best.line.mate !== null && data.alternativeMate !== null) return;
   const board = new Chess(d.parentFen);
   const move = board.move(played);
   if (move.san.endsWith('#') || move.promotion || board.isGameOver()) return;
@@ -241,7 +294,16 @@ export function specialGrade(
   const audit = data.defenses;
   if (audit && passes.every((p) => value(p.runnerUp, side) < 180)) {
     const replies = board.moves({ verbose: true });
-    const seen = new Set<string>();
+    if (audit.count !== replies.length) return;
+    const group = (m: (typeof replies)[number]) =>
+      m.captured && m.captured !== 'p'
+        ? m.lan
+        : /[+#]/.test(m.san)
+          ? 'check'
+          : m.captured || m.promotion
+            ? 'forcing'
+            : 'quiet';
+    const missing = new Set(replies.map(group));
     let sacrifice = false;
     for (const line of audit.lines) {
       const reply = replies.find((m) => m.lan === line.pv[1]);
@@ -250,11 +312,11 @@ export function specialGrade(
         !reply ||
         !branch ||
         line.pv[0] !== played ||
-        seen.has(reply.lan) ||
+        !missing.delete(group(reply)) ||
         value(line, side) < -50
       )
         return;
-      seen.add(reply.lan);
+
       if (!reply.captured || reply.captured === 'p' || reply.promotion)
         continue;
       if (
@@ -270,34 +332,13 @@ export function specialGrade(
         cost >= 2 &&
         (line.mate !== null ||
           (branch.material.net <= -2 &&
+            !branch.material.recovered &&
             line.pv.length >= 4 &&
             !branch.checks.includes(line.pv.at(-1)!)))
       )
         sacrifice = true;
     }
-    if (
-      sacrifice &&
-      audit.count === replies.length &&
-      replies.every(
-        (r) =>
-          seen.has(r.lan) ||
-          ((!r.captured || r.captured === 'p') &&
-            audit.lines.some((l) => {
-              const other = replies.find((m) => m.lan === l.pv[1])!;
-              const group = (m: typeof r) =>
-                /[+#]/.test(m.san)
-                  ? 'check'
-                  : m.captured || m.promotion
-                    ? 'forcing'
-                    : 'quiet';
-              return (
-                (!other.captured || other.captured === 'p') &&
-                group(other) === group(r)
-              );
-            })),
-      )
-    )
-      return 'brilliant';
+    if (sacrifice && missing.size === 0) return 'brilliant';
   }
   if (
     move.captured ||

@@ -16,6 +16,8 @@ export type CandidateEvidence = {
   played: LineScore;
   runnerUp?: LineScore;
   previous?: { best: LineScore; played: LineScore; runnerUp: LineScore };
+  /** UCI of another proven mate, null for a completed probe without a hit. */
+  alternativeMate?: string | null;
   defenses?: { count: number; lines: LineScore[] };
 };
 export type PositionEval = LineScore & {

@@ -8,7 +8,7 @@ const drawingRetry = require('./drawing-retry.cjs');
 const { checkCoachingLines } = require('./coaching-lines.cjs');
 const base = process.env.BASE_URL || 'http://localhost:3000';
 const pgn =
-  '[Event "Browser smoke"]\n[White "Smoke White"]\n[Black "Smoke Black"]\n[Result "*"]\n\n1. a3 a6 2. h3 h6 3. Nf3 Nf6 4. d4 d5 5. c4 e6 6. Nc3 Be7 7. Bf4 O-O 8. e3 c5 *';
+  '[Event "Browser smoke"]\n[White "Smoke White"]\n[Black "Smoke Black"]\n[WhiteElo "1400"]\n[BlackElo "1460"]\n[Result "0-1"]\n\n1. a3 a6 2. h3 h6 3. Nf3 Nf6 4. d4 d5 5. c4 e6 6. Nc3 Be7 7. Bf4 O-O 8. e3 c5 9. cxd5 exd5 10. dxc5 Bxc5 11. b4 Be7 12. e4 dxe4 0-1';
 (async () => {
   const browser = await chromium.launch({
     executablePath:
@@ -145,9 +145,18 @@ const pgn =
       .locator('.analysis-status')
       .getByText(/complete.*100%/i)
       .waitFor({ timeout: 90000 });
-    const phases = page.locator('.phase-accuracy summary');
+    const rating = page.locator('.game-rating');
+    await rating.locator('summary').click({ timeout: 5000 });
+    assert.deepEqual(
+      await rating.locator('tbody tr:first-child td').allTextContents(),
+      ['1400', '1460'],
+    );
+    assert.equal(await rating.locator('tbody tr:last-child td').count(), 2);
+    await rating.locator('summary').click();
+    const phases = page.locator('.phase-accuracy:not(.game-rating) summary');
     await phases.click();
     await page.locator('.phase-accuracy table').getByText('Opening').waitFor();
+    assert.ok((await page.locator('.phase-verdict:visible').count()) >= 2);
     await phases.click();
     console.log(
       `Analysis: first evaluation ${firstMs} ms, complete ${Date.now() - started} ms`,
