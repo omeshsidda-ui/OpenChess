@@ -1,3 +1,4 @@
+import { createSearch } from './native';
 import { Chess } from 'chess.js';
 import { rankRoot, type SearchLine } from './root';
 import type { LineScore, PositionEval } from './index';
@@ -14,6 +15,15 @@ const MATE = 100000;
 const TIMEOUT = Symbol('timeout');
 let deadline = 0;
 let nodes = 0;
+function initializeSearch() {
+  try {
+    return createSearch(() => performance.now() >= deadline);
+  } catch {
+    // Browsers can disallow WebAssembly through content security policy.
+    return undefined;
+  }
+}
+const kernel = initializeSearch();
 
 // chess.js's public verbose moves compute SAN for every candidate, which dominates
 // short searches. These pinned 1.4.0 internals retain its legal move generator.
@@ -215,19 +225,23 @@ self.onmessage = (
   try {
     const { fen, moves, startFen } = event.data;
     let chess = new Chess(fen);
+    const prior: string[] = [];
     // Preserve repetition history when a matching, valid game history is supplied.
     if (moves?.length) {
       try {
         const history = new Chess(startFen);
         for (const move of moves)
-          history.move({
-            from: move.slice(0, 2),
-            to: move.slice(2, 4),
-            promotion: move.slice(4) || undefined,
-          });
+          prior.push(
+            history.move({
+              from: move.slice(0, 2),
+              to: move.slice(2, 4),
+              promotion: move.slice(4) || undefined,
+            }).before,
+          );
         if (history.fen() === chess.fen()) chess = history;
+        else prior.length = 0;
       } catch {
-        /* The requested FEN remains authoritative. */
+        prior.length = 0;
       }
     }
     const requested = Number.isFinite(event.data.depth)
@@ -238,6 +252,7 @@ self.onmessage = (
       : 1000;
     deadline = performance.now() + budget;
     nodes = 0;
+    kernel?.prepare(chess.fen(), prior);
     let result: SearchLine & {
       comparison?: SearchLine;
       runnerUp?: SearchLine;
@@ -266,8 +281,14 @@ self.onmessage = (
           const iteration = rankRoot(
             roots,
             uci,
-            (move, floor) =>
-              descend(
+            (move, floor) => {
+              if (kernel) {
+                if (performance.now() >= deadline) throw TIMEOUT;
+                const line = kernel.search(uci(move), depth - 1, -floor);
+                if (!line) throw TIMEOUT;
+                return line;
+              }
+              return descend(
                 chess,
                 move,
                 depth - 1,
@@ -276,7 +297,8 @@ self.onmessage = (
                 1,
                 0,
                 lines.find((pv) => pv?.[0] === uci(move)) ?? [],
-              ),
+              );
+            },
             played,
           );
           if (!iteration) break;
@@ -312,6 +334,7 @@ self.onmessage = (
       output.comparison = asWhite(result.comparison);
       output.candidates = {
         source: 'openchess-local',
+        backend: kernel ? 'wasm' : 'typescript',
         budgetMs: budget,
         legalMoves: roots.length,
         best,

@@ -165,3 +165,7 @@ Connected the root ranker to iterative deepening. A failed Légal control expose
 ## 2026-12-12 · Integrate and benchmark candidate evidence
 
 Retained local rankings beside provider and deeper sweep scores. Added merge tests and browser coverage of persisted played-best and played-mistake records. Node 24.24.0, pnpm 11.25.0, typecheck, 78 tests, license checks, production build and both Chromium suites under /OpenChess/ passed. Large chunk warnings remain. Two paired 22-root runs against external Stockfish 19 Lite returned 22 distinct runner-ups with five exact second-choice matches. Reply agreement improved from 11 to 13, with lower mean completed depth. See docs/game-review/STATUS.md for limits. Next freeze grading evidence and evaluate stability on unseen games. Keep special labels off pending evidence.
+
+## 2026-12-12 · Browser search upgrade
+
+Built a small MIT WebAssembly child search with TypeScript fallback, shared root ranking and history. Hydrogen provided eight legal benchmark inputs and reviewed search boundaries. Verified the en passant normalization concern against chess.js and tested timeout reuse. Typecheck, 29 engine tests and build passed. The final 30-root comparison at 280 ms increased mean completed depth from 2.93 to 4.57 plies and reply matches from 15/29 to 19/29. Second-choice matches stayed at 8/30. See STATUS.md. Next verify review strength and downstream evidence.

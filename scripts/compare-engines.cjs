@@ -49,6 +49,11 @@ const { Chess } = require(
     const last = board.history({ verbose: true }).at(-1);
     samples.push({ ply, fen: last.before, played: last.lan });
   }
+  for (const [i, pgn] of require('./engine-holdout.json').entries()) {
+    board.loadPgn(pgn);
+    const last = board.history({ verbose: true }).at(-1);
+    samples.push({ ply: 'T' + (i + 1), fen: last.before, played: last.lan });
+  }
   for (const sample of samples) {
     const child = new Chess(sample.fen);
     child.move(sample.played);
@@ -126,6 +131,7 @@ const { Chess } = require(
           ms: Math.round(performance.now() - start),
           depth: result.depth,
           MiB: await window.rendererMiB(),
+          backend: result.candidates?.backend,
           first: result.pv[0],
           second: result.candidates?.runnerUp?.pv[0],
           reply: result.comparison?.pv[1],
@@ -188,7 +194,8 @@ const { Chess } = require(
     for (const [group, rows] of [
       ['pilot', results.slice(0, 12)],
       ['controls', results.slice(12, 16)],
-      ['additional', results.slice(16)],
+      ['additional', results.slice(16, 22)],
+      ['holdout', results.slice(22)],
     ]) {
       const matches = (a, b) =>
         rows.filter((r) => r[a] && r[a] === r[b]).length;
@@ -199,6 +206,7 @@ const { Chess } = require(
         available: rows.filter((r) => r.second).length,
         second: rows.some((r) => r.second) ? matches('second', 'sf2') : null,
         reply: matches('reply', 'sfReply'),
+        replyPositions: rows.filter((r) => r.sfReply !== '(none)').length,
       });
     }
     const mean = (key) =>

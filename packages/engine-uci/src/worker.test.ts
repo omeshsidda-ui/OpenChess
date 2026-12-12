@@ -106,6 +106,7 @@ it.each(controls)(
   (fen, compareMove, reply) => {
     const result = run({ fen, compareMove, depth: 3, budgetMs: 20000 });
     expect(result.depth).toBe(3);
+    expect(result.candidates?.backend).toBe('wasm');
     expect(result.comparison?.pv[1]).toBe(reply);
     const { best, played, runnerUp } = result.candidates!;
     expect(played).toEqual(result.comparison);

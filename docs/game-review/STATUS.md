@@ -86,3 +86,23 @@ All 22 roots returned distinct second moves. Both workers matched the single-lin
 Mean request time went from 270.9 ms to 281.4–282.0 ms, including first requests of 298–299 ms and 298–310 ms respectively. Refinement now continues after finding mate to evaluate alternatives. Mean completed depth fell from 3.09–3.14 to 2.95–3.00. Maximum sampled total Linux renderer RSS after local requests went from 114 to 116 MiB. This includes browser overhead and can miss transient peaks. A preliminary version averaged depth 2.73 before ordering the previous leaders and reducing unnecessary horizon work.
 
 Node 24 typecheck, all 78 tests, licenses, build and both Chromium suites passed under `/OpenChess/`, including cancellation, persistence and fixed geometry. Desktop smoke logged 340 ms to first evaluation and 3.74 s to completion on its 16-ply fixture. Large bundle warnings remain. Physical phones, deeper held-out games and paid judgments remain open.
+
+## Browser engine upgrade · 12 December 2026
+
+An original [WebAssembly search](../../packages/engine-uci/README.md#webassembly-search) now runs inside the local worker, with a TypeScript fallback. The [benchmark](../../scripts/compare-engines.cjs) adds eight legal short games supplied by Hydrogen and checked with chess.js. T4 ends in mate and has no reply. The 22 earlier roots and these eight examples are now development data.
+
+On the same two-CPU Linux VPS and Chromium 159.0.8154.6 with the previous 280 ms budget, 50,000-node Stockfish 19 Lite protocol and production bundles, the comparison against 6acc2a5 gave the following results. Two runs reversed engine order. Between runs the new kernel also reset its interruption flag on branch entry. The final build is the second measurement.
+
+| Measure | TypeScript baseline | WebAssembly first / final |
+| --- | --- | --- |
+| Mean completed plies | 2.93 | 4.63 / 4.57 |
+| Mean request ms | 281.2 / 281.0 | 281.1 / 280.9 |
+| Highest sampled renderer RSS MiB | 116 | 106 |
+| Exact first choice, MultiPV | 12/30 | 14/30 |
+| Exact second choice, MultiPV | 8/30 | 9/30 then 8/30 |
+| Reply after actual move | 15/29 | 19/29 |
+| Single-line first choice | 12/30 | 14/30 |
+
+On the eight additional examples first-choice matches rose from four to five against MultiPV. Replies stayed at 2/7. All four sacrifice defenses survived, but B2 switched to Stockfish's second move. Depth increased without sustained improvement in exact runner-up matches. Timing and RSS are samples, not guarantees on phones. No rating or parity conclusion follows.
+
+Typecheck, 29 engine tests and build passed. Next verify strength selection and grading inputs in the app. Keep special grades off.
