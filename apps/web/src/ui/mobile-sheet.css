@@ -107,3 +107,16 @@
   border-top: 1px solid var(--line);
   border-radius: 0;
 }
+.mobile-sheet .review-strength {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 12px;
+  border-top: 1px solid var(--line);
+  font: inherit;
+  color: inherit;
+}
+.mobile-sheet .review-strength select,
+.library .pref select {
+  min-height: 44px;
+  font-size: 16px;
+}

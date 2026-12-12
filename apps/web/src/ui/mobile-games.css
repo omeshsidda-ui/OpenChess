@@ -360,6 +360,10 @@
   border-radius: 6px;
   min-width: 0;
 }
+.library select:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .game-search input {
   flex: 1;
 }
@@ -537,6 +541,9 @@ h2 + .pref {
 .pref:has(+ h2) {
   border-radius: 0 0 16px 16px;
   border-bottom: 0;
+}
+.pref:has(+ h2):not(.pref + .pref) {
+  border-radius: 16px;
 }
 .pref:has(+ footer) {
   border-radius: 0 0 16px 16px;

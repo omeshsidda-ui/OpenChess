@@ -4,6 +4,7 @@ import { PhaseAccuracy } from './PhaseAccuracy';
 import type { ReviewReport } from '@openchess/review-engine';
 import { ReviewBoard } from './ReviewBoard';
 import { Piece } from './Piece';
+import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import {
   ChevronDown,
   ChevronLeft,
@@ -739,20 +740,25 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 </>
               )}
             </div>
-            <div className="analysis-status" role="status" aria-live="polite">
-              <span>
+            <div className="analysis-status">
+              <span role="status" aria-live="polite">
                 {p.analysisError ||
                   (p.analysisStatus
                     ? `${p.analysisStatus}${p.analysisProgress != null ? ` · ${Math.round(p.analysisProgress * 100)}%` : ''}`
                     : '')}
               </span>
-              {['sweeping', 'refining'].includes(p.analysisStatus || '') ? (
-                <button onClick={p.onCancel}>Cancel</button>
-              ) : (
-                p.onAnalyze && (
-                  <button onClick={p.onAnalyze}>Analyze game</button>
-                )
-              )}
+              <div className="analysis-actions">
+                {['sweeping', 'refining'].includes(p.analysisStatus || '') ? (
+                  <button onClick={p.onCancel}>Cancel</button>
+                ) : (
+                  p.onAnalyze && (
+                    <>
+                      <ReviewStrengthSelect className="review-strength" />
+                      <button onClick={p.onAnalyze}>Analyze game</button>
+                    </>
+                  )
+                )}
+              </div>
             </div>
             <div
               className="panel moves-panel"

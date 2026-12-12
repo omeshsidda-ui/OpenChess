@@ -167,6 +167,9 @@ const pgn =
         '[White "Candidate Test"]\n[Black "Response"]\n[Result "0-1"]\n\n1. f3 e5 2. g4 Qh4# 0-1',
       );
     await button('Open game').click();
+    const strength = page.getByLabel('Review strength');
+    assert.equal(await strength.inputValue(), 'quick');
+    await strength.selectOption('deep');
     await button('Analyze game').click();
     await page
       .locator('.analysis-status')
@@ -199,6 +202,8 @@ const pgn =
             lines.some(
               (c) =>
                 c?.played.pv[0] === 'd8h4' &&
+                c.backend === 'wasm' &&
+                c.budgetMs === 750 &&
                 c.best.pv[0] === 'd8h4' &&
                 c.runnerUp?.depth === c.best.depth &&
                 c.runnerUp.pv[0] !== 'd8h4',
@@ -231,6 +236,7 @@ const pgn =
       await page.locator('html').getAttribute('data-theme'),
       'light',
     );
+    assert.equal(await strength.inputValue(), 'deep');
     fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
     await page.screenshot({
       path: '/tmp/openchess-qa/screenshots/desktop.png',
@@ -251,6 +257,19 @@ const pgn =
       dimensions.scroll <= dimensions.client,
       `mobile overflow: ${JSON.stringify(dimensions)}`,
     );
+    await button('Settings').click();
+    assert.equal(await strength.inputValue(), 'deep');
+    await strength.selectOption('maximum');
+    await page.reload();
+    await button('Settings').click();
+    assert.equal(await strength.inputValue(), 'maximum');
+    await page.evaluate(() =>
+      localStorage.setItem('openchess-review-strength', 'invalid'),
+    );
+    await page.reload();
+    await button('Settings').click();
+    assert.equal(await strength.inputValue(), 'quick');
+    await strength.selectOption('quick');
     assert.deepEqual(errors, [], 'uncaught page errors');
     console.log(
       'PASS: demo navigation/retry, keyboard, PGN/FEN, promotion, opening, cancellation/restart, local analysis, saved review, share, theme, mobile width',

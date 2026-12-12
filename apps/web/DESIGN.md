@@ -75,3 +75,5 @@ Use square board corners, circular move badges, softly rounded controls and grou
 ## Do's and Don'ts
 
 Preserve visible focus, accessible names, 44px primary touch targets, reduced motion and local artwork licensing. Keep scores in White’s perspective even when the board flips. Avoid duplicate player panels above and below the guided board, floating dashboard cards around every section, fabricated ratings and subscription gates.
+
+The native Review strength selector shares the existing preference row on [mobile Settings](../../docs/design/screens/settings.png). More options offers the same choice before a rerun. Desktop groups it with Analyze game. Keep all three strengths free. The active run retains its starting budget.

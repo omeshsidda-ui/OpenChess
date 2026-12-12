@@ -1,3 +1,4 @@
+import { readReviewStrength, reviewBudgets } from './reviewStrength';
 import { useEffect, useRef, useState } from 'react';
 import type { MoveNode } from '@openchess/core';
 import { createEngine, type PositionEval } from '@openchess/engine-uci';
@@ -71,6 +72,7 @@ export function useAnalysis(initial: Evaluations) {
     const controller = new AbortController();
     operation.current = controller;
     const { signal } = controller;
+    const budget = reviewBudgets[readReviewStrength()];
     setStatus('sweeping');
     setProgress(0);
     setError('');
@@ -120,7 +122,7 @@ export function useAnalysis(initial: Evaluations) {
       const result = await engine.evaluate(node.fen, {
         signal,
         depth: refine ? 18 : 10,
-        budgetMs: refine ? 280 : 105,
+        budgetMs: refine ? budget.refine : budget.sweep,
         compareMove,
         startFen: nodes[0].fen,
         moves,
@@ -164,7 +166,7 @@ export function useAnalysis(initial: Evaluations) {
         if (!cached || (cached.cp === null && cached.mate === null))
           await evaluate(entry.position);
         if (signal.aborted) return;
-        setProgress((job + 1) / required.length);
+        setProgress(0.8 * (job + 1) / required.length);
       }
       const report = reviewGame(nodes, results, book);
       const critical = new Set<number>();
@@ -175,10 +177,15 @@ export function useAnalysis(initial: Evaluations) {
           critical.add(ply);
         }
       }
-      if (critical.size) setStatus('refining');
+      if (critical.size) {
+        setStatus('refining');
+        setProgress(0.8);
+      }
+      let refined = 0;
       for (const position of critical) {
         await evaluate(position, true);
         if (signal.aborted) return;
+        setProgress(0.8 + (0.2 * ++refined) / critical.size);
       }
       setProgress(1);
       setStatus('complete');

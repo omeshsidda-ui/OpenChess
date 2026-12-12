@@ -20,11 +20,13 @@ import {
   BookOpen,
   ExternalLink,
   Sun,
+  Gauge,
 } from 'lucide-react';
 import { encodeShare, type ImportedGame } from '../data';
 import type { LibraryPage } from '../useMobileFlow';
 import { Piece } from './Piece';
 import { RecentList } from './RecentGames';
+import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import type { RecentGames } from '../useRecentGames';
 import './mobile-games.css';
 
@@ -457,6 +459,11 @@ export function MobileGames(p: Props) {
             Board
             <ChevronRight />
           </button>
+          <h2>Analysis</h2>
+          <ReviewStrengthSelect
+            className="pref"
+            icon={<Gauge aria-hidden="true" />}
+          />
           <h2>OpenChess</h2>
           <button className="pref" onClick={() => onPage('about')}>
             <Info />

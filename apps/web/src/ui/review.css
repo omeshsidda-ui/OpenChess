@@ -14,7 +14,8 @@ button {
   font: inherit;
   cursor: pointer;
 }
-button:focus-visible {
+button:focus-visible,
+.review-strength select:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -469,12 +470,40 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   color: var(--ink-muted);
   font-size: 11px;
   min-height: 0;
 }
 .analysis-status:empty {
   display: none;
+}
+.analysis-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.review-strength {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.review-strength select {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  min-height: 28px;
+  cursor: pointer;
 }
 .analysis-status button {
   background: transparent;

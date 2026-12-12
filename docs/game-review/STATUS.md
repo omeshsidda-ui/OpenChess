@@ -106,3 +106,9 @@ On the same two-CPU Linux VPS and Chromium 159.0.8154.6 with the previous 280 ms
 On the eight additional examples first-choice matches rose from four to five against MultiPV. Replies stayed at 2/7. All four sacrifice defenses survived, but B2 switched to Stockfish's second move. Depth increased without sustained improvement in exact runner-up matches. Timing and RSS are samples, not guarantees on phones. No rating or parity conclusion follows.
 
 Typecheck, 29 engine tests and build passed. Next verify strength selection and grading inputs in the app. Keep special grades off.
+
+## Review strength · 12 December 2026
+
+Choose Quick, Deep or Maximum in [Settings](../design/screens/settings.png), mobile More options or beside Analyze game on desktop. Changes apply to the next run. Reopen a saved result without waiting or use Analyze game to recompute. Per-position sweep and refinement budgets in milliseconds are 105/280, 250/750 and 600/1800. These are OpenChess defaults. Device performance affects completed depth. Progress reserves the last 20% for refinement.
+
+[Desktop smoke](../../tests/browser/smoke.cjs) verified a Deep review saved the 750 ms budget with the WebAssembly backend. [Mobile smoke](../../tests/browser/mobile.cjs) exercised Maximum, Back and Quick with fixed board geometry. Both suites and strength storage tests passed. Next verify how additional analysis contributes to grading evidence.

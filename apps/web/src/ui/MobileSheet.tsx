@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowUpDown, Moon, Play, Share2, Sun, Upload, X } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
+import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import './mobile-sheet.css';
 
 export type MobileSheetProps = ReviewWorkspaceProps & {
@@ -165,6 +166,9 @@ export function MobileSheet(p: MobileSheetProps) {
           <button type="button" onClick={p.onImport}>
             <Upload size={19} /> Import game
           </button>
+          {!running && p.onAnalyze && (
+            <ReviewStrengthSelect className="review-strength" />
+          )}
           {running && p.onCancel ? (
             <button type="button" onClick={() => act(p.onCancel!)}>
               <X size={19} /> Cancel analysis
