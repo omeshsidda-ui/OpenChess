@@ -71,6 +71,7 @@ export type ReviewWorkspaceProps = {
   white?: string;
   black?: string;
   opening?: string;
+  recap?: string;
   notice?: string;
   isRetrying?: boolean;
   isReplaying?: boolean;
@@ -728,6 +729,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 <summary>
                   All move types <ChevronDown size={15} />
                 </summary>
+                {p.recap && <p className="game-recap">{p.recap}</p>}
                 <div className="desktop-grades-head">
                   <span>Move types</span>
                   <span>White</span>
@@ -813,6 +815,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   )}
                   <p>
                     {move?.coach ||
+                      (index === 0 && p.recap) ||
                       'Explore your game move by move to see where the position shifted.'}
                   </p>
                   {alternative &&

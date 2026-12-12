@@ -1,7 +1,35 @@
 import { openingPositions } from './opening-positions';
-function positionKey(fen: string): string {
-  return fen.split(' ').slice(0, 4).join(' ');
+import { positionKey } from './openingHistory';
+import type { ReviewNode } from '@openchess/review-engine';
+
+export function traceOpening(
+  nodes: readonly ReviewNode[],
+  mateDecision?: string,
+) {
+  const ids = new Set<string>();
+  let name = '',
+    key = '',
+    last = '',
+    departure: string | undefined;
+  for (let i = 1; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (!node.uci || !isOpeningMove(nodes[i - 1].fen, node.uci)) {
+      if (last) departure = node.id;
+      break;
+    }
+    ids.add(node.id);
+    last = node.id;
+    const match = lookupOpeningPosition(node.fen);
+    if (match) {
+      name = `${match.eco} · ${match.name}`;
+      key = positionKey(node.fen);
+    }
+  }
+  // A played mate can override a book grade without changing the book boundary.
+  if (mateDecision) ids.delete(mateDecision);
+  return { ids, name, key, last, departure };
 }
+
 /** A move is in book if it appears from this position, including transpositions. */
 export function isOpeningMove(fen: string, uci: string): boolean {
   return openingPositions[positionKey(fen)]?.[uci] === 1;

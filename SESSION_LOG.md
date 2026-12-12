@@ -211,3 +211,7 @@ Added positional explanations and defense comparisons. [Paired measurements](doc
 ### 2026-12-12 · Coaching depth and recap
 
 Added post-grading narration, verified opening ideas and summary logic. AGY only inventoried browser assertions. Typecheck, 155 tests, licenses, build and desktop checks passed. Mobile history verification follows with the web integration.
+
+### 2026-12-12 · Opening history integration
+
+Connected both layouts and a cancellable local history worker. Mobile checks passed at both sizes after selecting the exact book move in the new history test. Next implement interactive line playback.

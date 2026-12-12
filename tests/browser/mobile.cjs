@@ -85,6 +85,10 @@ fs.mkdirSync(out, { recursive: true });
         await page
           .getByRole('heading', { name: 'Game Review', exact: true })
           .waitFor();
+        await page
+          .locator('.ms-coach')
+          .getByText(/4\.Qxf7# ended the game in checkmate/)
+          .waitFor();
         await noOverflow('summary');
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-summary.png`,

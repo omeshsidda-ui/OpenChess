@@ -118,13 +118,15 @@ export function MobileSummary(p: MobileSummaryProps) {
   const analyzing =
     p.analysisStatus === 'refining' || p.analysisStatus === 'sweeping';
   const key = moments[0];
-  const message = key
-    ? `Let’s look at ${notation(key)}. ${p.review.moves[key].coach}`
-    : analyzing
-      ? 'I’m checking each move for turning points.'
-      : moves.length
-        ? 'Step through the game and compare your moves with the engine’s choices.'
-        : 'This position has no moves to review.';
+  const message =
+    p.recap ??
+    (key
+      ? `Let’s look at ${notation(key)}. ${p.review.moves[key].coach}`
+      : analyzing
+        ? 'I’m checking each move for turning points.'
+        : moves.length
+          ? 'Step through the game and compare your moves with the engine’s choices.'
+          : 'This position has no moves to review.');
   const players = (['w', 'b'] as const).map((side) => {
     const played = moves.filter(
       (node) =>

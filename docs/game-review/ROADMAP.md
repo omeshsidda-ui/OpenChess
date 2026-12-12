@@ -10,7 +10,7 @@ The [first candidate milestone](STATUS.md#distinct-candidates--12-december-2026)
 
 1. Analysis intelligence. [Browser engine, strength and decision records](STATUS.md#browser-engine-upgrade--12-december-2026) shipped. Extend competing defense tests.
 2. Classifications and reports. All ten judgments, critical moments, accuracy, experimental game ratings and phase assessments have first versions. Measure reliability on representative games.
-3. Coaching. [Critical decisions and initial tactical patterns](STATUS.md#phase-3-coaching--12-december-2026) support replay. [Defender tactics and quiet decisions](STATUS.md#phase-3-combinations--12-december-2026) have initial coverage. Next add personalization, openings and recap. Complete interactive demonstrations, teaching marks and voice.
+3. Coaching. [Critical decisions and initial tactical patterns](STATUS.md#phase-3-coaching--12-december-2026) support replay. [Defender tactics and quiet decisions](STATUS.md#phase-3-combinations--12-december-2026) have initial coverage. Personalized prompts, opening history and recap have first versions. Complete interactive demonstrations, teaching marks and voice.
 4. Practice and exploration. Assess actual retries and alternatives, hints, analysis, variations and return.
 5. Learning and completion. Connect skills, progress, takeaways and remaining settings. Audit all 80 checks before the refinement pass.
 

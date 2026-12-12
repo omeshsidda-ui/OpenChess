@@ -77,6 +77,14 @@ module.exports = async function recentGames(browser, base, mobile) {
       await page.goBack();
       await button('Start review').waitFor();
       await page.goBack();
+      await page.locator('.recent-tabs').getByText('Chess.com').click();
+      await rows.nth(1).click();
+      await button('Start review').click();
+      await page.locator('.guided-strip button', { hasText: 'Qh4#' }).first().click();
+      await page.getByText(/Last book move.*1W, 0D, 0L/).waitFor();
+      await page.goBack();
+      await button('Start review').waitFor();
+      await page.goBack();
     } else {
       await page.locator('.white-player').getByText('Tester').waitFor();
       await button('Recent games').click();

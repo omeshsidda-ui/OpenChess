@@ -4,10 +4,13 @@ import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
 import {
   decisionBeforeMate,
   gradeRetry,
+  narrate,
+  gameRecap,
   retryHints,
   reviewGame,
   type CoachingLine,
 } from '@openchess/review-engine';
+import { historyQuery, openingHistory } from './data/openingHistory';
 import { useRecentGames, playerColor } from './useRecentGames';
 import { RecentList } from './ui/RecentGames';
 import { MobileGames } from './ui/MobileGames';
@@ -97,24 +100,68 @@ export default function App() {
     void openingBook.then(setOpeningLookup);
   }, []);
   const nodes = useMemo(() => mainline(tree), [tree]);
-  const book = useMemo(() => {
-    const openingMoves = new Set<string>();
-    let name = '';
-    for (let position = 1; position < nodes.length; position++) {
-      const node = nodes[position];
-      if (
-        !node.uci ||
-        !openingLookup?.isOpeningMove(nodes[position - 1].fen, node.uci)
-      )
-        break;
-      openingMoves.add(node.id);
-      const match = openingLookup.lookupOpeningPosition(node.fen);
-      if (match) name = `${match.eco} · ${match.name}`;
+  const book = useMemo(
+    () =>
+      openingLookup?.traceOpening(nodes, decisionBeforeMate(nodes)) ?? {
+        ids: new Set<string>(),
+        name: '',
+        last: '',
+        key: '',
+      },
+    [nodes, openingLookup],
+  );
+  const profile = recent.feeds.find((feed) => feed.source === game.source);
+  const username = profile?.username.trim().toLowerCase();
+  const matches = (['White', 'Black'] as const).filter(
+    (side) => username && tree.tags[side]?.trim().toLowerCase() === username,
+  );
+  const audience = matches.length === 1 ? matches[0] : undefined;
+  const finished =
+    analysis.status === 'complete' ||
+    (game.id === demoId && analysis.status === 'idle');
+  const query = useMemo(
+    () =>
+      finished && book.key && audience && username && game.source
+        ? historyQuery(
+            { id: game.id, pgn: game.pgn, source: game.source },
+            saved,
+            book.key,
+            username,
+          )
+        : undefined,
+    [finished, book.key, audience, username, game, saved],
+  );
+  const [past, setPast] = useState<{
+    query: NonNullable<typeof query>;
+    text: string;
+  }>();
+  useEffect(() => {
+    if (!query?.games.length) return;
+    // PGN parsing stays off the UI thread. Cancel on game or account change.
+    let worker: Worker;
+    try {
+      worker = new Worker(
+        new URL('./data/openingHistory.worker.ts', import.meta.url),
+        { type: 'module' },
+      );
+    } catch {
+      return;
     }
-    const mateDecision = decisionBeforeMate(nodes);
-    if (mateDecision) openingMoves.delete(mateDecision);
-    return { ids: openingMoves, name };
-  }, [nodes, openingLookup]);
+    worker.onmessage = (event) => {
+      setPast({ query, text: event.data });
+      worker.terminate();
+    };
+    worker.onerror = () => worker.terminate();
+    worker.postMessage(query);
+    return () => worker.terminate();
+  }, [query]);
+  const historyText =
+    query &&
+    (!query.games.length
+      ? openingHistory(query)
+      : past?.query === query
+        ? past.text
+        : undefined);
   const report = useMemo(
     () =>
       reviewGame(
@@ -124,6 +171,32 @@ export default function App() {
         analysis.status === 'complete' ? tree.tags : undefined,
       ),
     [nodes, analysis.evaluations, analysis.status, book.ids, tree.tags],
+  );
+  const presented = useMemo(
+    () =>
+      finished && openingLookup
+        ? narrate(nodes, report, tree.tags, {
+            audience,
+            opening: book.last ? { ...book, history: historyText } : undefined,
+          })
+        : report,
+    [
+      finished,
+      openingLookup,
+      nodes,
+      report,
+      tree.tags,
+      audience,
+      book,
+      historyText,
+    ],
+  );
+  const recap = useMemo(
+    () =>
+      finished && openingLookup
+        ? gameRecap(nodes, report, tree.tags, analysis.evaluations)
+        : undefined,
+    [finished, openingLookup, nodes, report, tree.tags, analysis.evaluations],
   );
   const root = tree.nodes[tree.rootId];
   const current = tree.nodes[currentId] ?? root;
@@ -529,7 +602,8 @@ export default function App() {
     nodes: preview?.tree.nodes ?? tree.nodes,
     currentId: preview?.nodeId ?? current.id,
     mainline: nodes.map((node) => node.id),
-    review: report,
+    review: presented,
+    recap,
     evaluation: preview ? undefined : analysis.evaluations[current.id],
     evaluations: analysis.evaluations,
     white: tree.tags.White ?? 'White',

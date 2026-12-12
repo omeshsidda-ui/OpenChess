@@ -53,6 +53,10 @@ const pgn =
     });
     const gradeToggle = page.locator('.desktop-grades summary');
     await gradeToggle.click();
+    await page
+      .locator('.game-recap')
+      .getByText(/4\.Qxf7# ended the game in checkmate/)
+      .waitFor();
     assert.equal(await page.locator('.desktop-grade-row:visible').count(), 10);
     await gradeToggle.click();
     const filter = page.getByRole('combobox', { name: 'Filter by move type' });
