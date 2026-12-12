@@ -1,3 +1,4 @@
+import { CoachProvider } from './ui/Coach';
 import { useVisualCoaching } from './ui/VisualCoaching';
 import { prepareLine, seekLine, type LinePlayback } from './linePlayback';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -744,7 +745,14 @@ export default function App() {
   }
   const more = () => flow.visit({ screen: flow.route.screen, overlay: 'more' });
   return (
-    <>
+    <CoachProvider
+      game={game.id}
+      paused={
+        !finished ||
+        (flow.mobile ? Boolean(flow.route.overlay) : isImportOpen) ||
+        Boolean(retry || preview || lineReplay)
+      }
+    >
       {!flow.mobile ? (
         <ReviewWorkspace
           {...props}
@@ -864,6 +872,6 @@ export default function App() {
           }}
         />
       )}
-    </>
+    </CoachProvider>
   );
 }

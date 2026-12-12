@@ -229,3 +229,9 @@ Added independent coach marks and Best arrows, clickable square references, lega
 Reconciled the [handoff](docs/game-review/NEXT-SESSION.md), [current checkpoint](docs/game-review/STATUS.md#current-checkpoint), five-phase roadmap, design, implementation map and guide indexes against main. The latest app commit 29c1fda includes playback 9807632. Its 163 tests, desktop and mobile checks, GitHub CI and Vercel passed. This follow-up changes documentation only. Checked local links and anchors and reviewed the diff. AGY Hydrogen independently checked the next task read-only.
 
 Resume **Phase 3, Batch 4** with coach choices, separate avatar and mute controls, optional local speech and mobile bubble gestures. Extend retry and exploration in Phase 4, then Skills and completion in Phase 5. Calibration, independent teaching tests, physical Safari and matched paid evidence remain open.
+
+### 2026-12-12 · Phase 3, Batch 4
+
+Added Leo and Pip, independent tone, avatar and local voice preferences, silent retry and pull-down controls. AGY Hydrogen inventoried CSS and reviewed interruption paths read-only. Fixed standalone rendering and avoided restarting narration for equivalent voice lists. Updated the screen captures and [handoff](docs/game-review/NEXT-SESSION.md).
+
+Typecheck, 163 tests, licenses, production build and both Chromium suites passed under /OpenChess/. Checked fixed geometry across four phone sizes, touch in both directions, missing speech API and simulated local and remote voices. Real device audio, Safari and matched comparisons remain open. Next evaluate actual retry attempts in Phase 4.

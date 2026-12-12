@@ -140,14 +140,12 @@
   gap: 6px;
   padding: 4px 14px clamp(6px, calc(var(--free) * 0.04), 18px) 8px;
 }
-.guided-coach:before {
-  content: '';
+.guided-coach .coach-avatar {
   width: 18%;
   height: 100%;
   max-height: 86px;
-  background: url('./coach.svg') center bottom/contain no-repeat;
 }
-.guided-coach:after {
+.guided-coach:has(.coach-avatar):after {
   content: '';
   position: absolute;
   bottom: min(23%, 44px);
@@ -475,4 +473,28 @@
     font-size: 17px;
     margin-left: 20px;
   }
+}
+.guided .bubble-toggle,
+.guided .bubble-tools button {
+  border: 0;
+  background: #ebeae8;
+  color: #43413d;
+  border-radius: 8px;
+  font: 750 13px var(--font-ui);
+  min-height: 44px;
+}
+.guided .bubble-toggle {
+  width: 44px;
+  margin-block: -10px;
+  background: transparent;
+  transform: rotate(-90deg);
+}
+.bubble-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bubble-tools button {
+  flex: 1;
+  padding: 4px;
 }

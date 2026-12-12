@@ -69,11 +69,9 @@
   margin: 0 0 16px -8px;
   gap: 6px;
 }
-.ms-coach:before {
-  content: '';
+.ms-coach .coach-avatar {
   flex: 0 0 68px;
   height: 80px;
-  background: url('./coach.svg') center bottom/contain no-repeat;
 }
 .ms-coach p {
   position: relative;
@@ -91,7 +89,7 @@
   font-weight: 710;
   overflow-wrap: anywhere;
 }
-.ms-coach p:before {
+.ms-coach:has(.coach-avatar) p:before {
   content: '';
   position: absolute;
   left: -10px;

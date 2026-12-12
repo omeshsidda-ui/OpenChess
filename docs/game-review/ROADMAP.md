@@ -2,7 +2,7 @@
 
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota.
 
-**Current stage · Phase 3, Batch 4.** [Resume with coach settings, speech and gestures](NEXT-SESSION.md#next-engineering-task). Build usable first versions across the five phases, then refine individual features with reproducible comparisons. The [research index](reference/README.md) documents behavior and unknowns. Capture a matched paid run before claiming equivalence.
+**Current stage · Phase 4.** [Resume with retry evaluation](NEXT-SESSION.md#next-engineering-task). Build usable first versions across the five phases, then refine individual features with reproducible comparisons. The [research index](reference/README.md) documents behavior and unknowns. Capture a matched paid run before claiming equivalence.
 
 ## Five implementation phases
 
@@ -10,7 +10,7 @@ Our first priority is full parity with Chess.com’s paid Game Review, screen by
 | --- | --- | --- |
 | 1 · Analysis | [Browser engine and budgets](STATUS.md#browser-engine-upgrade--12-december-2026), [distinct alternatives](STATUS.md#distinct-candidates--12-december-2026), decision records and limited defensive checks. | Benchmark stronger competing replies, quiet defenses, time and memory on fresh games and phones. |
 | 2 · Classifications and reports | [Ten judgments, highlights, accuracy, experimental ratings and phase assessments](STATUS.md#phase-2-reports-and-stability--12-december-2026). | Measure false positives, missed highlights, repeatability and calibration across playing strengths. |
-| 3 · Coaching | Batches 1–3 cover [tactics and quiet decisions](STATUS.md#phase-3-combinations--12-december-2026), [personalized text and recaps](STATUS.md#phase-3-personalized-coaching--12-december-2026), [playback](STATUS.md#phase-3-line-playback--12-december-2026) and [visual coaching](STATUS.md#phase-3-visual-coaching--12-december-2026). | Batch 4 covers coach choice and tone, avatar, voice, mute and bubble gestures. Test interruption and fixed geometry. |
+| 3 · Coaching | Batches 1–4 cover [tactics and quiet decisions](STATUS.md#phase-3-combinations--12-december-2026), [personalized text and recaps](STATUS.md#phase-3-personalized-coaching--12-december-2026), [playback](STATUS.md#phase-3-line-playback--12-december-2026), [visual coaching](STATUS.md#phase-3-visual-coaching--12-december-2026), coach choices, tone, local speech and bubble controls. | Validate real speech, gestures and coaching quality across devices. |
 | 4 · Practice and exploration | Retry, two optional hints, reveal, [three exact drawing positions](parity/pilot.md#expanded-drawing-defense-check), legal variations and game links. | [Evaluate actual attempts](reference/learning.md#retry-trials), reward sound alternatives, explain failures and verify exit. Cover [Analysis, Explore, practice, sharing and return](reference/journey.md#handoffs-and-return). |
 | 5 · Learning and completion | Skills detail sheet, recap, local saves, resume and some settings. | [Skill recognition, points, catalog, mastery and progress](reference/learning.md#skills--f17), Takeaways, Finish and reopening. Check remaining preferences, opening study and repertoire handoffs. |
 

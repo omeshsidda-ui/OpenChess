@@ -1,6 +1,6 @@
 # Game Review
 
-**Phase 3, Batch 4 is next.** Coaching already includes personalized text, replay and teaching marks. Coach choice, voice and mobile bubble gestures remain open. See the [current checkpoint](STATUS.md#current-checkpoint) and [five-phase plan](ROADMAP.md#five-implementation-phases).
+**Phase 4 is next.** Coaching includes personalized text, replay, teaching marks, coach preferences, optional local speech and mobile bubble controls. See the [current checkpoint](STATUS.md#current-checkpoint) and [five-phase plan](ROADMAP.md#five-implementation-phases).
 
 Start a fresh session with the [engineering handoff and prompt](NEXT-SESSION.md). For feature details use the [paid review reference](reference/README.md), [feature comparison](reference/comparison.md) and [matched review workbook](reference/trials.md).
 

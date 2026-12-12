@@ -2,7 +2,7 @@
 
 For appearance and navigation, use the [interface guide](../design/README.md) and [web design system](../../apps/web/DESIGN.md). This document describes how analysis becomes a review.
 
-For the [current coaching task](NEXT-SESSION.md#next-engineering-task), distinguish [post-grading text](#coaching-depth-opening-context-and-recap), [temporary branch state](#branch-playback) and [visual hints](#visual-coaching). Voice and selectable coach personalities are planned. Keep them in presentation so changing the coach cannot change analysis, grade, evidence or retry verdict. Read only the visible lesson and cancel pending speech before changing contexts.
+Distinguish [post-grading text](#coaching-depth-opening-context-and-recap), [temporary branch state](#branch-playback) and [visual hints](#visual-coaching). [Coach preferences and local speech](../../apps/web/src/ui/Coach.tsx) apply after grading. Speech defaults off and requires a browser-reported local English voice. Keep them in presentation so changing the coach cannot change analysis, grade, evidence or retry verdict. Read only the visible lesson and cancel pending speech before changing contexts.
 
 ## Current path from game to lesson
 

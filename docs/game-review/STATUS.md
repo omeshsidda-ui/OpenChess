@@ -6,9 +6,9 @@ Deliver every player-facing capability of paid Chess.com Game Review in free, MI
 
 ## Current checkpoint
 
-**Phase 3, Batch 3 shipped. [Start Batch 4](NEXT-SESSION.md#next-engineering-task)** with original coach options, independent avatar and voice settings, optional local speech and mobile bubble gestures. Phases 1 and 2 have working first versions. Phase 3 covers tactical and quiet coaching, personalized text, local opening history, recaps, [interactive lines](#phase-3-line-playback--12-december-2026) and [visual coaching](#phase-3-visual-coaching--12-december-2026). The [roadmap](ROADMAP.md#five-implementation-phases) separates remaining implementation from calibration.
+**Phase 3, Batch 4 implemented. [Phase 4](NEXT-SESSION.md#next-engineering-task) starts with evaluating retry attempts.** Phases 1–3 have working first versions. The [roadmap](ROADMAP.md#five-implementation-phases) separates remaining implementation from calibration. See [coach preferences](#coach-preferences--12-december-2026) for local evidence and limits.
 
-The last app release on 12 December 2026 was [29c1fda](https://github.com/omeshsidda-ui/OpenChess/commit/29c1fda4695b46321e0565091de88055394b5843), including [playback 9807632](https://github.com/omeshsidda-ui/OpenChess/commit/9807632). Local typecheck, 163 tests, license checks, build and both Chromium suites passed. [GitHub CI](https://github.com/omeshsidda-ui/OpenChess/actions/runs/49014262104) and [Vercel](https://vercel.com/omeshsidda-uis-projects/open-chess/AKHJKdj8aNxpTmScUEWEbBLxhYew) succeeded for that SHA. Board rectangles stayed fixed in the additional four-size preview check.
+The preceding app release on 12 December 2026 was [29c1fda](https://github.com/omeshsidda-ui/OpenChess/commit/29c1fda4695b46321e0565091de88055394b5843), including [playback 9807632](https://github.com/omeshsidda-ui/OpenChess/commit/9807632). Local typecheck, 163 tests, license checks, build and both Chromium suites passed. [GitHub CI](https://github.com/omeshsidda-ui/OpenChess/actions/runs/49014262104) and [Vercel](https://vercel.com/omeshsidda-uis-projects/open-chess/AKHJKdj8aNxpTmScUEWEbBLxhYew) succeeded for that SHA. Board rectangles stayed fixed in the additional four-size preview check.
 
 **Reading the history below.** Counts, plans and open questions describe each release at the time. Use this checkpoint and the latest section for each feature. Matched paid trials, physical Safari and independent quality measurements remain open.
 
@@ -205,3 +205,11 @@ Typecheck, 160 tests, licenses, production build and both Chromium suites passed
 The browser tests exercise all four settings combinations, square focus, navigation and retry. Unit fixtures include en passant, a mismatched parent and illegal continuations. This measures behavior on known positions. Coverage and precision on fresh games, matched paid comparisons and physical Safari remain open. Next work on original coach options, optional local voice, mute and bubble gestures.
 
 Typecheck, 163 tests, license checks, build and both browser suites passed. A separate preview and interruption check recorded identical board coordinates and dimensions at 320 × 568, 390 × 844, 667 × 375 and 1440 × 900. The existing bundle size warning remains.
+
+## Coach preferences · 12 December 2026
+
+F08.1, F08.7 and F16.7 have first implementations. [Coach settings](../../apps/web/src/ui/Coach.tsx) persist Leo or Pip, Direct or Encouraging, avatar visibility and voice independently of saved games. Tone changes the introduction. Speech defaults off, uses a browser-reported local English voice and stops for navigation, overlays, replay and retry. Unsupported devices retain text. The [guided bubble](../../apps/web/src/ui/MobileGuided.tsx) accepts a downward pull from scroll top or a button to reach settings and analysis. Swipe up or select Restore coach to return.
+
+The [coaching fixture](../../tests/browser/coaching-lines.cjs) exercises remote-only fallback, delayed local availability, cancellation, silent hints, avatar independence, Back and fixed geometry. Real audio, notation pronunciation, physical Safari gestures and matched paid behavior remain unverified. Next compare actual retry attempts, preserving existing exact defenses.
+
+Node 24 and pnpm 11.25.0 passed typecheck, 163 tests, license checks, production build and both Chromium suites at `/OpenChess/`. The existing large-chunk warning remains. The 375 × 667 and 390 × 844 suites checked fixed board rectangles. Additional renders checked 320 × 568, 390 × 844 and 667 × 375. A separate Chromium touch run at 375 × 667 verified both swipe directions and saved choices with the speech API removed.

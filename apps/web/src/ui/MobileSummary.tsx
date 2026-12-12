@@ -1,3 +1,4 @@
+import { CoachAvatar, useLesson } from './Coach';
 import React from 'react';
 import {
   X,
@@ -118,15 +119,17 @@ export function MobileSummary(p: MobileSummaryProps) {
   const analyzing =
     p.analysisStatus === 'refining' || p.analysisStatus === 'sweeping';
   const key = moments[0];
-  const message =
+  const message = useLesson(
     p.recap ??
-    (key
-      ? `Let’s look at ${notation(key)}. ${p.review.moves[key].coach}`
-      : analyzing
-        ? 'I’m checking each move for turning points.'
-        : moves.length
-          ? 'Step through the game and compare your moves with the engine’s choices.'
-          : 'This position has no moves to review.');
+      (key
+        ? `Let’s look at ${notation(key)}. ${p.review.moves[key].coach}`
+        : analyzing
+          ? 'I’m checking each move for turning points.'
+          : moves.length
+            ? 'Step through the game and compare your moves with the engine’s choices.'
+            : 'This position has no moves to review.'),
+    'summary',
+  );
   const players = (['w', 'b'] as const).map((side) => {
     const played = moves.filter(
       (node) =>
@@ -184,6 +187,7 @@ export function MobileSummary(p: MobileSummaryProps) {
       </header>
       <main className="ms-content">
         <div className="ms-coach">
+          <CoachAvatar />
           <p>{message}</p>
         </div>
         {analyzing && (

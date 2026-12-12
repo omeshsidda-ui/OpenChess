@@ -1,3 +1,4 @@
+import { CoachAvatar, CoachSettings, useLesson } from './Coach';
 import { LayerOptions, CoachText, type Visuals } from './VisualCoaching';
 import { LineText, LineControls, type ReplayControls } from './LineControls';
 import React, { useMemo, useRef, useState } from 'react';
@@ -103,11 +104,7 @@ export type ReviewWorkspaceProps = {
 };
 
 type MoveFilter =
-  | 'All moves'
-  | 'Key moves'
-  | 'Highlights'
-  | 'Mistakes'
-  | ReviewMoveLabel;
+  'All moves' | 'Key moves' | 'Highlights' | 'Mistakes' | ReviewMoveLabel;
 
 const PRESET_FILTERS = [
   'All moves',
@@ -147,6 +144,11 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
   }, [node?.fen]);
   const index = Math.max(0, p.mainline.indexOf(p.currentId));
   const move = p.review.moves[p.currentId];
+  const lesson = useLesson(
+    move?.coach || (index === 0 ? p.recap : undefined),
+    p.currentId,
+    playing || !!promotion,
+  );
   const moveMeta = getMoveLabelMeta(move?.label);
   const alternative = useMemo(() => {
     const uci = move?.bestMove;
@@ -765,6 +767,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
               ) : (
                 <>
                   <div className="coach-heading">
+                    <CoachAvatar />
                     <span className="coach-icon" aria-hidden="true">
                       {moveMeta ? renderMoveLabelIcon(moveMeta.key, 17) : '!'}
                     </span>
@@ -792,8 +795,8 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                     </p>
                   )}
                   <p>
-                    {move?.coach && !p.isRetrying ? (
-                      <CoachText text={move.coach} visuals={p.visuals} />
+                    {lesson && !p.isRetrying ? (
+                      <CoachText text={lesson} visuals={p.visuals} />
                     ) : (
                       move?.coach ||
                       (index === 0 && p.recap) ||
@@ -808,6 +811,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                       Try <strong>{alternative}</strong> instead.
                     </p>
                   ) : null}
+                  {!p.isRetrying && <CoachSettings />}
                   {!p.isRetrying && p.visuals && (
                     <LayerOptions visuals={p.visuals} />
                   )}

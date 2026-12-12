@@ -1,3 +1,4 @@
+import { CoachAvatar, useLesson } from './Coach';
 import { CoachText } from './VisualCoaching';
 import { LineText, LineControls } from './LineControls';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -48,15 +49,22 @@ export function MobileGuided(p: Props) {
   const review = p.review.moves[p.currentId];
   const verdict = review ? getMoveLabelMeta(review.label) : null;
   const temporary = Boolean(p.isRetrying || p.coachingReplay);
+  const [tools, setTools] = useState(false);
+  const startY = React.useRef<number | null>(null);
+  const lesson = useLesson(
+    review?.coach,
+    p.currentId,
+    temporary || !!p.notice || !!promotion || tools,
+  );
   const show = p.coachingActions.find((action) => action.kind === 'played');
   const best = p.coachingActions.find(
     (action) => action.kind === 'alternative',
   );
   const canRetry = Boolean(
     review?.bestMove &&
-      review.loss != null &&
-      review.loss >= 7 &&
-      review.label !== 'book',
+    review.loss != null &&
+    review.loss >= 7 &&
+    review.label !== 'book',
   );
   const arrowMove = !temporary && canRetry ? p.evaluation?.pv?.[0] : undefined;
   const legal = selected
@@ -78,6 +86,7 @@ export function MobileGuided(p: Props) {
         ? `${value > 0 ? '+' : ''}${value.toFixed(2)}`
         : '—';
   useEffect(() => {
+    setTools(false);
     bubble.current?.scrollTo(0, 0);
   }, [p.currentId, p.notice, temporary]);
   useEffect(() => {
@@ -185,38 +194,104 @@ export function MobileGuided(p: Props) {
         )}
       </div>
       <section className="guided-coach">
-        <div className="coach-bubble" ref={bubble} tabIndex={0}>
-          <div className="guided-coach-title">
-            {!temporary && verdict && (
-              <i aria-hidden="true">{renderMoveLabelIcon(verdict.key, 15)}</i>
-            )}
-            <strong>
-              {p.coachingReplay?.title ??
-                (p.isRetrying
-                  ? p.isReplaying
-                    ? 'Replay punishment'
-                    : chess.turn() === 'w'
-                      ? 'White to move'
-                      : 'Black to move'
-                  : verdict
-                    ? `${node.san} is ${verdict.verdict}`
-                    : (node.san ?? 'Starting position'))}
-            </strong>
-            {valueLabel !== '—' && !temporary && <b>{valueLabel}</b>}
-          </div>
-          {p.coachingReplay ? (
-            <LineText line={p.coachingReplay} visuals={p.visuals} scoreInRail />
+        <CoachAvatar />
+        <div
+          className="coach-bubble"
+          ref={bubble}
+          tabIndex={0}
+          onTouchStart={(e) => {
+            startY.current =
+              !temporary &&
+              e.touches.length === 1 &&
+              e.currentTarget.scrollTop <= 0
+                ? e.touches[0].clientY
+                : null;
+          }}
+          onTouchCancel={() => {
+            startY.current = null;
+          }}
+          onTouchEnd={(e) => {
+            if (startY.current === null || temporary) return;
+            const distance = e.changedTouches[0].clientY - startY.current;
+            startY.current = null;
+            if (Math.abs(distance) >= 36) setTools(distance > 0);
+          }}
+        >
+          {tools && !temporary ? (
+            <div className="bubble-tools">
+              <button onClick={p.onMore}>Settings</button>
+              {p.analysisStatus === 'sweeping' ||
+              p.analysisStatus === 'refining' ? (
+                <button
+                  onClick={() => {
+                    setTools(false);
+                    p.onCancel?.();
+                  }}
+                >
+                  Cancel analysis
+                </button>
+              ) : (
+                <button
+                  onClick={() => {
+                    setTools(false);
+                    p.onAnalyze?.();
+                  }}
+                >
+                  Analyze game
+                </button>
+              )}
+              <button onClick={() => setTools(false)}>Restore coach</button>
+            </div>
           ) : (
-            <p role="status" aria-live="polite">
-              {p.notice ||
-                (p.isRetrying ? (
-                  'Select a piece, then choose a square.'
-                ) : review?.coach ? (
-                  <CoachText text={review.coach} visuals={p.visuals} />
-                ) : (
-                  'Step through your game to discover the moments that mattered.'
-                ))}
-            </p>
+            <>
+              <div className="guided-coach-title">
+                {!temporary && verdict && (
+                  <i aria-hidden="true">
+                    {renderMoveLabelIcon(verdict.key, 15)}
+                  </i>
+                )}
+                <strong>
+                  {p.coachingReplay?.title ??
+                    (p.isRetrying
+                      ? p.isReplaying
+                        ? 'Replay punishment'
+                        : chess.turn() === 'w'
+                          ? 'White to move'
+                          : 'Black to move'
+                      : verdict
+                        ? `${node.san} is ${verdict.verdict}`
+                        : (node.san ?? 'Starting position'))}
+                </strong>
+                {valueLabel !== '—' && !temporary && <b>{valueLabel}</b>}
+                {!temporary && (
+                  <button
+                    className="bubble-toggle"
+                    aria-label="Show coach controls"
+                    onClick={() => setTools(true)}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                )}
+              </div>
+              {p.coachingReplay ? (
+                <LineText
+                  line={p.coachingReplay}
+                  visuals={p.visuals}
+                  scoreInRail
+                />
+              ) : (
+                <p role="status" aria-live="polite">
+                  {p.notice ||
+                    (p.isRetrying ? (
+                      'Select a piece, then choose a square.'
+                    ) : lesson ? (
+                      <CoachText text={lesson} visuals={p.visuals} />
+                    ) : (
+                      'Step through your game to discover the moments that mattered.'
+                    ))}
+                </p>
+              )}
+            </>
           )}
         </div>
       </section>

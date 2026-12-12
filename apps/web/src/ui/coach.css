@@ -1,0 +1,49 @@
+.coach-settings {
+  color: inherit;
+  font: 600 14px var(--font-ui);
+  padding-inline: 12px;
+}
+.coach-settings summary {
+  cursor: pointer;
+  line-height: 44px;
+}
+.coach-settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  gap: 8px;
+}
+.coach-settings select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  padding: 6px;
+  font: inherit;
+}
+.coach-settings input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent-ink);
+}
+.coach-settings small {
+  display: block;
+  padding-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.coach-avatar {
+  object-fit: contain;
+  object-position: center bottom;
+  width: 36px;
+  height: 40px;
+}
+.library .pref + .coach-settings {
+  background: var(--surface);
+  border-radius: 0 0 16px 16px;
+  padding-inline: 15px;
+}
+.library .coach-settings summary {
+  font-size: 15px;
+  line-height: 55px;
+}

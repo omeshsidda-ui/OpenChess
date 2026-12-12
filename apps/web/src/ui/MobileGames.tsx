@@ -1,3 +1,4 @@
+import { CoachSettings } from './Coach';
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -464,6 +465,7 @@ export function MobileGames(p: Props) {
             className="pref"
             icon={<Gauge aria-hidden="true" />}
           />
+          <CoachSettings />
           <h2>OpenChess</h2>
           <button className="pref" onClick={() => onPage('about')}>
             <Info />
