@@ -9,6 +9,13 @@ import {
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { PhaseAccuracy } from './PhaseAccuracy';
 import { Piece } from './Piece';
+import {
+  MOVE_LABELS,
+  countMoveLabels,
+  getMoveLabelMeta,
+  renderMoveLabelIcon,
+  type ReviewMoveLabel,
+} from './moveLabels';
 import './mobile-summary.css';
 
 type MobileSummaryProps = ReviewWorkspaceProps & {
@@ -23,21 +30,6 @@ type ChartPoint = {
   y: number;
   index: number;
 };
-
-const categories = [
-  { label: 'Book', key: 'book', symbol: '▤' },
-  { label: 'Best', key: 'best', symbol: '★' },
-  { label: 'Excellent', key: 'excellent', symbol: '!' },
-  { label: 'Good', key: 'good', symbol: '✓' },
-  { label: 'Inaccuracy', key: 'inaccuracy', symbol: '?!' },
-  { label: 'Mistake', key: 'mistake', symbol: '?' },
-  { label: 'Miss', key: 'miss', symbol: '×' },
-  { label: 'Blunder', key: 'blunder', symbol: '??' },
-] as const;
-
-const categorySymbols: Record<string, string> = Object.fromEntries(
-  categories.map((category) => [category.key, category.symbol]),
-);
 
 export function MobileSummary(p: MobileSummaryProps) {
   const [expanded, setExpanded] = React.useState(false);
@@ -138,9 +130,9 @@ export function MobileSummary(p: MobileSummaryProps) {
       (node) =>
         node.parentId && p.nodes[node.parentId]?.fen.split(' ')[1] === side,
     );
-    const grades = played
-      .map((node) => p.review.moves[node.id]?.label.toLowerCase())
-      .filter((label) => label && label !== 'unscored');
+    const labelCounts = countMoveLabels(
+      played.map((node) => p.review.moves[node.id]?.label),
+    );
     const white = side === 'w';
     const accuracy = white ? p.review.accuracy.white : p.review.accuracy.black;
     const color = white ? 'White' : 'Black';
@@ -149,7 +141,7 @@ export function MobileSummary(p: MobileSummaryProps) {
       color,
       name: (white ? p.white : p.black) || color,
       played,
-      grades,
+      labelCounts,
       accuracy,
     };
   });
@@ -167,10 +159,8 @@ export function MobileSummary(p: MobileSummaryProps) {
     { label: 'Captures', matches: (san: string) => san.includes('x') },
     { label: 'Checks', matches: (san: string) => /[+#]$/.test(san) },
   ];
-  const count = (player: typeof white, label: string) =>
-    player.grades.length
-      ? player.grades.filter((grade) => grade === label).length
-      : '—';
+  const count = (player: typeof white, label: ReviewMoveLabel) =>
+    player.labelCounts.scored ? player.labelCounts.counts[label] : '—';
 
   return (
     <div className={`mobile-summary ${p.theme}`}>
@@ -213,10 +203,10 @@ export function MobileSummary(p: MobileSummaryProps) {
           </svg>
           {points.map((point) => {
             if (!point) return null;
-            const grade = p.review.moves[point.id]?.label.toLowerCase();
+            const meta = getMoveLabelMeta(p.review.moves[point.id]?.label);
+            const grade = meta?.key;
             const marked =
-              moments.includes(point.id) ||
-              ['mistake', 'miss', 'blunder', 'inaccuracy'].includes(grade);
+              moments.includes(point.id) || Boolean(meta?.chartMarked);
             return (
               <button
                 key={point.id}
@@ -265,20 +255,14 @@ export function MobileSummary(p: MobileSummaryProps) {
             ))}
           </div>
           <div id="ms-grades">
-            {categories
-              .filter(
-                (c) =>
-                  expanded ||
-                  ['best', 'mistake', 'miss', 'blunder'].includes(c.key),
-              )
-              .map((c) => (
-                <div key={c.key} className={`ms-row ms-grade ${c.key}`}>
-                  <span>{c.label}</span>
-                  <b>{count(white, c.key)}</b>
-                  <i aria-hidden="true">{c.symbol}</i>
-                  <b>{count(black, c.key)}</b>
-                </div>
-              ))}
+            {MOVE_LABELS.filter((c) => expanded || c.compact).map((c) => (
+              <div key={c.key} className={`ms-row ms-grade ${c.key}`}>
+                <span>{c.label}</span>
+                <b>{count(white, c.key)}</b>
+                <i aria-hidden="true">{renderMoveLabelIcon(c.key, 14)}</i>
+                <b>{count(black, c.key)}</b>
+              </div>
+            ))}
           </div>
           <button
             type="button"
@@ -295,7 +279,8 @@ export function MobileSummary(p: MobileSummaryProps) {
           <section className="ms-moments">
             <h2>Key moments</h2>
             {moments.map((id) => {
-              const label = p.review.moves[id].label.toLowerCase();
+              const meta = getMoveLabelMeta(p.review.moves[id].label);
+              const label = meta?.key ?? p.review.moves[id].label.toLowerCase();
               return (
                 <button
                   key={id}
@@ -303,9 +288,11 @@ export function MobileSummary(p: MobileSummaryProps) {
                   className={label}
                   onClick={() => p.onNavigate(id)}
                 >
-                  <i aria-hidden="true">{categorySymbols[label]}</i>
+                  <i aria-hidden="true">
+                    {meta ? renderMoveLabelIcon(meta.key, 14) : null}
+                  </i>
                   <strong>{notation(id)}</strong>
-                  <span>{label}</span>
+                  <span>{meta?.label ?? label}</span>
                   <ChevronRight size={18} />
                 </button>
               );

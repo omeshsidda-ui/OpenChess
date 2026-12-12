@@ -91,7 +91,21 @@ fs.mkdirSync(out, { recursive: true });
           fullPage: true,
         });
         await button('All move types').click();
-        assert.equal(await page.locator('.ms-grade').count(), 8);
+        assert.deepEqual(
+          await page.locator('.ms-grade > span').allTextContents(),
+          [
+            'Brilliant',
+            'Great',
+            'Best',
+            'Excellent',
+            'Good',
+            'Book',
+            'Inaccuracy',
+            'Mistake',
+            'Miss',
+            'Blunder',
+          ],
+        );
         await noOverflow('expanded grades');
         await button('Show less').click();
         const moment = page.locator('.ms-moments button').first();

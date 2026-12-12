@@ -180,3 +180,6 @@ Preserved PGN rating headers and linked optional evidence to the actual parent, 
 
 ## 2026-12-12 · Phase 2 defensive audit
 Added full-window defense checks and conservative classification gates. All 95 local tests passed. Independent comparison and broader calibration remain open.
+
+## 2026-12-12 · Show all ten judgments
+Integrated Hydrogen’s badge and filter work. Kept desktop details collapsed after checking the rendered page. Updated the eight-row mobile test to assert the full label sequence. Typecheck, 100 Vitest tests, notices, production build and both browser suites passed. The 30-position rerun showed mixed results, recorded in STATUS. New whole-game checks and report estimates are next.

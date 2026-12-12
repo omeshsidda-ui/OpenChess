@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowUpDown, Moon, Play, Share2, Sun, Upload, X } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
+import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import './mobile-sheet.css';
 
 export type MobileSheetProps = ReviewWorkspaceProps & {
@@ -22,6 +23,7 @@ export function MobileSheet(p: MobileSheetProps) {
   }, []);
 
   const grade = p.review.moves[p.currentId];
+  const gradeMeta = getMoveLabelMeta(grade?.label);
   const rootId = p.mainline[0];
   const running = ['sweeping', 'refining'].includes(p.analysisStatus || '');
   const act = (action: () => void) => {
@@ -43,6 +45,7 @@ export function MobileSheet(p: MobileSheetProps) {
         parent.fen.split(' ')[1],
         parent.fen.split(' ')[5],
       ];
+      const moveGrade = getMoveLabelMeta(p.review.moves[id]?.label);
       return (
         <li key={id} className={index > 0 ? 'mobile-sheet-branch' : undefined}>
           <button
@@ -56,6 +59,16 @@ export function MobileSheet(p: MobileSheetProps) {
               {turn === 'b' ? '…' : '.'}
             </span>
             <span>{node.san}</span>
+            {moveGrade && (
+              <i
+                className="mobile-sheet-grade"
+                data-verdict={moveGrade.key}
+                aria-hidden="true"
+                title={moveGrade.label}
+              >
+                {renderMoveLabelIcon(moveGrade.key, 11)}
+              </i>
+            )}
             {index > 0 && (
               <span className="mobile-sheet-variation">Variation</span>
             )}
@@ -132,8 +145,19 @@ export function MobileSheet(p: MobileSheetProps) {
           {p.opening && <p>{p.opening}</p>}
           {grade && (
             <>
-              <h3>
-                {p.nodes[p.currentId].san} · {grade.label}
+              <h3
+                className="mobile-sheet-verdict"
+                data-verdict={gradeMeta?.key}
+              >
+                {gradeMeta && (
+                  <i className="mobile-sheet-grade" aria-hidden="true">
+                    {renderMoveLabelIcon(gradeMeta.key, 13)}
+                  </i>
+                )}
+                <span>
+                  {p.nodes[p.currentId].san} ·{' '}
+                  {gradeMeta?.label ?? grade.label}
+                </span>
               </h3>
               <p>{grade.coach}</p>
               {grade.loss != null &&

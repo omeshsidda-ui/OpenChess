@@ -219,29 +219,35 @@
   background: #383735;
   color: white;
 }
+.mobile-summary .brilliant {
+  --grade: var(--grade-brilliant);
+}
+.mobile-summary .great {
+  --grade: var(--grade-great);
+}
 .mobile-summary .best {
-  --grade: #8abc52;
+  --grade: var(--grade-best);
 }
 .mobile-summary .excellent {
-  --grade: #80a665;
+  --grade: var(--grade-excellent);
 }
 .mobile-summary .good {
-  --grade: #91ac89;
+  --grade: var(--grade-good);
 }
 .mobile-summary .book {
-  --grade: #bb936b;
+  --grade: var(--grade-book);
 }
 .mobile-summary .inaccuracy {
-  --grade: #f6bd45;
+  --grade: var(--grade-inaccuracy);
 }
 .mobile-summary .mistake {
-  --grade: #ff994a;
+  --grade: var(--grade-mistake);
 }
 .mobile-summary .miss {
-  --grade: #fa796c;
+  --grade: var(--grade-miss);
 }
 .mobile-summary .blunder {
-  --grade: #fa584c;
+  --grade: var(--grade-blunder);
 }
 .ms-grade b {
   color: var(--grade);
@@ -258,8 +264,8 @@
   margin: auto;
   background: var(--grade);
   color: white;
-  font: 950 15px/1 var(--font-ui);
-  letter-spacing: -0.5px;
+  font: 950 14px/1 var(--font-ui);
+  letter-spacing: -0.7px;
   text-shadow: 0 1px 1px #0003;
 }
 .mobile-summary .inaccuracy i {

@@ -8,7 +8,7 @@ Deliver every player-facing capability of paid Chess.com Game Review in free, MI
 
 The [reference library](reference/README.md) indexes 80 checks across 17 families, including ten grades, settings, Skills, Takeaways and course deviations. [Comparison at d40487a](reference/comparison.md) separates source inspection from matched behavior. The earlier release checks below describe the app. This documentation pass checked primary sources, links, feature IDs, PGN plies, FENs and legal variations. No app changes or new paid session.
 
-**Current engineering handoff.** [Local WebAssembly](#browser-engine-upgrade--12-december-2026), [strength settings](#review-strength--12-december-2026) and [decision evidence](#decision-evidence--12-december-2026) are in place. Next validate competing defenses and grading eligibility. Special labels remain disabled. Continue matched trials when authorized paid access becomes available.
+**Current engineering handoff.** [Local WebAssembly](#browser-engine-upgrade--12-december-2026), [strength settings](#review-strength--12-december-2026) and [decision evidence](#decision-evidence--12-december-2026) are in place. The [initial classifications](#phase-2-initial-classifications--12-december-2026) include Great and Brilliant with limited coverage. Continue matched trials when authorized paid access becomes available.
 
 **Verified baseline.** [Runtime CI at d40487a](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48924258769) passed with 59 tests and both Chromium suites, including PGN recovery. [Research CI at cc06da9](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48929135406) and deployment passed. Counts below belong to their respective releases.
 
@@ -17,7 +17,7 @@ The [reference library](reference/README.md) indexes 80 checks across 17 familie
 | Release | What players can do |
 | --- | --- |
 | [Library · c52b48a](https://github.com/omeshsidda-ui/OpenChess/commit/c52b48a05de1f76673c858a5c7ce1e6a83eb6d16) | Start a sample, import by username or PGN/FEN, resume the last mainline move, search saved games and adjust appearance and board preferences. Dark is the default. |
-| [Summary · 533a14a](https://github.com/omeshsidda-ui/OpenChess/commit/533a14a41b8894699f6fc9a84de981dd7592cf4e) | Read turning-point feedback, select a move from the graph or ranked list, compare accuracy and eight grades, inspect game counts and start a chronological review. |
+| [Summary · 533a14a](https://github.com/omeshsidda-ui/OpenChess/commit/533a14a41b8894699f6fc9a84de981dd7592cf4e) | Read turning-point feedback, select a move from the graph or ranked list, compare accuracy and eight grades at that release, inspect game counts and start a chronological review. |
 | [Guided review · 024b8ac](https://github.com/omeshsidda-ui/OpenChess/commit/024b8ac9105b99a6028391a5a30ccbee6a1f5bfd) | Step through notation, inspect a move in Skills, flip the board, play available lines with Show or Best and retry mistakes. The board stays fixed across transitions. |
 
 The [shared board](../../apps/web/src/ui/ReviewBoard.tsx) uses react-chessboard with local Spatial pieces. Desktop and phone share legal moves, selected position, analysis and retry. One-ply navigation animates pieces, including both pieces in castling. Direct jumps replace the position. Respect reduced motion.
@@ -122,3 +122,10 @@ Node 24.24.0 and pnpm 11.25.0 frozen install, typecheck, 93 tests, license check
 ## Phase 2 initial classifications · 12 December 2026
 
 The worker retains the previous completed ranking and audits legal defenses at depth four for possible offers. The first grading pass adds Brilliant, Great, conversion Miss and stable tied Best. Local tests passed (95), including two positive queen offers and two controls. These are development cases. Next check new whole games, quiet saves, missed conversions and false positives before calibration. Game rating remains open.
+
+
+## Ten-grade interface · 12 December 2026
+
+[Shared move labels](../../apps/web/src/ui/moveLabels.tsx) drive the counts, board badges, highlights, move filters and chart markers. All ten grades are available on desktop and mobile. The desktop breakdown starts collapsed to leave room for the coach. The production subpath checks exercise the desktop grade filter and all ten mobile rows. Typecheck, 100 tests, license checks, build and both Chromium flows passed.
+
+The 30-position development benchmark averaged 281.6 ms and 4.53 plies, with 107 MiB maximum sampled renderer RSS. Against Stockfish 19 Lite at 50k nodes the first and second MultiPV matches were 14/30 and 9/30, and replies 18/29. All four sacrifice-control replies matched. The earlier run recorded 14/30, 8/30 and 19/29. These small changes do not establish an improvement. Next test eligibility and reports.

@@ -120,3 +120,33 @@
   min-height: 44px;
   font-size: 16px;
 }
+.mobile-sheet-verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--grade-text, var(--ink));
+}
+.mobile-sheet-grade {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--grade);
+  color: var(--grade-ink, white);
+  font: 950 11px/1 var(--font-ui);
+  letter-spacing: -0.6px;
+  text-shadow: 0 1px 1px #0003;
+}
+.mobile-sheet-verdict .mobile-sheet-grade {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+}
+.mobile-sheet-move .mobile-sheet-grade {
+  margin-left: auto;
+}
+.mobile-sheet-move .mobile-sheet-grade + .mobile-sheet-variation {
+  margin-left: 4px;
+}

@@ -65,6 +65,17 @@
   --font-notation: 'IBM Plex Mono', monospace;
   --raised: linear-gradient(#ffffff0c, #0000000b), var(--surface);
   --primary: linear-gradient(var(--action-top), var(--action));
+  --grade-brilliant: #1baca6;
+  --grade-great: #5c8bb0;
+  --grade-best: #8abc52;
+  --grade-excellent: #80a665;
+  --grade-good: #91ac89;
+  --grade-book: #bb936b;
+  --grade-inaccuracy: #f6bd45;
+  --grade-mistake: #ff994a;
+  --grade-miss: #fa796c;
+  --grade-blunder: #fa584c;
+  --grade-ink: white;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -91,6 +102,47 @@
   --line: #ffffff12;
   --primary: linear-gradient(#95c65a, #74a746);
   --raised: linear-gradient(#3b3935, #34332f);
+}
+[data-verdict] {
+  --grade-text: color-mix(in srgb, var(--grade) 55%, black);
+}
+:root[data-theme='dark'] [data-verdict],
+.dark [data-verdict] {
+  --grade-text: color-mix(in srgb, var(--grade) 72%, white);
+}
+.light [data-verdict] {
+  --grade-text: color-mix(in srgb, var(--grade) 55%, black);
+}
+[data-verdict='brilliant'] {
+  --grade: var(--grade-brilliant);
+}
+[data-verdict='great'] {
+  --grade: var(--grade-great);
+}
+[data-verdict='best'] {
+  --grade: var(--grade-best);
+}
+[data-verdict='excellent'] {
+  --grade: var(--grade-excellent);
+}
+[data-verdict='good'] {
+  --grade: var(--grade-good);
+}
+[data-verdict='book'] {
+  --grade: var(--grade-book);
+}
+[data-verdict='inaccuracy'] {
+  --grade: var(--grade-inaccuracy);
+  --grade-ink: #45361f;
+}
+[data-verdict='mistake'] {
+  --grade: var(--grade-mistake);
+}
+[data-verdict='miss'] {
+  --grade: var(--grade-miss);
+}
+[data-verdict='blunder'] {
+  --grade: var(--grade-blunder);
 }
 :root[data-board='blue'] {
   --board-dark: #7596ae;

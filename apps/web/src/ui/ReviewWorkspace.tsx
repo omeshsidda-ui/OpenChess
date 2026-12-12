@@ -19,6 +19,16 @@ import {
   Sun,
   Upload,
 } from 'lucide-react';
+import {
+  MOVE_LABELS,
+  countMoveLabels,
+  getMoveLabelMeta,
+  isHighlightLabel,
+  isMistakeLabel,
+  normalizeMoveLabel,
+  renderMoveLabelIcon,
+  type ReviewMoveLabel,
+} from './moveLabels';
 import './review.css';
 
 export type MoveNode = {
@@ -93,6 +103,20 @@ export type ReviewWorkspaceProps = {
   onShare: () => void;
 };
 
+type MoveFilter =
+  | 'All moves'
+  | 'Key moves'
+  | 'Highlights'
+  | 'Mistakes'
+  | ReviewMoveLabel;
+
+const PRESET_FILTERS = [
+  'All moves',
+  'Key moves',
+  'Highlights',
+  'Mistakes',
+] as const;
+
 const formatEval = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
 export function ReviewWorkspace(p: ReviewWorkspaceProps) {
   const [promotion, setPromotion] = useState<{
@@ -100,9 +124,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     to: string;
   } | null>(null);
   const [selected, setSelected] = useState<string | null>(null),
-    [filter, setFilter] = useState<'All moves' | 'Key moves' | 'Mistakes'>(
-      'All moves',
-    ),
+    [filter, setFilter] = useState<MoveFilter>('All moves'),
     [expanded, setExpanded] = useState(true),
     [playing, setPlaying] = useState(false);
   const moveList = useRef<HTMLDivElement>(null);
@@ -126,6 +148,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
   }, [node?.fen]);
   const index = Math.max(0, p.mainline.indexOf(p.currentId));
   const move = p.review.moves[p.currentId];
+  const moveMeta = getMoveLabelMeta(move?.label);
   const alternative = useMemo(() => {
     const uci = move?.bestMove;
     const parent = node.parentId && p.nodes[node.parentId];
@@ -227,10 +250,14 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     window.addEventListener('keydown', handle);
     return () => window.removeEventListener('keydown', handle);
   }, [p.currentId, p.mainline, p.coachingReplay, node]);
-  const line = p.mainline
-    .slice(1)
-    .map((id) => p.nodes[id])
-    .filter(Boolean);
+  const line = useMemo(
+    () =>
+      p.mainline
+        .slice(1)
+        .map((id) => p.nodes[id])
+        .filter(Boolean),
+    [p.mainline, p.nodes],
+  );
   const graph = line.map((n, i) => {
     const e = p.evaluations?.[n.id];
     if (!e || (e.cp == null && e.mate == null)) return null;
@@ -248,6 +275,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     return {
       x: 10 + (i / Math.max(1, line.length - 1)) * 380,
       y: 64 - y * 17,
+      grade: getMoveLabelMeta(p.review.moves[n.id]?.label),
       id: n.id,
     };
   });
@@ -273,14 +301,59 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
           { length: 5 },
           (_, i) => moveNumbers[Math.round((i * (moveNumbers.length - 1)) / 4)],
         );
-  const displayed = line.filter(
-    (n) =>
-      filter === 'All moves' ||
-      (filter === 'Key moves'
-        ? p.review.turningPoints.includes(n.id)
-        : /mistake|blunder|inaccuracy|miss/i.test(
-            p.review.moves[n.id]?.label || '',
-          )),
+  const sideCounts = useMemo(() => {
+    const bySide = {
+      w: [] as (string | undefined)[],
+      b: [] as (string | undefined)[],
+    };
+    for (const n of line) {
+      const side = n.parentId ? p.nodes[n.parentId]?.fen.split(' ')[1] : null;
+      if (side === 'w' || side === 'b')
+        bySide[side].push(p.review.moves[n.id]?.label);
+    }
+    return {
+      w: countMoveLabels(bySide.w),
+      b: countMoveLabels(bySide.b),
+    };
+  }, [line, p.nodes, p.review.moves]);
+  const displayed = line.filter((n) => {
+    const label = p.review.moves[n.id]?.label;
+    if (filter === 'All moves') return true;
+    if (filter === 'Key moves')
+      return p.review.turningPoints.includes(n.id) || isHighlightLabel(label);
+    if (filter === 'Highlights') return isHighlightLabel(label);
+    if (filter === 'Mistakes') return isMistakeLabel(label);
+    return normalizeMoveLabel(label) === filter;
+  });
+  const selectedLabelFilter = normalizeMoveLabel(filter) ?? '';
+  const renderFilterControls = () => (
+    <>
+      {PRESET_FILTERS.map((f) => (
+        <button
+          key={f}
+          type="button"
+          onClick={() => setFilter(f)}
+          className={filter === f ? 'active' : ''}
+        >
+          {f}
+        </button>
+      ))}
+      <select
+        aria-label="Filter by move type"
+        className={selectedLabelFilter ? 'active' : ''}
+        value={selectedLabelFilter}
+        onChange={(event) =>
+          setFilter((event.target.value as ReviewMoveLabel | '') || 'All moves')
+        }
+      >
+        <option value="">All types</option>
+        {MOVE_LABELS.map((item) => (
+          <option key={item.key} value={item.key}>
+            {item.label}
+          </option>
+        ))}
+      </select>
+    </>
   );
   return (
     <div className={`review-app ${p.theme}`}>
@@ -371,7 +444,12 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 </div>
                 <span>−3.0</span>
               </div>
-              <div className="board-area">
+              <div
+                className="board-area"
+                data-verdict={
+                  !p.isRetrying && !p.coachingReplay ? moveMeta?.key : undefined
+                }
+              >
                 <div className="ranks">
                   {(p.flipped
                     ? [1, 2, 3, 4, 5, 6, 7, 8]
@@ -388,7 +466,13 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   parentFen={
                     node.parentId ? p.nodes[node.parentId]?.fen : undefined
                   }
-                  badge={move?.label === 'blunder' ? '??' : '•'}
+                  badge={
+                    !p.isRetrying && !p.coachingReplay && moveMeta
+                      ? renderMoveLabelIcon(moveMeta.key, 11)
+                      : node.uci
+                        ? '•'
+                        : null
+                  }
                   arrow={
                     !p.isRetrying && !selected
                       ? p.evaluation?.pv?.[0]
@@ -605,10 +689,21 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                               key={q.id}
                               cx={q.x}
                               cy={q.y}
-                              r={q.id === p.currentId ? 5 : 7}
-                              fill={
+                              data-verdict={q.grade?.key}
+                              r={
                                 q.id === p.currentId
-                                  ? 'var(--warning-ink)'
+                                  ? 5
+                                  : q.grade?.chartMarked
+                                    ? 3
+                                    : 7
+                              }
+                              pointerEvents="all"
+                              stroke={
+                                q.id === p.currentId ? 'var(--ink)' : 'none'
+                              }
+                              fill={
+                                q.id === p.currentId || q.grade?.chartMarked
+                                  ? 'var(--grade, var(--accent-ink))'
                                   : 'transparent'
                               }
                               onClick={() => p.onNavigate(q.id)}
@@ -625,8 +720,38 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   <span key={tick}>{tick}</span>
                 ))}
               </div>
+              <details className="desktop-grades">
+                <summary>
+                  All move types <ChevronDown size={15} />
+                </summary>
+                <div className="desktop-grades-head">
+                  <span>Move types</span>
+                  <span>White</span>
+                  <span aria-hidden="true" />
+                  <span>Black</span>
+                </div>
+                {MOVE_LABELS.map((c) => (
+                  <div
+                    key={c.key}
+                    className="desktop-grade-row"
+                    data-verdict={c.key}
+                  >
+                    <span>{c.label}</span>
+                    <b>
+                      {sideCounts.w.scored ? sideCounts.w.counts[c.key] : '—'}
+                    </b>
+                    <i aria-hidden="true">{renderMoveLabelIcon(c.key, 12)}</i>
+                    <b>
+                      {sideCounts.b.scored ? sideCounts.b.counts[c.key] : '—'}
+                    </b>
+                  </div>
+                ))}
+              </details>
             </div>
-            <div className="panel coach-panel">
+            <div
+              className="panel coach-panel"
+              data-verdict={!p.coachingReplay ? moveMeta?.key : undefined}
+            >
               {p.coachingReplay ? (
                 <>
                   <h2>{p.coachingReplay.title}</h2>
@@ -656,15 +781,13 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
               ) : (
                 <>
                   <div className="coach-heading">
-                    <span className="coach-icon">
-                      {move?.label?.toLowerCase().includes('blunder')
-                        ? '??'
-                        : '!'}
+                    <span className="coach-icon" aria-hidden="true">
+                      {moveMeta ? renderMoveLabelIcon(moveMeta.key, 17) : '!'}
                     </span>
                     <div>
                       <h2>
-                        {move && move.label !== 'unscored'
-                          ? move.label[0].toUpperCase() + move.label.slice(1)
+                        {moveMeta
+                          ? moveMeta.label
                           : move
                             ? 'Move insight'
                             : 'Your game, at a glance'}
@@ -775,34 +898,12 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 >
                   <ChevronDown size={19} />
                 </button>
-                <div className="filters">
-                  {(['All moves', 'Key moves', 'Mistakes'] as const).map(
-                    (f) => (
-                      <button
-                        key={f}
-                        onClick={() => setFilter(f)}
-                        className={filter === f ? 'active' : ''}
-                      >
-                        {f}
-                      </button>
-                    ),
-                  )}
-                </div>
+                <div className="filters">{renderFilterControls()}</div>
               </div>
               {expanded && (
                 <>
                   <div className="mobile-filters filters">
-                    {(['All moves', 'Key moves', 'Mistakes'] as const).map(
-                      (f) => (
-                        <button
-                          key={f}
-                          onClick={() => setFilter(f)}
-                          className={filter === f ? 'active' : ''}
-                        >
-                          {f}
-                        </button>
-                      ),
-                    )}
+                    {renderFilterControls()}
                   </div>
                   <div className="move-list" ref={moveList}>
                     {displayed.length ? (
@@ -812,6 +913,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                         const isWhite =
                           p.nodes[n.parentId!].fen.split(' ')[1] === 'w';
                         const r = p.review.moves[n.id];
+                        const rMeta = getMoveLabelMeta(r?.label);
                         return (
                           <button
                             key={n.id}
@@ -826,7 +928,20 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                               {isWhite ? '.' : '...'}
                             </span>
                             <strong>{n.san}</strong>
-                            <span className="move-label">{r?.label || ''}</span>
+                            <span
+                              className="move-label"
+                              data-verdict={rMeta?.key}
+                            >
+                              {rMeta && (
+                                <i
+                                  className="move-label-badge"
+                                  aria-hidden="true"
+                                >
+                                  {renderMoveLabelIcon(rMeta.key, 11)}
+                                </i>
+                              )}
+                              <span>{rMeta?.label ?? (r?.label || '')}</span>
+                            </span>
                             <span className="move-score">
                               {r && r.label !== 'book' && r.loss
                                 ? `−${Math.abs(r.loss).toFixed(1)} pp`

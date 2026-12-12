@@ -51,6 +51,15 @@ const pgn =
       path: '/tmp/openchess-qa/screenshots/demo-dark-desktop.png',
       fullPage: true,
     });
+    const gradeToggle = page.locator('.desktop-grades summary');
+    await gradeToggle.click();
+    assert.equal(await page.locator('.desktop-grade-row:visible').count(), 10);
+    await gradeToggle.click();
+    const filter = page.getByRole('combobox', { name: 'Filter by move type' });
+    await filter.selectOption('blunder');
+    assert.equal(await page.locator('.move-row').count(), 1);
+    await filter.selectOption('');
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({
       path: '/tmp/openchess-qa/screenshots/demo-dark-mobile.png',
@@ -80,7 +89,10 @@ const pgn =
       }
       return false;
     });
-    assert.ok(knightGlided, 'the knight travels through an intermediate position');
+    assert.ok(
+      knightGlided,
+      'the knight travels through an intermediate position',
+    );
     assert.match(await current(), /Qh5/);
     await button('Next move').click();
     assert.match(await current(), /Nf6/);
@@ -102,11 +114,16 @@ const pgn =
     await button('Open demo game').click();
     await button('Import game').click();
     await button('Saved games').click();
-    await page.getByRole('button', {
-      name: /Drawing Defense White.*Drawing Defense Black/,
-    }).click();
+    await page
+      .getByRole('button', {
+        name: /Drawing Defense White.*Drawing Defense Black/,
+      })
+      .click();
     await page.locator('.theme-btn').click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+    assert.equal(
+      await page.locator('html').getAttribute('data-theme'),
+      'light',
+    );
     await button('Next move').click();
     await drawingRetry.checkDrawingRetry(page);
     await page.locator('.theme-btn').click();

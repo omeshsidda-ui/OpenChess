@@ -6,15 +6,14 @@ import {
   ChevronRight,
   List,
   Settings,
-  BookOpen,
   Star,
   CircleStar,
   Route,
-  Check,
 } from 'lucide-react';
 import { Piece } from './Piece';
 import { ReviewBoard } from './ReviewBoard';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
+import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import './mobile-guided.css';
 
 type Props = ReviewWorkspaceProps & {
@@ -25,17 +24,6 @@ type Props = ReviewWorkspaceProps & {
   onNextKey: () => void;
   onMore: () => void;
   hasNextKey: boolean;
-};
-
-const verdicts: Record<string, [string, React.ReactNode]> = {
-  book: ['a book move', <BookOpen size={15} />],
-  best: ['the best move', <Star size={15} fill="currentColor" />],
-  excellent: ['excellent', '!'],
-  good: ['a good move', <Check size={15} />],
-  inaccuracy: ['an inaccuracy', '?!'],
-  mistake: ['a mistake', '?'],
-  miss: ['a miss', '×'],
-  blunder: ['a blunder', '??'],
 };
 
 export function MobileGuided(p: Props) {
@@ -56,7 +44,7 @@ export function MobileGuided(p: Props) {
   }, [node?.fen]);
   const index = p.mainline.indexOf(p.currentId);
   const review = p.review.moves[p.currentId];
-  const verdict = review && verdicts[review.label];
+  const verdict = review ? getMoveLabelMeta(review.label) : null;
   const temporary = Boolean(p.isRetrying || p.coachingReplay);
   const show = p.coachingActions.find((action) => action.kind === 'played');
   const best = p.coachingActions.find(
@@ -169,7 +157,7 @@ export function MobileGuided(p: Props) {
   return (
     <div
       className={`guided ${p.theme}`}
-      data-verdict={review?.label}
+      data-verdict={verdict?.key ?? review?.label}
       data-flipped={p.flipped}
     >
       <header className="guided-header">
@@ -199,7 +187,9 @@ export function MobileGuided(p: Props) {
       <section className="guided-coach">
         <div className="coach-bubble" ref={bubble} tabIndex={0}>
           <div className="guided-coach-title">
-            {!temporary && verdict && <i aria-hidden="true">{verdict[1]}</i>}
+            {!temporary && verdict && (
+              <i aria-hidden="true">{renderMoveLabelIcon(verdict.key, 15)}</i>
+            )}
             <strong>
               {p.coachingReplay?.title ??
                 (p.isRetrying
@@ -209,7 +199,7 @@ export function MobileGuided(p: Props) {
                       ? 'White to move'
                       : 'Black to move'
                   : verdict
-                    ? `${node.san} is ${verdict[0]}`
+                    ? `${node.san} is ${verdict.verdict}`
                     : (node.san ?? 'Starting position'))}
             </strong>
             {valueLabel !== '—' && !temporary && <b>{valueLabel}</b>}
@@ -230,7 +220,9 @@ export function MobileGuided(p: Props) {
         chess={chess}
         move={node.uci}
         parentFen={node.parentId ? p.nodes[node.parentId]?.fen : undefined}
-        badge={!temporary && verdict?.[1]}
+        badge={
+          !temporary && verdict ? renderMoveLabelIcon(verdict.key, 15) : false
+        }
         flipped={p.flipped}
         arrow={arrowMove}
         locked={Boolean(p.isReplaying || promotion)}
