@@ -47,3 +47,14 @@ it('respects Retry-After and the one minute minimum independently per provider',
   await providerFetch(url);
   expect(mock).toHaveBeenCalledTimes(3);
 });
+
+it('offers a PGN fallback after connection failure and releases the queue', async () => {
+  const url = 'https://lichess.org/api/games/user/test';
+  const mock = vi
+    .fn()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce(new Response('ok'));
+  vi.stubGlobal('fetch', mock);
+  await expect(providerFetch(url)).rejects.toThrow(/Lichess.*PGN/);
+  expect(await (await providerFetch(url)).text()).toBe('ok');
+});

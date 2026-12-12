@@ -137,3 +137,7 @@
 
 - Added a shared phase breakdown with minimum sample sizes. Reconciled the user guide and review handoff. Typecheck, 58 tests, license checks, production build and Chromium desktop and both mobile sizes passed under /OpenChess/. The desktop smoke game reached its first evaluation at 282 ms and completed at 3383 ms in one run. Vite warns about bundle sizes.
 - A live browser probe returned a network failure for Chess.com and 404 for Lichess here. Verify both from a normal network, then test physical Safari and matched review outcomes. No supported estimate of player strength or general alternative grading yet.
+
+## 2026-12-12 · Provider recovery
+
+- Replaced the raw browser fetch error with provider-specific connection and PGN guidance. Added a queue recovery regression. Typecheck and all 59 tests passed. This improves the failure path while live availability remains open.

@@ -30,7 +30,14 @@ export async function providerFetch(input: string | URL, init?: RequestInit) {
           ' seconds.',
       );
     }
-    const response = await fetch(input, init);
+    const response = await fetch(input, init).catch((error: unknown) => {
+      if (init?.signal?.aborted || !(error instanceof TypeError)) throw error;
+      const service =
+        origin === 'https://lichess.org' ? 'Lichess' : 'Chess.com';
+      throw new Error(
+        `Could not reach ${service}. Check your connection or paste an exported PGN.`,
+      );
+    });
     if (response.status === 429) {
       const value = response.headers.get('Retry-After') ?? '';
       const deadline = /^\d+$/.test(value)
