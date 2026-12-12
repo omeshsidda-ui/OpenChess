@@ -1,5 +1,7 @@
 # Game Review parity research
 
+The [December 12 reference](../reference/README.md) expands this catalog with 80 individual checks, source conflicts, matched trials and a refreshed [implementation comparison](../reference/comparison.md).
+
 Start with the [shipped behavior](../STATUS.md), [screen comparisons](screens.md) and [current implementation map](implementation-map.md). The 10 December investigation below predates the mobile redesign, coaching replay and expanded drawing fixtures.
 
 **Current priority** — Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. The dated findings below describe the original investigation.

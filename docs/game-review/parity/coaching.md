@@ -4,7 +4,7 @@
 
 ## Current mobile controls
 
-In [guided review](../../design/README.md#current-mobile-interface), Show maps to the played line and Best to the alternative. Disable each when its evidence is absent. Skills surfaces current move details. Retry starts from the parent position. Preserve the board rectangle and restore the original move on exit. Keep staged hints and skill recognition listed as gaps.
+In [guided review](../../design/README.md#current-mobile-interface), Show maps to the played line and Best to the alternative. Disable each when its evidence is absent. Skills surfaces current move details. Retry starts from the parent position. Preserve the board rectangle and restore the original move on exit. Two optional hints and reveal are available. Skill recognition and the [reference Best → Show sequence](../reference/journey.md#the-branch-test) remain gaps.
 
 ## Evidence for a lesson
 
@@ -24,7 +24,7 @@ Store the reviewed parent position, played move, proposed improvement, strongest
 4. For a mistake, show the opponent’s concrete reply and allow another attempt. A staged hint can expose the threat, then the idea, then the move. Preserve an explicit reveal action and distinguish solved, revealed and skipped for learning metrics.
 5. On exit or browser Back restore the original reviewed ply. After success let the player explore either verified continuation. Opening a move list, changing orientation or reopening a review should preserve the documented navigation behavior.
 
-OpenChess credits the exact outcomes of the three verified drawing lessons. Elsewhere the suggested move succeeds and other legal moves stay ungraded. The browser suite covers replay, reveal, successful retry and Back. Test selected ply, board FEN and return location at every transition. [App implementation](../../../apps/web/src/App.tsx) · [Mobile browser suite](../../../tests/browser/mobile.cjs) · [Evidence and tests](pilot.md)
+OpenChess credits the exact outcomes of the three verified drawing lessons. Elsewhere the suggested move and immediate mates succeed. Other legal moves stay ungraded. The browser suite covers replay, reveal, successful retry and Back. Test selected ply, board FEN and return location at every transition. [App implementation](../../../apps/web/src/App.tsx) · [Mobile browser suite](../../../tests/browser/mobile.cjs) · [Evidence and tests](pilot.md)
 
 ## Beyond parity
 

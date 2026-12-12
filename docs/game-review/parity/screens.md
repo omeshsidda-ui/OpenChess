@@ -50,9 +50,9 @@ Home, My Games or import (S1) → loading/summary (S2) → guided decision (S3) 
 | State / features | Content and primary action | Alternate, failure and recovery |
 | --- | --- | --- |
 | S1 Entry · F01, F16 | Game list, import dialog, provider or PGN/FEN. Open selected game. | Reject malformed input with a reason; keep input editable. Cancel restores focus to opener. |
-| S2 Summary · F02–F07, F14–F15 | Players, opening, progress, accuracy, graph, move breakdown and key moments. Start review. Mark phase/rating extensions as proposed. | Display missing values distinctly. Cancellation or superseding game cannot inherit stale results. Key selection opens the exact ply. |
+| S2 Summary · F02–F07, F14–F15 | Players, opening, progress, accuracy, graph, move breakdown and key moments. Start review. Local phase accuracy exists. Report icons and Game Rating remain open. | Display missing values distinctly. Cancellation or superseding game cannot inherit stale results. Key selection opens the exact ply. |
 | S3 Guided · F04–F11 | Move and verdict, one-line consequence, board with orientation, player details in Skills, move strip, primary action. Retry on a teachable mistake. | No key moments: still step manually. Terminal position: stop forward movement. Legal lines must start from the displayed FEN. |
-| S4 Retry · F10–F11 | Position immediately before mistake, instruction, move input, optional reveal. Preserve reviewed ply. | Invalid move, losing alternative, successful equivalent, promotion, reveal and exit have distinct feedback. Browser Back restores S3. |
+| S4 Retry · F10–F11 | Position immediately before mistake, instruction, move input, two optional hints and reveal. Preserve reviewed ply. | Invalid move, losing alternative, successful equivalent, promotion, reveal and exit have distinct feedback. Browser Back restores S3. |
 | S5 Explore · F07, F09, F13 | Move list or side line; select or play legal move. Support keyboard stepping and touch targets. | Close overlay without losing context; expose a clear route back to mainline. Verify aria names and focus restoration. |
 | S6 Finish/reopen · F12, F17 | Summary, saved game; proposed practice continuation. | Reopen with old saved format or no cached evaluations. Clarify which information travels in a share link. |
 

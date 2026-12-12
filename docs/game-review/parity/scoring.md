@@ -1,6 +1,6 @@
 # Scoring, labels and accuracy
 
-**F03–F07, F14–F15.** A review answers three distinct questions: how the position changed, how difficult the move was for a human, and how well one player performed over the game. Keep their data separately. Chess.com advertises an estimated game rating and stage assessments on Android. Its production search, thresholds, rating calibration and aggregation remain unknown. [Source ledger](sources.md)
+**F03–F07, F14–F15.** A review answers three distinct questions: how the position changed, how difficult the move was for a human, and how well one player performed over the game. Keep their data separately. Chess.com advertises an estimated game rating and stage assessments on Android. The [published loss bands](../reference/judgments.md) are known. Production search, endpoint ties, special thresholds, rating calibration and aggregation remain unknown. [Source ledger](sources.md)
 
 ## Reproduce the OpenChess baseline
 

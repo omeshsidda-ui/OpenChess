@@ -4,6 +4,12 @@
 
 Deliver every player-facing capability of paid Chess.com Game Review in free, MIT-licensed OpenChess. No subscription, account requirement or review quota. **Full parity remains unverified.** See the [approved UI](../design/README.md), [screen evidence](parity/screens.md), [implementation map](parity/implementation-map.md) and [roadmap](ROADMAP.md).
 
+## Research handoff · 12 December 2026
+
+The [reference library](reference/README.md) indexes 80 checks across 17 families, including ten grades, settings, Skills, Takeaways and course deviations. [Comparison at d40487a](reference/comparison.md) separates source inspection from matched behavior. The earlier release checks below describe the app. This documentation pass checked primary sources, links, feature IDs, PGN plies, FENs and legal variations. No app changes or new paid session.
+
+**Next task.** Capture the [same game and branch trials](reference/trials.md) at matched settings. For engineering, establish distinct candidate and defensive lines before fitting special labels. The current paired score may compare the best move to itself. [Judgment controls](reference/judgments.md) separate published limits from missing rating calibration, sacrifice thresholds and grade precedence.
+
 ## Shipped baseline
 
 | Release | What players can do |
@@ -29,7 +35,7 @@ The [mobile suite](../../tests/browser/mobile.cjs) compares the entire board rec
 
 On 12 December the documentation refresh rendered 12 mobile states from the production bundle with fictional history and provider fixtures. See the [screen gallery](../design/README.md#current-mobile-interface). Earlier measurements and release history remain in the [previous handoff](https://github.com/omeshsidda-ui/OpenChess/blob/024b8ac9105b99a6028391a5a30ccbee6a1f5bfd/docs/game-review/STATUS.md) and [session log](../../SESSION_LOG.md).
 
-## Next engineering task
+## Device and comparator checks still open
 
 Verify safe areas, gestures and Back on physical iPhone Safari. Compare the same game, ply and orientation against authorized reference captures of a mistake, Show, Best, retry, reveal and exit. Start with the [public game](parity/fixtures/hikaru-jacky72.pgn) and [drawing controls](parity/pilot.md). Log each missing observation in the [ledger](parity/sources.md).
 

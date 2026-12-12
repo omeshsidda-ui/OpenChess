@@ -1,5 +1,7 @@
 # Game Review
 
+For the next session, start with the [paid review reference](reference/README.md), [feature comparison](reference/comparison.md) and [matched review workbook](reference/trials.md).
+
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Follow the [design guide](../design/README.md) and track [screen fidelity](parity/screens.md) alongside feature coverage, chess correctness and teaching quality.
 
 For interface work, start with the [current screen gallery](../design/README.md#current-mobile-interface), [visual system](../../apps/web/DESIGN.md) and [web guide](../../apps/web/AGENTS.md). The summary and guided reviewer share a title but have different layouts. Preserve the [fixed board](../design/README.md#fixed-board-contract) through every guided transition.

@@ -1,5 +1,7 @@
 # Evidence ledger
 
+[December 12 primary-source register](../reference/evidence.md) · Web and app guides, release history, assessment rules, Skills and course deviations. The dated entries below retain earlier access failures.
+
 ## Original investigation · 2026-12-10
 
 The ledger separates published product descriptions, hands-on observations, historical leads and proposed OpenChess behavior. English-language evidence unless specified. No reviewer account, subscription or native-device session was used.

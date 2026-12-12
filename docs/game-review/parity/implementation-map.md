@@ -1,6 +1,6 @@
 # OpenChess implementation map
 
-The [current handoff](../STATUS.md) tracks the latest checks and next task. The original screen baseline is [024b8ac](https://github.com/omeshsidda-ui/OpenChess/tree/024b8ac9105b99a6028391a5a30ccbee6a1f5bfd). The [original pilot](pilot.md) records earlier failures. See the [feature catalog](features.md) and [web guide](../../../apps/web/AGENTS.md) for individual outcomes and UI files.
+See the [family comparison at d40487a](../reference/comparison.md) and [reference checks](../reference/README.md). The [current handoff](../STATUS.md) tracks the latest checks and next task. The original screen baseline is [024b8ac](https://github.com/omeshsidda-ui/OpenChess/tree/024b8ac9105b99a6028391a5a30ccbee6a1f5bfd). The [original pilot](pilot.md) records earlier failures. See the [feature catalog](features.md) and [web guide](../../../apps/web/AGENTS.md) for individual outcomes and UI files.
 
 | Features | Implementation | What to verify next |
 | --- | --- | --- |
