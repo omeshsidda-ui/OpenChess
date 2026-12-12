@@ -119,3 +119,8 @@
 
 - Added per-origin queues for imports and cloud evaluation, streamed cancellation, persisted 429 cooldowns and limited finished-game imports across archive boundaries. Antigravity assisted with adapters and fixtures. The queue is tab-local.
 - Node 24 typecheck, 38 tests and build passed before the final metadata sorting optimization. All 14 data tests passed after it. Live provider availability remains unverified.
+
+## 2026-12-12 · Personalized dashboard
+
+- Added opt-in usernames, independent IndexedDB feeds, foreground refresh, filtering and player-relative results and orientation. Added provider disclosures. Both production Chromium suites passed under /OpenChess/ with fictional accounts. Captured the 390px Home screen. Added a further rate-limit recovery assertion to rerun with final checks.
+- Verify real device storage and live APIs. Provider naming and design review remains open.

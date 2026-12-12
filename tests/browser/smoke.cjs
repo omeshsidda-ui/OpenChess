@@ -26,6 +26,7 @@ const pgn =
   const button = (name) => page.getByRole('button', { name, exact: true });
   const current = () => page.locator('.current-move').innerText();
   try {
+    await require('./recent.cjs')(browser, base, false);
     await page.goto(base);
     await page.getByRole('heading', { name: 'Game Review' }).first().waitFor();
     const pieces = page.locator('.chessboard img.piece');

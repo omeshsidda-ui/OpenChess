@@ -46,3 +46,7 @@ Use the [web guide](../../apps/web/AGENTS.md) for file ownership and [contributo
 Update affected captures when a screen changes. Render the actual app with deterministic fixtures, wait for fonts and transitions, and keep private player data out of evidence. For requested alternatives use the [local designs skill](../../.agents/skills/designs/SKILL.md). For audits use [Impeccable](../../.agents/skills/impeccable/SKILL.md) in the web workspace. The former is adapted from [David Ondrej’s MIT-licensed revision](https://github.com/davidondrej/skills/tree/e358988f76eb6b257efdcad51409e6003189383e/skills/designs), the latter from [ea6c3684](https://github.com/pbakaus/impeccable/tree/ea6c368455ab63a77ae59aabe933fa560691c019).
 
 The [iPhone studies](iphone-studies/), including Match Report, and the [study renderer](../../scripts/render-iphone-options.cjs) are historical. They predate the fixed reviewer and contain obsolete styling and selectors.
+
+### Remembered usernames
+
+[Recent games on Home](screens/recent.png) shows two fictional public feeds. Choose a provider, enable Remember on this device and find games. Manage or Settings lets players change or remove a username. Home merges five results, My Games shows up to five per provider above permanent history. Desktop shows recent games above the workspace with a header toggle. Selecting a game starts analysis and puts the remembered player at the bottom. A manual lookup leaves existing feeds alone.

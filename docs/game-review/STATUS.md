@@ -34,3 +34,7 @@ On 12 December the documentation refresh rendered 12 mobile states from the prod
 Verify safe areas, gestures and Back on physical iPhone Safari. Compare the same game, ply and orientation against authorized reference captures of a mistake, Show, Best, retry, reveal and exit. Start with the [public game](parity/fixtures/hikaru-jacky72.pgn) and [drawing controls](parity/pilot.md). Log each missing observation in the [ledger](parity/sources.md).
 
 Open gaps include skill recognition, Brilliant and Great, Game Rating, phase grades, staged hints, coach audio and validated general alternative grading. The Skills sheet currently exposes move details. Compare stronger analysis on held-out positions before assigning estimated grades. No signed-in end-to-end comparison or teaching-quality result is established.
+
+## Recent games · 12 December 2026
+
+Public usernames are opt-in per browser. The indexed feed cache is separate from saved games and reviews. Desktop and mobile Chromium fixtures covered importing two providers, filtering, reload, Black perspective, removal and saved history on the production subpath. [Home capture](../design/screens/recent.png). Verify live publication delay and availability on a normal network. The workspace previously received 403 and 404 responses. Review the [provider guidance](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it) on branding and feature names before claiming compliance. The approved review titles are unchanged.

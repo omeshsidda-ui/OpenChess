@@ -22,6 +22,7 @@ import {
   importLichessGames,
   type ImportedGame,
 } from './data';
+import type { RecentGames } from './useRecentGames';
 import './import.css';
 
 export type Tab = 'paste' | 'lichess' | 'chess.com' | 'saved';
@@ -29,6 +30,7 @@ export type Tab = 'paste' | 'lichess' | 'chess.com' | 'saved';
 const MAX_PGN_BYTES = 100_000;
 
 interface Props {
+  recent: RecentGames;
   saved: ImportedGame[];
   initialTab?: Tab;
   onClose(): void;
@@ -103,6 +105,7 @@ function parseGameMeta(pgn: string): GameMeta {
 
 export function ImportDialog({
   saved,
+  recent,
   initialTab = 'paste',
   onClose,
   onDemo,
@@ -118,7 +121,10 @@ export function ImportDialog({
   const [input, setInput] = useState('');
   const [fileName, setFileName] = useState('');
   const [dragging, setDragging] = useState(false);
-  const [username, setUsername] = useState('');
+  const usernameFor = (key: Tab) =>
+    recent.feeds.find((f) => f.source === key)?.username ?? '';
+  const [username, setUsername] = useState(() => usernameFor(initialTab));
+  const [remember, setRemember] = useState(false);
   const [games, setGames] = useState<ImportedGame[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -132,11 +138,7 @@ export function ImportDialog({
   useEffect(() => {
     if (prevInitialTab.current !== initialTab) {
       prevInitialTab.current = initialTab;
-      inFlight.current?.abort();
-      setTab(initialTab);
-      setGames([]);
-      setError('');
-      setLoading(false);
+      chooseTab(initialTab);
     }
   }, [initialTab]);
 
@@ -148,6 +150,8 @@ export function ImportDialog({
   function chooseTab(next: Tab) {
     inFlight.current?.abort();
     setTab(next);
+    setRemember(false);
+    setUsername(usernameFor(next));
     setGames([]);
     setError('');
     setLoading(false);
@@ -259,13 +263,18 @@ export function ImportDialog({
       const load = tab === 'lichess' ? importLichessGames : importChessComGames;
       const results = await load(trimmedUsername, {
         signal: controller.signal,
+        limit: remember ? 5 : undefined,
         onGame: (game) => {
-          if (!controller.signal.aborted)
+          if (!remember && !controller.signal.aborted)
             setGames((previous) =>
               previous.length >= 40 ? previous : [...previous, game],
             );
         },
       });
+      if (remember && results.length && !controller.signal.aborted) {
+        await recent.remember(tab, trimmedUsername, results);
+        if (!controller.signal.aborted) setGames(results);
+      }
       if (!results.length && !controller.signal.aborted)
         setError('No recent public games were found.');
     } catch (cause) {
@@ -427,6 +436,7 @@ export function ImportDialog({
                     <input
                       id="import-username-input"
                       value={username}
+                      disabled={loading}
                       onChange={(event) => setUsername(event.target.value)}
                       type="text"
                       required
@@ -452,6 +462,21 @@ export function ImportDialog({
                       </button>
                     )}
                   </div>
+                  <label className="remember-feed">
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      disabled={loading}
+                      onChange={(e) => setRemember(e.target.checked)}
+                    />
+                    Remember on this device and refresh my recent games
+                  </label>
+                  {tab === 'chess.com' && (
+                    <small>
+                      OpenChess is independent and unaffiliated with Chess.com.
+                      Recent games may appear late.
+                    </small>
+                  )}
                 </div>
               )}
 

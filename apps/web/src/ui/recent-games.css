@@ -1,0 +1,111 @@
+.recent-list {
+  color: var(--ink);
+  font: 700 15px var(--font-ui);
+  margin: 12px auto;
+  max-width: 660px;
+  text-align: left;
+}
+.recent-list button {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-ink);
+  min-height: 44px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+.recent-heading,
+.recent-account,
+.recent-tabs,
+.recent-rows button {
+  display: flex;
+  align-items: center;
+}
+.recent-heading strong {
+  margin-right: auto;
+  font-size: 18px;
+  font-weight: 850;
+}
+.recent-heading button:last-child {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+.recent-account {
+  justify-content: space-between;
+}
+.recent-account button {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.recent-account button + button {
+  color: var(--warning-ink);
+}
+.recent-list small,
+.recent-list p {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 650;
+  margin: 6px 0;
+}
+.recent-tabs {
+  background: var(--well);
+  border-radius: 10px;
+  margin: 4px 0 12px;
+  padding: 3px;
+}
+.recent-tabs button {
+  flex: 1;
+  color: var(--ink-muted);
+  border-radius: 8px;
+}
+.recent-tabs button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+}
+.recent-rows {
+  border-radius: 13px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.recent-rows button {
+  color: var(--ink);
+  text-align: left;
+  width: 100%;
+  gap: 8px;
+  padding: 10px 9px;
+}
+.recent-rows button:hover {
+  background: var(--tint);
+}
+.recent-rows button + button {
+  border-top: 1px solid var(--row-divider);
+}
+.recent-rows b {
+  min-width: 40px;
+  text-align: center;
+  font-size: 13px;
+}
+.recent-rows b[data-result='Win'] {
+  color: var(--accent-ink);
+}
+.recent-rows b[data-result='Loss'] {
+  color: var(--warning-ink);
+}
+.recent-rows span {
+  flex: 1;
+  min-width: 0;
+}
+.recent-rows strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-rows small {
+  margin: 1px 0 0;
+}
+.recent-rows svg {
+  color: var(--ink-muted);
+}

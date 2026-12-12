@@ -38,6 +38,9 @@ export type ReviewData = {
   accuracy: { white: number | null; black: number | null };
 };
 export type ReviewWorkspaceProps = {
+  recent?: React.ReactNode;
+  toggleRecent?: () => void;
+  flipped?: boolean;
   nodes: Readonly<Record<string, MoveNode>>;
   currentId: string;
   mainline: readonly string[];
@@ -194,7 +197,8 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     const handle = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (
-        event.defaultPrevented || p.coachingReplay ||
+        event.defaultPrevented ||
+        p.coachingReplay ||
         target?.closest(
           'input, textarea, select, [contenteditable=true], [role=dialog]',
         ) ||
@@ -284,6 +288,15 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
           <ChevronRight size={14} /> <span>Game Review</span>
         </div>
         <div className="top-actions">
+          {p.toggleRecent && (
+            <button
+              className="plain"
+              aria-expanded={Boolean(p.recent)}
+              onClick={p.toggleRecent}
+            >
+              Recent games
+            </button>
+          )}
           <button
             className="outline"
             aria-label="Import game"
@@ -311,6 +324,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
         </div>
       </header>
       <main>
+        {p.recent}
         <div className="page-title">
           <h1>Game Review</h1>
           <p>Find the moves that changed your game.</p>
@@ -322,10 +336,14 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
             aria-label="Chess board and controls"
           >
             <div className="player">
-              <span className="avatar black-avatar" />
+              <span
+                className={
+                  p.flipped ? 'avatar white-avatar' : 'avatar black-avatar'
+                }
+              />
               <div>
-                <strong>{p.black || 'Black'}</strong>
-                <small>Black pieces</small>
+                <strong>{p.flipped ? p.white : p.black || 'Black'}</strong>
+                <small>{p.flipped ? 'White' : 'Black'} pieces</small>
               </div>
             </div>
             <div className="board-wrap">
@@ -350,17 +368,27 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
               </div>
               <div className="board-area">
                 <div className="ranks">
-                  {[8, 7, 6, 5, 4, 3, 2, 1].map((x) => (
+                  {(p.flipped
+                    ? [1, 2, 3, 4, 5, 6, 7, 8]
+                    : [8, 7, 6, 5, 4, 3, 2, 1]
+                  ).map((x) => (
                     <span key={x}>{x}</span>
                   ))}
                 </div>
                 <ReviewBoard
+                  flipped={p.flipped}
                   className="chessboard"
                   chess={chess}
                   move={node.uci}
-                  parentFen={node.parentId ? p.nodes[node.parentId]?.fen : undefined}
+                  parentFen={
+                    node.parentId ? p.nodes[node.parentId]?.fen : undefined
+                  }
                   badge={move?.label === 'blunder' ? '??' : '•'}
-                  arrow={!p.isRetrying && !selected ? p.evaluation?.pv?.[0] : undefined}
+                  arrow={
+                    !p.isRetrying && !selected
+                      ? p.evaluation?.pv?.[0]
+                      : undefined
+                  }
                   locked={Boolean(p.isReplaying || promotion)}
                   selected={selected}
                   destinations={destinations}
@@ -368,17 +396,21 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   onDrop={attemptMove}
                 />
                 <div className="files">
-                  {'abcdefgh'.split('').map((x) => (
+                  {(p.flipped ? 'hgfedcba' : 'abcdefgh').split('').map((x) => (
                     <span key={x}>{x}</span>
                   ))}
                 </div>
               </div>
             </div>
             <div className="player white-player">
-              <span className="avatar white-avatar" />
+              <span
+                className={
+                  p.flipped ? 'avatar black-avatar' : 'avatar white-avatar'
+                }
+              />
               <div>
-                <strong>{p.white || 'White'}</strong>
-                <small>White pieces</small>
+                <strong>{p.flipped ? p.black : p.white || 'White'}</strong>
+                <small>{p.flipped ? 'Black' : 'White'} pieces</small>
               </div>
             </div>
             <div className="controls" inert={Boolean(p.coachingReplay)}>
@@ -469,7 +501,10 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
             )}
           </section>
           <section className="analysis-column">
-            <div className="panel graph-panel" inert={Boolean(p.coachingReplay)}>
+            <div
+              className="panel graph-panel"
+              inert={Boolean(p.coachingReplay)}
+            >
               <div className="panel-heading">
                 <div>
                   <h2>Game Review</h2>
@@ -510,7 +545,11 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   <defs>
                     <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
                       <stop stopColor="var(--accent-ink)" stopOpacity=".5" />
-                      <stop offset="1" stopColor="var(--accent-ink)" stopOpacity="0" />
+                      <stop
+                        offset="1"
+                        stopColor="var(--accent-ink)"
+                        stopOpacity="0"
+                      />
                     </linearGradient>
                   </defs>
                   {[13, 38, 64, 90, 115].map((y) => (
@@ -562,7 +601,9 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                               cy={q.y}
                               r={q.id === p.currentId ? 5 : 7}
                               fill={
-                                q.id === p.currentId ? 'var(--warning-ink)' : 'transparent'
+                                q.id === p.currentId
+                                  ? 'var(--warning-ink)'
+                                  : 'transparent'
                               }
                               onClick={() => p.onNavigate(q.id)}
                               style={{ cursor: 'pointer' }}
@@ -584,15 +625,24 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 <>
                   <h2>{p.coachingReplay.title}</h2>
                   <p role="status" aria-live="polite">
-                    {p.coachingReplay.source === 'engine' ? 'Engine line' : 'Verified line'} · {node.san}
+                    {p.coachingReplay.source === 'engine'
+                      ? 'Engine line'
+                      : 'Verified line'}{' '}
+                    · {node.san}
                   </p>
                   <div className="desktop-retry-actions">
                     {p.coachingReplay.hasNext && (
-                      <button className="retry" onClick={p.coachingReplay.onNext}>
+                      <button
+                        className="retry"
+                        onClick={p.coachingReplay.onNext}
+                      >
                         Next line move
                       </button>
                     )}
-                    <button className="retry-secondary" onClick={p.coachingReplay.onClose}>
+                    <button
+                      className="retry-secondary"
+                      onClick={p.coachingReplay.onClose}
+                    >
                       Close line
                     </button>
                   </div>
@@ -601,7 +651,9 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 <>
                   <div className="coach-heading">
                     <span className="coach-icon">
-                      {move?.label?.toLowerCase().includes('blunder') ? '??' : '!'}
+                      {move?.label?.toLowerCase().includes('blunder')
+                        ? '??'
+                        : '!'}
                     </span>
                     <div>
                       <h2>
@@ -638,7 +690,9 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   {!p.isRetrying && p.coachingActions.length > 0 && (
                     <div className="coaching-actions">
                       {p.coachingActions.map(({ label, onClick }) => (
-                        <button key={label} onClick={onClick}>{label}</button>
+                        <button key={label} onClick={onClick}>
+                          {label}
+                        </button>
                       ))}
                     </div>
                   )}
@@ -648,16 +702,23 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                         {p.retryAction.label}
                       </button>
                       {p.onRevealRetry && (
-                        <button className="retry-secondary" onClick={p.onRevealRetry}>
+                        <button
+                          className="retry-secondary"
+                          onClick={p.onRevealRetry}
+                        >
                           Reveal move
                         </button>
                       )}
-                      <button className="retry-secondary" onClick={p.onExitRetry}>
+                      <button
+                        className="retry-secondary"
+                        onClick={p.onExitRetry}
+                      >
                         Exit retry
                       </button>
                     </div>
                   )}
-                  {!p.isRetrying && move?.bestMove &&
+                  {!p.isRetrying &&
+                    move?.bestMove &&
                     move.loss != null &&
                     move.loss >= 7 &&
                     move.label !== 'book' && (
@@ -683,7 +744,10 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                 )
               )}
             </div>
-            <div className="panel moves-panel" inert={Boolean(p.coachingReplay)}>
+            <div
+              className="panel moves-panel"
+              inert={Boolean(p.coachingReplay)}
+            >
               <div className="moves-heading">
                 <div>
                   <h2>Move list</h2>

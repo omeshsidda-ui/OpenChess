@@ -19,6 +19,7 @@ fs.mkdirSync(out, { recursive: true });
     args: ['--no-sandbox'],
   });
   try {
+    await require('./recent.cjs')(browser, base, true);
     for (const viewport of [
       { width: 375, height: 667 },
       { width: 390, height: 844 },

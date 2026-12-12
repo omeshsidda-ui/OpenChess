@@ -7,6 +7,8 @@ import {
   reviewGame,
   type CoachingLine,
 } from '@openchess/review-engine';
+import { useRecentGames, playerColor } from './useRecentGames';
+import { RecentList } from './ui/RecentGames';
 import { MobileGames } from './ui/MobileGames';
 import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
@@ -47,6 +49,9 @@ function errorText(error: unknown) {
 
 export default function App() {
   const flow = useMobileFlow();
+  const recent = useRecentGames();
+  const [desktopTab, setDesktopTab] = useState<'chess.com' | 'lichess'>();
+  const [showRecent, setShowRecent] = useState(true);
   const [pendingAnalysis, queueAnalysis] = useState<string>();
   const retryOrigin = useRef<string | undefined>(undefined);
   const [tree, setTree] = useState<MoveTree>(demoTree);
@@ -166,7 +171,11 @@ export default function App() {
     activeGame.current = id;
     setGame({ id, pgn, source: entry?.source });
     setTree(parsed);
-    setFlipped(false);
+    const profile = recent.feeds.find((feed) => feed.source === entry?.source);
+    setFlipped(
+      Boolean(entry && playerColor(entry, profile?.username) === 'black'),
+    );
+    setShowRecent(false);
     setLineReplay(undefined);
     setCurrentId(selected.id);
     setRetry(undefined);
@@ -245,7 +254,7 @@ export default function App() {
             analysis.restore(cached);
           } else if (
             activeGame.current === id &&
-            window.matchMedia('(max-width: 680px)').matches
+            (profile || window.matchMedia('(max-width: 680px)').matches)
           ) {
             queueAnalysis(id);
           }
@@ -253,7 +262,7 @@ export default function App() {
         .catch(() => {
           if (
             activeGame.current === id &&
-            window.matchMedia('(max-width: 680px)').matches
+            (profile || window.matchMedia('(max-width: 680px)').matches)
           )
             queueAnalysis(id);
         });
@@ -462,7 +471,10 @@ export default function App() {
         { screen: flow.route.screen, overlay: 'import' },
         Boolean(flow.route.overlay),
       );
-    else setImportOpen(true);
+    else {
+      setDesktopTab(undefined);
+      setImportOpen(true);
+    }
   }
   function showMove(id: string) {
     navigate(id);
@@ -476,7 +488,12 @@ export default function App() {
   const preview = lineReplay?.position ?? attempt?.position;
   const lines = report.moves[current.id]?.lines;
   const coachingActions = [
-    { kind: 'played' as const, label: 'Show consequence', title: 'Played move', line: lines?.played },
+    {
+      kind: 'played' as const,
+      label: 'Show consequence',
+      title: 'Played move',
+      line: lines?.played,
+    },
     {
       kind: 'alternative' as const,
       label: 'Show better line',
@@ -548,9 +565,32 @@ export default function App() {
   return (
     <>
       {!flow.mobile ? (
-        <ReviewWorkspace {...props} />
+        <ReviewWorkspace
+          {...props}
+          flipped={flipped}
+          recent={
+            recent.feeds.length > 0 && showRecent ? (
+              <RecentList
+                recent={recent}
+                saved={saved}
+                all
+                onImport={(source) => {
+                  setDesktopTab(source);
+                  setImportOpen(true);
+                }}
+                onOpen={(entry) => open(entry.pgn, entry)}
+              />
+            ) : undefined
+          }
+          toggleRecent={
+            recent.feeds.length
+              ? () => setShowRecent((value) => !value)
+              : undefined
+          }
+        />
       ) : flow.route.screen !== 'summary' && flow.route.screen !== 'guided' ? (
         <MobileGames
+          recent={recent}
           page={flow.route.screen}
           options={
             flow.route.overlay === 'options'
@@ -626,7 +666,8 @@ export default function App() {
         )}
       {(flow.mobile ? flow.route.overlay === 'import' : isImportOpen) && (
         <ImportDialog
-          initialTab={flow.mobile ? flow.route.source : undefined}
+          recent={recent}
+          initialTab={flow.mobile ? flow.route.source : desktopTab}
           saved={saved}
           onClose={() =>
             flow.mobile ? flow.back(flow.route.screen) : setImportOpen(false)

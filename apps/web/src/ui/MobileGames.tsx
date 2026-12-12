@@ -24,9 +24,12 @@ import {
 import { encodeShare, type ImportedGame } from '../data';
 import type { LibraryPage } from '../useMobileFlow';
 import { Piece } from './Piece';
+import { RecentList } from './RecentGames';
+import type { RecentGames } from '../useRecentGames';
 import './mobile-games.css';
 
 type Props = {
+  recent: RecentGames;
   page: LibraryPage;
   options?: ImportedGame;
   onOptions(gameId: string): void;
@@ -244,6 +247,7 @@ export function MobileGames(p: Props) {
   const [search, setSearch] = useState(false);
   const [filter, setFilter] = useState('all');
   const options = p.options;
+  const connected = p.recent.feeds.length > 0;
   const home = page === 'games';
   const history = page === 'history';
   const resumeGame = saved.find((g) => g.id === p.resume?.id);
@@ -295,23 +299,26 @@ export function MobileGames(p: Props) {
       </header>
       {home && (
         <>
-          <button
-            className="spotlight"
-            onClick={() =>
-              resume ? p.onResume(resumeGame, resume.ply) : p.onDemo()
-            }
-          >
-            <strong>{resume ? 'Continue Review' : 'Game Review'}</strong>
-            <span>
-              {resumeGame
-                ? resumeGame.white + ' vs ' + resumeGame.black
-                : 'Scholar’s Mate'}
-            </span>
-            <b>
-              {resume ? 'Resume' : 'Try sample'}
-              <ChevronRight size={17} />
-            </b>
-          </button>
+          {(!connected || resume) && (
+            <button
+              className="spotlight"
+              onClick={() =>
+                resume ? p.onResume(resumeGame, resume.ply) : p.onDemo()
+              }
+            >
+              <strong>{resume ? 'Continue Review' : 'Game Review'}</strong>
+              <span>
+                {resumeGame
+                  ? resumeGame.white + ' vs ' + resumeGame.black
+                  : 'Scholar’s Mate'}
+              </span>
+              <b>
+                {resume ? 'Resume' : 'Try sample'}
+                <ChevronRight size={17} />
+              </b>
+            </button>
+          )}
+          <RecentList {...p} />
           <h2>Import Game</h2>
           <div className="sources">
             <button onClick={() => onImport('chess.com')}>
@@ -329,6 +336,7 @@ export function MobileGames(p: Props) {
           </div>
         </>
       )}
+      {history && !search && <RecentList {...p} all />}
       {history && search && (
         <div className="game-search">
           <input
@@ -351,7 +359,7 @@ export function MobileGames(p: Props) {
           </select>
         </div>
       )}
-      {home && (
+      {home && (!connected || saved.length > 0) && (
         <h2>
           {saved.length ? 'Game History' : 'Sample Games'}
           {saved.length > 0 && (
@@ -402,6 +410,7 @@ export function MobileGames(p: Props) {
           </div>
         ))}
       {home &&
+        !connected &&
         !saved.length &&
         examples.map(({ title, game, count }, i) => (
           <div className="game-line" key={title}>
@@ -419,7 +428,7 @@ export function MobileGames(p: Props) {
             </button>
           </div>
         ))}
-      {history && !games.length && (
+      {history && !games.length && (!connected || search) && (
         <div className="no-games">
           <BookOpen size={44} />
           <h2>{saved.length ? 'No matching games' : 'No games yet'}</h2>
@@ -432,6 +441,7 @@ export function MobileGames(p: Props) {
       )}
       {page === 'settings' && (
         <>
+          <RecentList {...p} manageOnly />
           <h2>Appearance</h2>
           <label className="pref">
             {p.theme === 'dark' ? <Moon /> : <Sun />}Dark mode
@@ -474,7 +484,8 @@ export function MobileGames(p: Props) {
             <p>
               Free, open-source chess review. Games and analysis stay in this
               browser. Username imports contact the selected provider. Lichess
-              games may also use cloud evaluations.
+              games may also use cloud evaluations. OpenChess is independent and
+              unaffiliated with Chess.com or Lichess.
             </p>
           </div>
           <a className="pref" href={project}>
