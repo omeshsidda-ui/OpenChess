@@ -19,7 +19,8 @@ type Props = {
   move: string | null;
   parentFen?: string;
   arrow?: string;
-  badge: string;
+  badge: React.ReactNode;
+  flipped?: boolean;
   showRanks?: boolean;
   locked?: boolean;
   selected: string | null;
@@ -57,6 +58,7 @@ export function ReviewBoard({
   parentFen,
   arrow,
   badge,
+  flipped = false,
   showRanks,
   locked,
   selected,
@@ -67,6 +69,7 @@ export function ReviewBoard({
   const id = 'review-board-' + useId().replace(/[^a-z0-9-]/gi, '');
   const drop = useRef<string | null>(null);
   const fen = chess.fen();
+  const direction = flipped ? -1 : 1;
   useLayoutEffect(() => { drop.current = null; }, [fen]);
   const current = { fen, move, parentFen };
   const [frame, setFrame] = useState({ position: current, slides: [] as Slide[] });
@@ -90,6 +93,7 @@ export function ReviewBoard({
         id,
         pieces,
         position: fen,
+        boardOrientation: flipped ? 'black' : 'white',
         showNotation: false,
         showAnimations: false,
         allowDragging: !locked,
@@ -117,8 +121,8 @@ export function ReviewBoard({
             ? frame.slides.find(({ to }) => to === square)
             : undefined;
           const motion = travel ? {
-            '--piece-x': `${(travel.from.charCodeAt(0) - square.charCodeAt(0)) * 100}%`,
-            '--piece-y': `${(rank - Number(travel.from[1])) * 100}%`,
+            '--piece-x': `${(travel.from.charCodeAt(0) - square.charCodeAt(0)) * direction * 100}%`,
+            '--piece-y': `${(rank - Number(travel.from[1])) * direction * 100}%`,
           } as CSSProperties : undefined;
           return (
             <div
@@ -126,6 +130,8 @@ export function ReviewBoard({
               tabIndex={0}
               aria-disabled={locked}
               aria-label={`${square}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
+              data-origin={showRanks && move?.slice(0, 2) === square || undefined}
+              data-edge={file === (flipped ? 0 : 7) || undefined}
               className={`square ${light ? 'square-light' : 'square-dark'}${selected === square ? ' selected' : ''}${last ? ' last-square' : ''}${piece ? ' occupied' : ''}`}
               onKeyDown={(event) => {
                 if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
@@ -140,9 +146,9 @@ export function ReviewBoard({
               }}
             >
               {destinations.includes(square as Square) && <span className="destination" />}
-              {showRanks && file === 0 && <span className="guided-rank" aria-hidden="true">{rank}</span>}
-              {showRanks && rank===1 && <span className="guided-file" aria-hidden="true">{square[0]}</span>}
-              {last && <span className="last-badge" aria-hidden="true">{badge}</span>}
+              {showRanks && file === (flipped ? 7 : 0) && <span className="guided-rank" aria-hidden="true">{rank}</span>}
+              {showRanks && rank === (flipped ? 8 : 1) && <span className="guided-file" aria-hidden="true">{square[0]}</span>}
+              {last && badge && <span className="last-badge" aria-hidden="true">{badge}</span>}
               <div
                 className={travel ? 'review-piece sliding' : 'review-piece'}
                 style={motion}

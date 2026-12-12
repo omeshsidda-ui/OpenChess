@@ -41,6 +41,26 @@ fs.mkdirSync(out, { recursive: true });
           `${label}: horizontal overflow ${JSON.stringify(size)}`,
         );
       };
+      let boardBox;
+      const checkBoard = async (label) => {
+        const box = await page.locator('.guided-board').boundingBox();
+        assert.ok(box, `${label}: missing .guided-board`);
+        assert.equal(
+          box.width,
+          viewport.width,
+          `${label}: expected full width ${viewport.width}, got ${box.width}`,
+        );
+        assert.equal(box.height, box.width);
+        assert.equal(box.x, 0, `${label}: expected x=0, got ${box.x}`);
+        if (!boardBox) boardBox = box;
+        else
+          assert.deepEqual(
+            box,
+            boardBox,
+            `${label}: .guided-board moved from ${JSON.stringify(boardBox)} to ${JSON.stringify(box)}`,
+          );
+        return box;
+      };
       try {
         await page.goto(base);
         await page.getByText('OpenChess', { exact: true }).first().waitFor();
@@ -77,6 +97,7 @@ fs.mkdirSync(out, { recursive: true });
         const move = await moment.locator('strong').innerText();
         await moment.click();
         await page.locator('.guided-board').waitFor();
+        await checkBoard('moment');
         assert.equal(
           (
             await page.locator('.guided-strip button.active').textContent()
@@ -86,6 +107,7 @@ fs.mkdirSync(out, { recursive: true });
         await page.goBack();
         await button('Review ' + move).click();
         await page.locator('.guided-board').waitFor();
+        await checkBoard('review move');
         assert.equal(
           (
             await page.locator('.guided-strip button.active').textContent()
@@ -95,32 +117,63 @@ fs.mkdirSync(out, { recursive: true });
         await page.goBack();
         await button('Explore from starting position').click();
         await page.locator('.guided-board').waitFor();
+        await checkBoard('explore');
         await page.goBack();
         await button('Start review').waitFor();
         await button('Start review').click();
         await page.locator('.guided-board').waitFor();
+        await checkBoard('start review');
         await noOverflow('guided');
-        await checkCoachingLines(page, { browserBack: true });
+        await button('Previous move').click();
+        await page
+          .locator('.guided-strip button.active', { hasText: 'Qh5' })
+          .waitFor();
+        await checkBoard('previous move');
+        await button('Next move').click();
+        await page
+          .locator('.guided-strip button.active', { hasText: move })
+          .waitFor();
+        await checkBoard('next move');
+        await button('Skills').click();
+        await page.getByRole('dialog', { name: 'Skills' }).waitFor();
+        await checkBoard('skills');
+        await page.goBack();
+        await button('More options').click();
+        await button('Flip board').click();
+        await page.locator('.guided[data-flipped="true"]').waitFor();
+        await checkBoard('black perspective');
+        const a1 = await button('a1 white r').boundingBox();
+        const h8 = await button('h8 black r').boundingBox();
+        assert.ok(a1.x > h8.x && a1.y < h8.y);
+        await button('More options').click();
+        await button('Flip board').click();
+        await page.locator('.guided[data-flipped="false"]').waitFor();
+        await checkCoachingLines(page, { browserBack: true, checkBoard });
+        await checkBoard('coaching lines');
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-guided.png`,
           fullPage: true,
         });
         await button('Retry mistake').click();
         await button('Exit retry').waitFor();
+        await checkBoard('retry');
         await button('Exit retry').click();
         await button('Retry mistake').waitFor();
+        await checkBoard('exit retry');
         await button('Retry mistake').click();
         await button('Reveal move').click();
         await page.getByText(/g6/).first().waitFor();
+        await checkBoard('reveal');
         await page.goBack();
         await button('Retry mistake').waitFor();
+        await checkBoard('back');
         await button('Retry mistake').click();
         await button('g7 black p').click();
         await button('g6').click();
         await page
           .getByText('Correct. You found the recommended move.')
           .waitFor();
-        const board = await page.locator('.guided-board').boundingBox();
+        const board = await checkBoard('retry solved');
         const controls = await page.locator('.guided-controls').boundingBox();
         assert.ok(
           board.y + board.height <= controls.y &&
@@ -128,10 +181,12 @@ fs.mkdirSync(out, { recursive: true });
         );
         await button('Move list').click();
         await page.getByRole('dialog', { name: 'Moves' }).waitFor();
+        await checkBoard('move list');
         await page.keyboard.press('Escape');
         await page
           .getByRole('dialog', { name: 'Moves' })
           .waitFor({ state: 'hidden' });
+        await checkBoard('move list closed');
         await button('More options').click();
         await button('Share').click();
         const shared = await page.evaluate(async () =>
@@ -140,6 +195,7 @@ fs.mkdirSync(out, { recursive: true });
         assert.ok(shared.includes('#g='), 'shared URL contains game');
         await page.goto(shared);
         await page.locator('.guided-board').waitFor();
+        await checkBoard('shared');
         await page.getByRole('button', { name: 'Back', exact: true }).click();
         await page
           .getByRole('heading', { name: 'Game Review', exact: true })

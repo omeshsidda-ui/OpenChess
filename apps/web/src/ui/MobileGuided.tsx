@@ -5,8 +5,12 @@ import {
   ChevronLeft,
   ChevronRight,
   List,
-  MoreHorizontal,
-  RotateCcw,
+  Settings,
+  BookOpen,
+  Star,
+  CircleStar,
+  Route,
+  Check,
 } from 'lucide-react';
 import { Piece } from './Piece';
 import { ReviewBoard } from './ReviewBoard';
@@ -14,6 +18,8 @@ import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import './mobile-guided.css';
 
 type Props = ReviewWorkspaceProps & {
+  flipped: boolean;
+  onSkills: () => void;
   onBack: () => void;
   onMoves: () => void;
   onNextKey: () => void;
@@ -21,7 +27,20 @@ type Props = ReviewWorkspaceProps & {
   hasNextKey: boolean;
 };
 
+const verdicts: Record<string, [string, React.ReactNode]> = {
+  book: ['a book move', <BookOpen size={15} />],
+  best: ['the best move', <Star size={15} fill="currentColor" />],
+  excellent: ['excellent', '!'],
+  good: ['a good move', <Check size={15} />],
+  inaccuracy: ['an inaccuracy', '?!'],
+  mistake: ['a mistake', '?'],
+  miss: ['a miss', '×'],
+  blunder: ['a blunder', '??'],
+};
+
 export function MobileGuided(p: Props) {
+  const bubble = React.useRef<HTMLDivElement>(null);
+  const moveStrip = React.useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{
     from: string;
@@ -37,6 +56,12 @@ export function MobileGuided(p: Props) {
   }, [node?.fen]);
   const index = p.mainline.indexOf(p.currentId);
   const review = p.review.moves[p.currentId];
+  const verdict = review && verdicts[review.label];
+  const temporary = Boolean(p.isRetrying || p.coachingReplay);
+  const show = p.coachingActions.find((action) => action.kind === 'played');
+  const best = p.coachingActions.find(
+    (action) => action.kind === 'alternative',
+  );
   const canRetry = Boolean(
     review?.bestMove &&
     review.loss != null &&
@@ -45,7 +70,8 @@ export function MobileGuided(p: Props) {
   );
   const pvMove = p.evaluation?.pv?.[0];
   const arrowMove =
-    !p.isRetrying &&
+    !temporary &&
+    canRetry &&
     pvMove &&
     chess
       .moves({ verbose: true })
@@ -68,18 +94,29 @@ export function MobileGuided(p: Props) {
     p.evaluation?.mate != null
       ? `#${p.evaluation.mate}`
       : p.evaluation?.cp != null
-        ? `${value > 0 ? '+' : ''}${value.toFixed(1)}`
+        ? `${value > 0 ? '+' : ''}${value.toFixed(2)}`
         : '—';
+  useEffect(() => {
+    bubble.current?.scrollTo(0, 0);
+  }, [p.currentId, p.notice, temporary]);
   useEffect(() => {
     setSelected(null);
     setPromotion(null);
   }, [p.currentId]);
-  useEffect(() => {
-    const strip = document.querySelector<HTMLElement>('.guided-strip');
+  React.useLayoutEffect(() => {
+    const strip = moveStrip.current;
     const button = strip?.querySelector<HTMLElement>('.active');
-    if (strip && button)
-      strip.scrollLeft =
-        button.offsetLeft - (strip.clientWidth - button.clientWidth) / 2;
+    if (!strip || !button) return;
+    const center = () =>
+      strip.scrollTo({
+        left: button.offsetLeft - (strip.clientWidth - button.clientWidth) / 2,
+        behavior: 'auto',
+      });
+    center();
+    const observer = new ResizeObserver(center);
+    observer.observe(strip);
+    observer.observe(button);
+    return () => observer.disconnect();
   }, [p.currentId, p.isRetrying, p.coachingReplay]);
   const previous = node.parentId;
   const next = node.children[0];
@@ -130,161 +167,149 @@ export function MobileGuided(p: Props) {
     }
   };
   return (
-    <div className={`guided ${p.theme}`} data-verdict={review?.label}>
+    <div
+      className={`guided ${p.theme}`}
+      data-verdict={review?.label}
+      data-flipped={p.flipped}
+    >
       <header className="guided-header">
         <button aria-label="Back" onClick={p.onBack}>
           <ArrowLeft size={20} />
         </button>
-        <div>
-          <strong>Game Review</strong>
-          {p.opening && <small>{p.opening}</small>}
-        </div>
+        <strong>Game Review</strong>
+        <button aria-label="Move list" onClick={p.onMoves} disabled={temporary}>
+          <List />
+        </button>
         <button
           aria-label="More options"
           onClick={p.onMore}
-          disabled={Boolean(p.coachingReplay)}
+          disabled={temporary}
         >
-          <MoreHorizontal size={22} />
+          <Settings />
         </button>
       </header>
-      <div className="guided-body">
-        <section className="guided-coach">
-          <div className="coach-bubble">
-            <div className="guided-coach-title">
-              <div>
-                <strong>
-                  {p.coachingReplay
-                    ? p.coachingReplay.title
-                    : p.isRetrying
-                      ? p.isReplaying
-                        ? 'Replay punishment'
-                        : 'Find a better move'
-                      : review
-                        ? review.label[0].toUpperCase() + review.label.slice(1)
-                        : 'Starting position'}
-                  {!p.isRetrying && !p.coachingReplay && node?.san
-                    ? ` · ${node.san}`
-                    : ''}
-                </strong>
-              </div>
-              {review?.loss != null &&
-                review.loss > 0 &&
-                review.label !== 'book' &&
-                !p.isRetrying &&
-                !p.coachingReplay && (
-                  <b>−{Math.abs(review.loss).toFixed(1)} pp</b>
-                )}
-            </div>
-            <p role="status" aria-live="polite">
-              {p.coachingReplay
-                ? `${p.coachingReplay.source === 'engine' ? 'Engine line' : 'Verified line'} · ${node.san}`
-                : p.notice ||
-                  (p.isRetrying
-                    ? 'Select a piece, then choose a square.'
-                    : review?.coach ||
-                      'Step through your game to discover the moments that mattered.')}
-            </p>
-          </div>
-          {!p.isRetrying &&
-            !p.coachingReplay &&
-            p.coachingActions.length > 0 && (
-              <div className="coaching-actions">
-                {p.coachingActions.map(({ label, onClick }) => (
-                  <button key={label} onClick={onClick}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-        </section>
-        <div className="guided-eval">
-          <span>BLACK</span>
-          <div className="guided-eval-track">
-            <div
-              style={{
-                width: `${Math.max(3, Math.min(97, 50 + (value / 6) * 100))}%`,
-              }}
-            />
-          </div>
-          <strong>{valueLabel}</strong>
-          <span>WHITE</span>
-        </div>
-        <div className="guided-player">
-          <span className="guided-avatar black-avatar" />
-          <strong>{p.black || 'Black'}</strong>
-          <small>BLACK</small>
-        </div>
-        <ReviewBoard
-          className="guided-board"
-          chess={chess}
-          move={node.uci}
-          parentFen={node.parentId ? p.nodes[node.parentId]?.fen : undefined}
-          badge={
-            review?.label === 'blunder'
-              ? '??'
-              : review?.label === 'mistake'
-                ? '?'
-                : '•'
-          }
-          arrow={arrowMove}
-          locked={Boolean(p.isReplaying || promotion)}
-          selected={selected}
-          destinations={legal}
-          onSquare={squareClick}
-          onDrop={attemptMove}
-          showRanks
+      <div className="guided-eval" aria-label="Position evaluation">
+        <div
+          style={{
+            width: `${Math.max(3, Math.min(97, 50 + (value / 6) * 100))}%`,
+          }}
         />
-        <div className="guided-player white">
-          <span className="guided-avatar white-avatar" />
-          <strong>{p.white || 'White'}</strong>
-          <small>WHITE</small>
-        </div>
-        {!p.isRetrying && !p.coachingReplay && (
-          <div className="guided-scrubber">
-            <button
-              aria-label="Previous move"
-              disabled={!previous}
-              onClick={() => previous && p.onNavigate(previous)}
-            >
-              <ChevronLeft size={19} />
-            </button>
-            <div className="guided-strip">
-              {p.mainline
-                .slice(
-                  Math.max(1, index - 3),
-                  Math.min(p.mainline.length, Math.max(1, index) + 4),
-                )
-                .map((id) => {
-                  const item = p.nodes[id];
-                  const parent = p.nodes[item.parentId!];
-                  return (
-                    <button
-                      key={id}
-                      className={id === p.currentId ? 'active' : ''}
-                      onClick={() => p.onNavigate(id)}
-                    >
-                      <small>
-                        {parent.fen.split(' ')[5]}
-                        {parent.fen.split(' ')[1] === 'w' ? '.' : '...'}
-                      </small>{' '}
-                      {item?.san}
-                    </button>
-                  );
-                })}
-              {index < 0 && (
-                <button className="active">Variation · {node?.san}</button>
-              )}
-            </div>
-            <button
-              aria-label="Next move"
-              disabled={!next}
-              onClick={() => next && p.onNavigate(next)}
-            >
-              <ChevronRight size={19} />
-            </button>
-          </div>
-        )}
+        <strong data-black={value < 0}>{valueLabel}</strong>
       </div>
+      <section className="guided-coach">
+        <div className="coach-bubble" ref={bubble} tabIndex={0}>
+          <div className="guided-coach-title">
+            {!temporary && verdict && <i aria-hidden="true">{verdict[1]}</i>}
+            <strong>
+              {p.coachingReplay?.title ??
+                (p.isRetrying
+                  ? p.isReplaying
+                    ? 'Replay punishment'
+                    : chess.turn() === 'w'
+                      ? 'White to move'
+                      : 'Black to move'
+                  : verdict
+                    ? `${node.san} is ${verdict[0]}`
+                    : (node.san ?? 'Starting position'))}
+            </strong>
+            {valueLabel !== '—' && !temporary && <b>{valueLabel}</b>}
+          </div>
+          <p role="status" aria-live="polite">
+            {p.coachingReplay
+              ? `${p.coachingReplay.source === 'engine' ? 'Engine line' : 'Verified line'} · ${node.san}`
+              : p.notice ||
+                (p.isRetrying
+                  ? 'Select a piece, then choose a square.'
+                  : review?.coach ||
+                    'Step through your game to discover the moments that mattered.')}
+          </p>
+        </div>
+      </section>
+      <ReviewBoard
+        className="guided-board"
+        chess={chess}
+        move={node.uci}
+        parentFen={node.parentId ? p.nodes[node.parentId]?.fen : undefined}
+        badge={!temporary && verdict?.[1]}
+        flipped={p.flipped}
+        arrow={arrowMove}
+        locked={Boolean(p.isReplaying || promotion)}
+        selected={selected}
+        destinations={legal}
+        onSquare={squareClick}
+        onDrop={attemptMove}
+        showRanks
+      />
+      {temporary && (
+        <div className="guided-context">
+          {p.coachingReplay ? p.coachingReplay.title : 'Retry'} ·{' '}
+          {chess.turn() === 'w' ? p.white || 'White' : p.black || 'Black'}
+        </div>
+      )}
+      {!temporary && (
+        <div className="guided-scrubber">
+          <button
+            aria-label="Previous move"
+            disabled={!previous}
+            onClick={() => previous && p.onNavigate(previous)}
+          >
+            <ChevronLeft size={19} />
+          </button>
+          <div className="guided-strip" ref={moveStrip}>
+            {p.mainline
+              .slice(
+                Math.max(1, index - 3),
+                Math.min(p.mainline.length, Math.max(1, index) + 4),
+              )
+              .map((id) => {
+                const item = p.nodes[id];
+                const parent = p.nodes[item.parentId!];
+                return (
+                  <button
+                    key={id}
+                    className={id === p.currentId ? 'active' : ''}
+                    onClick={() => p.onNavigate(id)}
+                  >
+                    <small
+                      className={
+                        parent.fen.split(' ')[1] === 'b'
+                          ? 'guided-black-number'
+                          : undefined
+                      }
+                    >
+                      {parent.fen.split(' ')[5]}
+                      {parent.fen.split(' ')[1] === 'w' ? '.' : '...'}
+                    </small>{' '}
+                    {item.san && /^[KQRBN]/.test(item.san) ? (
+                      <span className="guided-san">
+                        <span className="guided-figurine">
+                          {item.san[0]}
+                          <Piece
+                            type={item.san[0]}
+                            color={p.theme === 'dark' ? 'w' : 'b'}
+                          />
+                        </span>
+                        {item.san.slice(1)}
+                      </span>
+                    ) : (
+                      item.san
+                    )}
+                  </button>
+                );
+              })}
+            {index < 0 && (
+              <button className="active">Variation · {node?.san}</button>
+            )}
+          </div>
+          <button
+            aria-label="Next move"
+            disabled={!next}
+            onClick={() => next && p.onNavigate(next)}
+          >
+            <ChevronRight size={19} />
+          </button>
+        </div>
+      )}
       <nav className="guided-controls" aria-label="Review controls">
         {p.coachingReplay ? (
           <>
@@ -319,20 +344,43 @@ export function MobileGuided(p: Props) {
           </>
         ) : (
           <>
+            <button className="guided-tool" onClick={p.onSkills}>
+              <Star fill="currentColor" />
+              Skills
+            </button>
+            <button
+              className="guided-tool"
+              aria-label="Show consequence"
+              disabled={!show}
+              onClick={show?.onClick}
+            >
+              <Route />
+              Show
+            </button>
+            <button
+              className="guided-tool"
+              aria-label="Show better line"
+              disabled={!best}
+              onClick={best?.onClick}
+            >
+              <CircleStar />
+              Best
+            </button>
             {canRetry && (
-              <button className="guided-primary" onClick={p.onRetry}>
-                <RotateCcw size={16} /> Retry mistake
+              <button
+                className="guided-primary"
+                aria-label="Retry mistake"
+                onClick={p.onRetry}
+              >
+                Retry
               </button>
             )}
             <button
-              className={canRetry ? 'guided-secondary' : 'guided-primary'}
+              className={canRetry ? 'guided-skip' : 'guided-primary'}
+              aria-label={p.hasNextKey ? 'Next key move' : 'Finish review'}
               onClick={p.onNextKey}
             >
-              {p.hasNextKey ? 'Next key move' : 'Finish review'}{' '}
-              <ChevronRight size={17} />
-            </button>
-            <button aria-label="Move list" onClick={p.onMoves}>
-              <List size={19} />
+              {canRetry ? <ChevronRight /> : p.hasNextKey ? 'Next' : 'Finish'}
             </button>
           </>
         )}

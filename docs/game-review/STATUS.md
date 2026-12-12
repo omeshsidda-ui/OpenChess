@@ -4,6 +4,12 @@
 
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Track platform-specific gaps in [screen comparisons](parity/screens.md). Full parity remains unverified.
 
+## 2026-12-12 · Fixed mobile reviewer
+
+The [guided review comparison](parity/screens.md#s3-guided-review-comparison--12-december-2026) records the board geometry and remaining differences. S3–S5 keep a fixed square while feedback, moves and actions change. Skills exposes the existing move explanation and opening. Show and Best replay available lines. The options sheet supports flipping the board. No grading changes.
+
+Passed typecheck, 29 tests, license check, production build, desktop and mobile Chromium suites. The mobile suite checks identical board rectangles at 375 × 667 and 390 × 844 through navigation, flipping, coaching lines, retry, sheets and Back. Also checked 320 × 568 and 667 × 375 in light mode. Next, verify Safari safe areas on a phone and compare reference mistake, replay and retry states. Skill grading remains open.
+
 ## 2026-12-11 · Mobile Game Review summary
 
 The [summary comparison](parity/screens.md#s2-summary-comparison--11-december-2026) records the new reference and gaps. The coach highlights the highest-loss turning point when available. The filled graph, comparison columns, expandable grades, key moves and game counts reuse existing analysis. No scoring changes.

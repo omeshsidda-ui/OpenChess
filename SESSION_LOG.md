@@ -96,3 +96,9 @@
 - Reworked S2 only using the supplied summary references and bundled coach and pawn artwork. Updated the design captures and coverage notes. AGY assisted with the key moment and browser Back regression test.
 - Node 24 and pnpm 11.25.0 passed typecheck, 29 tests, license checks, production build and both Chromium suites on the subpath. Checked both themes and the expanded table. Vite still reports large chunks.
 - The games in the references differ. Same-game scoring comparison, physical Safari, Brilliant, Great, Skills, Game Rating and advanced grades remain open. The two secondary Vercel projects previously expected public instead of apps/web/dist. Verify the main open-chess deployment separately.
+
+## 2026-12-12 · Guided mobile reviewer preview
+
+- Reworked S3–S5 around a fixed board, evaluation bar, coach, move strip and bottom actions. Kept react-chessboard and local art. Added Flip board and a Skills detail sheet. AGY supplied the initial board geometry assertions. Added replay, Skills, perspective and long feedback checks.
+- Passed Node 24 typecheck, 29 tests, license checks, build and desktop and mobile Chromium suites under /OpenChess/. Verified 1.e4 from Black’s side and a reconstructed 5.Bd2. The 375px board stayed fixed during a separate frame-by-frame navigation and long-text check. Vite still reports large bundles.
+- Owner approved publishing this reviewer directly to main. Physical Safari, full Skills grading and direct reference comparisons for mistakes and retry remain open.

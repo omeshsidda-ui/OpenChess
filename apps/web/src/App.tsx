@@ -76,6 +76,7 @@ export default function App() {
   const [isImportOpen, setImportOpen] = useState(false);
   const [retry, setRetry] = useState<Retry>();
   const [lineReplay, setLineReplay] = useState<LineReplay>();
+  const [flipped, setFlipped] = useState(false);
   const [notice, setNotice] = useState('');
   const analysis = useAnalysis(demoEvaluations());
   const saved = useLiveQuery(
@@ -165,6 +166,7 @@ export default function App() {
     activeGame.current = id;
     setGame({ id, pgn, source: entry?.source });
     setTree(parsed);
+    setFlipped(false);
     setLineReplay(undefined);
     setCurrentId(selected.id);
     setRetry(undefined);
@@ -474,14 +476,15 @@ export default function App() {
   const preview = lineReplay?.position ?? attempt?.position;
   const lines = report.moves[current.id]?.lines;
   const coachingActions = [
-    { label: 'Show consequence', title: 'Played move', line: lines?.played },
+    { kind: 'played' as const, label: 'Show consequence', title: 'Played move', line: lines?.played },
     {
+      kind: 'alternative' as const,
       label: 'Show better line',
       title: 'Better line',
       line: lines?.alternative,
     },
-  ].flatMap(({ label, title, line }) =>
-    line ? [{ label, onClick: () => showCoachingLine(title, line) }] : [],
+  ].flatMap(({ kind, label, title, line }) =>
+    line ? [{ kind, label, onClick: () => showCoachingLine(title, line) }] : [],
   );
   const retryAction = attempt
     ? {
@@ -597,6 +600,8 @@ export default function App() {
         <MobileGuided
           {...props}
           onBack={lineReplay ? closeCoachingLine : () => flow.back('summary')}
+          flipped={flipped}
+          onSkills={() => flow.visit({ screen: 'guided', overlay: 'skills' })}
           onMoves={() => flow.visit({ screen: 'guided', overlay: 'moves' })}
           onMore={more}
           hasNextKey={Boolean(nextKey)}
@@ -604,10 +609,17 @@ export default function App() {
         />
       )}
       {flow.mobile &&
-        (flow.route.overlay === 'moves' || flow.route.overlay === 'more') && (
+        (flow.route.overlay === 'moves' ||
+          flow.route.overlay === 'more' ||
+          flow.route.overlay === 'skills') && (
           <MobileSheet
             {...props}
             kind={flow.route.overlay}
+            onFlip={
+              flow.route.screen === 'guided'
+                ? () => setFlipped((value) => !value)
+                : undefined
+            }
             onNavigate={navigate}
             onClose={() => flow.back(flow.route.screen)}
           />

@@ -28,6 +28,12 @@ A second set of portrait screenshots shows OpenChess before the update (1–2) a
 
 The [updated summary](../../design/screens/summary.png) and [expanded breakdown](../../design/screens/summary-expanded.png) show the Scholar’s Mate sample in Chromium at 390 × 844. The coach, graph, player columns, centered move badges and fixed action follow the reference. OpenChess uses local pawn artwork, outlines the higher accuracy and shows a turning point explanation. The chart shortcut opens the starting position and the gear opens review options. Skills, Brilliant, Great, game rating and phase grades remain gaps. The lower section shows key moves and observed game counts. No locked stats or new game action.
 
+## S3 guided review comparison · 12 December 2026
+
+The supplied reference shows 1.e4 from Black’s perspective in dark portrait mode. The 625 × 1280 image places the board at y=367, equivalent to 229px at 390px wide. The [Chromium capture](../../design/screens/guided-book.png) at 390 × 799 places the 390px square at y=229. The reference platform, tier, build and full game are unknown. The sample shares the position and orientation. Its score is +0.09 versus +0.38 in the reference. The coach, piece artwork, wording and move list shortcut differ. Skills shows available move details only. Timing and gestures remain unverified against the reference.
+
+The paired OpenChess screenshot shows 5.Bd2 from White’s perspective. Reconstructed 1.e4 d5 2.exd5 Qxd5 3.Nc3 Qa5 4.d4 c5 5.Bd2 cxd4 6.Nb5 for layout testing. At 375 × 667 the board remained at x=0, y=166.6875 with side 375 through the first nine plies, the move list, Back and injected long feedback. The suggested reply varied from the old screenshot. This comparison does not establish scoring parity.
+
 ## Initial evidence
 
 | Surface | Chess.com evidence | OpenChess evidence |
@@ -45,7 +51,7 @@ Games/import (S1) → loading/summary (S2) → guided decision (S3) → retry (S
 | --- | --- | --- |
 | S1 Entry · F01, F16 | Game list, import dialog, provider or PGN/FEN. Open selected game. | Reject malformed input with a reason; keep input editable. Cancel restores focus to opener. |
 | S2 Summary · F02–F07, F14–F15 | Players, opening, progress, accuracy, graph, move breakdown and key moments. Start review. Mark phase/rating extensions as proposed. | Display missing values distinctly. Cancellation or superseding game cannot inherit stale results. Key selection opens the exact ply. |
-| S3 Guided · F04–F11 | Move and verdict, one-line consequence, board with orientation and player labels, move strip, primary action. Retry on a teachable mistake. | No key moments: still step manually. Terminal position: stop forward movement. Legal lines must start from the displayed FEN. |
+| S3 Guided · F04–F11 | Move and verdict, one-line consequence, board with orientation, player details in Skills, move strip, primary action. Retry on a teachable mistake. | No key moments: still step manually. Terminal position: stop forward movement. Legal lines must start from the displayed FEN. |
 | S4 Retry · F10–F11 | Position immediately before mistake, instruction, move input, optional reveal. Preserve reviewed ply. | Invalid move, losing alternative, successful equivalent, promotion, reveal and exit have distinct feedback. Browser Back restores S3. |
 | S5 Explore · F07, F09, F13 | Move list or side line; select or play legal move. Support keyboard stepping and touch targets. | Close overlay without losing context; expose a clear route back to mainline. Verify aria names and focus restoration. |
 | S6 Finish/reopen · F12, F17 | Summary, saved game; proposed practice continuation. | Reopen with old saved format or no cached evaluations. Clarify which information travels in a share link. |

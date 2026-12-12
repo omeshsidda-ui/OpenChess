@@ -56,7 +56,11 @@ export type ReviewWorkspaceProps = {
   notice?: string;
   isRetrying?: boolean;
   isReplaying?: boolean;
-  coachingActions: readonly { label: string; onClick: () => void }[];
+  coachingActions: readonly {
+    kind: 'played' | 'alternative';
+    label: string;
+    onClick: () => void;
+  }[];
   coachingReplay?: {
     title: string;
     source: 'engine' | 'checkmate' | 'tablebase';

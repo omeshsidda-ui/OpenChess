@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { Moon, Play, Share2, Sun, Upload, X } from 'lucide-react';
+import { ArrowUpDown, Moon, Play, Share2, Sun, Upload, X } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import './mobile-sheet.css';
 
 export type MobileSheetProps = ReviewWorkspaceProps & {
-  kind: 'moves' | 'more';
+  kind: 'moves' | 'more' | 'skills';
+  onFlip?: () => void;
   onClose: () => void;
 };
 
@@ -19,6 +20,7 @@ export function MobileSheet(p: MobileSheetProps) {
     };
   }, []);
 
+  const grade = p.review.moves[p.currentId];
   const rootId = p.mainline[0];
   const running = ['sweeping', 'refining'].includes(p.analysisStatus || '');
   const act = (action: () => void) => {
@@ -87,7 +89,13 @@ export function MobileSheet(p: MobileSheetProps) {
     >
       <div className="mobile-sheet-handle" aria-hidden="true" />
       <div className="mobile-sheet-header">
-        <h2 id="mobile-sheet-title">{p.kind === 'moves' ? 'Moves' : 'More'}</h2>
+        <h2 id="mobile-sheet-title">
+          {p.kind === 'moves'
+            ? 'Moves'
+            : p.kind === 'skills'
+              ? 'Skills'
+              : 'More'}
+        </h2>
         <button
           type="button"
           className="mobile-sheet-close"
@@ -115,8 +123,36 @@ export function MobileSheet(p: MobileSheetProps) {
             </ol>
           )}
         </div>
+      ) : p.kind === 'skills' ? (
+        <div className="mobile-sheet-scroll">
+          <strong>
+            {p.white} vs {p.black}
+          </strong>
+          {p.opening && <p>{p.opening}</p>}
+          {grade && (
+            <>
+              <h3>
+                {p.nodes[p.currentId].san} · {grade.label}
+              </h3>
+              <p>{grade.coach}</p>
+              {grade.loss != null &&
+                grade.loss > 0 &&
+                grade.label !== 'book' && (
+                  <p>
+                    Winning chances dropped by {grade.loss.toFixed(1)}{' '}
+                    percentage points.
+                  </p>
+                )}
+            </>
+          )}
+        </div>
       ) : (
         <div className="mobile-sheet-actions">
+          {p.onFlip && (
+            <button type="button" onClick={() => act(p.onFlip!)}>
+              <ArrowUpDown size={19} /> Flip board
+            </button>
+          )}
           <button type="button" onClick={() => act(p.onShare)}>
             <Share2 size={19} /> Share
           </button>
