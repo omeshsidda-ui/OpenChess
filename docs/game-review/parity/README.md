@@ -1,5 +1,7 @@
 # Game Review parity research
 
+For the next implementation session, start with the [current handoff](../NEXT-SESSION.md). Keep historical observations tied to their original builds.
+
 The [December 12 reference](../reference/README.md) expands this catalog with 80 individual checks, source conflicts, matched trials and a refreshed [implementation comparison](../reference/comparison.md).
 
 Start with the [shipped behavior](../STATUS.md), [screen comparisons](screens.md) and [current implementation map](implementation-map.md). The 10 December investigation below predates the mobile redesign, coaching replay and expanded drawing fixtures.

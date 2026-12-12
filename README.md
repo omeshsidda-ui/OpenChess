@@ -4,7 +4,7 @@ Our first priority is full parity with Chess.com’s paid Game Review, screen by
 
 OpenChess is an MIT-licensed chess review workspace that runs as a static web app. Import a game, find a turning point, replay the engine’s line, and retry a mistake. No account is required.
 
-OpenChess is independent and unaffiliated with Chess.com or Lichess.
+OpenChess is independent and unaffiliated with Chess.com or Lichess. Contributors can explore the [feature comparison](docs/game-review/reference/comparison.md) and [next engineering task](docs/game-review/NEXT-SESSION.md).
 
 ## Recent games
 
@@ -12,9 +12,9 @@ Choose a provider and enable **Remember on this device** before finding games. [
 
 ## On a phone
 
-Start with a sample game or choose Chess.com, Lichess or PGN / FEN. The summary shows accuracy and key moments. Tap **Start review** to try the moves yourself. **Continue Review** returns to your last reviewed mainline move in this browser. Use **My Games** to search saved games or copy a PGN.
+Start with a sample game or choose Chess.com, Lichess or PGN / FEN. The summary shows accuracy by phase, sample counts and key moments. Tap **Start review** to try the moves yourself. **Continue Review** returns to your last reviewed mainline move in this browser. Use **My Games** to search saved games or copy a PGN.
 
-Tap a chart marker or key moment to visit that move. In guided review, use the arrows to step through moves and **Next** to jump to a key moment. **Show** and **Best** replay available lines. **Retry** lets you play from the position before a mistake. **Skills** shows the move explanation and game details. Use the gear to flip the board. The board stays in place while the feedback and controls change.
+Tap a chart marker or key moment to visit that move. In guided review, use the arrows to step through moves and **Next** to jump to a key moment. **Show** and **Best** replay available lines. **Retry** lets you play from the position before a mistake. Try either of the two hints or reveal the move. **Skills** shows the move explanation and game details. Use the gear to flip the board. The board stays in place while the feedback and controls change.
 
 [Home](docs/design/screens/home.png) · [Summary](docs/design/screens/summary.png) · [Guided review](docs/design/screens/guided.png) · [Retry](docs/design/screens/guided-retry.png) · [All mobile screens](docs/design/README.md)
 

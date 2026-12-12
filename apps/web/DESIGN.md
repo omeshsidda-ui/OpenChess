@@ -66,9 +66,10 @@ Use square board corners, circular move badges, softly rounded controls and grou
 
 ## Components
 
-- **Library** uses Home, My Games and Settings. Keep the review action above the tabs and preserve sample and resume states.
+- **Library** uses Home, My Games and Settings. Keep the review action above the tabs and preserve sample and resume states. Distinguish the optional recent feed from saved games.
 - **Summary** uses a filled chart, aligned player columns, colored move counts and a fixed Start review action.
-- **Reviewer** keeps the evaluation above the coach. Show individual moves in the strip and learning actions below. The board stays mounted while controls change.
+  Keep phase accuracy aligned with its sample count.
+- **Reviewer** keeps the evaluation above the coach. Show individual moves in the strip and learning actions below. Keep the board mounted and fixed through both hints, Reveal and replay.
 - **Sheets** use a clear title, close control and keyboard-accessible actions. Return to the underlying position on dismissal.
 
 ## Do's and Don'ts

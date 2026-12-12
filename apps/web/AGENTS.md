@@ -10,9 +10,12 @@ Paths below are relative to `apps/web/src`. Update the affected surface and pres
 | --- | --- | --- |
 | Game, route and history | `App.tsx`, `useMobileFlow.ts` | Share the game, selected move, analysis, theme and retry state. Mobile applies through 680 CSS px. Use the existing route and overlay history for Back. |
 | Home, history, settings, resume | `ui/MobileGames.tsx`, `ui/mobile-games.css` | Preserve library tabs, source shortcuts, game options and board preferences. Keep the final row reachable above the footer. |
+| Recent games | `useRecentGames.ts`, `ui/RecentGames.tsx` | Keep remembered usernames optional, cached feeds separate from history and PGN recovery available. |
+| Analysis | `useAnalysis.ts` | Preserve cancellation and provider scores. See the [engine contract](../../packages/engine-uci/README.md) for played lines. |
+| Phase accuracy | `ui/PhaseAccuracy.tsx` | Share counts and missing values across layouts. |
 | Import | `ImportDialog.tsx`, `import.css` | Keep validation, provider errors and return navigation usable with touch and keyboard. |
 | Summary | `ui/MobileSummary.tsx`, `ui/mobile-summary.css` | Distinguish severity-ranked moments from chronological review. Preserve missing values, chart gaps, exact-ply selection and the fixed Start review button. |
-| Guided review and retry | `ui/MobileGuided.tsx`, `ui/mobile-guided.css` | Keep score, explanation, board, strip and actions in separate tracks. Bind Show and Best by coaching action kind. |
+| Guided review and retry | `ui/MobileGuided.tsx`, `ui/mobile-guided.css` | Keep score, explanation, board, strip and actions in separate tracks. Keep the board fixed through both hints and Reveal. Bind Show and Best by coaching action kind. |
 | Moves, Skills and More | `ui/MobileSheet.tsx`, `ui/mobile-sheet.css` | Use dialog semantics and the existing history overlay. Skills displays existing review data. Flip board changes orientation only. |
 | Board in both layouts | `ui/ReviewBoard.tsx`, `ui/BoardArrow.tsx`, `ui/Piece.tsx` | Keep react-chessboard as the renderer. Preserve legal drag, tap, keyboard, promotion, arrow alignment and motion preferences. |
 | Desktop | `ui/ReviewWorkspace.tsx`, `ui/review.css` | Keep the board, analysis and review usable together. Exercise desktop after shared component changes. |

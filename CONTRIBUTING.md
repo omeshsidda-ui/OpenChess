@@ -13,7 +13,7 @@ Open `http://localhost:3000`. The demo provides a local game for trying the revi
 
 Read the [web guide](apps/web/AGENTS.md) and compare the relevant [approved screen](docs/design/README.md) before editing. Use the [web design system](apps/web/DESIGN.md) and existing components. Keep the guided board at the same coordinates and size across changes to coaching, controls and overlays. Update affected captures from the running app with deterministic data.
 
-For review changes, read the [review guide](docs/game-review/README.md) and [status](docs/game-review/STATUS.md). Update the handoff with checks, evidence and remaining gaps. Preserve the distinction between a working interface and a validated chess judgment.
+For review changes, start with the [engineering handoff](docs/game-review/NEXT-SESSION.md) and read the [review guide](docs/game-review/README.md) and [status](docs/game-review/STATUS.md). Update the handoff with checks, evidence and remaining gaps. Preserve the distinction between a working interface and a validated chess judgment.
 
 ## Verify changes
 

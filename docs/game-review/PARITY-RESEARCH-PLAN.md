@@ -1,5 +1,7 @@
 # Chess.com Game Review parity research plan
 
+Resume from the [indexed checks](reference/README.md) and [matched trials](reference/trials.md). Check [current status](STATUS.md) before collecting more evidence.
+
 ## Outcome and scope
 
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Record platform and tier differences and adjacent dependencies. Measure feature coverage, screen and interaction fidelity, chess correctness and teaching quality separately. Keep beyond-parity ideas in a separate backlog.

@@ -147,3 +147,9 @@
 - Used six scoped AGY Hydrogen passes for research and adversarial review, with at most two concurrent jobs on the two-CPU VPS. Checked original pages independently and rejected untraceable links and an illegal proposed chess line.
 - Added the [research handoff](docs/game-review/reference/README.md), 80 checks in 17 families, ten label definitions, platform and settings differences, source conflicts, coaching and Skills, a matched-game workbook and a comparison against d40487a. Updated the existing inventory and corrected stale guidance.
 - Checked local links and anchors, IDs, table shapes, whitespace and the pinned 130-ply PGN including five parent FENs. Replayed tactical controls using chess.js on Node 24. Documentation only. No application changes, new paid walkthrough or native-device session. Next collect matched results and verify distinct candidate moves before calibrating special grades.
+
+## 2026-12-12 · Fresh-session context
+
+- Linked the [handoff and prompt](docs/game-review/NEXT-SESSION.md) from the project and review guides. Updated web and engine guidance for recent games, phase counts, retry hints and played-move comparisons.
+- Checked the refinement and grading paths, local Markdown targets and anchors, 80 indexed checks across 17 families and whitespace. Documentation only. No local runtime tests or app changes.
+- Next measure distinct alternatives and defenses at a common completed depth. Matched paid results, physical Safari and live provider checks remain open.

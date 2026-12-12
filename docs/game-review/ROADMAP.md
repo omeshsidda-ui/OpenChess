@@ -4,6 +4,8 @@ Our first priority is full parity with Chess.com’s paid Game Review, screen by
 
 Use the [reference index](reference/README.md) for the evidence behind each milestone. The [ordered engineering handoff](reference/comparison.md#engineering-order) starts with distinct alternatives, including stronger defenses to apparent sacrifices. Capture a matched paid run before claiming any milestone equivalent.
 
+See the [next engineering task](NEXT-SESSION.md#first-engineering-task) for the first three proposed commits and acceptance cases.
+
 ## First milestone · Paid review experience
 
 Document each [screen and transition](parity/screens.md) by platform, including failures and recovery. Compare matching games and positions, close verified gaps, and publish remaining differences against the [four scorecards](parity/evaluation.md). Require evidence for each claimed match and verify the whole flow without payment or sign-in. Keep improvements beyond the reference in a separate backlog.

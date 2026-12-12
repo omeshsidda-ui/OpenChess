@@ -6,6 +6,8 @@ For frontend changes, read the [web guide](apps/web/AGENTS.md), [approved screen
 
 ## Game Review work
 
+For a fresh session, use the [engineering handoff](docs/game-review/NEXT-SESSION.md) to locate the current task, tests and open questions. Reconcile it with [status](docs/game-review/STATUS.md) and main. Consult the [feature comparison](docs/game-review/reference/comparison.md) for evidence by feature. Refresh the handoff when priorities change.
+
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota.
 
 Target every player-facing feature, including screen order, layout, visual hierarchy, controls, gestures, animation, feedback, analysis, coaching and retry outcomes. Follow the [parity research plan](docs/game-review/PARITY-RESEARCH-PLAN.md) to compare the same game and state on each platform. Document gaps and unknowns. Defer enhancements beyond parity. Implement independently with original or appropriately licensed assets and preserve third-party notices.

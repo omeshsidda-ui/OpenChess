@@ -8,7 +8,9 @@ Deliver every player-facing capability of paid Chess.com Game Review in free, MI
 
 The [reference library](reference/README.md) indexes 80 checks across 17 families, including ten grades, settings, Skills, Takeaways and course deviations. [Comparison at d40487a](reference/comparison.md) separates source inspection from matched behavior. The earlier release checks below describe the app. This documentation pass checked primary sources, links, feature IDs, PGN plies, FENs and legal variations. No app changes or new paid session.
 
-**Next task.** Capture the [same game and branch trials](reference/trials.md) at matched settings. For engineering, establish distinct candidate and defensive lines before fitting special labels. The current paired score may compare the best move to itself. [Judgment controls](reference/judgments.md) separate published limits from missing rating calibration, sacrifice thresholds and grade precedence.
+**Next engineering task.** Follow the [handoff and acceptance examples](NEXT-SESSION.md) to establish distinct candidate and defensive lines before fitting special labels. In parallel, capture the [same game and branch trials](reference/trials.md) at matched settings when paid access is available. The current paired score may compare the best move to itself. [Judgment controls](reference/judgments.md) separate published limits from missing rating calibration, sacrifice thresholds and grade precedence.
+
+**Verified baseline.** [Runtime CI at d40487a](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48924258769) passed with 59 tests and both Chromium suites, including PGN recovery. [Research CI at cc06da9](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48929135406) and deployment passed. Counts below belong to their respective releases.
 
 ## Shipped baseline
 

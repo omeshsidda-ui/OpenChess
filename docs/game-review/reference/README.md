@@ -2,6 +2,8 @@
 
 **12 December 2026 · 17 feature families · 80 indexed checks · 10 move labels**
 
+For implementation, use the [engineering handoff](../NEXT-SESSION.md) and check [current status](../STATUS.md) for changes since this snapshot.
+
 This is a public-evidence specification for an independent, free chess reviewer. It combines publisher material, earlier screenshot observations, a source inspection of OpenChess at [d40487a](https://github.com/omeshsidda-ui/OpenChess/tree/d40487ae05fb8345c30dc3640818d8bacb6716fb) and reproducible chess controls. The count includes unanswered tests and adjacent handoffs. It is not a percentage complete. **No signed-in paid end-to-end walkthrough or proprietary calibration was obtained.**
 
 ## Start here next session

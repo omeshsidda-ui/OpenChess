@@ -12,13 +12,13 @@ At **680 CSS px and below**, the app uses separate library, summary and guided s
 
 | State | OpenChess captures | What to preserve |
 | --- | --- | --- |
-| S1 · Home | [First visit](screens/home.png) · [Resume](screens/resume.png) | Centered wordmark, illustrated review action, three import shortcuts, then samples or recent games. Continue Review restores the last mainline ply. Keep the final row clear of the fixed Review a Game button and tabs. |
+| S1 · Home | [First visit](screens/home.png) · [Resume](screens/resume.png) · [Recent](screens/recent.png) | Centered wordmark, illustrated review action, three import shortcuts, then samples or recent games. Continue Review restores the last mainline ply. Keep the final row clear of the fixed Review a Game button and tabs. |
 | S1 · My Games | [Game History](screens/history.png) · [Options](screens/options.png) | Searchable paired player rows, per-side accuracy when available, result and overflow actions. Confirm deletion. |
 | S1 · Import | [PGN / FEN](screens/import.png) · [Provider selection](screens/select.png) | Keep the chosen source, editable input, upload and paste actions, errors and game selection together. Preserve the screen beneath the dialog. |
 | S1 · Settings | [Settings](screens/settings.png) · [Board](screens/board.png) | Group preferences. Preview board colors and honor coordinates, animation, last-move and legal-move preferences. |
-| S2 · Game Review | [Summary](screens/summary.png) · [Expanded](screens/summary-expanded.png) | Coach and evaluation graph first. Align White and Black across players, accuracy, grades and game stats. Keep Start review visible while content scrolls. |
+| S2 · Game Review | [Summary](screens/summary.png) · [Expanded](screens/summary-expanded.png) | Coach and evaluation graph first. Align White and Black across players, accuracy, grades, phase accuracy with sample counts and game stats. Keep Start review visible while content scrolls. |
 | S3 · Guided | [Book move from Black’s side](screens/guided-book.png) · [Blunder](screens/guided.png) | Back, centered title, move list and options. Score inside the evaluation bar, verdict and coach above the board, centered notation and actions below. |
-| S4–S5 · Practice and exploration | [Retry](screens/guided-retry.png) · [Moves](screens/moves.png) | Replace the controls in place. Preserve the originating move across temporary lines, retry and dismissing a sheet. Selecting another move intentionally changes the position. |
+| S4–S5 · Practice and exploration | [Retry](screens/guided-retry.png) · [Moves](screens/moves.png) | Replace the controls in place through both hints and Reveal. Preserve the originating move across temporary lines, retry and dismissing a sheet. Selecting another move intentionally changes the position. |
 | S6 · Return | [Continue Review](screens/resume.png) | Distinguish leaving a review in progress from finishing it. Temporary branches must never replace the saved mainline position. |
 
 Captures show the dark web app at 390 × 844 CSS px, except the book move at 390 × 799. History and provider examples use fictional data. The sample is Scholar’s Mate. These are OpenChess renders. Use the [evidence ledger](../game-review/parity/sources.md) and [screen comparisons](../game-review/parity/screens.md) for what the reference establishes.

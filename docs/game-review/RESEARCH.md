@@ -1,5 +1,7 @@
 # Open resources for Game Review
 
+Use the [feature comparison](reference/comparison.md) to identify current gaps and the [engineering handoff](NEXT-SESSION.md) for the next benchmark.
+
 Keep the complete paid-equivalent review free and OpenChess MIT-licensed. Distinguish benchmark tools from distributed dependencies. Check redistribution terms and attribution for each shipped asset, engine and dataset.
 
 The existing notices record shipped dependencies. The candidates below can be evaluated independently. Record the upstream revision, license for the exact artifact, fixture provenance, and benchmark result when adopting one. [OpenChess notices](../../THIRD_PARTY_NOTICES.md)
