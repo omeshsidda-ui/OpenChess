@@ -1,5 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { PhaseAccuracy } from './PhaseAccuracy';
+import type { ReviewReport } from '@openchess/review-engine';
 import { ReviewBoard } from './ReviewBoard';
 import { Piece } from './Piece';
 import {
@@ -33,6 +35,7 @@ export type MoveReview = {
   loss: number | null;
 };
 export type ReviewData = {
+  phases: ReviewReport['phases'];
   moves: Readonly<Record<string, MoveReview>>;
   turningPoints: readonly string[];
   accuracy: { white: number | null; black: number | null };
@@ -529,6 +532,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   </div>
                 </div>
               </div>
+              <PhaseAccuracy phases={p.review.phases} />
               <div className="graph">
                 <div className="graph-labels">
                   <span>+3.0</span>

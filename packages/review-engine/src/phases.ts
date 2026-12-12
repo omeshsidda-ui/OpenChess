@@ -1,0 +1,57 @@
+import type { MoveReview, ReviewNode } from './index';
+
+type Phase = 'Opening' | 'Middlegame' | 'Endgame';
+export type PhaseScore = { phase: Phase; white: number[]; black: number[] };
+
+export function moveAccuracy(loss: number) {
+  return 100 * Math.exp(-loss / 20);
+}
+
+export function average(values: readonly number[]) {
+  return values.length
+    ? Math.round(
+        (10 * values.reduce((sum, value) => sum + value, 0)) / values.length,
+      ) / 10
+    : null;
+}
+
+// A transparent OpenChess convention. Count the material before each decision,
+// and keep the endgame boundary stable even if a pawn later promotes.
+export function phaseScores(
+  nodes: readonly ReviewNode[],
+  moves: Record<string, MoveReview>,
+) {
+  const phases = new Map<Phase, PhaseScore>();
+  let endgame = false;
+  for (let i = 1; i < nodes.length; i++) {
+    const [placement, turn, , , , fullmove] = nodes[i - 1].fen.split(' ');
+    const material = [...placement.toLowerCase()].reduce(
+      (sum, piece) =>
+        sum +
+        (piece === 'q'
+          ? 9
+          : piece === 'r'
+            ? 5
+            : piece === 'n' || piece === 'b'
+              ? 3
+              : 0),
+      0,
+    );
+    endgame ||= material <= 20;
+    const phase: Phase = endgame
+      ? 'Endgame'
+      : Number(fullmove) <= 10
+        ? 'Opening'
+        : 'Middlegame';
+    const move = moves[nodes[i].id];
+    if (!move || move.label === 'book' || move.loss === null) continue;
+    const row = phases.get(phase) ?? { phase, white: [], black: [] };
+    row[turn === 'w' ? 'white' : 'black'].push(moveAccuracy(move.loss));
+    phases.set(phase, row);
+  }
+  return [...phases.values()].map(({ phase, white, black }) => ({
+    phase,
+    white: { count: white.length, accuracy: average(white) },
+    black: { count: black.length, accuracy: average(black) },
+  }));
+}

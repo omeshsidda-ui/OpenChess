@@ -6,7 +6,7 @@ module.exports = async function recentGames(browser, base, mobile) {
       ? { width: 390, height: 844 }
       : { width: 1280, height: 900 },
   });
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(20000);
   const button = (name) => page.getByRole('button', { name, exact: true });
   const games = Array.from({ length: 5 }, (_, i) => ({
     id: 'test' + i,

@@ -1,4 +1,5 @@
 import { Chess, type Color } from 'chess.js';
+import { average, moveAccuracy, phaseScores } from './phases';
 import { buildLossCoaching } from './coaching';
 import { drawingDefense } from './drawing-defense';
 
@@ -46,6 +47,7 @@ export type MoveReview = {
     number | null;
 };
 export type ReviewReport = {
+  phases: ReturnType<typeof phaseScores>;
   moves: Record<string, MoveReview>;
   turningPoints: string[];
   accuracy: { white: number | null; black: number | null };
@@ -198,9 +200,7 @@ export function reviewGame(
             ? 'miss'
             : labelFor(loss, isBest);
     if (loss !== null && label !== 'book') {
-      accuracy[mover].push(
-        Math.max(0, Math.min(100, 100 * Math.exp(-loss / 20))),
-      );
+      accuracy[mover].push(moveAccuracy(loss));
       if (loss >= 7) turning.push({ id: after.id, loss, index: i });
     }
     const coach = defense
@@ -263,13 +263,9 @@ export function reviewGame(
       ...(lines.played || lines.alternative ? { lines } : {}),
     };
   }
-  const average = (values: number[]) =>
-    values.length
-      ? Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) /
-        10
-      : null;
   return {
     moves,
+    phases: phaseScores(nodes, moves),
     turningPoints: turning
       .sort((a, b) => b.loss - a.loss || a.index - b.index)
       .map((x) => x.id),

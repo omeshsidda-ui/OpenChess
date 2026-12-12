@@ -25,3 +25,7 @@ Evaluate candidate retries before rewarding them. The first milestone uses exact
 ### Paired decisions, explanations and hints
 
 During critical refinement the local search also scores the played root branch. For a matching move and depth of at least three, use the paired centipawn result and its continuation for loss and coaching. Retain adjacent scoring for old reports, mate scores and imported positions marked depth zero. These estimates remain sensitive to shallow search. A different legal mate in one succeeds in retry. Two optional hints identify a tactical goal or piece and then the origin square, with Reveal available throughout. A material explanation describes a legal line and discounts immediate recaptures. It makes no guarantee of forced gain against other defenses.
+
+### Accuracy by phase
+
+Use the position before each move. Opening covers full moves through 10, followed by middlegame. Endgame takes precedence once total non-pawn, non-king material reaches 20 points or less (knight and bishop 3, rook 5, queen 9). Promotions never reverse the boundary. Apply the existing accuracy formula only to scored non-book decisions. Show counts and suppress percentages with fewer than three samples per side and phase. This is an OpenChess convention. Estimated playing strength and special classifications need separate calibration.

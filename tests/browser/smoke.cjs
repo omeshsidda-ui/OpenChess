@@ -128,6 +128,10 @@ const pgn =
       .locator('.analysis-status')
       .getByText(/complete.*100%/i)
       .waitFor({ timeout: 90000 });
+    const phases = page.locator('.phase-accuracy summary');
+    await phases.click();
+    await page.locator('.phase-accuracy table').getByText('Opening').waitFor();
+    await phases.click();
     console.log(
       `Analysis: first evaluation ${firstMs} ms, complete ${Date.now() - started} ms`,
     );

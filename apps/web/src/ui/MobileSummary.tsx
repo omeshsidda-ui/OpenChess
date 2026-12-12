@@ -7,6 +7,7 @@ import {
   ChartNoAxesCombined,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
+import { PhaseAccuracy } from './PhaseAccuracy';
 import { Piece } from './Piece';
 import './mobile-summary.css';
 
@@ -324,6 +325,7 @@ export function MobileSummary(p: MobileSummaryProps) {
               ))}
             </div>
           ))}
+          <PhaseAccuracy phases={p.review.phases} />
         </section>
       </main>
       <div className="ms-sticky">

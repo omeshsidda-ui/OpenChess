@@ -266,3 +266,26 @@ it('requires matching played branch and depth before comparing candidate scores'
   expect(label('e2e4', 17)).toBe('blunder');
   expect(label('c2c4', 18)).toBe('blunder');
 });
+
+it('uses FEN move numbers and remaining material for phase accuracy and excludes book moves', () => {
+  const nodes = game(
+    ['e2e4', 'e7e5', 'g1f3'],
+    'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 10',
+  );
+  const scores = { 0: ev(0), 1: ev(0), 2: ev(0), 3: ev(0) };
+  const report = reviewGame(nodes, scores, new Set(['1']));
+  expect(report.phases).toEqual([
+    {
+      phase: 'Opening',
+      white: { count: 0, accuracy: null },
+      black: { count: 1, accuracy: 100 },
+    },
+    {
+      phase: 'Middlegame',
+      white: { count: 1, accuracy: 100 },
+      black: { count: 0, accuracy: null },
+    },
+  ]);
+  const end = game(['a2a3'], '4k3/8/8/8/8/8/P7/4K3 w - - 0 1');
+  expect(reviewGame(end, scores).phases[0].phase).toBe('Endgame');
+});

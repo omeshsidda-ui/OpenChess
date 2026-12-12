@@ -132,3 +132,8 @@
 ## 2026-12-12 · Evidence-based coaching and retry
 
 - Integrated Antigravity-assisted tactical explanations and fixtures with paired centipawn grading, two optional hints, and alternative checkmates. Passed typecheck, 57 tests, build and both production browser suites including browser Back, hints and 429 recovery. Broader grading and teaching results remain unverified.
+
+## 2026-12-12 · Phase accuracy and local verification
+
+- Added a shared phase breakdown with minimum sample sizes. Reconciled the user guide and review handoff. Typecheck, 58 tests, license checks, production build and Chromium desktop and both mobile sizes passed under /OpenChess/. The desktop smoke game reached its first evaluation at 282 ms and completed at 3383 ms in one run. Vite warns about bundle sizes.
+- A live browser probe returned a network failure for Chess.com and 404 for Lichess here. Verify both from a normal network, then test physical Safari and matched review outcomes. No supported estimate of player strength or general alternative grading yet.
