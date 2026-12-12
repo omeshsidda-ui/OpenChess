@@ -181,3 +181,135 @@ export function refinementRoots(
   for (const root of [...offers, ...evasions].slice(0, 2)) roots.add(root);
   return roots;
 }
+
+// Scores are oriented to the decision maker. These are conservative OpenChess
+// gates in centipawns, independent of displayed win percentages.
+function value(line: LineScore, side: Color) {
+  return (side === 'w' ? 1 : -1) * (line.cp ?? Math.sign(line.mate!) * 10000);
+}
+
+type Decision = NonNullable<ReturnType<typeof decisionEvidence>>;
+export function specialGrade(
+  d: Decision,
+  data: CandidateEvidence,
+  opponentLoss: number | null | undefined,
+) {
+  const prev = data.previous,
+    second = d.runnerUp;
+  const depth = d.best.line.depth;
+  if (!prev || !second || d.book || depth < 4 || d.tied || d.legalMoves < 2)
+    return;
+  const side = d.mover,
+    played = d.played.line.pv[0];
+  for (const line of [prev.best, prev.played, prev.runnerUp])
+    if (!inspect(d.parentFen, side, line, depth - 1)) return;
+  if (
+    prev.played.pv[0] !== played ||
+    prev.best.pv[0] !== d.best.line.pv[0] ||
+    prev.best.pv[0] === prev.runnerUp.pv[0]
+  )
+    return;
+  const passes = [
+    prev,
+    { best: d.best.line, played: d.played.line, runnerUp: second.line },
+  ];
+  const opportunity = (opponentLoss ?? 0) >= 10;
+  if (played !== d.best.line.pv[0]) {
+    if (
+      opportunity &&
+      passes.every(
+        (p) => value(p.best, side) >= 180 && value(p.played, side) <= 50,
+      )
+    )
+      return 'miss';
+    return;
+  }
+  if (
+    !passes.every(
+      (p) =>
+        value(p.best, side) === value(p.played, side) &&
+        value(p.best, side) >= -50 &&
+        value(p.runnerUp, side) < value(p.best, side),
+    )
+  )
+    return;
+  const board = new Chess(d.parentFen);
+  const move = board.move(played);
+  if (move.san.endsWith('#') || move.promotion || board.isGameOver()) return;
+  // Second place bounds every other move, including every safe alternative.
+  // If even this bound is winning we abstain from awarding a sacrifice.
+  const audit = data.defenses;
+  if (audit && passes.every((p) => value(p.runnerUp, side) < 180)) {
+    const replies = board.moves({ verbose: true });
+    const seen = new Set<string>();
+    let sacrifice = false;
+    for (const line of audit.lines) {
+      const reply = replies.find((m) => m.lan === line.pv[1]);
+      const branch = inspect(d.parentFen, side, line, 4);
+      if (
+        !reply ||
+        !branch ||
+        line.pv[0] !== played ||
+        seen.has(reply.lan) ||
+        value(line, side) < -50
+      )
+        return;
+      seen.add(reply.lan);
+      if (!reply.captured || reply.captured === 'p' || reply.promotion)
+        continue;
+      if (
+        reply.to !== move.to &&
+        new Chess(d.parentFen).isAttacked(reply.to, board.turn())
+      )
+        continue;
+      const cost =
+        PIECE_VALUES[reply.captured] -
+        (move.captured ? PIECE_VALUES[move.captured] : 0);
+      // Require a sustained deficit or a forced mate, never a simple trade.
+      if (
+        cost >= 2 &&
+        (line.mate !== null ||
+          (branch.material.net <= -2 &&
+            line.pv.length >= 4 &&
+            !branch.checks.includes(line.pv.at(-1)!)))
+      )
+        sacrifice = true;
+    }
+    if (
+      sacrifice &&
+      audit.count === replies.length &&
+      replies.every(
+        (r) =>
+          seen.has(r.lan) ||
+          ((!r.captured || r.captured === 'p') &&
+            audit.lines.some((l) => {
+              const other = replies.find((m) => m.lan === l.pv[1])!;
+              const group = (m: typeof r) =>
+                /[+#]/.test(m.san)
+                  ? 'check'
+                  : m.captured || m.promotion
+                    ? 'forcing'
+                    : 'quiet';
+              return (
+                (!other.captured || other.captured === 'p') &&
+                group(other) === group(r)
+              );
+            })),
+      )
+    )
+      return 'brilliant';
+  }
+  if (
+    move.captured ||
+    (!opportunity && !passes.every((p) => value(p.runnerUp, side) <= -180))
+  )
+    return;
+  if (
+    passes.every(
+      (p) =>
+        value(p.runnerUp, side) <= -180 ||
+        (value(p.best, side) >= 180 && value(p.runnerUp, side) <= 50),
+    )
+  )
+    return 'great';
+}

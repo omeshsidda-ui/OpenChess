@@ -118,3 +118,7 @@ Choose Quick, Deep or Maximum in [Settings](../design/screens/settings.png), mob
 New reviews can [record the decision context](DESIGN.md#evidence-for-later-classifications) and refine up to two additional successful moves. The parser retains numeric WhiteElo and BlackElo headers. No rating is assumed for an unrated game. [Tests](../../packages/review-engine/test/decision.test.ts) cover a temporary queen deficit, the Légal queen capture versus the searched pawn defense, a Black tie, stale data and illegal lines. This evidence does not assign grades.
 
 Node 24.24.0 and pnpm 11.25.0 frozen install, typecheck, 93 tests, license checks, build and both Chromium suites under /OpenChess/ passed. Desktop smoke logged 343 ms to first evaluation and 2.18 s to completion on its 16-ply fixture. The selector fit at 320, 375, 681, 768, 1024 and 1440 px. Large bundle warnings remain. Test physical phone performance and unseen complete games. Next compare accepting, declining and intermediate moves and record when a deeper search changes the verdict.
+
+## Phase 2 initial classifications · 12 December 2026
+
+The worker retains the previous completed ranking and audits legal defenses at depth four for possible offers. The first grading pass adds Brilliant, Great, conversion Miss and stable tied Best. Local tests passed (95), including two positive queen offers and two controls. These are development cases. Next check new whole games, quiet saves, missed conversions and false positives before calibration. Game rating remains open.

@@ -177,3 +177,6 @@ Hydrogen implemented selector and persistence scaffolding and added tests. Integ
 ## 2026-12-12 · Prepare grading inputs
 
 Preserved PGN rating headers and linked optional evidence to the actual parent, preceding move, game reply, ranked lines and phase. Up to two extra successful decisions can receive deeper searches. No special labels or grading thresholds changed. Hydrogen assisted with rating and preference tests. Frozen install, typecheck, 93 tests, license checks, build and desktop and mobile production Chromium passed. Fixed geometry held through strength selection and Back. Next validate compensation and defensive alternatives on unseen games. Physical phones and matched paid comparisons remain open.
+
+## 2026-12-12 · Phase 2 defensive audit
+Added full-window defense checks and conservative classification gates. All 95 local tests passed. Independent comparison and broader calibration remain open.

@@ -6,7 +6,8 @@ let run: (request: Record<string, unknown>) => PositionEval;
 beforeAll(async () => {
   const worker = {
     onmessage: null as
-      null | ((event: { data: Record<string, unknown> }) => void),
+      | null
+      | ((event: { data: Record<string, unknown> }) => void),
     postMessage: vi.fn(),
   };
   vi.stubGlobal('self', worker);
@@ -240,4 +241,43 @@ it('checks the minimax reply of each retained line against a new child search', 
     expect(response.cp).toBe(line.cp);
     expect(response.comparison!.cp).toBe(response.cp);
   }
+});
+
+it('audits accepting the queen separately from declining it', () => {
+  const [fen, compareMove] = controls[2];
+  const data = run({ fen, compareMove, depth: 4, budgetMs: 10000 }).candidates!;
+  const after = new Chess(fen);
+  after.move(compareMove);
+  expect(data.previous?.best.depth).toBe(3);
+  expect(data.defenses?.count).toBe(after.moves().length);
+  const lines = data.defenses!.lines;
+  expect(lines.find((l) => l.pv[1] === 'g4d1')?.mate).toBe(3);
+  expect(lines.some((l) => l.pv[1] === 'd6e5')).toBe(true);
+  for (const line of lines) replay(fen, line.pv);
+});
+
+it('grades queen offers only with stable compensation and no easy alternative', async () => {
+  const { reviewGame } = await import('../../review-engine/src');
+  const labels = [];
+  for (const fen of [
+    '5r1k/6pp/7N/3Q4/8/q7/8/6K1 w - - 2 2',
+    controls[0][0],
+    controls[2][0],
+    controls[3][0],
+  ]) {
+    const uci = fen.startsWith('5') ? 'd5g8' : 'f3e5';
+    const root = run({ fen, compareMove: uci, depth: 4, budgetMs: 5000 });
+    const move = new Chess(fen).move(uci);
+    const report = reviewGame(
+      [
+        { id: 'root', fen, san: null, uci: null },
+        { id: 'next', fen: move.after, uci, san: move.san },
+      ],
+      { root, next: run({ fen: move.after, depth: 3 }) },
+      undefined,
+      {},
+    );
+    labels.push(report.moves.next.label);
+  }
+  expect(labels).toEqual(['brilliant', 'best', 'brilliant', 'blunder']);
 });

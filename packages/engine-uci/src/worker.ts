@@ -1,3 +1,4 @@
+import { auditReplies } from './audit';
 import { createSearch } from './native';
 import { Chess } from 'chess.js';
 import { rankRoot, type SearchLine } from './root';
@@ -261,6 +262,22 @@ self.onmessage = (
       pv: [] as string[],
     };
     let completedDepth = 0;
+    const asWhite = (line: SearchLine): LineScore => {
+      const whiteScore =
+        line.score === 0 ? 0 : line.score * (chess.turn() === 'w' ? 1 : -1);
+      const mate =
+        Math.abs(whiteScore) >= MATE - 100
+          ? Math.sign(whiteScore) * Math.ceil((MATE - Math.abs(whiteScore)) / 2)
+          : null;
+      return {
+        cp: mate === null ? whiteScore : null,
+        mate: mate === 0 ? 0 : mate,
+        pv: line.pv,
+        depth: completedDepth,
+      };
+    };
+    let previous: NonNullable<PositionEval['candidates']>['previous'];
+    let defenses: NonNullable<PositionEval['candidates']>['defenses'];
     const roots = ordered(fast(chess)._moves());
     const played = roots.some((move) => uci(move) === event.data.compareMove)
       ? event.data.compareMove
@@ -302,8 +319,35 @@ self.onmessage = (
             played,
           );
           if (!iteration) break;
+          if (result.comparison && result.runnerUp)
+            previous = {
+              best: asWhite(result),
+              played: asWhite(result.comparison),
+              runnerUp: asWhite(result.runnerUp),
+            };
           result = iteration;
           completedDepth = depth;
+          if (
+            depth === 4 &&
+            kernel &&
+            played &&
+            result.pv[0] === played &&
+            result.runnerUp &&
+            result.runnerUp.score < result.score
+          ) {
+            const audit = auditReplies(
+              kernel,
+              chess.fen(),
+              prior,
+              played,
+              () => performance.now() >= deadline,
+            );
+            if (audit)
+              defenses = {
+                count: audit.count,
+                lines: audit.lines.map(asWhite),
+              };
+          }
         } catch (error) {
           if (error === TIMEOUT) break;
           throw error;
@@ -314,20 +358,6 @@ self.onmessage = (
         )
           break;
       }
-    const asWhite = (line: SearchLine): LineScore => {
-      const whiteScore =
-        line.score === 0 ? 0 : line.score * (chess.turn() === 'w' ? 1 : -1);
-      const mate =
-        Math.abs(whiteScore) >= MATE - 100
-          ? Math.sign(whiteScore) * Math.ceil((MATE - Math.abs(whiteScore)) / 2)
-          : null;
-      return {
-        cp: mate === null ? whiteScore : null,
-        mate: mate === 0 ? 0 : mate,
-        pv: line.pv,
-        depth: completedDepth,
-      };
-    };
     const best = asWhite(result);
     const output: PositionEval = { ...best };
     if (result.comparison) {
@@ -340,6 +370,8 @@ self.onmessage = (
         legalMoves: roots.length,
         best,
         played: output.comparison,
+        ...(previous && { previous }),
+        ...(defenses && { defenses }),
         ...(result.runnerUp ? { runnerUp: asWhite(result.runnerUp) } : {}),
       };
     }

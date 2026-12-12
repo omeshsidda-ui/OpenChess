@@ -1,6 +1,6 @@
 import { Chess, type Color } from 'chess.js';
 import type { CandidateEvidence } from '@openchess/engine-uci';
-import { decisionEvidence } from './decision';
+import { decisionEvidence, specialGrade } from './decision';
 import { average, moveAccuracy, phaseScores, decisionPhases } from './phases';
 import { buildLossCoaching } from './coaching';
 import { drawingDefense } from './drawing-defense';
@@ -25,6 +25,8 @@ export type Evaluation = {
   candidates?: CandidateEvidence;
 };
 export type MoveLabel =
+  | 'brilliant'
+  | 'great'
   | 'book'
   | 'best'
   | 'excellent'
@@ -49,7 +51,8 @@ export type MoveReview = {
   bestMove: string | null;
   lines?: CoachingLines;
   /** Expected win percentage points lost, from the mover's perspective. */ loss:
-    number | null;
+    | number
+    | null;
 };
 export type ReviewReport = {
   phases: ReturnType<typeof phaseScores>;
@@ -172,7 +175,25 @@ export function reviewGame(
     const defense = after.uci && drawingDefense(before.fen, after.uci);
     const legal = legalPV(before.fen, prior?.pv ?? []);
     const bestMove = (defense && defense.bestMove) || legal?.moves[0] || null;
-    const isBest = !!bestMove && after.uci === bestMove;
+    const tied = prior?.candidates;
+    const equalChoice =
+      tied &&
+      tied.parentFen === before.fen &&
+      tied.best.depth >= 4 &&
+      prior?.depth === tied.best.depth &&
+      bestMove === tied.best.pv[0] &&
+      tied.played.pv[0] === after.uci &&
+      prior.cp === tied.played.cp &&
+      prior.mate === tied.played.mate &&
+      tied.best.cp === prior.cp &&
+      tied.best.mate === prior.mate &&
+      tied.previous &&
+      tied.previous.best.cp === tied.previous.played.cp &&
+      tied.previous.best.mate === tied.previous.played.mate;
+    const isBest =
+      !!bestMove &&
+      (after.uci === bestMove ||
+        (!!equalChoice && !defense && after.id !== mateDecision));
     const loss = defense
       ? defense.draws
         ? 0
@@ -198,38 +219,68 @@ export function reviewGame(
       legal.board.isCheckmate() &&
       !reply?.board.isCheckmate() &&
       current?.mate == null;
+    const evidence =
+      tags &&
+      prior?.candidates &&
+      decisionEvidence(
+        nodes,
+        i,
+        prior.candidates,
+        phases.get(after.id)!,
+        !!bookIds?.has(after.id),
+        tags,
+      );
+    const special =
+      evidence &&
+      !defense &&
+      after.id !== mateDecision &&
+      bestMove === evidence.best.line.pv[0] &&
+      loss !== null
+        ? specialGrade(evidence, prior!.candidates!, moves[before.id]?.loss)
+        : undefined;
     const label =
       bookIds?.has(after.id) && after.id !== mateDecision
         ? 'book'
         : loss === null
           ? 'unscored'
-          : missedMate
-            ? 'miss'
-            : labelFor(loss, isBest);
+          : special && (special !== 'miss' || loss >= 7)
+            ? special
+            : missedMate
+              ? 'miss'
+              : labelFor(loss, isBest);
     if (loss !== null && label !== 'book') {
       accuracy[mover].push(moveAccuracy(loss));
+      if (label === 'brilliant' || label === 'great')
+        turning.push({ id: after.id, loss: 0, index: i });
       if (loss >= 7) turning.push({ id: after.id, loss, index: i });
     }
-    const coach = defense
-      ? defense.explanation
-      : after.id === mateDecision
-        ? `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`
-        : label === 'book'
-          ? 'This move follows the opening book.'
-          : label === 'unscored'
-            ? 'There is not enough evaluation data to assess this move.'
-            : label === 'best'
-              ? 'This matches the engine’s first choice.'
-              : label === 'excellent' || label === 'good'
-                ? 'This move keeps the position close to the engine’s evaluation.'
-                : buildLossCoaching({
-                    beforeFen: before.fen,
-                    afterFen: after.fen,
-                    mover,
-                    lineMoves: legal?.moves ?? [],
-                    replyMoves: reply?.moves ?? [],
-                    bestSan: bestMove ? sanFor(before.fen, bestMove) : null,
-                  });
+    const coach =
+      label === 'brilliant'
+        ? 'You offered material and the engine found compensation even if your opponent accepts.'
+        : label === 'great'
+          ? 'You found a critical move. The next best option gives up much of your position.'
+          : defense
+            ? defense.explanation
+            : after.id === mateDecision
+              ? `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`
+              : label === 'book'
+                ? 'This move follows the opening book.'
+                : label === 'unscored'
+                  ? 'There is not enough evaluation data to assess this move.'
+                  : label === 'best'
+                    ? 'This matches the engine’s first choice.'
+                    : label === 'excellent' || label === 'good'
+                      ? 'This move keeps the position close to the engine’s evaluation.'
+                      : buildLossCoaching({
+                          beforeFen: before.fen,
+                          afterFen: after.fen,
+                          mover,
+                          lineMoves: legal?.moves ?? [],
+                          replyMoves: reply?.moves ?? [],
+                          bestSan: bestMove
+                            ? sanFor(before.fen, bestMove)
+                            : null,
+                        });
     const lines: CoachingLines = {};
     if (teachable && label !== 'book' && after.uci) {
       if (defense && !defense.draws) {
@@ -262,18 +313,6 @@ export function reviewGame(
         }
       }
     }
-    // Evidence is diagnostic. Never feed a second choice into existing grades.
-    const evidence =
-      tags &&
-      prior?.candidates &&
-      decisionEvidence(
-        nodes,
-        i,
-        prior.candidates,
-        phases.get(after.id)!,
-        !!bookIds?.has(after.id),
-        tags,
-      );
     moves[after.id] = {
       ...(evidence ? { evidence } : {}),
       label,

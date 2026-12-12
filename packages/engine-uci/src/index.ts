@@ -15,6 +15,8 @@ export type CandidateEvidence = {
   best: LineScore;
   played: LineScore;
   runnerUp?: LineScore;
+  previous?: { best: LineScore; played: LineScore; runnerUp: LineScore };
+  defenses?: { count: number; lines: LineScore[] };
 };
 export type PositionEval = LineScore & {
   /** Full-window score of the played move at the same completed root depth. */
