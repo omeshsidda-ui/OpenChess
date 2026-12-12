@@ -102,3 +102,9 @@
 - Reworked S3–S5 around a fixed board, evaluation bar, coach, move strip and bottom actions. Kept react-chessboard and local art. Added Flip board and a Skills detail sheet. AGY supplied the initial board geometry assertions. Added replay, Skills, perspective and long feedback checks.
 - Passed Node 24 typecheck, 29 tests, license checks, build and desktop and mobile Chromium suites under /OpenChess/. Verified 1.e4 from Black’s side and a reconstructed 5.Bd2. The 375px board stayed fixed during a separate frame-by-frame navigation and long-text check. Vite still reports large bundles.
 - Owner approved publishing this reviewer directly to main. Physical Safari, full Skills grading and direct reference comparisons for mistakes and retry remain open.
+
+## 2026-12-12 · Reviewer release and design documentation
+
+- Published the approved reviewer as 024b8ac. GitHub verification and the combined deployment status passed. On the live site the board stayed fixed through retry, replay, flipping and browser Back.
+- Updated both agent guides, contributor and product guidance, the local visual alternatives skill, web design tokens and Impeccable examples, the screen gallery and the Game Review handoff and research inventory. Retired the old phone wireframes from current guidance. Preserved earlier findings as dated evidence.
+- Rendered 12 mobile states from the production bundle, using fictional history and provider data. Checked the 14 gallery images, repository Markdown links and anchors, CSS color values, design metadata and whitespace. Documentation only. Physical Safari and matched reference walkthroughs remain open.

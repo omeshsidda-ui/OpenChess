@@ -6,6 +6,10 @@ Our first priority is full parity with Chess.com’s paid Game Review, screen by
 
 Document each [screen and transition](parity/screens.md) by platform, including failures and recovery. Compare matching games and positions, close verified gaps, and publish remaining differences against the [four scorecards](parity/evaluation.md). Require evidence for each claimed match and verify the whole flow without payment or sign-in. Keep improvements beyond the reference in a separate backlog.
 
+## Mobile verification after the redesign
+
+The [library, summary and guided reviewer](../design/README.md) have shipped. Preserve the fixed-board checks at both phone sizes. The next comparison needs a physical phone and matched review states for move feedback, Show, Best, retry, hint, reveal, exit and completion. Record the first verified difference against the [screen inventory](parity/screens.md). Track skill recognition, Brilliant, Great, rating and phase estimates independently of layout.
+
 ## Analysis and coaching work supporting parity
 
 [Current status](STATUS.md) records what has shipped. Each milestone below has an observable completion condition.

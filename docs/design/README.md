@@ -1,41 +1,48 @@
-# Game Review design guide
+# OpenChess interface guide
 
-Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota.
-
-## Reference and acceptance
-
-Use [screen IDs and comparisons](../game-review/parity/screens.md) to trace each change to the corresponding paid experience. Record platform, version, viewport, theme, game, ply and action. Keep native iOS, Android, narrow web and desktop observations separate. Where references are missing, preserve working behavior and record the gap.
-
-Compare screen order, board size and position, spacing, typography, colors, icons, controls and overlays at matching states. Check gestures, transitions, timing, press feedback, recovery and Back with recordings or hands-on tests. Keep accessible names, focus, keyboard support and reduced motion. Use original or suitably licensed artwork, fonts and text. Retain required notices. Use semantic tokens and deployment-relative asset paths.
+Use this guide for the approved **Classic Refined + Modern Native** interface. Start with the screen you are changing. The [web design system](../../apps/web/DESIGN.md) describes the visual rules and [shared CSS tokens](../../apps/web/src/ui/design-tokens.css) supply runtime values. The [review engine design](../game-review/DESIGN.md) covers scoring and coaching logic.
 
 ## Current mobile interface
 
-OpenChess defaults to dark mode and honors a saved light preference. Use the [shared tokens](../../apps/web/src/ui/design-tokens.css) for the charcoal canvas, green actions, selection, focus, and green, blue or wood boards. Headings and controls use locally bundled Nunito Sans. Keep IBM Plex Mono for notation.
+At **680 CSS px and below**, the app uses separate library, summary and guided screens. Wider windows use the [desktop workspace](../../apps/web/src/ui/ReviewWorkspace.tsx). Keep both layouts on the same game, review and selected move.
 
-The approved mobile design combines Classic Refined and Modern Native. Use the warm charcoal background, grouped game rows with inset dividers and raised green primary actions. At phone widths, center the title, give the library 16px side margins and keep primary actions above the bottom safe area. Let content scroll clear of the fixed controls. Use Home, My Games and Settings for the library. During review, replace those tabs with move and retry controls. Use the illustrated coach, an edge-to-edge square board where height allows, and coordinates inside the squares. Keep the board at identical coordinates and dimensions throughout each review on a fixed viewport. Reserve space above for the evaluation and coach, and below for notation and actions. Long feedback scrolls within the bubble. Player names and opening details are available in Skills. Flip board in the options sheet changes perspective without moving the frame. See the [book move](screens/guided-book.png) and [retry](screens/guided-retry.png) examples.
+| Home | Summary | Guided review |
+| --- | --- | --- |
+| ![Home with a sample game and imports](screens/home.png) | ![Coach, chart and player comparison](screens/summary.png) | ![Guided blunder with board and retry controls](screens/guided.png) |
 
-The [Home](screens/home.png), [summary](screens/summary.png) and [guided review](screens/guided.png) captures show the implementation at 390 × 844. The summary leads with the illustrated coach and evaluation chart. Keep player names, accuracy and colored move counts aligned in two columns. The [expanded view](screens/summary-expanded.png) adds the remaining grades above key moments and game stats. See the [screen evidence](../game-review/parity/screens.md) before claiming a match.
+| State | OpenChess captures | What to preserve |
+| --- | --- | --- |
+| S1 · Home | [First visit](screens/home.png) · [Resume](screens/resume.png) | Centered wordmark, illustrated review action, three import shortcuts, then samples or recent games. Continue Review restores the last mainline ply. Keep the final row clear of the fixed Review a Game button and tabs. |
+| S1 · My Games | [Game History](screens/history.png) · [Options](screens/options.png) | Searchable paired player rows, per-side accuracy when available, result and overflow actions. Confirm deletion. |
+| S1 · Import | [PGN / FEN](screens/import.png) · [Provider selection](screens/select.png) | Keep the chosen source, editable input, upload and paste actions, errors and game selection together. Preserve the screen beneath the dialog. |
+| S1 · Settings | [Settings](screens/settings.png) · [Board](screens/board.png) | Group preferences. Preview board colors and honor coordinates, animation, last-move and legal-move preferences. |
+| S2 · Game Review | [Summary](screens/summary.png) · [Expanded](screens/summary-expanded.png) | Coach and evaluation graph first. Align White and Black across players, accuracy, grades and game stats. Keep Start review visible while content scrolls. |
+| S3 · Guided | [Book move from Black’s side](screens/guided-book.png) · [Blunder](screens/guided.png) | Back, centered title, move list and options. Score inside the evaluation bar, verdict and coach above the board, centered notation and actions below. |
+| S4–S5 · Practice and exploration | [Retry](screens/guided-retry.png) · [Moves](screens/moves.png) | Replace the controls in place. Preserve the originating move across temporary lines, retry and dismissing a sheet. Selecting another move intentionally changes the position. |
+| S6 · Return | [Continue Review](screens/resume.png) | Distinguish leaving a review in progress from finishing it. Temporary branches must never replace the saved mainline position. |
 
-## Historical baseline · Match Report
+Captures show the dark web app at 390 × 844 CSS px, except the book move at 390 × 799. History and provider examples use fictional data. The sample is Scholar’s Mate. These are OpenChess renders. Use the [evidence ledger](../game-review/parity/sources.md) and [screen comparisons](../game-review/parity/screens.md) for what the reference establishes.
 
-The following study and styling describe the previous direction. They no longer govern new designs.
+## Two different Game Review screens
 
-The [iPhone study](iphone-studies/match-report.png) placed the verdict and consequence above the board, with retry and navigation within thumb reach.
+**Summary** answers “What happened?” Show the highest-loss available turning point, analysis progress or errors, and the White-perspective evaluation. A graph marker and its key-moment row must open the same ply. Start review begins with the first key move in game order when available. Preserve gaps in evaluation data and use an em dash when accuracy is unavailable.
 
-### Palette and type
+The compact comparison shows Best, Mistake, Miss and Blunder. All move types adds Book, Excellent, Good and Inaccuracy. Game stats reports moves, captures and checks. Keep Game Rating, Brilliant, Great and phase grades out of the results until supported by analysis and validation.
 
-Warm paper `#faf6ef`, dark ink `#271f1a`, rust `#a03922`, and thin taupe rules define the light theme. First visits open in light mode. A saved dark preference uses brown-black paper with a lighter rust accent. The [baseline tokens](../../apps/web/src/ui/design-tokens.css) specify IBM Plex Sans for reading and headings and Plex Mono for the compact guided header, notation, coordinates and scores. All font files ship locally.
+**Guided review** answers “What should I look at here?” Use a matching grade symbol in the coach and on the destination square. Keep both notation arrows available for individual moves. Next advances to the next key moment. Retry takes priority on a qualifying mistake. Skills currently opens move details, player names and opening information. Show and Best replay the played and better lines when available. Keep unavailable actions visibly disabled. The options sheet includes Flip board.
 
-The study uses one filled action per group. On a reviewable mistake it is **Retry mistake**. During retry it is **Reveal move**. It uses dividers and spacing to group the explanation, board and controls. Use text and shape as well as color for move verdicts and board states.
+## Fixed board contract
 
-### Board artwork
+**At a fixed viewport the board must move 0 px and resize 0 px.** Measure the outer square’s x, y, width and height. Pieces, highlights and arrows may change inside it. Changing perspective keeps the frame in place.
 
-The baseline uses the shared [Piece renderer](../../apps/web/src/ui/Piece.tsx) for the board, demo thumbnail and promotion picker. The twelve Spatial SVGs by Maurizio Monge are independently replaceable artwork. Square buttons own input and accessible names. The board uses parchment and walnut squares, amber for the last move, an inset outline for selection, dots for legal moves, and rings for captures. Keep arrow overlays transparent to pointer input. Keep asset paths relative to the deployment base and include licenses when changing artwork.
+- Keep the board in its own grid track. Derive size from viewport space and safe areas. Let long explanations scroll inside the coach bubble. Keep player rows and variable-height action groups out of the space above the board.
+- Use the full width at 375 × 667 and 390 × 844. Recalculate for a real viewport change. Short landscape layouts can place controls beside the board. A modal may cover the frame without shifting it.
+- Preserve the frame through move changes, live evaluation, long feedback, replay, retry, reveal, success, sheet open/close and browser Back. A retry begins at the parent position with no answer arrow. Keep coordinates, slides and arrows consistent with orientation.
 
 ## Verification
 
-Check the same position on desktop, 390 × 844 and a short phone, including both themes, keyboard focus, long commentary, retry, capture, promotion, overlays and browser Back. Run desktop and mobile browser suites. Distinguish Chromium viewport checks from physical iPhone Safari testing.
+Use the [web guide](../../apps/web/AGENTS.md) for file ownership and [contributor checks](../../CONTRIBUTING.md#verify-changes) for commands. Compare the same game, ply, perspective, viewport and theme. Verify short phones, light mode, reduced motion, focus, touch, long player names, errors, promotion and Back. State explicitly whether each check used Chromium emulation or hardware.
 
-Use the repository's [designs skill](../../.agents/skills/designs/SKILL.md) only when the user requests visual alternatives. It renders the actual app. For mobile decisions, also inspect the actual phone viewport. The skill is adapted under the MIT license from [David Ondrej’s pinned revision](https://github.com/davidondrej/skills/tree/e358988f76eb6b257efdcad51409e6003189383e/skills/designs).
+Update affected captures when a screen changes. Render the actual app with deterministic fixtures, wait for fonts and transitions, and keep private player data out of evidence. For requested alternatives use the [local designs skill](../../.agents/skills/designs/SKILL.md). For audits use [Impeccable](../../.agents/skills/impeccable/SKILL.md) in the web workspace. The former is adapted from [David Ondrej’s MIT-licensed revision](https://github.com/davidondrej/skills/tree/e358988f76eb6b257efdcad51409e6003189383e/skills/designs), the latter from [ea6c3684](https://github.com/pbakaus/impeccable/tree/ea6c368455ab63a77ae59aabe933fa560691c019).
 
-Use the project-local [Impeccable skill](../../.agents/skills/impeccable/SKILL.md) for design critique and audits. Installed from [upstream revision ea6c3684](https://github.com/pbakaus/impeccable/tree/ea6c368455ab63a77ae59aabe933fa560691c019) using its manual Codex installation.
+The [iPhone studies](iphone-studies/), including Match Report, and the [study renderer](../../scripts/render-iphone-options.cjs) are historical. They predate the fixed reviewer and contain obsolete styling and selectors.

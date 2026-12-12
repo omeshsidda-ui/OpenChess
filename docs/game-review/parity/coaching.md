@@ -2,6 +2,10 @@
 
 **F08–F11.** The iOS and Android publisher descriptions explicitly advertise reviewing games with a coach move by move. Their nearby description of receiving hints while playing the coach concerns a different activity. Chess.com’s mobile guide now confirms a hint in Game Review retry. Hint ordering, alternate-move acceptance and personalized wording still require observation. [Source ledger](sources.md)
 
+## Current mobile controls
+
+In [guided review](../../design/README.md#current-mobile-interface), Show maps to the played line and Best to the alternative. Disable each when its evidence is absent. Skills surfaces current move details. Retry starts from the parent position. Preserve the board rectangle and restore the original move on exit. Keep staged hints and skill recognition listed as gaps.
+
 ## Evidence for a lesson
 
 Store the reviewed parent position, played move, proposed improvement, strongest tested reply, line, consequence, confidence and source. Generate sentences only from claims the evidence supports. Replay every cited move. Check the natural defense before claiming that material is won. A fork can attack two targets yet fail to win either. A capture can be a sound sacrifice. A single legal line ending in mate supports “this line ends in mate”; a forced-mate claim needs stronger evidence about defenses.

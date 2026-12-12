@@ -16,7 +16,9 @@ Each one is a separate real image render.
 - Never invent icons or UI elements the app doesn't have.
 - Change only what the design is about.
 - The rest of the page looks exactly like the app today.
-- Show the whole page, in 16:9.
+- Match the requested viewport. Show phone screens in portrait at 390 × 844 and check 375 × 667 for fit. Use 16:9 for desktop comparisons when appropriate.
+- Start from the [approved screens](../../../docs/design/README.md) and [web design system](../../../apps/web/DESIGN.md). Compare the same game, ply, perspective, theme and state for every option.
+- Keep the guided board rectangle fixed through moves, coaching, retry and replay. Preserve the actual controls and grade availability. Keep exploratory screenshots separate from approved captures.
 
 ## If unsure, look first
 

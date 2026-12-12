@@ -2,7 +2,7 @@
 
 OpenChess is a static React and TypeScript chess review app. Work from the repository root with Node.js 24 and the pnpm version pinned in `package.json`. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification commands.
 
-For frontend changes, follow the [Game Review design guide](docs/design/README.md). Use the project-local [designs skill](.agents/skills/designs/SKILL.md) only when visual alternatives are requested.
+For frontend changes, read the [web guide](apps/web/AGENTS.md), [approved screens](docs/design/README.md) and [visual tokens and components](apps/web/DESIGN.md). Use the project-local [designs skill](.agents/skills/designs/SKILL.md) only when visual alternatives are requested.
 
 ## Game Review work
 
@@ -11,6 +11,13 @@ Our first priority is full parity with Chess.com’s paid Game Review, screen by
 Target every player-facing feature, including screen order, layout, visual hierarchy, controls, gestures, animation, feedback, analysis, coaching and retry outcomes. Follow the [parity research plan](docs/game-review/PARITY-RESEARCH-PLAN.md) to compare the same game and state on each platform. Document gaps and unknowns. Defer enhancements beyond parity. Implement independently with original or appropriately licensed assets and preserve third-party notices.
 
 Before changing analysis, grading, coaching, turning points, retry, or their review UI and benchmarks, read [the Game Review guide](docs/game-review/README.md) and [current status](docs/game-review/STATUS.md). In the same change, update STATUS.md with the outcome, evidence or checks run, outstanding gaps, and next task. Update the design, research inventory, or roadmap when the change affects them. Keep review progress in that folder. When integrating concurrent work, reconcile the handoff with the latest main branch.
+
+## Preserve the approved interface
+
+- Use the shipped Classic Refined + Modern Native design. The [screen guide](docs/design/README.md#current-mobile-interface) maps Home, history, imports, settings, summary, guided review and retry to real renders. Earlier iPhone studies and temporary previews are historical.
+- **Keep the guided board fixed.** At a constant viewport its x, y, width and height must remain identical through move changes, coach updates, replay, retry, overlays, flipping and Back. Follow the [fixed board contract](docs/design/README.md#fixed-board-contract).
+- Both mobile review screens say Game Review. Edit `MobileSummary` for the comparison and chart, `MobileGuided` for move-by-move coaching, and `ReviewBoard` for shared board rendering. Use [review design](docs/game-review/DESIGN.md) for analysis and scoring contracts.
+- Check the [implementation map](docs/game-review/parity/implementation-map.md) for shipped behavior. Record reference observations separately from OpenChess screenshots. A visible control alone does not establish grading or behavior parity.
 
 ## Where changes belong
 
@@ -22,7 +29,7 @@ Before changing analysis, grading, coaching, turning points, retry, or their rev
 | App | `apps/web/src/App.tsx` | Coordinate the active game, review, persistence, sharing, and responsive UI |
 | Browser tests | `tests/browser/` | Exercise the desktop workspace and the mobile review flow against a running app |
 
-Read [the web guide](apps/web/AGENTS.md) when editing the app. Keep chess rules, evaluation, and review logic in their existing packages so the web app can reuse them across layouts.
+Keep chess rules, evaluation, and review logic in their existing packages so the web app can reuse them across layouts.
 
 ## Contracts to preserve
 

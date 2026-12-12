@@ -1,5 +1,7 @@
 # Pilot results and exact fixtures
 
+The initial walkthrough predates the library and reviewer redesign. Use its chess fixtures with the [current screen guide](../../design/README.md) and [latest handoff](../STATUS.md).
+
 OpenChess baseline revision [1b84e05](https://github.com/omeshsidda-ui/OpenChess/tree/1b84e05a4e9b3f50a7d0def11b78f86c4185562c). The runner used the checked-in app, Chromium at 390 × 844, English, a new local session and no paid service. [Corrected pilot, rules and tablebase log](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48591659376) · [Reproducible runner and scripts](https://github.com/omeshsidda-ui/OpenChess/tree/55d9fd3099a7b5deef9e146353e25581fc6f37ac/scripts)
 
 ## Positive and negative controls

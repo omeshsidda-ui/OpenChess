@@ -1,4 +1,6 @@
-# Review design
+# Review engine design
+
+For appearance and navigation, use the [interface guide](../design/README.md) and [web design system](../../apps/web/DESIGN.md). This document describes how analysis becomes a review.
 
 ## Current path from game to lesson
 
@@ -7,6 +9,10 @@
 3. The [reviewer](../../packages/review-engine/src/index.ts) maps centipawns to a 0–100 score with `100 / (1 + exp(-0.00368208 * cp))`. Mate is handled separately. It compares adjacent positions from the mover’s perspective, clips improvements to zero loss, and assigns the first legal engine choice zero loss when scores exist. A played checkmate supplies exact outcome evidence for the previous decision, which is evaluated even inside a named opening. Other book moves and unscored moves are excluded from accuracy. The verified king-and-pawn lessons map a draw to 50 expected points and a loss to zero. Per-side accuracy averages `100 * exp(-loss / 20)` over eligible moves. Loss of at least seven percentage points qualifies a turning point.
 4. The review report supplies up to two UCI continuations for a key decision. Each starts from the reviewed move’s parent and carries the source of its evidence. The played line uses the legal prefix of the opponent’s PV, a played mate, or a verified tablebase example. The better line uses a legal alternative. A temporary move tree renders the line and is discarded when it closes.
 5. The [app](../../apps/web/src/App.tsx) presents the report, replays lines, and stores reviews locally. Preserve saved games, share links, subpath hosting, and worker cancellation when introducing a new result format.
+
+## Report and interface
+
+The summary ranks moments by loss. Guided review visits key moves in mainline order. Use move IDs to connect both views. Board orientation affects coordinates, arrows and animation only. Keep White’s score, the mover’s loss in percentage points and each player’s accuracy distinct. An empty accuracy sample produces null. The Skills sheet displays existing report fields. New skill or phase judgments need evidence in the review layer.
 
 ## Proposed evolution
 

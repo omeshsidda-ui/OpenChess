@@ -4,6 +4,8 @@
 
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Record platform and tier differences and adjacent dependencies. Measure feature coverage, screen and interaction fidelity, chess correctness and teaching quality separately. Keep beyond-parity ideas in a separate backlog.
 
+Use the [approved screens](../design/README.md) as the OpenChess baseline and the [ledger](parity/sources.md) for comparator evidence. For guided transitions record the board rectangle before and after each action at the same viewport. A still image cannot verify motion.
+
 The [first research snapshot](parity/README.md) records results, fixtures and outstanding evidence. This is the plan for the research sprint. Its candidate topics are questions to investigate. The [current handoff](STATUS.md) records shipped OpenChess behavior. The [roadmap](ROADMAP.md) governs implementation.
 
 ## Orchestration

@@ -6,7 +6,7 @@ For each platform, count matched, different and unverified [screen states and tr
 
 ## Ground truth and corpus
 
-Use the two legality controls and five tablebase answers in [pilot.md](pilot.md). Record PGN or FEN, en-passant and castling rights, side to move, halfmove clock, relevant history, licenses and reference revisions. Score terminal status and move outcomes with an independent rules implementation/tablebase. The original pilot’s erroneous mate annotation demonstrates why a PGN suffix cannot be the oracle.
+Use both legality controls and all 20 candidate outcomes across the [three exact drawing positions](pilot.md#expanded-drawing-defense-check). Record PGN or FEN, en-passant and castling rights, side to move, halfmove clock, relevant history, licenses and reference revisions. Score terminal status and move outcomes with an independent rules implementation/tablebase. The original pilot’s erroneous mate annotation demonstrates why a PGN suffix cannot be the oracle.
 
 Assemble whole games across time controls, ratings, phases and game lengths. Include all-book short games, quiet drawing defenses, winning counterchecks, sacrifices with compensation, errors the opponent missed, forced moves, repeated errors from one decision, incomplete PGNs and unavailable evaluations. Reserve unseen games by game ID and player where possible. Include negative examples for each motif. Publish the sampling rule and exclusions.
 

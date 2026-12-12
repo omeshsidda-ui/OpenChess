@@ -1,11 +1,31 @@
 # Web app guide
 
-Follow the [root goal](../../AGENTS.md#game-review-work) and [design guide](../../docs/design/README.md). Match paid Chess.com Game Review screens and interactions as closely as possible in free, MIT-licensed OpenChess. Check the corresponding [screen states](../../docs/game-review/parity/screens.md) before changing the interface. The layout below describes the current build.
+Read the [root guide](../../AGENTS.md#game-review-work), [web design system](DESIGN.md) and [approved screen guide](../../docs/design/README.md). Before review work, check [current status](../../docs/game-review/STATUS.md) and the [matching state and evidence](../../docs/game-review/parity/screens.md). Keep the player-facing experience free and account-free. For Impeccable context, select the web workspace by running its context command from `apps/web`. Run project build and test commands from the repository root.
 
-- `src/App.tsx` coordinates both layouts. Keep the active game, selected move, theme, analysis session, and retry state shared.
-- Desktop uses `src/ui/ReviewWorkspace.tsx`. At 680px and below, `src/useMobileFlow.ts` coordinates Home, My Games, Settings, board preferences, About, Summary and Guided Review. Keep the last mainline position separate from temporary replay and retry trees. Move lists, overflow menus, import, and retry use the existing screen and history state.
-- Change the responsive breakpoint consistently wherever it gates layout or navigation. Treat browser Back and in-app Back as part of the flow. Check that a shared game opens its requested move, returning from an overlay preserves the current move, and backing out of retry restores the position the player was reviewing.
-- Keep the board and primary review controls usable together on short phones. Where compatible with the reference, reuse the existing piece and board-arrow components. For new controls, provide accessible names, keyboard access, and visible focus in both themes.
-- `src/useAnalysis.ts` coordinates the sweep and follow-up searches. When revising async behavior, verify that cancellation or opening a different game prevents stale results from taking over.
-- `src/data/db.ts` defines the IndexedDB schema. Use Dexie migrations for schema changes. `src/data/share.ts` owns the versioned URL payload and size checks.
-- `src/data/opening-positions.ts` is generated. Regenerate it with `node apps/web/src/data/compile-opening-positions.mjs /path/to/chess-openings` from the root using the revision in that script. Update attribution when changing sources.
+## Find the right component
+
+Paths below are relative to `apps/web/src`. Update the affected surface and preserve shared behavior.
+
+| Work | Entry points | Contract |
+| --- | --- | --- |
+| Game, route and history | `App.tsx`, `useMobileFlow.ts` | Share the game, selected move, analysis, theme and retry state. Mobile applies through 680 CSS px. Use the existing route and overlay history for Back. |
+| Home, history, settings, resume | `ui/MobileGames.tsx`, `ui/mobile-games.css` | Preserve library tabs, source shortcuts, game options and board preferences. Keep the final row reachable above the footer. |
+| Import | `ImportDialog.tsx`, `import.css` | Keep validation, provider errors and return navigation usable with touch and keyboard. |
+| Summary | `ui/MobileSummary.tsx`, `ui/mobile-summary.css` | Distinguish severity-ranked moments from chronological review. Preserve missing values, chart gaps, exact-ply selection and the fixed Start review button. |
+| Guided review and retry | `ui/MobileGuided.tsx`, `ui/mobile-guided.css` | Keep score, explanation, board, strip and actions in separate tracks. Bind Show and Best by coaching action kind. |
+| Moves, Skills and More | `ui/MobileSheet.tsx`, `ui/mobile-sheet.css` | Use dialog semantics and the existing history overlay. Skills displays existing review data. Flip board changes orientation only. |
+| Board in both layouts | `ui/ReviewBoard.tsx`, `ui/BoardArrow.tsx`, `ui/Piece.tsx` | Keep react-chessboard as the renderer. Preserve legal drag, tap, keyboard, promotion, arrow alignment and motion preferences. |
+| Desktop | `ui/ReviewWorkspace.tsx`, `ui/review.css` | Keep the board, analysis and review usable together. Exercise desktop after shared component changes. |
+
+## Fixed reviewer board
+
+**Zero movement at the same viewport.** Compare the entire `.guided-board` rectangle before and after each transition. Reserve the board track even when the move strip disappears. Long feedback scrolls inside the bubble. Keep the full width at 375 × 667 and 390 × 844. Preserve the short landscape arrangement and safe areas. Flipping must update ranks, files, piece travel and arrows without changing score perspective.
+
+Run [mobile tests](../../tests/browser/mobile.cjs) and [desktop tests](../../tests/browser/smoke.cjs) for UI or navigation work. Extend the existing geometry assertions for new states. Verify the same ply through retry, replay, reveal, Skills, Moves, Back and shared links. A temporary line must never overwrite the saved mainline ply. Check the [coaching](../../tests/browser/coaching-lines.cjs) and [drawing defense](../../tests/browser/drawing-retry.cjs) fixtures before changing actions.
+
+## Shared contracts
+
+- `ui/design-tokens.css` owns theme variables. Preserve saved light mode, board preferences, focus, reduced motion, accessible labels and deployment-relative assets. Update the [web token snapshot](DESIGN.md) and [Impeccable examples](.impeccable/design.json) when those primitives change.
+- `useAnalysis.ts` coordinates sweep and follow-up searches. Cancel superseded work and guard against stale results. Leave scoring and retry grading in the review package.
+- `data/db.ts` defines IndexedDB storage. Use Dexie migrations for schema changes. Preserve the versioned payload and size checks in `data/share.ts`.
+- `data/opening-positions.ts` is generated. From the repository root run `node apps/web/src/data/compile-opening-positions.mjs /path/to/chess-openings` with the pinned revision in the script. Keep attribution.

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T02:35:02Z",
+  "title": "OpenChess web design system",
+  "extensions": {
+    "breakpoints": [{"name":"mobile-max","value":"680px"}],
+    "shadows": [{"name":"action-edge","value":"0 3px var(--action-edge, #4c732d)","purpose":"Raised green action"}],
+    "motion": [{"name":"piece-slide","value":"160ms cubic-bezier(.22,.64,.34,1)","purpose":"Single-ply steps with motion enabled"}]
+  },
+  "components": [
+    {
+      "name":"Review action","kind":"button","refersTo":"button-primary",
+      "html":"<button class='ds-primary'>Start review</button>",
+      "css":".ds-primary{background:var(--primary,linear-gradient(#95c65a,#74a746));color:white;font:900 18px var(--font-ui,system-ui);border:0;border-radius:13px;padding:0 28px;height:52px;box-shadow:inset 0 1px #fff4,0 3px var(--action-edge,#4c732d)}.ds-primary:hover{filter:brightness(1.05)}.ds-primary:focus-visible{outline:2px solid var(--focus-ring,#bfed87)}.ds-primary:active{transform:translateY(2px)}"
+    },
+    {
+      "name":"Game search","kind":"input",
+      "html":"<input type='search' class='ds-search' aria-label='Search games' placeholder='Search games'>",
+      "css":".ds-search{font:700 15px var(--font-ui,system-ui);color:var(--ink,#faf9f5);background:var(--surface,#302f2c);padding:8px;border:1px solid var(--line,#ffffff12);border-radius:6px}.ds-search:hover{border-color:var(--ink-muted,#bcbab4)}.ds-search:focus-visible{outline:2px solid var(--focus-ring,#bfed87)}"
+    },
+    {
+      "name":"Move strip","kind":"nav",
+      "html":"<nav class='ds-strip' aria-label='Moves'><button>1. e4</button><button aria-current='step'>e5</button><button>2. Bc4</button></nav>",
+      "css":".ds-strip{background:var(--canvas,#201f1d);padding:8px}.ds-strip button{font:800 15px var(--font-ui,system-ui);min-height:44px;border-radius:6px;padding:0 8px;background:none;border:none;color:var(--ink,#faf9f5)}.ds-strip button:hover,.ds-strip [aria-current]{background:var(--surface,#302f2c)}.ds-strip [aria-current]{box-shadow:inset 0 -3px currentColor}.ds-strip button:focus-visible{outline:2px solid var(--focus-ring,#bfed87)}.ds-strip button:active{opacity:.75}"
+    },
+    {
+      "name":"Move grade","kind":"chip",
+      "html":"<span class='ds-grade' aria-label='Blunder'>??</span>",
+      "css":".ds-grade{display:grid;place-items:center;background:#ed4840;color:white;font:950 15px var(--font-ui,system-ui);width:23px;height:23px;border-radius:50%}"
+    },
+    {
+      "name":"Coach feedback","kind":"card",
+      "html":"<section class='ds-coach'><strong>Nf6 is a blunder</strong><p>This allows checkmate in one. The game continued with Qxf7#.</p></section>",
+      "css":".ds-coach{max-width:270px;border-radius:13px;padding:13px 15px;background:white;color:#2b2926;font:680 15px/1.28 var(--font-ui,system-ui);box-shadow:0 3px 8px #0002}.ds-coach strong{font-weight:900}.ds-coach p{margin:8px 0 0}"
+    }
+  ],
+  "narrative": {
+    "northStar":"Classic Refined + Modern Native",
+    "overview":"Keep the current decision easy to see. Give the board the largest uninterrupted space.",
+    "keyCharacteristics":["Warm charcoal surfaces","Raised green actions","Fixed square board","Illustrated coach"],
+    "dos":["Keep x, y, width and height constant during review at a fixed viewport."],
+    "donts":["Do not let coach text or controls push the board."]
+  }
+}

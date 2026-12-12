@@ -1,6 +1,6 @@
 # Review screens, transitions and layouts
 
-Match the paid Chess.com Game Review experience in free, MIT-licensed OpenChess. Use the [design guide](../../design/README.md) for visual decisions. The evidence table and wireframes below document the initial investigation.
+Match the paid Chess.com Game Review experience in free, MIT-licensed OpenChess. Use the [design guide](../../design/README.md) for visual decisions. Use the dated comparisons to separate the initial investigation from current behavior.
 
 ## Comparison protocol
 
@@ -13,14 +13,14 @@ For each screen ID, link the feature IDs and [source evidence](sources.md). Reco
 
 ## Mobile comparison · 11 December 2026
 
-The eight supplied 588 × 1280 captures show the iOS interface. App version, tier and effective viewport are unconfirmed. Do not publish personal details from the originals. At 390px width their proportions suggest 12px gutters, approximately 63px history rows and a 54px primary action including its lower edge.
+The first eight supplied 588 × 1280 captures show the iOS interface. App version, tier and effective viewport are unconfirmed. Do not publish personal details from the originals. At 390px width their proportions suggest 12px gutters, approximately 63px history rows and a 54px primary action including its lower edge.
 
 | State | Evidence and implementation | Outstanding difference |
 | --- | --- | --- |
 | S1 Home | Photo 7. [OpenChess Home](../../design/screens/home.png) uses a centered wordmark, illustrated review action, import shortcuts and a fixed lower action. | Three tabs, original art and review-only content. |
 | S1 History | Photo 1. Search, compact saved rows and a review star. | OpenChess stores both players and their scores. Imports do not always identify which side the user played. |
 | S1 Settings and import | Photos 2–3 inform list navigation. Photo 4 shows profile grouping. | Account, premium and social sections omitted. Provider and PGN forms need direct comparison. |
-| S2–S6 Review | Photos 5, 6 and 8 show computer play, live play and matchmaking. They inform board, player and coach presentation. | Paid review layout, timing, gestures, completion and retry remain unverified. |
+| S2–S6 Review | Photos 5, 6 and 8 show computer play, live play and matchmaking. They inform board, player and coach presentation. | See R2 and R3 below for later summary and guided references. Timing, gestures, completion and retry remain unverified. |
 
 ## S2 summary comparison · 11 December 2026
 
@@ -32,7 +32,7 @@ The [updated summary](../../design/screens/summary.png) and [expanded breakdown]
 
 The supplied reference shows 1.e4 from Black’s perspective in dark portrait mode. The 625 × 1280 image places the board at y=367, equivalent to 229px at 390px wide. The [Chromium capture](../../design/screens/guided-book.png) at 390 × 799 places the 390px square at y=229. The reference platform, tier, build and full game are unknown. The sample shares the position and orientation. Its score is +0.09 versus +0.38 in the reference. The coach, piece artwork, wording and move list shortcut differ. Skills shows available move details only. Timing and gestures remain unverified against the reference.
 
-The paired OpenChess screenshot shows 5.Bd2 from White’s perspective. Reconstructed 1.e4 d5 2.exd5 Qxd5 3.Nc3 Qa5 4.d4 c5 5.Bd2 cxd4 6.Nb5 for layout testing. At 375 × 667 the board remained at x=0, y=166.6875 with side 375 through the first nine plies, the move list, Back and injected long feedback. The suggested reply varied from the old screenshot. This comparison does not establish scoring parity.
+The paired OpenChess screenshot shows 5.Bd2 from White’s perspective. Reconstructed 1.e4 d5 2.exd5 Qxd5 3.Nc3 Qa5 4.d4 c5 5.Bd2 cxd4 6.Nb5 for layout testing. At 375 × 667 the board remained at x=0, y=166.6875 with side 375 through the first nine plies, the move list, Back and injected long feedback. The suggested alternative varied from the old screenshot. This comparison does not establish scoring parity.
 
 ## Initial evidence
 
@@ -43,9 +43,9 @@ The paired OpenChess screenshot shows 5.Bd2 from White’s perspective. Reconstr
 | Native iOS | C1 describes coaching; no observed native controls, gestures, tier or screen order | Web product; real Safari verification outstanding |
 | Native Android | C2 describes coaching, game rating and stage review; layout unobserved | Web product; physical Android behavior unverified |
 
-## Baseline screen graph
+## Current OpenChess screen graph
 
-Games/import (S1) → loading/summary (S2) → guided decision (S3) → retry (S4) or move list/variation (S5). Back from S4/S5 restores S3 at the originating ply. Finish → summary → games → reopen (S6). Desktop can show summary, selected position and line together. A change in pane need not be a new route.
+Home, My Games or import (S1) → loading/summary (S2) → guided decision (S3) → retry (S4) or move list/variation (S5). Dismiss retry, a temporary coaching line or an unselected move list to restore S3 at the originating ply. Selecting a move changes the ply. Finish → summary → games → reopen (S6). Desktop can show summary, selected position and line together. A change in pane need not be a new route.
 
 | State / features | Content and primary action | Alternate, failure and recovery |
 | --- | --- | --- |
@@ -56,25 +56,6 @@ Games/import (S1) → loading/summary (S2) → guided decision (S3) → retry (S
 | S5 Explore · F07, F09, F13 | Move list or side line; select or play legal move. Support keyboard stepping and touch targets. | Close overlay without losing context; expose a clear route back to mainline. Verify aria names and focus restoration. |
 | S6 Finish/reopen · F12, F17 | Summary, saved game; proposed practice continuation. | Reopen with old saved format or no cached evaluations. Clarify which information travels in a share link. |
 
-## Historical OpenChess wireframes
+## Regression checks
 
-```text
-Desktop — simultaneous context
-[Game / opening]                          [Import] [Share] [Theme]
-[Black player]                            [Summary · graph · accuracy]
-[Eval rail | board + highlights]          [Selected move · verdict]
-[White player]                            [Consequence and playable reply]
-[Previous | current SAN | next]           [Retry] [Move list / variation]
-```
-
-```text
-390 × 844 — guided decision                 Retry
-[Back | Game Review | More]                [Back | Find a better move]
-[Verdict · SAN]                            [Prompt / optional hint]
-[One concrete consequence]                 [Parent position · no answer arrow]
-[Eval / player / board / player]           [Select piece → destination]
-[Move strip]                               [Feedback / alternate line]
-[Retry mistake | Next | Moves]             [Exit retry | Reveal move]
-```
-
-Check desktop, 390 × 844 and 375 × 667. Keep navigation reachable and the board square. Test portrait and landscape, both themes, long names, promotion, keyboard navigation and Back.
+Use the [current screen gallery](../../design/README.md#current-mobile-interface). For S3–S5 compare x, y, width and height of the board before and after each transition. Require identical bounds at the same viewport, including long commentary, reveal, flipping, replay and browser Back. Verify the selected ply independently of the rectangle. Check both themes, promotion, keyboard, touch, safe areas and reduced motion. Compare desktop separately.
