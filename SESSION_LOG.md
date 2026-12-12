@@ -153,3 +153,7 @@
 - Linked the [handoff and prompt](docs/game-review/NEXT-SESSION.md) from the project and review guides. Updated web and engine guidance for recent games, phase counts, retry hints and played-move comparisons.
 - Checked the refinement and grading paths, local Markdown targets and anchors, 80 indexed checks across 17 families and whitespace. Documentation only. No local runtime tests or app changes.
 - Next measure distinct alternatives and defenses at a common completed depth. Matched paid results, physical Safari and live provider checks remain open.
+
+## 2026-12-12 · Define distinct root scores
+
+Added a root ranker that retains the played branch and rejects fail-low bounds. Checked main, the research handoff, VPS and AI allowances. Node 24 typecheck and 11 engine tests passed. Next connect the worker and test legal defenses. Hydrogen supplied fixture suggestions requiring independent checks.

@@ -58,3 +58,7 @@ Paired search now informs grading for matching centipawn branches. The reviewer 
 ## Phase accuracy · 12 December 2026
 
 Desktop and mobile now expose [phase counts and accuracy](DESIGN.md#accuracy-by-phase). Typecheck, 58 tests, license checks, production build and both Chromium suites passed. Vite warns about large chunks. A live Chromium import probe here failed at the network layer for Chess.com and returned HTTP 404 for Lichess. Fixture checks establish the app flow only. Next verify both public feeds on a normal network and compare tactical outcomes on unseen games and physical phones.
+
+## Root ranking · 12 December 2026
+
+[Ranking tests](../../packages/engine-uci/src/root.test.ts) cover best, second, worse, ties, bounds and absent alternatives. Node 24 typecheck and 11 engine tests passed. Worker integration and independent tactical measurements remain next.
