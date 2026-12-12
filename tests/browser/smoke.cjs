@@ -161,6 +161,56 @@ const pgn =
     assert.match(await current(), /a3/);
     await page.goto(base);
     await button('Import game').click();
+    await page
+      .getByPlaceholder(/\[White/)
+      .fill(
+        '[White "Candidate Test"]\n[Black "Response"]\n[Result "0-1"]\n\n1. f3 e5 2. g4 Qh4# 0-1',
+      );
+    await button('Open game').click();
+    await button('Analyze game').click();
+    await page
+      .locator('.analysis-status')
+      .getByText(/complete.*100%/i)
+      .waitFor();
+    // The save is asynchronous. Check both the mistake and played-best parent.
+    await page.waitForFunction(
+      async () => {
+        const reviews = await new Promise((resolve, reject) => {
+          const open = indexedDB.open('openchess');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const db = open.result;
+            const request = db
+              .transaction('reviews')
+              .objectStore('reviews')
+              .getAll();
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+            db.close();
+          };
+        });
+        return reviews.some(({ payload }) => {
+          const lines = Object.values(payload).map((value) => value.candidates);
+          return (
+            lines.some(
+              (c) =>
+                c?.played.pv.join(' ') === 'g2g4 d8h4' && c.played.mate === -1,
+            ) &&
+            lines.some(
+              (c) =>
+                c?.played.pv[0] === 'd8h4' &&
+                c.best.pv[0] === 'd8h4' &&
+                c.runnerUp?.depth === c.best.depth &&
+                c.runnerUp.pv[0] !== 'd8h4',
+            )
+          );
+        });
+      },
+      undefined,
+      { polling: 100 },
+    );
+    await page.goto(base);
+    await button('Import game').click();
     await page.getByPlaceholder(/\[White/).fill('7k/P7/8/8/8/8/8/7K w - - 0 1');
     await button('Open game').click();
     await page.getByRole('button', { name: /^a7 white p/ }).click();

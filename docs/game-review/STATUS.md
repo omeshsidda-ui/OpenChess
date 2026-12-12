@@ -8,7 +8,7 @@ Deliver every player-facing capability of paid Chess.com Game Review in free, MI
 
 The [reference library](reference/README.md) indexes 80 checks across 17 families, including ten grades, settings, Skills, Takeaways and course deviations. [Comparison at d40487a](reference/comparison.md) separates source inspection from matched behavior. The earlier release checks below describe the app. This documentation pass checked primary sources, links, feature IDs, PGN plies, FENs and legal variations. No app changes or new paid session.
 
-**Next engineering task.** Follow the [handoff and acceptance examples](NEXT-SESSION.md) to establish distinct candidate and defensive lines before fitting special labels. In parallel, capture the [same game and branch trials](reference/trials.md) at matched settings when paid access is available. The current paired score may compare the best move to itself. [Judgment controls](reference/judgments.md) separate published limits from missing rating calibration, sacrifice thresholds and grade precedence.
+**Current engineering handoff.** [Distinct alternatives and defensive lines](#distinct-candidates--12-december-2026) are implemented. Next [freeze grading evidence](NEXT-SESSION.md#next-engineering-task). Special labels remain disabled. Continue matched trials when authorized paid access becomes available.
 
 **Verified baseline.** [Runtime CI at d40487a](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48924258769) passed with 59 tests and both Chromium suites, including PGN recovery. [Research CI at cc06da9](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48929135406) and deployment passed. Counts below belong to their respective releases.
 
@@ -61,8 +61,28 @@ Desktop and mobile now expose [phase counts and accuracy](DESIGN.md#accuracy-by-
 
 ## Root ranking · 12 December 2026
 
-[Ranking tests](../../packages/engine-uci/src/root.test.ts) cover best, second, worse, ties, bounds and absent alternatives. Node 24 typecheck and 11 engine tests passed. Worker integration and independent tactical measurements remain next.
+[Ranking tests](../../packages/engine-uci/src/root.test.ts) cover best, second, worse, ties, bounds and absent alternatives. Node 24 typecheck and 11 engine tests passed. See the completed integration below.
 
 ## Distinct candidates · 12 December 2026
 
-The [worker](../../packages/engine-uci/src/worker.ts) now returns [same-depth candidate lines](../../packages/engine-uci/README.md#distinct-alternatives) for legal played moves. The [tests](../../packages/engine-uci/src/worker.test.ts) replay all three lines, compare separate child searches and cover draws, mates, timeout, history and defenses B1–B5. Node 24 typecheck, 23 engine tests and production build passed. Next preserve the local set alongside provider data and record benchmark limits.
+The [worker](../../packages/engine-uci/src/worker.ts) now returns [same-depth candidate lines](../../packages/engine-uci/README.md#distinct-alternatives) for legal played moves. The [tests](../../packages/engine-uci/src/worker.test.ts) replay all three lines, compare separate child searches and cover draws, mates, timeout, history and defenses B1–B5. Node 24 typecheck, 23 engine tests and production build passed.
+
+[Refinement](../../apps/web/src/useAnalysis.ts) keeps the 105 ms sweep and 280 ms critical budget. A local set can accompany provider or deeper sweep scores without changing their depth or installing an unrelated paired score. Older reviews need no migration. The [desktop smoke test](../../tests/browser/smoke.cjs) verifies that the saved Fool’s Mate review retains both the punishment and a different second move when Black played best. No grading rules or screens changed. Changed searches can change recommendations and resulting assessments.
+
+### Independent check
+
+Run `STOCKFISH_DIR=/path/to/stockfish/bin node scripts/compare-engines.cjs` after building. To compare, also pass `LOCAL_WORKER` pointing to the saved production worker built at 32025fd. Use a separate stockfish@19.0.2 installation. The [script](../../scripts/compare-engines.cjs) uses Stockfish 19 Lite single-thread, a fresh game per search, 50,000 nodes each for MultiPV 2, single best and the best reply after the actual move. It takes the last same-depth unbounded pair and checks legal local replays. Local searches use FEN only, depth cap 18. This differs from the earlier single-line pilot.
+
+Two runs per build in opposite order on a two-CPU Linux VPS with 3.8 GiB RAM, Chromium 159.0.8154.6 headless, Node 24.24.0. Counts agreed across runs. First and second columns below use exact move matches at the corresponding MultiPV rank. Reply is an independent single-line search. Baseline had no runner-up.
+
+| Sample | First before → after | Second after | Reply before → after |
+| --- | --- | --- | --- |
+| Pinned game after plies 10 through 120 by tens | 4 → 4 of 12 | 2/12 | 5 → 5 of 12 |
+| B1, B2, shared B3/B4 parent and B5 | 3 → 4 of 4 | 2/4 | 2 → 4 of 4 |
+| Six additional opening positions H1–H6 | 0 → 0 of 6 | 1/6 | 4 → 4 of 6 |
+
+All 22 roots returned distinct second moves. Both workers matched the single-line first move on 5/12 pilot roots. The new search avoided taking the queen in both Légal controls, finding d6e5 and c6e5 respectively. It still missed the reference runner-up in both. H1–H6 were outside the pilot and unit fixtures. They now count as development examples. Ties and reversals can change exact rank matches. Neither broad strength nor special-grade quality is established.
+
+Mean request time went from 270.9 ms to 281.4–282.0 ms, including first requests of 298–299 ms and 298–310 ms respectively. Refinement now continues after finding mate to evaluate alternatives. Mean completed depth fell from 3.09–3.14 to 2.95–3.00. Maximum sampled total Linux renderer RSS after local requests went from 114 to 116 MiB. This includes browser overhead and can miss transient peaks. A preliminary version averaged depth 2.73 before ordering the previous leaders and reducing unnecessary horizon work.
+
+Node 24 typecheck, all 78 tests, licenses, build and both Chromium suites passed under `/OpenChess/`, including cancellation, persistence and fixed geometry. Desktop smoke logged 340 ms to first evaluation and 3.74 s to completion on its 16-ply fixture. Large bundle warnings remain. Physical phones, deeper held-out games and paid judgments remain open.

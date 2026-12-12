@@ -161,3 +161,7 @@ Added a root ranker that retains the played branch and rejects fail-low bounds. 
 ## 2026-12-12 · Search distinct alternatives and defenses
 
 Connected the root ranker to iterative deepening. A failed Légal control exposed a quiet mate after a check evasion. Added bounded detection and terminal checks before static cutoffs. Hydrogen independently reviewed windowing and flagged static scoring in check at the capture cap. The worker now resolves those checks or discards the iteration. Node 24 typecheck, 23 engine tests and production build passed. Remaining work includes integration and benchmark reporting.
+
+## 2026-12-12 · Integrate and benchmark candidate evidence
+
+Retained local rankings beside provider and deeper sweep scores. Added merge tests and browser coverage of persisted played-best and played-mistake records. Node 24.24.0, pnpm 11.25.0, typecheck, 78 tests, license checks, production build and both Chromium suites under /OpenChess/ passed. Large chunk warnings remain. Two paired 22-root runs against external Stockfish 19 Lite returned 22 distinct runner-ups with five exact second-choice matches. Reply agreement improved from 11 to 13, with lower mean completed depth. See docs/game-review/STATUS.md for limits. Next freeze grading evidence and evaluate stability on unseen games. Keep special labels off pending evidence.

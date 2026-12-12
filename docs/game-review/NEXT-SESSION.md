@@ -1,6 +1,6 @@
 # OpenChess Game Review handoff
 
-**12 December 2026** · [Runtime baseline d40487a](https://github.com/omeshsidda-ui/OpenChess/tree/d40487a) · [Research cc06da9](https://github.com/omeshsidda-ui/OpenChess/tree/cc06da9/docs/game-review/reference)
+**12 December 2026** · [Candidate worker 2d6a370](https://github.com/omeshsidda-ui/OpenChess/tree/2d6a370) · [Research cc06da9](https://github.com/omeshsidda-ui/OpenChess/tree/cc06da9/docs/game-review/reference)
 
 ## Start here
 
@@ -10,17 +10,15 @@ OpenChess aims to offer unlimited, account-free Game Review under MIT with indep
 
 ## First engineering task
 
-When the player chooses the engine's top move, how good was their **next best option**? Today the worker can return the played move twice. That tells us nothing about whether another defense holds. A sacrifice can also look sound if we miss the opponent's strongest reply. Resolve these questions before using uniqueness or sacrifice quality in Brilliant or Great judgments.
+Distinct candidate evaluation is implemented. Read the [contract](../../packages/engine-uci/README.md#distinct-alternatives), [benchmark and limits](STATUS.md#distinct-candidates--12-december-2026), [worker controls](../../packages/engine-uci/src/worker.test.ts) and [refinement merge](../../apps/web/src/useAnalysis.ts). A local ranking compares best, played and distinct second at one completed depth, including ties. The legacy comparison still drives eligible paired grading. Saved reviews can lack candidate data. A provider score or deeper sweep may sit beside a different local ranking.
 
-| Proposed commit | What to inspect and verify |
-| --- | --- |
-| 1. Define the evidence | Trace [refinement](../../apps/web/src/useAnalysis.ts), the [engine interface](../../packages/engine-uci/src/index.ts), [worker](../../packages/engine-uci/src/worker.ts) and [consumer](../../packages/review-engine/src/index.ts). Add deterministic tests for played best, played second, played worse, tied alternatives, a forced move and a terminal position. Preserve the existing played-move comparison. |
-| 2. Evaluate alternatives | At selected roots, identify the strongest legal move distinct from the best. Compare at a common completed depth. Preserve White-relative cp and mate distance including terminal zero. Keep bounds distinct from exact scores. Verify the opponent's best reply at the tested depth and replay every PV from its own parent. Test both colors, repetitions, cancellation, timeouts and disposal. |
-| 3. Integrate and measure | Carry optional evidence through refinement. Preserve provider evaluations and old reports. Incomplete search means uncertainty. A sole legal move has no runner-up. Neither case justifies a special label by itself. Measure latency, completed depth, memory and tactical agreement against the baseline before expanding search. |
+## Next engineering task
 
-**Acceptance example.** Given three legal moves ranked A, B, C at a completed depth, playing A yields best A, played A and distinct B. Playing C yields best A, played C and distinct B. If A and B tie, preserve the tie. If a deeper pass stops halfway, never mix depths or infer an only move from that partial pass.
+Freeze grading evidence before fitting special labels. Keep the approved UI, current labels and thresholds. The local second choice disagrees frequently with the independent engine. Never infer uniqueness from missing evidence or a single shallow score.
 
-Use the [workbook](reference/trials.md) for legal controls and the pinned game. Add unseen positions and an independent tactical check. The [prior sample](STATUS.md#candidate-search--12-december-2026) matched 6 of 12 first choices before and after. Agreement on the best move alone cannot validate a runner-up. Record the reference version, search budget, device, sample and failures. Keep benchmark-only engines outside the shipped app.
+1. In the review package define a testable decision record for the position before the opponent's move, the actual parent and the response. Track rating provenance, opening and phase context, game outcome, searched replies, competing moves and unknowns. Validate that the played move and parent match. Preserve old saves.
+2. Use the [judgment controls](reference/judgments.md), [workbook](reference/trials.md) and the exact drawing defenses. Separate legal alternatives, adequate alternatives and forced moves. A runner-up can itself sacrifice material. Compare accepting, declining and intermediate replies before asserting compensation.
+3. Reserve new whole games for independent tests. The 22 benchmark roots are now development data. Measure stability with deeper searches, including when to abstain. Keep Stockfish outside the app. Require matched reference observations before any equivalence claim.
 
 ## What still needs evidence
 
@@ -34,4 +32,4 @@ Use Node 24 and pinned pnpm. Follow [verification commands](../../CONTRIBUTING.m
 
 ## Copy into a fresh session
 
-> Work in OpenChess. Read AGENTS.md and docs/game-review/NEXT-SESSION.md, then check current STATUS.md and the linked engineering order against main. Implement the first engineering task through integration and benchmarks. Keep the UI and grades unchanged. Use the Antigravity skill and AGY Hydrogen for bounded fixture work and independent review. Check VPS load, memory and available AI quotas first and monitor them. Start with one lightweight job. Own the search design, math, code and verification yourself. Run the repository checks, update context and SESSION_LOG.md, commit progressively and push to main. Verify both GitHub checks and combined status on the remote SHA. Report measured results, gaps and the next task.
+> Work in OpenChess. Read AGENTS.md and docs/game-review/NEXT-SESSION.md, then check current STATUS.md and the linked engineering order against main. Continue with the next engineering task on grading evidence. Preserve the candidate benchmark and document uncertainty. Keep the UI and grades unchanged. Use the Antigravity skill and AGY Hydrogen for bounded fixture work and independent review. Check VPS load, memory and available AI quotas first and monitor them. Start with one lightweight job. Own the search design, math, code and verification yourself. Run the repository checks, update context and SESSION_LOG.md, commit progressively and push to main. Verify both GitHub checks and combined status on the remote SHA. Report measured results, gaps and the next task.

@@ -8,6 +8,27 @@ export type Evaluations = Record<string, PositionEval>;
 export type AnalysisStatus =
   'idle' | 'sweeping' | 'refining' | 'complete' | 'error';
 
+/** Keep a provider or deeper sweep score independent of a local ranking.
+ * Only a replacement of the whole evaluation may install a paired score. */
+export function mergeEvaluation(
+  previous: PositionEval | undefined,
+  result: PositionEval,
+  local: boolean,
+): PositionEval {
+  if (!previous || (previous.cp === null && previous.mate === null))
+    return result;
+  if (local && (previous.depth <= result.depth || !previous.pv.length))
+    return result;
+  const supplement = !previous.pv.length && result.pv.length;
+  const candidates = result.candidates;
+  if (!supplement && !candidates) return previous;
+  return {
+    ...previous,
+    ...(supplement ? { pv: result.pv } : {}),
+    ...(candidates ? { candidates } : {}),
+  };
+}
+
 export function useAnalysis(initial: Evaluations) {
   const [evaluations, setEvaluations] = useState(initial);
   const [status, setStatus] = useState<AnalysisStatus>('idle');
@@ -81,7 +102,11 @@ export function useAnalysis(initial: Evaluations) {
     async function evaluate(position: number, refine = false) {
       const node = nodes[position];
       const existing = results[node.id];
+      const compareMove = refine
+        ? (nodes[position + 1]?.uci ?? undefined)
+        : undefined;
       if (
+        !compareMove &&
         existing &&
         !local.has(node.id) &&
         existing.pv.length &&
@@ -96,34 +121,18 @@ export function useAnalysis(initial: Evaluations) {
         signal,
         depth: refine ? 18 : 10,
         budgetMs: refine ? 280 : 105,
-        compareMove: refine
-          ? (nodes[position + 1]?.uci ?? undefined)
-          : undefined,
+        compareMove,
         startFen: nodes[0].fen,
         moves,
       });
       if (signal.aborted) return;
+      // The optional cloud request can finish while the worker is searching.
       const previous = results[node.id];
-      // Imported scores have unknown depth. A local line may supplement them
-      // but should not silently replace the provider's judgment.
-      if (
-        previous &&
-        !local.has(node.id) &&
-        (previous.cp !== null || previous.mate !== null) &&
-        !force
-      ) {
-        if (previous.pv.length || !result.pv.length) return;
-        results[node.id] = { ...previous, pv: result.pv };
-        setEvaluations({ ...results });
-      } else if (
-        !previous ||
-        previous.depth <= result.depth ||
-        !previous.pv.length
-      ) {
-        local.add(node.id);
-        results[node.id] = result;
-        setEvaluations({ ...results });
-      }
+      const merged = mergeEvaluation(previous, result, local.has(node.id));
+      if (merged === previous) return;
+      if (merged === result) local.add(node.id);
+      results[node.id] = merged;
+      setEvaluations({ ...results });
     }
 
     const cloud = new AbortController();

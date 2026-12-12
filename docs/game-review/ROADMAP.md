@@ -4,7 +4,7 @@ Our first priority is full parity with Chess.com’s paid Game Review, screen by
 
 Use the [reference index](reference/README.md) for the evidence behind each milestone. The [ordered engineering handoff](reference/comparison.md#engineering-order) starts with distinct alternatives, including stronger defenses to apparent sacrifices. Capture a matched paid run before claiming any milestone equivalent.
 
-See the [next engineering task](NEXT-SESSION.md#first-engineering-task) for the first three proposed commits and acceptance cases.
+The [first candidate milestone](STATUS.md#distinct-candidates--12-december-2026) supplies distinct local alternatives. [Next freeze grading evidence](NEXT-SESSION.md#next-engineering-task) and test defensive stability before assigning special grades.
 
 ## First milestone · Paid review experience
 
