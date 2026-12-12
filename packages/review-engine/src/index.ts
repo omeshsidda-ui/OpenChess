@@ -395,3 +395,4 @@ export function reviewGame(
         : undefined,
   };
 }
+export { narrate, gameRecap, type Audience } from './narration';

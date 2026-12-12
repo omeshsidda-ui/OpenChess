@@ -179,3 +179,7 @@ In one run across five development games at Quick and Deep, the exact generic Be
 Next adapt coaching depth to the player while preserving the same facts, lines and grades. Longer combinations, non-mating decoys, strategy beyond immediate board changes, teaching-quality assessment, physical Safari and matched paid review remain open.
 
 Node 24 and pnpm 11.25.0 passed typecheck, 149 tests, license validation, production build and both Chromium suites under `/OpenChess/`. The existing bundle warning remains. An extra passed-pawn check from `7k/8/PK6/8/8/8/8/8 w - - 0 1` verified 1.a7, Show and return at 1440 × 844 and 390 × 844. The phone board remained at (0, 261.59375), 390 × 390 through replay and Back.
+
+## Phase 3 personalized coaching · 12 December 2026
+
+[Coaching depth and recap](../../packages/review-engine/src/narration.ts) add optional rating-based follow-ups, book explanations, last book move, first departure and a summary of turning points, swings and result. [Opening history](../../apps/web/src/data/openingHistory.ts) uses matching local provider games only. Typecheck, 155 tests, licenses, production build and desktop smoke passed. The rating bands are editorial defaults. Learning outcomes, physical Safari, course integration and matched paid comparisons remain open. Next build interactive Show, Hide and Best playback.

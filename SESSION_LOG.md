@@ -207,3 +207,7 @@ Added counterfactual legal recapture tests, escape checks, delayed recaptures, k
 ### 2026-12-12 · Quiet coaching and prevention
 
 Added positional explanations and defense comparisons. [Paired measurements](docs/game-review/STATUS.md#phase-3-combinations--12-december-2026) against 8f574ec showed 29 fewer generic Best messages and unchanged grading on the same searches. All 1,198 replay plies passed. Typecheck, 149 tests, licenses, build and both browser suites passed. Verified passed-pawn coaching and replay on desktop and phone with a fixed board. Next personalize explanation depth and test teaching quality independently.
+
+### 2026-12-12 · Coaching depth and recap
+
+Added post-grading narration, verified opening ideas and summary logic. AGY only inventoried browser assertions. Typecheck, 155 tests, licenses, build and desktop checks passed. Mobile history verification follows with the web integration.
