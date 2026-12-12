@@ -1,3 +1,4 @@
+import { criticalLesson } from './critical';
 import { gameRating } from './performance';
 import { ordinaryGrade } from './grading';
 import { Chess, type Color } from 'chess.js';
@@ -206,7 +207,7 @@ export function reviewGame(
       after.uci === bestMove &&
       (current.mate !== null || current.depth >= evidence.best.line.depth) &&
       (mover === 'w' ? childScore : 100 - childScore) < 35;
-    const special =
+    const judgment =
       evidence &&
       prior?.candidates &&
       !disagrees &&
@@ -218,6 +219,7 @@ export function reviewGame(
       prior.mate === evidence.best.line.mate
         ? specialGrade(evidence, prior.candidates, opponentLoss)
         : undefined;
+    const special = judgment?.label;
     const equalChoice = special === 'best';
     const forced =
       beforeScore !== null &&
@@ -267,40 +269,46 @@ export function reviewGame(
         turning.push({ id: after.id, loss: 0, index: i });
       if (loss >= 7) turning.push({ id: after.id, loss, index: i });
     }
-    const coach = (() => {
-      if (forced && label !== 'book')
-        return 'This was the only legal move. It does not affect accuracy.';
-      if (defense) return defense.explanation;
-      if (after.id === mateDecision)
-        return `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`;
-      switch (label) {
-        case 'brilliant':
-          return 'You offered material and the engine found compensation even if your opponent accepts.';
-        case 'great':
-          return 'You found a critical move. The next best option gives up much of your position.';
-        case 'book':
-          return 'This move follows the opening book.';
-        case 'unscored':
-          return 'There is not enough evaluation data to assess this move.';
-        case 'best':
-          return equalChoice
-            ? 'This move scored as well as the engine’s first choice in two searches.'
-            : 'This matches the engine’s first choice.';
-        case 'excellent':
-        case 'good':
-          return 'This move keeps the position close to the engine’s evaluation.';
-        default:
-          return buildLossCoaching({
-            beforeFen: before.fen,
-            afterFen: after.fen,
-            mover,
-            lineMoves: legal?.moves ?? [],
-            replyMoves: reply?.moves ?? [],
-            bestSan: bestMove ? sanFor(before.fen, bestMove) : null,
-          });
-      }
-    })();
-    const lines: CoachingLines = {};
+    const lesson =
+      evidence && judgment && label === judgment.label
+        ? criticalLesson(evidence, judgment, nodes[i + 1]?.fen)
+        : undefined;
+    const coach =
+      lesson?.coach ??
+      (() => {
+        if (forced && label !== 'book')
+          return 'This was the only legal move. It does not affect accuracy.';
+        if (defense) return defense.explanation;
+        if (after.id === mateDecision)
+          return `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`;
+        switch (label) {
+          case 'brilliant':
+            return 'You offered material and the engine found compensation even if your opponent accepts.';
+          case 'great':
+            return 'You found a critical move. The next best option gives up much of your position.';
+          case 'book':
+            return 'This move follows the opening book.';
+          case 'unscored':
+            return 'There is not enough evaluation data to assess this move.';
+          case 'best':
+            return equalChoice
+              ? 'This move scored as well as the engine’s first choice in two searches.'
+              : 'This matches the engine’s first choice.';
+          case 'excellent':
+          case 'good':
+            return 'This move keeps the position close to the engine’s evaluation.';
+          default:
+            return buildLossCoaching({
+              beforeFen: before.fen,
+              afterFen: after.fen,
+              mover,
+              lineMoves: legal?.moves ?? [],
+              replyMoves: reply?.moves ?? [],
+              bestSan: bestMove ? sanFor(before.fen, bestMove) : null,
+            });
+        }
+      })();
+    const lines: CoachingLines = lesson?.line ? { played: lesson.line } : {};
     if (teachable && label !== 'book' && after.uci) {
       if (defense && !defense.draws) {
         lines.played = {

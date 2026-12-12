@@ -59,7 +59,7 @@ function gradeDirect(
   const nodes = buildNodes(fen, [uci]);
   const decision = decisionEvidence(nodes, 1, candidates, 'Endgame', false, {});
   expect(decision).toBeDefined();
-  return specialGrade(decision!, candidates, opponentLoss);
+  return specialGrade(decision!, candidates, opponentLoss)?.label;
 }
 
 describe('specialGrade', () => {
@@ -92,6 +92,13 @@ describe('specialGrade', () => {
         {},
       );
       expect(report.moves['1'].label).toBe('great');
+      expect(report.moves['1'].coach).toContain('Be3 moves the bishop off d2');
+      expect(report.moves['1'].coach).toContain(
+        'Kg2 allows Rxd2 taking the bishop on d2',
+      );
+      expect(report.moves['1'].lines).toEqual({
+        played: { source: 'engine', moves: bestPv },
+      });
       expect(report.turningPoints).toEqual(['1']);
       for (const [depth, childCp] of [
         [5, 10],
@@ -552,7 +559,31 @@ describe('specialGrade', () => {
         new Set(),
         {},
       );
-      expect(report.moves['1'].label).toBe('brilliant');
+      const lesson = report.moves['1'];
+      expect(lesson.label).toBe('brilliant');
+      expect(lesson.coach).toContain('Bxf7+ offers the bishop on f7');
+      expect(lesson.coach).toContain('If Kxf7, the engine suggests Qd3');
+      expect(lesson.coach).toContain('After Kh8, the engine suggests Qc4');
+      expect(lesson.coach).not.toMatch(/forced|game continued/);
+      expect(lesson.lines?.played?.moves).toEqual(mainPv);
+
+      const nodes = buildNodes(fen, ['b3f7', 'g8h8']);
+      const evaluate = () =>
+        reviewGame(
+          nodes,
+          {
+            '0': { ...candidates.best, candidates },
+            '1': { cp: 120, mate: null, pv: mainPv.slice(1), depth: 4 },
+          },
+          new Set(),
+          {},
+        ).moves['1'];
+      expect(evaluate().coach).toContain('The game continued with Kh8.');
+      nodes[2].fen = fen;
+      expect(evaluate().coach).not.toContain('game continued');
+      defenseLines[0] = line([...mainPv, 'a1a8'], 120, 4);
+      expect(evaluate().coach).not.toContain('offers');
+      expect(evaluate().lines).toBeUndefined();
     });
 
     it('rejects equal piece trades (cost < 2) and immediate recapture trades (net > -2)', () => {

@@ -8,7 +8,7 @@ Deliver every player-facing capability of paid Chess.com Game Review in free, MI
 
 The [reference library](reference/README.md) indexes 80 checks across 17 families, including ten grades, settings, Skills, Takeaways and course deviations. [Comparison at d40487a](reference/comparison.md) separates source inspection from matched behavior. The earlier release checks below describe the app. This documentation pass checked primary sources, links, feature IDs, PGN plies, FENs and legal variations. No app changes or new paid session.
 
-**Current engineering handoff.** [Local WebAssembly](#browser-engine-upgrade--12-december-2026), [strength settings](#review-strength--12-december-2026) and [decision evidence](#decision-evidence--12-december-2026) are in place. The [first version of Phase 2](#phase-2-reports-and-stability--12-december-2026) includes all ten grades and reports. Next build grounded coaching. Continue matched trials when authorized paid access becomes available.
+**Current engineering handoff.** [Local WebAssembly](#browser-engine-upgrade--12-december-2026), [strength settings](#review-strength--12-december-2026) and [decision evidence](#decision-evidence--12-december-2026) are in place. The [first version of Phase 2](#phase-2-reports-and-stability--12-december-2026) includes all ten grades and reports. Phase 3 has started with critical move explanations. Continue matched trials when authorized paid access becomes available.
 
 **Verified baseline.** [Runtime CI at d40487a](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48924258769) passed with 59 tests and both Chromium suites, including PGN recovery. [Research CI at cc06da9](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48929135406) and deployment passed. Counts below belong to their respective releases.
 
@@ -143,3 +143,7 @@ Those examples motivated [the seven-ply mate probe](../../packages/engine-uci/RE
 **Remaining work.** Phase 3 should explain the strongest tested defense and the actual reply separately. Test fresh games beyond tactical miniatures. The small refinement set can miss quiet saves, multiple consecutive highlights can describe the same tactic, and a four-ply audit can miss delayed compensation or a safer quiet win. Broader false-positive and recall measurement, rating calibration, physical phone tests and matched paid reviews remain open.
 
 **Local verification.** Node 24 and pnpm 11.25.0 passed typecheck, 124 Vitest cases, license validation, production build and desktop and mobile Chromium suites on the subpath. The existing bundle-size warning remains. The desktop suite opens a completed rated report. A separate mobile check confirmed the rating and phase rows at 320, 375 and 390 CSS pixels without horizontal overflow. Rebuilding with clang-18 and lld-18 reproduced the module byte for byte.
+
+## Phase 3 coaching · 12 December 2026
+
+Brilliant names the offered piece, acceptance and follow-up. Great compares the next ranked move. Show can now replay a positive highlight. [Controls](../../packages/review-engine/test/special.test.ts) cover declining an offer, stale game evidence, invalid audit data and a quiet save. Typecheck and 58 review tests passed. These are synthetic score controls. Next extend tactical evidence to ordinary decisions and measure full-game behavior.

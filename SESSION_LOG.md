@@ -191,3 +191,7 @@ Implemented ordinary bands, two-depth tie handling, missed drawing opportunities
 Hydrogen supplied synthetic judgment controls and reviewed scoring risks. Added input validation and explicit tests for reply coverage, interrupted audits and swapped tied choices. Compared three tactical games at Quick and Deep. Both runs agreed on 77/83 labels, with different individual disagreements. Separate Stockfish checks exposed a second mating move and a forced queen offer. Added a bounded alternative mate search, depth exception for proven opposite mates and regressions. See [status](docs/game-review/STATUS.md#phase-2-reports-and-stability--12-december-2026) for limits and the separate 30-position comparison.
 
 Typecheck, 124 tests, notices, build, both Chromium suites, mobile report width checks and a byte-identical WebAssembly rebuild passed. Bundle warning persists. Next tackle grounded coaching and new whole-game validation. Rating calibration, matched review evidence and physical Safari checks remain open.
+
+### 2026-12-12 · Phase 3 critical lessons
+
+Connected the audited offer and runner-up to the coach and Show. Kept game replies separate from searched examples. AGY Hydrogen inventoried browser expectations read-only. Typecheck and 58 review tests passed. Tactical patterns, integration checks and broader measurement follow.

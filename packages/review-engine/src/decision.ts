@@ -195,12 +195,16 @@ function value(line: LineScore, side: Color) {
   );
 }
 
-type Decision = NonNullable<ReturnType<typeof decisionEvidence>>;
+export type Decision = NonNullable<ReturnType<typeof decisionEvidence>>;
+export type Judgment =
+  | { label: 'great' | 'best' | 'miss' }
+  | { label: 'brilliant'; acceptance: LineScore; decline?: LineScore };
+
 export function specialGrade(
   d: Decision,
   data: CandidateEvidence,
   opponentLoss: number | null | undefined,
-) {
+): Judgment | undefined {
   const prev = data.previous,
     second = d.runnerUp;
   const depth = d.best.line.depth;
@@ -259,7 +263,7 @@ export function specialGrade(
       (p) => p.best.cp === p.played.cp && p.best.mate === p.played.mate,
     )
   )
-    return 'best';
+    return { label: 'best' };
   if (prev.best.pv[0] !== d.best.line.pv[0]) return;
   const opportunity = (opponentLoss ?? 0) >= 10;
   if (played !== d.best.line.pv[0]) {
@@ -273,7 +277,7 @@ export function specialGrade(
             value(p.played, side) <= -180),
       )
     )
-      return 'miss';
+      return { label: 'miss' };
     return;
   }
   if (
@@ -304,7 +308,8 @@ export function specialGrade(
             ? 'forcing'
             : 'quiet';
     const missing = new Set(replies.map(group));
-    let sacrifice = false;
+    let acceptance: LineScore | undefined;
+    let decline: LineScore | undefined;
     for (const line of audit.lines) {
       const reply = replies.find((m) => m.lan === line.pv[1]);
       const branch = inspect(d.parentFen, side, line, 4);
@@ -317,6 +322,11 @@ export function specialGrade(
       )
         return;
 
+      if (
+        !reply.captured &&
+        (!decline || value(line, side) < value(decline, side))
+      )
+        decline = line;
       if (!reply.captured || reply.captured === 'p' || reply.promotion)
         continue;
       if (
@@ -336,9 +346,12 @@ export function specialGrade(
             line.pv.length >= 4 &&
             !branch.checks.includes(line.pv.at(-1)!)))
       )
-        sacrifice = true;
+        if (!acceptance || value(line, side) < value(acceptance, side))
+          // Keep the strongest qualifying acceptance from this same audit.
+          acceptance = line;
     }
-    if (sacrifice && missing.size === 0) return 'brilliant';
+    if (acceptance && missing.size === 0)
+      return { label: 'brilliant', acceptance, decline };
   }
   if (
     move.captured ||
@@ -352,5 +365,5 @@ export function specialGrade(
         (value(p.best, side) >= 180 && value(p.runnerUp, side) <= 50),
     )
   )
-    return 'great';
+    return { label: 'great' };
 }

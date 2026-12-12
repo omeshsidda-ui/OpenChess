@@ -9,7 +9,7 @@ export const PIECE_VALUES: Record<PieceSymbol, number> = {
   k: 0,
 };
 
-const PIECE_NAMES: Record<PieceSymbol, string> = {
+export const PIECE_NAMES: Record<PieceSymbol, string> = {
   p: 'pawn',
   n: 'knight',
   b: 'bishop',
@@ -97,7 +97,7 @@ export function replayLine(
         to: uci.slice(2, 4),
         promotion: uci[4],
       });
-      if (!moved) break;
+      if (!moved || moved.lan !== uci) return null;
       const isEnPassant = moved.flags.includes('e');
       const capturedSquare = moved.captured
         ? ((isEnPassant

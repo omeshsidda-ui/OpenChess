@@ -22,7 +22,7 @@ Distinct candidate evaluation is implemented. Read the [contract](../../packages
 
 ## Next engineering task
 
-Phase 3 starts with grounded, player-facing explanations of a critical choice. Show why accepting or declining an offer matters and how a unique defense changes the outcome. Use only verified legal continuations and contrast with a negative control. Keep the same fixed-board geometry and worker deadline. Track deeper-search disagreements, abstentions, false positives and missing highlights on fresh whole games. Defer fitting rating curves until representative evidence exists.
+[Critical move coaching](STATUS.md#phase-3-coaching--12-december-2026) has started Phase 3. Extend tactical explanations to ordinary choices. Use only verified legal continuations and contrast with a negative control. Keep the same fixed-board geometry and worker deadline. Track deeper-search disagreements, abstentions, false positives and missing highlights on fresh whole games. Defer fitting rating curves until representative evidence exists.
 
 ## What still needs evidence
 
