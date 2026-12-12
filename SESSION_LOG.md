@@ -128,3 +128,7 @@
 ## 2026-12-12 · Candidate search
 
 - Added paired root scores and a browser comparison with separately installed Stockfish WASM. A slower experiment dropped exact first choices from 6 to 4 out of 12. Restored the fast quiet-position cutoff and measured 6/12 again. Fixed terminal negative zero found by the new worker test. No Stockfish assets distributed.
+
+## 2026-12-12 · Evidence-based coaching and retry
+
+- Integrated Antigravity-assisted tactical explanations and fixtures with paired centipawn grading, two optional hints, and alternative checkmates. Passed typecheck, 57 tests, build and both production browser suites including browser Back, hints and 429 recovery. Broader grading and teaching results remain unverified.

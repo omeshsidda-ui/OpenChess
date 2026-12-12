@@ -333,6 +333,11 @@ export function MobileGuided(p: Props) {
             <button className="guided-secondary" onClick={p.onExitRetry}>
               Exit retry
             </button>
+            {p.onHint && (
+              <button className="guided-secondary" onClick={p.onHint}>
+                Hint
+              </button>
+            )}
             {p.onRevealRetry && (
               <button className="guided-secondary" onClick={p.onRevealRetry}>
                 Reveal move

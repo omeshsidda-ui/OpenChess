@@ -4,6 +4,7 @@ import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
 import {
   decisionBeforeMate,
   gradeRetry,
+  retryHints,
   reviewGame,
   type CoachingLine,
 } from '@openchess/review-engine';
@@ -34,6 +35,7 @@ type LineReplay = {
 type Retry = {
   parentId: string;
   best: string;
+  hints: string[];
   attempt?: {
     remaining: readonly string[];
     position?: ReturnType<typeof playMove>;
@@ -335,7 +337,11 @@ export default function App() {
     if (!best || !current.parentId) return;
     retryOrigin.current = current.id;
     if (flow.mobile) flow.visit({ screen: 'guided', overlay: 'retry' });
-    setRetry({ parentId: current.parentId, best });
+    setRetry({
+      parentId: current.parentId,
+      best,
+      hints: retryHints(tree.nodes[current.parentId].fen, best),
+    });
     setCurrentId(current.parentId);
     setNotice(retryPrompt);
   }
@@ -534,6 +540,13 @@ export default function App() {
       onClose: closeCoachingLine,
     },
     retryAction,
+    onHint:
+      retry && !attempt && retry.hints.length
+        ? () => {
+            setNotice(retry.hints[0]);
+            setRetry({ ...retry, hints: retry.hints.slice(1) });
+          }
+        : undefined,
     onRevealRetry: attempt && !preview ? reveal : undefined,
     onExitRetry: exitRetry,
     notice,
@@ -558,6 +571,7 @@ export default function App() {
   }
   function reveal() {
     if (!retry) return;
+    setRetry({ ...retry, hints: [] });
     const played = playMove(tree, retry.parentId, retry.best);
     setNotice(`Recommended move: ${played.tree.nodes[played.nodeId].san}.`);
   }

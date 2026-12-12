@@ -1,3 +1,4 @@
+import { matesImmediately } from './retry';
 import fixtures from './drawing-defenses.json';
 
 type Lesson = {
@@ -15,7 +16,11 @@ export function drawingDefense(fen: string, move: string) {
   const lesson = lessons.get(fen.split(' ').slice(0, 5).join(' '));
   if (!lesson) return null;
   if (Object.hasOwn(lesson.draws, move))
-    return { draws: true, bestMove: move, explanation: lesson.draws[move] } as const;
+    return {
+      draws: true,
+      bestMove: move,
+      explanation: lesson.draws[move],
+    } as const;
   if (Object.hasOwn(lesson.losses, move))
     return {
       draws: false,
@@ -27,7 +32,11 @@ export function drawingDefense(fen: string, move: string) {
   return null;
 }
 
-export function gradeRetry(fen: string, move: string, recommendation: string): {
+export function gradeRetry(
+  fen: string,
+  move: string,
+  recommendation: string,
+): {
   accepted: boolean;
   uncertain?: true;
   verified: boolean;
@@ -41,6 +50,12 @@ export function gradeRetry(fen: string, move: string, recommendation: string): {
       verified: true,
       explanation: defense.explanation,
       punishment: defense.draws ? undefined : defense.punishment,
+    };
+  if (matesImmediately(fen, move))
+    return {
+      accepted: true,
+      verified: true,
+      explanation: 'Correct. That move delivers checkmate.',
     };
   const accepted = move === recommendation;
   return {

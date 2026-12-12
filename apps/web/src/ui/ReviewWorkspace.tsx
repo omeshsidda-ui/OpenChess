@@ -73,6 +73,7 @@ export type ReviewWorkspaceProps = {
   };
   retryAction: { label: string; onClick: () => void };
   onExitRetry: () => void;
+  onHint?: () => void;
   onRevealRetry?: () => void;
   analysisStatus?: string;
   analysisProgress?: number;
@@ -701,6 +702,11 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                       <button className="retry" onClick={p.retryAction.onClick}>
                         {p.retryAction.label}
                       </button>
+                      {p.onHint && (
+                        <button className="retry-secondary" onClick={p.onHint}>
+                          Hint
+                        </button>
+                      )}
                       {p.onRevealRetry && (
                         <button
                           className="retry-secondary"

@@ -81,7 +81,9 @@ module.exports = async function recentGames(browser, base, mobile) {
       await page.locator('.white-player').getByText('Tester').waitFor();
       await button('Recent games').click();
     }
-    await page.route('https://lichess.org/api/games/user/**', r => r.fulfill({headers,status:429}));
+    await page.route('https://lichess.org/api/games/user/**', (r) =>
+      r.fulfill({ headers, status: 429 }),
+    );
     await button('Refresh games').click();
     await page.getByText(/limiting requests/).waitFor();
     await button('Manage').click();

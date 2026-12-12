@@ -1,3 +1,4 @@
+import { retryHints } from '../src/retry';
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import lessons from '../src/drawing-defenses.json';
@@ -146,49 +147,56 @@ it('surfaces the losing book move only when the played reply really mates', () =
   expect(quiet.moves['5'].label).toBe('book');
 });
 
-it.each(Object.entries(lessons))('grades every legal defense at %s', (position, lesson) => {
-  const fen = `${position} 1`;
-  const moves = new Chess(fen).moves({ verbose: true }).map((move) => move.lan);
-  expect(moves.sort()).toEqual([
-    ...Object.keys(lesson.draws),
-    ...Object.keys(lesson.losses),
-  ].sort());
-  expect(Object.keys(lesson.draws)).toHaveLength(2);
+it.each(Object.entries(lessons))(
+  'grades every legal defense at %s',
+  (position, lesson) => {
+    const fen = `${position} 1`;
+    const moves = new Chess(fen)
+      .moves({ verbose: true })
+      .map((move) => move.lan);
+    expect(moves.sort()).toEqual(
+      [...Object.keys(lesson.draws), ...Object.keys(lesson.losses)].sort(),
+    );
+    expect(Object.keys(lesson.draws)).toHaveLength(2);
 
-  for (const move of moves) {
-    const draws = Object.hasOwn(lesson.draws, move);
-    const verdict = gradeRetry(fen, move, lesson.preferred[0]);
-    expect(verdict).toMatchObject({ accepted: draws, verified: true });
-    const report = reviewGame(game([move], fen), {});
-    expect(report.moves['1']).toMatchObject({
-      label: draws ? 'best' : 'blunder',
-      bestMove: draws ? move : lesson.preferred[0],
-      loss: draws ? 0 : 50,
-      coach: verdict.explanation,
-    });
-    expect(report.turningPoints).toEqual(draws ? [] : ['1']);
-    if (draws) {
-      expect(verdict.punishment).toBeUndefined();
-    } else {
-      expect(verdict.punishment?.length).toBeGreaterThan(0);
-      const replay = game([move, ...verdict.punishment!], fen);
-      expect(replay.at(-1)?.san).toContain('=Q');
+    for (const move of moves) {
+      const draws = Object.hasOwn(lesson.draws, move);
+      const verdict = gradeRetry(fen, move, lesson.preferred[0]);
+      expect(verdict).toMatchObject({ accepted: draws, verified: true });
+      const report = reviewGame(game([move], fen), {});
+      expect(report.moves['1']).toMatchObject({
+        label: draws ? 'best' : 'blunder',
+        bestMove: draws ? move : lesson.preferred[0],
+        loss: draws ? 0 : 50,
+        coach: verdict.explanation,
+      });
+      expect(report.turningPoints).toEqual(draws ? [] : ['1']);
+      if (draws) {
+        expect(verdict.punishment).toBeUndefined();
+      } else {
+        expect(verdict.punishment?.length).toBeGreaterThan(0);
+        const replay = game([move, ...verdict.punishment!], fen);
+        expect(replay.at(-1)?.san).toContain('=Q');
+      }
     }
-  }
 
-  expect(drawingDefense(fen, 'a1a8')).toBeNull();
-  const firstDraw = Object.keys(lesson.draws)[0];
-  expect(drawingDefense(`${position} 10`, firstDraw)?.draws).toBe(true);
-  expect(drawingDefense(fen.replace(' 0 1', ' 1 1'), firstDraw)).toBeNull();
-});
+    expect(drawingDefense(fen, 'a1a8')).toBeNull();
+    const firstDraw = Object.keys(lesson.draws)[0];
+    expect(drawingDefense(`${position} 10`, firstDraw)?.draws).toBe(true);
+    expect(drawingDefense(fen.replace(' 0 1', ' 1 1'), firstDraw)).toBeNull();
+  },
+);
 
 it('keeps the recommended-move verdict for positions without verified outcomes', () => {
   const fen = new Chess().fen();
   expect(gradeRetry(fen, 'e2e4', 'e2e4')).toMatchObject({
-    accepted: true, verified: false,
+    accepted: true,
+    verified: false,
   });
   expect(gradeRetry(fen, 'd2d4', 'e2e4')).toMatchObject({
-    accepted: false, verified: false, uncertain: true,
+    accepted: false,
+    verified: false,
+    uncertain: true,
   });
 });
 
@@ -229,4 +237,32 @@ it('shows the checkmate available after a mistake even when the opponent played 
     source: 'checkmate',
     moves: ['g2g4', 'd8h4'],
   });
+});
+
+it('accepts an independently verified second mate and gives progressive hints', () => {
+  const fen = '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1';
+  expect(gradeRetry(fen, 'f7g7', 'f7f8')).toMatchObject({
+    accepted: true,
+    verified: true,
+  });
+  expect(gradeRetry(fen, 'f7e6', 'f7f8').accepted).toBe(false);
+  expect(retryHints(fen, 'f7g7')).toEqual([
+    'Look for a checkmate in one.',
+    'Try moving the queen on f7.',
+  ]);
+  expect(retryHints(fen, 'a2a3')).toEqual([]);
+});
+
+it('requires matching played branch and depth before comparing candidate scores', () => {
+  const nodes = game(['e2e4']);
+  const prior = ev(10, ['d2d4']);
+  const current = ev(-300, ['e7e5']);
+  const label = (move: string, depth: number) =>
+    reviewGame(nodes, {
+      0: { ...prior, comparison: { ...ev(8, [move, 'e7e5']), depth } },
+      1: current,
+    }).moves['1'].label;
+  expect(label('e2e4', 18)).toBe('excellent');
+  expect(label('e2e4', 17)).toBe('blunder');
+  expect(label('c2c4', 18)).toBe('blunder');
 });

@@ -1,6 +1,8 @@
-import { Chess, type Square, type Color } from 'chess.js';
+import { Chess, type Color } from 'chess.js';
+import { buildLossCoaching } from './coaching';
 import { drawingDefense } from './drawing-defense';
 
+export { retryHints } from './retry';
 export { drawingDefense, gradeRetry } from './drawing-defense';
 
 export type ReviewNode = {
@@ -15,6 +17,7 @@ export type Evaluation = {
   mate: number | null;
   pv: readonly string[];
   depth: number;
+  comparison?: Omit<Evaluation, 'comparison'>;
 };
 export type MoveLabel =
   | 'book'
@@ -40,8 +43,7 @@ export type MoveReview = {
   bestMove: string | null;
   lines?: CoachingLines;
   /** Expected win percentage points lost, from the mover's perspective. */ loss:
-    | number
-    | null;
+    number | null;
 };
 export type ReviewReport = {
   moves: Record<string, MoveReview>;
@@ -94,94 +96,6 @@ function legalPV(
     return null;
   }
 }
-function pieceName(type: string): string {
-  return (
-    (
-      {
-        n: 'knight',
-        b: 'bishop',
-        r: 'rook',
-        q: 'queen',
-        p: 'pawn',
-        k: 'king',
-      } as Record<string, string>
-    )[type] ?? 'piece'
-  );
-}
-function tacticalCoach(
-  before: ReviewNode,
-  after: ReviewNode,
-  line: ReturnType<typeof legalPV>,
-  reply: ReturnType<typeof legalPV>,
-  mover: Color,
-): string | null {
-  if (
-    reply &&
-    reply.moves.length > 0 &&
-    reply.board.isCheckmate() &&
-    reply.board.turn() === mover
-  )
-    return `This allows checkmate in the engine line beginning ${sanFor(after.fen, reply.moves[0])}.`;
-  if (
-    line &&
-    line.moves.length > 0 &&
-    line.board.isCheckmate() &&
-    line.board.turn() !== mover
-  )
-    return `The engine line beginning ${sanFor(before.fen, line.moves[0])} leads to checkmate.`;
-  // A fork is reported only when the legal best move itself attacks two valuable pieces.
-  if (line && line.moves.length > 0) {
-    try {
-      const position = new Chess(before.fen);
-      if (play(position, line.moves[0])) {
-        const square = line.moves[0].slice(2, 4) as Square;
-        const victims = position
-          .board()
-          .flat()
-          .filter(
-            (p): p is NonNullable<typeof p> =>
-              !!p &&
-              p.color !== mover &&
-              ['q', 'r', 'k'].includes(p.type) &&
-              position.attackers(p.square, mover).includes(square),
-          );
-        if (victims.length >= 2)
-          return `The engine move ${sanFor(before.fen, line.moves[0])} forks ${victims.map((p) => `the ${pieceName(p.type)} on ${p.square}`).join(' and ')}.`;
-      }
-    } catch {
-      /* Invalid positions cannot support tactical claims. */
-    }
-  }
-  if (
-    after.uci &&
-    /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(after.uci) &&
-    reply?.moves.length
-  ) {
-    try {
-      const position = new Chess(after.fen);
-      const square = after.uci.slice(2, 4) as Square;
-      const piece = position.get(square);
-      // Report hanging material only when the opponent's legal PV actually captures it.
-      if (
-        piece &&
-        piece.color === mover &&
-        !['p', 'k'].includes(piece.type) &&
-        reply.moves[0].slice(2, 4) === square
-      ) {
-        const capture = position.move({
-          from: reply.moves[0].slice(0, 2),
-          to: square,
-          promotion: reply.moves[0][4],
-        });
-        if (capture?.captured)
-          return `The engine line captures the ${pieceName(piece.type)} on ${square} with ${capture.san}.`;
-      }
-    } catch {
-      /* Invalid positions or moves cannot support tactical claims. */
-    }
-  }
-  return null;
-}
 function sanFor(fen: string, uci: string): string {
   try {
     return new Chess(fen).move({
@@ -225,13 +139,27 @@ export function reviewGame(
     const mover: Color = before.fen.split(' ')[1] === 'b' ? 'b' : 'w';
     const prior = evaluations[before.id],
       current = evaluations[after.id];
+    // A full-window played branch is comparable only at the same completed
+    // depth. Keep terminal results and imported scores authoritative.
+    const candidate = prior?.comparison;
+    const paired =
+      candidate &&
+      candidate.depth >= 3 &&
+      candidate.depth === prior?.depth &&
+      candidate.pv[0] === after.uci &&
+      current &&
+      current.depth > 0 &&
+      current.mate === null &&
+      candidate.mate === null &&
+      candidate.cp !== null &&
+      Number.isFinite(candidate.cp);
     const beforeScore = score(prior, before.fen),
       afterScore =
         after.id === mateDecision
           ? mover === 'w'
             ? 0
             : 100
-          : score(current, after.fen);
+          : score(paired ? candidate : current, after.fen);
     const defense = after.uci && drawingDefense(before.fen, after.uci);
     const legal = legalPV(before.fen, prior?.pv ?? []);
     const bestMove = (defense && defense.bestMove) || legal?.moves[0] || null;
@@ -251,7 +179,9 @@ export function reviewGame(
               ) / 100,
             );
     const teachable = loss !== null && loss >= 3 && !isBest;
-    const reply = teachable ? legalPV(after.fen, current?.pv ?? []) : null;
+    const reply = teachable
+      ? legalPV(after.fen, paired ? candidate.pv.slice(1) : (current?.pv ?? []))
+      : null;
     const missedMate =
       teachable &&
       loss >= 7 &&
@@ -273,27 +203,26 @@ export function reviewGame(
       );
       if (loss >= 7) turning.push({ id: after.id, loss, index: i });
     }
-    const tactical = teachable
-      ? tacticalCoach(before, after, legal, reply, mover)
-      : null;
-    const coach =
-      (defense
-        ? defense.explanation
-        : after.id === mateDecision
-          ? `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`
-          : null) ??
-      tactical ??
-      (label === 'book'
-        ? 'This move follows the opening book.'
-        : label === 'unscored'
-          ? 'There is not enough evaluation data to assess this move.'
-          : label === 'best'
-            ? 'This matches the engine’s first choice.'
-            : label === 'excellent' || label === 'good'
-              ? 'This move keeps the position close to the engine’s evaluation.'
-              : bestMove
-                ? `Consider ${sanFor(before.fen, bestMove)}, the engine’s preferred move.`
-                : 'This move worsens the position according to the engine.');
+    const coach = defense
+      ? defense.explanation
+      : after.id === mateDecision
+        ? `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`
+        : label === 'book'
+          ? 'This move follows the opening book.'
+          : label === 'unscored'
+            ? 'There is not enough evaluation data to assess this move.'
+            : label === 'best'
+              ? 'This matches the engine’s first choice.'
+              : label === 'excellent' || label === 'good'
+                ? 'This move keeps the position close to the engine’s evaluation.'
+                : buildLossCoaching({
+                    beforeFen: before.fen,
+                    afterFen: after.fen,
+                    mover,
+                    lineMoves: legal?.moves ?? [],
+                    replyMoves: reply?.moves ?? [],
+                    bestSan: bestMove ? sanFor(before.fen, bestMove) : null,
+                  });
     const lines: CoachingLines = {};
     if (teachable && label !== 'book' && after.uci) {
       if (defense && !defense.draws) {
@@ -305,14 +234,20 @@ export function reviewGame(
       } else {
         const playedMate = after.id === mateDecision && nodes[i + 1].uci;
         if (playedMate) {
-          lines.played = { moves: [after.uci, playedMate], source: 'checkmate' };
+          lines.played = {
+            moves: [after.uci, playedMate],
+            source: 'checkmate',
+          };
         } else if (reply?.moves.length) {
           lines.played = {
             moves: [after.uci, ...reply.moves],
             source: reply.board.isCheckmate() ? 'checkmate' : 'engine',
           };
         }
-        if (legal?.moves.length && (legal.moves.length > 1 || legal.board.isGameOver())) {
+        if (
+          legal?.moves.length &&
+          (legal.moves.length > 1 || legal.board.isGameOver())
+        ) {
           lines.alternative = {
             moves: legal.moves,
             source: legal.board.isCheckmate() ? 'checkmate' : 'engine',

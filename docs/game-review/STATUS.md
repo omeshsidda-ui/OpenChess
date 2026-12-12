@@ -42,3 +42,7 @@ Public usernames are opt-in per browser. The indexed feed cache is separate from
 ## Candidate search · 12 December 2026
 
 The local worker now returns a full-window played line on refinement. Existing provider scores survive local line supplementation. Run [the comparison](../../scripts/compare-engines.cjs) after building with STOCKFISH_DIR pointing to the bin folder of a separate stockfish@19.0.2 installation. The reference runs only in the benchmark. On Chromium, 12 positions after plies 10 through 120 in steps of ten of [the pilot game](parity/fixtures/hikaru-jacky72.pgn) matched Stockfish 19 Lite single-thread at 50,000 nodes on 6 first choices before and 6 after (280 ms local budget, FEN only). A discarded iteration scored 4/12. This small sample does not establish stronger play. Test held-out positions before claiming rating or special grade calibration.
+
+## Coaching and retry · 12 December 2026
+
+Paired search now informs grading for matching centipawn branches. The reviewer explains specific checks, captures, promotions and attacks from replayed legal moves. Both layouts offer two optional hints. Any immediate legal checkmate passes retry alongside the previous exact defenses. Other alternatives still need independent grading evidence. Node 24 typecheck, 57 tests, production build and both Chromium suites passed, including fixed board geometry through hints and cached results after a simulated 429. Compare the new explanations blind on held-out games.
