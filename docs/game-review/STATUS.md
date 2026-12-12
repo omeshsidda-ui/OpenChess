@@ -155,3 +155,7 @@ After building, run `node scripts/compare-reviews.mjs --coaching`. Across the th
 Next cover removing a defender, overload and deflection with counterexamples, then quiet positional choices. Keep browser narration, visual teaching layers and interactive line controls on the roadmap. Physical Safari and paid comparison remain open.
 
 Local checks passed with Node 24, pinned pnpm, typecheck, 132 tests, license validation, production build and both Chromium suites under `/OpenChess/`. The existing bundle warning remains. An extra 1440 × 844 and 390 × 844 import from the position before 9.Qd8+ confirmed the Brilliant explanation, Show through Rd8# and return. The phone board stayed at (0, 261.59375), 390 × 390 including browser Back.
+
+## Phase 3 combinations · 12 December 2026
+
+[Defender checks](../../packages/review-engine/src/defenders.ts) replay the same capture before and after a combination. A sole legal recapture must disappear. The coach can describe removal, deflection, overload, interference and a piece with no safe move. [Combinations](../../packages/review-engine/src/combinations.ts) add king decoys ending in mate, delayed recaptures after check, smothered mate and back-rank mate. Typecheck and 75 review tests passed. Coverage is deliberately narrow, including a three-ply window for defender tactics. Quiet positional lessons follow.

@@ -1,3 +1,5 @@
+import { kingDecoy, matePattern } from './combinations';
+import { defenderIdea, trappedIdea } from './defenders';
 import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js';
 import type { LineReplay } from './coaching';
 import { PIECE_VALUES, PIECE_NAMES } from './pieces';
@@ -105,7 +107,7 @@ function pinnedPiece(
 export function tacticalIdea(line: LineReplay): string | undefined {
   const { firstBoard: board, events } = line;
   const [first, reply, capture] = events;
-  if (first.checkmate) return 'That is checkmate.';
+  if (first.checkmate) return matePattern(board) ?? 'That is checkmate.';
   if (board.isStalemate())
     return 'This leaves no legal move and no check, so the game ends in stalemate.';
   if (board.isGameOver() || first.isCastle) return;
@@ -119,6 +121,9 @@ export function tacticalIdea(line: LineReplay): string | undefined {
     const square = checkers[0];
     return `Moving the ${PIECE_NAMES[first.piece]} reveals a discovered check from the ${PIECE_NAMES[board.get(square)!.type]} on ${square}.`;
   }
+  const combination =
+    kingDecoy(line) ?? defenderIdea(line) ?? trappedIdea(line);
+  if (combination) return combination;
   const type = first.promotion ?? first.piece;
   // Only call a skewer when the king actually steps aside and the very
   // same slider takes the previously screened piece along the same ray.

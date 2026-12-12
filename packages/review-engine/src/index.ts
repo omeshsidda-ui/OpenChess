@@ -1,3 +1,4 @@
+import { intermediateCheck } from './combinations';
 import { criticalLesson } from './critical';
 import { gameRating } from './performance';
 import { ordinaryGrade } from './grading';
@@ -285,7 +286,9 @@ export function reviewGame(
         return;
       const replay = replayLine(before.fen, legal.moves, mover);
       if (replay?.firstBoard.fen() !== after.fen) return;
-      const coach = tacticalIdea(replay);
+      const coach =
+        intermediateCheck(replay, nodes[i - 2]?.fen, before.uci) ??
+        tacticalIdea(replay);
       if (!coach) return;
       const line: CoachingLine | undefined =
         legal.moves.length > 1

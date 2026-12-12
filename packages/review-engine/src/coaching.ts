@@ -1,3 +1,5 @@
+import { matePattern, kingDecoy } from './combinations';
+import { defenderIdea, trappedIdea } from './defenders';
 import {
   tacticalIdea,
   threatenedTargets,
@@ -216,6 +218,11 @@ export function buildLossCoaching(params: {
     reply.finalBoard.isCheckmate() &&
     reply.finalBoard.turn() === mover
   ) {
+    const decoy = kingDecoy(reply);
+    if (decoy) return `This allows checkmate in the engine line. ${decoy}`;
+    const pattern = matePattern(reply.finalBoard);
+    if (pattern)
+      return `This allows checkmate in the line beginning ${reply.events[0].san}. ${pattern}`;
     return `This allows checkmate in the engine line beginning ${reply.events[0].san}.`;
   }
   if (
@@ -223,6 +230,10 @@ export function buildLossCoaching(params: {
     line.finalBoard.isCheckmate() &&
     line.finalBoard.turn() !== mover
   ) {
+    const decoy = kingDecoy(line);
+    if (decoy) return decoy;
+    const pattern = matePattern(line.finalBoard);
+    if (pattern) return `Consider ${line.events[0].san}. ${pattern}`;
     return `The engine line beginning ${line.events[0].san} leads to checkmate.`;
   }
 
@@ -244,6 +255,9 @@ export function buildLossCoaching(params: {
     }
 
     if (gainFromBefore > 0) {
+      const tactic = defenderIdea(reply) ?? trappedIdea(reply);
+      if (tactic)
+        return `This allows ${reply.events[0].san}. ${tactic}${recSuffix}`;
       const cap = featuredCapture(reply.events, opponent);
       if (cap?.captured) {
         const sq = cap.capturedSquare ?? cap.to;
