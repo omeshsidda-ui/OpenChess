@@ -1,0 +1,90 @@
+.layer-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--ink-muted);
+  font: 700 13px var(--font-ui);
+}
+.layer-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  cursor: pointer;
+}
+.layer-options input {
+  accent-color: var(--action);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.mobile-sheet .layer-options {
+  border-top: 1px solid var(--line);
+  padding: 4px 12px;
+}
+.mobile-sheet .layer-options label {
+  min-height: 44px;
+}
+.coach-panel button.coach-square,
+.guided button.coach-square {
+  display: inline;
+  font: inherit;
+  font-weight: 900;
+  color: inherit;
+  border: 0;
+  border-radius: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 2px;
+  background: transparent;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+button.coach-square[aria-pressed='true'] {
+  background: #f8b640 !important;
+  color: #28221b !important;
+}
+.review-board .teaching-mark {
+  position: absolute;
+  inset: 3%;
+  z-index: 2;
+  pointer-events: none;
+  border: 3px solid #f69e28;
+  border-radius: 14%;
+  box-shadow:
+    0 0 0 1px #29190045,
+    inset 0 0 0 1px #fff6;
+}
+.review-board .teaching-mark[data-role='danger'] {
+  border-radius: 50%;
+  border-color: #d63436;
+}
+.review-board .teaching-mark[data-role='plan'] {
+  border-color: #176dcb;
+  border-style: dashed;
+}
+.review-board .teaching-mark[data-role='idea'] {
+  border-color: #269340;
+}
+.review-board .teaching-mark[data-role='focus'] {
+  border: 4px double #743e04;
+  background: #ffb52255;
+}
+.board-arrow[data-role='plan'] {
+  color: #176dcb;
+}
+.board-arrow[data-role='idea'],
+.board-arrow[data-role='best'] {
+  color: #207d35;
+}
+.chessboard .board-arrow[data-flipped='true'] {
+  transform: rotate(180deg);
+}
+.mark-description {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

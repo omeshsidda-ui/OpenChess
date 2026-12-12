@@ -1,3 +1,4 @@
+import { LayerOptions, CoachText, type Visuals } from './VisualCoaching';
 import { LineText, LineControls, type ReplayControls } from './LineControls';
 import React, { useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
@@ -54,6 +55,7 @@ export type ReviewData = {
   accuracy: { white: number | null; black: number | null };
 };
 export type ReviewWorkspaceProps = {
+  visuals?: Visuals;
   recent?: React.ReactNode;
   toggleRecent?: () => void;
   flipped?: boolean;
@@ -470,6 +472,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                         ? '•'
                         : null
                   }
+                  visuals={p.isRetrying ? undefined : p.visuals}
                   arrow={
                     !p.isRetrying && !selected
                       ? p.evaluation?.pv?.[0]
@@ -756,7 +759,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
               {p.coachingReplay ? (
                 <>
                   <h2>{p.coachingReplay.title}</h2>
-                  <LineText line={p.coachingReplay} />
+                  <LineText line={p.coachingReplay} visuals={p.visuals} />
                   <LineControls line={p.coachingReplay} />
                 </>
               ) : (
@@ -789,9 +792,13 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                     </p>
                   )}
                   <p>
-                    {move?.coach ||
+                    {move?.coach && !p.isRetrying ? (
+                      <CoachText text={move.coach} visuals={p.visuals} />
+                    ) : (
+                      move?.coach ||
                       (index === 0 && p.recap) ||
-                      'Explore your game move by move to see where the position shifted.'}
+                      'Explore your game move by move to see where the position shifted.'
+                    )}
                   </p>
                   {alternative &&
                   move?.loss &&
@@ -801,6 +808,9 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                       Try <strong>{alternative}</strong> instead.
                     </p>
                   ) : null}
+                  {!p.isRetrying && p.visuals && (
+                    <LayerOptions visuals={p.visuals} />
+                  )}
                   {!p.isRetrying && p.coachingActions.length > 0 && (
                     <div className="coaching-actions">
                       {p.coachingActions.map(({ label, onClick }) => (

@@ -397,3 +397,4 @@ export function reviewGame(
 }
 export { narrate, gameRecap, type Audience } from './narration';
 export { bestPreview } from './preview';
+export { teachingMarks, type TeachingMark } from './marks';

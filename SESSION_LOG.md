@@ -219,3 +219,7 @@ Connected both layouts and a cancellable local history worker. Mobile checks pas
 ### 2026-12-12 · Branch playback
 
 Implemented Show autoplay, preview-first Best, Hide, selectable notation, stepping and reduced-motion handling. AGY reviewed exit paths read-only. Typecheck, 160 tests, licenses, build and both Chromium suites passed. A separate render and interruption check verified four viewport sizes after moving the phone estimate above the coach. Next implement independent visual coaching layers.
+
+### 2026-12-12 · Visual coaching
+
+Added independent coach marks and Best arrows, clickable square references, legality checks and retry suppression. Typecheck, 163 tests, licenses, build and both browser suites passed. The additional interruption check passed at four sizes after restarting the local preview server. Physical Safari and paid comparisons remain open. Next implement coach preferences, local voice and gestures.

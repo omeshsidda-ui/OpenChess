@@ -1,3 +1,4 @@
+import { useVisualCoaching } from './ui/VisualCoaching';
 import { prepareLine, seekLine, type LinePlayback } from './linePlayback';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -5,6 +6,7 @@ import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
 import {
   decisionBeforeMate,
   gradeRetry,
+  teachingMarks,
   narrate,
   gameRecap,
   retryHints,
@@ -633,7 +635,45 @@ export default function App() {
         onClick: stepPunishment,
       }
     : { label: 'Reveal move', onClick: reveal };
+  const displayTree = preview?.tree ?? tree;
+  const displayNode = displayTree.nodes[preview?.nodeId ?? current.id];
+  const visual = useVisualCoaching(
+    displayNode.fen + (lineReplay ? 'line' : 'game') + (retry ? 'retry' : ''),
+  );
+  const bookMove = report.moves[current.id]?.label === 'book';
+  const marks = useMemo(() => {
+    if (retry || !visual.layers.coach || (!lineReplay && !finished)) return [];
+    const cursor = lineReplay?.cursor;
+    const parent =
+      displayNode.parentId && displayTree.nodes[displayNode.parentId];
+    const next = lineReplay
+      ? displayTree.nodes[lineReplay.ids[lineReplay.cursor + 1]]?.uci
+      : lines?.played?.moves[1];
+    return teachingMarks(displayNode.fen, {
+      last:
+        cursor !== 0 && parent && displayNode.uci
+          ? {
+              fen: parent.fen,
+              move: displayNode.uci,
+              book: !lineReplay && bookMove,
+              better: cursor === 1 && !!lineReplay?.best,
+            }
+          : undefined,
+      next: next ?? undefined,
+      opponent: cursor === undefined || cursor % 2 === 1,
+    });
+  }, [
+    retry,
+    visual.layers.coach,
+    lineReplay,
+    finished,
+    displayTree,
+    displayNode,
+    lines,
+    bookMove,
+  ]);
   const props: ReviewWorkspaceProps = {
+    visuals: { ...visual, marks },
     nodes: preview?.tree.nodes ?? tree.nodes,
     currentId: preview?.nodeId ?? current.id,
     mainline: nodes.map((node) => node.id),

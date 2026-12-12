@@ -1,3 +1,4 @@
+import { CoachText, type Visuals } from './VisualCoaching';
 import React, { useLayoutEffect, useRef } from 'react';
 import {
   ChevronLeft,
@@ -23,9 +24,11 @@ export type ReplayControls = {
 export function LineText({
   line,
   scoreInRail = false,
+  visuals,
 }: {
   line: ReplayControls;
   scoreInRail?: boolean;
+  visuals?: Visuals;
 }) {
   return (
     <>
@@ -35,7 +38,7 @@ export function LineText({
       </p>
       {line.best && (
         <p className="line-idea">
-          {line.best.idea}
+          <CoachText text={line.best.idea} visuals={visuals} />
           {!scoreInRail && line.best.score && (
             <strong> {line.best.score}</strong>
           )}

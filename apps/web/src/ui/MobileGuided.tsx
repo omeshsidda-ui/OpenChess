@@ -1,3 +1,4 @@
+import { CoachText } from './VisualCoaching';
 import { LineText, LineControls } from './LineControls';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
@@ -57,16 +58,7 @@ export function MobileGuided(p: Props) {
       review.loss >= 7 &&
       review.label !== 'book',
   );
-  const pvMove = p.evaluation?.pv?.[0];
-  const arrowMove =
-    !temporary &&
-    canRetry &&
-    pvMove &&
-    chess
-      .moves({ verbose: true })
-      .some((move) => move.from + move.to + (move.promotion || '') === pvMove)
-      ? pvMove
-      : undefined;
+  const arrowMove = !temporary && canRetry ? p.evaluation?.pv?.[0] : undefined;
   const legal = selected
     ? chess
         .moves({ square: selected as Square, verbose: true })
@@ -213,14 +205,17 @@ export function MobileGuided(p: Props) {
             {valueLabel !== '—' && !temporary && <b>{valueLabel}</b>}
           </div>
           {p.coachingReplay ? (
-            <LineText line={p.coachingReplay} scoreInRail />
+            <LineText line={p.coachingReplay} visuals={p.visuals} scoreInRail />
           ) : (
             <p role="status" aria-live="polite">
               {p.notice ||
-                (p.isRetrying
-                  ? 'Select a piece, then choose a square.'
-                  : review?.coach ||
-                    'Step through your game to discover the moments that mattered.')}
+                (p.isRetrying ? (
+                  'Select a piece, then choose a square.'
+                ) : review?.coach ? (
+                  <CoachText text={review.coach} visuals={p.visuals} />
+                ) : (
+                  'Step through your game to discover the moments that mattered.'
+                ))}
             </p>
           )}
         </div>
@@ -234,6 +229,7 @@ export function MobileGuided(p: Props) {
           !temporary && verdict ? renderMoveLabelIcon(verdict.key, 15) : false
         }
         flipped={p.flipped}
+        visuals={p.isRetrying ? undefined : p.visuals}
         arrow={arrowMove}
         locked={Boolean(p.isReplaying || promotion)}
         selected={selected}

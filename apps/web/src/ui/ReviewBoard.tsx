@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import type { Visuals } from './VisualCoaching';
+import { useId, useMemo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { BoardArrow } from './BoardArrow';
@@ -19,6 +20,7 @@ type Props = {
   move: string | null;
   parentFen?: string;
   arrow?: string;
+  visuals?: Visuals;
   badge: React.ReactNode;
   flipped?: boolean;
   showRanks?: boolean;
@@ -57,6 +59,7 @@ export function ReviewBoard({
   move,
   parentFen,
   arrow,
+  visuals,
   badge,
   flipped = false,
   showRanks,
@@ -69,6 +72,15 @@ export function ReviewBoard({
   const id = 'review-board-' + useId().replace(/[^a-z0-9-]/gi, '');
   const drop = useRef<string | null>(null);
   const fen = chess.fen();
+  const marks = !selected && visuals?.layers.coach ? visuals.marks : [];
+  const legalArrow = useMemo(() => {
+    if (!arrow || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(arrow) || chess.isGameOver()) return;
+    const square = arrow.slice(0, 2) as Square;
+    if (chess.moves({ square, verbose: true }).some(candidate => candidate.lan === arrow))
+      return arrow;
+  }, [chess, arrow]);
+  const best = selected || visuals?.layers.best === false ? undefined : legalArrow;
+  const focus = !selected && visuals?.focus;
   const direction = flipped ? -1 : 1;
   useLayoutEffect(() => { drop.current = null; }, [fen]);
   const current = { fen, move, parentFen };
@@ -116,6 +128,7 @@ export function ReviewBoard({
           const file = square.charCodeAt(0) - 97;
           const rank = Number(square[1]);
           const last = move?.slice(2, 4) === square;
+          const mark = marks.find(item => item.square === square);
           const light = (file + rank) % 2 === 0;
           const travel = displayedPiece?.pieceType === (piece ? piece.color + piece.type.toUpperCase() : null)
             ? frame.slides.find(({ to }) => to === square)
@@ -145,6 +158,11 @@ export function ReviewBoard({
                 }
               }}
             >
+              {focus === square ? (
+                <span className="teaching-mark" data-role="focus" aria-hidden="true" />
+              ) : mark && (
+                <span className="teaching-mark" data-role={mark.role} data-square-mark={mark.square} aria-hidden="true" />
+              )}
               {destinations.includes(square as Square) && <span className="destination" />}
               {showRanks && file === (flipped ? 7 : 0) && <span className="guided-rank" aria-hidden="true">{rank}</span>}
               {showRanks && rank === (flipped ? 8 : 1) && <span className="guided-file" aria-hidden="true">{square[0]}</span>}
@@ -166,7 +184,14 @@ export function ReviewBoard({
           );
         },
       }} />
-      <BoardArrow move={arrow} />
+      <BoardArrow move={best} flipped={flipped} />
+      {marks.map(mark => mark.arrow && mark.arrow !== best && (
+        <BoardArrow key={mark.arrow} role={mark.role === 'plan' ? 'plan' : 'idea'}
+          move={mark.arrow} flipped={flipped} />
+      ))}
+      {marks.length > 0 && (
+        <span className="mark-description">{marks.map(m => m.description).join('. ')}</span>
+      )}
     </div>
   );
 }

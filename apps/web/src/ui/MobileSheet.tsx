@@ -1,3 +1,4 @@
+import { LayerOptions } from './VisualCoaching';
 import { useEffect, useRef } from 'react';
 import { ArrowUpDown, Moon, Play, Share2, Sun, Upload, X } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
@@ -155,8 +156,7 @@ export function MobileSheet(p: MobileSheetProps) {
                   </i>
                 )}
                 <span>
-                  {p.nodes[p.currentId].san} ·{' '}
-                  {gradeMeta?.label ?? grade.label}
+                  {p.nodes[p.currentId].san} · {gradeMeta?.label ?? grade.label}
                 </span>
               </h3>
               <p>{grade.coach}</p>
@@ -190,6 +190,7 @@ export function MobileSheet(p: MobileSheetProps) {
           <button type="button" onClick={p.onImport}>
             <Upload size={19} /> Import game
           </button>
+          {p.visuals && <LayerOptions visuals={p.visuals} />}
           {!running && p.onAnalyze && (
             <ReviewStrengthSelect className="review-strength" />
           )}

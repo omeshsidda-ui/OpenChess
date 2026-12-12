@@ -191,3 +191,11 @@ The desktop opening position and expanded grade report and the phone summary dis
 [Show, Best and Hide](../../apps/web/src/ui/LineControls.tsx) now share temporary branch navigation, interactive notation, keyboard stepping, pause and replay. Best pauses with a concrete idea and a [matched estimate or verified draw](../../packages/review-engine/src/preview.ts) when available. Both layouts restore the original decision. The 1.2-second interval, parent step and return behavior are OpenChess choices. Exact paid timing and branch behavior remain unverified.
 
 Typecheck, 160 tests, licenses, production build and both Chromium suites passed. An extra interruption check at 320 × 568, 390 × 844, 667 × 375 and 1440 × 900 confirmed a fixed board, early Back or Escape and no late timer movement. Moving the Best estimate into the phone evaluation track kept it visible at 320px. Next separate teaching marks from engine recommendations.
+
+## Phase 3 visual coaching · 12 December 2026
+
+[Teaching marks](../../packages/review-engine/src/marks.ts) identify selected attack targets, checks, captures and legal replies. Tap a square named in the explanation to locate it. Desktop and phone users can switch coach marks and the Best arrow independently. Identical arrows share one path. Retry hides both layers.
+
+The browser tests exercise all four settings combinations, square focus, navigation and retry. Unit fixtures include en passant, a mismatched parent and illegal continuations. This measures behavior on known positions. Coverage and precision on fresh games, matched paid comparisons and physical Safari remain open. Next work on original coach options, optional local voice, mute and bubble gestures.
+
+Typecheck, 163 tests, license checks, build and both browser suites passed. A separate preview and interruption check recorded identical board coordinates and dimensions at 320 × 568, 390 × 844, 667 × 375 and 1440 × 900. The existing bundle size warning remains.
