@@ -1,0 +1,50 @@
+.line-steps,
+.line-track {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+.line-track {
+  position: relative;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.line-steps button {
+  border: 0;
+  border-radius: 7px;
+  color: var(--ink);
+  background: transparent;
+  font: 800 14px var(--font-ui);
+  padding: 0 7px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  cursor: pointer;
+}
+.line-steps button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.line-steps button[aria-current='step'] {
+  color: var(--on-action);
+  background: var(--action);
+}
+.line-steps button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.line-actions button {
+  gap: 6px;
+}
+.coach-bubble .line-idea {
+  margin-top: 4px;
+}
+
+.guided .guided-eval .line-score {
+  width: 100%;
+  text-align: center;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}

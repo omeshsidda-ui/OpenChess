@@ -33,7 +33,7 @@ async function checkDrawingRetry(page, { browserBack } = {}) {
   await button('g7 white p').waitFor();
   await button('Next line move').click();
   await button('f7 black k').waitFor();
-  await button('Close line').click();
+  await button('Hide line').click();
   await button('d7 black k').waitFor();
 
   await start();

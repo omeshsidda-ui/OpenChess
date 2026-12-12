@@ -1,3 +1,4 @@
+import { LineText, LineControls, type ReplayControls } from './LineControls';
 import React, { useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { PhaseAccuracy } from './PhaseAccuracy';
@@ -80,13 +81,7 @@ export type ReviewWorkspaceProps = {
     label: string;
     onClick: () => void;
   }[];
-  coachingReplay?: {
-    title: string;
-    source: 'engine' | 'checkmate' | 'tablebase';
-    hasNext: boolean;
-    onNext: () => void;
-    onClose: () => void;
-  };
+  coachingReplay?: ReplayControls;
   retryAction: { label: string; onClick: () => void };
   onExitRetry: () => void;
   onHint?: () => void;
@@ -761,28 +756,8 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
               {p.coachingReplay ? (
                 <>
                   <h2>{p.coachingReplay.title}</h2>
-                  <p role="status" aria-live="polite">
-                    {p.coachingReplay.source === 'engine'
-                      ? 'Engine line'
-                      : 'Verified line'}{' '}
-                    · {node.san}
-                  </p>
-                  <div className="desktop-retry-actions">
-                    {p.coachingReplay.hasNext && (
-                      <button
-                        className="retry"
-                        onClick={p.coachingReplay.onNext}
-                      >
-                        Next line move
-                      </button>
-                    )}
-                    <button
-                      className="retry-secondary"
-                      onClick={p.coachingReplay.onClose}
-                    >
-                      Close line
-                    </button>
-                  </div>
+                  <LineText line={p.coachingReplay} />
+                  <LineControls line={p.coachingReplay} />
                 </>
               ) : (
                 <>

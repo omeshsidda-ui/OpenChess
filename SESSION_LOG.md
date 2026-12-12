@@ -215,3 +215,7 @@ Added post-grading narration, verified opening ideas and summary logic. AGY only
 ### 2026-12-12 · Opening history integration
 
 Connected both layouts and a cancellable local history worker. Mobile checks passed at both sizes after selecting the exact book move in the new history test. Next implement interactive line playback.
+
+### 2026-12-12 · Branch playback
+
+Implemented Show autoplay, preview-first Best, Hide, selectable notation, stepping and reduced-motion handling. AGY reviewed exit paths read-only. Typecheck, 160 tests, licenses, build and both Chromium suites passed. A separate render and interruption check verified four viewport sizes after moving the phone estimate above the coach. Next implement independent visual coaching layers.

@@ -1,0 +1,130 @@
+import React, { useLayoutEffect, useRef } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  RotateCcw,
+} from 'lucide-react';
+import './line-controls.css';
+
+export type ReplayControls = {
+  title: string;
+  source: 'engine' | 'checkmate' | 'tablebase';
+  cursor: number;
+  playing: boolean;
+  notation: string[];
+  best?: { idea: string; score?: string };
+  onSeek: (cursor: number) => void;
+  onToggle: () => void;
+  onClose: () => void;
+};
+
+export function LineText({
+  line,
+  scoreInRail = false,
+}: {
+  line: ReplayControls;
+  scoreInRail?: boolean;
+}) {
+  return (
+    <>
+      <p role="status" aria-live="polite">
+        {line.source === 'engine' ? 'Engine line' : 'Verified line'} ·{' '}
+        {line.notation[line.cursor]}
+      </p>
+      {line.best && (
+        <p className="line-idea">
+          {line.best.idea}
+          {!scoreInRail && line.best.score && (
+            <strong> {line.best.score}</strong>
+          )}
+        </p>
+      )}
+    </>
+  );
+}
+
+export function LineControls({
+  line,
+  mobile = false,
+}: {
+  line: ReplayControls;
+  mobile?: boolean;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const { cursor, notation, playing } = line;
+  const last = cursor === notation.length - 1;
+  useLayoutEffect(() => {
+    const strip = track.current;
+    const active = strip?.querySelector<HTMLElement>('[aria-current=step]');
+    if (strip && active)
+      strip.scrollLeft =
+        active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+  }, [cursor]);
+  const Icon = playing ? Pause : last ? RotateCcw : Play;
+  return (
+    <>
+      <div
+        className={mobile ? 'guided-scrubber line-steps' : 'line-steps'}
+        role="group"
+        aria-label="Line moves"
+      >
+        <button
+          type="button"
+          aria-label="Previous line move"
+          disabled={!cursor}
+          onClick={() => line.onSeek(cursor - 1)}
+        >
+          <ChevronLeft size={19} />
+        </button>
+        <div className="line-track" ref={track}>
+          {notation.map((san, i) => (
+            <button
+              type="button"
+              key={i}
+              aria-current={cursor === i ? 'step' : undefined}
+              onClick={() => line.onSeek(i)}
+            >
+              {san}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-label="Next line move"
+          disabled={last}
+          onClick={() => line.onSeek(cursor + 1)}
+        >
+          <ChevronRight size={19} />
+        </button>
+      </div>
+      <div
+        className={
+          mobile
+            ? 'guided-controls line-actions'
+            : 'desktop-retry-actions line-actions'
+        }
+      >
+        <button
+          type="button"
+          className={mobile ? 'guided-secondary' : 'retry-secondary'}
+          aria-label="Hide line"
+          onClick={line.onClose}
+        >
+          Hide
+        </button>
+        {notation.length > 2 && (
+          <button
+            type="button"
+            className={mobile ? 'guided-primary' : 'retry'}
+            onClick={line.onToggle}
+          >
+            <Icon size={16} aria-hidden="true" />
+            {playing ? 'Pause' : last ? 'Replay' : 'Show'}
+          </button>
+        )}
+      </div>
+    </>
+  );
+}

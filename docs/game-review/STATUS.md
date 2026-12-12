@@ -185,3 +185,9 @@ Node 24 and pnpm 11.25.0 passed typecheck, 149 tests, license validation, produc
 [Coaching depth and recap](../../packages/review-engine/src/narration.ts) add optional rating-based follow-ups, book explanations, last book move, first departure and a summary of turning points, swings and result. [Opening history](../../apps/web/src/data/openingHistory.ts) uses matching local provider games only. Typecheck, 155 tests, licenses, production build and desktop smoke passed. The rating bands are editorial defaults. Learning outcomes, physical Safari, course integration and matched paid comparisons remain open. Next build interactive Show, Hide and Best playback.
 
 The desktop opening position and expanded grade report and the phone summary display the recap. Both mobile widths passed, including the fixed board and an extra remembered-provider history check selecting Qh4# directly. The existing bundle warning remains.
+
+## Phase 3 line playback · 12 December 2026
+
+[Show, Best and Hide](../../apps/web/src/ui/LineControls.tsx) now share temporary branch navigation, interactive notation, keyboard stepping, pause and replay. Best pauses with a concrete idea and a [matched estimate or verified draw](../../packages/review-engine/src/preview.ts) when available. Both layouts restore the original decision. The 1.2-second interval, parent step and return behavior are OpenChess choices. Exact paid timing and branch behavior remain unverified.
+
+Typecheck, 160 tests, licenses, production build and both Chromium suites passed. An extra interruption check at 320 × 568, 390 × 844, 667 × 375 and 1440 × 900 confirmed a fixed board, early Back or Escape and no late timer movement. Moving the Best estimate into the phone evaluation track kept it visible at 320px. Next separate teaching marks from engine recommendations.

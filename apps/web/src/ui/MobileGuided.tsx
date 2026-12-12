@@ -1,3 +1,4 @@
+import { LineText, LineControls } from './LineControls';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import {
@@ -52,9 +53,9 @@ export function MobileGuided(p: Props) {
   );
   const canRetry = Boolean(
     review?.bestMove &&
-    review.loss != null &&
-    review.loss >= 7 &&
-    review.label !== 'book',
+      review.loss != null &&
+      review.loss >= 7 &&
+      review.label !== 'book',
   );
   const pvMove = p.evaluation?.pv?.[0];
   const arrowMove =
@@ -177,12 +178,19 @@ export function MobileGuided(p: Props) {
         </button>
       </header>
       <div className="guided-eval" aria-label="Position evaluation">
-        <div
-          style={{
-            width: `${Math.max(3, Math.min(97, 50 + (value / 6) * 100))}%`,
-          }}
-        />
-        <strong data-black={value < 0}>{valueLabel}</strong>
+        {p.coachingReplay?.best?.score ? (
+          <strong className="line-score">{p.coachingReplay.best.score}</strong>
+        ) : (
+          <>
+            {' '}
+            <div
+              style={{
+                width: `${Math.max(3, Math.min(97, 50 + (value / 6) * 100))}%`,
+              }}
+            />
+            <strong data-black={value < 0}>{valueLabel}</strong>
+          </>
+        )}
       </div>
       <section className="guided-coach">
         <div className="coach-bubble" ref={bubble} tabIndex={0}>
@@ -204,15 +212,17 @@ export function MobileGuided(p: Props) {
             </strong>
             {valueLabel !== '—' && !temporary && <b>{valueLabel}</b>}
           </div>
-          <p role="status" aria-live="polite">
-            {p.coachingReplay
-              ? `${p.coachingReplay.source === 'engine' ? 'Engine line' : 'Verified line'} · ${node.san}`
-              : p.notice ||
+          {p.coachingReplay ? (
+            <LineText line={p.coachingReplay} scoreInRail />
+          ) : (
+            <p role="status" aria-live="polite">
+              {p.notice ||
                 (p.isRetrying
                   ? 'Select a piece, then choose a square.'
                   : review?.coach ||
                     'Step through your game to discover the moments that mattered.')}
-          </p>
+            </p>
+          )}
         </div>
       </section>
       <ReviewBoard
@@ -232,9 +242,9 @@ export function MobileGuided(p: Props) {
         onDrop={attemptMove}
         showRanks
       />
-      {temporary && (
+      {p.isRetrying && (
         <div className="guided-context">
-          {p.coachingReplay ? p.coachingReplay.title : 'Retry'} ·{' '}
+          Retry ·{' '}
           {chess.turn() === 'w' ? p.white || 'White' : p.black || 'Black'}
         </div>
       )}
@@ -302,86 +312,76 @@ export function MobileGuided(p: Props) {
           </button>
         </div>
       )}
-      <nav className="guided-controls" aria-label="Review controls">
-        {p.coachingReplay ? (
-          <>
-            <button
-              className="guided-secondary"
-              onClick={p.coachingReplay.onClose}
-            >
-              Close line
-            </button>
-            {p.coachingReplay.hasNext && (
+      {p.coachingReplay ? (
+        <LineControls line={p.coachingReplay} mobile />
+      ) : (
+        <nav className="guided-controls" aria-label="Review controls">
+          {p.isRetrying ? (
+            <>
+              <button className="guided-secondary" onClick={p.onExitRetry}>
+                Exit retry
+              </button>
+              {p.onHint && (
+                <button className="guided-secondary" onClick={p.onHint}>
+                  Hint
+                </button>
+              )}
+              {p.onRevealRetry && (
+                <button className="guided-secondary" onClick={p.onRevealRetry}>
+                  Reveal move
+                </button>
+              )}
               <button
                 className="guided-primary"
-                onClick={p.coachingReplay.onNext}
+                onClick={p.retryAction.onClick}
               >
-                Next line move
+                {p.retryAction.label}
               </button>
-            )}
-          </>
-        ) : p.isRetrying ? (
-          <>
-            <button className="guided-secondary" onClick={p.onExitRetry}>
-              Exit retry
-            </button>
-            {p.onHint && (
-              <button className="guided-secondary" onClick={p.onHint}>
-                Hint
+            </>
+          ) : (
+            <>
+              <button className="guided-tool" onClick={p.onSkills}>
+                <Star fill="currentColor" />
+                Skills
               </button>
-            )}
-            {p.onRevealRetry && (
-              <button className="guided-secondary" onClick={p.onRevealRetry}>
-                Reveal move
-              </button>
-            )}
-            <button className="guided-primary" onClick={p.retryAction.onClick}>
-              {p.retryAction.label}
-            </button>
-          </>
-        ) : (
-          <>
-            <button className="guided-tool" onClick={p.onSkills}>
-              <Star fill="currentColor" />
-              Skills
-            </button>
-            <button
-              className="guided-tool"
-              aria-label="Show consequence"
-              disabled={!show}
-              onClick={show?.onClick}
-            >
-              <Route />
-              Show
-            </button>
-            <button
-              className="guided-tool"
-              aria-label="Show better line"
-              disabled={!best}
-              onClick={best?.onClick}
-            >
-              <CircleStar />
-              Best
-            </button>
-            {canRetry && (
               <button
-                className="guided-primary"
-                aria-label="Retry mistake"
-                onClick={p.onRetry}
+                className="guided-tool"
+                aria-label="Show consequence"
+                disabled={!show}
+                onClick={show?.onClick}
               >
-                Retry
+                <Route />
+                Show
               </button>
-            )}
-            <button
-              className={canRetry ? 'guided-skip' : 'guided-primary'}
-              aria-label={p.hasNextKey ? 'Next key move' : 'Finish review'}
-              onClick={p.onNextKey}
-            >
-              {canRetry ? <ChevronRight /> : p.hasNextKey ? 'Next' : 'Finish'}
-            </button>
-          </>
-        )}
-      </nav>
+              <button
+                className="guided-tool"
+                aria-label="Show better line"
+                disabled={!best}
+                onClick={best?.onClick}
+              >
+                <CircleStar />
+                Best
+              </button>
+              {canRetry && (
+                <button
+                  className="guided-primary"
+                  aria-label="Retry mistake"
+                  onClick={p.onRetry}
+                >
+                  Retry
+                </button>
+              )}
+              <button
+                className={canRetry ? 'guided-skip' : 'guided-primary'}
+                aria-label={p.hasNextKey ? 'Next key move' : 'Finish review'}
+                onClick={p.onNextKey}
+              >
+                {canRetry ? <ChevronRight /> : p.hasNextKey ? 'Next' : 'Finish'}
+              </button>
+            </>
+          )}
+        </nav>
+      )}
       {promotion && (
         <div
           className="promotion-overlay"

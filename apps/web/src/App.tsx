@@ -1,3 +1,4 @@
+import { prepareLine, seekLine, type LinePlayback } from './linePlayback';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
@@ -29,12 +30,6 @@ import { db, decodeShare, encodeShare, type ImportedGame } from './data';
 
 const demoNodes = mainline(demoTree);
 const demoId = 'openchess-demo';
-type LineReplay = {
-  title: string;
-  source: CoachingLine['source'];
-  position: ReturnType<typeof playMove>;
-  remaining: readonly string[];
-};
 type Retry = {
   parentId: string;
   best: string;
@@ -85,7 +80,7 @@ export default function App() {
   );
   const [isImportOpen, setImportOpen] = useState(false);
   const [retry, setRetry] = useState<Retry>();
-  const [lineReplay, setLineReplay] = useState<LineReplay>();
+  const [lineReplay, setLineReplay] = useState<LinePlayback>();
   const [flipped, setFlipped] = useState(false);
   const [notice, setNotice] = useState('');
   const analysis = useAnalysis(demoEvaluations());
@@ -448,29 +443,59 @@ export default function App() {
     setNotice(`Replay · ${position.tree.nodes[position.nodeId].san}`);
   }
 
-  function showCoachingLine(title: string, line: CoachingLine) {
-    const [first, ...remaining] = line.moves;
-    if (!current.parentId || !first || retry) return;
-    setLineReplay({
-      title,
-      source: line.source,
-      position: playMove(tree, current.parentId, first),
-      remaining,
-    });
+  function showCoachingLine(
+    kind: 'played' | 'alternative',
+    line: CoachingLine,
+  ) {
+    if (!current.parentId || retry || lineReplay) return;
+    const autoplay =
+      document.documentElement.dataset.motion !== 'off' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const next = prepareLine(
+      tree,
+      nodes,
+      current.id,
+      kind,
+      line,
+      autoplay,
+      analysis.evaluations[current.parentId],
+    );
+    if (!next) return;
+    setLineReplay(next);
     if (flow.mobile) flow.visit({ screen: 'guided', overlay: 'line' });
   }
 
-  function advanceCoachingLine() {
-    if (!lineReplay) return;
-    const [uci, ...remaining] = lineReplay.remaining;
-    if (!uci) return;
-    const { tree: replayTree, nodeId } = lineReplay.position;
-    setLineReplay({
-      ...lineReplay,
-      position: playMove(replayTree, nodeId, uci),
-      remaining,
-    });
+  function seek(cursor: number, playing = false) {
+    setLineReplay((active) => active && seekLine(active, cursor, playing));
   }
+
+  useEffect(() => {
+    if (!lineReplay?.playing) return;
+    const pause = () =>
+      setLineReplay((active) =>
+        active === lineReplay ? { ...active, playing: false } : active,
+      );
+    if (document.hidden || isImportOpen) {
+      pause();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      // Ignore a queued tick after manual input, a new game or dismissal.
+      setLineReplay((active) =>
+        active === lineReplay
+          ? seekLine(active, active.cursor + 1, true)
+          : active,
+      );
+    }, 1200);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    document.addEventListener('visibilitychange', pause);
+    reduced.addEventListener('change', pause);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', pause);
+      reduced.removeEventListener('change', pause);
+    };
+  }, [lineReplay, isImportOpen]);
 
   function closeCoachingLine() {
     setLineReplay(undefined);
@@ -537,17 +562,27 @@ export default function App() {
 
   useEffect(() => {
     if (!lineReplay) return;
-    function closeOnEscape(event: KeyboardEvent) {
+    const cursor = lineReplay.cursor;
+    function lineKeys(event: KeyboardEvent) {
       if (
-        event.key === 'Escape' &&
-        !document.querySelector('dialog[open], [role=dialog]')
-      ) {
+        event.defaultPrevented ||
+        document.querySelector('dialog[open], [role=dialog]') ||
+        (event.target as HTMLElement | null)?.closest(
+          'textarea,input,select,[contenteditable=true]',
+        )
+      )
+        return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        seek(cursor + (event.key === 'ArrowLeft' ? -1 : 1));
+      }
+      if (event.key === 'Escape') {
         event.preventDefault();
         closeCoachingLine();
       }
     }
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    window.addEventListener('keydown', lineKeys);
+    return () => window.removeEventListener('keydown', lineKeys);
   }, [lineReplay, flow.mobile, flow.route]);
 
   function showImport() {
@@ -570,23 +605,23 @@ export default function App() {
     (node) => nodes.indexOf(node) > nodes.indexOf(current),
   );
   const attempt = retry?.attempt;
-  const preview = lineReplay?.position ?? attempt?.position;
+  const preview = lineReplay
+    ? { tree: lineReplay.tree, nodeId: lineReplay.ids[lineReplay.cursor] }
+    : attempt?.position;
   const lines = report.moves[current.id]?.lines;
   const coachingActions = [
     {
       kind: 'played' as const,
       label: 'Show consequence',
-      title: 'Played move',
       line: lines?.played,
     },
     {
       kind: 'alternative' as const,
       label: 'Show better line',
-      title: 'Better line',
       line: lines?.alternative,
     },
-  ].flatMap(({ kind, label, title, line }) =>
-    line ? [{ kind, label, onClick: () => showCoachingLine(title, line) }] : [],
+  ].flatMap(({ kind, label, line }) =>
+    line ? [{ kind, label, onClick: () => showCoachingLine(kind, line) }] : [],
   );
   const retryAction = attempt
     ? {
@@ -615,8 +650,20 @@ export default function App() {
     coachingReplay: lineReplay && {
       title: lineReplay.title,
       source: lineReplay.source,
-      hasNext: lineReplay.remaining.length > 0,
-      onNext: advanceCoachingLine,
+      cursor: lineReplay.cursor,
+      playing: lineReplay.playing,
+      best: lineReplay.cursor === 1 ? lineReplay.best : undefined,
+      notation: lineReplay.ids.map((id, i) =>
+        i === 0 ? 'Start' : lineReplay.tree.nodes[id].san!,
+      ),
+      onSeek: seek,
+      onToggle: () =>
+        seek(
+          lineReplay.cursor === lineReplay.ids.length - 1
+            ? 1
+            : lineReplay.cursor,
+          !lineReplay.playing,
+        ),
       onClose: closeCoachingLine,
     },
     retryAction,
