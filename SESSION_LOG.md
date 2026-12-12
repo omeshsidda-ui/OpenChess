@@ -124,3 +124,7 @@
 
 - Added opt-in usernames, independent IndexedDB feeds, foreground refresh, filtering and player-relative results and orientation. Added provider disclosures. Both production Chromium suites passed under /OpenChess/ with fictional accounts. Captured the 390px Home screen. Added a further rate-limit recovery assertion to rerun with final checks.
 - Verify real device storage and live APIs. Provider naming and design review remains open.
+
+## 2026-12-12 · Candidate search
+
+- Added paired root scores and a browser comparison with separately installed Stockfish WASM. A slower experiment dropped exact first choices from 6 to 4 out of 12. Restored the fast quiet-position cutoff and measured 6/12 again. Fixed terminal negative zero found by the new worker test. No Stockfish assets distributed.

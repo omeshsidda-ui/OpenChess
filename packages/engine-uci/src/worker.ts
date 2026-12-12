@@ -80,6 +80,7 @@ function ordered(chess: Chess): RawMove[] {
           (a.promotion ? VALUE[a.promotion] : 0)),
     );
 }
+type SearchLine = { score: number; pv: string[] };
 function search(
   chess: Chess,
   depth: number,
@@ -87,14 +88,16 @@ function search(
   beta: number,
   ply: number,
   qDepth = 0,
-): { score: number; pv: string[] } {
+  preferred: readonly string[] = [],
+  compareMove?: string,
+): SearchLine & { comparison?: SearchLine } {
   if ((++nodes & 15) === 0 && performance.now() >= deadline) throw TIMEOUT;
   const inCheck = chess.isCheck();
-  if (depth <= 0 && qDepth >= 8) return { score: evaluateBoard(chess), pv: [] };
+
   let best = depth <= 0 && !inCheck ? evaluateBoard(chess) : -Infinity;
   let pv: string[] = [];
+
   if (best >= beta) return { score: best, pv };
-  alpha = Math.max(alpha, best);
   const allMoves = ordered(chess);
   if (allMoves.length === 0)
     return { score: inCheck ? -MATE + ply : 0, pv: [] };
@@ -104,10 +107,21 @@ function search(
     chess.isThreefoldRepetition()
   )
     return { score: 0, pv: [] };
+  if (depth <= 0 && qDepth >= 8) return { score: evaluateBoard(chess), pv: [] };
+
+  alpha = Math.max(alpha, best);
   const moves = allMoves.filter(
     (m) => depth > 0 || inCheck || m.captured || m.promotion,
   );
+  const first = preferred[ply];
+  if (first) {
+    const index = moves.findIndex((move) => uci(move) === first);
+    if (index > 0) moves.unshift(...moves.splice(index, 1));
+  }
+  let comparison: SearchLine | undefined;
   for (const move of moves) {
+    const compare = compareMove && uci(move) === compareMove;
+    const follows = first && uci(move) === first;
     const board = fast(chess);
     board._makeMove(move);
     board._incPositionCount();
@@ -117,9 +131,10 @@ function search(
         chess,
         depth - 1,
         -beta,
-        -alpha,
+        compare ? Infinity : -alpha,
         ply + 1,
         depth <= 0 ? qDepth + 1 : 0,
+        follows ? preferred : [],
       );
     } finally {
       const hash = board._hash;
@@ -127,6 +142,7 @@ function search(
       board._decPositionCount(hash);
     }
     const score = -child.score;
+    if (compare) comparison = { score, pv: [uci(move), ...child.pv] };
     if (score > best) {
       best = score;
       pv = [uci(move), ...child.pv];
@@ -134,7 +150,7 @@ function search(
     alpha = Math.max(alpha, score);
     if (alpha >= beta) break;
   }
-  return { score: best, pv };
+  return { score: best, pv, comparison };
 }
 
 self.onmessage = (
@@ -142,6 +158,7 @@ self.onmessage = (
     fen: string;
     depth?: number;
     budgetMs?: number;
+    compareMove?: string;
     moves?: string[];
     startFen?: string;
   }>,
@@ -172,14 +189,26 @@ self.onmessage = (
       : 1000;
     deadline = performance.now() + budget;
     nodes = 0;
-    let result = { score: evaluateBoard(chess), pv: [] as string[] };
+    let result: SearchLine & { comparison?: SearchLine } = {
+      score: evaluateBoard(chess),
+      pv: [] as string[],
+    };
     let completedDepth = 0;
     if (chess.isCheckmate()) result.score = -MATE;
     else if (chess.isDraw()) result.score = 0;
     else
       for (let depth = 1; depth <= requested; depth++) {
         try {
-          result = search(chess, depth, -Infinity, Infinity, 0);
+          result = search(
+            chess,
+            depth,
+            -Infinity,
+            Infinity,
+            0,
+            0,
+            result.pv,
+            event.data.compareMove,
+          );
           completedDepth = depth;
         } catch (error) {
           if (error === TIMEOUT) break;
@@ -191,18 +220,22 @@ self.onmessage = (
         )
           break;
       }
-    const whiteScore =
-      result.score === 0 ? 0 : result.score * (chess.turn() === 'w' ? 1 : -1);
-    const mate =
-      Math.abs(whiteScore) >= MATE - 100
-        ? Math.sign(whiteScore) * Math.ceil((MATE - Math.abs(whiteScore)) / 2)
-        : null;
-    const output: PositionEval = {
-      cp: mate === null ? whiteScore : null,
-      mate,
-      pv: result.pv,
-      depth: completedDepth,
+    const asWhite = (line: SearchLine): PositionEval => {
+      const whiteScore =
+        line.score === 0 ? 0 : line.score * (chess.turn() === 'w' ? 1 : -1);
+      const mate =
+        Math.abs(whiteScore) >= MATE - 100
+          ? Math.sign(whiteScore) * Math.ceil((MATE - Math.abs(whiteScore)) / 2)
+          : null;
+      return {
+        cp: mate === null ? whiteScore : null,
+        mate: mate === 0 ? 0 : mate,
+        pv: line.pv,
+        depth: completedDepth,
+      };
     };
+    const output = asWhite(result);
+    if (result.comparison) output.comparison = asWhite(result.comparison);
     self.postMessage({ result: output });
   } catch (error) {
     self.postMessage({

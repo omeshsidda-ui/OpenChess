@@ -6,11 +6,7 @@ import { fetchCloudEvaluation } from './data/cloud-eval';
 
 export type Evaluations = Record<string, PositionEval>;
 export type AnalysisStatus =
-  | 'idle'
-  | 'sweeping'
-  | 'refining'
-  | 'complete'
-  | 'error';
+  'idle' | 'sweeping' | 'refining' | 'complete' | 'error';
 
 export function useAnalysis(initial: Evaluations) {
   const [evaluations, setEvaluations] = useState(initial);
@@ -65,6 +61,7 @@ export function useAnalysis(initial: Evaluations) {
       0,
       nodes.findIndex((node) => node.id === selectedId),
     );
+    const local = new Set<string>();
     const required = nodes
       .map((node, position) => ({ node, position }))
       .filter(
@@ -81,22 +78,49 @@ export function useAnalysis(initial: Evaluations) {
         (a, b) => Math.abs(a.position - index) - Math.abs(b.position - index),
       );
 
-    async function evaluate(position: number, depth: number, budgetMs: number) {
+    async function evaluate(position: number, refine = false) {
       const node = nodes[position];
+      const existing = results[node.id];
+      if (
+        existing &&
+        !local.has(node.id) &&
+        existing.pv.length &&
+        (existing.cp !== null || existing.mate !== null)
+      )
+        return;
       const moves = nodes
         .slice(1, position + 1)
         .flatMap((step) => (step.uci ? [step.uci] : []));
       engine ??= createEngine();
       const result = await engine.evaluate(node.fen, {
         signal,
-        depth,
-        budgetMs,
+        depth: refine ? 18 : 10,
+        budgetMs: refine ? 280 : 105,
+        compareMove: refine
+          ? (nodes[position + 1]?.uci ?? undefined)
+          : undefined,
         startFen: nodes[0].fen,
         moves,
       });
       if (signal.aborted) return;
       const previous = results[node.id];
-      if (!previous || previous.depth <= result.depth || !previous.pv.length) {
+      // Imported scores have unknown depth. A local line may supplement them
+      // but should not silently replace the provider's judgment.
+      if (
+        previous &&
+        !local.has(node.id) &&
+        (previous.cp !== null || previous.mate !== null) &&
+        !force
+      ) {
+        if (previous.pv.length || !result.pv.length) return;
+        results[node.id] = { ...previous, pv: result.pv };
+        setEvaluations({ ...results });
+      } else if (
+        !previous ||
+        previous.depth <= result.depth ||
+        !previous.pv.length
+      ) {
+        local.add(node.id);
         results[node.id] = result;
         setEvaluations({ ...results });
       }
@@ -129,7 +153,7 @@ export function useAnalysis(initial: Evaluations) {
       for (const [job, entry] of required.entries()) {
         const cached = results[entry.node.id];
         if (!cached || (cached.cp === null && cached.mate === null))
-          await evaluate(entry.position, 10, 105);
+          await evaluate(entry.position);
         if (signal.aborted) return;
         setProgress((job + 1) / required.length);
       }
@@ -144,7 +168,7 @@ export function useAnalysis(initial: Evaluations) {
       }
       if (critical.size) setStatus('refining');
       for (const position of critical) {
-        await evaluate(position, 18, 280);
+        await evaluate(position, true);
         if (signal.aborted) return;
       }
       setProgress(1);

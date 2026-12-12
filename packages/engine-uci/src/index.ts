@@ -1,11 +1,16 @@
 /** A score from White's perspective. PV moves use UCI coordinate notation. */
-export type PositionEval = {
+export type LineScore = {
   cp: number | null;
   mate: number | null;
   pv: string[];
   depth: number;
 };
+export type PositionEval = LineScore & {
+  /** Full-window score of the played move at the same completed root depth. */
+  comparison?: LineScore;
+};
 export type EvaluateOptions = {
+  compareMove?: string;
   depth?: number;
   budgetMs?: number;
   signal?: AbortSignal;
@@ -71,6 +76,7 @@ export function createEngine(): {
           worker.postMessage({
             fen,
             depth: options.depth,
+            compareMove: options.compareMove,
             budgetMs: options.budgetMs,
             moves: options.moves,
             startFen: options.startFen,

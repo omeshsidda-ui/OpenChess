@@ -38,3 +38,7 @@ Open gaps include skill recognition, Brilliant and Great, Game Rating, phase gra
 ## Recent games · 12 December 2026
 
 Public usernames are opt-in per browser. The indexed feed cache is separate from saved games and reviews. Desktop and mobile Chromium fixtures covered importing two providers, filtering, reload, Black perspective, removal and saved history on the production subpath. [Home capture](../design/screens/recent.png). Verify live publication delay and availability on a normal network. The workspace previously received 403 and 404 responses. Review the [provider guidance](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it) on branding and feature names before claiming compliance. The approved review titles are unchanged.
+
+## Candidate search · 12 December 2026
+
+The local worker now returns a full-window played line on refinement. Existing provider scores survive local line supplementation. Run [the comparison](../../scripts/compare-engines.cjs) after building with STOCKFISH_DIR pointing to the bin folder of a separate stockfish@19.0.2 installation. The reference runs only in the benchmark. On Chromium, 12 positions after plies 10 through 120 in steps of ten of [the pilot game](parity/fixtures/hikaru-jacky72.pgn) matched Stockfish 19 Lite single-thread at 50,000 nodes on 6 first choices before and 6 after (280 ms local budget, FEN only). A discarded iteration scored 4/12. This small sample does not establish stronger play. Test held-out positions before claiming rating or special grade calibration.

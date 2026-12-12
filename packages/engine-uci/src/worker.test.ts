@@ -6,8 +6,7 @@ let run: (request: Record<string, unknown>) => PositionEval;
 beforeAll(async () => {
   const worker = {
     onmessage: null as
-      | null
-      | ((event: { data: Record<string, unknown> }) => void),
+      null | ((event: { data: Record<string, unknown> }) => void),
     postMessage: vi.fn(),
   };
   vi.stubGlobal('self', worker);
@@ -52,5 +51,27 @@ describe('worker search', () => {
   });
   it('scores a terminal draw as zero', () => {
     expect(run({ fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1' }).cp).toBe(0);
+  });
+});
+
+it('compares a played alternative at the same depth and retains White mate signs', () => {
+  const chess = new Chess();
+  chess.loadPgn('1. f3 e5 2. g4');
+  const result = run({
+    fen: chess.fen(),
+    depth: 2,
+    budgetMs: 5000,
+    compareMove: 'b8c6',
+  });
+  expect(result.mate).toBe(-1);
+  expect(result.pv[0]).toBe('d8h4');
+  expect(result.comparison?.depth).toBe(result.depth);
+  expect(result.comparison?.pv[0]).toBe('b8c6');
+  expect(result.comparison?.mate).toBeNull();
+  chess.move('Qh4#');
+  expect(run({ fen: chess.fen() })).toMatchObject({
+    mate: 0,
+    cp: null,
+    pv: [],
   });
 });
