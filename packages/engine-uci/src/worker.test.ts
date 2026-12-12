@@ -75,3 +75,168 @@ it('compares a played alternative at the same depth and retains White mate signs
     pv: [],
   });
 });
+
+function replay(fen: string, pv: string[]) {
+  const board = new Chess(fen);
+  for (const move of pv) {
+    expect(board.isGameOver()).toBe(false);
+    expect(board.move(move).lan).toBe(move);
+  }
+  return board;
+}
+
+const controls = [
+  ['5r1k/6pp/7N/3Q4/8/8/8/6K1 w - - 2 2', 'd5g8', 'f8g8'],
+  ['5r1k/6pp/8/3Q4/8/8/8/6K1 w - - 2 2', 'd5g8', 'h8g8'],
+  [
+    'rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5',
+    'f3e5',
+    'd6e5',
+  ],
+  [
+    'r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5',
+    'f3e5',
+    'c6e5',
+  ],
+  ['6k1/8/8/8/8/8/N2r2PP/7K b - - 0 1', 'd2d1', undefined],
+] as const;
+
+it.each(controls)(
+  'checks the defense from %s',
+  (fen, compareMove, reply) => {
+    const result = run({ fen, compareMove, depth: 3, budgetMs: 20000 });
+    expect(result.depth).toBe(3);
+    expect(result.comparison?.pv[1]).toBe(reply);
+    const { best, played, runnerUp } = result.candidates!;
+    expect(played).toEqual(result.comparison);
+    expect(runnerUp!.pv[0]).not.toBe(best.pv[0]);
+    for (const line of [best, played, runnerUp!]) {
+      expect(line.depth).toBe(result.depth);
+      const board = replay(fen, line.pv);
+      if (line.mate !== null) expect(board.isCheckmate()).toBe(true);
+    }
+  },
+  30000,
+);
+
+it('keeps tied mates distinct and scores a played stalemate at the horizon', () => {
+  const fen = '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1';
+  const { best, runnerUp, played } = run({
+    fen,
+    compareMove: 'f7e6',
+    depth: 1,
+  }).candidates!;
+  expect(played).toMatchObject({ cp: 0, mate: null, pv: ['f7e6'] });
+  expect(best.pv[0]).not.toBe(runnerUp!.pv[0]);
+  for (const line of [best, runnerUp!]) {
+    expect(line.mate).toBe(1);
+    expect(replay(fen, line.pv).isCheckmate()).toBe(true);
+  }
+});
+
+it('preserves a single evasion without inferring a second move', () => {
+  const board = new Chess();
+  board.loadPgn('1. e4 e5 2. f3 Nc6 3. g4 Qh4+');
+  const fen = board.fen();
+  const result = run({ fen, compareMove: 'e1e2', depth: 2 });
+  expect(result.candidates?.legalMoves).toBe(1);
+  expect(result.candidates?.runnerUp).toBeUndefined();
+  expect(result.comparison?.pv).toEqual(result.pv);
+  expect(
+    run({ fen, compareMove: 'e1e3', depth: 2 }).candidates,
+  ).toBeUndefined();
+});
+
+it('uses matching history for the third occurrence and unwinds sibling counts', () => {
+  const startFen = '6k1/5p1p/5bp1/8/8/r7/5PPP/3R2K1 w - - 0 1';
+  const cycle = ['d1e1', 'a3b3', 'e1d1', 'b3a3'];
+  const moves = [...cycle, ...cycle.slice(0, 3)];
+  const board = replay(startFen, moves);
+  const request = {
+    fen: board.fen(),
+    startFen,
+    moves,
+    depth: 2,
+    compareMove: 'b3a3',
+  };
+  expect(run(request).comparison).toMatchObject({ cp: 0, pv: ['b3a3'] });
+  expect(run({ ...request, moves: cycle }).comparison!.cp).toBeLessThan(0);
+  board.move('b3a3');
+  const draw = run({
+    ...request,
+    fen: board.fen(),
+    moves: [...cycle, ...cycle],
+    compareMove: 'd1e1',
+  });
+  expect(draw).toEqual({ depth: 0, cp: 0, mate: null, pv: [] });
+});
+
+it('agrees with full-window searches of every root branch for either side', () => {
+  for (const fen of [
+    '8/8/6P1/7k/4K3/8/8/8 b - - 0 1',
+    '8/8/6P1/7k/4K3/8/8/8 w - - 0 1',
+  ]) {
+    const board = new Chess(fen);
+    const results = board
+      .moves({ verbose: true })
+      .map(
+        (move) =>
+          run({ fen, compareMove: move.lan, depth: 3, budgetMs: 5000 })
+            .candidates!,
+      );
+    const direction = board.turn() === 'w' ? 1 : -1;
+    const scores = results
+      .map((r) => r.played.cp!)
+      .sort((a, b) => direction * (b - a));
+    for (const { best, runnerUp, played } of results) {
+      expect([best.cp, runnerUp!.cp]).toEqual(scores.slice(0, 2));
+      for (const line of [best, runnerUp!]) {
+        if (line.pv[0] === played.pv[0]) expect(line).toEqual(played);
+      }
+    }
+  }
+});
+
+it('publishes only a complete iteration when interrupted', () => {
+  const request = {
+    fen: new Chess().fen(),
+    compareMove: 'a2a3',
+    budgetMs: 100,
+  };
+  const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+  try {
+    const first = run({ ...request, depth: 1 });
+    const calls = now.mock.calls.length;
+    let tick = 0;
+    now.mockImplementation(() => (++tick > calls + 2 ? 101 : 0));
+    expect(run({ ...request, depth: 5 })).toEqual(first);
+    now.mockReturnValueOnce(0).mockReturnValue(101);
+    const empty = run(request);
+    expect(empty.depth).toBe(0);
+    expect(empty.candidates).toBeUndefined();
+    expect(empty.comparison).toBeUndefined();
+  } finally {
+    now.mockRestore();
+  }
+});
+
+it('checks the minimax reply of each retained line against a new child search', () => {
+  const fen = new Chess().fen();
+  const { best, runnerUp, played } = run({
+    fen,
+    depth: 3,
+    compareMove: 'a2a3',
+    budgetMs: 10000,
+  }).candidates!;
+  for (const line of [best, runnerUp!, played]) {
+    const child = replay(fen, line.pv.slice(0, 1));
+    const response = run({
+      fen: child.fen(),
+      depth: 2,
+      compareMove: line.pv[1],
+      budgetMs: 5000,
+    });
+    expect(response.cp).toBe(line.cp);
+    expect(response.comparison!.cp).toBe(response.cp);
+  }
+});

@@ -48,3 +48,18 @@ it('terminates an aborted worker and starts a fresh one', async () => {
   await next;
   engine.dispose();
 });
+
+it('disposes an active refinement and rejects later work', async () => {
+  vi.stubGlobal('Worker', FakeWorker);
+  const engine = createEngine();
+  const pending = engine.evaluate('fen', { compareMove: 'a2a4' });
+  const worker = FakeWorker.instances[0];
+  expect(worker.postMessage).toHaveBeenCalledWith(
+    expect.objectContaining({ compareMove: 'a2a4' }),
+  );
+  engine.dispose();
+  worker.complete();
+  await expect(pending).rejects.toThrow('disposed');
+  await expect(engine.evaluate('fen')).rejects.toThrow('disposed');
+  expect(worker.terminate).toHaveBeenCalledOnce();
+});

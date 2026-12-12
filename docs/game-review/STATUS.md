@@ -62,3 +62,7 @@ Desktop and mobile now expose [phase counts and accuracy](DESIGN.md#accuracy-by-
 ## Root ranking · 12 December 2026
 
 [Ranking tests](../../packages/engine-uci/src/root.test.ts) cover best, second, worse, ties, bounds and absent alternatives. Node 24 typecheck and 11 engine tests passed. Worker integration and independent tactical measurements remain next.
+
+## Distinct candidates · 12 December 2026
+
+The [worker](../../packages/engine-uci/src/worker.ts) now returns [same-depth candidate lines](../../packages/engine-uci/README.md#distinct-alternatives) for legal played moves. The [tests](../../packages/engine-uci/src/worker.test.ts) replay all three lines, compare separate child searches and cover draws, mates, timeout, history and defenses B1–B5. Node 24 typecheck, 23 engine tests and production build passed. Next preserve the local set alongside provider data and record benchmark limits.

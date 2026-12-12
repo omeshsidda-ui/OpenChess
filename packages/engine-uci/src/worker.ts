@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
-import type { PositionEval } from './index';
+import { rankRoot, type SearchLine } from './root';
+import type { LineScore, PositionEval } from './index';
 
 const VALUE: Record<string, number> = {
   p: 100,
@@ -24,7 +25,8 @@ type RawMove = {
   promotion?: string;
 };
 type FastChess = {
-  _moves(): RawMove[];
+  _moves(options?: { legal: boolean }): RawMove[];
+  _isKingAttacked(color: string): boolean;
   _makeMove(move: RawMove): void;
   _undoMove(): RawMove | null;
   _incPositionCount(): void;
@@ -69,18 +71,73 @@ function evaluateBoard(chess: Chess): number {
   }
   return Math.round(score) * (chess.turn() === 'w' ? 1 : -1);
 }
-function ordered(chess: Chess): RawMove[] {
-  return fast(chess)
-    ._moves()
-    .sort(
-      (a, b) =>
-        (b.captured ? 10 * VALUE[b.captured] - VALUE[b.piece] : 0) +
-        (b.promotion ? VALUE[b.promotion] : 0) -
-        ((a.captured ? 10 * VALUE[a.captured] - VALUE[a.piece] : 0) +
-          (a.promotion ? VALUE[a.promotion] : 0)),
-    );
+// At a quiet horizon only captures and promotions need a search. Check one
+// legal move for stalemate, then skip legality probes on unused quiet moves.
+// After a check evasion also retain quiet mates (e.g. Légal’s Nd5#).
+function horizon(
+  chess: Chess,
+  afterEvasion: boolean,
+  cutoff: boolean,
+): RawMove[] | null {
+  const board = fast(chess);
+  const side = chess.turn();
+  const moves: RawMove[] = [];
+  let legal = false;
+  if (afterEvasion && performance.now() >= deadline) throw TIMEOUT;
+  for (const move of board._moves({ legal: false })) {
+    const tactical = move.captured || move.promotion;
+    if (legal && !tactical && !afterEvasion) continue;
+    board._makeMove(move);
+    if (!board._isKingAttacked(side)) {
+      legal = true;
+      if (tactical || (afterEvasion && chess.isCheckmate())) moves.push(move);
+    }
+    board._undoMove();
+    if (legal && cutoff) break;
+  }
+  return legal ? moves : null;
 }
-type SearchLine = { score: number; pv: string[] };
+function ordered(moves: RawMove[]): RawMove[] {
+  return moves.sort(
+    (a, b) =>
+      (b.captured ? 10 * VALUE[b.captured] - VALUE[b.piece] : 0) +
+      (b.promotion ? VALUE[b.promotion] : 0) -
+      ((a.captured ? 10 * VALUE[a.captured] - VALUE[a.piece] : 0) +
+        (a.promotion ? VALUE[a.promotion] : 0)),
+  );
+}
+function descend(
+  chess: Chess,
+  move: RawMove,
+  depth: number,
+  alpha: number,
+  beta: number,
+  ply: number,
+  qDepth: number,
+  preferred: readonly string[],
+  afterEvasion = false,
+): SearchLine {
+  const board = fast(chess);
+  board._makeMove(move);
+  board._incPositionCount();
+  try {
+    return search(
+      chess,
+      depth,
+      alpha,
+      beta,
+      ply,
+      qDepth,
+      preferred,
+      afterEvasion,
+    );
+  } finally {
+    const hash = board._hash;
+    board._undoMove();
+    board._decPositionCount(hash);
+  }
+}
+
 function search(
   chess: Chess,
   depth: number,
@@ -89,17 +146,17 @@ function search(
   ply: number,
   qDepth = 0,
   preferred: readonly string[] = [],
-  compareMove?: string,
-): SearchLine & { comparison?: SearchLine } {
+  afterEvasion = false,
+): SearchLine {
   if ((++nodes & 15) === 0 && performance.now() >= deadline) throw TIMEOUT;
   const inCheck = chess.isCheck();
 
-  let best = depth <= 0 && !inCheck ? evaluateBoard(chess) : -Infinity;
-  let pv: string[] = [];
-
-  if (best >= beta) return { score: best, pv };
-  const allMoves = ordered(chess);
-  if (allMoves.length === 0)
+  const quiet = depth <= 0 && !inCheck;
+  let best = quiet ? evaluateBoard(chess) : -Infinity;
+  const moves = quiet
+    ? horizon(chess, afterEvasion, best >= beta || qDepth >= 8)
+    : fast(chess)._moves();
+  if (!moves || (!quiet && !moves.length))
     return { score: inCheck ? -MATE + ply : 0, pv: [] };
   if (
     chess.isDrawByFiftyMoves() ||
@@ -107,42 +164,34 @@ function search(
     chess.isThreefoldRepetition()
   )
     return { score: 0, pv: [] };
-  if (depth <= 0 && qDepth >= 8) return { score: evaluateBoard(chess), pv: [] };
+  // Never stand pat in check. Resolve counterchecks even at the capture cap.
+  // Discard a pathological iteration before it could exceed the mate band.
+  if (ply >= 100) throw TIMEOUT;
+  if (quiet && qDepth >= 8) return { score: best, pv: [] };
 
+  let pv: string[] = [];
+
+  if (best >= beta) return { score: best, pv };
   alpha = Math.max(alpha, best);
-  const moves = allMoves.filter(
-    (m) => depth > 0 || inCheck || m.captured || m.promotion,
-  );
+  ordered(moves);
   const first = preferred[ply];
   if (first) {
     const index = moves.findIndex((move) => uci(move) === first);
     if (index > 0) moves.unshift(...moves.splice(index, 1));
   }
-  let comparison: SearchLine | undefined;
   for (const move of moves) {
-    const compare = compareMove && uci(move) === compareMove;
-    const follows = first && uci(move) === first;
-    const board = fast(chess);
-    board._makeMove(move);
-    board._incPositionCount();
-    let child: { score: number; pv: string[] };
-    try {
-      child = search(
-        chess,
-        depth - 1,
-        -beta,
-        compare ? Infinity : -alpha,
-        ply + 1,
-        depth <= 0 ? qDepth + 1 : 0,
-        follows ? preferred : [],
-      );
-    } finally {
-      const hash = board._hash;
-      board._undoMove();
-      board._decPositionCount(hash);
-    }
+    const child = descend(
+      chess,
+      move,
+      depth - 1,
+      -beta,
+      -alpha,
+      ply + 1,
+      depth <= 0 ? qDepth + 1 : 0,
+      first && uci(move) === first ? preferred : [],
+      inCheck,
+    );
     const score = -child.score;
-    if (compare) comparison = { score, pv: [uci(move), ...child.pv] };
     if (score > best) {
       best = score;
       pv = [uci(move), ...child.pv];
@@ -150,7 +199,7 @@ function search(
     alpha = Math.max(alpha, score);
     if (alpha >= beta) break;
   }
-  return { score: best, pv, comparison };
+  return { score: best, pv };
 }
 
 self.onmessage = (
@@ -189,26 +238,49 @@ self.onmessage = (
       : 1000;
     deadline = performance.now() + budget;
     nodes = 0;
-    let result: SearchLine & { comparison?: SearchLine } = {
+    let result: SearchLine & {
+      comparison?: SearchLine;
+      runnerUp?: SearchLine;
+    } = {
       score: evaluateBoard(chess),
       pv: [] as string[],
     };
     let completedDepth = 0;
-    if (chess.isCheckmate()) result.score = -MATE;
+    const roots = ordered(fast(chess)._moves());
+    const played = roots.some((move) => uci(move) === event.data.compareMove)
+      ? event.data.compareMove
+      : undefined;
+    if (!roots.length) result.score = chess.isCheck() ? -MATE : 0;
     else if (chess.isDraw()) result.score = 0;
     else
       for (let depth = 1; depth <= requested; depth++) {
         try {
-          result = search(
-            chess,
-            depth,
-            -Infinity,
-            Infinity,
-            0,
-            0,
-            result.pv,
-            event.data.compareMove,
+          // Seed both thresholds early, using only the last finished pass.
+          const preferred = [result.pv, result.runnerUp?.pv];
+          for (const [index, pv] of preferred.entries()) {
+            if (!pv?.length) continue;
+            const from = roots.findIndex((move) => uci(move) === pv[0]);
+            if (from > index) roots.splice(index, 0, ...roots.splice(from, 1));
+          }
+          const lines = [...preferred, result.comparison?.pv];
+          const iteration = rankRoot(
+            roots,
+            uci,
+            (move, floor) =>
+              descend(
+                chess,
+                move,
+                depth - 1,
+                -Infinity,
+                -floor,
+                1,
+                0,
+                lines.find((pv) => pv?.[0] === uci(move)) ?? [],
+              ),
+            played,
           );
+          if (!iteration) break;
+          result = iteration;
           completedDepth = depth;
         } catch (error) {
           if (error === TIMEOUT) break;
@@ -216,11 +288,11 @@ self.onmessage = (
         }
         if (
           performance.now() >= deadline ||
-          Math.abs(result.score) >= MATE - 100
+          (!played && Math.abs(result.score) >= MATE - 100)
         )
           break;
       }
-    const asWhite = (line: SearchLine): PositionEval => {
+    const asWhite = (line: SearchLine): LineScore => {
       const whiteScore =
         line.score === 0 ? 0 : line.score * (chess.turn() === 'w' ? 1 : -1);
       const mate =
@@ -234,8 +306,19 @@ self.onmessage = (
         depth: completedDepth,
       };
     };
-    const output = asWhite(result);
-    if (result.comparison) output.comparison = asWhite(result.comparison);
+    const best = asWhite(result);
+    const output: PositionEval = { ...best };
+    if (result.comparison) {
+      output.comparison = asWhite(result.comparison);
+      output.candidates = {
+        source: 'openchess-local',
+        budgetMs: budget,
+        legalMoves: roots.length,
+        best,
+        played: output.comparison,
+        ...(result.runnerUp ? { runnerUp: asWhite(result.runnerUp) } : {}),
+      };
+    }
     self.postMessage({ result: output });
   } catch (error) {
     self.postMessage({

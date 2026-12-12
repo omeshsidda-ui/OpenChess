@@ -5,9 +5,19 @@ export type LineScore = {
   pv: string[];
   depth: number;
 };
+/** One completed local iteration, independent of any provider score. */
+export type CandidateEvidence = {
+  source: 'openchess-local';
+  budgetMs: number;
+  legalMoves: number;
+  best: LineScore;
+  played: LineScore;
+  runnerUp?: LineScore;
+};
 export type PositionEval = LineScore & {
   /** Full-window score of the played move at the same completed root depth. */
   comparison?: LineScore;
+  candidates?: CandidateEvidence;
 };
 export type EvaluateOptions = {
   compareMove?: string;

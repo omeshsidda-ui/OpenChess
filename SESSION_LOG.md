@@ -157,3 +157,7 @@
 ## 2026-12-12 · Define distinct root scores
 
 Added a root ranker that retains the played branch and rejects fail-low bounds. Checked main, the research handoff, VPS and AI allowances. Node 24 typecheck and 11 engine tests passed. Next connect the worker and test legal defenses. Hydrogen supplied fixture suggestions requiring independent checks.
+
+## 2026-12-12 · Search distinct alternatives and defenses
+
+Connected the root ranker to iterative deepening. A failed Légal control exposed a quiet mate after a check evasion. Added bounded detection and terminal checks before static cutoffs. Hydrogen independently reviewed windowing and flagged static scoring in check at the capture cap. The worker now resolves those checks or discards the iteration. Node 24 typecheck, 23 engine tests and production build passed. Remaining work includes integration and benchmark reporting.
