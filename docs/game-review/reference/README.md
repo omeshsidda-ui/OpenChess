@@ -8,7 +8,7 @@ This is a public-evidence specification for an independent, free chess reviewer.
 
 ## Start here next session
 
-1. Read the [comparison and order of work](comparison.md). Start with distinct candidate moves and responses. A comparison of the played move with the best move gives no runner-up when the player already found the best move.
+1. Follow the [live handoff](../NEXT-SESSION.md#next-engineering-task) for current priorities. The [original comparison and order of work](comparison.md) began with distinct candidate moves and responses, now [implemented](../STATUS.md#distinct-candidates--12-december-2026). A comparison of the played move with the best move gives no runner-up when the player already found the best move.
 2. For Brilliant or Great, read [judgments](judgments.md), then try the [sacrifice controls](trials.md#sacrifice-controls). Record a declined offer, a stronger defense and a non-sacrificing fallback. A legal tactic establishes what the pieces can do. Only a matched reference result establishes what the service called it.
 3. For product behavior, walk through the [same game](trials.md#first-full-game-capture) with the [capture sheet](trials.md#capture-sheet), [branch test](journey.md#the-branch-test) and [retry trials](learning.md#retry-trials). Separate an owner’s paid review from a spectator reopening someone else’s game.
 4. Check the [evidence register](evidence.md) before making a behavior claim. W and M mean the web and mobile help pages respectively. Other letter codes resolve there. Preserve dated disagreements and existing [research history](../parity/README.md).

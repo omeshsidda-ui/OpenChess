@@ -223,3 +223,9 @@ Implemented Show autoplay, preview-first Best, Hide, selectable notation, steppi
 ### 2026-12-12 · Visual coaching
 
 Added independent coach marks and Best arrows, clickable square references, legality checks and retry suppression. Typecheck, 163 tests, licenses, build and both browser suites passed. The additional interruption check passed at four sizes after restarting the local preview server. Physical Safari and paid comparisons remain open. Next implement coach preferences, local voice and gestures.
+
+### 2026-12-12 · Fresh-session handoff
+
+Reconciled the [handoff](docs/game-review/NEXT-SESSION.md), [current checkpoint](docs/game-review/STATUS.md#current-checkpoint), five-phase roadmap, design, implementation map and guide indexes against main. The latest app commit 29c1fda includes playback 9807632. Its 163 tests, desktop and mobile checks, GitHub CI and Vercel passed. This follow-up changes documentation only. Checked local links and anchors and reviewed the diff. AGY Hydrogen independently checked the next task read-only.
+
+Resume **Phase 3, Batch 4** with coach choices, separate avatar and mute controls, optional local speech and mobile bubble gestures. Extend retry and exploration in Phase 4, then Skills and completion in Phase 5. Calibration, independent teaching tests, physical Safari and matched paid evidence remain open.

@@ -2,6 +2,8 @@
 
 For appearance and navigation, use the [interface guide](../design/README.md) and [web design system](../../apps/web/DESIGN.md). This document describes how analysis becomes a review.
 
+For the [current coaching task](NEXT-SESSION.md#next-engineering-task), distinguish [post-grading text](#coaching-depth-opening-context-and-recap), [temporary branch state](#branch-playback) and [visual hints](#visual-coaching). Voice and selectable coach personalities are planned. Keep them in presentation so changing the coach cannot change analysis, grade, evidence or retry verdict. Read only the visible lesson and cancel pending speech before changing contexts.
+
 ## Current path from game to lesson
 
 1. The [core](../../packages/core/src/index.ts) parses PGN/FEN and preserves a move tree. Nodes carry positions and parent/child relationships. Use SAN for display and UCI coordinates for engine moves.

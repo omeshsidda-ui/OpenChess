@@ -2,17 +2,19 @@
 
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota.
 
-Use the [reference index](reference/README.md) for the evidence behind each milestone. The [ordered engineering handoff](reference/comparison.md#engineering-order) starts with distinct alternatives, including stronger defenses to apparent sacrifices. Capture a matched paid run before claiming any milestone equivalent.
-
-The [first candidate milestone](STATUS.md#distinct-candidates--12-december-2026) supplies distinct local alternatives. [Phase 2](STATUS.md#phase-2-reports-and-stability--12-december-2026) adds limited defensive checks and initial special grades. [Continue grounded coaching](NEXT-SESSION.md#next-engineering-task).
+**Current stage · Phase 3, Batch 4.** [Resume with coach settings, speech and gestures](NEXT-SESSION.md#next-engineering-task). Build usable first versions across the five phases, then refine individual features with reproducible comparisons. The [research index](reference/README.md) documents behavior and unknowns. Capture a matched paid run before claiming equivalence.
 
 ## Five implementation phases
 
-1. Analysis intelligence. [Browser engine, strength and decision records](STATUS.md#browser-engine-upgrade--12-december-2026) shipped. Extend competing defense tests.
-2. Classifications and reports. All ten judgments, critical moments, accuracy, experimental game ratings and phase assessments have first versions. Measure reliability on representative games.
-3. Coaching. [Critical decisions and initial tactical patterns](STATUS.md#phase-3-coaching--12-december-2026) support replay. [Defender tactics and quiet decisions](STATUS.md#phase-3-combinations--12-december-2026) have initial coverage. Personalized prompts, opening history and recap have first versions. Interactive demonstrations and [teaching marks](STATUS.md#phase-3-visual-coaching--12-december-2026) are available. Complete coach selection, voice and bubble gestures.
-4. Practice and exploration. Assess actual retries and alternatives, hints, analysis, variations and return.
-5. Learning and completion. Connect skills, progress, takeaways and remaining settings. Audit all 80 checks before the refinement pass.
+| Phase | Already available | Work left |
+| --- | --- | --- |
+| 1 · Analysis | [Browser engine and budgets](STATUS.md#browser-engine-upgrade--12-december-2026), [distinct alternatives](STATUS.md#distinct-candidates--12-december-2026), decision records and limited defensive checks. | Benchmark stronger competing replies, quiet defenses, time and memory on fresh games and phones. |
+| 2 · Classifications and reports | [Ten judgments, highlights, accuracy, experimental ratings and phase assessments](STATUS.md#phase-2-reports-and-stability--12-december-2026). | Measure false positives, missed highlights, repeatability and calibration across playing strengths. |
+| 3 · Coaching | Batches 1–3 cover [tactics and quiet decisions](STATUS.md#phase-3-combinations--12-december-2026), [personalized text and recaps](STATUS.md#phase-3-personalized-coaching--12-december-2026), [playback](STATUS.md#phase-3-line-playback--12-december-2026) and [visual coaching](STATUS.md#phase-3-visual-coaching--12-december-2026). | Batch 4 covers coach choice and tone, avatar, voice, mute and bubble gestures. Test interruption and fixed geometry. |
+| 4 · Practice and exploration | Retry, two optional hints, reveal, [three exact drawing positions](parity/pilot.md#expanded-drawing-defense-check), legal variations and game links. | [Evaluate actual attempts](reference/learning.md#retry-trials), reward sound alternatives, explain failures and verify exit. Cover [Analysis, Explore, practice, sharing and return](reference/journey.md#handoffs-and-return). |
+| 5 · Learning and completion | Skills detail sheet, recap, local saves, resume and some settings. | [Skill recognition, points, catalog, mastery and progress](reference/learning.md#skills--f17), Takeaways, Finish and reopening. Check remaining preferences, opening study and repertoire handoffs. |
+
+After Phase 5, audit the [80 indexed checks](reference/README.md) against both layouts. Record implemented behavior, missing work, adjacent services and unknowns separately. Prioritize refinement by measured errors and player impact. Preserve independent fixtures for evaluation.
 
 ## First milestone · Paid review experience
 
