@@ -8,7 +8,7 @@ Deliver every player-facing capability of paid Chess.com Game Review in free, MI
 
 The [reference library](reference/README.md) indexes 80 checks across 17 families, including ten grades, settings, Skills, Takeaways and course deviations. [Comparison at d40487a](reference/comparison.md) separates source inspection from matched behavior. The earlier release checks below describe the app. This documentation pass checked primary sources, links, feature IDs, PGN plies, FENs and legal variations. No app changes or new paid session.
 
-**Current engineering handoff.** [Distinct alternatives and defensive lines](#distinct-candidates--12-december-2026) are implemented. Next [freeze grading evidence](NEXT-SESSION.md#next-engineering-task). Special labels remain disabled. Continue matched trials when authorized paid access becomes available.
+**Current engineering handoff.** [Local WebAssembly](#browser-engine-upgrade--12-december-2026), [strength settings](#review-strength--12-december-2026) and [decision evidence](#decision-evidence--12-december-2026) are in place. Next validate competing defenses and grading eligibility. Special labels remain disabled. Continue matched trials when authorized paid access becomes available.
 
 **Verified baseline.** [Runtime CI at d40487a](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48924258769) passed with 59 tests and both Chromium suites, including PGN recovery. [Research CI at cc06da9](https://github.com/omeshsidda-ui/OpenChess/actions/runs/48929135406) and deployment passed. Counts below belong to their respective releases.
 
@@ -112,3 +112,9 @@ Typecheck, 29 engine tests and build passed. Next verify strength selection and 
 Choose Quick, Deep or Maximum in [Settings](../design/screens/settings.png), mobile More options or beside Analyze game on desktop. Changes apply to the next run. Reopen a saved result without waiting or use Analyze game to recompute. Per-position sweep and refinement budgets in milliseconds are 105/280, 250/750 and 600/1800. These are OpenChess defaults. Device performance affects completed depth. Progress reserves the last 20% for refinement.
 
 [Desktop smoke](../../tests/browser/smoke.cjs) verified a Deep review saved the 750 ms budget with the WebAssembly backend. [Mobile smoke](../../tests/browser/mobile.cjs) exercised Maximum, Back and Quick with fixed board geometry. Both suites and strength storage tests passed. Next verify how additional analysis contributes to grading evidence.
+
+## Decision evidence · 12 December 2026
+
+New reviews can [record the decision context](DESIGN.md#evidence-for-later-classifications) and refine up to two additional successful moves. The parser retains numeric WhiteElo and BlackElo headers. No rating is assumed for an unrated game. [Tests](../../packages/review-engine/test/decision.test.ts) cover a temporary queen deficit, the Légal queen capture versus the searched pawn defense, a Black tie, stale data and illegal lines. This evidence does not assign grades.
+
+Node 24.24.0 and pnpm 11.25.0 frozen install, typecheck, 93 tests, license checks, build and both Chromium suites under /OpenChess/ passed. Desktop smoke logged 343 ms to first evaluation and 2.18 s to completion on its 16-ply fixture. The selector fit at 320, 375, 681, 768, 1024 and 1440 px. Large bundle warnings remain. Test physical phone performance and unseen complete games. Next compare accepting, declining and intermediate moves and record when a deeper search changes the verdict.

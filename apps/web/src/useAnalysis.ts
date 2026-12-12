@@ -2,7 +2,7 @@ import { readReviewStrength, reviewBudgets } from './reviewStrength';
 import { useEffect, useRef, useState } from 'react';
 import type { MoveNode } from '@openchess/core';
 import { createEngine, type PositionEval } from '@openchess/engine-uci';
-import { reviewGame } from '@openchess/review-engine';
+import { reviewGame, refinementRoots } from '@openchess/review-engine';
 import { fetchCloudEvaluation } from './data/cloud-eval';
 
 export type Evaluations = Record<string, PositionEval>;
@@ -169,14 +169,7 @@ export function useAnalysis(initial: Evaluations) {
         setProgress(0.8 * (job + 1) / required.length);
       }
       const report = reviewGame(nodes, results, book);
-      const critical = new Set<number>();
-      for (const id of report.turningPoints.slice(0, 4)) {
-        const ply = nodes.findIndex((node) => node.id === id);
-        if (ply > 0) {
-          critical.add(ply - 1);
-          critical.add(ply);
-        }
-      }
+      const critical = refinementRoots(nodes, report);
       if (critical.size) {
         setStatus('refining');
         setProgress(0.8);

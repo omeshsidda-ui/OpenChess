@@ -29,3 +29,9 @@ During critical refinement the local search also scores the played root branch. 
 ### Accuracy by phase
 
 Use the position before each move. Opening covers full moves through 10, followed by middlegame. Endgame takes precedence once total non-pawn, non-king material reaches 20 points or less (knight and bishop 3, rook 5, queen 9). Promotions never reverse the boundary. Apply the existing accuracy formula only to scored non-book decisions. Show counts and suppress percentages with fewer than three samples per side and phase. This is an OpenChess convention. Estimated playing strength and special classifications need separate calibration.
+
+### Evidence for later classifications
+
+[Refinement](../../packages/review-engine/src/decision.ts) retains both positions around each of the four highest-loss decisions. It also inspects up to two extra best moves with attacked material or check evasions. Geometric attacks only prioritize search. An attack alone cannot establish that a capture is legal or a sacrifice works.
+
+When the app supplies PGN tags on completion, the reviewer can attach diagnostic evidence to each refined decision. Require a matching parent FEN, played move and resulting position, a complete search at depth two or more, distinct ranked moves where available and legal continuations. Retain rating tag provenance, game result, opening and phase context, the opponent's previous move and actual next move. Each line records legal capture replies, checks, lowest material change and final material change from the mover's perspective. The recapture estimate is a heuristic. Unsearched replies remain ungraded. Older records without a parent FEN retain their previous grading path.

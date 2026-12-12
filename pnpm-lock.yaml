@@ -92,6 +92,9 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
     devDependencies:
+      '@openchess/engine-uci':
+        specifier: workspace:*
+        version: link:../engine-uci
       typescript:
         specifier: ^5.7.0
         version: 5.9.3

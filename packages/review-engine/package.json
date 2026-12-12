@@ -16,6 +16,7 @@
     "chess.js": "^1.4.0"
   },
   "devDependencies": {
+    "@openchess/engine-uci": "workspace:*",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"
   }

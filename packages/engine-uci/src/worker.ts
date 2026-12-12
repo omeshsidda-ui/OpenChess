@@ -334,6 +334,7 @@ self.onmessage = (
       output.comparison = asWhite(result.comparison);
       output.candidates = {
         source: 'openchess-local',
+        parentFen: chess.fen(),
         backend: kernel ? 'wasm' : 'typescript',
         budgetMs: budget,
         legalMoves: roots.length,

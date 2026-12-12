@@ -44,4 +44,18 @@ describe('game tree', () => {
     expect(() => playMove(original, e4.id, 'e2e4')).toThrow();
     expect(() => playMove(original, 'missing', 'e2e4')).toThrow();
   });
+
+  it('retains numeric WhiteElo and BlackElo as string tags plus Result, without inventing absent ratings', () => {
+    const withRatings = parseGame(
+      '[Event "Rated"]\n[White "Alice"]\n[Black "Bob"]\n[WhiteElo "1520"]\n[BlackElo "1480"]\n[Result "1-0"]\n\n1. e4 e5 1-0',
+    );
+    expect(withRatings.tags.WhiteElo).toBe('1520');
+    expect(withRatings.tags.BlackElo).toBe('1480');
+    expect(withRatings.tags.Result).toBe('1-0');
+
+    const withoutRatings = parseGame('[Event "Casual"]\n[Result "*"]\n\n1. d4 *');
+    expect(withoutRatings.tags.Result).toBe('*');
+    expect(withoutRatings.tags.WhiteElo).toBeUndefined();
+    expect(withoutRatings.tags.BlackElo).toBeUndefined();
+  });
 });

@@ -1,6 +1,6 @@
 import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js';
 
-const PIECE_VALUES: Record<PieceSymbol, number> = {
+export const PIECE_VALUES: Record<PieceSymbol, number> = {
   p: 1,
   n: 3,
   b: 3,
@@ -77,7 +77,7 @@ function isPieceHangingAfterMove(
 }
 
 /** Replay legal UCI moves from `startFen` and record exact board outcomes. */
-function replayLine(
+export function replayLine(
   startFen: string,
   moves: readonly string[],
   perspective: Color,

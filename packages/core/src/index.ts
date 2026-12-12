@@ -46,6 +46,13 @@ export function parseGame(text: string): MoveTree {
   for (const [key, value] of Object.entries(game.tags ?? {})) {
     if (typeof value === 'string') tags[key] = value;
     else if (
+      (key === 'WhiteElo' || key === 'BlackElo') &&
+      typeof value === 'number' &&
+      Number.isSafeInteger(value) &&
+      value > 0
+    )
+      tags[key] = String(value);
+    else if (
       value &&
       typeof value === 'object' &&
       'value' in value &&

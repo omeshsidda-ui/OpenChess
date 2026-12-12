@@ -116,8 +116,14 @@ export default function App() {
     return { ids: openingMoves, name };
   }, [nodes, openingLookup]);
   const report = useMemo(
-    () => reviewGame(nodes, analysis.evaluations, book.ids),
-    [nodes, analysis.evaluations, book.ids],
+    () =>
+      reviewGame(
+        nodes,
+        analysis.evaluations,
+        book.ids,
+        analysis.status === 'complete' ? tree.tags : undefined,
+      ),
+    [nodes, analysis.evaluations, analysis.status, book.ids, tree.tags],
   );
   const root = tree.nodes[tree.rootId];
   const current = tree.nodes[currentId] ?? root;

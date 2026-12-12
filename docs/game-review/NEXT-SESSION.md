@@ -12,13 +12,15 @@ OpenChess aims to offer unlimited, account-free Game Review under MIT with indep
 
 Distinct candidate evaluation is implemented. Read the [contract](../../packages/engine-uci/README.md#distinct-alternatives), [benchmark and limits](STATUS.md#distinct-candidates--12-december-2026), [worker controls](../../packages/engine-uci/src/worker.test.ts) and [refinement merge](../../apps/web/src/useAnalysis.ts). A local ranking compares best, played and distinct second at one completed depth, including ties. The legacy comparison still drives eligible paired grading. Saved reviews can lack candidate data. A provider score or deeper sweep may sit beside a different local ranking.
 
+## Phase 1 progress
+
+[WebAssembly search](STATUS.md#browser-engine-upgrade--12-december-2026), [strength selection](STATUS.md#review-strength--12-december-2026) and [decision evidence](STATUS.md#decision-evidence--12-december-2026) are implemented. At 280 ms the new engine averaged 4.57 completed plies versus 2.93 in the baseline on 30 roots. Exact second-choice agreement is still weak. Keep the TypeScript fallback, external Stockfish benchmark and the fixed board.
+
 ## Next engineering task
 
-Freeze grading evidence before fitting special labels. Keep the approved UI, current labels and thresholds. The local second choice disagrees frequently with the independent engine. Never infer uniqueness from missing evidence or a single shallow score.
+Use [decision evidence](../../packages/review-engine/src/decision.ts) to compare accepting, declining and intermediate replies, including non-sacrificing alternatives. Distinguish forced moves from unique adequate defenses. A temporary material loss alone cannot establish compensation. Add the [judgment controls](reference/judgments.md) and hold out new whole games. The 30 measured roots are now development examples.
 
-1. In the review package define a testable decision record for the position before the opponent's move, the actual parent and the response. Track rating provenance, opening and phase context, game outcome, searched replies, competing moves and unknowns. Validate that the played move and parent match. Preserve old saves.
-2. Use the [judgment controls](reference/judgments.md), [workbook](reference/trials.md) and the exact drawing defenses. Separate legal alternatives, adequate alternatives and forced moves. A runner-up can itself sacrifice material. Compare accepting, declining and intermediate replies before asserting compensation.
-3. Reserve new whole games for independent tests. The 22 benchmark roots are now development data. Measure stability with deeper searches, including when to abstain. Keep Stockfish outside the app. Require matched reference observations before any equivalence claim.
+Before releasing special judgments, test scoring stability with deeper searches, document uncertainty and verify eligibility and false positives. Treat reference labels as unknown until observed. Continue with classification and game report, coaching, interactive practice and learning in that order.
 
 ## What still needs evidence
 

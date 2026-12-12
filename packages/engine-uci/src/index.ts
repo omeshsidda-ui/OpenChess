@@ -8,6 +8,7 @@ export type LineScore = {
 /** One completed local iteration, independent of any provider score. */
 export type CandidateEvidence = {
   source: 'openchess-local';
+  parentFen?: string;
   backend?: 'wasm' | 'typescript';
   budgetMs: number;
   legalMoves: number;

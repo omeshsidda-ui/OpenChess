@@ -1,8 +1,11 @@
 import { Chess, type Color } from 'chess.js';
-import { average, moveAccuracy, phaseScores } from './phases';
+import type { CandidateEvidence } from '@openchess/engine-uci';
+import { decisionEvidence } from './decision';
+import { average, moveAccuracy, phaseScores, decisionPhases } from './phases';
 import { buildLossCoaching } from './coaching';
 import { drawingDefense } from './drawing-defense';
 
+export { refinementRoots } from './decision';
 export { retryHints } from './retry';
 export { drawingDefense, gradeRetry } from './drawing-defense';
 
@@ -18,7 +21,8 @@ export type Evaluation = {
   mate: number | null;
   pv: readonly string[];
   depth: number;
-  comparison?: Omit<Evaluation, 'comparison'>;
+  comparison?: Omit<Evaluation, 'comparison' | 'candidates'>;
+  candidates?: CandidateEvidence;
 };
 export type MoveLabel =
   | 'book'
@@ -39,6 +43,7 @@ export type CoachingLines = {
   alternative?: CoachingLine;
 };
 export type MoveReview = {
+  evidence?: NonNullable<ReturnType<typeof decisionEvidence>>;
   label: MoveLabel;
   coach: string;
   bestMove: string | null;
@@ -130,11 +135,13 @@ export function reviewGame(
   nodes: readonly ReviewNode[],
   evaluations: Readonly<Record<string, Evaluation | undefined>>,
   bookIds?: ReadonlySet<string>,
+  tags?: Readonly<Record<string, string>>,
 ): ReviewReport {
   const moves: Record<string, MoveReview> = Object.create(null);
   const accuracy: Record<Color, number[]> = { w: [], b: [] };
   const turning: { id: string; loss: number; index: number }[] = [];
   const mateDecision = decisionBeforeMate(nodes);
+  const phases = decisionPhases(nodes);
   for (let i = 1; i < nodes.length; i++) {
     const before = nodes[i - 1],
       after = nodes[i];
@@ -255,7 +262,20 @@ export function reviewGame(
         }
       }
     }
+    // Evidence is diagnostic. Never feed a second choice into existing grades.
+    const evidence =
+      tags &&
+      prior?.candidates &&
+      decisionEvidence(
+        nodes,
+        i,
+        prior.candidates,
+        phases.get(after.id)!,
+        !!bookIds?.has(after.id),
+        tags,
+      );
     moves[after.id] = {
+      ...(evidence ? { evidence } : {}),
       label,
       coach,
       bestMove,
@@ -265,7 +285,7 @@ export function reviewGame(
   }
   return {
     moves,
-    phases: phaseScores(nodes, moves),
+    phases: phaseScores(nodes, moves, phases),
     turningPoints: turning
       .sort((a, b) => b.loss - a.loss || a.index - b.index)
       .map((x) => x.id),

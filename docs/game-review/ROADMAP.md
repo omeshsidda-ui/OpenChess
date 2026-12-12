@@ -4,7 +4,15 @@ Our first priority is full parity with Chess.com’s paid Game Review, screen by
 
 Use the [reference index](reference/README.md) for the evidence behind each milestone. The [ordered engineering handoff](reference/comparison.md#engineering-order) starts with distinct alternatives, including stronger defenses to apparent sacrifices. Capture a matched paid run before claiming any milestone equivalent.
 
-The [first candidate milestone](STATUS.md#distinct-candidates--12-december-2026) supplies distinct local alternatives. [Next freeze grading evidence](NEXT-SESSION.md#next-engineering-task) and test defensive stability before assigning special grades.
+The [first candidate milestone](STATUS.md#distinct-candidates--12-december-2026) supplies distinct local alternatives. [Next test defensive stability](NEXT-SESSION.md#next-engineering-task) before assigning special grades.
+
+## Five implementation phases
+
+1. Analysis intelligence. [Browser engine, strength and decision records](STATUS.md#browser-engine-upgrade--12-december-2026) shipped. Extend competing defense tests.
+2. Classifications and reports. Cover all ten judgments, critical moments, accuracy, game and phase assessments with explicit uncertainty.
+3. Coaching. Explain openings, tactics and quiet decisions, then add voice, teaching marks and interactive demonstrations.
+4. Practice and exploration. Assess actual retries and alternatives, hints, analysis, variations and return.
+5. Learning and completion. Connect skills, progress, takeaways and remaining settings. Audit all 80 checks before the refinement pass.
 
 ## First milestone · Paid review experience
 
