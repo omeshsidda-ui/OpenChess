@@ -1,3 +1,4 @@
+import { positionalIdea } from './position';
 import { intermediateCheck } from './combinations';
 import { criticalLesson } from './critical';
 import { gameRating } from './performance';
@@ -288,7 +289,8 @@ export function reviewGame(
       if (replay?.firstBoard.fen() !== after.fen) return;
       const coach =
         intermediateCheck(replay, nodes[i - 2]?.fen, before.uci) ??
-        tacticalIdea(replay);
+        tacticalIdea(replay) ??
+        positionalIdea(replay, phases.get(after.id)!);
       if (!coach) return;
       const line: CoachingLine | undefined =
         legal.moves.length > 1
@@ -325,6 +327,7 @@ export function reviewGame(
             return 'This move keeps the position close to the engine’s evaluation.';
           default:
             return buildLossCoaching({
+              phase: tags ? phases.get(after.id) : undefined,
               beforeFen: before.fen,
               afterFen: after.fen,
               mover,

@@ -104,3 +104,50 @@ export function trappedIdea(line: LineReplay) {
   }
   return `The ${PIECE_NAMES[take.captured]} on ${take.to} has no safe square to move to. After ${reply.san}, ${take.san} takes it.`;
 }
+
+// Compare the opponent's exact capture after both choices. A different
+// tactic may still exist, so never describe the whole position as safe.
+export function preventionIdea(best: LineReplay, punishment: LineReplay) {
+  const [choice] = best.events;
+  const [take] = punishment.events;
+  if (
+    !take.captured ||
+    take.capturedSquare !== take.to ||
+    take.promotion ||
+    choice.isCastle ||
+    choice.promotion ||
+    best.firstBoard.isGameOver() ||
+    best.startBoard.get(take.to)?.type !== take.captured ||
+    best.startBoard.get(take.to)?.color !== choice.side ||
+    punishment.startBoard.get(take.from)?.type !==
+      best.startBoard.get(take.from)?.type
+  )
+    return;
+  const board = best.firstBoard;
+  const target = PIECE_NAMES[take.captured];
+  if (
+    choice.from === take.to &&
+    !board
+      .moves({ verbose: true })
+      .some((m) => m.to === choice.to && m.captured)
+  )
+    return `${choice.san} moves the ${target} out of capture.`;
+  if (choice.capturedSquare === take.from)
+    return `${choice.san} takes the attacking ${PIECE_NAMES[take.piece]} first.`;
+  const capture = board
+    .moves({ square: take.from, verbose: true })
+    .find((m) => m.lan === take.uci);
+  if (!capture) return `After ${choice.san}, that capture is no longer legal.`;
+  if (
+    punishment.firstBoard.moves({ verbose: true }).some((m) => m.to === take.to)
+  )
+    return;
+  const alternative = new Chess(board.fen());
+  alternative.move(capture);
+  if (alternative.isGameOver()) return;
+  const recapture = alternative
+    .moves({ verbose: true })
+    .find((m) => m.to === take.to && m.captured);
+  if (recapture)
+    return `${choice.san} adds a defense. If ${capture.san}, ${recapture.san} recaptures.`;
+}

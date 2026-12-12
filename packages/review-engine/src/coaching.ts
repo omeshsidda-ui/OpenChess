@@ -1,5 +1,7 @@
+import { positionalIdea } from './position';
+import type { Phase } from './phases';
 import { matePattern, kingDecoy } from './combinations';
-import { defenderIdea, trappedIdea } from './defenders';
+import { defenderIdea, trappedIdea, preventionIdea } from './defenders';
 import {
   tacticalIdea,
   threatenedTargets,
@@ -199,6 +201,7 @@ function describeReplyCheck(
  * relying strictly on verified legal PV replays and board state.
  */
 export function buildLossCoaching(params: {
+  phase?: Phase;
   beforeFen: string;
   afterFen: string;
   mover: Color;
@@ -262,7 +265,9 @@ export function buildLossCoaching(params: {
       if (cap?.captured) {
         const sq = cap.capturedSquare ?? cap.to;
         if (cap.ply === 0) {
-          return `The engine line captures the ${PIECE_NAMES[cap.captured]} on ${sq} with ${cap.san}.${recSuffix}`;
+          const prevention =
+            params.phase && line && preventionIdea(line, reply);
+          return `The engine line captures the ${PIECE_NAMES[cap.captured]} on ${sq} with ${cap.san}.${prevention ? ' ' + prevention : recSuffix}`;
         }
         const opener = reply.events[0];
         if (opener.check) {
@@ -347,6 +352,8 @@ export function buildLossCoaching(params: {
     if (nonKing.length === 1) {
       return `Consider ${first.san}, threatening the ${PIECE_NAMES[nonKing[0].type]} on ${nonKing[0].square}.`;
     }
+    const positional = params.phase && positionalIdea(line, params.phase);
+    if (positional) return `Consider ${first.san}. ${positional}`;
     if (first.isCastle) {
       return `Consider castling with ${first.san}.`;
     }

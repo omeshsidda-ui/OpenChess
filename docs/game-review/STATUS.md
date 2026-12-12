@@ -159,3 +159,23 @@ Local checks passed with Node 24, pinned pnpm, typecheck, 132 tests, license val
 ## Phase 3 combinations · 12 December 2026
 
 [Defender checks](../../packages/review-engine/src/defenders.ts) replay the same capture before and after a combination. A sole legal recapture must disappear. The coach can describe removal, deflection, overload, interference and a piece with no safe move. [Combinations](../../packages/review-engine/src/combinations.ts) add king decoys ending in mate, delayed recaptures after check, smothered mate and back-rank mate. Typecheck and 75 review tests passed. Coverage is deliberately narrow, including a three-ply window for defender tactics. Quiet positional lessons follow.
+
+[Quiet coaching](../../packages/review-engine/src/position.ts) describes selected development, castling, pawn structure, rook activity and king moves. [Prevention examples](../../packages/review-engine/test/defenders.test.ts) compare legal replies after a retreat, a block and a new defense. [Position controls](../../packages/review-engine/test/position.test.ts) include both colors, en passant, blocked opposition and the same report with and without completed coaching.
+
+**Paired comparison.** Feed both reviewers the same engine output to isolate changes to coaching. The [comparison script](../../scripts/compare-reviews.mjs) accepts an optional local Vite path to the previous reviewer. Run after the production build from the repository root.
+
+```sh
+(
+  set -e
+  base=$(mktemp -d packages/review-engine/.baseline.XXXXXX)
+  trap 'rm -r "$base"' EXIT
+  git archive 8f574ec:packages/review-engine/src | tar -x -C "$base"
+  REVIEW_BASELINE="/$base/index.ts" node scripts/compare-reviews.mjs --coaching
+)
+```
+
+In one run across five development games at Quick and Deep, the exact generic Best response occurred 138 times instead of 167 (29 fewer, 17.4%). Feedback changed for 40 of 472 decisions across settings, covering 23 distinct game positions. All 228 lines started on the expected move and all 1,198 plies replayed legally. With identical input, grades, losses, recommendations, accuracy, phase reports, ratings and turning points matched the previous reviewer. Quick and Deep agreed on 208 of 236 labels in this run. Search timing varies with machine load. These measurements cover specificity and stability only. The new defender motifs still need independent examples beyond synthetic controls. Many quiet moves still receive generic feedback.
+
+Next adapt coaching depth to the player while preserving the same facts, lines and grades. Longer combinations, non-mating decoys, strategy beyond immediate board changes, teaching-quality assessment, physical Safari and matched paid review remain open.
+
+Node 24 and pnpm 11.25.0 passed typecheck, 149 tests, license validation, production build and both Chromium suites under `/OpenChess/`. The existing bundle warning remains. An extra passed-pawn check from `7k/8/PK6/8/8/8/8/8 w - - 0 1` verified 1.a7, Show and return at 1440 × 844 and 390 × 844. The phone board remained at (0, 261.59375), 390 × 390 through replay and Back.

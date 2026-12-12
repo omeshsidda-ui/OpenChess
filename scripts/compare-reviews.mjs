@@ -17,6 +17,11 @@ try {
   );
   const { reviewGame, refinementRoots, decisionBeforeMate } =
     await server.ssrLoadModule('/packages/review-engine/src/index.ts');
+  // Optionally point Vite at a second local review source tree. Feed
+  // both versions the exact same searches, including timing-dependent PVs.
+  const baseline = process.env.REVIEW_BASELINE
+    ? (await server.ssrLoadModule(process.env.REVIEW_BASELINE)).reviewGame
+    : undefined;
   const { isOpeningMove } = await server.ssrLoadModule(
     '/apps/web/src/data/openings.ts',
   );
@@ -92,7 +97,44 @@ try {
       for (let i = book.size; i < nodes.length; i++) search(i, false);
       const roots = refinementRoots(nodes, reviewGame(nodes, data, book));
       for (const i of roots) search(i, true);
-      const report = reviewGame(nodes, data, book, tree.tags).moves;
+      const completed = reviewGame(nodes, data, book, tree.tags);
+      const report = completed.moves;
+      if (baseline) {
+        const old = baseline(nodes, data, book, tree.tags);
+        const count = (moves) =>
+          scored.filter(
+            (n) =>
+              moves[n.id].label === 'best' &&
+              moves[n.id].coach === 'This matches the engine’s first choice.',
+          ).length;
+        for (const n of scored) {
+          const a = old.moves[n.id],
+            b = report[n.id];
+          if (
+            a.label !== b.label ||
+            a.loss !== b.loss ||
+            a.bestMove !== b.bestMove
+          )
+            throw Error('Changed grading at ' + n.san);
+          if (a.coach !== b.coach)
+            console.log(
+              'Changed',
+              id + 1,
+              level,
+              nodes.indexOf(n),
+              n.san,
+              b.coach,
+            );
+        }
+        for (const key of ['accuracy', 'turningPoints', 'rating', 'phases'])
+          if (JSON.stringify(old[key]) !== JSON.stringify(completed[key]))
+            throw Error('Changed report field ' + key);
+        console.log({
+          level,
+          genericBefore: count(old.moves),
+          genericAfter: count(report),
+        });
+      }
       if (process.argv.includes('--coaching')) {
         let lines = 0,
           plies = 0,

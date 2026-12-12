@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { expect, it } from 'vitest';
 import { replayLine } from '../src/coaching';
-import { defenderIdea, trappedIdea } from '../src/defenders';
+import { defenderIdea, trappedIdea, preventionIdea } from '../src/defenders';
 
 function line(fen: string, ...moves: string[]) {
   const result = replayLine(fen, moves, new Chess(fen).turn());
@@ -50,4 +50,24 @@ it('checks every legal escape before describing a trapped knight', () => {
   expect(
     trappedIdea(line(position.replace('1p6', '8'), ...attack)),
   ).toBeUndefined();
+});
+
+it('compares the exact capture after a retreat, defense or unrelated move', () => {
+  const fen = '3r2k1/8/8/8/8/8/P2R4/5BK1 w - - 0 1';
+  const board = new Chess(fen);
+  board.move('a3');
+  const punishment = line(board.fen(), 'd8d2');
+  expect(preventionIdea(line(fen, 'd2e2'), punishment)).toContain(
+    'moves the rook',
+  );
+  expect(preventionIdea(line(fen, 'f1d3'), punishment)).toContain(
+    'no longer legal',
+  );
+  expect(preventionIdea(line(fen, 'a2a4'), punishment)).toBeUndefined();
+  const withKnight = fen.replace('5BK1', '4N1K1');
+  const other = new Chess(withKnight);
+  other.move('a3');
+  expect(
+    preventionIdea(line(withKnight, 'e1f3'), line(other.fen(), 'd8d2')),
+  ).toContain('Nxd2 recaptures');
 });

@@ -203,3 +203,7 @@ Added [tactical coaching and replay checks](docs/game-review/STATUS.md#phase-3-c
 ### 2026-12-12 · Defender combinations
 
 Added counterfactual legal recapture tests, escape checks, delayed recaptures, king decoys and two mating patterns. AGY inventoried wording assertions read-only. Typecheck and 75 review tests passed. Next add quiet coaching and verify the combined build.
+
+### 2026-12-12 · Quiet coaching and prevention
+
+Added positional explanations and defense comparisons. [Paired measurements](docs/game-review/STATUS.md#phase-3-combinations--12-december-2026) against 8f574ec showed 29 fewer generic Best messages and unchanged grading on the same searches. All 1,198 replay plies passed. Typecheck, 149 tests, licenses, build and both browser suites passed. Verified passed-pawn coaching and replay on desktop and phone with a fixed board. Next personalize explanation depth and test teaching quality independently.
