@@ -5,7 +5,8 @@ import { Chess, type Color } from 'chess.js';
 import type { CandidateEvidence } from '@openchess/engine-uci';
 import { decisionEvidence, specialGrade } from './decision';
 import { average, moveAccuracy, phaseScores, decisionPhases } from './phases';
-import { buildLossCoaching } from './coaching';
+import { tacticalIdea } from './tactics';
+import { buildLossCoaching, replayLine } from './coaching';
 import { drawingDefense } from './drawing-defense';
 
 export { refinementRoots } from './decision';
@@ -269,10 +270,32 @@ export function reviewGame(
         turning.push({ id: after.id, loss: 0, index: i });
       if (loss >= 7) turning.push({ id: after.id, loss, index: i });
     }
-    const lesson =
-      evidence && judgment && label === judgment.label
-        ? criticalLesson(evidence, judgment, nodes[i + 1]?.fen)
-        : undefined;
+    const lesson = (() => {
+      if (forced || defense) return;
+      if (evidence && judgment && label === judgment.label)
+        return criticalLesson(evidence, judgment, nodes[i + 1]?.fen);
+      // Run the extra replay once the analysis pass has completed.
+      if (
+        !tags ||
+        label !== 'best' ||
+        equalChoice ||
+        !legal?.moves.length ||
+        legal.moves.length !== prior?.pv.length
+      )
+        return;
+      const replay = replayLine(before.fen, legal.moves, mover);
+      if (replay?.firstBoard.fen() !== after.fen) return;
+      const coach = tacticalIdea(replay);
+      if (!coach) return;
+      const line: CoachingLine | undefined =
+        legal.moves.length > 1
+          ? {
+              moves: legal.moves,
+              source: legal.board.isCheckmate() ? 'checkmate' : 'engine',
+            }
+          : undefined;
+      return { coach, line };
+    })();
     const coach =
       lesson?.coach ??
       (() => {

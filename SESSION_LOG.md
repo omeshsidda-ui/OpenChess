@@ -195,3 +195,7 @@ Typecheck, 124 tests, notices, build, both Chromium suites, mobile report width 
 ### 2026-12-12 · Phase 3 critical lessons
 
 Connected the audited offer and runner-up to the coach and Show. Kept game replies separate from searched examples. AGY Hydrogen inventoried browser expectations read-only. Typecheck and 58 review tests passed. Tactical patterns, integration checks and broader measurement follow.
+
+### 2026-12-12 · Phase 3 tactical demonstrations
+
+Added [tactical coaching and replay checks](docs/game-review/STATUS.md#phase-3-coaching--12-december-2026) including negative controls for pinned attackers and misleading discovered attacks. The expanded five-game benchmark replayed 203 lines legally. Quick and Deep differed on 19 of 236 grades. Updated the exact missed-fork text assertion to include the attacking piece. Node 24 typecheck, 132 tests, licenses, build and both browser suites passed. Verified the queen offer replay separately on desktop and phone, including Back and fixed board. Next investigate defender tactics, quiet decisions and explanation accuracy on independent games.

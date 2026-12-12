@@ -1,5 +1,7 @@
 import type { Decision, Judgment } from './decision';
-import { PIECE_NAMES, replayLine, type LineReplay } from './coaching';
+import { replayLine, type LineReplay } from './coaching';
+import { PIECE_NAMES } from './pieces';
+import { tacticalIdea } from './tactics';
 import type { CoachingLine } from './index';
 
 function demonstration(line: LineReplay): CoachingLine {
@@ -53,10 +55,8 @@ export function criticalLesson(
         ? main
         : accepted;
     const offer = `${first.san} offers the ${PIECE_NAMES[take.captured]} on ${take.capturedSquare}.`;
-    const condition =
-      main.firstBoard.moves().length === 1
-        ? `${take.san} is forced and`
-        : `If ${take.san},`;
+    const forced = main.firstBoard.moves().length === 1;
+    const condition = forced ? `${take.san} is forced and` : `If ${take.san},`;
     // Keep the deeper search separate from the four-ply offer audit.
     const decline =
       judgment.decline && replayLine(d.parentFen, judgment.decline.pv, d.mover);
@@ -68,7 +68,8 @@ export function criticalLesson(
           ? ` The engine prefers ${response.san}, when ${continuation(contrast)}.`
           : ` After ${response.san}, ${continuation(contrast)}.`
         : '';
-    const played = actual ? ` The game continued with ${actual.san}.` : '';
+    const played =
+      actual && !forced ? ` The game continued with ${actual.san}.` : '';
     return {
       coach: `${offer} ${condition} ${continuation(example)}.${comparison}${played}`,
       line: demonstration(example),
@@ -82,21 +83,22 @@ export function criticalLesson(
     ? `${alternative.san} allows ${reply.san}${reply.captured ? ' taking the ' + PIECE_NAMES[reply.captured] + ' on ' + reply.capturedSquare : ''}`
     : `The engine rates ${alternative.san} lower`;
   const mainMate = main.finalBoard.isCheckmate();
+  const tactic = tacticalIdea(main);
   const idea =
     mainMate && main.events.length <= 6
-      ? `${first.san} leads to mate in this line — ${main.events
+      ? `${first.check && tactic ? tactic + ' ' : ''}${first.san} leads to mate in this line — ${main.events
           .slice(1)
           .map((e) => e.san)
           .join(' ')}.`
       : reply?.captured && reply.capturedSquare === first.from
         ? `${first.san} moves the ${PIECE_NAMES[first.piece]} off ${first.from}.`
-        : `${first.san} is the engine’s clear first choice.`;
+        : (tactic ?? `${first.san} is the engine’s clear first choice.`);
   const played =
     actual && actual.uci !== defense?.uci
       ? ` The game continued with ${actual.san}.`
       : '';
   return {
-    coach: `${idea} ${comparison}.${played}`,
+    coach: `${idea}${played} ${comparison}.`,
     line: defense ? demonstration(main) : undefined,
   };
 }

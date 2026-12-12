@@ -2,7 +2,8 @@ import { Chess, type Color, type Square } from 'chess.js';
 import type { CandidateEvidence, LineScore } from '@openchess/engine-uci';
 import type { ReviewNode, ReviewReport } from './index';
 import type { Phase } from './phases';
-import { PIECE_VALUES, replayLine } from './coaching';
+import { replayLine } from './coaching';
+import { PIECE_VALUES } from './pieces';
 
 function inspect(fen: string, side: Color, line: LineScore, depth: number) {
   if (line.depth !== depth || !line.pv.length) return;
@@ -345,10 +346,11 @@ export function specialGrade(
             !branch.material.recovered &&
             line.pv.length >= 4 &&
             !branch.checks.includes(line.pv.at(-1)!)))
-      )
+      ) {
+        // Keep the strongest qualifying acceptance from this same audit.
         if (!acceptance || value(line, side) < value(acceptance, side))
-          // Keep the strongest qualifying acceptance from this same audit.
           acceptance = line;
+      }
     }
     if (acceptance && missing.size === 0)
       return { label: 'brilliant', acceptance, decline };

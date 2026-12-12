@@ -527,6 +527,41 @@ describe('specialGrade', () => {
   });
 
   describe('Ordinary trades and brilliant sacrifice', () => {
+    it('explains the forced queen capture in Réti–Tartakower without treating the engine finish as game history', () => {
+      const fen = 'rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9';
+      const pv = ['d3d8', 'e8d8', 'd2g5', 'd8e8', 'd1d8'];
+      const played = [...pv.slice(0, 3), 'd8c7', 'g5d8'];
+      const best = line(pv, null, 4, 3);
+      const candidates = makeEvidence(
+        fen,
+        best,
+        best,
+        line(['d2f4'], -300, 4),
+        {
+          best: { ...best, depth: 3 },
+          played: { ...best, depth: 3 },
+          runnerUp: line(['d2f4'], -280, 3),
+        },
+        { count: 1, lines: [best] },
+      );
+      candidates.alternativeMate = null;
+      const report = reviewGame(
+        buildNodes(fen, played),
+        {
+          '0': { ...best, candidates },
+          '1': line(pv.slice(1), null, 4, 2),
+        },
+        new Set(),
+        {},
+      );
+      const lesson = report.moves['1'];
+      expect(lesson.label).toBe('brilliant');
+      expect(lesson.coach).toContain('Kxd8 is forced');
+      expect(lesson.coach).toContain('Bg5+ Ke8 Rd8#');
+      expect(lesson.coach).not.toContain('game continued with Ke8');
+      expect(lesson.lines?.played).toEqual({ source: 'checkmate', moves: pv });
+    });
+
     it('awards brilliant in the positive control for a sound piece sacrifice across all legal replies', () => {
       const fen = '6k1/5p1p/6p1/8/8/1B6/4Q3/6K1 w - - 0 1';
       const mainPv = ['b3f7', 'g8f7', 'e2d3', 'f7g7'];

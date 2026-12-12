@@ -1,22 +1,12 @@
+import {
+  tacticalIdea,
+  threatenedTargets,
+  formatTargets,
+  type Target,
+} from './tactics';
 import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js';
 
-export const PIECE_VALUES: Record<PieceSymbol, number> = {
-  p: 1,
-  n: 3,
-  b: 3,
-  r: 5,
-  q: 9,
-  k: 0,
-};
-
-export const PIECE_NAMES: Record<PieceSymbol, string> = {
-  p: 'pawn',
-  n: 'knight',
-  b: 'bishop',
-  r: 'rook',
-  q: 'queen',
-  k: 'king',
-};
+import { PIECE_VALUES, PIECE_NAMES } from './pieces';
 
 const UCI_RE = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 
@@ -39,14 +29,13 @@ export type ReplayEvent = {
 
 export type LineReplay = {
   events: readonly ReplayEvent[];
+  startBoard: Chess;
   firstBoard: Chess;
   finalBoard: Chess;
   netGain: number;
   worstCaseNetGain: number;
   firstMoveSafe: boolean;
 };
-
-type Target = { type: PieceSymbol; square: Square };
 
 /** Return the piece-value balance from `perspective`'s point of view. */
 function materialBalance(board: Chess, perspective: Color): number {
@@ -133,7 +122,8 @@ export function replayLine(
       board.moves({ verbose: true }).some((move) => move.to === last.to);
     const lastSquarePiece = board.get(last.to);
     const worstCaseNetGain = canRecaptureLast
-      ? netGain - PIECE_VALUES[lastSquarePiece?.type ?? last.promotion ?? last.piece]
+      ? netGain -
+        PIECE_VALUES[lastSquarePiece?.type ?? last.promotion ?? last.piece]
       : netGain;
 
     const first = events[0];
@@ -149,6 +139,7 @@ export function replayLine(
 
     return {
       events,
+      startBoard,
       firstBoard,
       finalBoard: board,
       netGain,
@@ -176,49 +167,6 @@ function featuredCapture(
     if (!best || event.capturedValue > best.capturedValue) best = event;
   }
   return best;
-}
-
-function threatenedTargets(
-  boardAfter: Chess,
-  attackerSquare: Square,
-  attackerColor: Color,
-  attackerType: PieceSymbol,
-): Target[] {
-  const defenderColor: Color = attackerColor === 'w' ? 'b' : 'w';
-  const targets: Target[] = [];
-  for (const row of boardAfter.board()) {
-    for (const piece of row) {
-      if (!piece || piece.color !== defenderColor || piece.type === 'p') {
-        continue;
-      }
-      if (!boardAfter.attackers(piece.square, attackerColor).includes(attackerSquare)) {
-        continue;
-      }
-      const undefended =
-        boardAfter.attackers(piece.square, defenderColor).length === 0;
-      if (
-        piece.type === 'k' ||
-        undefended ||
-        PIECE_VALUES[piece.type] > PIECE_VALUES[attackerType]
-      ) {
-        targets.push({ type: piece.type, square: piece.square });
-      }
-    }
-  }
-  return targets.sort(
-    (a, b) =>
-      (b.type === 'k' ? 100 : PIECE_VALUES[b.type]) -
-        (a.type === 'k' ? 100 : PIECE_VALUES[a.type]) ||
-      a.square.localeCompare(b.square),
-  );
-}
-
-function formatTargets(targets: readonly Target[]): string {
-  const parts = targets.map(
-    (target) => `the ${PIECE_NAMES[target.type]} on ${target.square}`,
-  );
-  if (parts.length <= 2) return parts.join(' and ');
-  return `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`;
 }
 
 function describeReplyCheck(
@@ -278,18 +226,10 @@ export function buildLossCoaching(params: {
     return `The engine line beginning ${line.events[0].san} leads to checkmate.`;
   }
 
-  // 2. Missed fork by the first recommended move when it is not immediately lost.
+  // 2. A tactic in the recommended line, without assuming a forced gain.
   if (line && line.firstMoveSafe && line.worstCaseNetGain >= 0) {
-    const first = line.events[0];
-    const forkTargets = threatenedTargets(
-      line.firstBoard,
-      first.to,
-      mover,
-      first.promotion ?? first.piece,
-    );
-    if (forkTargets.length >= 2) {
-      return `The engine move ${first.san} forks ${formatTargets(forkTargets)}.`;
-    }
+    const idea = tacticalIdea(line);
+    if (idea) return `Consider ${line.events[0].san}. ${idea}`;
   }
 
   // 3. Verified material loss demonstrated in the opponent's PV (also relative to beforeFen).

@@ -150,7 +150,7 @@ describe('factual loss coaching', () => {
         '1': ev(0, ['e8g8']),
       });
       expect(forkReport.moves['1'].coach).toBe(
-        'The engine move Nxf7 forks the queen on d8 and the rook on h8.',
+        'Consider Nxf7. The knight forks the queen on d8 and the rook on h8.',
       );
 
       // Missed check by best move
