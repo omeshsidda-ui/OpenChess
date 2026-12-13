@@ -151,5 +151,5 @@ export function preventionIdea(best: LineReplay, punishment: LineReplay) {
   if (recapture?.san === capture.san)
     return `After ${choice.san}, the ${PIECE_NAMES[recapture.piece]} can take back on ${take.to}.`;
   if (recapture)
-    return `${choice.san} adds a defense so that ${recapture.san} recaptures after ${capture.san}.`;
+    return `With ${choice.san}, ${recapture.san} recaptures after ${capture.san}.`;
 }

@@ -118,14 +118,14 @@ describe('reviewGame', () => {
       '0': before,
       '1': ev(-500, ['h5h5']),
     });
-    expect(captured.moves['1'].coach).not.toContain('captures the queen');
+    expect(captured.moves['1'].coach).not.toContain('taking the queen');
     // The rook can capture the queen after it moves to h5 from h4.
     const nodes2 = game(['d1h5'], '4k3/8/8/8/7r/8/8/3QK3 w - - 0 1');
     const demonstrated = reviewGame(nodes2, {
       '0': before,
       '1': ev(-500, ['h4h5']),
     });
-    expect(demonstrated.moves['1'].coach).toContain('captures the queen');
+    expect(demonstrated.moves['1'].coach).toContain('taking the queen');
   });
   it('returns empty results for no moves', () => {
     expect(reviewGame([], {}).turningPoints).toEqual([]);

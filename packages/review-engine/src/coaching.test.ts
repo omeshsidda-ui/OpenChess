@@ -38,7 +38,7 @@ describe('factual loss coaching', () => {
         '4': ev(160, ['f3e5', 'd7d6']),
       });
       expect(report.moves['4'].coach).toBe(
-        'White can play Nxe5, which captures the pawn on e5. Consider Nc6 instead.',
+        'White can play Nxe5, taking the pawn on e5. Consider Nc6 instead.',
       );
     });
 
@@ -131,7 +131,7 @@ describe('factual loss coaching', () => {
         '1': ev(0, ['e5c6']),
       });
       expect(capReport.moves['1'].coach).toBe(
-        'Consider Nxe5, which captures the knight on e5.',
+        'Consider Nxe5, taking the knight on e5.',
       );
 
       // Missed fork by best move (Nxf7 forks Qd8 and Rh8, defended by Bc4)
@@ -234,7 +234,7 @@ describe('factual loss coaching', () => {
         '5': ev(0, ['g8f6']),
       });
       expect(report.moves['5'].coach).toBe(
-        'Consider exf6, which captures the pawn on f5.',
+        'Consider exf6, taking the pawn on f5.',
       );
     });
   });

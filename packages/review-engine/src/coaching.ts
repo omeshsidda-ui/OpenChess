@@ -228,7 +228,7 @@ export function buildLossCoaching(params: {
     if (finish?.checkmate)
       return `After ${start.san}, ${answer.san} runs into checkmate with ${finish.san}.${recSuffix}`;
     if (reply.events.length <= 7)
-      return `This lets ${opponentName} play ${start.san}. Checkmate follows in the line ${reply.events
+      return `${opponentName} can start with ${start.san}. One mating line is ${reply.events
         .slice(1)
         .map((e) => e.san)
         .join(' ')}.`;
@@ -288,7 +288,7 @@ export function buildLossCoaching(params: {
             return `This allows ${cap.san}, and after ${answer.san}, ${follow.san} takes the ${PIECE_NAMES[follow.captured]} with check.${recSuffix}`;
           const prevention =
             params.phase && line && preventionIdea(line, reply);
-          return `${opponentName} can play ${cap.san}, which captures the ${PIECE_NAMES[cap.captured]} on ${sq}.${prevention ? ' ' + prevention : recSuffix}`;
+          return `${opponentName} can play ${cap.san}, taking the ${PIECE_NAMES[cap.captured]} on ${sq}.${prevention ? ' ' + prevention : recSuffix}`;
         }
         const opener = reply.events[0];
         return `This allows ${opener.san}, and after ${reply.events[1].san}, ${cap.san} takes the ${PIECE_NAMES[cap.captured]} on ${sq}.${recSuffix}`;
@@ -320,7 +320,7 @@ export function buildLossCoaching(params: {
           follow.to !== answer.to
         )
           return `Try ${opener.san}. If ${answer.san}, ${follow.san} takes the ${PIECE_NAMES[follow.captured]} with check.`;
-        return `Consider ${opener.san}, which captures the ${PIECE_NAMES[cap.captured]} on ${sq}.`;
+        return `Consider ${opener.san}, taking the ${PIECE_NAMES[cap.captured]} on ${sq}.`;
       }
       return `Try ${opener.san}. If ${line.events[1].san}, ${cap.san} takes the ${PIECE_NAMES[cap.captured]} on ${sq}.`;
     }

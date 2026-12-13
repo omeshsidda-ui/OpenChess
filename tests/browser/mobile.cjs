@@ -152,6 +152,65 @@ fs.mkdirSync(out, { recursive: true });
         await page.locator('.guided-board').waitFor();
         await checkBoard('start review');
         await noOverflow('guided');
+
+        // Exercise the real bubble and header with fixed benchmark copy.
+        // Keep sample length independent of the engine's search budget.
+        await page.evaluate(() => document.fonts.ready);
+        const messages = [
+          'Qd8+ offers the queen on d8. Kxd8 is forced and mate follows in the line Bg5+ Kc7 Bd8#.',
+          'Black can play Qxf3, taking the knight on f3. With Be4, Bxf3 recaptures after Qxf3.',
+          'This allows Nxe5, and after Rxg8, Nxc4+ takes the pawn with check. Consider Kd1 instead.',
+        ];
+        const measurements = await page
+          .locator('.guided .coach-bubble')
+          .evaluate((bubble, messages) => {
+            const body = bubble.querySelector('p');
+            const children = [...body.childNodes];
+            const board = document.querySelector('.guided-board');
+            const read = (text) => {
+              const range = document.createRange();
+              range.selectNodeContents(body);
+              const lines = new Set(
+                [...range.getClientRects()].map((rect) => rect.top),
+              ).size;
+              bubble.scrollTop = 20;
+              const result = {
+                text,
+                lines,
+                client: bubble.clientHeight,
+                scroll: bubble.scrollHeight,
+                top: bubble.scrollTop,
+                board: board.getBoundingClientRect().toJSON(),
+              };
+              bubble.scrollTop = 0;
+              return result;
+            };
+            try {
+              const results = [read(body.textContent)];
+              for (const message of messages) {
+                body.textContent = message;
+                results.push(read(message));
+              }
+              return results;
+            } finally {
+              body.replaceChildren(...children);
+            }
+          }, messages);
+        for (const { text, client, scroll, top, board } of measurements) {
+          assert.equal(
+            scroll,
+            client,
+            `${viewport.width}×${viewport.height}: coach overflow for "${text}"`,
+          );
+          assert.equal(top, 0, `Coach bubble scrolled for "${text}"`);
+          const { x, y, width, height } = board;
+          assert.deepEqual({ x, y, width, height }, boardBox);
+        }
+        assert.ok(
+          measurements.slice(1).some(({ lines }) => lines >= 3),
+          'Exercises three wrapped coach lines',
+        );
+        await checkBoard('long coach messages');
         await button('Previous move').click();
         await page
           .locator('.guided-strip button.active', { hasText: 'Qh5' })

@@ -27,7 +27,7 @@ function continuation(line: LineReplay) {
   const tail = line.events.slice(2);
   const mate = tail.at(-1)?.checkmate;
   if (mate && tail.length <= 5)
-    return `the line ends in mate with ${tail.map((e) => e.san).join(' ')}`;
+    return `mate follows in the line ${tail.map((e) => e.san).join(' ')}`;
   const follow = tail[0];
   if (!follow) return 'the engine sees enough compensation';
   if (follow.check) return `${follow.san} gives check`;

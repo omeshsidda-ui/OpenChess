@@ -137,8 +137,8 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  padding: 4px 14px clamp(6px, calc(var(--free) * 0.04), 18px) 8px;
+  gap: 4px;
+  padding: 3px 12px clamp(5px, calc(var(--free) * 0.035), 16px) 7px;
 }
 .guided-coach .coach-avatar {
   width: 18%;
@@ -165,7 +165,7 @@
   background: white;
   color: #2b2926;
   box-shadow: 0 3px 8px #0002;
-  padding: 12px 14px;
+  padding: 8px 11px;
   overflow-wrap: anywhere;
 }
 .guided-coach-title {
@@ -200,9 +200,9 @@
   color: var(--verdict-ink, white);
 }
 .guided-coach p {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.28;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.23;
   font-weight: 680;
 }
 .guided .guided-board {
@@ -372,10 +372,10 @@
     --strip: clamp(44px, calc(var(--free) - 204px), 64px);
   }
   .guided-coach {
-    padding: 3px 10px 9px 5px;
+    padding: 2px 9px 5px 5px;
   }
   .guided .coach-bubble {
-    padding: 8px 10px;
+    padding: 6px 9px;
   }
   .guided-coach-title {
     font-size: 13px;
@@ -384,10 +384,6 @@
   .guided-coach-title b {
     font-size: 12px;
     padding: 3px 5px;
-  }
-  .guided-coach p {
-    font-size: 13px;
-    margin-top: 4px;
   }
   .guided-controls {
     padding-bottom: 5px;
@@ -421,12 +417,8 @@
 @media (min-height: 751px) {
   .guided .coach-bubble {
     min-height: min(88px, 100%);
-    padding: 13px 15px;
   }
   .guided-coach-title {
-    font-size: 15px;
-  }
-  .guided-coach p {
     font-size: 15px;
   }
 }

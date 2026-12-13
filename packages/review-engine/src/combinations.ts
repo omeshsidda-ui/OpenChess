@@ -66,7 +66,7 @@ export function intermediateCheck(
       .some((m) => m.lan === take.uci)
   )
     return;
-  return `${first.san} slips in an intermediate check before taking back on ${take.to}. After ${reply.san}, ${take.san} recaptures the ${PIECE_NAMES[take.captured]}.`;
+  return `${first.san} is an intermediate check. After ${reply.san}, ${take.san} takes back on ${take.to}.`;
 }
 
 export function kingDecoy(line: LineReplay) {
