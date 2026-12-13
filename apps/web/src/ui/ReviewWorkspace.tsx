@@ -1,3 +1,4 @@
+import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton';
 import { CoachAvatar, CoachSettings, useLesson } from './Coach';
 import { LayerOptions, CoachText, type Visuals } from './VisualCoaching';
 import { LineText, LineControls, type ReplayControls } from './LineControls';
@@ -56,6 +57,7 @@ export type ReviewData = {
   accuracy: { white: number | null; black: number | null };
 };
 export type ReviewWorkspaceProps = {
+  boardSounds?: BoardSoundsControl;
   visuals?: Visuals;
   recent?: React.ReactNode;
   toggleRecent?: () => void;
@@ -187,7 +189,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     p.onNavigate(p.mainline[Math.min(p.mainline.length - 1, Math.max(0, i))]);
   React.useEffect(() => {
     if (!playing) return;
-    if (p.coachingReplay) {
+    if (p.coachingReplay || p.isRetrying) {
       setPlaying(false);
       return;
     }
@@ -197,7 +199,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     }
     const timer = setTimeout(() => navigate(index + 1), 900);
     return () => clearTimeout(timer);
-  }, [playing, index, p.mainline, p.coachingReplay]);
+  }, [playing, index, p.mainline, p.coachingReplay, p.isRetrying]);
   const attemptMove = (from: string, to: string) => {
     if (p.isReplaying || promotion) return false;
     const moves = chess.moves({ square: from as Square, verbose: true });
@@ -388,6 +390,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
             <Share2 size={17} />
             <span>Share</span>
           </button>
+          {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} className="plain" />}
           <button
             className="theme-btn"
             aria-label={

@@ -27,6 +27,7 @@ const pgn =
   const current = () => page.locator('.current-move').innerText();
   try {
     await require('./recent.cjs')(browser, base, false);
+    await require('./board-sounds.cjs')(browser, base, false);
     await page.goto(base);
     await page.getByRole('heading', { name: 'Game Review' }).first().waitFor();
     const pieces = page.locator('.chessboard img.piece');

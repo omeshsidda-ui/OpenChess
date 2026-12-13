@@ -13,6 +13,7 @@ OpenChess code is licensed under MIT. The runtime uses the following separately 
 | PGN Parser and PGN Types | Apache-2.0 | [PGN Parser](https://github.com/mliebelt/pgn-parser) · [PGN Types](https://github.com/mliebelt/pgn-types) |
 | Dexie and Dexie React Hooks | Apache-2.0 | [Dexie](https://github.com/dexie/Dexie.js/blob/master/LICENSE) |
 | Lucide | ISC, with MIT notices for icons derived from Feather | [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
+| Chess Puzzle Blitz SFX, el_boss | CC0-1.0 | [Freesound pack](https://freesound.org/people/el_boss/packs/30764/) · [Per-file credits](apps/web/public/sounds/ATTRIBUTION.txt) |
 | Lichess opening names and lines | CC0-1.0 | [Pinned source](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074) · [CC0 text](apps/web/public/openings/CC0.txt) |
 
 The local evaluator is OpenChess source code using chess.js for move generation. Browser imports contact the selected external chess service.

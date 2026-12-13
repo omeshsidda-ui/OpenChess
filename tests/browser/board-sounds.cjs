@@ -1,0 +1,131 @@
+const assert = require('node:assert/strict');
+
+module.exports = async function checkBoardSounds(browser, base, mobile) {
+  const context = await browser.newContext({
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+    hasTouch: mobile,
+  });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      // Keep the native decoder and playback, and identify the buffer that actually starts.
+      const requests = new WeakMap();
+      const clips = new WeakMap();
+      window.boardSounds = { loaded: [], played: [] };
+      const arrayBuffer = Response.prototype.arrayBuffer;
+      Response.prototype.arrayBuffer = async function () {
+        const buffer = await arrayBuffer.call(this);
+        const name = new URL(this.url, location.href).pathname.match(/\/sounds\/(\w+)\.mp3$/)?.[1];
+        if (name) requests.set(buffer, name);
+        return buffer;
+      };
+      const decode = AudioContext.prototype.decodeAudioData;
+      AudioContext.prototype.decodeAudioData = async function (buffer) {
+        const name = requests.get(buffer);
+        const decoded = await decode.call(this, buffer);
+        if (name) {
+          clips.set(decoded, name);
+          window.boardSounds.loaded.push(name);
+        }
+        return decoded;
+      };
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        start.apply(this, args);
+        if (clips.has(this.buffer)) window.boardSounds.played.push(clips.get(this.buffer));
+      };
+    });
+
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    const toggle = button('Board sounds');
+    const boardSetting = page.getByRole('switch', { name: 'Board sounds' });
+    const expectPlayed = async (...clips) => {
+      await page.waitForFunction((count) => window.boardSounds.played.length >= count, clips.length);
+      assert.deepEqual(await page.evaluate(() => window.boardSounds.played), clips);
+    };
+    const expectSilent = async (...clips) => {
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+      assert.deepEqual(await page.evaluate(() => window.boardSounds.played), clips);
+    };
+    const loaded = () => page.waitForFunction(() => window.boardSounds.loaded.length === 4);
+    await page.goto(base);
+
+    if (mobile) {
+      await button('Settings').tap();
+      await button('Board').tap();
+      assert.equal(await boardSetting.isChecked(), false);
+      assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
+      if (process.env.BOARD_SOUNDS_SCREENSHOT) {
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({ path: process.env.BOARD_SOUNDS_SCREENSHOT });
+      }
+      await boardSetting.tap();
+      await loaded();
+      await button('Home').tap();
+      await page.getByRole('button', { name: /Scholar/ }).tap();
+      await expectPlayed('start');
+      await button('Start review').tap();
+      const board = page.locator('.guided-board');
+      const box = await board.boundingBox();
+      assert.ok(box);
+      await button('Show consequence').tap();
+      await button('f7 white q').waitFor();
+      await expectPlayed('start', 'capture');
+      await page.goBack();
+      await button('More options').tap();
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+      await toggle.tap();
+      await page.goBack();
+      assert.deepEqual(await board.boundingBox(), box);
+      await button('Next move').tap();
+      await expectSilent('start', 'capture');
+      await page.reload();
+      await button('Settings').tap();
+      await button('Board').tap();
+      assert.equal(await boardSetting.isChecked(), false);
+    } else {
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+      assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
+      await toggle.click();
+      await loaded();
+      const importGame = async (input) => {
+        await button('Import game').click();
+        await page.getByPlaceholder(/\[White/).fill(input);
+        await button('Open game').click();
+      };
+      await importGame('1. e4 a6 2. e5 d5 3. exd6 *');
+      await expectPlayed('start');
+      await button('Play moves').click();
+      await expectPlayed('start', 'move', 'move', 'move', 'move', 'capture');
+      await button('Previous move').click();
+      await button('First move').click();
+      await expectSilent('start', 'move', 'move', 'move', 'move', 'capture');
+
+      await importGame('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+      await expectPlayed('start', 'move', 'move', 'move', 'move', 'capture', 'start');
+      await button('Explore position').click();
+      await button('e1 white k').click();
+      await button('g1').click();
+      const explored = ['start', 'move', 'move', 'move', 'move', 'capture', 'start', 'slide'];
+      await expectPlayed(...explored);
+      await button('Previous line move').click();
+      await expectSilent(...explored);
+      await button('Next line move').click();
+      await expectPlayed(...explored, 'slide');
+      await importGame('1. d4 d5 *');
+      await expectPlayed(...explored, 'slide', 'start');
+      await page.reload();
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+      await expectSilent();
+      await button('Next move').click();
+      await expectPlayed('capture');
+      await page.reload();
+      await toggle.click();
+      await button('Next move').click();
+      await expectSilent();
+      assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
+    }
+  } finally {
+    await context.close();
+  }
+};

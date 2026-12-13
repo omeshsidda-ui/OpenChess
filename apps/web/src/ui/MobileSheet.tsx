@@ -1,3 +1,4 @@
+import { BoardSoundsButton } from './BoardSoundsButton';
 import { CoachSettings } from './Coach';
 import { LayerOptions } from './VisualCoaching';
 import { useEffect, useRef } from 'react';
@@ -205,6 +206,7 @@ export function MobileSheet(p: MobileSheetProps) {
           <button type="button" onClick={p.onImport}>
             <Upload size={19} /> Import game
           </button>
+          {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} showLabel />}
           <CoachSettings />
           {p.visuals && <LayerOptions visuals={p.visuals} />}
           {!running && p.onAnalyze && (

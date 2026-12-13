@@ -22,6 +22,7 @@ Build an independent, free, unlimited, account-free MIT reviewer. Implement firs
 | 3.2 · Personalization | [Rating-aware text, opening lessons, local history and recaps](STATUS.md#phase-3-personalized-coaching--12-december-2026). | Speech reads the resulting text when enabled. |
 | 3.3 · Demonstrations | [Show, Best, Hide, stepping, pause and replay](STATUS.md#phase-3-line-playback--12-december-2026), [coach marks, clickable squares and independent Best arrows](STATUS.md#phase-3-visual-coaching--12-december-2026). | Local timing and interaction choices still need matched comparison. |
 | 3.4 · Preferences | [Leo and Pip](../../apps/web/src/ui/Coach.tsx), Direct and Encouraging, independent avatar and voice switches, pull down for controls. | Simulated speech and touch. Verify real voices and Safari. |
+| 3.4 · Board sounds | [Board sounds](STATUS.md#board-sounds--13-december-2026) in desktop and mobile review, with a persistent mute setting. | Compare the same events on physical iPhone Safari and the reference. |
 | 4 · Retry | [Paired local evaluation](STATUS.md#retry-comparisons--13-december-2026), credit for close alternatives, replay from the attempt, cancellation and return. | Provisional thresholds need held-out evidence. |
 | 4 · Exploration | [Private lines](../../apps/web/src/exploration.ts), Play best, engine practice, [sharing](../../apps/web/src/data/share.ts), return. | Local engine only. No master-game database or annotation editor. |
 

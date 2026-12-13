@@ -20,6 +20,7 @@ fs.mkdirSync(out, { recursive: true });
   });
   try {
     await require('./recent.cjs')(browser, base, true);
+    await require('./board-sounds.cjs')(browser, base, true);
     for (const viewport of [
       { width: 375, height: 667 },
       { width: 390, height: 844 },
