@@ -202,10 +202,27 @@ describe('UI integration for all ten move labels', () => {
 
   it('renders desktop summary counts, verdict badges, and all ten filter options in ReviewWorkspace', () => {
     const props = buildFixture(allTen);
-    const html = renderToStaticMarkup(<ReviewWorkspace {...props} />);
-    expect(html).toContain('desktop-grades');
-    expect(html).toContain('data-verdict="brilliant"');
-    expect(html).toContain('Brilliant — e4');
+    const noop = () => {};
+    const workspace = {
+      ...props,
+      gameId: 'fixture',
+      home: null,
+      settings: () => null,
+      onHome: noop,
+      onReview: noop,
+      onBack: noop,
+      onStart: noop,
+      onGuidedMove: noop,
+      onNextKey: noop,
+      hasNextKey: true,
+      onFlip: noop,
+      showTakeaways: false,
+    };
+    const summary = renderToStaticMarkup(<ReviewWorkspace {...workspace} screen="summary" />);
+    const html = renderToStaticMarkup(<ReviewWorkspace {...workspace} screen="guided" />);
+    expect(summary).toContain('desktop-grades');
+    expect(summary).toContain('data-verdict="brilliant"');
+    expect(html).toContain('e4 · Brilliant');
     expect(html).toContain('>Highlights<');
     expect(html).toContain('aria-label="Filter by move type"');
     for (const item of MOVE_LABELS) {

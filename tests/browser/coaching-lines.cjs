@@ -8,9 +8,10 @@ async function checkCoachingLines(
   const marks = page.locator('.review-board .teaching-mark');
   const arrows = page.locator('.review-board .board-arrow');
   async function toggle(name) {
-    if (browserBack) await button('More options').click();
+    await button(browserBack ? 'More options' : 'Review settings').click();
     await page.getByRole('switch', { name, exact: true }).click();
     if (browserBack) await page.goBack();
+    else await button('Done').click();
     await button('Show consequence').waitFor();
     await checkBoard?.(name);
   }
@@ -63,6 +64,7 @@ async function checkCoachingLines(
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await button('More options').click();
   }
+  if (!browserBack) await button('Review settings').click();
   await settings.click();
   const choose = (name) => page.getByRole('combobox', { name, exact: true });
   await choose('Coach').selectOption('Pip');
@@ -78,6 +80,7 @@ async function checkCoachingLines(
     { name: 'Pip', tone: 'Encouraging', avatar: false, voice: true },
   );
   if (browserBack) await page.goBack();
+  else await button('Done').click();
   await page
     .getByText(/Take your time/)
     .first()
@@ -118,8 +121,9 @@ async function checkCoachingLines(
   await button('Hint').click();
   assert.equal(await page.evaluate(() => window.events.length), count);
   await button('Exit retry').click();
-  if (browserBack) await button('More options').click();
-  await settings.click();
+  await button(browserBack ? 'More options' : 'Review settings').click();
+  if ((await settings.locator('..').getAttribute('open')) === null)
+    await settings.click();
   await voice.uncheck();
   await stopped();
   await avatar.check();
@@ -128,6 +132,7 @@ async function checkCoachingLines(
   await choose('Tone').selectOption('Direct');
   await settings.click();
   if (browserBack) await page.goBack();
+  else await button('Done').click();
   await checkBoard?.('coach preferences reset');
   assert.equal(await arrows.count(), 1);
   await toggle('Coach marks');
@@ -267,7 +272,7 @@ async function checkCoachingLines(
   await page.getByText(/Good alternative. Qe7/).waitFor();
   await button('f6 black n').waitFor();
   await checkBoard?.('alternative accepted');
-  await require('./exploration.cjs')(page, checkBoard);
+  await require('./exploration.cjs')(page, checkBoard, browserBack);
   assert.deepEqual(await credits(page), beforeTemporaryLines, 'replay, retry, and exploration do not earn skill credit');
 }
 

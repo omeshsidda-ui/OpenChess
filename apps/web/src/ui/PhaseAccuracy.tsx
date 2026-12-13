@@ -5,7 +5,8 @@ import './phase-accuracy.css';
 export function PhaseAccuracy({
   phases,
   rating,
-}: Pick<ReviewReport, 'phases' | 'rating'>) {
+  desktop = false,
+}: Pick<ReviewReport, 'phases' | 'rating'> & { desktop?: boolean }) {
   const showPhases = phases.some(
     (row) => row.white.count >= 3 || row.black.count >= 3,
   );
@@ -13,7 +14,15 @@ export function PhaseAccuracy({
     <>
       {rating && (
         <details className="phase-accuracy game-rating">
-          <summary>Game rating · Experimental</summary>
+          <summary>
+            Game rating · Experimental
+            {desktop && (
+              <span className="desktop-rating-values">
+                <b aria-label={`White ${rating.white}`}>{rating.white}</b>
+                <b aria-label={`Black ${rating.black}`}>{rating.black}</b>
+              </span>
+            )}
+          </summary>
           <table>
             <thead>
               <tr>
@@ -41,6 +50,15 @@ export function PhaseAccuracy({
             {rating.count} decisions per side after adjusting for move counts.
             One game and a shallow search can give misleading results. Your
             actual rating stays unchanged.
+          </p>
+        </details>
+      )}
+      {!rating && desktop && (
+        <details className="phase-accuracy game-rating">
+          <summary>Game rating</summary>
+          <p>
+            A rating needs both player ratings in the PGN and enough scored
+            decisions.
           </p>
         </details>
       )}
@@ -89,6 +107,12 @@ export function PhaseAccuracy({
             opening runs through move 10. The endgame starts when both sides
             together have at most 20 points of pieces excluding pawns and kings.
           </p>
+        </details>
+      )}
+      {!showPhases && desktop && (
+        <details className="phase-accuracy">
+          <summary>Accuracy by phase</summary>
+          <p>A phase needs at least three scored decisions for one player.</p>
         </details>
       )}
     </>

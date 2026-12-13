@@ -76,8 +76,10 @@ async function desktopSkills(page) {
       .getByText(/complete.*100%/i)
       .waitFor();
   }
-  const visit = () =>
-    page.locator('.move-row').getByText('Nf3', { exact: true }).click();
+  const visit = async () => {
+    await button('Start review').click();
+    await page.locator('.move-row').getByText('Nf3', { exact: true }).click();
+  };
   const sheet = page.getByRole('dialog', { name: 'Skills' });
   const key = (ledger) =>
     ledger.filter(([, decision]) => decision.endsWith(' g1f3'));

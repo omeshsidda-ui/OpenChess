@@ -27,6 +27,8 @@ import {
 import { historyQuery, openingHistory } from './data/openingHistory';
 import { useRecentGames, playerColor } from './useRecentGames';
 import { RecentList } from './ui/RecentGames';
+import { DesktopHome } from './ui/DesktopHome';
+import { useDesktopFlow } from './useDesktopFlow';
 import { MobileGames } from './ui/MobileGames';
 import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
@@ -64,15 +66,18 @@ function errorText(error: unknown) {
 
 export default function App() {
   const flow = useMobileFlow();
+  const desktop = useDesktopFlow(flow.mobile);
+  const isGuided = (flow.mobile ? flow.route.screen : desktop.screen) === 'guided';
   const sounds = useBoardSounds();
   const recent = useRecentGames();
   const [desktopTab, setDesktopTab] = useState<'chess.com' | 'lichess'>();
-  const [showRecent, setShowRecent] = useState(true);
   const [pendingAnalysis, queueAnalysis] = useState<string>();
   const retryOrigin = useRef<string | undefined>(undefined);
   const [tree, setTree] = useState<MoveTree>(demoTree);
   const [recordedNodes, setRecordedNodes] = useState(demoNodes);
-  const [currentId, setCurrentId] = useState(demoNodes[6].id);
+  const [currentId, setCurrentId] = useState(() =>
+    flow.mobile ? demoNodes[6].id : demoTree.rootId,
+  );
   const [game, setGame] = useState<{
     id: string;
     pgn: string;
@@ -220,9 +225,7 @@ export default function App() {
     book: book.ids,
     finished: finished && !!openingLookup,
     side: audience === 'White' ? 'w' : audience === 'Black' ? 'b' : undefined,
-    activeId: !retry && !lineReplay && (!flow.mobile || flow.route.screen === 'guided')
-      ? current.id
-      : undefined,
+    activeId: !retry && !lineReplay && isGuided ? current.id : undefined,
     paused: flow.mobile ? !!flow.route.overlay : isImportOpen,
   });
   const activeGame = useRef(game.id);
@@ -237,16 +240,14 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    if (!flow.mobile || flow.route.screen !== 'guided' || retry || lineReplay)
-      return;
+    if (!isGuided || retry || lineReplay) return;
     const ply = nodes.indexOf(current);
     if (ply < 0) return;
     const position = { id: game.id, ply };
     setResume(position);
     localStorage.setItem('review-position', JSON.stringify(position));
   }, [
-    flow.mobile,
-    flow.route.screen,
+    isGuided,
     game.id,
     current,
     nodes,
@@ -297,7 +298,6 @@ export default function App() {
       shared?.flipped ??
         Boolean(entry && playerColor(entry, profile?.username) === 'black'),
     );
-    setShowRecent(false);
     setLineReplay(exploration);
     setCurrentId(selected.id);
     setRetry(undefined);
@@ -335,6 +335,8 @@ export default function App() {
           ),
       );
       if (shared) flow.visit({ screen: 'guided', overlay: 'line' });
+    } else {
+      desktop.visit(mode === 'open' ? 'summary' : 'guided');
     }
     analysis.reset(id === demoId ? demoEvaluations() : imported);
     if (clearHash && location.hash)
@@ -813,6 +815,15 @@ export default function App() {
       setImportOpen(true);
     }
   }
+  function openProvider(source: 'chess.com' | 'lichess') {
+    setDesktopTab(source);
+    setImportOpen(true);
+  }
+  function showDesktopMove(id: string) {
+    setShowTakeaways(false);
+    navigate(id);
+    desktop.visit('guided');
+  }
   function showMove(id: string) {
     navigate(id);
     flow.visit({ screen: 'guided' }, flow.route.screen === 'guided');
@@ -1010,7 +1021,8 @@ export default function App() {
     setShowTakeaways(true);
     localStorage.removeItem('review-position');
     setResume(null);
-    flow.back('summary');
+    if (flow.mobile) flow.back('summary');
+    else desktop.back('summary');
   }
   function reveal() {
     if (!retry) return;
@@ -1019,13 +1031,19 @@ export default function App() {
     const played = playMove(tree, retry.parentId, retry.best);
     setNotice(`Recommended move: ${played.tree.nodes[played.nodeId].san}.`);
   }
+  useEffect(() => {
+    if (flow.mobile || desktop.screen === 'guided') return;
+    if (lineReplay) closeCoachingLine();
+    if (retry) exitRetry();
+  }, [flow.mobile, desktop.screen, retry, lineReplay]);
+
   const more = () => flow.visit({ screen: flow.route.screen, overlay: 'more' });
   return (
     <CoachProvider
       game={game.id}
       paused={
         !finished ||
-        (flow.mobile ? Boolean(flow.route.overlay) : isImportOpen) ||
+        (flow.mobile ? Boolean(flow.route.overlay) : !isGuided || isImportOpen) ||
         Boolean(retry || preview || lineReplay)
       }
     >
@@ -1033,25 +1051,50 @@ export default function App() {
         <ReviewWorkspace
           {...props}
           flipped={flipped}
-          recent={
-            recent.feeds.length > 0 && showRecent ? (
-              <RecentList
-                recent={recent}
-                saved={saved}
-                all
-                onImport={(source) => {
-                  setDesktopTab(source);
-                  setImportOpen(true);
-                }}
-                onOpen={(entry) => open(entry.pgn, entry)}
-              />
-            ) : undefined
+          screen={desktop.screen}
+          gameId={game.id}
+          importOpen={isImportOpen}
+          onHome={() => desktop.visit('home')}
+          onReview={() => {
+            if (desktop.screen === 'home') desktop.visit('summary');
+          }}
+          onBack={() => {
+            if (lineReplay) closeCoachingLine();
+            else if (retry) exitRetry();
+            else desktop.back(desktop.screen === 'guided' ? 'summary' : 'home');
+          }}
+          onStart={() => showDesktopMove(keys[0]?.id ?? current.id)}
+          onGuidedMove={showDesktopMove}
+          onNextKey={() => (nextKey ? navigate(nextKey.id) : finishReview())}
+          hasNextKey={Boolean(nextKey)}
+          showTakeaways={showTakeaways}
+          onFlip={() => setFlipped((value) => !value)}
+          home={
+            <DesktopHome
+              recent={recent}
+              saved={saved}
+              resume={resume}
+              onResume={(entry, ply) =>
+                open(entry?.pgn ?? demoPgn, entry, ply, 'resume')
+              }
+              onOpen={(entry) => open(entry.pgn, entry)}
+              onDemo={() => open(demoPgn)}
+              onImport={showImport}
+              onProvider={openProvider}
+            />
           }
-          toggleRecent={
-            recent.feeds.length
-              ? () => setShowRecent((value) => !value)
-              : undefined
-          }
+          settings={(dismiss) => (
+            <RecentList
+              recent={recent}
+              saved={saved}
+              manageOnly
+              onOpen={(entry) => open(entry.pgn, entry)}
+              onImport={(source) => {
+                dismiss();
+                openProvider(source);
+              }}
+            />
+          )}
         />
       ) : flow.route.screen !== 'summary' && flow.route.screen !== 'guided' ? (
         <MobileGames
@@ -1145,7 +1188,7 @@ export default function App() {
           onClose={() =>
             flow.mobile ? flow.back(flow.route.screen) : setImportOpen(false)
           }
-          onDemo={() => open(demoPgn, undefined, 6)}
+          onDemo={() => open(demoPgn, undefined, flow.mobile ? 6 : 0)}
           onOpen={(pgn, entry) => {
             try {
               open(pgn, entry);
