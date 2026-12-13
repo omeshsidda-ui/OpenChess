@@ -63,7 +63,7 @@ if (output) {
   for (const [name, path] of [
     ['OpenChess source and Stockfish credits', '../SOURCE.txt'],
     ['OpenChess prior contributions', '../LICENSE-MIT'],
-    ['Chess Puzzle Blitz SFX', '../apps/web/public/sounds/ATTRIBUTION.txt'],
+    ['Chess board sounds', '../apps/web/public/sounds/ATTRIBUTION.txt'],
     ['Spatial chess pieces', '../apps/web/public/pieces/spatial/LICENSE'],
     ['IBM Plex', '../apps/web/public/fonts/LICENSE.txt'],
     ['Nunito Sans', '../apps/web/public/fonts/NunitoSans-LICENSE.txt'],

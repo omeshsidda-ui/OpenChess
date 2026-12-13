@@ -47,29 +47,9 @@ button.coach-square[aria-pressed='true'] {
 }
 .review-board .teaching-mark {
   position: absolute;
-  inset: 3%;
-  z-index: 2;
+  inset: 0;
   pointer-events: none;
-  border: 3px solid #f69e28;
-  border-radius: 14%;
-  box-shadow:
-    0 0 0 1px #29190045,
-    inset 0 0 0 1px #fff6;
-}
-.review-board .teaching-mark[data-role='danger'] {
-  border-radius: 50%;
-  border-color: #d63436;
-}
-.review-board .teaching-mark[data-role='plan'] {
-  border-color: #176dcb;
-  border-style: dashed;
-}
-.review-board .teaching-mark[data-role='idea'] {
-  border-color: #269340;
-}
-.review-board .teaching-mark[data-role='focus'] {
-  border: 4px double #743e04;
-  background: #ffb52255;
+  background: var(--board-last);
 }
 .board-arrow[data-role='plan'] {
   color: #176dcb;

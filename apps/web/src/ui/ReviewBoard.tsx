@@ -128,7 +128,6 @@ export function ReviewBoard({
           const file = square.charCodeAt(0) - 97;
           const rank = Number(square[1]);
           const last = move?.slice(2, 4) === square;
-          const mark = marks.find(item => item.square === square);
           const light = (file + rank) % 2 === 0;
           const travel = displayedPiece?.pieceType === (piece ? piece.color + piece.type.toUpperCase() : null)
             ? frame.slides.find(({ to }) => to === square)
@@ -143,7 +142,7 @@ export function ReviewBoard({
               tabIndex={0}
               aria-disabled={locked}
               aria-label={`${square}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
-              data-origin={showRanks && move?.slice(0, 2) === square || undefined}
+              data-origin={move?.slice(0, 2) === square || undefined}
               data-edge={file === (flipped ? 0 : 7) || undefined}
               className={`square ${light ? 'square-light' : 'square-dark'}${selected === square ? ' selected' : ''}${last ? ' last-square' : ''}${piece ? ' occupied' : ''}`}
               onKeyDown={(event) => {
@@ -158,10 +157,8 @@ export function ReviewBoard({
                 }
               }}
             >
-              {focus === square ? (
+              {focus === square && (
                 <span className="teaching-mark" data-role="focus" aria-hidden="true" />
-              ) : mark && (
-                <span className="teaching-mark" data-role={mark.role} data-square-mark={mark.square} aria-hidden="true" />
               )}
               {destinations.includes(square as Square) && <span className="destination" />}
               {showRanks && file === (flipped ? 7 : 0) && <span className="guided-rank" aria-hidden="true">{rank}</span>}

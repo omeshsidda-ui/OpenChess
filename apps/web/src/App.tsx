@@ -47,7 +47,7 @@ type Retry = {
   parentId: string;
   best: string;
   hints: string[];
-  checking?: { uci: string; san: string | null };
+  checking?: { uci: string; san: string | null; fen: string };
   attempt?: {
     remaining: readonly string[];
     position?: ReturnType<typeof playMove>;
@@ -404,7 +404,9 @@ export default function App() {
       (!flow.mobile || flow.route.screen === 'guided') &&
       next?.parentId === current.id
     ) {
-      sounds.playMove(next.san);
+      const recordedEnd = next.id === nodes.at(-1)?.id &&
+        ['1-0', '0-1', '1/2-1/2'].includes(tree.tags.Result);
+      sounds.playMove(next.san, next.fen, recordedEnd);
     } else if (id !== current.id) {
       sounds.stop();
     }
@@ -424,7 +426,7 @@ export default function App() {
       (flow.mobile && flow.route.overlay !== 'retry')
     )
       return;
-    const { uci, san } = checking;
+    const { uci, san, fen } = checking;
     const engine = createEngine();
     const controller = new AbortController();
     const { signal } = controller;
@@ -449,7 +451,7 @@ export default function App() {
         );
         setNotice(verdict.explanation);
         if (verdict.accepted) {
-          sounds.playMove(san);
+          sounds.playMove(san, fen);
           setRetry(undefined);
           setCurrentId(retryOrigin.current ?? current.id);
           if (flow.mobile) flow.back('guided');
@@ -483,11 +485,11 @@ export default function App() {
     if (lineReplay || retry?.attempt?.position) return false;
     try {
       const played = playMove(tree, current.id, uci);
-      const { san } = played.tree.nodes[played.nodeId];
+      const { san, fen } = played.tree.nodes[played.nodeId];
       if (retry && retry.parentId === current.id) {
         const verdict = gradeRetry(current.fen, uci, retry.best);
         if (verdict.uncertain) {
-          setRetry({ ...retry, checking: { uci, san }, attempt: undefined });
+          setRetry({ ...retry, checking: { uci, san, fen }, attempt: undefined });
           setNotice(
             `Checking ${san} against the recommendation…`,
           );
@@ -505,7 +507,7 @@ export default function App() {
         }
         setRetry(undefined);
         if (retryOrigin.current) {
-          sounds.playMove(san);
+          sounds.playMove(san, fen);
           setCurrentId(retryOrigin.current);
           if (flow.mobile) flow.back('guided');
           return false;
@@ -513,7 +515,7 @@ export default function App() {
       } else {
         setNotice('');
       }
-      sounds.playMove(san);
+      sounds.playMove(san, fen);
       setTree(played.tree);
       setCurrentId(played.nodeId);
       return true;
@@ -559,8 +561,8 @@ export default function App() {
       attempt.position?.nodeId ?? retry.parentId,
       uci,
     );
-    const { san } = position.tree.nodes[position.nodeId];
-    sounds.playMove(san);
+    const { san, fen } = position.tree.nodes[position.nodeId];
+    sounds.playMove(san, fen);
     setRetry({ ...retry, attempt: { remaining, position } });
     setNotice(`Replay · ${san}`);
   }
@@ -648,8 +650,10 @@ export default function App() {
       !previous || ids[from] === previous.ids[from]
     );
     const restart = !exploring && cursor === 1 && from === ids.length - 1;
-    if (forward || restart) sounds.playMove(lineTree.nodes[ids[cursor]].san);
-    else sounds.stop();
+    if (forward || restart) {
+      const { san, fen } = lineTree.nodes[ids[cursor]];
+      sounds.playMove(san, fen);
+    } else sounds.stop();
   }, [
     lineReplay,
     flow.mobile,

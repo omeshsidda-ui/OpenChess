@@ -116,7 +116,7 @@
 .guided-eval div {
   background: #fafafa;
   height: 100%;
-  transition: width 0.2s ease;
+  transition: width 240ms ease-out;
 }
 .guided-eval strong {
   position: absolute;
@@ -219,11 +219,6 @@
   filter: saturate(0.35) contrast(0.72) brightness(1.14);
   width: 92%;
   height: 92%;
-}
-:root:not([data-highlight='off'])
-  .guided-board
-  .square:is(.last-square, [data-origin]) {
-  background: color-mix(in srgb, var(--verdict) 48%, var(--board-light));
 }
 .guided-board .last-badge {
   top: -6px;

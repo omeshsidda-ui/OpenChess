@@ -374,8 +374,9 @@
   border-radius: var(--control-radius);
   color: var(--accent-ink);
 }
-.game-search input {
+.library .game-search input {
   flex: 1;
+  font-size: 16px;
 }
 .no-games,
 .about {

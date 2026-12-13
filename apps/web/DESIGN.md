@@ -11,6 +11,7 @@ colors:
   focus-ring: "#bfed87"
   board-light: "#eeeed2"
   board-dark: "#769655"
+  board-last: "#ecef6955"
 typography:
   title:
     fontFamily: "Nunito Sans, IBM Plex Sans, system-ui, sans-serif"

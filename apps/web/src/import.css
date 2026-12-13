@@ -284,6 +284,9 @@
   font-weight: 600;
 }
 
+.import-input-wrap input::-webkit-search-cancel-button {
+  display: none;
+}
 .import-input-clear {
   position: absolute;
   right: 6px;
@@ -696,7 +699,7 @@
     padding-block: 15px;
   }
 
-  .import-field input[type='text'] {
+  .import-field input[type='search'] {
     background: var(--surface);
     border-radius: 14px;
     padding-block: 15px;
@@ -729,6 +732,10 @@
     min-height: var(--touch-target);
     color: var(--accent-ink);
     font-size: 14px;
+  }
+
+  .import-form :is(input, textarea) {
+    font-size: 16px;
   }
 
   .import-field textarea:focus-visible {

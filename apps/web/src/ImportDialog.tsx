@@ -332,6 +332,7 @@ export function ImportDialog({
             <form
               onSubmit={(event) => void submit(event)}
               className="import-form"
+              autoComplete="off"
             >
               {tab === 'paste' ? (
                 <div
@@ -396,6 +397,10 @@ export function ImportDialog({
                   />
                   <textarea
                     id="import-pgn-input"
+                    name="game-notation"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     ref={textareaRef}
                     value={input}
                     onChange={(event) => {
@@ -421,7 +426,7 @@ export function ImportDialog({
               ) : (
                 <div className="import-field">
                   <label
-                    htmlFor="import-username-input"
+                    htmlFor="import-player-search"
                     className="import-field-label"
                   >
                     <Globe size={14} />{' '}
@@ -434,14 +439,17 @@ export function ImportDialog({
                       aria-hidden="true"
                     />
                     <input
-                      id="import-username-input"
+                      id="import-player-search"
+                      name="player-search"
                       value={username}
                       disabled={loading}
                       onChange={(event) => setUsername(event.target.value)}
-                      type="text"
+                      type="search"
                       required
                       maxLength={50}
                       autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       placeholder={
                         tab === 'lichess'
                           ? 'e.g. DrNykterstein'

@@ -15,7 +15,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       const arrayBuffer = Response.prototype.arrayBuffer;
       Response.prototype.arrayBuffer = async function () {
         const buffer = await arrayBuffer.call(this);
-        const name = new URL(this.url, location.href).pathname.match(/\/sounds\/(\w+)\.mp3$/)?.[1];
+        const name = new URL(this.url, location.href).pathname.match(/\/sounds\/([a-z-]+)\.mp3$/)?.[1];
         if (name) requests.set(buffer, name);
         return buffer;
       };
@@ -47,7 +47,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await page.evaluate(() => new Promise(requestAnimationFrame));
       assert.deepEqual(await page.evaluate(() => window.boardSounds.played), clips);
     };
-    const loaded = () => page.waitForFunction(() => window.boardSounds.loaded.length === 4);
+    const loaded = () => page.waitForFunction(() => window.boardSounds.loaded.length === 7);
     await page.goto(base);
 
     if (mobile) {
@@ -70,7 +70,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       assert.ok(box);
       await button('Show consequence').tap();
       await button('f7 white q').waitFor();
-      await expectPlayed('start', 'capture');
+      await expectPlayed('start', 'game-end');
       await page.goBack();
       await button('More options').tap();
       assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
@@ -78,7 +78,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await page.goBack();
       assert.deepEqual(await board.boundingBox(), box);
       await button('Next move').tap();
-      await expectSilent('start', 'capture');
+      await expectSilent('start', 'game-end');
       await page.reload();
       await button('Settings').tap();
       await button('Board').tap();
@@ -112,13 +112,22 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await expectSilent(...explored);
       await button('Next line move').click();
       await expectPlayed(...explored, 'slide');
+      await importGame('[Result "1-0"]\n\n1. e4 f6 2. Qh5+ g6 1-0');
+      const check = [...explored, 'slide', 'start', 'move', 'move', 'check', 'game-end'];
+      await button('Play moves').click();
+      await expectPlayed(...check);
+
+      await importGame('[SetUp "1"]\n[FEN "8/P7/7k/8/8/8/8/7K w - - 0 1"]\n\n1. a8=Q *');
+      await button('Next move').click();
+      await expectPlayed(...check, 'start', 'promote');
+
       await importGame('1. d4 d5 *');
-      await expectPlayed(...explored, 'slide', 'start');
+      await expectPlayed(...check, 'start', 'promote', 'start');
       await page.reload();
       assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
       await expectSilent();
       await button('Next move').click();
-      await expectPlayed('capture');
+      await expectPlayed('game-end');
       await page.reload();
       await toggle.click();
       await button('Next move').click();

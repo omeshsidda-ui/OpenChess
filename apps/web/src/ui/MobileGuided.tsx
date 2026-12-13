@@ -100,11 +100,15 @@ export function MobileGuided(p: Props) {
     const strip = moveStrip.current;
     const button = strip?.querySelector<HTMLElement>('.active');
     if (!strip || !button) return;
-    const center = () =>
+    const center = () => {
+      const reduceMotion =
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.documentElement.dataset.motion === 'off';
       strip.scrollTo({
         left: button.offsetLeft - (strip.clientWidth - button.clientWidth) / 2,
-        behavior: 'auto',
+        behavior: reduceMotion ? 'instant' : 'smooth',
       });
+    };
     center();
     const observer = new ResizeObserver(center);
     observer.observe(strip);
