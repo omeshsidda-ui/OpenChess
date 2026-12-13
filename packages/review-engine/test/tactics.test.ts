@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { reviewGame } from '../src';
-import { replayLine } from '../src/coaching';
+import { moveIdea, replayLine } from '../src/coaching';
 import { tacticalIdea } from '../src/tactics';
 
 function idea(fen: string, ...moves: string[]) {
@@ -84,4 +84,15 @@ describe('board evidence for tactical lessons', () => {
     nodes[1].fen = fen;
     expect(result(['e2g3']).coach).not.toContain('forks');
   });
+});
+
+it('withholds a defensive claim when the new defender cannot legally recapture', () => {
+  const idea = (rank: string) => {
+    const fen = rank + '/8/8/8/8/1p2R3/2B5/4K3 w - - 0 1';
+    const line = replayLine(fen, ['e3e2'], 'w')!;
+    expect(line.firstBoard.attackers('c2', 'w')).toContain('e2');
+    return moveIdea(line, 'Middlegame');
+  };
+  expect(idea('k7')).toContain('covers the bishop on c2');
+  expect(idea('3kr3')).toBeUndefined();
 });

@@ -1,8 +1,7 @@
 import { Chess } from 'chess.js';
 import type { Evaluation, MoveReview, ReviewNode, ReviewReport } from './index';
-import { replayLine } from './coaching';
+import { moveIdea, replayLine } from './coaching';
 import { PIECE_NAMES } from './pieces';
-import { positionalIdea } from './position';
 import { tacticalIdea } from './tactics';
 
 type Tags = Readonly<Record<string, string>>;
@@ -45,36 +44,7 @@ function openingIdea(before: ReviewNode, node: ReviewNode) {
   const side = before.fen.split(' ')[1] === 'w' ? 'w' : 'b';
   const line = replayLine(before.fen, [node.uci], side);
   if (!line || line.firstBoard.fen() !== node.fen) return;
-  const [move] = line.events;
-  const tactic = tacticalIdea(line);
-  if (tactic) return tactic;
-  if (move.check)
-    return `${move.san} gives check. The opponent has to answer it.`;
-  if (move.captured)
-    return `${move.san} takes the ${PIECE_NAMES[move.captured]} on ${move.capturedSquare}.`;
-  if (move.piece === 'p') {
-    const centers = (['d4', 'e4', 'd5', 'e5'] as const).filter((s) =>
-      line.firstBoard.attackers(s, side).includes(move.to),
-    );
-    if (centers.length) {
-      const occupies = ['d4', 'e4', 'd5', 'e5'].includes(move.to);
-      return `The pawn on ${move.to} ${occupies ? 'occupies the center and ' : ''}controls ${centers.join(' and ')}.`;
-    }
-  }
-  const positional = positionalIdea(line, 'Opening');
-  if (positional) return positional;
-  const targets = line.firstBoard
-    .board()
-    .flat()
-    .filter(
-      (p) =>
-        p &&
-        p.color !== side &&
-        line.firstBoard.attackers(p.square, side).includes(move.to),
-    );
-  const target = targets.find((p) => p?.type !== 'k');
-  if (target)
-    return `The ${PIECE_NAMES[move.piece]} on ${move.to} attacks the ${PIECE_NAMES[target.type]} on ${target.square}.`;
+  return tacticalIdea(line) ?? moveIdea(line, 'Opening', before);
 }
 
 function prompt(
@@ -100,7 +70,7 @@ function prompt(
     if (first.check)
       return 'A check must be answered before the other side can carry out its plan.';
     if (answer.captured)
-      return `Watch the ${PIECE_NAMES[answer.piece]} on ${answer.from}. It can take the ${PIECE_NAMES[answer.captured]} on ${answer.capturedSquare} after ${first.san}.`;
+      return `After ${first.san}, the ${PIECE_NAMES[answer.piece]} on ${answer.from} can take the ${PIECE_NAMES[answer.captured]} on ${answer.capturedSquare}.`;
     return `After ${first.san}, watch how the ${PIECE_NAMES[answer.piece]} moves from ${answer.from} to ${answer.to}.`;
   }
   if (depth === 'practice')
@@ -131,14 +101,23 @@ export function narrate(
       text = openingIdea(parent, node) ?? text;
       if (node.id === opening?.last) {
         const title = opening.name ? ' in ' + opening.name : '';
-        text = [text, `Last book move${title}.`, opening.history]
+        text = [
+          opening.history
+            ? undefined
+            : text.split('. ')[0].replace(/\.?$/, '.'),
+          `Last book move${title}.`,
+          opening.history,
+        ]
           .filter(Boolean)
           .join(' ');
       }
     } else {
-      if (node.id === opening?.departure)
+      if (node.id === opening?.departure && !text.includes('. '))
         text = `This is the first move outside the opening book. ${text}`;
-      const extra = prompt(parent, move, depth);
+      const extra =
+        !text.includes('. ') &&
+        !['great', 'brilliant'].includes(move.label) &&
+        prompt(parent, move, depth);
       if (extra) text += ' ' + extra;
     }
     if (text !== move.coach) moves[node.id] = { ...move, coach: text };

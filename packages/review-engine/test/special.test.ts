@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import type { CandidateEvidence, LineScore } from '@openchess/engine-uci';
 import { reviewGame, type ReviewNode } from '../src';
-import { decisionEvidence, specialGrade } from '../src/decision';
+import { decisionEvidence, defenseGroup, specialGrade } from '../src/decision';
 
 function buildNodes(fen: string, ucis: readonly string[]): ReviewNode[] {
   const chess = new Chess(fen);
@@ -259,6 +259,12 @@ describe('specialGrade', () => {
       expect(report.moves['1'].loss).toBeGreaterThanOrEqual(10);
       expect(report.moves['2'].label).toBe('miss');
       expect(report.turningPoints).toContain('2');
+    });
+
+    it('keeps a pre-existing Black win and a new opportunity separate', () => {
+      const d = decisionEvidence(nodes, 2, candidates, 'Endgame', false, {})!;
+      expect(specialGrade(d, candidates, 20, 50)?.label).toBe('miss');
+      expect(specialGrade(d, candidates, 20, 75)).toBeUndefined();
     });
 
     it('rejects miss when White had no >= 10 win% error or Black kept > 50 cp', () => {
@@ -597,7 +603,7 @@ describe('specialGrade', () => {
       const lesson = report.moves['1'];
       expect(lesson.label).toBe('brilliant');
       expect(lesson.coach).toContain('Bxf7+ offers the bishop on f7');
-      expect(lesson.coach).toContain('If Kxf7, the engine suggests Qd3');
+      expect(lesson.coach).toContain('if Kxf7, the engine suggests Qd3');
       expect(lesson.coach).toContain('After Kh8, the engine suggests Qc4');
       expect(lesson.coach).not.toMatch(/forced|game continued/);
       expect(lesson.lines?.played?.moves).toEqual(mainPv);
@@ -673,4 +679,37 @@ describe('specialGrade', () => {
       ).toBeUndefined();
     });
   });
+});
+
+it('rejects a supposed sacrifice if the PV ignores a legal equal recapture', () => {
+  // Rxf6 can be met by Qxf6 even though the engine variation chooses Qd3.
+  const position = '6k1/5r1p/6p1/8/3Q4/8/8/4RRK1 w - - 0 1';
+  const main = ['f1f6', 'f7f6', 'd4d3', 'g8g7'];
+  const other = ['d4d3', 'g8g7'];
+  const best = line(main, 100, 4);
+  const after = new Chess(position);
+  after.move(main[0]);
+  const replies = after.moves({ verbose: true });
+  const lines = [best];
+  const seen = new Set<string>();
+  for (const reply of replies) {
+    if (reply.lan === main[1]) continue;
+    const group = defenseGroup(reply);
+    if (seen.has(group)) continue;
+    seen.add(group);
+    lines.push(line([main[0], reply.lan], 100, 4));
+  }
+  const data = makeEvidence(
+    position,
+    best,
+    best,
+    line(other, 0, 4),
+    {
+      best: line(main, 100, 3),
+      played: line(main, 100, 3),
+      runnerUp: line(other, 0, 3),
+    },
+    { count: replies.length, lines },
+  );
+  expect(gradeDirect(position, main[0], data, 0)).toBeUndefined();
 });

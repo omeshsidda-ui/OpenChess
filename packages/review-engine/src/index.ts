@@ -2,13 +2,13 @@ import { positionalIdea } from './position';
 import { intermediateCheck } from './combinations';
 import { criticalLesson } from './critical';
 import { gameRating } from './performance';
-import { ordinaryGrade } from './grading';
+import { decisionGrade, winPercent } from './grading';
 import { Chess, type Color } from 'chess.js';
 import type { CandidateEvidence } from '@openchess/engine-uci';
 import { decisionEvidence, specialGrade } from './decision';
 import { average, moveAccuracy, phaseScores, decisionPhases } from './phases';
 import { tacticalIdea } from './tactics';
-import { buildLossCoaching, replayLine } from './coaching';
+import { buildLossCoaching, moveIdea, replayLine } from './coaching';
 import { drawingDefense } from './drawing-defense';
 
 export { refinementRoots } from './decision';
@@ -57,9 +57,8 @@ export type MoveReview = {
   coach: string;
   bestMove: string | null;
   lines?: CoachingLines;
-  /** Expected win percentage points lost, from the mover's perspective. */ loss:
-    | number
-    | null;
+  /** Expected win percentage points lost, from the mover's perspective. */
+  loss: number | null;
 };
 export type ReviewReport = {
   rating?: ReturnType<typeof gameRating>;
@@ -82,8 +81,7 @@ function score(e: Evaluation | undefined, fen: string): number | null {
       return null;
     }
   }
-  if (e.cp !== null && Number.isFinite(e.cp))
-    return 100 / (1 + Math.exp(-0.00368208 * e.cp));
+  if (e.cp !== null && Number.isFinite(e.cp)) return winPercent(e.cp);
   return null;
 }
 function play(chess: Chess, uci: string): boolean {
@@ -114,6 +112,23 @@ function legalPV(
     return null;
   }
 }
+function verifiedMateAgainst(current: Evaluation, fen: string, mover: Color) {
+  const { mate, pv } = current;
+  if (
+    !mate ||
+    mate * (mover === 'w' ? 1 : -1) >= 0 ||
+    current.cp !== null ||
+    pv.length !== 2 * Math.abs(mate) - 1
+  )
+    return false;
+  const reply = legalPV(fen, pv);
+  return (
+    reply?.moves.length === pv.length &&
+    reply.board.isCheckmate() &&
+    reply.board.turn() === mover
+  );
+}
+
 function sanFor(fen: string, uci: string): string {
   try {
     return new Chess(fen).move({
@@ -185,7 +200,20 @@ export function reviewGame(
           : score(paired ? candidate : current, after.fen);
     const defense = after.uci && drawingDefense(before.fen, after.uci);
     const legal = legalPV(before.fen, prior?.pv ?? []);
-    const bestMove = (defense && defense.bestMove) || legal?.moves[0] || null;
+    // A deeper child can disprove a shallow top choice. Never recommend
+    // that same move as a fix when the verified reply ends in mate.
+    const refuted =
+      prior?.mate === null &&
+      beforeScore !== null &&
+      (mover === 'w' ? beforeScore : 100 - beforeScore) > winPercent(-180) &&
+      after.uci === legal?.moves[0] &&
+      current &&
+      current.depth > prior.depth &&
+      verifiedMateAgainst(current, after.fen, mover);
+    const bestMove =
+      (defense && defense.bestMove) ||
+      (refuted ? null : legal?.moves[0]) ||
+      null;
     const evidence =
       tags &&
       prior?.candidates &&
@@ -210,6 +238,10 @@ export function reviewGame(
       after.uci === bestMove &&
       (current.mate !== null || current.depth >= evidence.best.line.depth) &&
       (mover === 'w' ? childScore : 100 - childScore) < 35;
+    const previous = nodes[i - 2];
+    const earlier = previous && score(evaluations[previous.id], previous.fen);
+    const moverScore = (white: number | null) =>
+      white == null || mover === 'w' ? white : 100 - white;
     const judgment =
       evidence &&
       prior?.candidates &&
@@ -220,7 +252,12 @@ export function reviewGame(
       prior.depth === evidence.best.line.depth &&
       prior.cp === evidence.best.line.cp &&
       prior.mate === evidence.best.line.mate
-        ? specialGrade(evidence, prior.candidates, opponentLoss)
+        ? specialGrade(
+            evidence,
+            prior.candidates,
+            opponentLoss,
+            moverScore(earlier),
+          )
         : undefined;
     const special = judgment?.label;
     const equalChoice = special === 'best';
@@ -246,12 +283,20 @@ export function reviewGame(
               ) / 100,
             );
     const teachable = loss !== null && loss >= 5 && !isBest;
-    const reply = teachable
-      ? legalPV(after.fen, paired ? candidate.pv.slice(1) : (current?.pv ?? []))
-      : null;
+    const replyMoves = teachable
+      ? paired
+        ? candidate.pv.slice(1)
+        : (current?.pv ?? [])
+      : [];
+    const reply = teachable ? legalPV(after.fen, replyMoves) : null;
+    const remaining = moverScore(afterScore);
     const missedMate =
       teachable &&
       loss >= 7 &&
+      remaining !== null &&
+      remaining < winPercent(180) &&
+      remaining > winPercent(-180) &&
+      prior?.pv.length === 1 &&
       legal?.moves.length === 1 &&
       legal.board.isCheckmate() &&
       !reply?.board.isCheckmate() &&
@@ -261,11 +306,16 @@ export function reviewGame(
         ? 'book'
         : loss === null
           ? 'unscored'
-          : special && (special !== 'miss' || loss >= 7)
+          : special &&
+              (special !== 'miss' ||
+                (loss >= 7 &&
+                  after.id !== mateDecision &&
+                  remaining !== null &&
+                  remaining < winPercent(180)))
             ? special
             : missedMate
               ? 'miss'
-              : ordinaryGrade(loss, isBest);
+              : decisionGrade(loss, isBest, remaining);
     if (loss !== null && label !== 'book' && !forced) {
       losses[mover].push(loss);
       if (label === 'brilliant' || label === 'great')
@@ -273,27 +323,38 @@ export function reviewGame(
       if (loss >= 7) turning.push({ id: after.id, loss, index: i });
     }
     const lesson = (() => {
-      if (forced || defense) return;
-      if (evidence && judgment && label === judgment.label)
+      if (forced || defense || after.id === mateDecision) return;
+      if (evidence && judgment && (label === 'great' || label === 'brilliant'))
         return criticalLesson(evidence, judgment, nodes[i + 1]?.fen);
-      // Run the extra replay once the analysis pass has completed.
+      // Only use a continuation rooted at the played move, never the
+      // recommendation's reply grafted onto a different position.
+      if (!tags || !after.uci || !['best', 'good', 'excellent'].includes(label))
+        return;
+      const top = after.uci === bestMove;
+      if (top && legal?.moves.length !== prior?.pv.length) return;
+      const pv = top
+        ? legal!.moves
+        : paired
+          ? candidate.pv
+          : [after.uci, ...(current?.pv ?? [])];
+      const replay = replayLine(before.fen, pv, mover);
       if (
-        !tags ||
-        label !== 'best' ||
-        equalChoice ||
-        !legal?.moves.length ||
-        legal.moves.length !== prior?.pv.length
+        replay?.firstBoard.fen() !== after.fen ||
+        replay.events.length !== pv.length
       )
         return;
-      const replay = replayLine(before.fen, legal.moves, mover);
-      if (replay?.firstBoard.fen() !== after.fen) return;
-      const coach =
+      const tactic =
         intermediateCheck(replay, nodes[i - 2]?.fen, before.uci) ??
-        tacticalIdea(replay) ??
-        positionalIdea(replay, phases.get(after.id)!);
+        tacticalIdea(replay);
+      const coach = tactic ?? moveIdea(replay, phases.get(after.id)!, before);
       if (!coach) return;
       const line: CoachingLine | undefined =
-        legal.moves.length > 1
+        top &&
+        legal &&
+        legal.moves.length > 1 &&
+        (tactic ||
+          replay.finalBoard.isCheckmate() ||
+          positionalIdea(replay, phases.get(after.id)!))
           ? {
               moves: legal.moves,
               source: legal.board.isCheckmate() ? 'checkmate' : 'engine',
@@ -305,10 +366,12 @@ export function reviewGame(
       lesson?.coach ??
       (() => {
         if (forced && label !== 'book')
-          return 'This was the only legal move. It does not affect accuracy.';
+          return `${after.san} is the only legal move.`;
         if (defense) return defense.explanation;
         if (after.id === mateDecision)
-          return `This allows checkmate in one. The game continued with ${nodes[i + 1].san}.`;
+          return isBest
+            ? `${nodes[i + 1].san} delivers checkmate even after ${after.san}.`
+            : `This allows checkmate in one, and the game continued with ${nodes[i + 1].san}.`;
         switch (label) {
           case 'brilliant':
             return 'You offered material and the engine found compensation even if your opponent accepts.';
@@ -331,8 +394,12 @@ export function reviewGame(
               beforeFen: before.fen,
               afterFen: after.fen,
               mover,
-              lineMoves: legal?.moves ?? [],
-              replyMoves: reply?.moves ?? [],
+              lineMoves:
+                !refuted && legal && legal.moves.length === prior?.pv.length
+                  ? legal.moves
+                  : [],
+              replyMoves:
+                reply?.moves.length === replyMoves.length ? reply.moves : [],
               bestSan: bestMove ? sanFor(before.fen, bestMove) : null,
             });
         }
@@ -359,6 +426,7 @@ export function reviewGame(
           };
         }
         if (
+          !refuted &&
           legal?.moves.length &&
           (legal.moves.length > 1 || legal.board.isGameOver())
         ) {

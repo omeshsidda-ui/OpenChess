@@ -38,7 +38,7 @@ describe('factual loss coaching', () => {
         '4': ev(160, ['f3e5', 'd7d6']),
       });
       expect(report.moves['4'].coach).toBe(
-        'The engine line captures the pawn on e5 with Nxe5. Consider Nc6 instead.',
+        'White can play Nxe5, which captures the pawn on e5. Consider Nc6 instead.',
       );
     });
 
@@ -53,36 +53,30 @@ describe('factual loss coaching', () => {
         '1': ev(0, ['d8a5', 'c2c3', 'a5e5']),
       });
       expect(report.moves['1'].coach).toBe(
-        'The engine line plays Qa5+ with check, then captures the knight on e5 with Qxe5. Consider Nf3 instead.',
+        'This allows Qa5+, and after c3, Qxe5 takes the knight on e5. Consider Nf3 instead.',
       );
     });
 
     it('skips an equal immediate trade and highlights the actual material won later in the PV', () => {
       // White plays 1. g3?? allowing 1... Bxc3+ 2. bxc3 Qxa1+
-      const nodes = game(
-        ['g2g3'],
-        '4k3/8/8/q7/1b6/2N5/1P4PP/R3K3 w Q - 0 1',
-      );
+      const nodes = game(['g2g3'], '4k3/8/8/q7/1b6/2N5/1P4PP/R3K3 w Q - 0 1');
       const report = reviewGame(nodes, {
         '0': ev(50, ['a1b1']),
         '1': ev(-500, ['b4c3', 'b2c3', 'a5a1']),
       });
       expect(report.moves['1'].coach).toBe(
-        'The engine line plays Bxc3+ with check, then captures the rook on a1 with Qxa1+. Consider Rb1 instead.',
+        'This allows Bxc3+, and after bxc3, Qxa1+ takes the rook on a1. Consider Rb1 instead.',
       );
     });
 
     it('detects pawn promotion in the opponent PV', () => {
-      const nodes = game(
-        ['b1a1'],
-        '8/8/8/8/8/5k2/6p1/1K6 w - - 0 1',
-      );
+      const nodes = game(['b1a1'], '8/8/8/8/8/5k2/6p1/1K6 w - - 0 1');
       const report = reviewGame(nodes, {
         '0': ev(-50, ['b1c2']),
         '1': ev(-900, ['g2g1q']),
       });
       expect(report.moves['1'].coach).toBe(
-        'The engine line promotes a pawn with g1=Q+. Consider Kc2 instead.',
+        'This lets the pawn promote with g1=Q+. Consider Kc2 instead.',
       );
     });
 
@@ -133,7 +127,7 @@ describe('factual loss coaching', () => {
         '4k3/8/8/4n3/8/5N2/PPPPPPPP/RNBQKB1R w KQ - 0 1',
       );
       const capReport = reviewGame(capNodes, {
-        '0': ev(320, ['f3e5', 'd7d6']),
+        '0': ev(320, ['f3e5', 'e8d8']),
         '1': ev(0, ['e5c6']),
       });
       expect(capReport.moves['1'].coach).toBe(
@@ -159,7 +153,7 @@ describe('factual loss coaching', () => {
         '4k3/8/8/8/8/8/PPPP1PPP/RNBQKB1R w KQ - 0 1',
       );
       const checkReport = reviewGame(checkNodes, {
-        '0': ev(120, ['f1b5', 'c7c6']),
+        '0': ev(120, ['f1b5', 'e8d8']),
         '1': ev(0, ['g8f6']),
       });
       expect(checkReport.moves['1'].coach).toBe(
@@ -175,9 +169,7 @@ describe('factual loss coaching', () => {
         '0': ev(120, ['e1g1', 'e8d7']),
         '1': ev(0, ['e8d7']),
       });
-      expect(castleReport.moves['1'].coach).toBe(
-        'Consider castling with O-O.',
-      );
+      expect(castleReport.moves['1'].coach).toBe('Consider castling with O-O.');
     });
 
     it('reports check with a simultaneous attack on another piece and multi-target non-check threats', () => {
@@ -219,13 +211,13 @@ describe('factual loss coaching', () => {
         '1': ev(0, ['e8d7']),
       });
       expect(report.moves['1'].coach).toBe(
-        'Consider Bb5+ with check, leading to Bxc6+ capturing the knight on c6.',
+        'Try Bb5+. If Nc6, Bxc6+ takes the knight on c6.',
       );
 
       // Missed threat in best PV: Bg5 threatening Black's queen on d8
       const threatNodes = game(
         ['h2h3'],
-        '3qk3/5p2/8/8/8/8/PPP1PPPP/RNBQKB1R w KQ - 0 1',
+        '3qk3/5p2/8/8/8/5N2/PPP1PPPP/RNBQKB1R w KQ - 0 1',
       );
       const threatReport = reviewGame(threatNodes, {
         '0': ev(120, ['c1g5', 'f7f6']),

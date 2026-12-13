@@ -1,5 +1,5 @@
 import type { Decision, Judgment } from './decision';
-import { replayLine, type LineReplay } from './coaching';
+import { moveIdea, replayLine, type LineReplay } from './coaching';
 import { PIECE_NAMES } from './pieces';
 import { tacticalIdea } from './tactics';
 import type { CoachingLine } from './index';
@@ -57,21 +57,25 @@ export function criticalLesson(
     const offer = `${first.san} offers the ${PIECE_NAMES[take.captured]} on ${take.capturedSquare}.`;
     const forced = main.firstBoard.moves().length === 1;
     const condition = forced ? `${take.san} is forced and` : `If ${take.san},`;
-    // Keep the deeper search separate from the four-ply offer audit.
-    const decline =
-      judgment.decline && replayLine(d.parentFen, judgment.decline.pv, d.mover);
-    const contrast = defense && defense.uci !== take.uci ? main : decline;
-    const response = contrast?.events[1];
-    const comparison =
-      response && contrast && contrast.events[2]
-        ? contrast === main
-          ? ` The engine prefers ${response.san}, when ${continuation(contrast)}.`
-          : ` After ${response.san}, ${continuation(contrast)}.`
-        : '';
     const played =
-      actual && !forced ? ` The game continued with ${actual.san}.` : '';
+      actual && !forced && actual.uci !== take.uci
+        ? ` The game continued with ${actual.san}.`
+        : '';
+    const idea = `${condition} ${continuation(example)}.`;
+    const decline =
+      !actual &&
+      judgment.decline &&
+      replayLine(d.parentFen, judgment.decline.pv, d.mover);
+    const contrast =
+      decline && decline.events[2] && !forced
+        ? ` After ${decline.events[1].san}, ${continuation(decline)}.`
+        : '';
+
     return {
-      coach: `${offer} ${condition} ${continuation(example)}.${comparison}${played}`,
+      coach:
+        played || contrast
+          ? `${offer.slice(0, -1)} — ${idea.replace(/^If /, 'if ')}${played || contrast}`
+          : `${offer} ${idea}`,
       line: demonstration(example),
     };
   }
@@ -83,22 +87,18 @@ export function criticalLesson(
     ? `${alternative.san} allows ${reply.san}${reply.captured ? ' taking the ' + PIECE_NAMES[reply.captured] + ' on ' + reply.capturedSquare : ''}`
     : `The engine rates ${alternative.san} lower`;
   const mainMate = main.finalBoard.isCheckmate();
-  const tactic = tacticalIdea(main);
+  const tactic = tacticalIdea(main) ?? moveIdea(main, d.phase);
   const idea =
     mainMate && main.events.length <= 6
-      ? `${first.check && tactic ? tactic + ' ' : ''}${first.san} leads to mate in this line — ${main.events
+      ? `${first.san} leads to mate in this line — ${main.events
           .slice(1)
           .map((e) => e.san)
           .join(' ')}.`
       : reply?.captured && reply.capturedSquare === first.from
         ? `${first.san} moves the ${PIECE_NAMES[first.piece]} off ${first.from}.`
-        : (tactic ?? `${first.san} is the engine’s clear first choice.`);
-  const played =
-    actual && actual.uci !== defense?.uci
-      ? ` The game continued with ${actual.san}.`
-      : '';
+        : (tactic ?? `${first.san} is the key move here.`);
   return {
-    coach: `${idea}${played} ${comparison}.`,
+    coach: idea.includes('. ') ? idea : `${idea} ${comparison}.`,
     line: defense ? demonstration(main) : undefined,
   };
 }

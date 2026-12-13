@@ -46,6 +46,9 @@ export function intermediateCheck(
     !first.check ||
     !take?.captured ||
     take.from === first.to ||
+    first.isCastle ||
+    reply.isCastle ||
+    take.capturedSquare !== take.to ||
     reply.to === take.to ||
     previousMove.slice(2, 4) !== take.to
   )
@@ -63,7 +66,7 @@ export function intermediateCheck(
       .some((m) => m.lan === take.uci)
   )
     return;
-  return `Instead of recapturing on ${take.to} immediately, ${first.san} gives an intermediate check. After ${reply.san}, ${take.san} recaptures the ${PIECE_NAMES[take.captured]}.`;
+  return `${first.san} slips in an intermediate check before taking back on ${take.to}. After ${reply.san}, ${take.san} recaptures the ${PIECE_NAMES[take.captured]}.`;
 }
 
 export function kingDecoy(line: LineReplay) {
@@ -73,6 +76,7 @@ export function kingDecoy(line: LineReplay) {
     reply.piece !== 'k' ||
     reply.capturedSquare !== first.to ||
     first.promotion ||
+    first.piece === 'p' ||
     first.isCastle
   )
     return;
@@ -82,5 +86,5 @@ export function kingDecoy(line: LineReplay) {
     .moves({ square: finish.from, verbose: true })
     .find((m) => m.lan === finish.uci);
   if (immediate?.san.endsWith('#')) return;
-  return `${first.san} offers the ${PIECE_NAMES[first.piece]} as a decoy. If ${reply.san}, the king lands on ${reply.to} and ${finish.san} gives checkmate.`;
+  return `${first.san} offers the ${PIECE_NAMES[first.piece]} as a decoy. If the king takes with ${reply.san}, ${finish.san} delivers checkmate.`;
 }

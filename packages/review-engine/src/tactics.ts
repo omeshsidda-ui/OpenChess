@@ -107,7 +107,8 @@ function pinnedPiece(
 export function tacticalIdea(line: LineReplay): string | undefined {
   const { firstBoard: board, events } = line;
   const [first, reply, capture] = events;
-  if (first.checkmate) return matePattern(board) ?? 'That is checkmate.';
+  if (first.checkmate)
+    return matePattern(board) ?? `${first.san} is checkmate.`;
   if (board.isStalemate())
     return 'This leaves no legal move and no check, so the game ends in stalemate.';
   if (board.isGameOver() || first.isCastle) return;
@@ -151,6 +152,8 @@ export function tacticalIdea(line: LineReplay): string | undefined {
     capture?.captured &&
     capture.captured !== 'p' &&
     capture.from !== first.to &&
+    !reply.isCastle &&
+    line.startBoard.get(capture.from)?.type === capture.piece &&
     'brq'.includes(capture.piece) &&
     reply.to !== capture.to &&
     line.startBoard.get(capture.to)?.type === capture.captured &&
@@ -165,10 +168,16 @@ export function tacticalIdea(line: LineReplay): string | undefined {
   if (type === 'k' || !line.firstMoveSafe) return;
   const targets = threatenedTargets(board, first.to, first.side, type);
   if (targets.length >= 2) {
-    const answer =
-      reply?.capturedSquare === first.to
-        ? ` The reply ${reply.san} takes the ${PIECE_NAMES[type]}.`
-        : '';
-    return `The ${PIECE_NAMES[type]} forks ${formatTargets(targets)}.${answer}`;
+    const taken =
+      capture?.captured &&
+      capture.from === first.to &&
+      targets.some(
+        (t) =>
+          t.square === capture.capturedSquare && t.type === capture.captured,
+      );
+    const result = taken
+      ? ` After ${reply.san}, ${capture.san} takes the ${PIECE_NAMES[capture.captured!]}.`
+      : '';
+    return `The ${PIECE_NAMES[type]} forks ${formatTargets(targets)}.${result}`;
   }
 }

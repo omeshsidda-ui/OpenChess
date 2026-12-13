@@ -289,3 +289,54 @@ it('uses FEN move numbers and remaining material for phase accuracy and excludes
   const end = game(['a2a3'], '4k3/8/8/8/8/8/P7/4K3 w - - 0 1');
   expect(reviewGame(end, scores).phases[0].phase).toBe('Endgame');
 });
+
+it('withdraws a shallow top move if a deeper reply proves mate, never on an incomplete line', () => {
+  const nodes = game(['f2f3', 'e7e5', 'g2g4']);
+  const root = { ...ev(0, ['g2g4']), depth: 6 };
+  const grade = (pv: string[]) =>
+    reviewGame(nodes, {
+      2: root,
+      3: ev(null, pv, -1),
+    }).moves['3'];
+  expect(grade(['d8h4'])).toMatchObject({
+    label: 'blunder',
+    loss: 50,
+    bestMove: null,
+  });
+  expect(grade(['d8h4']).lines?.alternative).toBeUndefined();
+  expect(grade(['d8h4', 'a2a3']).label).toBe('best');
+  expect(grade(['b8c6']).label).toBe('best');
+});
+
+it('distinguishes missing mate from keeping a clear win or throwing the game away', () => {
+  const nodes = game(['f2f3', 'e7e5', 'g2g4', 'b8c6']);
+  const result = (cp: number) =>
+    reviewGame(nodes, {
+      3: ev(null, ['d8h4'], -1),
+      4: ev(cp, ['b1c3']),
+    }).moves['4'];
+  expect(result(-250).label).toBe('mistake');
+  expect(result(0).label).toBe('miss');
+  expect(result(260).label).toBe('blunder');
+});
+
+it('does not invent a recapture after a pawn push or narrate an invalid PV suffix', () => {
+  const nodes = game(['e2e4', 'd7d5', 'e4d5', 'd8d5']);
+  const report = reviewGame(
+    nodes,
+    {
+      2: ev(0, ['e4d5', 'd8d5']),
+      3: ev(0, ['d8d5']),
+      4: ev(0),
+    },
+    undefined,
+    {},
+  );
+  expect(report.moves['3'].coach).not.toContain('recapture');
+  expect(report.moves['4'].coach).toContain('recapture');
+  const invalid = reviewGame(nodes, {
+    1: ev(-100, ['d7d6']),
+    2: ev(300, ['e4d5', 'a1a1']),
+  });
+  expect(invalid.moves['2'].coach).not.toContain('captures');
+});

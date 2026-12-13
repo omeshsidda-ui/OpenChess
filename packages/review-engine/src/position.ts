@@ -57,14 +57,14 @@ export function positionalIdea(line: LineReplay, phase: Phase) {
     ) {
       const promotion = to[0] + (side === 'w' ? '8' : '1');
       const steps = Math.abs(rank(to) - Number(promotion[1]));
-      return `The passed pawn on ${to} is ${steps} ${steps === 1 ? 'square' : 'squares'} from ${promotion}. There are no opposing pawns ahead on its file or the neighboring files.`;
+      return `The passed pawn on ${to} is ${steps} ${steps === 1 ? 'square' : 'squares'} from ${promotion}.`;
     }
     const connected = own.find(
       (p) =>
         p !== to && Math.abs(file(p) - file(to)) === 1 && rank(p) === rank(to),
     );
     if (connected && !move.captured)
-      return `The pawns on ${to} and ${connected} now stand side by side. Together they control the squares directly ahead of both pawns.`;
+      return `The pawns on ${to} and ${connected} now stand side by side.`;
   }
   if (move.captured) return;
   if (
@@ -86,7 +86,7 @@ export function positionalIdea(line: LineReplay, phase: Phase) {
       const middle = (String.fromCharCode((file(to) + file(theirKing)) / 2) +
         (rank(to) + rank(theirKing)) / 2) as Square;
       if (!board.get(middle))
-        return `The kings face each other across ${middle}. The other side must move first. This is direct opposition.`;
+        return `The kings face each other across ${middle}. You have the direct opposition.`;
     }
     const passer = enemy.find(
       (p) =>

@@ -58,7 +58,7 @@ export function defenderIdea(line: LineReplay) {
   ) {
     const other = first.captured && recaptures(line.startBoard, first);
     if (other?.length === 1 && other[0] === guard)
-      return `The ${name} on ${guard} is overloaded. It cannot recapture on both ${first.to} and ${capture.to}. ${finish}`;
+      return `The ${name} on ${guard} is overloaded and cannot recapture on both ${first.to} and ${capture.to}. ${finish}`;
     return `${first.san} draws the ${name} away from its defense of ${capture.to} in this line. ${finish}`;
   }
   // Prove the interposition itself blocks the ray, independently of
@@ -148,6 +148,8 @@ export function preventionIdea(best: LineReplay, punishment: LineReplay) {
   const recapture = alternative
     .moves({ verbose: true })
     .find((m) => m.to === take.to && m.captured);
+  if (recapture?.san === capture.san)
+    return `After ${choice.san}, the ${PIECE_NAMES[recapture.piece]} can take back on ${take.to}.`;
   if (recapture)
-    return `${choice.san} adds a defense. If ${capture.san}, ${recapture.san} recaptures.`;
+    return `${choice.san} adds a defense so that ${recapture.san} recaptures after ${capture.san}.`;
 }

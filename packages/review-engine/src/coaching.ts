@@ -1,7 +1,8 @@
 import { positionalIdea } from './position';
+import type { ReviewNode } from './index';
 import type { Phase } from './phases';
 import { matePattern, kingDecoy } from './combinations';
-import { defenderIdea, trappedIdea, preventionIdea } from './defenders';
+import { preventionIdea } from './defenders';
 import {
   tacticalIdea,
   threatenedTargets,
@@ -54,19 +55,17 @@ function materialBalance(board: Chess, perspective: Color): number {
   return total;
 }
 
-function isPieceHangingAfterMove(
-  boardAfter: Chess,
-  square: Square,
-  moverColor: Color,
-  pieceType: PieceSymbol,
-): boolean {
-  const oppMoves = boardAfter
-    .moves({ verbose: true })
-    .filter((move) => move.to === square);
-  if (oppMoves.length === 0) return false;
-  if (boardAfter.attackers(square, moverColor).length === 0) return true;
-  const movedValue = PIECE_VALUES[pieceType];
-  return oppMoves.some((move) => PIECE_VALUES[move.piece] < movedValue);
+// A geometric defender can be pinned. Only a legal recapture counts.
+function canLosePiece(board: Chess, square: Square, piece: PieceSymbol) {
+  if (!board.isAttacked(square, board.turn())) return false;
+  return board.moves({ verbose: true }).some((take) => {
+    if (!take.captured || take.to !== square) return false;
+    if (PIECE_VALUES[take.piece] < PIECE_VALUES[piece] || take.promotion)
+      return true;
+    return !new Chess(take.after)
+      .moves({ verbose: true })
+      .some((m) => m.captured && m.to === square);
+  });
 }
 
 /** Replay legal UCI moves from `startFen` and record exact board outcomes. */
@@ -132,14 +131,8 @@ export function replayLine(
 
     const first = events[0];
     const firstMoveSafe =
-      events.length === 1
-        ? !isPieceHangingAfterMove(
-            firstBoard,
-            first.to,
-            perspective,
-            first.promotion ?? first.piece,
-          )
-        : !(events[1].to === first.to && netGain < 0);
+      events[1]?.capturedSquare !== first.to &&
+      !canLosePiece(firstBoard, first.to, first.promotion ?? first.piece);
 
     return {
       events,
@@ -160,7 +153,9 @@ function featuredCapture(
   perspective: Color,
 ): ReplayEvent | null {
   let best: ReplayEvent | null = null;
-  for (const event of events) {
+  // Keep the explanation local. A remote capture often belongs to a
+  // different exchange, or even a piece that has not reached that square yet.
+  for (const event of events.slice(0, 3)) {
     if (event.side !== perspective || !event.captured) continue;
     const next = events[event.ply + 1];
     const immediatelyTraded =
@@ -197,7 +192,7 @@ function describeReplyCheck(
 }
 
 /**
- * Produce concise, factual coaching for a move that lost >= 3 percentage points,
+ * Produce concise, factual coaching for a move that lost >= 5 percentage points,
  * relying strictly on verified legal PV replays and board state.
  */
 export function buildLossCoaching(params: {
@@ -213,6 +208,7 @@ export function buildLossCoaching(params: {
   const opponent: Color = mover === 'w' ? 'b' : 'w';
   const line = replayLine(beforeFen, lineMoves, mover);
   const reply = replayLine(afterFen, replyMoves, opponent);
+  const opponentName = opponent === 'w' ? 'White' : 'Black';
   const recSuffix = bestSan ? ` Consider ${bestSan} instead.` : '';
 
   // 1. Verified checkmate in the opponent's reply PV or the missed best PV.
@@ -222,11 +218,21 @@ export function buildLossCoaching(params: {
     reply.finalBoard.turn() === mover
   ) {
     const decoy = kingDecoy(reply);
-    if (decoy) return `This allows checkmate in the engine line. ${decoy}`;
+    if (decoy) return decoy;
     const pattern = matePattern(reply.finalBoard);
     if (pattern)
-      return `This allows checkmate in the line beginning ${reply.events[0].san}. ${pattern}`;
-    return `This allows checkmate in the engine line beginning ${reply.events[0].san}.`;
+      return `After ${reply.events[0].san}, this line ends in ${pattern[0].toLowerCase()}${pattern.slice(1)}`;
+    const [start, answer, finish] = reply.events;
+    if (start.checkmate)
+      return `This allows checkmate with ${start.san}.${recSuffix}`;
+    if (finish?.checkmate)
+      return `After ${start.san}, ${answer.san} runs into checkmate with ${finish.san}.${recSuffix}`;
+    if (reply.events.length <= 7)
+      return `This lets ${opponentName} play ${start.san}. Checkmate follows in the line ${reply.events
+        .slice(1)
+        .map((e) => e.san)
+        .join(' ')}.`;
+    return `This lets ${opponentName} start a mating attack with ${start.san}. In this line, ${reply.events.at(-1)!.san} delivers checkmate.`;
   }
   if (
     line &&
@@ -236,14 +242,17 @@ export function buildLossCoaching(params: {
     const decoy = kingDecoy(line);
     if (decoy) return decoy;
     const pattern = matePattern(line.finalBoard);
-    if (pattern) return `Consider ${line.events[0].san}. ${pattern}`;
-    return `The engine line beginning ${line.events[0].san} leads to checkmate.`;
+    if (pattern)
+      return `The line starting with ${line.events[0].san} ends in ${pattern[0].toLowerCase()}${pattern.slice(1)}`;
+    return line.events[0].checkmate
+      ? `${line.events[0].san} was checkmate in one.`
+      : `Look for ${line.events[0].san}. In this line, ${line.events.at(-1)!.san} delivers checkmate.`;
   }
 
   // 2. A tactic in the recommended line, without assuming a forced gain.
   if (line && line.firstMoveSafe && line.worstCaseNetGain >= 0) {
     const idea = tacticalIdea(line);
-    if (idea) return `Consider ${line.events[0].san}. ${idea}`;
+    if (idea) return recommend(line.events[0], idea);
   }
 
   // 3. Verified material loss demonstrated in the opponent's PV (also relative to beforeFen).
@@ -258,31 +267,40 @@ export function buildLossCoaching(params: {
     }
 
     if (gainFromBefore > 0) {
-      const tactic = defenderIdea(reply) ?? trappedIdea(reply);
-      if (tactic)
-        return `This allows ${reply.events[0].san}. ${tactic}${recSuffix}`;
+      const tactic = tacticalIdea(reply);
+      if (tactic && params.phase) {
+        const opener = reply.events[0].san;
+        return tactic.startsWith(opener + ' ')
+          ? tactic
+          : `Watch out for ${opener}. ${tactic.split('. ')[0].replace(/\.$/, '')}.`;
+      }
       const cap = featuredCapture(reply.events, opponent);
       if (cap?.captured) {
         const sq = cap.capturedSquare ?? cap.to;
         if (cap.ply === 0) {
+          const [, answer, follow] = reply.events;
+          if (
+            answer?.captured &&
+            follow?.check &&
+            follow.captured &&
+            follow.to !== answer.to
+          )
+            return `This allows ${cap.san}, and after ${answer.san}, ${follow.san} takes the ${PIECE_NAMES[follow.captured]} with check.${recSuffix}`;
           const prevention =
             params.phase && line && preventionIdea(line, reply);
-          return `The engine line captures the ${PIECE_NAMES[cap.captured]} on ${sq} with ${cap.san}.${prevention ? ' ' + prevention : recSuffix}`;
+          return `${opponentName} can play ${cap.san}, which captures the ${PIECE_NAMES[cap.captured]} on ${sq}.${prevention ? ' ' + prevention : recSuffix}`;
         }
         const opener = reply.events[0];
-        if (opener.check) {
-          return `The engine line plays ${opener.san} with check, then captures the ${PIECE_NAMES[cap.captured]} on ${sq} with ${cap.san}.${recSuffix}`;
-        }
-        return `The engine line begins ${opener.san} and captures the ${PIECE_NAMES[cap.captured]} on ${sq} with ${cap.san}.${recSuffix}`;
+        return `This allows ${opener.san}, and after ${reply.events[1].san}, ${cap.san} takes the ${PIECE_NAMES[cap.captured]} on ${sq}.${recSuffix}`;
       }
       const promo = reply.events.find(
         (event) => event.side === opponent && event.promotion,
       );
       if (promo) {
         if (promo.ply === 0) {
-          return `The engine line promotes a pawn with ${promo.san}.${recSuffix}`;
+          return `This lets the pawn promote with ${promo.san}.${recSuffix}`;
         }
-        return `The engine line begins ${reply.events[0].san} and promotes with ${promo.san}.${recSuffix}`;
+        return `After ${reply.events[0].san}, the pawn promotes with ${promo.san} in this line.${recSuffix}`;
       }
     }
   }
@@ -294,12 +312,17 @@ export function buildLossCoaching(params: {
     if (cap?.captured) {
       const sq = cap.capturedSquare ?? cap.to;
       if (cap.ply === 0) {
+        const [, answer, follow] = line.events;
+        if (
+          answer?.captured &&
+          follow?.check &&
+          follow.captured &&
+          follow.to !== answer.to
+        )
+          return `Try ${opener.san}. If ${answer.san}, ${follow.san} takes the ${PIECE_NAMES[follow.captured]} with check.`;
         return `Consider ${opener.san}, which captures the ${PIECE_NAMES[cap.captured]} on ${sq}.`;
       }
-      if (opener.check) {
-        return `Consider ${opener.san} with check, leading to ${cap.san} capturing the ${PIECE_NAMES[cap.captured]} on ${sq}.`;
-      }
-      return `Consider ${opener.san}, which leads to ${cap.san} capturing the ${PIECE_NAMES[cap.captured]} on ${sq}.`;
+      return `Try ${opener.san}. If ${line.events[1].san}, ${cap.san} takes the ${PIECE_NAMES[cap.captured]} on ${sq}.`;
     }
     const promo = line.events.find(
       (event) => event.side === mover && event.promotion,
@@ -353,13 +376,178 @@ export function buildLossCoaching(params: {
       return `Consider ${first.san}, threatening the ${PIECE_NAMES[nonKing[0].type]} on ${nonKing[0].square}.`;
     }
     const positional = params.phase && positionalIdea(line, params.phase);
-    if (positional) return `Consider ${first.san}. ${positional}`;
+    if (positional) return recommend(first, positional);
     if (first.isCastle) {
       return `Consider castling with ${first.san}.`;
     }
   }
 
+  if (params.phase && line) {
+    const [first, answer, follow] = line.events;
+    if (answer && follow)
+      return `Try ${first.san} instead. If ${answer.san}, follow up with ${follow.san}.`;
+    if (answer) return `Try ${first.san} and be ready for ${answer.san}.`;
+  }
   return bestSan
     ? `Consider ${bestSan}, the engine’s preferred move.`
     : 'This move worsens the position according to the engine.';
+}
+
+function recommend(move: ReplayEvent, idea: string) {
+  if (idea.startsWith(move.san + ' ')) return idea;
+  return `Consider ${move.san}. ${idea.split('. ')[0].replace(/\.$/, '')}.`;
+}
+
+// For good moves, start with the change on the board. A PV is optional
+// here and is only used for a continuation when it starts with this move.
+export function moveIdea(
+  line: LineReplay,
+  phase: Phase,
+  previous?: ReviewNode,
+) {
+  const [move, reply, follow] = line.events;
+  const { firstBoard: board, startBoard: before } = line;
+  const { san, side, to, from, captured, capturedSquare, check } = move;
+  const piece = move.promotion ?? move.piece;
+  const name = PIECE_NAMES[piece];
+  const player = side === 'w' ? 'White' : 'Black';
+  const opponent = side === 'w' ? 'Black' : 'White';
+  if (move.promotion)
+    return `The pawn promotes to a ${name}${check ? ' with check' : ''}.`;
+  if (reply && follow?.checkmate && board.moves().length === 1)
+    return `${san} forces ${reply.san}, setting up checkmate with ${follow.san}.`;
+  if (reply && follow?.checkmate)
+    return `If ${reply.san}, ${follow.san} delivers checkmate.`;
+  if (captured) {
+    const verb =
+      previous?.san?.includes('x') &&
+      previous.uci?.slice(2, 4) === capturedSquare
+        ? 'recaptures'
+        : 'takes';
+    if (!check && reply?.capturedSquare === to && reply.captured === captured)
+      return `${san} offers a trade of ${PIECE_NAMES[captured]}s. ${opponent} can take back with ${reply.san}.`;
+    const where =
+      capturedSquare !== to ? ' en passant on ' + capturedSquare : '';
+    return `${san} ${verb} the ${PIECE_NAMES[captured]}${where}${check ? ' with check' : ''}.`;
+  }
+  if (check) {
+    if (board.moves().length === 1) return `${san} forces ${board.moves()[0]}.`;
+    if (reply?.captured)
+      return `${opponent} can answer the check by taking the ${PIECE_NAMES[reply.captured]} with ${reply.san}.`;
+    if (reply)
+      return `${san} gives check, and ${opponent} can ${reply.piece === 'k' ? 'move the king to ' + reply.to : 'block with ' + reply.san}.`;
+    return `${san} gives check.`;
+  }
+  if (before.inCheck()) {
+    if (piece === 'k') return `The king escapes check by moving to ${to}.`;
+    if (!move.isCastle) return `The ${name} moves to ${to} to block the check.`;
+  }
+  const targets = threatenedTargets(board, to, side, piece);
+  if (targets.length && piece !== 'k')
+    return `${san} attacks ${formatTargets(targets.slice(0, 2))}.`;
+  if (piece === 'p') {
+    const central = (['d4', 'e4', 'd5', 'e5'] as const).filter((square) =>
+      board.attackers(square, side).includes(to),
+    );
+    if (central.length && phase === 'Opening') {
+      const occupies = ['d4', 'e4', 'd5', 'e5'].includes(to);
+      if (
+        occupies &&
+        before.get(central[0])?.type === 'p' &&
+        before.get(central[0])?.color === board.turn()
+      )
+        return `${san} challenges the pawn on ${central[0]} in the center.`;
+      if (occupies && side === 'b')
+        return `Black claims a share of the center and controls ${central[0]}.`;
+      return `The pawn on ${to} ${occupies ? 'occupies the center and ' : ''}controls ${central.join(' and ')}.`;
+    }
+  }
+  const positional = positionalIdea(line, phase);
+  if (positional) return positional;
+  if (
+    piece !== 'k' &&
+    before.isAttacked(from, board.turn()) &&
+    !board.isAttacked(to, board.turn())
+  )
+    return `The ${name} escapes the attack on ${from} by moving to ${to}.`;
+  const support = board
+    .board()
+    .flat()
+    .find(
+      (p) =>
+        p &&
+        p.color === side &&
+        p.type !== 'k' &&
+        board.isAttacked(p.square, board.turn()) &&
+        board.attackers(p.square, side).includes(to) &&
+        !before.attackers(p.square, side).includes(from),
+    );
+  if (support) {
+    // A pinned piece may appear to defend a target geometrically. Replay
+    // each legal capture and require a legal takeback by the moved piece.
+    const captures = board
+      .moves({ verbose: true })
+      .filter((m) => m.captured && m.to === support.square);
+    if (
+      captures.length &&
+      captures.every((take) =>
+        new Chess(take.after)
+          .moves({ square: to, verbose: true })
+          .some((m) => m.captured && m.to === support.square),
+      )
+    )
+      return `From ${to}, the ${name} covers the ${PIECE_NAMES[support.type]} on ${support.square}.`;
+  }
+  // A legal pawn capture or a newly opened diagonal gives quiet moves
+  // a concrete purpose without predicting the opponent's response.
+  if (piece !== 'k' && !move.isCastle && line.firstMoveSafe) {
+    const fen = board.fen().split(' ');
+    fen[1] = side;
+    fen[3] = '-';
+    const pawn = new Chess(fen.join(' '))
+      .moves({ square: to, verbose: true })
+      .find(
+        (m) =>
+          m.captured === 'p' && !before.attackers(m.to, side).includes(from),
+      );
+    if (pawn) return `${san} puts pressure on the pawn on ${pawn.to}.`;
+    if (piece === 'p') {
+      const bishop = board
+        .findPiece({ color: side, type: 'b' })
+        .find(
+          (sq) =>
+            board.attackers(from, side).includes(sq) &&
+            before.get(sq)?.type === 'b',
+        );
+      if (bishop) return `${san} opens a diagonal for the bishop on ${bishop}.`;
+      const advance = to[0] + (Number(to[1]) + (side === 'w' ? 1 : -1));
+      const block = board.get(advance as Square);
+      if (block?.type === 'p' && block.color !== side)
+        return `${san} stops the pawn on ${advance} from advancing.`;
+    }
+  }
+  if (reply?.check && follow)
+    return `${opponent} can give check with ${reply.san}, but ${player} can answer with ${follow.san}.`;
+  if (reply && follow?.captured)
+    return `If ${reply.san}, ${follow.san} takes the ${PIECE_NAMES[follow.captured]} on ${follow.capturedSquare}.`;
+  if (reply && follow) {
+    if (follow.from === to)
+      return `After ${reply.san}, the ${name} can continue to ${follow.to}${follow.check ? ' with check' : ''}.`;
+    if (follow.check)
+      return `If ${opponent} plays ${reply.san}, ${player} has ${follow.san} with check.`;
+    if (follow.isCastle)
+      return `After ${reply.san}, ${player} can castle ${follow.to[0] === 'g' ? 'kingside' : 'queenside'}.`;
+    if (piece === 'p') {
+      const squares = (['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const)
+        .map(
+          (file) =>
+            (file + (Number(to[1]) + (side === 'w' ? 1 : -1))) as Square,
+        )
+        .filter((sq) => board.attackers(sq, side).includes(to));
+      if (squares.length)
+        return `${san} gives ${player} control of ${squares.join(' and ')}.`;
+    }
+    return `If ${opponent} plays ${reply.san}, ${player} can reply with ${follow.san}.`;
+  }
+  if (reply) return `${opponent} can respond to ${san} with ${reply.san}.`;
 }
