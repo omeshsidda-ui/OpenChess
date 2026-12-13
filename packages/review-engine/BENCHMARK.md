@@ -1,5 +1,7 @@
 # Coach and grading benchmark
 
+[Read the seven-game report with all 359 move grades and coach lines.](BENCHMARK-RESULTS.md)
+
 From the root, run `pnpm dlx tsx packages/review-engine/benchmark.mts` after installing workspace dependencies. The default is depth 8 with a five-ply extension for checks, mate scores and large score differences. Set DEPTH=10 for a slower second pass or TRACE=1 to print the raw lines to stderr. These public game scores emphasize tactics and cannot establish accuracy on a typical player’s games. The benchmark deliberately leaves book recognition off and searches every decision, including positions the browser might skip under its time budget.
 
 ## Sources and gaps identified before tuning
