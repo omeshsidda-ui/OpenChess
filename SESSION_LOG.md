@@ -243,3 +243,7 @@ Added same-depth local comparison, conservative alternative credit, legal conseq
 ### 2026-12-13 · Explore a position and practice
 
 Added private exploration with engine lines, Play best, practice against the local engine and shareable variation paths. Kept the original PGN, review, resume point and board geometry. Updated captures and the [handoff](docs/game-review/NEXT-SESSION.md). Typecheck, 171 tests, license checks, build, desktop and both mobile Chromium sizes passed under /OpenChess/ after rerunning interrupted jobs. Tested fresh-profile links and early return at three additional viewport configurations. Next start Skills recognition and local progress. Annotations, master games, calibration and hardware comparisons remain open.
+
+### 2026-12-13 · Open resource inventory
+
+Counted 7,983 indexed positions, 3,865 labeled positions and 3,177 distinct names in the pinned local opening file. Checked upstream Lichess CC0 exports, Stockfish.js Lite and the GPL Chess Review extension against the existing resource inventory. Suggested a browser benchmark and small offline data subsets before any dependency change. Engine distribution licensing and phone performance remain open. No runtime changes.
