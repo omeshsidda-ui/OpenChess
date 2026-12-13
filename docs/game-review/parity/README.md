@@ -6,7 +6,7 @@ The [December 12 reference](../reference/README.md) expands this catalog with 80
 
 Start with the [shipped behavior](../STATUS.md), [screen comparisons](screens.md) and [current implementation map](implementation-map.md). The 10 December investigation below predates the mobile redesign, coaching replay and expanded drawing fixtures.
 
-**Current priority** — Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. The dated findings below describe the original investigation.
+**Current priority** — Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free and open source, with no subscription, account requirement or review quota. The dated findings below describe the original investigation.
 
 In the initial pilot, importing Fool’s Mate in OpenChess preserved the opening name but classified every move as book. The player reached Finish review without being shown why 2.g4 loses. The pilot records the original behavior. The [current handoff](../STATUS.md) tracks the shipped trap fix and three verified drawing lessons. [Pilot and fixtures](pilot.md)
 

@@ -1,6 +1,6 @@
 # Review screens, transitions and layouts
 
-Match the paid Chess.com Game Review experience in free, MIT-licensed OpenChess. Use the [design guide](../../design/README.md) for visual decisions. Use the dated comparisons to separate the initial investigation from current behavior.
+Match the paid Chess.com Game Review experience in free, open-source OpenChess. Use the [design guide](../../design/README.md) for visual decisions. Use the dated comparisons to separate the initial investigation from current behavior.
 
 ## Comparison protocol
 

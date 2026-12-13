@@ -1,6 +1,6 @@
 # Player-facing feature catalog
 
-For the [free, MIT-licensed paid Game Review parity goal](../../../AGENTS.md#game-review-work), pair each acceptance scenario with its [screen and interaction checks](screens.md). Track paid-only capabilities even when access to reference evidence is pending. Verify every implemented feature without sign-in, payment or quotas.
+For the [free, open-source paid Game Review parity goal](../../../AGENTS.md#game-review-work), pair each acceptance scenario with its [screen and interaction checks](screens.md). Track paid-only capabilities even when access to reference evidence is pending. Verify every implemented feature without sign-in, payment or quotas.
 
 The [expanded index](../reference/README.md) preserves these IDs. Its [comparison](../reference/comparison.md) is the current handoff. These 17 families organize discovery. They do not establish a coverage percentage. See the [ledger](sources.md) for original research, the 11 December help update, and the R1–R3 screenshot sets. See [O3](implementation-map.md) for current OpenChess code. No signed-in end-to-end comparison has been verified.
 

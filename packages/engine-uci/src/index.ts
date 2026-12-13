@@ -9,7 +9,7 @@ export type LineScore = {
 export type CandidateEvidence = {
   source: 'openchess-local';
   parentFen?: string;
-  backend?: 'wasm' | 'typescript';
+  backend?: 'stockfish' | 'wasm' | 'typescript';
   budgetMs: number;
   legalMoves: number;
   best: LineScore;
@@ -27,7 +27,7 @@ export type CandidateEvidence = {
   defenses?: { count: number; lines: LineScore[] };
 };
 export type PositionEval = LineScore & {
-  /** Full-window score of the played move at the same completed root depth. */
+  /** Score of the played move at the same completed root depth. */
   comparison?: LineScore;
   candidates?: CandidateEvidence;
 };

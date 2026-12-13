@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { playMove, type MoveTree } from '@openchess/core';
 import { createEngine, type PositionEval } from '@openchess/engine-uci';
 import { readReviewStrength, reviewBudgets } from './reviewStrength';
@@ -69,6 +69,17 @@ function describe(line: LinePlayback, score: PositionEval) {
 }
 
 export function useExploration(active?: LinePlayback) {
+  // Keep the compiled worker warm across a variation, including practice.
+  const session = useRef<ReturnType<typeof createEngine> | null>(null);
+  const exploring = !!active;
+  useEffect(() => {
+    if (!exploring) return;
+    session.current = createEngine();
+    return () => {
+      session.current?.dispose();
+      session.current = null;
+    };
+  }, [exploring]);
   const [result, setResult] = useState<{
     line: LinePlayback;
     score?: PositionEval;
@@ -98,7 +109,7 @@ export function useExploration(active?: LinePlayback) {
       });
       return;
     }
-    const engine = createEngine();
+    const engine = session.current!;
     const controller = new AbortController();
     const { signal } = controller;
     void engine
@@ -119,12 +130,8 @@ export function useExploration(active?: LinePlayback) {
             line: active,
             message: 'Local analysis unavailable. You can still try moves.',
           });
-      })
-      .finally(() => engine.dispose());
-    return () => {
-      controller.abort();
-      engine.dispose();
-    };
+      });
+    return () => controller.abort();
   }, [active]);
   return active && result?.line === active ? result : undefined;
 }

@@ -121,7 +121,7 @@ export function useAnalysis(initial: Evaluations) {
       engine ??= createEngine();
       const result = await engine.evaluate(node.fen, {
         signal,
-        depth: refine ? 18 : 10,
+        depth: 18,
         budgetMs: refine ? budget.refine : budget.sweep,
         compareMove,
         startFen: nodes[0].fen,
@@ -134,7 +134,6 @@ export function useAnalysis(initial: Evaluations) {
       if (merged === previous) return;
       if (merged === result) local.add(node.id);
       results[node.id] = merged;
-      setEvaluations({ ...results });
     }
 
     const cloud = new AbortController();
@@ -166,11 +165,16 @@ export function useAnalysis(initial: Evaluations) {
         if (!cached || (cached.cp === null && cached.mate === null))
           await evaluate(entry.position);
         if (signal.aborted) return;
+        // Each snapshot replays PVs across the whole game. Show the first
+        // evaluation immediately, then batch the graph while progress ticks.
+        if (job % Math.ceil(required.length / 4) === 0)
+          setEvaluations({ ...results });
         setProgress(0.8 * (job + 1) / required.length);
       }
       const report = reviewGame(nodes, results, book);
       const critical = refinementRoots(nodes, report);
       if (critical.size) {
+        setEvaluations({ ...results });
         setStatus('refining');
         setProgress(0.8);
       }
@@ -180,6 +184,7 @@ export function useAnalysis(initial: Evaluations) {
         if (signal.aborted) return;
         setProgress(0.8 + (0.2 * ++refined) / critical.size);
       }
+      setEvaluations(results);
       setProgress(1);
       setStatus('complete');
       onComplete(results);

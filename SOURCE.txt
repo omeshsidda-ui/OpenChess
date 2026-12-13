@@ -1,0 +1,25 @@
+OpenChess · GPL-3.0-only · Copyright 2026 OpenChess contributors
+This build includes the Stockfish integration added on 13 December 2026.
+Distributed without warranty. See LICENSE and THIRD_PARTY_LICENSES.txt.
+The pre-integration OpenChess code retains its MIT notice in LICENSE-MIT.
+
+OpenChess source for this build
+Download OpenChess-source.tar.gz next to this file. Extract it into an empty
+directory. With Node 24 and pnpm 11.25.0, run pnpm install --frozen-lockfile
+and pnpm build. See packages/engine-uci/README.md for the fallback C build.
+Project history: https://github.com/omeshsidda-ui/OpenChess
+
+Stockfish.js 19.0.2 · Lite single-threaded · GPLv3
+Unmodified JavaScript and WebAssembly from the pinned stockfish npm package.
+Stockfish.js (c) 2026 Chess.com, LLC, port by Nathan Rugg.
+Based on Stockfish (c) T. Romstad, M. Costalba, J. Kiiski, G. Linscott
+and other contributors. Lite NNUE by Chris Bao (sscg13).
+
+Download the exact upstream source, AUTHORS and build scripts at
+https://github.com/nmrugg/stockfish.js/archive/6ab3d63f7fe06d609b113f1caff2eac039542843.tar.gz
+Extract and follow README.md with Emscripten 6.0.9, npm install and
+node build.js --lite --single-threaded --no-split -f
+The build downloads the embedded network. It can also be saved under src/
+as nn-61e7af4bb97d.nnue from
+https://tests.stockfishchess.org/api/nn/nn-61e7af4bb97d.nnue
+SHA-256 61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b

@@ -2,7 +2,7 @@
 
 ## First priority
 
-Deliver every player-facing capability of paid Chess.com Game Review in free, MIT-licensed OpenChess. No subscription, account requirement or review quota. **Full parity remains unverified.** See the [approved UI](../design/README.md), [screen evidence](parity/screens.md), [implementation map](parity/implementation-map.md) and [roadmap](ROADMAP.md).
+Deliver every player-facing capability of paid Chess.com Game Review in free, open-source OpenChess. No subscription, account requirement or review quota. **Full parity remains unverified.** See the [approved UI](../design/README.md), [screen evidence](parity/screens.md), [implementation map](parity/implementation-map.md) and [roadmap](ROADMAP.md).
 
 ## Current checkpoint
 
@@ -15,6 +15,12 @@ An earlier app release on 12 December 2026 was [29c1fda](https://github.com/omes
 See [board sounds](#board-sounds--13-december-2026) for playback and device verification.
 
 **Reading the history below.** Counts, plans and open questions describe each release at the time. Use this checkpoint and the latest section for each feature. Matched paid trials, physical Safari and independent quality measurements remain open.
+
+## Stockfish preview
+
+On 13 December 2026, a 390 × 844 Playwright WebKit run on Linux without cross-origin isolation took 6.3 s Quick, 8.9 s Deep and 15.5 s Maximum from Open game until the progress indicator cleared. Each fresh page imported the first 80 plies of [the pilot game](parity/fixtures/hikaru-jacky72.pgn) from a local production build under `/OpenChess/`. These are single runs, including initialization and rendering. Physical iPhone performance and real network delays remain unmeasured.
+
+At 280 ms the adapter chose the listed first solution on 24 of 24 [puzzles](RESEARCH.md#reproduce-the-puzzle-comparison). The separate reference picked 23, choosing another mate on 001KR. Across the 30 review positions the adapter returned 30 distinct runner-ups. Against a 50,000-node MultiPV run, 20 first and 16 second choices agreed. Both workers use the same engine. These are timing-sensitive integration checks, not independent evidence of strength or coaching quality.
 
 ## Research handoff · 12 December 2026
 

@@ -246,8 +246,8 @@ const pgn =
             lines.some(
               (c) =>
                 c?.played.pv[0] === 'd8h4' &&
-                c.backend === 'wasm' &&
-                c.budgetMs === 750 &&
+                c.backend === 'stockfish' &&
+                c.budgetMs === 220 &&
                 c.best.pv[0] === 'd8h4' &&
                 c.runnerUp?.depth === c.best.depth &&
                 c.runnerUp.pv[0] !== 'd8h4',

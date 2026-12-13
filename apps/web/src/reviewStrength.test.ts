@@ -73,8 +73,10 @@ describe('reviewStrength', () => {
     writeReviewStrength('quick');
   });
 
-  it('defines Quick 105/280 and strictly increasing sweep and refine budgets', () => {
-    expect(reviewBudgets.quick).toEqual({ sweep: 105, refine: 280 });
+  it('defines increasing budgets within a 13 second 40-move search target', () => {
+    // At most 81 positions and ten refinement roots, before book skips.
+    for (const { sweep, refine } of Object.values(reviewBudgets))
+      expect(81 * sweep + 10 * refine).toBeLessThan(13000);
     expect(reviewBudgets.quick.sweep).toBeLessThan(reviewBudgets.deep.sweep);
     expect(reviewBudgets.deep.sweep).toBeLessThan(reviewBudgets.maximum.sweep);
     expect(reviewBudgets.quick.refine).toBeLessThan(reviewBudgets.deep.refine);

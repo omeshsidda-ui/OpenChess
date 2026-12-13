@@ -10,11 +10,11 @@
 | Opening names and theory | **Shipped** · [Lichess chess-openings](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074), CC0 | The [compiler](../../apps/web/src/data/compile-opening-positions.mjs) indexes legal continuations by position. The pin gives 7,983 positions, 3,865 labeled positions and 3,177 distinct names. Use the existing lookup for transpositions and Book. New revisions need [attribution](../../apps/web/public/openings/ATTRIBUTION.txt) and opening-trap regressions. |
 | Opening frequency, results and traps | **Offline candidate** · [Lichess game exports](https://database.lichess.org/#standard). [Opening Explorer](https://github.com/lichess-org/lila-openingexplorer) is an AGPL-3.0 service reference. | Aggregate legal position and continuation counts by source, time control and rating band offline. Drop player identifiers. Publish compact optional summaries with denominators. Distinguish popularity, master play and engine quality. Verify a trap's punishment before teaching it. |
 | Tactics, practice and Skills | **Test data integrated** · [Lichess CC0 puzzles](https://database.lichess.org/#puzzles), [24 examples](parity/fixtures/lichess-puzzles.json) | Reuse themes and legal solutions to test the [tactical detector](../../packages/review-engine/src/tactics.ts) and [replay](../../packages/review-engine/src/coaching.ts). A tag can describe a later move. Verify the actual move, targets and outcome before awarding credit. Add negative controls and reserve unseen positions for evaluation. |
-| Analysis, alternatives and retry | **Benchmark only** · [Stockfish](https://github.com/official-stockfish/Stockfish), [Stockfish.js](https://github.com/nmrugg/stockfish.js) Lite single-threaded, GPL-3.0 engine | Run the [comparison](#reproduce-the-puzzle-comparison) before expanding custom search. Test compatible WASM alternatives against the same positions. Keep the current [worker API](../../packages/engine-uci/README.md) and fallback. Review redistribution, exact corresponding source, networks, notices and compatibility with the MIT app before bundling any engine. A worker boundary alone does not resolve licensing. |
+| Analysis, alternatives and retry | **Integrated** · [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/6ab3d63f7fe06d609b113f1caff2eac039542843), Lite single-threaded, GPLv3 | The original evaluator missed tactical solutions. Stockfish speaks UCI and needs a [worker adapter](../../packages/engine-uci/src/stockfish.ts) to preserve history, White scores and played lines at equal depth. Keep the original search as fallback and for defense audits. Ship [source and notices](../../SOURCE.txt). |
 | Grading, accuracy and position checks | **Offline candidate** · [Lichess CC0 evaluations](https://database.lichess.org/#evals) and [accuracy methodology](https://lichess.org/page/accuracy) | Use depth, nodes, score perspective and MultiPV metadata to select reference lines. Preserve mate signs and terminal mate zero. Never combine an imported score and a local runner-up into one ranking. Compare the documented accuracy curve to our own on whole games. |
 | Exact endgames | **Fixture reference** · [Syzygy](https://syzygy-tables.info/) and [Lichess tablebase server](https://github.com/lichess-org/lila-tablebase), AGPL-3.0 server | Extend the [three verified positions](parity/pilot.md#expanded-drawing-defense-check) with checked outcomes for every legal defense. Track side, castling, en passant, halfmove clock and fifty-move rule. Review table files and probing code separately before distribution. |
 | Human mistakes and coach prompts | **Offline candidate** · [Maia-2](https://github.com/CSSLab/maia2) publishes MIT code and rapid and blitz weights. [Original Maia](https://www.maiachess.com/) is separate. | Test plausible replies by rating. Check consequences with the engine. Measure model size, browser latency and rating-pool fit before shipping. Feed verified facts into [narration](../../packages/review-engine/src/narration.ts). A predicted human move is not a best-move score. |
-| Review flow and grading comparisons | **Behavior reference** · [Chess Review](https://github.com/T-Julsgaard/Chess-Review), GPL-3.0 | Compare the same PGN, ply, perspective, settings and feedback. Reuse compatible resources independently. Keep GPL implementation code and separately licensed assets out of the MIT source tree unless distribution requirements have been resolved. |
+| Review flow and grading comparisons | **Behavior reference** · [Chess Review](https://github.com/T-Julsgaard/Chess-Review), GPL-3.0 | Compare the same PGN, ply, perspective, settings and feedback. Reuse compatible resources independently. Check distribution requirements separately for code and assets. |
 
 ## How the pieces fit
 
@@ -33,13 +33,12 @@ zstd -dc lichess_db_puzzle.csv.zst | head -n 501 | node scripts/import-lichess-p
 diff -u docs/game-review/parity/fixtures/lichess-puzzles.json /tmp/openchess-puzzles.json
 ```
 
-For an offline run after setup, use Node 24, installed Chromium and the pinned Stockfish package outside the repository.
+With Node 24, installed Chromium and the locked dependencies, compare the bundled adapter with a separate instance of the pinned engine. Set `STOCKFISH_DIR` to override the reference bin directory.
 
 ```sh
-ref=$(mktemp -d)
-npm install --prefix "$ref" --ignore-scripts --no-audit --no-fund stockfish@19.0.2
 pnpm build
-STOCKFISH_DIR="$ref/node_modules/stockfish/bin" node scripts/compare-engines.cjs --puzzles
+node scripts/compare-engines.cjs --puzzles
+node scripts/compare-engines.cjs
 ```
 
 The first UCI move sets up the decision. Both engines receive only the resulting FEN and a 280 ms search budget. Compare each first choice to the second UCI move. The [fixture tests](../../packages/review-engine/test/lichess-puzzles.test.ts) replay complete solutions. This small development sample measures exact first-move matches, not full puzzle solves, human coaching quality or equivalence to paid review. Omit `--puzzles` for the older 30-position protocol with a 50,000-node Stockfish reference.

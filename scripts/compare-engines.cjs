@@ -1,4 +1,4 @@
-// Run after pnpm build. STOCKFISH_DIR points to the bin directory of stockfish@19.0.2.
+// Run after pnpm build. Optionally override the pinned reference bin with STOCKFISH_DIR.
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
@@ -93,10 +93,16 @@ function reviewSamples() {
           contentType: 'text/html',
         });
       if (name === 'local.js') return route.fulfill({ path: local });
+      if (/^stockfish-19-lite-single-[\w-]+\.(wasm|js)$/.test(name))
+        return route.fulfill({ path: path.join(assets, name) });
       if (!/^stockfish-19-lite-single\.(wasm|js)$/.test(name))
         return route.abort();
       return route.fulfill({
-        path: path.join(process.env.STOCKFISH_DIR, name),
+        path: path.join(
+          process.env.STOCKFISH_DIR ||
+            'packages/engine-uci/node_modules/stockfish/bin',
+          name,
+        ),
       });
     });
     await page.goto('http://benchmark.test/start');

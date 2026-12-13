@@ -1,6 +1,6 @@
 # Game Review roadmap
 
-Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota.
+Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free and open source, with no subscription, account requirement or review quota.
 
 **Current stage · Phase 5.** [Resume with Skills](NEXT-SESSION.md#next-engineering-task). Build usable first versions across the five phases, then refine individual features with reproducible comparisons. The [research index](reference/README.md) documents behavior and unknowns. Capture a matched paid run before claiming equivalence.
 

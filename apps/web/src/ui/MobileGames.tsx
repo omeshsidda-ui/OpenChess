@@ -57,6 +57,9 @@ const tabs = [
   ['settings', 'Settings', Settings],
 ] as const;
 const project = 'https://github.com/omeshsidda-ui/OpenChess';
+const source = import.meta.env.DEV
+  ? project
+  : import.meta.env.BASE_URL + 'source.html';
 const licenses = import.meta.env.DEV
   ? project + '/blob/main/THIRD_PARTY_NOTICES.md'
   : import.meta.env.BASE_URL + 'THIRD_PARTY_LICENSES.txt';
@@ -494,7 +497,7 @@ export function MobileGames(p: Props) {
             About OpenChess
             <ChevronRight />
           </button>
-          <a className="pref" href={project}>
+          <a className="pref" href={source}>
             <ExternalLink />
             Source code
             <ChevronRight />
@@ -519,7 +522,7 @@ export function MobileGames(p: Props) {
               unaffiliated with Chess.com or Lichess.
             </p>
           </div>
-          <a className="pref" href={project}>
+          <a className="pref" href={source}>
             Source code
             <ExternalLink />
           </a>
@@ -527,11 +530,11 @@ export function MobileGames(p: Props) {
             className="pref"
             href={
               import.meta.env.DEV
-                ? project + '/blob/main/LICENSE'
+                ? 'https://www.gnu.org/licenses/gpl-3.0.html'
                 : import.meta.env.BASE_URL + 'LICENSE'
             }
           >
-            MIT license
+            GPLv3 license
             <ExternalLink />
           </a>
         </>
