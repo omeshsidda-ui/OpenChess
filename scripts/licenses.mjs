@@ -11,43 +11,52 @@ const allowed = new Set([
   'CC0-1.0',
   '0BSD',
 ]);
-const report = JSON.parse(
-  execFileSync('pnpm', ['licenses', 'list', '--prod', '--json'], {
-    encoding: 'utf8',
-  }),
+// Vercel can restore installed packages without pnpm's global store index.
+// Enumerate the complete production graph and read the installed manifests.
+const projects = JSON.parse(
+  execFileSync(
+    'pnpm',
+    ['list', '-r', '--prod', '--depth', 'Infinity', '--json'],
+    {
+      encoding: 'utf8',
+    },
+  ),
 );
+const workspaces = new Set(projects.map(({ path }) => path));
+const paths = new Set();
+function collect(tree) {
+  for (const dependency of Object.values({
+    ...tree.dependencies,
+    ...tree.optionalDependencies,
+  })) {
+    if (!workspaces.has(dependency.path)) paths.add(dependency.path);
+    // pnpm may expand transitive dependencies only on a later occurrence.
+    collect(dependency);
+  }
+}
+projects.forEach(collect);
+
 const output = process.argv[2];
 const notices = [];
-
-for (const [license, packages] of Object.entries(report)) {
+for (const path of [...paths].sort()) {
+  const { name, version, license } = JSON.parse(
+    readFileSync(join(path, 'package.json'), 'utf8'),
+  );
   const reviewedEngine =
-    license === 'GPL-3.0' &&
-    packages.every(
-      ({ name, versions }) =>
-        name === 'stockfish' &&
-        versions.length === 1 &&
-        versions[0] === '19.0.2',
-    );
-  if (!allowed.has(license) && !reviewedEngine) {
+    license === 'GPL-3.0' && name === 'stockfish' && version === '19.0.2';
+  if (!allowed.has(license) && !reviewedEngine)
     throw new Error(
-      `Unreviewed production license ${license}: ${packages.map(({ name }) => name).join(', ')}`,
+      `Unreviewed production license ${license}: ${name}@${version}`,
     );
-  }
-  if (!output) continue;
-  for (const item of packages) {
-    for (const path of item.paths) {
-      const files = readdirSync(path).filter((file) =>
-        /^(licen[cs]e|notice|copying)(\.|$)/i.test(file),
-      );
-      if (!files.length)
-        throw new Error(`Package ${item.name} has no bundled license file`);
-      for (const file of files) {
-        notices.push(
-          `${item.name} · ${basename(file)}\n\n${readFileSync(join(path, file), 'utf8').trim()}\n`,
-        );
-      }
-    }
-  }
+  const files = readdirSync(path).filter((file) =>
+    /^(licen[cs]e|notice|copying)(\.|$)/i.test(file),
+  );
+  if (!files.length)
+    throw new Error(`Package ${name} has no bundled license file`);
+  for (const file of files)
+    notices.push(
+      `${name} · ${basename(file)}\n\n${readFileSync(join(path, file), 'utf8').trim()}\n`,
+    );
 }
 
 if (output) {
