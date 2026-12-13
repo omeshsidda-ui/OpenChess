@@ -1,3 +1,16 @@
+export type SharedLine = { moves: string[]; flipped: boolean };
+function validLine(value: unknown): value is SharedLine {
+  const line = value as Partial<SharedLine> | null;
+  return (
+    typeof line?.flipped === 'boolean' &&
+    Array.isArray(line.moves) &&
+    line.moves.length <= 100 &&
+    line.moves.every(
+      (move) =>
+        typeof move === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move),
+    )
+  );
+}
 const MAX_PGN_BYTES = 100_000;
 const MAX_COMPRESSED_BYTES = 16_000;
 const MAX_PAYLOAD_BYTES = MAX_PGN_BYTES + 1_000;
@@ -51,13 +64,17 @@ function base64url(bytes: Uint8Array): string {
 export async function encodeShare(
   pgn: string,
   selectedPly?: number,
+  line?: SharedLine,
 ): Promise<string> {
+  if (line && !validLine(line))
+    throw new Error('Invalid or oversized variation.');
   if (!pgn.trim()) throw new Error('There is no game to share.');
   if (new TextEncoder().encode(pgn).length > MAX_PGN_BYTES)
     throw new Error('This game is too large to share in a link.');
   const payload = new TextEncoder().encode(
     JSON.stringify({
       v: 1,
+      line,
       pgn,
       ...(Number.isSafeInteger(selectedPly) && selectedPly! >= 0
         ? { ply: selectedPly }
@@ -72,7 +89,7 @@ export async function encodeShare(
 }
 export async function decodeShare(
   hash: string,
-): Promise<{ pgn: string; ply?: number } | null> {
+): Promise<{ pgn: string; ply?: number; line?: SharedLine } | null> {
   const encoded = new URLSearchParams(hash.replace(/^#/, '')).get('g');
   if (!encoded) return null;
   if (
@@ -94,9 +111,15 @@ export async function decodeShare(
       new TextDecoder('utf-8', { fatal: true }).decode(raw),
     );
     if (!value || typeof value !== 'object') throw new Error();
-    const payload = value as { v?: unknown; pgn?: unknown; ply?: unknown };
+    const payload = value as {
+      v?: unknown;
+      pgn?: unknown;
+      ply?: unknown;
+      line?: unknown;
+    };
     if (
       payload.v !== 1 ||
+      (payload.line !== undefined && !validLine(payload.line)) ||
       typeof payload.pgn !== 'string' ||
       !payload.pgn.trim() ||
       new TextEncoder().encode(payload.pgn).length > MAX_PGN_BYTES ||
@@ -106,6 +129,7 @@ export async function decodeShare(
       throw new Error();
     return {
       pgn: payload.pgn,
+      ...(payload.line ? { line: payload.line } : {}),
       ...(payload.ply === undefined ? {} : { ply: payload.ply as number }),
     };
   } catch {

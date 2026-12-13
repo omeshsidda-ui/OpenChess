@@ -239,3 +239,7 @@ Typecheck, 163 tests, licenses, production build and both Chromium suites passed
 ### 2026-12-13 · Compare retry attempts
 
 Added same-depth local comparison, conservative alternative credit, legal consequence replay and cancellation on exit. Both layouts return to the original reviewed move. AGY Hydrogen inventoried retry fixtures read-only. Typecheck, 169 tests, licenses, production build and desktop and mobile Chromium under /OpenChess/ passed. Simulated near-equal scores test the interaction only. Threshold validation, physical phone testing and exploration handoffs remain open.
+
+### 2026-12-13 · Explore a position and practice
+
+Added private exploration with engine lines, Play best, practice against the local engine and shareable variation paths. Kept the original PGN, review, resume point and board geometry. Updated captures and the [handoff](docs/game-review/NEXT-SESSION.md). Typecheck, 171 tests, license checks, build, desktop and both mobile Chromium sizes passed under /OpenChess/ after rerunning interrupted jobs. Tested fresh-profile links and early return at three additional viewport configurations. Next start Skills recognition and local progress. Annotations, master games, calibration and hardware comparisons remain open.

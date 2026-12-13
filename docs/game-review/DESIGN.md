@@ -86,3 +86,9 @@ The summary uses the largest non-forced, non-book drop of at least seven expecte
 [Teaching marks](../../packages/review-engine/src/marks.ts) use legal moves from the displayed FEN. Orange outlines identify book moves and attack targets, red rings mark threatened captures and checked kings, dashed blue marks trace an opponent reply and green marks identify the alternative or continuation. Use the actual captured square for en passant. Interactive square names locate a coordinate without asserting that the displayed piece will still be there in a future position. Navigation clears the selection.
 
 The separate engine layer shows the existing recommendation for the side to move on the displayed board. Collapse identical arrows to one while keeping coach squares independent. Hide both layers during retry and selection. Persist the two switches locally. Keep overlays noninteractive on the board and provide text descriptions.
+
+### Local exploration and practice
+
+[Explore position](../../apps/web/src/exploration.ts) forks from the displayed review node using an immutable tree. Stepping back and trying another move replaces only the temporary continuation. A cancellable local search follows the selected cursor, preserving the history to that node. Play best uses the first move of the displayed variation. Practice gives the current side to the player and asks the worker for opposing replies. Seeking exits practice. Closing the line discards the exploration and restores the original review.
+
+[Position links](../../apps/web/src/data/share.ts) keep version 1, the original PGN and the mainline anchor ply. An optional line stores orientation and up to 100 UCI moves from the anchor. Validate the compressed payload, shape, anchor and legal moves before opening the shared game. No grades, engine scores, coach preferences or unselected temporary branches are added.

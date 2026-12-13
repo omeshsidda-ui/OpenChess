@@ -1,7 +1,16 @@
 import { CoachSettings } from './Coach';
 import { LayerOptions } from './VisualCoaching';
 import { useEffect, useRef } from 'react';
-import { ArrowUpDown, Moon, Play, Share2, Sun, Upload, X } from 'lucide-react';
+import {
+  Compass,
+  ArrowUpDown,
+  Moon,
+  Play,
+  Share2,
+  Sun,
+  Upload,
+  X,
+} from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
@@ -174,6 +183,11 @@ export function MobileSheet(p: MobileSheetProps) {
         </div>
       ) : (
         <div className="mobile-sheet-actions">
+          {p.onFlip && p.onExplore && (
+            <button type="button" onClick={p.onExplore}>
+              <Compass size={19} /> Explore position
+            </button>
+          )}
           {p.onFlip && (
             <button type="button" onClick={() => act(p.onFlip!)}>
               <ArrowUpDown size={19} /> Flip board

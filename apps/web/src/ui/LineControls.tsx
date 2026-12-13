@@ -11,6 +11,13 @@ import './line-controls.css';
 
 export type ReplayControls = {
   title: string;
+  explore?: {
+    practicing: boolean;
+    togglePractice: () => void;
+    message: string;
+    play?: () => void;
+    share: () => void;
+  };
   source: 'engine' | 'checkmate' | 'tablebase';
   cursor: number;
   playing: boolean;
@@ -30,6 +37,7 @@ export function LineText({
   scoreInRail?: boolean;
   visuals?: Visuals;
 }) {
+  if (line.explore) return <p role="status">{line.explore.message}</p>;
   return (
     <>
       <p role="status" aria-live="polite">
@@ -112,20 +120,52 @@ export function LineControls({
         <button
           type="button"
           className={mobile ? 'guided-secondary' : 'retry-secondary'}
-          aria-label="Hide line"
+          aria-label={line.explore ? 'Return to review' : 'Hide line'}
           onClick={line.onClose}
         >
-          Hide
+          {line.explore ? 'Return' : 'Hide'}
         </button>
-        {notation.length > 2 && (
-          <button
-            type="button"
-            className={mobile ? 'guided-primary' : 'retry'}
-            onClick={line.onToggle}
-          >
-            <Icon size={16} aria-hidden="true" />
-            {playing ? 'Pause' : last ? 'Replay' : 'Show'}
-          </button>
+        {line.explore ? (
+          <>
+            {mobile && (
+              <button
+                type="button"
+                className="guided-secondary"
+                onClick={line.explore.share}
+              >
+                Share
+              </button>
+            )}
+            <button
+              type="button"
+              className={mobile ? 'guided-secondary' : 'retry-secondary'}
+              disabled={!line.explore.practicing && !line.explore.play}
+              onClick={line.explore.togglePractice}
+            >
+              {line.explore.practicing ? 'Stop practice' : 'Practice'}
+            </button>
+            {!line.explore.practicing && (
+              <button
+                type="button"
+                className={mobile ? 'guided-primary' : 'retry'}
+                disabled={!line.explore.play}
+                onClick={line.explore.play}
+              >
+                Play best
+              </button>
+            )}
+          </>
+        ) : (
+          notation.length > 2 && (
+            <button
+              type="button"
+              className={mobile ? 'guided-primary' : 'retry'}
+              onClick={line.onToggle}
+            >
+              <Icon size={16} aria-hidden="true" />
+              {playing ? 'Pause' : last ? 'Replay' : 'Show'}
+            </button>
+          )
         )}
       </div>
     </>

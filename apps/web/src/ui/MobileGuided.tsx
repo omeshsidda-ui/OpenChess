@@ -66,7 +66,10 @@ export function MobileGuided(p: Props) {
     review.loss >= 7 &&
     review.label !== 'book',
   );
-  const arrowMove = !temporary && canRetry ? p.evaluation?.pv?.[0] : undefined;
+  const arrowMove =
+    p.coachingReplay?.explore || (!temporary && canRetry)
+      ? p.evaluation?.pv?.[0]
+      : undefined;
   const legal = selected
     ? chess
         .moves({ square: selected as Square, verbose: true })
@@ -92,7 +95,7 @@ export function MobileGuided(p: Props) {
   useEffect(() => {
     setSelected(null);
     setPromotion(null);
-  }, [p.currentId]);
+  }, [p.currentId, p.coachingReplay?.explore !== undefined]);
   React.useLayoutEffect(() => {
     const strip = moveStrip.current;
     const button = strip?.querySelector<HTMLElement>('.active');

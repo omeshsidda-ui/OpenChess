@@ -13,6 +13,8 @@ export type LinePlayback = {
   playing: boolean;
   source: CoachingLine['source'];
   title: string;
+  exploring?: boolean;
+  practice?: 'player' | 'engine';
   best?: { idea: string; score?: string };
 };
 
@@ -67,6 +69,7 @@ export function seekLine(
   return {
     ...line,
     cursor: next,
+    practice: undefined,
     playing: playing && next < line.ids.length - 1,
   };
 }

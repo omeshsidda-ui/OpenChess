@@ -92,6 +92,7 @@ export type ReviewWorkspaceProps = {
   analysisStatus?: string;
   analysisProgress?: number;
   analysisError?: string | null;
+  onExplore?: () => void;
   onAnalyze?: () => void;
   onCancel?: () => void;
   theme: 'dark' | 'light';
@@ -221,7 +222,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
   React.useEffect(() => {
     setSelected(null);
     setPromotion(null);
-  }, [p.currentId]);
+  }, [p.currentId, p.coachingReplay?.explore !== undefined]);
   React.useEffect(() => {
     const handle = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -811,6 +812,11 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                       Try <strong>{alternative}</strong> instead.
                     </p>
                   ) : null}
+                  {!p.isRetrying && p.onExplore && (
+                    <div className="coaching-actions">
+                      <button onClick={p.onExplore}>Explore position</button>
+                    </div>
+                  )}
                   {!p.isRetrying && <CoachSettings />}
                   {!p.isRetrying && p.visuals && (
                     <LayerOptions visuals={p.visuals} />

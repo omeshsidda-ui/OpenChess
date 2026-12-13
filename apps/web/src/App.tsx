@@ -1,3 +1,10 @@
+import {
+  startExploration,
+  exploreMove,
+  historyTo,
+  useExploration,
+} from './exploration';
+import type { SharedLine } from './data';
 import { createEngine } from '@openchess/engine-uci';
 import { readReviewStrength, reviewBudgets } from './reviewStrength';
 import { CoachProvider } from './ui/Coach';
@@ -243,11 +250,21 @@ export default function App() {
     entry?: ImportedGame,
     ply?: number,
     clearHash = true,
+    shared?: SharedLine,
   ) {
     const parsed = parseGame(pgn);
-    if (clearHash) shareVersion.current++;
+
     const line = mainline(parsed);
     const selected = line[Math.min(line.length - 1, Math.max(0, ply ?? 0))];
+    let exploration: LinePlayback | undefined;
+    if (shared) {
+      if (ply !== line.indexOf(selected))
+        throw new Error('Invalid starting move.');
+      exploration = startExploration(parsed, selected.id);
+      for (const uci of shared.moves)
+        exploration = exploreMove(exploration, uci);
+    }
+    if (clearHash) shareVersion.current++;
     const id =
       entry?.id ?? (pgn === demoPgn ? demoId : `local-${crypto.randomUUID()}`);
     activeGame.current = id;
@@ -255,10 +272,11 @@ export default function App() {
     setTree(parsed);
     const profile = recent.feeds.find((feed) => feed.source === entry?.source);
     setFlipped(
-      Boolean(entry && playerColor(entry, profile?.username) === 'black'),
+      shared?.flipped ??
+        Boolean(entry && playerColor(entry, profile?.username) === 'black'),
     );
     setShowRecent(false);
-    setLineReplay(undefined);
+    setLineReplay(exploration);
     setCurrentId(selected.id);
     setRetry(undefined);
     setNotice('');
@@ -294,6 +312,7 @@ export default function App() {
             history.state?.openChessScreen?.overlay,
           ),
       );
+      if (shared) flow.visit({ screen: 'guided', overlay: 'line' });
     }
     analysis.reset(id === demoId ? demoEvaluations() : imported);
     if (clearHash && location.hash)
@@ -357,7 +376,7 @@ export default function App() {
       void decodeShare(location.hash)
         .then((decoded) => {
           if (decoded && version === shareVersion.current)
-            open(decoded.pgn, undefined, decoded.ply, false);
+            open(decoded.pgn, undefined, decoded.ply, false, decoded.line);
         })
         .catch(() => {
           if (version === shareVersion.current)
@@ -389,10 +408,6 @@ export default function App() {
       (flow.mobile && flow.route.overlay !== 'retry')
     )
       return;
-    const moves: string[] = [];
-    for (let node = current; node.parentId; node = tree.nodes[node.parentId]) {
-      if (node.uci) moves.push(node.uci);
-    }
     const engine = createEngine();
     const controller = new AbortController();
     const { signal } = controller;
@@ -401,7 +416,7 @@ export default function App() {
         compareMove: uci,
         recommendation: retry.best,
         startFen: root.fen,
-        moves: moves.reverse(),
+        moves: historyTo(tree, current.id),
         depth: 18,
         budgetMs: reviewBudgets[readReviewStrength()].refine,
         signal,
@@ -437,6 +452,16 @@ export default function App() {
   }, [retry, current, tree, root, flow.mobile, flow.route.overlay]);
 
   function move(uci: string) {
+    if (lineReplay?.exploring) {
+      if (lineReplay.practice === 'engine' || terminal) return false;
+      try {
+        setLineReplay(exploreMove(lineReplay, uci));
+        setNotice('');
+        return true;
+      } catch {
+        return false;
+      }
+    }
     if (lineReplay || retry?.attempt?.position) return false;
     try {
       const played = playMove(tree, current.id, uci);
@@ -568,16 +593,40 @@ export default function App() {
     };
   }, [lineReplay, isImportOpen]);
 
+  function explore() {
+    setLineReplay(startExploration(tree, current.id));
+    setNotice('');
+    if (flow.mobile)
+      flow.visit(
+        { screen: 'guided', overlay: 'line' },
+        flow.route.overlay === 'more',
+      );
+  }
+
   function closeCoachingLine() {
+    if (lineReplay?.exploring) setNotice('');
     setLineReplay(undefined);
     if (flow.mobile && flow.route.overlay === 'line') flow.back('guided');
   }
 
   async function share() {
     try {
-      const ply = nodes.findIndex((node) => node.id === current.id);
+      const sharedTree = lineReplay?.exploring ? lineReplay.tree : tree;
+      const selected = lineReplay?.exploring
+        ? lineReplay.ids[lineReplay.cursor]
+        : current.id;
+      const path = historyTo(sharedTree, selected);
+      const original = mainline(parseGame(game.pgn));
+      let ply = 0;
+      const origin =
+        path.length - (lineReplay?.exploring ? lineReplay.cursor : 0);
+      while (ply < origin && original[ply + 1]?.uci === path[ply]) ply++;
+      const branch =
+        lineReplay?.exploring || ply < path.length
+          ? { moves: path.slice(ply), flipped }
+          : undefined;
       const url = new URL(location.href);
-      url.hash = await encodeShare(game.pgn, ply < 0 ? undefined : ply);
+      url.hash = await encodeShare(game.pgn, ply, branch);
       if (!navigator.clipboard) throw new Error('Clipboard unavailable');
       try {
         await navigator.clipboard.writeText(url.href);
@@ -628,8 +677,11 @@ export default function App() {
   }, [flow.route, flow.mobile, retry]);
 
   useEffect(() => {
-    if (flow.mobile && flow.route.overlay !== 'line') setLineReplay(undefined);
-  }, [flow.mobile, flow.route]);
+    if (flow.mobile && flow.route.overlay !== 'line') {
+      if (lineReplay?.exploring) setNotice('');
+      setLineReplay(undefined);
+    }
+  }, [flow.mobile, flow.route, lineReplay?.exploring]);
 
   useEffect(() => {
     if (!lineReplay) return;
@@ -704,6 +756,19 @@ export default function App() {
         onClick: stepPunishment,
       }
     : { label: 'Reveal move', onClick: reveal };
+  const exploring = lineReplay?.exploring;
+  const explored = useExploration(exploring ? lineReplay : undefined);
+  const practice = lineReplay?.practice;
+  const suggestion = explored?.score?.pv[0];
+  const terminal = explored?.terminal;
+  useEffect(() => {
+    if (practice !== 'engine' || !suggestion || isImportOpen) return;
+    setLineReplay((active) =>
+      active && active === lineReplay
+        ? exploreMove(active, suggestion)
+        : active,
+    );
+  }, [practice, suggestion, lineReplay, isImportOpen]);
   const displayTree = preview?.tree ?? tree;
   const displayNode = displayTree.nodes[preview?.nodeId ?? current.id];
   const visual = useVisualCoaching(
@@ -711,7 +776,13 @@ export default function App() {
   );
   const bookMove = report.moves[current.id]?.label === 'book';
   const marks = useMemo(() => {
-    if (retry || !visual.layers.coach || (!lineReplay && !finished)) return [];
+    if (
+      exploring ||
+      retry ||
+      !visual.layers.coach ||
+      (!lineReplay && !finished)
+    )
+      return [];
     const cursor = lineReplay?.cursor;
     const parent =
       displayNode.parentId && displayTree.nodes[displayNode.parentId];
@@ -748,16 +819,48 @@ export default function App() {
     mainline: nodes.map((node) => node.id),
     review: presented,
     recap,
-    evaluation: preview ? undefined : analysis.evaluations[current.id],
+    onExplore: explore,
+    evaluation: practice
+      ? undefined
+      : exploring
+        ? explored?.score
+        : preview
+          ? undefined
+          : analysis.evaluations[current.id],
     evaluations: analysis.evaluations,
     white: tree.tags.White ?? 'White',
     black: tree.tags.Black ?? 'Black',
     opening: book.name,
     isRetrying: Boolean(retry),
-    isReplaying: Boolean(preview),
+    isReplaying: Boolean(
+      (preview && !exploring) || practice === 'engine' || terminal,
+    ),
     coachingActions,
     coachingReplay: lineReplay && {
-      title: lineReplay.title,
+      title: practice ? 'Practice vs engine' : lineReplay.title,
+      explore: exploring
+        ? {
+            message:
+              notice ||
+              (practice && !terminal
+                ? practice === 'player'
+                  ? 'Your move.'
+                  : explored
+                    ? 'No reply available. Stop practice to explore.'
+                    : 'Engine thinking…'
+                : explored?.message || 'Analyzing position…'),
+            practicing: !!practice,
+            togglePractice: () => {
+              setNotice('');
+              setLineReplay({
+                ...lineReplay,
+                practice: practice ? undefined : 'player',
+              });
+            },
+            play: suggestion ? () => move(suggestion) : undefined,
+            share: () => void share(),
+          }
+        : undefined,
       source: lineReplay.source,
       cursor: lineReplay.cursor,
       playing: lineReplay.playing,
@@ -765,7 +868,10 @@ export default function App() {
       notation: lineReplay.ids.map((id, i) =>
         i === 0 ? 'Start' : lineReplay.tree.nodes[id].san!,
       ),
-      onSeek: seek,
+      onSeek: (cursor) => {
+        if (exploring) setNotice('');
+        seek(cursor);
+      },
       onToggle: () =>
         seek(
           lineReplay.cursor === lineReplay.ids.length - 1

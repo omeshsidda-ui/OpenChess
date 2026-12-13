@@ -1,8 +1,8 @@
 # OpenChess Game Review handoff
 
-**Resume at Phase 4 · Exploration and return**
+**Resume at Phase 5 · Skills and progress**
 
-13 December 2026 · Retry comparisons implemented · [Verification and limits](STATUS.md#current-checkpoint)
+13 December 2026 · Local exploration and practice implemented · [Verification and limits](STATUS.md#current-checkpoint)
 
 ## Start here
 
@@ -23,16 +23,20 @@ Build an independent, free, unlimited, account-free MIT reviewer. Implement firs
 | 3.3 · Demonstrations | [Show, Best, Hide, stepping, pause and replay](STATUS.md#phase-3-line-playback--12-december-2026), [coach marks, clickable squares and independent Best arrows](STATUS.md#phase-3-visual-coaching--12-december-2026). | Local timing and interaction choices still need matched comparison. |
 | 3.4 · Preferences | [Leo and Pip](../../apps/web/src/ui/Coach.tsx), Direct and Encouraging, independent avatar and voice switches, pull down for controls. | Simulated speech and touch. Verify real voices and Safari. |
 | 4 · Retry | [Paired local evaluation](STATUS.md#retry-comparisons--13-december-2026), credit for close alternatives, replay from the attempt, cancellation and return. | Provisional thresholds need held-out evidence. |
+| 4 · Exploration | [Private lines](../../apps/web/src/exploration.ts), Play best, engine practice, [sharing](../../apps/web/src/data/share.ts), return. | Local engine only. No master-game database or annotation editor. |
 
 ## Next engineering task
 
-**Phase 4 · Exploration and return.** Follow the [handoff checks](reference/journey.md#handoffs-and-return). Preserve the selected position, perspective, review data and saved mainline through analysis, variations, practice and sharing. Start at [App](../../apps/web/src/App.tsx), [links](../../apps/web/src/data/share.ts) and [navigation](../../apps/web/src/useMobileFlow.ts). Keep existing links working. Cover mobile Back and desktop return with the same game. Retain [exact defenses](../../tests/browser/drawing-retry.cjs) and [searched retry](../../tests/browser/coaching-lines.cjs).
+**Phase 5 · Skills and progress.** Read the [learning evidence](reference/learning.md#skills--f17) and [implementation map](parity/implementation-map.md). Start with evidence-based recognition of development, castling and tactical decisions from the review package. Keep criteria explicit and avoid claiming publisher thresholds.
+
+1. Tie credit to the actual reviewed decision. Test duplicate visits, reopening, repeated imports, disabled earning and temporary retry, exploration or replay lines. Keep progress local and existing saves readable.
+2. Extend the [Skills sheet](../../apps/web/src/ui/MobileSheet.tsx) and [desktop workspace](../../apps/web/src/ui/ReviewWorkspace.tsx) with visible eligibility, progress and access to the catalog. Preserve fixed geometry. Cover both browser suites, including [exploration and return](../../tests/browser/exploration.cjs).
 
 ## What follows
 
-- **Phase 4** extends existing retry, two hints, reveal, exact drawing defenses and variations. Preserve the selected position across analysis, exploration, practice and return.
+- **Phase 4 follow-up** covers remaining analysis options, annotation and master-game data questions. Preserve the local-only review path.
 - **Phase 5** extends the current Skills detail sheet into recognition and progress. Cover Takeaways, finish and reopen, remaining settings and applicable study handoffs. Audit all 80 checks, recording unknowns and adjacent services separately.
-- **Refinement** needs held-out whole games, stronger defense and label benchmarks, independent coaching assessments, physical iPhone Safari and authorized [matched trials](PARITY-RESEARCH-PLAN.md). Verify live provider availability on a normal network. These gaps do not block Phase 4.
+- **Refinement** needs held-out whole games, stronger defense and label benchmarks, independent coaching assessments, physical iPhone Safari and authorized [matched trials](PARITY-RESEARCH-PLAN.md). Verify live provider availability on a normal network. These gaps do not block Phase 5.
 
 ## Verification and handoff
 
@@ -40,4 +44,4 @@ Use Node 24 and pinned pnpm 11.25.0. Check VPS load, memory and available quotas
 
 ## Copy into a fresh session
 
-> Continue OpenChess from AGENTS.md and docs/game-review/NEXT-SESSION.md. Reconcile STATUS.md and ROADMAP.md with main. Continue Phase 4 with exploration and return. Preserve the fixed board and existing features. Check VPS resources and available quotas. Use Antigravity with AGY Hydrogen only for routine read-only support. Write the code and tests yourself. Work autonomously in progressive commits directly to main, run required checks, refresh context and SESSION_LOG.md, and verify GitHub CI and Vercel on the remote SHA. Report results, limits and next steps.
+> Continue OpenChess from AGENTS.md and docs/game-review/NEXT-SESSION.md. Reconcile STATUS.md and ROADMAP.md with main. Start Phase 5 with Skills recognition and local progress. Preserve the fixed board and existing features. Check VPS resources and available quotas. Use Antigravity with AGY Hydrogen only for routine read-only support. Write the code and tests yourself. Work autonomously in progressive commits directly to main, run required checks, refresh context and SESSION_LOG.md, and verify GitHub CI and Vercel on the remote SHA. Report results, limits and next steps.

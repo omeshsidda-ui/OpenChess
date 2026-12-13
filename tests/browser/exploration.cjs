@@ -1,0 +1,79 @@
+const assert = require('node:assert/strict');
+
+module.exports = async function checkExploration(page, checkBoard) {
+  const button = (name) => page.getByRole('button', { name, exact: true });
+  const resume = () =>
+    page.evaluate(() => localStorage.getItem('review-position'));
+  const original = await resume();
+  async function flip() {
+    await button('More options').click();
+    await button('Flip board').click();
+    await button('Retry mistake').waitFor();
+  }
+  if (checkBoard) {
+    await flip();
+    await button('More options').click();
+  }
+  await button('Explore position').click();
+  await page.getByText(/Engine line · Qxf7#/).waitFor();
+  await checkBoard?.('explore analysis');
+  await button('Play best').click();
+  await page.getByText('Checkmate.', { exact: true }).waitFor();
+  await button('f7 white q').waitFor();
+  await button('Previous line move').click();
+  await button('Practice').click();
+  await page.getByText('Your move.', { exact: true }).waitFor();
+  assert.equal(await page.locator('.review-board .board-arrow').count(), 0);
+  await button('b1 white n').click();
+  await button('c3').click();
+  await page
+    .getByRole('group', { name: 'Line moves' })
+    .locator('.line-track button')
+    .nth(2)
+    .waitFor();
+  await page.getByText('Your move.', { exact: true }).waitFor();
+  await checkBoard?.('practice reply');
+  await button('Stop practice').click();
+  await button('Previous line move').click();
+  await button('Previous line move').click();
+  await button('b1 white n').click();
+  await button('c3').click();
+  await button('c3 white n').waitFor();
+  await checkBoard?.('explore branch');
+  assert.equal(await resume(), original);
+  await button('Share').click();
+  await page.getByText(/Game link (copied|is in the address bar)/).waitFor();
+  const url = await page.evaluate(() =>
+    location.hash ? location.href : navigator.clipboard.readText(),
+  );
+  const recipient = await page
+    .context()
+    .browser()
+    .newPage({ viewport: page.viewportSize() });
+  try {
+    await recipient.goto(url);
+    await recipient
+      .getByRole('button', { name: 'c3 white n', exact: true })
+      .waitFor();
+    if (checkBoard)
+      await recipient.locator('.guided[data-flipped=true]').waitFor();
+    await recipient.getByRole('button', { name: 'Return to review' }).click();
+    await recipient
+      .getByRole('button', { name: 'b1 white n', exact: true })
+      .waitFor();
+    await recipient
+      .getByRole('button', { name: 'Retry mistake', exact: true })
+      .waitFor();
+  } finally {
+    await recipient.close();
+  }
+  await page.bringToFront();
+  if (checkBoard) await page.goBack();
+  else await page.keyboard.press('Escape');
+  await button('Retry mistake').waitFor();
+  await button('b1 white n').waitFor();
+  await button('f6 black n').waitFor();
+  assert.equal(await resume(), original);
+  await checkBoard?.('return from exploration');
+  if (checkBoard) await flip();
+};

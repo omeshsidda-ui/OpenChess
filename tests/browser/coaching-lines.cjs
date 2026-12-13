@@ -264,6 +264,7 @@ async function checkCoachingLines(
   await page.getByText(/Good alternative. Qe7/).waitFor();
   await button('f6 black n').waitFor();
   await checkBoard?.('alternative accepted');
+  await require('./exploration.cjs')(page, checkBoard);
 }
 
 module.exports = { checkCoachingLines };
