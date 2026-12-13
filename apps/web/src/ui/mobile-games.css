@@ -38,16 +38,8 @@
   font-weight: 850;
   font-size: 19px;
 }
-.library-header h1:has(svg) {
-  letter-spacing: -0.85px;
-  font-weight: 910;
-  font-size: 25px;
-  gap: 3px;
-}
-.library-header h1 svg,
-.about > svg {
-  color: #94bc55;
-  filter: drop-shadow(0 2px 0 #47682e);
+.library-knight {
+  object-fit: contain;
 }
 .library h2 {
   display: flex;
@@ -302,9 +294,11 @@
 .library-footer nav button[aria-current] {
   color: var(--active-nav);
 }
+.library-footer :is(svg, .library-knight) {
+  height: 23px;
+}
 .library-footer svg {
   stroke-width: 2;
-  height: 23px;
 }
 .library-footer:has(nav:only-child) {
   padding-top: 6px;
@@ -467,11 +461,6 @@
   .game-line button:first-child > svg {
     display: none;
   }
-}
-.library-header h1 svg {
-  filter: drop-shadow(0 1px #405c27);
-  color: #99c464;
-  width: 24px;
 }
 .spotlight:before {
   position: absolute;

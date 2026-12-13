@@ -70,7 +70,7 @@ fs.mkdirSync(out, { recursive: true });
       };
       try {
         await page.goto(base);
-        await page.getByText('OpenChess', { exact: true }).first().waitFor();
+        await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
         await noOverflow('games');
         await page.evaluate(() => document.fonts.ready);
         assert.deepEqual(stockfish, [], 'Home does not load Stockfish');

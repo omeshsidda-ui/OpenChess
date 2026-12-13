@@ -30,6 +30,8 @@ import { Piece } from './Piece';
 import { RecentList } from './RecentGames';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import type { RecentGames } from '../useRecentGames';
+import knight from './openchess-knight.webp';
+import wordmark from './openchess-wordmark.webp';
 import './mobile-games.css';
 
 type Props = {
@@ -52,7 +54,7 @@ type Props = {
 };
 
 const tabs = [
-  ['games', 'Home', Pawn],
+  ['games', 'Home', Knight],
   ['history', 'My Games', History],
   ['settings', 'Settings', Settings],
 ] as const;
@@ -64,12 +66,15 @@ const licenses = import.meta.env.DEV
   ? project + '/blob/main/THIRD_PARTY_NOTICES.md'
   : import.meta.env.BASE_URL + 'THIRD_PARTY_LICENSES.txt';
 const titles = {
-  games: 'OpenChess',
   history: 'Game History',
   settings: 'Settings',
   board: 'Board',
   about: 'About OpenChess',
 };
+
+function Knight() {
+  return <img className="library-knight" src={knight} width={26} height={30} alt="" />;
+}
 
 function Pawn() {
   return (
@@ -297,8 +302,9 @@ export function MobileGames(p: Props) {
           </button>
         )}
         <h1>
-          {home && <Pawn />}
-          {titles[page]}
+          {page === 'games' ? (
+            <img src={wordmark} width={134} height={40} alt="OpenChess" />
+          ) : titles[page]}
         </h1>
         {history ? (
           <button
@@ -518,7 +524,7 @@ export function MobileGames(p: Props) {
       {page === 'about' && (
         <>
           <div className="about">
-            <Pawn />
+            <Knight />
             <h2>OpenChess</h2>
             <p>
               Free, open-source chess review. Games and analysis stay in this

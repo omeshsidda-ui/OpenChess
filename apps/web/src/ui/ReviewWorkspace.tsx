@@ -36,6 +36,7 @@ import {
 import { MobileSheet } from './MobileSheet';
 import { SkillMarker, Takeaways } from './Skills';
 import type { SkillsProgress } from '../useSkills';
+import wordmark from './openchess-wordmark.webp';
 import './review.css';
 
 export type MoveNode = {
@@ -367,9 +368,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
   return (
     <div className={`review-app ${p.theme}`}>
       <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark">♟</span> OpenChess
-        </div>
+        <img className="brand" src={wordmark} width={128} height={38} alt="OpenChess" />
         <div className="top-actions">
           {p.toggleRecent && (
             <button
