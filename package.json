@@ -5,7 +5,7 @@
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "dev": "pnpm --filter @openchess/web dev",
-    "build": "pnpm --filter @openchess/web build && node scripts/licenses.mjs apps/web/dist",
+    "build": "pnpm --filter @openchess/web build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:licenses": "node scripts/licenses.mjs",
