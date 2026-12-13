@@ -253,3 +253,11 @@ Counted 7,983 indexed positions, 3,865 labeled positions and 3,177 distinct name
 Created the `chess-board-sounds` worktree and updated it through `d46bc9b` for retry, exploration and practice. Verified the [Freesound source pack](https://freesound.org/people/el_boss/packs/30764/) and bundled the four CC0 MP3 previews with per-file notices. AGY Hydrogen surveyed app entry points and verified that chess.js SAN can classify en passant, capture promotions and either castle without replaying the move. Added shared playback, a persistent opt-in switch and an updated mobile Board settings capture. Real iPhone audio and matched reference timing remain open.
 
 AGY’s diff review prompted checks for the first move after reload and opening a game from a line, plus cancellation on retry exit and pause when autoplay enters retry. Node 24 typecheck, 171 tests, license checks, production build and both Chromium browser suites passed at `/OpenChess/`.
+
+### 2026-12-13 · Responsive review and library polish
+
+Created ui-and-ux-polish from local main at 20313d7. Fitted laptop playback and tablet charts, kept the desktop board visible on scroll, clarified theme switching and added history filter recovery. Adjusted small-screen Home and imports and refreshed captures. Typecheck, 169 tests, licenses, build and both Chromium suites passed against the production app after the dev server stopped. Verified landscape touch import and fixed guided geometry in emulation. Safari and physical keyboards remain open. Continue Phase 4 exploration and return.
+
+### 2026-12-13 · Repair Impeccable setup
+
+AGY reviewed the Impeccable setup in ui-and-ux-polish and confirmed the Codex hook uses worktree-relative launcher paths. Installed the project hook, compacted the web design guide after approval, repaired its moved links and refreshed the design examples. The token frontmatter and all original guidance were preserved. Doctor returned no findings at the root or for apps/web. Both hook commands ran on test events. Codex still requires first-time hook approval through /hooks.

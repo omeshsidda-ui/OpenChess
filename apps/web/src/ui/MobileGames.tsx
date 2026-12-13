@@ -299,7 +299,7 @@ export function MobileGames(p: Props) {
         </h1>
         {history ? (
           <button
-            aria-label="Search games"
+            aria-label={search ? 'Close search' : 'Search games'}
             aria-expanded={search}
             onClick={() => setSearch(!search)}
           >
@@ -451,6 +451,17 @@ export function MobileGames(p: Props) {
               ? 'Try another player or source.'
               : 'Your imported games will appear here.'}
           </p>
+          {saved.length > 0 && (
+            <button
+              className="reset-search"
+              onClick={() => {
+                setQuery('');
+                setFilter('all');
+              }}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       )}
       {page === 'settings' && (

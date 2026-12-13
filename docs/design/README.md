@@ -23,6 +23,10 @@ At **680 CSS px and below**, the app uses separate library, summary and guided s
 
 Captures show the dark web app at 390 × 844 CSS px, except the book move at 390 × 799. History and provider examples use fictional data. The sample is Scholar’s Mate. These are OpenChess renders. Use the [evidence ledger](../game-review/parity/sources.md) and [screen comparisons](../game-review/parity/screens.md) for what the reference establishes.
 
+## Desktop workspace
+
+On the [1366 × 768 desktop](screens/desktop.png), Game Review and the opening share a row. The board stays in view while you scroll through evaluation, coaching and moves. At shorter heights the board has a minimum usable size and the page scrolls. The theme button names the mode it will switch to.
+
 ## Two different Game Review screens
 
 **Summary** answers “What happened?” Show the highest-loss available turning point, analysis progress or errors, and the White-perspective evaluation. A graph marker and its key-moment row must open the same ply. Start review begins with the first key move in game order when available. Preserve gaps in evaluation data and use an em dash when accuracy is unavailable.

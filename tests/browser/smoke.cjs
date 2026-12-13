@@ -52,6 +52,15 @@ const pgn =
       path: '/tmp/openchess-qa/screenshots/demo-dark-desktop.png',
       fullPage: true,
     });
+    await page.setViewportSize({ width: 1366, height: 768 });
+    const controls = await page.locator('.controls').boundingBox();
+    assert.ok(controls.y + controls.height <= 768, 'laptop controls fit');
+    await page.setViewportSize({ width: 768, height: 1024 });
+    assert.ok(
+      await page.locator('.graph').evaluate((el) => el.scrollWidth <= el.clientWidth),
+      'the evaluation chart fits its panel on tablets',
+    );
+    await page.setViewportSize({ width: 1440, height: 900 });
     const gradeToggle = page.locator('.desktop-grades summary');
     await gradeToggle.click();
     await page

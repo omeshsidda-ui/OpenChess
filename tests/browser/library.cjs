@@ -25,6 +25,16 @@ module.exports = async function checkLibrary(page, pgn) {
   await page.locator('.import-games button').first().waitFor();
   await page.goBack();
   await button('PGN / FEN').click();
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 568 });
+  assert.ok(
+    await page.locator('.import-tabs').evaluate((el) => el.scrollWidth <= el.clientWidth),
+    'all import sources fit on a narrow phone',
+  );
+  const body = await page.locator('.import-body').boundingBox();
+  const open = await button('Open game').boundingBox();
+  assert.ok(open.y + open.height <= body.y + body.height, 'Open game fits');
+  await page.setViewportSize(viewport);
   const file = page.getByLabel('Upload PGN file');
   await file.setInputFiles({
     name: 'large.pgn',
@@ -53,6 +63,10 @@ module.exports = async function checkLibrary(page, pgn) {
   await button('Search games').click();
   await page.getByLabel('Search players').fill('nomatch');
   await page.getByText('No matching games').waitFor();
+  await page.getByLabel('Game source').selectOption('lichess');
+  await button('Clear filters').click();
+  assert.equal(await page.getByLabel('Search players').inputValue(), '');
+  assert.equal(await page.getByLabel('Game source').inputValue(), 'all');
   await page.getByLabel('Search players').fill('Mobile');
   const options = button('Options for Mobile White vs Mobile Black');
   await options.click();

@@ -26,7 +26,7 @@ button:focus-visible,
   min-height: 100vh;
 }
 .topbar {
-  height: 72px;
+  height: 64px;
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -43,18 +43,6 @@ button:focus-visible,
   font-family: serif;
   font-size: 30px;
   vertical-align: -2px;
-}
-.crumb {
-  border-left: 1px solid var(--line);
-  padding-left: 25px;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  color: var(--ink-muted);
-  font-size: 13px;
-}
-.crumb span {
-  color: var(--ink);
 }
 .top-actions {
   margin-left: auto;
@@ -74,6 +62,7 @@ button:focus-visible,
   border: 0;
 }
 .top-actions button {
+  min-height: var(--touch-target);
   padding: 10px 13px;
   font-size: 13px;
   font-weight: 700;
@@ -86,14 +75,19 @@ button:focus-visible,
 .top-actions .outline {
   border-color: var(--ink);
 }
-main {
-  max-width: 1320px;
+.review-app main {
+  /* Leave room for the player rows, controls and page header on laptops. */
+  --board-column: clamp(360px, calc(100dvh - 300px), 560px);
+  max-width: calc(2 * var(--board-column) + 104px);
   margin: auto;
-  padding: 0 36px;
+  padding: 0 36px 28px;
 }
 .page-title {
-  text-align: center;
-  padding: 34px 0 28px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 20px 0;
 }
 .eyebrow,
 .section-kicker {
@@ -103,36 +97,42 @@ main {
   color: var(--accent-ink);
 }
 .page-title h1 {
-  font:
-    48px/1 var(--font-display);
-  margin: 8px 0;
-}
-.page-title p {
-  color: var(--ink-muted);
-  font-size: 16px;
+  font: 800 32px/1.15 var(--font-display);
+  letter-spacing: -0.02em;
   margin: 0;
 }
 .workspace {
   display: grid;
-  grid-template-columns: minmax(400px, 1.03fr) minmax(390px, 0.97fr);
-  gap: 34px;
-  max-width: 1120px;
-  margin: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
 }
 .board-column {
+  min-width: 0;
+  align-self: start;
+}
+@media (min-height: 600px) {
+  .board-column {
+    position: sticky;
+    top: 16px;
+  }
+}
+.player > div {
   min-width: 0;
 }
 .player {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 0 12px 40px;
+  padding: 0 0 9px 43px;
 }
 .player strong,
 .player small {
   display: block;
 }
 .player strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-family: var(--font-display);
   font-size: 18px;
 }
@@ -270,7 +270,8 @@ main {
   color: var(--ink-muted);
 }
 .white-player {
-  padding-top: 14px;
+  padding-top: 9px;
+  padding-bottom: 0;
 }
 .controls {
   border: 1px solid var(--line);
@@ -280,19 +281,18 @@ main {
   align-items: center;
   justify-content: space-around;
   height: 56px;
-  margin-top: 18px;
-  padding: 0 10px;
+  margin-top: 12px;
+  padding: 0 8px;
 }
 .controls button {
-  width: 34px;
-  height: 34px;
+  width: var(--touch-target);
+  height: var(--touch-target);
 }
 .controls button svg {
   width: 20px;
 }
 .controls .play {
-  width: 39px;
-  height: 39px;
+  flex-shrink: 0;
   background: var(--action);
   color: var(--on-action);
   border-radius: 50%;
@@ -354,7 +354,7 @@ main {
   margin-top: 3px;
 }
 .graph {
-  height: 143px;
+  height: clamp(108px, calc(100dvh - 660px), 143px);
   display: flex;
   padding: 14px 18px 0;
 }
@@ -367,6 +367,7 @@ main {
   padding: 0 9px 0 0;
 }
 .graph svg {
+  min-width: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -694,14 +695,14 @@ footer span {
     gap: 20px;
     grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr);
   }
-  main {
-    padding: 0 20px;
+  .review-app main {
+    padding-inline: 20px;
   }
   .topbar {
     padding: 0 20px;
   }
-  .crumb {
-    display: none;
+  .top-actions button {
+    padding-inline: 8px;
   }
   .filters button {
     padding: 7px 5px;
@@ -727,21 +728,11 @@ footer span {
   .top-actions button {
     padding: 8px;
   }
-  .top-actions button span,
-  .top-actions .theme-btn > svg:last-child {
+  .top-actions button span {
     display: none;
   }
   .top-actions .outline {
     border: 0;
-  }
-  .page-title {
-    padding: 25px 0 22px;
-  }
-  .page-title h1 {
-    font-size: 37px;
-  }
-  .page-title p {
-    font-size: 13px;
   }
   .eyebrow {
     font-size: 8px;
@@ -797,8 +788,8 @@ footer span {
 }
 .opening {
   color: var(--accent-ink);
-  font-size: 11px;
-  margin-top: 9px;
+  font-size: 14px;
+  font-weight: 700;
 }
 .retry:disabled {
   opacity: 0.5;
@@ -891,14 +882,6 @@ footer span {
 .light .coach-panel .notice {
   color: var(--accent-ink);
 }
-.page-title {
-  padding-top: 26px;
-}
-main {
-  padding-bottom: 28px;
-}
-
-.page-title h1,
 .brand,
 .panel h2 {
   font-weight: 700;
@@ -909,10 +892,6 @@ main {
   border-radius: var(--control-radius);
 }
 @media (max-width: 680px) {
-  .page-title {
-    padding-top: 18px;
-    padding-bottom: 16px;
-  }
   .player small {
     display: none;
   }

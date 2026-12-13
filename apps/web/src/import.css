@@ -239,7 +239,7 @@
 .import-field textarea::placeholder,
 .import-input-wrap input::placeholder {
   color: var(--ink-muted);
-  opacity: 0.72;
+  opacity: 1;
 }
 
 .import-field-meta {
@@ -531,7 +531,8 @@
 }
 
 .import-footer {
-  padding-top: 8px;
+  text-align: center;
+  padding: 8px 0 0;
   border-top: 1px solid var(--line);
 }
 
@@ -577,8 +578,9 @@
   }
 
   .import-tabs button {
-    min-height: 40px;
-    padding-inline: 5px;
+    min-height: var(--touch-target);
+    flex: 1 0 auto;
+    padding-inline: 2px;
   }
   .import-tool {
     min-height: 44px;
@@ -595,7 +597,7 @@
     min-height: 44px;
   }
   .import-field textarea {
-    min-height: 180px;
+    min-height: clamp(112px, calc(100dvh - 440px), 180px);
     max-height: none;
   }
 
@@ -724,12 +726,34 @@
   }
 
   .import-demo {
+    min-height: var(--touch-target);
     color: var(--accent-ink);
     font-size: 14px;
   }
 
   .import-field textarea:focus-visible {
     outline-offset: -2px;
+  }
+}
+
+@media (max-width: 680px) and (max-height: 620px) {
+  .import-shell,
+  .import-form,
+  .import-field {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 680px) and (max-height: 480px) {
+  .import-shell {
+    overflow-y: auto;
+  }
+  .import-header,
+  .import-body {
+    flex: none;
+  }
+  .import-body {
+    overflow: visible;
   }
 }
 
