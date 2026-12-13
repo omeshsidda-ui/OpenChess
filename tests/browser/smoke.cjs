@@ -4,6 +4,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { desktopSkills, credits } = require('./skills.cjs');
 const drawingRetry = require('./drawing-retry.cjs');
 const { checkCoachingLines } = require('./coaching-lines.cjs');
 const base = process.env.BASE_URL || 'http://localhost:3000';
@@ -94,6 +95,7 @@ const pgn =
     await page.setViewportSize({ width: 1440, height: 900 });
     assert.match(await current(), /Nf6/);
     await checkCoachingLines(page);
+    const demoCredits = await credits(page);
     const knightGlided = await page.evaluate(async () => {
       document.querySelector('[aria-label="Previous move"]').click();
       for (let frame = 0; frame < 32; frame++) {
@@ -123,6 +125,8 @@ const pgn =
     await page.getByRole('button', { name: /^g7 / }).click();
     await page.getByRole('button', { name: 'g6', exact: true }).click();
     await page.getByText('Correct. You found the recommended move.').waitFor();
+    assert.deepEqual(await credits(page), demoCredits, 'retry does not earn skill credit');
+    await desktopSkills(page);
     await button('Import game').click();
     await page.getByPlaceholder(/\[White/).fill(drawingRetry.pgn);
     await button('Open game').click();

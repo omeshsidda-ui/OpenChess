@@ -75,7 +75,7 @@ export function formatTargets(targets: readonly Target[]): string {
 
 // From the king, look for exactly one enemy shield between it and the
 // moved slider. A pin along a file still permits moves on that file.
-function pinnedPiece(
+export function pinnedPiece(
   board: Chess,
   king: Square,
   to: Square,

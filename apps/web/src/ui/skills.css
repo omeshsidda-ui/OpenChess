@@ -1,0 +1,116 @@
+.skill-marker {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-ink);
+}
+.move-row .skill-marker {
+  margin-inline-start: 6px;
+}
+.skills-panel p,
+.review-takeaways p {
+  margin: 4px 0 10px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.skills-preference,
+.skills-group summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+.skills-preference {
+  justify-content: space-between;
+  font-weight: 800;
+}
+.skills-preference input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--action);
+}
+.skills-current {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: var(--control-radius);
+  background: var(--tint);
+}
+.skills-panel h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.skills-current ul {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+  font-size: 14px;
+}
+.skills-group {
+  margin-top: 14px;
+}
+.skills-group h3 {
+  margin-bottom: 4px;
+}
+.skills-group details,
+.review-takeaways > div + div {
+  border-top: 1px solid var(--line);
+}
+.skills-group summary::-webkit-details-marker {
+  display: none;
+}
+.skills-group details[open] summary svg {
+  transform: rotate(90deg);
+}
+.skills-count {
+  margin-inline-start: auto;
+  color: var(--ink-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.desktop-skills .mobile-sheet-handle {
+  display: none;
+}
+.mobile-sheet.desktop-skills {
+  inset: 0;
+  width: min(calc(100% - 32px), 460px);
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.review-takeaways {
+  scroll-margin-top: 64px;
+}
+.graph-panel .review-takeaways {
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+}
+.review-takeaways h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.review-takeaways button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.review-takeaways button span {
+  margin-inline-start: auto;
+  color: var(--accent-ink);
+  font-family: var(--font-notation);
+}
+.ms-coach + .review-takeaways {
+  margin-block: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}

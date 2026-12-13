@@ -17,12 +17,14 @@ import {
   renderMoveLabelIcon,
   type ReviewMoveLabel,
 } from './moveLabels';
+import { Takeaways } from './Skills';
 import './mobile-summary.css';
 
 type MobileSummaryProps = ReviewWorkspaceProps & {
   onBack: () => void;
   onStart: () => void;
   onMore: () => void;
+  showTakeaways?: boolean;
 };
 
 type ChartPoint = {
@@ -190,6 +192,7 @@ export function MobileSummary(p: MobileSummaryProps) {
           <CoachAvatar />
           <p>{message}</p>
         </div>
+        {p.showTakeaways && <Takeaways {...p} />}
         {analyzing && (
           <div className="ms-progress" role="status">
             Analyzing game · {Math.round((p.analysisProgress ?? 0) * 100)}%
@@ -305,6 +308,7 @@ export function MobileSummary(p: MobileSummaryProps) {
             })}
           </section>
         )}
+        {!p.showTakeaways && <Takeaways {...p} />}
         <section className="ms-stats">
           <h2>Game stats</h2>
           {p.opening && <p>{p.opening}</p>}

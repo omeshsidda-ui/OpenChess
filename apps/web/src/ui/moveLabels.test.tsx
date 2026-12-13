@@ -39,6 +39,17 @@ function buildFixture(labels: readonly string[]): ReviewWorkspaceProps {
     evaluations[id] = { cp: idx * 25, mate: null };
   });
   return {
+    skills: {
+      enabled: true,
+      toggle: () => {},
+      counts: undefined,
+      storageError: false,
+      byMove: new Map(),
+      current: undefined,
+      moments: [],
+      claimed: undefined,
+      ready: false,
+    },
     nodes: tree.nodes,
     currentId: line[1],
     mainline: line,

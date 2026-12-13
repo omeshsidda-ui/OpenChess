@@ -3,6 +3,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { mobileSkills, credits } = require('./skills.cjs');
 const drawingRetry = require('./drawing-retry.cjs');
 const checkLibrary = require('./library.cjs');
 const { checkCoachingLines } = require('./coaching-lines.cjs');
@@ -224,7 +225,7 @@ fs.mkdirSync(out, { recursive: true });
         await button('Skills').click();
         await page.getByRole('dialog', { name: 'Skills' }).waitFor();
         await checkBoard('skills');
-        await page.goBack();
+        await mobileSkills(page, checkBoard);
         await button('More options').click();
         const strength = page.getByLabel('Review strength');
         await strength.selectOption('maximum');
@@ -243,6 +244,7 @@ fs.mkdirSync(out, { recursive: true });
         await button('Flip board').click();
         await page.locator('.guided[data-flipped="false"]').waitFor();
         await checkCoachingLines(page, { browserBack: true, checkBoard });
+        const demoCredits = await credits(page);
         await checkBoard('coaching lines');
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-guided.png`,
@@ -273,6 +275,7 @@ fs.mkdirSync(out, { recursive: true });
         await page
           .getByText('Correct. You found the recommended move.')
           .waitFor();
+        assert.deepEqual(await credits(page), demoCredits, 'retry does not earn skill credit');
         const board = await checkBoard('retry solved');
         const controls = await page.locator('.guided-controls').boundingBox();
         assert.ok(
@@ -296,10 +299,11 @@ fs.mkdirSync(out, { recursive: true });
         await page.goto(shared);
         await page.locator('.guided-board').waitFor();
         await checkBoard('shared');
-        await page.getByRole('button', { name: 'Back', exact: true }).click();
-        await page
-          .getByRole('heading', { name: 'Game Review', exact: true })
-          .waitFor();
+        await button('Finish review').click();
+        await page.getByRole('region', { name: 'Takeaways' }).waitFor();
+        const takeaway = page.getByRole('region', { name: 'Takeaways' }).getByText(/Qh5/);
+        await takeaway.waitFor();
+        assert.ok((await takeaway.boundingBox()).y < viewport.height - 90);
         await page.getByRole('button', { name: 'Go back' }).click();
         await page
           .getByRole('heading', { name: 'OpenChess', exact: true })

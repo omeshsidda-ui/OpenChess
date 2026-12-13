@@ -31,6 +31,7 @@ import { MobileGames } from './ui/MobileGames';
 import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
 import { MobileSheet } from './ui/MobileSheet';
+import { useSkills } from './useSkills';
 import { useMobileFlow } from './useMobileFlow';
 import {
   ReviewWorkspace,
@@ -70,6 +71,7 @@ export default function App() {
   const [pendingAnalysis, queueAnalysis] = useState<string>();
   const retryOrigin = useRef<string | undefined>(undefined);
   const [tree, setTree] = useState<MoveTree>(demoTree);
+  const [recordedNodes, setRecordedNodes] = useState(demoNodes);
   const [currentId, setCurrentId] = useState(demoNodes[6].id);
   const [game, setGame] = useState<{
     id: string;
@@ -209,8 +211,20 @@ export default function App() {
         : undefined,
     [finished, openingLookup, nodes, report, tree.tags, analysis.evaluations],
   );
+  const [showTakeaways, setShowTakeaways] = useState(false);
   const root = tree.nodes[tree.rootId];
   const current = tree.nodes[currentId] ?? root;
+  const skills = useSkills({
+    nodes: recordedNodes,
+    report,
+    book: book.ids,
+    finished: finished && !!openingLookup,
+    side: audience === 'White' ? 'w' : audience === 'Black' ? 'b' : undefined,
+    activeId: !retry && !lineReplay && (!flow.mobile || flow.route.screen === 'guided')
+      ? current.id
+      : undefined,
+    paused: flow.mobile ? !!flow.route.overlay : isImportOpen,
+  });
   const activeGame = useRef(game.id);
   const shareVersion = useRef(0);
 
@@ -258,6 +272,7 @@ export default function App() {
     const parsed = parseGame(pgn);
     const clearHash = mode !== 'link';
     const line = mainline(parsed);
+    setShowTakeaways(false);
     const selected = line[Math.min(line.length - 1, Math.max(0, ply ?? 0))];
     let exploration: LinePlayback | undefined;
     if (shared) {
@@ -276,6 +291,7 @@ export default function App() {
     activeGame.current = id;
     setGame({ id, pgn, source: entry?.source });
     setTree(parsed);
+    setRecordedNodes(line);
     const profile = recent.feeds.find((feed) => feed.source === entry?.source);
     setFlipped(
       shared?.flipped ??
@@ -898,6 +914,7 @@ export default function App() {
     mainline: nodes.map((node) => node.id),
     review: presented,
     recap,
+    skills,
     onExplore: explore,
     evaluation: practice
       ? undefined
@@ -990,6 +1007,7 @@ export default function App() {
       setTheme((value) => (value === 'dark' ? 'light' : 'dark')),
   };
   function finishReview() {
+    setShowTakeaways(true);
     localStorage.removeItem('review-position');
     setResume(null);
     flow.back('summary');
@@ -1079,10 +1097,17 @@ export default function App() {
       ) : flow.route.screen === 'summary' ? (
         <MobileSummary
           {...props}
-          onNavigate={showMove}
+          onNavigate={(id) => {
+            setShowTakeaways(false);
+            showMove(id);
+          }}
+          showTakeaways={showTakeaways}
           onMore={more}
           onBack={() => flow.back('games')}
-          onStart={() => showMove(keys[0]?.id ?? nodes[1]?.id ?? root.id)}
+          onStart={() => {
+            setShowTakeaways(false);
+            showMove(keys[0]?.id ?? nodes[1]?.id ?? root.id);
+          }}
         />
       ) : (
         <MobileGuided

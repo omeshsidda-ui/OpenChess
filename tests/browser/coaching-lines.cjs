@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { credits } = require('./skills.cjs');
 async function checkCoachingLines(
   page,
   { browserBack = false, checkBoard } = {},
@@ -138,6 +139,7 @@ async function checkCoachingLines(
   assert.equal(await arrows.getAttribute('data-role'), 'plan');
   await toggle('Best move arrow');
   assert.equal(await arrows.count(), 1);
+  const beforeTemporaryLines = await credits(page);
   await button('Show consequence').click();
   await page.getByText('Verified line · Nf6', { exact: true }).waitFor();
   await checkBoard?.('line replay');
@@ -266,6 +268,7 @@ async function checkCoachingLines(
   await button('f6 black n').waitFor();
   await checkBoard?.('alternative accepted');
   await require('./exploration.cjs')(page, checkBoard);
+  assert.deepEqual(await credits(page), beforeTemporaryLines, 'replay, retry, and exploration do not earn skill credit');
 }
 
 module.exports = { checkCoachingLines };

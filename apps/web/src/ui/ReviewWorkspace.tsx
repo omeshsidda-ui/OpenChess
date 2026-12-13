@@ -19,6 +19,7 @@ import {
   Play,
   RotateCcw,
   Share2,
+  Star,
   Sun,
   Upload,
 } from 'lucide-react';
@@ -32,6 +33,9 @@ import {
   renderMoveLabelIcon,
   type ReviewMoveLabel,
 } from './moveLabels';
+import { MobileSheet } from './MobileSheet';
+import { SkillMarker, Takeaways } from './Skills';
+import type { SkillsProgress } from '../useSkills';
 import './review.css';
 
 export type MoveNode = {
@@ -77,6 +81,7 @@ export type ReviewWorkspaceProps = {
   black?: string;
   opening?: string;
   recap?: string;
+  skills: SkillsProgress;
   notice?: string;
   isRetrying?: boolean;
   isReplaying?: boolean;
@@ -125,6 +130,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
     [filter, setFilter] = useState<MoveFilter>('All moves'),
     [expanded, setExpanded] = useState(true),
     [playing, setPlaying] = useState(false);
+  const [showSkills, setShowSkills] = useState(false);
   const moveList = useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     const list = moveList.current;
@@ -381,6 +387,10 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
           >
             <Upload size={16} /> <span>Import game</span>
           </button>
+          <button className="plain" aria-label="Skills" onClick={() => setShowSkills(true)}>
+            <Star size={17} />
+            <span>Skills</span>
+          </button>
           <button className="plain" aria-label="Share" onClick={p.onShare}>
             <Share2 size={17} />
             <span>Share</span>
@@ -400,6 +410,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
           </button>
         </div>
       </header>
+      {showSkills && <MobileSheet {...p} desktop kind="skills" onClose={() => setShowSkills(false)} />}
       <main>
         {p.recent}
         <div className="page-title">
@@ -750,6 +761,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                   </div>
                 ))}
               </details>
+              <Takeaways {...p} />
             </div>
             <div
               className="panel coach-panel"
@@ -928,7 +940,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
                               {fullmove}
                               {isWhite ? '.' : '...'}
                             </span>
-                            <strong>{n.san}</strong>
+                            <strong>{n.san}<SkillMarker progress={p.skills} id={n.id} /></strong>
                             <span
                               className="move-label"
                               data-verdict={rMeta?.key}

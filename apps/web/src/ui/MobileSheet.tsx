@@ -15,10 +15,12 @@ import {
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
+import { SkillsPanel, SkillMarker } from './Skills';
 import './mobile-sheet.css';
 
 export type MobileSheetProps = ReviewWorkspaceProps & {
   kind: 'moves' | 'more' | 'skills';
+  desktop?: boolean;
   onFlip?: () => void;
   onClose: () => void;
 };
@@ -34,8 +36,6 @@ export function MobileSheet(p: MobileSheetProps) {
     };
   }, []);
 
-  const grade = p.review.moves[p.currentId];
-  const gradeMeta = getMoveLabelMeta(grade?.label);
   const rootId = p.mainline[0];
   const running = ['sweeping', 'refining'].includes(p.analysisStatus || '');
   const act = (action: () => void) => {
@@ -81,6 +81,7 @@ export function MobileSheet(p: MobileSheetProps) {
                 {renderMoveLabelIcon(moveGrade.key, 11)}
               </i>
             )}
+            <SkillMarker progress={p.skills} id={id} />
             {index > 0 && (
               <span className="mobile-sheet-variation">Variation</span>
             )}
@@ -103,7 +104,7 @@ export function MobileSheet(p: MobileSheetProps) {
   return (
     <dialog
       ref={dialog}
-      className={`mobile-sheet ${p.theme}`}
+      className={`mobile-sheet ${p.theme}${p.desktop ? ' desktop-skills' : ''}`}
       aria-labelledby="mobile-sheet-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -151,36 +152,7 @@ export function MobileSheet(p: MobileSheetProps) {
         </div>
       ) : p.kind === 'skills' ? (
         <div className="mobile-sheet-scroll">
-          <strong>
-            {p.white} vs {p.black}
-          </strong>
-          {p.opening && <p>{p.opening}</p>}
-          {grade && (
-            <>
-              <h3
-                className="mobile-sheet-verdict"
-                data-verdict={gradeMeta?.key}
-              >
-                {gradeMeta && (
-                  <i className="mobile-sheet-grade" aria-hidden="true">
-                    {renderMoveLabelIcon(gradeMeta.key, 13)}
-                  </i>
-                )}
-                <span>
-                  {p.nodes[p.currentId].san} · {gradeMeta?.label ?? grade.label}
-                </span>
-              </h3>
-              <p>{grade.coach}</p>
-              {grade.loss != null &&
-                grade.loss > 0 &&
-                grade.label !== 'book' && (
-                  <p>
-                    Winning chances dropped by {grade.loss.toFixed(1)}{' '}
-                    percentage points.
-                  </p>
-                )}
-            </>
-          )}
+          <SkillsPanel progress={p.skills} />
         </div>
       ) : (
         <div className="mobile-sheet-actions">
