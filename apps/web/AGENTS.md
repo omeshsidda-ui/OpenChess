@@ -1,6 +1,6 @@
 # Web app guide
 
-Read the [root guide](../../AGENTS.md#game-review-work), [web design system](DESIGN.md) and [approved screen guide](../../docs/design/README.md). Before review work, check [current status](../../docs/game-review/STATUS.md) and the [matching state and evidence](../../docs/game-review/parity/screens.md). Keep the player-facing experience free and account-free. For Impeccable context, select the web workspace by running its context command from `apps/web`. Run project build and test commands from the repository root.
+Read the [root guide](../../AGENTS.md#game-review-work), [web design system](DESIGN.md) and [approved screen guide](../../docs/design/README.md). Before review work, check [current status](../../docs/game-review/STATUS.md) and the [matching state and evidence](../../docs/game-review/parity/screens.md). Keep the player-facing experience free and account-free. From the repository root, use `impeccable context --target apps/web` with the project launcher to load web design context. Run hook setup, builds and tests from the repository root.
 
 ## Find the right component
 

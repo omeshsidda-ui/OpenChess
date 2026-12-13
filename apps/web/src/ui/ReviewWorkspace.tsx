@@ -14,7 +14,6 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  Home,
   Moon,
   Play,
   RotateCcw,
@@ -362,10 +361,6 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
         <div className="brand">
           <span className="brand-mark">♟</span> OpenChess
         </div>
-        <div className="crumb">
-          <Home size={15} />
-          <ChevronRight size={14} /> <span>Game Review</span>
-        </div>
         <div className="top-actions">
           {p.toggleRecent && (
             <button
@@ -396,9 +391,8 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
             }
             onClick={p.onThemeChange}
           >
-            {p.theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}{' '}
-            <span>{p.theme === 'dark' ? 'Dark' : 'Light'}</span>
-            <ChevronDown size={13} />
+            {p.theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            <span>{p.theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </button>
         </div>
       </header>
@@ -406,7 +400,6 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
         {p.recent}
         <div className="page-title">
           <h1>Game Review</h1>
-          <p>Find the moves that changed your game.</p>
           {p.opening && <div className="opening">{p.opening}</div>}
         </div>
         <div className="workspace">
@@ -598,7 +591,7 @@ export function ReviewWorkspace(p: ReviewWorkspaceProps) {
             >
               <div className="panel-heading">
                 <div>
-                  <h2>Game Review</h2>
+                  <h2>Evaluation</h2>
                 </div>
                 <div className="accuracy">
                   <div>

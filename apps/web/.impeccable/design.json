@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T02:35:02Z",
+  "generatedAt": "2026-12-13T02:58:48Z",
   "title": "OpenChess web design system",
   "extensions": {
     "breakpoints": [{"name":"mobile-max","value":"680px"}],
@@ -15,8 +15,8 @@
     },
     {
       "name":"Game search","kind":"input",
-      "html":"<input type='search' class='ds-search' aria-label='Search games' placeholder='Search games'>",
-      "css":".ds-search{font:700 15px var(--font-ui,system-ui);color:var(--ink,#faf9f5);background:var(--surface,#302f2c);padding:8px;border:1px solid var(--line,#ffffff12);border-radius:6px}.ds-search:hover{border-color:var(--ink-muted,#bcbab4)}.ds-search:focus-visible{outline:2px solid var(--focus-ring,#bfed87)}"
+      "html":"<input type='search' class='ds-search' aria-label='Search players' placeholder='Search players'>",
+      "css":".ds-search{font:700 15px var(--font-ui,system-ui);color:var(--ink,#faf9f5);background:var(--surface,#302f2c);padding:8px;min-height:var(--touch-target,44px);box-sizing:border-box;border:1px solid var(--line,#ffffff12);border-radius:6px}.ds-search:hover{border-color:var(--ink-muted,#bcbab4)}.ds-search:focus-visible{outline:2px solid var(--focus-ring,#bfed87)}"
     },
     {
       "name":"Move strip","kind":"nav",
@@ -26,12 +26,12 @@
     {
       "name":"Move grade","kind":"chip",
       "html":"<span class='ds-grade' aria-label='Blunder'>??</span>",
-      "css":".ds-grade{display:grid;place-items:center;background:#ed4840;color:white;font:950 15px var(--font-ui,system-ui);width:23px;height:23px;border-radius:50%}"
+      "css":".ds-grade{display:grid;place-items:center;background:var(--grade-blunder,#fa584c);color:white;font:950 15px var(--font-ui,system-ui);width:23px;height:23px;border-radius:50%}"
     },
     {
       "name":"Coach feedback","kind":"card",
       "html":"<section class='ds-coach'><strong>Nf6 is a blunder</strong><p>This allows checkmate in one. The game continued with Qxf7#.</p></section>",
-      "css":".ds-coach{max-width:270px;border-radius:13px;padding:13px 15px;background:white;color:#2b2926;font:680 15px/1.28 var(--font-ui,system-ui);box-shadow:0 3px 8px #0002}.ds-coach strong{font-weight:900}.ds-coach p{margin:8px 0 0}"
+      "css":".ds-coach{max-width:270px;border-radius:13px;padding:12px 14px;background:white;color:#2b2926;font:680 15px/1.28 var(--font-ui,system-ui);box-shadow:0 3px 8px #0002}.ds-coach strong{font-weight:900}.ds-coach p{margin:8px 0 0}"
     }
   ],
   "narrative": {

@@ -14,6 +14,8 @@ Build an independent, free, unlimited, account-free MIT reviewer. Implement firs
 
 ## What shipped
 
+See the [responsive review checks](STATUS.md#responsive-review-polish--13-december-2026) for the latest desktop and import layouts.
+
 | Stage | Latest working behavior | Limits |
 | --- | --- | --- |
 | 1 · Analysis | [Browser WebAssembly search](STATUS.md#browser-engine-upgrade--12-december-2026), TypeScript fallback, Quick, Deep and Maximum, local best, played and distinct second at a common depth. | [Search contract](../../packages/engine-uci/README.md#distinct-alternatives) separates candidate evidence from provider or deeper scores. Runner-up and defense accuracy need work. |

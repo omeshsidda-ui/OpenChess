@@ -239,3 +239,11 @@ Typecheck, 163 tests, licenses, production build and both Chromium suites passed
 ### 2026-12-13 · Compare retry attempts
 
 Added same-depth local comparison, conservative alternative credit, legal consequence replay and cancellation on exit. Both layouts return to the original reviewed move. AGY Hydrogen inventoried retry fixtures read-only. Typecheck, 169 tests, licenses, production build and desktop and mobile Chromium under /OpenChess/ passed. Simulated near-equal scores test the interaction only. Threshold validation, physical phone testing and exploration handoffs remain open.
+
+### 2026-12-13 · Responsive review and library polish
+
+Created ui-and-ux-polish from local main at 20313d7. Fitted laptop playback and tablet charts, kept the desktop board visible on scroll, clarified theme switching and added history filter recovery. Adjusted small-screen Home and imports and refreshed captures. Typecheck, 169 tests, licenses, build and both Chromium suites passed against the production app after the dev server stopped. Verified landscape touch import and fixed guided geometry in emulation. Safari and physical keyboards remain open. Continue Phase 4 exploration and return.
+
+### 2026-12-13 · Repair Impeccable setup
+
+AGY reviewed the Impeccable setup in ui-and-ux-polish and confirmed the Codex hook uses worktree-relative launcher paths. Installed the project hook, compacted the web design guide after approval, repaired its moved links and refreshed the design examples. The token frontmatter and all original guidance were preserved. Doctor returned no findings at the root or for apps/web. Both hook commands ran on test events. Codex still requires first-time hook approval through /hooks.
