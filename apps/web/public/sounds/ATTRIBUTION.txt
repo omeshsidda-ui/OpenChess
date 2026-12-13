@@ -1,0 +1,10 @@
+Chess Puzzle Blitz SFX by el_boss
+CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+
+move.mp3 — Piece Placement — https://freesound.org/people/el_boss/sounds/546119/
+capture.mp3 — Piece Capture — https://freesound.org/people/el_boss/sounds/546120/
+slide.mp3 — Piece Slide — https://freesound.org/people/el_boss/sounds/546118/
+start.mp3 — Board Start — https://freesound.org/people/el_boss/sounds/546121/
+
+Files are the high-quality MP3 previews published by Freesound, renamed for OpenChess.
+See ../openings/CC0.txt for the CC0 legal text in the distributed app.

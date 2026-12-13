@@ -44,6 +44,7 @@ for (const [license, packages] of Object.entries(report)) {
 
 if (output) {
   for (const [name, path] of [
+    ['Chess Puzzle Blitz SFX', '../apps/web/public/sounds/ATTRIBUTION.txt'],
     ['Spatial chess pieces', '../apps/web/public/pieces/spatial/LICENSE'],
     ['IBM Plex', '../apps/web/public/fonts/LICENSE.txt'],
     ['Nunito Sans', '../apps/web/public/fonts/NunitoSans-LICENSE.txt'],

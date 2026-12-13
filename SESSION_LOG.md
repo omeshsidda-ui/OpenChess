@@ -243,3 +243,9 @@ Added same-depth local comparison, conservative alternative credit, legal conseq
 ### 2026-12-13 · Explore a position and practice
 
 Added private exploration with engine lines, Play best, practice against the local engine and shareable variation paths. Kept the original PGN, review, resume point and board geometry. Updated captures and the [handoff](docs/game-review/NEXT-SESSION.md). Typecheck, 171 tests, license checks, build, desktop and both mobile Chromium sizes passed under /OpenChess/ after rerunning interrupted jobs. Tested fresh-profile links and early return at three additional viewport configurations. Next start Skills recognition and local progress. Annotations, master games, calibration and hardware comparisons remain open.
+
+### 2026-12-13 · Board sound research and implementation
+
+Created the `chess-board-sounds` worktree and updated it through `d46bc9b` for retry, exploration and practice. Verified the [Freesound source pack](https://freesound.org/people/el_boss/packs/30764/) and bundled the four CC0 MP3 previews with per-file notices. AGY Hydrogen surveyed app entry points and verified that chess.js SAN can classify en passant, capture promotions and either castle without replaying the move. Added shared playback, a persistent opt-in switch and an updated mobile Board settings capture. Real iPhone audio and matched reference timing remain open.
+
+AGY’s diff review prompted checks for the first move after reload and opening a game from a line, plus cancellation on retry exit and pause when autoplay enters retry. Node 24 typecheck, 171 tests, license checks, production build and both Chromium browser suites passed at `/OpenChess/`.

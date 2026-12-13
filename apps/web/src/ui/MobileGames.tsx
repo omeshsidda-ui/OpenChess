@@ -1,3 +1,4 @@
+import type { BoardSoundsControl } from './BoardSoundsButton';
 import { CoachSettings } from './Coach';
 import { useEffect, useState } from 'react';
 import {
@@ -32,6 +33,7 @@ import type { RecentGames } from '../useRecentGames';
 import './mobile-games.css';
 
 type Props = {
+  boardSounds: BoardSoundsControl;
   recent: RecentGames;
   page: LibraryPage;
   options?: ImportedGame;
@@ -106,7 +108,7 @@ const examples = [
   return { title, game, count: moves.split('.').length - 1 };
 });
 
-function BoardPreferences() {
+function BoardPreferences({ boardSounds }: Pick<Props, 'boardSounds'>) {
   const [prefs, setPrefs] = useState(() => ({
     ...document.documentElement.dataset,
   }));
@@ -134,6 +136,15 @@ function BoardPreferences() {
           <option value="blue">Blue</option>
           <option value="wood">Wood</option>
         </select>
+      </label>
+      <label className="pref" data-board-sounds-toggle>
+        Board sounds
+        <input
+          type="checkbox"
+          role="switch"
+          checked={boardSounds.enabled}
+          onChange={boardSounds.toggle}
+        />
       </label>
       {Object.entries({
         coordinates: 'Show coordinates',
@@ -245,7 +256,7 @@ function GameOptions({
 }
 
 export function MobileGames(p: Props) {
-  const { page, saved, onPage, onImport } = p;
+  const { page, saved, onPage, onImport, boardSounds } = p;
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
   const [filter, setFilter] = useState('all');
@@ -484,7 +495,7 @@ export function MobileGames(p: Props) {
           </a>
         </>
       )}
-      {page === 'board' && <BoardPreferences />}
+      {page === 'board' && <BoardPreferences boardSounds={boardSounds} />}
       {page === 'about' && (
         <>
           <div className="about">

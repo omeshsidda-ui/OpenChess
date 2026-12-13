@@ -10,6 +10,8 @@ Deliver every player-facing capability of paid Chess.com Game Review in free, MI
 
 An earlier app release on 12 December 2026 was [29c1fda](https://github.com/omeshsidda-ui/OpenChess/commit/29c1fda4695b46321e0565091de88055394b5843), including [playback 9807632](https://github.com/omeshsidda-ui/OpenChess/commit/9807632). Local typecheck, 163 tests, license checks, build and both Chromium suites passed. [GitHub CI](https://github.com/omeshsidda-ui/OpenChess/actions/runs/49014262104) and [Vercel](https://vercel.com/omeshsidda-uis-projects/open-chess/AKHJKdj8aNxpTmScUEWEbBLxhYew) succeeded for that SHA. Board rectangles stayed fixed in the additional four-size preview check.
 
+See [board sounds](#board-sounds--13-december-2026) for playback and device verification.
+
 **Reading the history below.** Counts, plans and open questions describe each release at the time. Use this checkpoint and the latest section for each feature. Matched paid trials, physical Safari and independent quality measurements remain open.
 
 ## Research handoff · 12 December 2026
@@ -227,3 +229,9 @@ Open **Explore position** in the desktop coach panel or the guided More sheet. [
 The [browser fixture](../../tests/browser/exploration.cjs) checks the mating line, a different move, engine reply, unchanged resume record, sharing into a fresh profile and return. Additional short, tall and landscape checks covered exiting with a reply pending. See [phone captures](../design/README.md). The engine is approximate. Master-game statistics, annotations, remaining analysis preferences, physical Safari and matched paid comparisons remain open. Next implement Skills recognition and progress.
 
 Typecheck, 171 tests with one worker, license checks, production build, desktop Chromium and both mobile sizes passed under `/OpenChess/`. Two interrupted local checks were rerun. Extra checks at 320 × 568, 390 × 844 and 667 × 375 confirmed unchanged board geometry during exploration, practice and return. The existing large-chunk warning remains.
+
+## Board sounds · 13 December 2026
+
+OpenChess bundles four CC0 wood-board clips by el_boss. Placement plays for ordinary moves, capture also covers en passant, slide marks castling, and board start marks explicitly opening a game. Forward review and replay steps, accepted retries, punishment moves, exploration and engine practice share the same playback. Opening a shared link, resuming a review, stepping backward and jumping multiple plies are silent. The local Board sounds setting is off by default and independent of coach narration. Find it in the desktop header, the mobile More sheet, or Settings → Board. [Source and license](../../apps/web/public/sounds/ATTRIBUTION.txt)
+
+Node 24 typecheck, 171 Vitest tests, license checks, the production build and both Chromium suites passed under `/OpenChess/`. The [audio fixture](../../tests/browser/board-sounds.cjs) checks native MP3 decoding and playback, the first move after reload, preference persistence, touch controls, timed playback, en passant, castling in exploration and fixed mobile geometry through Back. Physical iPhone Safari and a matched reference comparison remain open. The next Game Review task is still [Skills and progress](NEXT-SESSION.md#next-engineering-task).

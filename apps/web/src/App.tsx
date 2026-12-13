@@ -5,6 +5,7 @@ import {
   useExploration,
 } from './exploration';
 import type { SharedLine } from './data';
+import { useBoardSounds } from './boardSounds';
 import { createEngine } from '@openchess/engine-uci';
 import { readReviewStrength, reviewBudgets } from './reviewStrength';
 import { CoachProvider } from './ui/Coach';
@@ -46,7 +47,7 @@ type Retry = {
   parentId: string;
   best: string;
   hints: string[];
-  checking?: string;
+  checking?: { uci: string; san: string | null };
   attempt?: {
     remaining: readonly string[];
     position?: ReturnType<typeof playMove>;
@@ -62,6 +63,7 @@ function errorText(error: unknown) {
 
 export default function App() {
   const flow = useMobileFlow();
+  const sounds = useBoardSounds();
   const recent = useRecentGames();
   const [desktopTab, setDesktopTab] = useState<'chess.com' | 'lichess'>();
   const [showRecent, setShowRecent] = useState(true);
@@ -94,6 +96,7 @@ export default function App() {
   const [isImportOpen, setImportOpen] = useState(false);
   const [retry, setRetry] = useState<Retry>();
   const [lineReplay, setLineReplay] = useState<LinePlayback>();
+  const previousLine = useRef<LinePlayback>(undefined);
   const [flipped, setFlipped] = useState(false);
   const [notice, setNotice] = useState('');
   const analysis = useAnalysis(demoEvaluations());
@@ -249,11 +252,11 @@ export default function App() {
     pgn: string,
     entry?: ImportedGame,
     ply?: number,
-    clearHash = true,
+    mode: 'open' | 'link' | 'resume' = 'open',
     shared?: SharedLine,
   ) {
     const parsed = parseGame(pgn);
-
+    const clearHash = mode !== 'link';
     const line = mainline(parsed);
     const selected = line[Math.min(line.length - 1, Math.max(0, ply ?? 0))];
     let exploration: LinePlayback | undefined;
@@ -264,6 +267,9 @@ export default function App() {
       for (const uci of shared.moves)
         exploration = exploreMove(exploration, uci);
     }
+    previousLine.current = undefined;
+    if (mode === 'open') sounds.play('start');
+    else sounds.stop();
     if (clearHash) shareVersion.current++;
     const id =
       entry?.id ?? (pgn === demoPgn ? demoId : `local-${crypto.randomUUID()}`);
@@ -376,7 +382,7 @@ export default function App() {
       void decodeShare(location.hash)
         .then((decoded) => {
           if (decoded && version === shareVersion.current)
-            open(decoded.pgn, undefined, decoded.ply, false, decoded.line);
+            open(decoded.pgn, undefined, decoded.ply, 'link', decoded.line);
         })
         .catch(() => {
           if (version === shareVersion.current)
@@ -392,6 +398,16 @@ export default function App() {
 
   function navigate(id: string) {
     if (lineReplay) return;
+    const next = tree.nodes[id];
+    if (
+      !retry &&
+      (!flow.mobile || flow.route.screen === 'guided') &&
+      next?.parentId === current.id
+    ) {
+      sounds.playMove(next.san);
+    } else if (id !== current.id) {
+      sounds.stop();
+    }
     setCurrentId(id);
     setRetry(undefined);
     setNotice('');
@@ -400,14 +416,15 @@ export default function App() {
   // Each attempt owns its worker. Leaving retry, revealing, or playing a
   // different move invalidates the entire comparison, including queued results.
   useLayoutEffect(() => {
-    const uci = retry?.checking;
+    const checking = retry?.checking;
     if (
       !retry ||
-      !uci ||
+      !checking ||
       current.id !== retry.parentId ||
       (flow.mobile && flow.route.overlay !== 'retry')
     )
       return;
+    const { uci, san } = checking;
     const engine = createEngine();
     const controller = new AbortController();
     const { signal } = controller;
@@ -432,6 +449,7 @@ export default function App() {
         );
         setNotice(verdict.explanation);
         if (verdict.accepted) {
+          sounds.playMove(san);
           setRetry(undefined);
           setCurrentId(retryOrigin.current ?? current.id);
           if (flow.mobile) flow.back('guided');
@@ -449,7 +467,7 @@ export default function App() {
       controller.abort();
       engine.dispose();
     };
-  }, [retry, current, tree, root, flow.mobile, flow.route.overlay]);
+  }, [retry, current, tree, root, flow.mobile, flow.route.overlay, sounds.playMove]);
 
   function move(uci: string) {
     if (lineReplay?.exploring) {
@@ -465,12 +483,13 @@ export default function App() {
     if (lineReplay || retry?.attempt?.position) return false;
     try {
       const played = playMove(tree, current.id, uci);
+      const { san } = played.tree.nodes[played.nodeId];
       if (retry && retry.parentId === current.id) {
         const verdict = gradeRetry(current.fen, uci, retry.best);
         if (verdict.uncertain) {
-          setRetry({ ...retry, checking: uci, attempt: undefined });
+          setRetry({ ...retry, checking: { uci, san }, attempt: undefined });
           setNotice(
-            `Checking ${played.tree.nodes[played.nodeId].san} against the recommendation…`,
+            `Checking ${san} against the recommendation…`,
           );
           return false;
         }
@@ -486,6 +505,7 @@ export default function App() {
         }
         setRetry(undefined);
         if (retryOrigin.current) {
+          sounds.playMove(san);
           setCurrentId(retryOrigin.current);
           if (flow.mobile) flow.back('guided');
           return false;
@@ -493,6 +513,7 @@ export default function App() {
       } else {
         setNotice('');
       }
+      sounds.playMove(san);
       setTree(played.tree);
       setCurrentId(played.nodeId);
       return true;
@@ -505,6 +526,7 @@ export default function App() {
   function startRetry() {
     const best = report.moves[current.id]?.bestMove;
     if (!best || !current.parentId) return;
+    sounds.stop();
     retryOrigin.current = current.id;
     if (flow.mobile) flow.visit({ screen: 'guided', overlay: 'retry' });
     setRetry({
@@ -517,6 +539,7 @@ export default function App() {
   }
 
   function exitRetry() {
+    sounds.stop();
     if (flow.mobile) flow.back('guided');
     else if (retryOrigin.current) navigate(retryOrigin.current);
   }
@@ -526,6 +549,7 @@ export default function App() {
     if (!retry || !attempt) return;
     const [uci, ...remaining] = attempt.remaining;
     if (!uci) {
+      sounds.stop();
       setRetry({ ...retry, attempt: undefined });
       setNotice(retryPrompt);
       return;
@@ -535,8 +559,10 @@ export default function App() {
       attempt.position?.nodeId ?? retry.parentId,
       uci,
     );
+    const { san } = position.tree.nodes[position.nodeId];
+    sounds.playMove(san);
     setRetry({ ...retry, attempt: { remaining, position } });
-    setNotice(`Replay · ${position.tree.nodes[position.nodeId].san}`);
+    setNotice(`Replay · ${san}`);
   }
 
   function showCoachingLine(
@@ -603,7 +629,38 @@ export default function App() {
       );
   }
 
+  // Play after the selected replay frame commits, including timer-driven steps.
+  useEffect(() => {
+    const previous = previousLine.current;
+    if (!lineReplay || (flow.mobile && flow.route.overlay !== 'line')) {
+      if (previous) sounds.stop();
+      previousLine.current = undefined;
+      return;
+    }
+    previousLine.current = lineReplay;
+
+    const { cursor, ids, tree: lineTree, exploring } = lineReplay;
+    // A shared exploration may open several plies into a line.
+    if (!previous && (exploring || ids[cursor] === current.id)) return;
+    const from = previous?.cursor ?? 0;
+    if (cursor === from) return;
+    const forward = cursor === from + 1 && (
+      !previous || ids[from] === previous.ids[from]
+    );
+    const restart = !exploring && cursor === 1 && from === ids.length - 1;
+    if (forward || restart) sounds.playMove(lineTree.nodes[ids[cursor]].san);
+    else sounds.stop();
+  }, [
+    lineReplay,
+    flow.mobile,
+    flow.route.overlay,
+    current.id,
+    sounds.playMove,
+    sounds.stop,
+  ]);
+
   function closeCoachingLine() {
+    sounds.stop();
     if (lineReplay?.exploring) setNotice('');
     setLineReplay(undefined);
     if (flow.mobile && flow.route.overlay === 'line') flow.back('guided');
@@ -670,11 +727,21 @@ export default function App() {
 
   useEffect(() => {
     if (flow.mobile && flow.route.overlay !== 'retry' && retry) {
+      sounds.stop();
       setCurrentId(retryOrigin.current ?? current.id);
       setRetry(undefined);
       setNotice('');
     }
-  }, [flow.route, flow.mobile, retry]);
+  }, [flow.route, flow.mobile, retry, sounds.stop]);
+
+  useEffect(() => {
+    if (!flow.mobile) return;
+    function stopOutsideReview(event: PopStateEvent) {
+      if (event.state?.openChessScreen?.screen !== 'guided') sounds.stop();
+    }
+    window.addEventListener('popstate', stopOutsideReview);
+    return () => window.removeEventListener('popstate', stopOutsideReview);
+  }, [flow.mobile, sounds.stop]);
 
   useEffect(() => {
     if (flow.mobile && flow.route.overlay !== 'line') {
@@ -813,6 +880,7 @@ export default function App() {
     bookMove,
   ]);
   const props: ReviewWorkspaceProps = {
+    boardSounds: sounds,
     visuals: { ...visual, marks },
     nodes: preview?.tree.nodes ?? tree.nodes,
     currentId: preview?.nodeId ?? current.id,
@@ -917,6 +985,7 @@ export default function App() {
   }
   function reveal() {
     if (!retry) return;
+    sounds.stop();
     setRetry({ ...retry, checking: undefined, hints: [] });
     const played = playMove(tree, retry.parentId, retry.best);
     setNotice(`Recommended move: ${played.tree.nodes[played.nodeId].san}.`);
@@ -957,6 +1026,7 @@ export default function App() {
         />
       ) : flow.route.screen !== 'summary' && flow.route.screen !== 'guided' ? (
         <MobileGames
+          boardSounds={sounds}
           recent={recent}
           page={flow.route.screen}
           options={
@@ -983,7 +1053,7 @@ export default function App() {
           onBack={() => flow.back('games')}
           resume={resume}
           onResume={(entry, ply) => {
-            open(entry?.pgn ?? demoPgn, entry, ply);
+            open(entry?.pgn ?? demoPgn, entry, ply, 'resume');
             flow.visit({ screen: 'guided' });
           }}
           saved={saved}
