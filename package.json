@@ -1,7 +1,7 @@
 {
   "name": "openchess",
   "private": true,
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "dev": "pnpm --filter @openchess/web dev",

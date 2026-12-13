@@ -31,6 +31,10 @@ fs.mkdirSync(out, { recursive: true });
       });
       const page = await context.newPage();
       const errors = [];
+      const stockfish = [];
+      context.on('request', (request) => {
+        if (request.url().includes('stockfish-19')) stockfish.push(request.url());
+      });
       page.on('pageerror', (error) => errors.push(error.message));
       const button = (name) => page.getByRole('button', { name, exact: true });
       const noOverflow = async (label) => {
@@ -68,6 +72,7 @@ fs.mkdirSync(out, { recursive: true });
         await page.getByText('OpenChess', { exact: true }).first().waitFor();
         await noOverflow('games');
         await page.evaluate(() => document.fonts.ready);
+        assert.deepEqual(stockfish, [], 'Home does not load Stockfish');
         const lastSample = await page
           .locator('.game-line')
           .last()
@@ -78,6 +83,9 @@ fs.mkdirSync(out, { recursive: true });
           'The last sample game should fit above the fixed footer',
         );
         await checkLibrary(page, pgn);
+        assert.equal(await page.evaluate(() => crossOriginIsolated), false);
+        assert.ok(stockfish.some((url) => url.includes('.wasm')), 'review loads WASM');
+        assert.ok(stockfish.every((url) => url.includes('stockfish-19-lite-single')));
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-games.png`,
           fullPage: true,

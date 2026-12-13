@@ -162,7 +162,7 @@ export function reviewGame(
     const mover: Color = before.fen.split(' ')[1] === 'b' ? 'b' : 'w';
     const prior = evaluations[before.id],
       current = evaluations[after.id];
-    // A full-window played branch is comparable only at the same completed
+    // A local played branch is comparable only at the same completed
     // depth. Keep terminal results and imported scores authoritative.
     const candidate = prior?.comparison;
     const paired =

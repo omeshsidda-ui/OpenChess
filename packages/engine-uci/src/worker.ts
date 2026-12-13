@@ -1,3 +1,4 @@
+import { Stockfish } from './stockfish';
 import { auditReplies } from './audit';
 import { createSearch } from './native';
 import { Chess } from 'chess.js';
@@ -213,7 +214,72 @@ function search(
   return { score: best, pv };
 }
 
-self.onmessage = (
+function asWhite(
+  line: SearchLine,
+  chess: Chess,
+  completedDepth: number,
+): LineScore {
+  const whiteScore =
+    line.score === 0 ? 0 : line.score * (chess.turn() === 'w' ? 1 : -1);
+  const mate =
+    Math.abs(whiteScore) >= MATE - 100
+      ? Math.sign(whiteScore) * Math.ceil((MATE - Math.abs(whiteScore)) / 2)
+      : null;
+  return {
+    cp: mate === null ? whiteScore : null,
+    mate: mate === 0 ? 0 : mate,
+    pv: line.pv,
+    depth: completedDepth,
+  };
+}
+
+// Sweeps usually append a single move. Replaying every prefix from scratch
+// makes validating a long game quadratic, especially on mobile.
+let cached:
+  | { initial: string; moves: string[]; chess: Chess; prior: string[] }
+  | undefined;
+
+function rootPosition(fen: string, startFen?: string, moves?: string[]) {
+  const root = new Chess(fen);
+  if (moves?.length) {
+    try {
+      const initial = new Chess(startFen).fen();
+      const prefix =
+        cached?.initial === initial &&
+        cached.moves.every((move, i) => moves[i] === move)
+          ? cached
+          : undefined;
+      const chess = prefix?.chess ?? new Chess(initial);
+      const prior = prefix?.prior ?? [];
+      for (const move of moves.slice(prior.length)) {
+        const step = chess.move({
+          from: move.slice(0, 2),
+          to: move.slice(2, 4),
+          promotion: move.slice(4) || undefined,
+        });
+        if (step.lan !== move) throw Error('Invalid UCI history');
+        prior.push(step.before);
+      }
+      if (chess.fen() === root.fen()) {
+        cached = { initial, moves, chess, prior };
+        return {
+          chess,
+          prior,
+          position: 'position fen ' + initial + ' moves ' + moves.join(' '),
+        };
+      }
+    } catch {
+      // An invalid or unrelated history cannot override the supplied FEN.
+    }
+  }
+  cached = undefined;
+  return { chess: root, prior: [], position: 'position fen ' + root.fen() };
+}
+
+let stockfish: Stockfish | undefined;
+let unavailable = typeof Worker === 'undefined';
+
+self.onmessage = async (
   event: MessageEvent<{
     fen: string;
     depth?: number;
@@ -226,32 +292,72 @@ self.onmessage = (
 ) => {
   try {
     const { fen, moves, startFen } = event.data;
-    let chess = new Chess(fen);
-    const prior: string[] = [];
-    // Preserve repetition history when a matching, valid game history is supplied.
-    if (moves?.length) {
-      try {
-        const history = new Chess(startFen);
-        for (const move of moves)
-          prior.push(
-            history.move({
-              from: move.slice(0, 2),
-              to: move.slice(2, 4),
-              promotion: move.slice(4) || undefined,
-            }).before,
-          );
-        if (history.fen() === chess.fen()) chess = history;
-        else prior.length = 0;
-      } catch {
-        prior.length = 0;
-      }
-    }
+    const { chess, position, prior } = rootPosition(fen, startFen, moves);
     const requested = Number.isFinite(event.data.depth)
       ? Math.max(1, Math.min(20, Math.floor(event.data.depth!)))
       : 5;
     const budget = Number.isFinite(event.data.budgetMs)
       ? Math.max(10, Math.min(60000, event.data.budgetMs!))
       : 1000;
+    const roots = ordered(fast(chess)._moves());
+    const played = roots.some((move) => uci(move) === event.data.compareMove)
+      ? event.data.compareMove
+      : undefined;
+    if (!unavailable && roots.length && !chess.isDraw()) {
+      try {
+        if (!stockfish) {
+          stockfish = new Stockfish();
+          await stockfish.init();
+        }
+        deadline = performance.now() + budget;
+        const result = await stockfish.evaluate({
+          fen: chess.fen(),
+          position,
+          roots: roots.map(uci),
+          played,
+          recommendation: event.data.recommendation,
+          depth: requested,
+          budget,
+        });
+        const evidence = result.candidates;
+        // Retain independent tactical checks for special labels. They never
+        // contribute scores to Stockfish's ranking.
+        if (
+          kernel &&
+          played &&
+          evidence?.best.pv[0] === played &&
+          evidence.runnerUp &&
+          performance.now() < deadline
+        ) {
+          kernel.prepare(chess.fen(), prior);
+          if (evidence.best.mate !== null && evidence.best.pv.length > 1)
+            evidence.alternativeMate = kernel.otherMate(played);
+          if (!evidence.alternativeMate && performance.now() < deadline) {
+            const audit = auditReplies(
+              kernel,
+              chess.fen(),
+              prior,
+              played,
+              () => performance.now() >= deadline,
+            );
+            if (audit)
+              evidence.defenses = {
+                count: audit.count,
+                lines: audit.lines.map((line) => asWhite(line, chess, 4)),
+              };
+          }
+        }
+        self.postMessage({ result });
+        return;
+      } catch {
+        // A blocked download, unsupported WASM or stalled UCI session should
+        // cost at most one failed startup per review.
+        stockfish?.terminate();
+        stockfish = undefined;
+        unavailable = true;
+      }
+    }
+    cached = undefined;
     deadline = performance.now() + budget;
     nodes = 0;
     kernel?.prepare(chess.fen(), prior);
@@ -264,27 +370,11 @@ self.onmessage = (
       pv: [] as string[],
     };
     let completedDepth = 0;
-    const asWhite = (line: SearchLine): LineScore => {
-      const whiteScore =
-        line.score === 0 ? 0 : line.score * (chess.turn() === 'w' ? 1 : -1);
-      const mate =
-        Math.abs(whiteScore) >= MATE - 100
-          ? Math.sign(whiteScore) * Math.ceil((MATE - Math.abs(whiteScore)) / 2)
-          : null;
-      return {
-        cp: mate === null ? whiteScore : null,
-        mate: mate === 0 ? 0 : mate,
-        pv: line.pv,
-        depth: completedDepth,
-      };
-    };
     let previous: NonNullable<PositionEval['candidates']>['previous'];
     let alternativeMate: string | null | undefined;
     let defenses: NonNullable<PositionEval['candidates']>['defenses'];
-    const roots = ordered(fast(chess)._moves());
-    const played = roots.some((move) => uci(move) === event.data.compareMove)
-      ? event.data.compareMove
-      : undefined;
+    const scoreLine = (line: SearchLine) =>
+      asWhite(line, chess, completedDepth);
     if (!roots.length) result.score = chess.isCheck() ? -MATE : 0;
     else if (chess.isDraw()) result.score = 0;
     else
@@ -325,10 +415,12 @@ self.onmessage = (
           if (!iteration) break;
           if (result.comparison && result.runnerUp)
             previous = {
-              best: asWhite(result),
-              played: asWhite(result.comparison),
-              ...(result.reference && { reference: asWhite(result.reference) }),
-              runnerUp: asWhite(result.runnerUp),
+              best: scoreLine(result),
+              played: scoreLine(result.comparison),
+              ...(result.reference && {
+                reference: scoreLine(result.reference),
+              }),
+              runnerUp: scoreLine(result.runnerUp),
             };
           result = iteration;
           completedDepth = depth;
@@ -369,7 +461,7 @@ self.onmessage = (
               defenses = {
                 count: audit.count,
                 lines: audit.lines.map((line) => ({
-                  ...asWhite(line),
+                  ...scoreLine(line),
                   depth: 4,
                 })),
               };
@@ -384,10 +476,10 @@ self.onmessage = (
         )
           break;
       }
-    const best = asWhite(result);
+    const best = scoreLine(result);
     const output: PositionEval = { ...best };
     if (result.comparison) {
-      output.comparison = asWhite(result.comparison);
+      output.comparison = scoreLine(result.comparison);
       output.candidates = {
         source: 'openchess-local',
         parentFen: chess.fen(),
@@ -396,11 +488,11 @@ self.onmessage = (
         legalMoves: roots.length,
         best,
         played: output.comparison,
-        ...(result.reference && { reference: asWhite(result.reference) }),
+        ...(result.reference && { reference: scoreLine(result.reference) }),
         ...(previous && { previous }),
         ...(defenses && { defenses }),
         ...(alternativeMate !== undefined && { alternativeMate }),
-        ...(result.runnerUp ? { runnerUp: asWhite(result.runnerUp) } : {}),
+        ...(result.runnerUp ? { runnerUp: scoreLine(result.runnerUp) } : {}),
       };
     }
     self.postMessage({ result: output });

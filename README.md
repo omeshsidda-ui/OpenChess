@@ -1,8 +1,8 @@
 # OpenChess
 
-Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. See the [Game Review status](docs/game-review/STATUS.md) for what works today.
+Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free and open source, with no subscription, account requirement or review quota. See the [Game Review status](docs/game-review/STATUS.md) for what works today.
 
-OpenChess is an MIT-licensed chess review workspace that runs as a static web app. Import a game, find a turning point, replay the engine’s line, and retry a mistake. No account is required.
+OpenChess is a [GPL-3.0-only](LICENSE) chess review workspace that runs as a static web app. Import a game, find a turning point, replay the engine’s line, and retry a mistake. No account is required.
 
 OpenChess is independent and unaffiliated with Chess.com or Lichess. Contributors can explore the [feature comparison](docs/game-review/reference/comparison.md) and [current progress](PROGRESS.md).
 
@@ -38,9 +38,11 @@ The development server listens on port 3000. `pnpm build` creates the deployable
 | `packages/engine-uci` | Local evaluator and abortable browser-worker interface |
 | `packages/review-engine` | Expected win-percentage deltas, move categories, turning points, and coaching grounded in legal continuations |
 
-The built-in demo has recorded engine results. Imported games get a bounded local sweep followed by longer searches of selected turning points. The lightweight TypeScript engine is an early baseline. Its scores and depths are approximate. Accuracy reflects scored non-book moves. A played mate can surface a mistake even in a named opening. Coaching can replay the consequence and the better line from the same decision. Retry accepts both drawing defenses in each of three verified endgames. An immediate checkmate is also accepted. Other alternatives remain ungraded. Two optional hints lead from a goal to the piece’s starting square. Accuracy by phase includes scored move counts. Share links carry the game and selected mainline position. The recipient can run their own review.
+The built-in demo has recorded engine results. Imported games get a bounded local sweep followed by longer searches of selected turning points. The first local search loads Stockfish 19 Lite single-threaded in a worker. Home downloads no engine assets. Analysis runs without cross-origin isolation, with the original WASM and TypeScript engines available as fallbacks. Search time and depth vary by device. Accuracy reflects scored non-book moves. A played mate can surface a mistake even in a named opening. Coaching can replay the consequence and the better line from the same decision. Retry accepts both drawing defenses in each of three verified endgames. An immediate checkmate is also accepted. Other alternatives remain ungraded. Two optional hints lead from a goal to the piece’s starting square. Accuracy by phase includes scored move counts. Share links carry the game and selected mainline position. The recipient can run their own review.
 
 PGN and FEN analysis runs locally. Username imports call the chosen service. A Lichess import can reuse its supplied evaluations and try a single cached cloud position during analysis. Games and reviews stay in the current browser's IndexedDB.
+
+The combined app is distributed under GPLv3. Earlier contributions retain their [MIT notice](LICENSE-MIT). Each production build includes a source archive, the [upstream engine and network links](SOURCE.txt), and build instructions under Settings → Source code. Build from the repository root with `pnpm build` and `tar` available. Distribute the whole output directory.
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) for package licenses and the pinned CC0 opening dataset.
 

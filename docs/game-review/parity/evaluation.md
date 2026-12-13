@@ -1,6 +1,6 @@
 # Evaluation and falsification
 
-Publish four separate scorecards for paid Game Review parity in free, MIT-licensed OpenChess. Report feature availability, screen and interaction fidelity, factual chess correctness and teaching quality with build, device, corpus date and sample size.
+Publish four separate scorecards for paid Game Review parity in free, open-source OpenChess. Report feature availability, screen and interaction fidelity, factual chess correctness and teaching quality with build, device, corpus date and sample size.
 
 For each platform, count matched, different and unverified [screen states and transitions](screens.md#comparison-protocol) separately. Include the total inventoried, evidence links and observed differences. Verify free access across the flow. Keep unknowns visible even when every tested state matches.
 

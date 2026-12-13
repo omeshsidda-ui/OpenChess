@@ -1,9 +1,10 @@
 # Third-party notices
 
-OpenChess code is licensed under MIT. The runtime uses the following separately licensed components. Upstream license text and copyright notices are retained in the distributed build.
+This combined OpenChess release uses [GPL-3.0-only](LICENSE). Earlier contributions retain the [original MIT notice](LICENSE-MIT). The runtime uses the following separately licensed components. Upstream license text and copyright notices are retained in the distributed build.
 
 | Component | License | Source |
 | --- | --- | --- |
+| Stockfish.js 19.0.2, Lite single-threaded. Chess.com, LLC, Nathan Rugg and Stockfish contributors. Lite NNUE by Chris Bao | GPL-3.0 | [Source and build scripts](https://github.com/nmrugg/stockfish.js/tree/6ab3d63f7fe06d609b113f1caff2eac039542843) · [Network and build instructions](SOURCE.txt) |
 | Spatial chess pieces, Maurizio Monge | MIT | [Artwork revision](https://github.com/lichess-org/lila/tree/444375493f955e8863cc39b6780a456183a8d3a0/public/piece/spatial) · [Artist](https://github.com/maurimo/chess-art) · [Bundled license](apps/web/public/pieces/spatial/LICENSE) |
 | IBM Plex Sans and IBM Plex Mono | SIL OFL-1.1 | [Font revision](https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b) · [Bundled license](apps/web/public/fonts/LICENSE.txt) |
 | React, React DOM, Scheduler | MIT | [React](https://github.com/facebook/react/blob/main/LICENSE) |
@@ -16,7 +17,7 @@ OpenChess code is licensed under MIT. The runtime uses the following separately 
 | Chess Puzzle Blitz SFX, el_boss | CC0-1.0 | [Freesound pack](https://freesound.org/people/el_boss/packs/30764/) · [Per-file credits](apps/web/public/sounds/ATTRIBUTION.txt) |
 | Lichess opening names and lines | CC0-1.0 | [Pinned source](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074) · [CC0 text](apps/web/public/openings/CC0.txt) |
 
-The local evaluator is OpenChess source code using chess.js for move generation. Browser imports contact the selected external chess service.
+The local evaluator loads unmodified Stockfish.js assets on demand and uses chess.js for move legality and history. Browser imports contact the selected external chess service.
 
 ## Nunito Sans
 
