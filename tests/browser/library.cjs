@@ -20,7 +20,10 @@ module.exports = async function checkLibrary(page, pgn) {
       body: JSON.stringify({ id: 'sample', pgn }) + '\n',
     }),
   );
-  await page.locator('#import-username-input').fill('test');
+  const playerSearch = page.getByRole('searchbox', { name: 'Lichess username' });
+  assert.equal(await playerSearch.evaluate((el) => getComputedStyle(el).fontSize), '16px');
+  assert.equal(await playerSearch.getAttribute('autocomplete'), 'off');
+  await playerSearch.fill('test');
   await button('Find games').click();
   await page.locator('.import-games button').first().waitFor();
   await page.goBack();
@@ -35,6 +38,8 @@ module.exports = async function checkLibrary(page, pgn) {
   const open = await button('Open game').boundingBox();
   assert.ok(open.y + open.height <= body.y + body.height, 'Open game fits');
   await page.setViewportSize(viewport);
+  const notation = page.locator('#import-pgn-input');
+  assert.equal(await notation.evaluate((el) => getComputedStyle(el).fontSize), '16px');
   const file = page.getByLabel('Upload PGN file');
   await file.setInputFiles({
     name: 'large.pgn',
@@ -61,13 +66,16 @@ module.exports = async function checkLibrary(page, pgn) {
   await button('Go back').click();
   await button('My Games').click();
   await button('Search games').click();
-  await page.getByLabel('Search players').fill('nomatch');
+  const historySearch = page.getByRole('searchbox', { name: 'Search players' });
+  assert.equal(await historySearch.evaluate((el) => getComputedStyle(el).fontSize), '16px');
+  assert.equal(await historySearch.getAttribute('autocomplete'), 'off');
+  await historySearch.fill('nomatch');
   await page.getByText('No matching games').waitFor();
   await page.getByLabel('Game source').selectOption('lichess');
   await button('Clear filters').click();
-  assert.equal(await page.getByLabel('Search players').inputValue(), '');
+  assert.equal(await historySearch.inputValue(), '');
   assert.equal(await page.getByLabel('Game source').inputValue(), 'all');
-  await page.getByLabel('Search players').fill('Mobile');
+  await historySearch.fill('Mobile');
   const options = button('Options for Mobile White vs Mobile Black');
   await options.click();
   await button('Copy PGN').click();

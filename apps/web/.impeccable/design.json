@@ -16,7 +16,7 @@
     {
       "name":"Game search","kind":"input",
       "html":"<input type='search' class='ds-search' aria-label='Search players' placeholder='Search players'>",
-      "css":".ds-search{font:700 15px var(--font-ui,system-ui);color:var(--ink,#faf9f5);background:var(--surface,#302f2c);padding:8px;min-height:var(--touch-target,44px);box-sizing:border-box;border:1px solid var(--line,#ffffff12);border-radius:6px}.ds-search:hover{border-color:var(--ink-muted,#bcbab4)}.ds-search:focus-visible{outline:2px solid var(--focus-ring,#bfed87)}"
+      "css":".ds-search{font:700 16px var(--font-ui,system-ui);color:var(--ink,#faf9f5);background:var(--surface,#302f2c);padding:8px;min-height:var(--touch-target,44px);box-sizing:border-box;border:1px solid var(--line,#ffffff12);border-radius:6px}.ds-search:hover{border-color:var(--ink-muted,#bcbab4)}.ds-search:focus-visible{outline:2px solid var(--focus-ring,#bfed87)}"
     },
     {
       "name":"Move strip","kind":"nav",

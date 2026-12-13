@@ -1,10 +1,17 @@
-Chess Puzzle Blitz SFX by el_boss
-CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+Chess board sounds from ChessMark, adapted from Kenney's Impact Sounds and
+Interface Sounds. The samples and these clips are CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
 
-move.mp3 — Piece Placement — https://freesound.org/people/el_boss/sounds/546119/
-capture.mp3 — Piece Capture — https://freesound.org/people/el_boss/sounds/546120/
-slide.mp3 — Piece Slide — https://freesound.org/people/el_boss/sounds/546118/
-start.mp3 — Board Start — https://freesound.org/people/el_boss/sounds/546121/
+Kenney packs:
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/interface-sounds
 
-Files are the high-quality MP3 previews published by Freesound, renamed for OpenChess.
+ChessMark source and mix recipe (revision b6183ef435f0230ad7d12658e9d9df788f7f42c3):
+https://github.com/ahmedsaed/chessmark/blob/b6183ef435f0230ad7d12658e9d9df788f7f42c3/docs/FRONTEND.md
+https://github.com/ahmedsaed/chessmark/tree/b6183ef435f0230ad7d12658e9d9df788f7f42c3/apps/web/public/sounds/v1
+
+move, capture, check, promote and game-end are the corresponding ChessMark MP3s.
+slide.mp3 is ChessMark's castle.mp3. OpenChess made start.mp3 by mixing move.mp3
+with a softer copy pitched up 20% and delayed 105 ms.
+
 See ../openings/CC0.txt for the CC0 legal text in the distributed app.

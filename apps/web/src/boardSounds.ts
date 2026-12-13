@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Chess } from 'chess.js';
+
 const preference = 'openchess-board-sounds';
-const clips = ['move', 'capture', 'slide', 'start'] as const;
+const clips = ['move', 'capture', 'slide', 'start', 'check', 'promote', 'game-end'] as const;
 type Clip = (typeof clips)[number];
 
 // chess.js supplies canonical SAN for both imported and played moves.
-function moveSound(san: string): Exclude<Clip, 'start'> {
+function moveSound(san: string, fen: string, finished: boolean): Exclude<Clip, 'start'> {
+  if (finished || san.endsWith('#') || new Chess(fen).isGameOver()) return 'game-end';
+  if (san.includes('=')) return 'promote';
+  if (san.endsWith('+')) return 'check';
   if (san.startsWith('O-O')) return 'slide';
   return san.includes('x') ? 'capture' : 'move';
 }
@@ -119,8 +124,8 @@ export function useBoardSounds() {
     }).catch(() => {});
   }, [stop]);
 
-  const playMoveSound = useCallback((san: string | null) => {
-    if (san) play(moveSound(san));
+  const playMoveSound = useCallback((san: string | null, fen: string, finished = false) => {
+    if (san && allowed.current) play(moveSound(san, fen, finished));
   }, [play]);
 
   function toggle() {

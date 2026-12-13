@@ -13,7 +13,8 @@ async function checkCoachingLines(
     await button('Show consequence').waitFor();
     await checkBoard?.(name);
   }
-  await page.locator('[data-square-mark=f7]').waitFor();
+  await page.locator('.mark-description').waitFor();
+  assert.equal(await marks.count(), 0);
   await page.evaluate(() => {
     const synth = window.speechSynthesis;
     window.events = [];
@@ -30,7 +31,7 @@ async function checkCoachingLines(
     synth.dispatchEvent(new Event('voiceschanged'));
   });
   const settings = page.locator('.coach-settings summary');
-  const voice = page.getByRole('switch', { name: 'Coach voice' });
+  const voice = page.getByRole('switch', { name: 'Coach voice (Experimental)', exact: true });
   const avatar = page.getByRole('switch', { name: 'Show avatar' });
   if (browserBack) {
     const bubble = page.locator('.coach-bubble');

@@ -52,7 +52,7 @@
   --tint: color-mix(in srgb, var(--action) 14%, var(--surface));
   --board-light: #eeeed2;
   --board-dark: #769655;
-  --board-last: #f6f669;
+  --board-last: #ecef6955;
   --board-outline: #355923;
   --board-arrow: #e8912a;
   --space-2: 8px;
@@ -161,12 +161,6 @@
 :root[data-motion='off'] .review-board .review-piece.sliding,
 :root[data-motion='off'] .review-board .review-piece.sliding > [role='button'] {
   animation: none;
-}
-:root[data-highlight='off'] .square.last-square {
-  background: var(--board-dark);
-}
-:root[data-highlight='off'] .square.last-square.square-light {
-  background: var(--board-light);
 }
 :root :is(.ms-sticky button, .import-primary, .coach-panel .retry) {
   background: var(--primary);

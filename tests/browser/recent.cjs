@@ -52,7 +52,7 @@ module.exports = async function recentGames(browser, base, mobile) {
     for (const source of ['Lichess', 'Chess.com']) {
       if (!mobile) await button('Import game').click();
       await button(source).click();
-      await page.locator('#import-username-input').fill('tester');
+      await page.locator('#import-player-search').fill('tester');
       await page.getByLabel(/Remember on this device/).check();
       await button('Find games').click();
       await page.locator('.import-games button').first().waitFor();

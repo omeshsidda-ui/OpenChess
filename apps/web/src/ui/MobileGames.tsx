@@ -359,6 +359,11 @@ export function MobileGames(p: Props) {
           <input
             autoFocus
             type="search"
+            id="library-player-search"
+            name="player-filter"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
             placeholder="Search players"
             aria-label="Search players"
             value={query}

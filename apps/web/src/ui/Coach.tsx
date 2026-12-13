@@ -197,7 +197,7 @@ export function CoachSettings() {
         />
       </label>
       <label>
-        Coach voice
+        Coach voice (Experimental)
         <input
           type="checkbox"
           role="switch"
