@@ -219,6 +219,7 @@ self.onmessage = (
     depth?: number;
     budgetMs?: number;
     compareMove?: string;
+    recommendation?: string;
     moves?: string[];
     startFen?: string;
   }>,
@@ -256,6 +257,7 @@ self.onmessage = (
     kernel?.prepare(chess.fen(), prior);
     let result: SearchLine & {
       comparison?: SearchLine;
+      reference?: SearchLine;
       runnerUp?: SearchLine;
     } = {
       score: evaluateBoard(chess),
@@ -318,12 +320,14 @@ self.onmessage = (
               );
             },
             played,
+            played ? event.data.recommendation : undefined,
           );
           if (!iteration) break;
           if (result.comparison && result.runnerUp)
             previous = {
               best: asWhite(result),
               played: asWhite(result.comparison),
+              ...(result.reference && { reference: asWhite(result.reference) }),
               runnerUp: asWhite(result.runnerUp),
             };
           result = iteration;
@@ -392,6 +396,7 @@ self.onmessage = (
         legalMoves: roots.length,
         best,
         played: output.comparison,
+        ...(result.reference && { reference: asWhite(result.reference) }),
         ...(previous && { previous }),
         ...(defenses && { defenses }),
         ...(alternativeMate !== undefined && { alternativeMate }),

@@ -1,6 +1,6 @@
 # Game Review
 
-**Phase 4 is next.** Coaching includes personalized text, replay, teaching marks, coach preferences, optional local speech and mobile bubble controls. See the [current checkpoint](STATUS.md#current-checkpoint) and [five-phase plan](ROADMAP.md#five-implementation-phases).
+**Phase 4 is underway.** Retry now compares attempts locally. Coaching includes personalized text, replay, teaching marks, coach preferences, optional local speech and mobile bubble controls. See the [current checkpoint](STATUS.md#current-checkpoint) and [five-phase plan](ROADMAP.md#five-implementation-phases).
 
 Start a fresh session with the [engineering handoff and prompt](NEXT-SESSION.md). For feature details use the [paid review reference](reference/README.md), [feature comparison](reference/comparison.md) and [matched review workbook](reference/trials.md).
 

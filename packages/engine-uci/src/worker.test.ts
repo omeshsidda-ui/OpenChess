@@ -6,8 +6,7 @@ let run: (request: Record<string, unknown>) => PositionEval;
 beforeAll(async () => {
   const worker = {
     onmessage: null as
-      | null
-      | ((event: { data: Record<string, unknown> }) => void),
+      null | ((event: { data: Record<string, unknown> }) => void),
     postMessage: vi.fn(),
   };
   vi.stubGlobal('self', worker);
@@ -319,3 +318,30 @@ it.each([
     expect(report.moves.next.label).toBe(label);
   },
 );
+
+it('scores both retry roots through the same completed iterations', () => {
+  const fen = new Chess().fen();
+  const candidates = run({
+    fen,
+    depth: 3,
+    budgetMs: 3000,
+    compareMove: 'a2a3',
+    recommendation: 'h2h3',
+  }).candidates!;
+  for (const [depth, pair] of [
+    [3, candidates],
+    [2, candidates.previous!],
+  ] as const) {
+    expect(pair.played.depth).toBe(depth);
+    expect(pair.reference?.depth).toBe(depth);
+    expect(pair.played.pv[0]).toBe('a2a3');
+    expect(pair.reference?.pv[0]).toBe('h2h3');
+    const independent = run({
+      fen,
+      depth,
+      budgetMs: 3000,
+      compareMove: 'h2h3',
+    });
+    expect(pair.reference?.cp).toBe(independent.comparison?.cp);
+  }
+});

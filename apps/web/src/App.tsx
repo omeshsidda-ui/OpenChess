@@ -1,7 +1,9 @@
+import { createEngine } from '@openchess/engine-uci';
+import { readReviewStrength, reviewBudgets } from './reviewStrength';
 import { CoachProvider } from './ui/Coach';
 import { useVisualCoaching } from './ui/VisualCoaching';
 import { prepareLine, seekLine, type LinePlayback } from './linePlayback';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
 import {
@@ -37,6 +39,7 @@ type Retry = {
   parentId: string;
   best: string;
   hints: string[];
+  checking?: string;
   attempt?: {
     remaining: readonly string[];
     position?: ReturnType<typeof playMove>;
@@ -375,12 +378,77 @@ export default function App() {
     setNotice('');
   }
 
+  // Each attempt owns its worker. Leaving retry, revealing, or playing a
+  // different move invalidates the entire comparison, including queued results.
+  useLayoutEffect(() => {
+    const uci = retry?.checking;
+    if (
+      !retry ||
+      !uci ||
+      current.id !== retry.parentId ||
+      (flow.mobile && flow.route.overlay !== 'retry')
+    )
+      return;
+    const moves: string[] = [];
+    for (let node = current; node.parentId; node = tree.nodes[node.parentId]) {
+      if (node.uci) moves.push(node.uci);
+    }
+    const engine = createEngine();
+    const controller = new AbortController();
+    const { signal } = controller;
+    void engine
+      .evaluate(current.fen, {
+        compareMove: uci,
+        recommendation: retry.best,
+        startFen: root.fen,
+        moves: moves.reverse(),
+        depth: 18,
+        budgetMs: reviewBudgets[readReviewStrength()].refine,
+        signal,
+      })
+      .catch(() => undefined)
+      .then((result) => {
+        if (signal.aborted) return;
+        const verdict = gradeRetry(
+          current.fen,
+          uci,
+          retry.best,
+          result?.candidates,
+        );
+        setNotice(verdict.explanation);
+        if (verdict.accepted) {
+          setRetry(undefined);
+          setCurrentId(retryOrigin.current ?? current.id);
+          if (flow.mobile) flow.back('guided');
+        } else {
+          setRetry({
+            ...retry,
+            checking: undefined,
+            attempt: verdict.punishment
+              ? { remaining: [uci, ...verdict.punishment] }
+              : undefined,
+          });
+        }
+      });
+    return () => {
+      controller.abort();
+      engine.dispose();
+    };
+  }, [retry, current, tree, root, flow.mobile, flow.route.overlay]);
+
   function move(uci: string) {
     if (lineReplay || retry?.attempt?.position) return false;
     try {
       const played = playMove(tree, current.id, uci);
       if (retry && retry.parentId === current.id) {
         const verdict = gradeRetry(current.fen, uci, retry.best);
+        if (verdict.uncertain) {
+          setRetry({ ...retry, checking: uci, attempt: undefined });
+          setNotice(
+            `Checking ${played.tree.nodes[played.nodeId].san} against the recommendation…`,
+          );
+          return false;
+        }
         setNotice(verdict.explanation);
         if (!verdict.accepted) {
           setRetry({
@@ -392,7 +460,7 @@ export default function App() {
           return false;
         }
         setRetry(undefined);
-        if ((flow.mobile || verdict.verified) && retryOrigin.current) {
+        if (retryOrigin.current) {
           setCurrentId(retryOrigin.current);
           if (flow.mobile) flow.back('guided');
           return false;
@@ -712,7 +780,11 @@ export default function App() {
       retry && !attempt && retry.hints.length
         ? () => {
             setNotice(retry.hints[0]);
-            setRetry({ ...retry, hints: retry.hints.slice(1) });
+            setRetry({
+              ...retry,
+              checking: undefined,
+              hints: retry.hints.slice(1),
+            });
           }
         : undefined,
     onRevealRetry: attempt && !preview ? reveal : undefined,
@@ -739,7 +811,7 @@ export default function App() {
   }
   function reveal() {
     if (!retry) return;
-    setRetry({ ...retry, hints: [] });
+    setRetry({ ...retry, checking: undefined, hints: [] });
     const played = playMove(tree, retry.parentId, retry.best);
     setNotice(`Recommended move: ${played.tree.nodes[played.nodeId].san}.`);
   }

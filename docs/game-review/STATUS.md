@@ -6,7 +6,7 @@ Deliver every player-facing capability of paid Chess.com Game Review in free, MI
 
 ## Current checkpoint
 
-**Phase 3, Batch 4 implemented. [Phase 4](NEXT-SESSION.md#next-engineering-task) starts with evaluating retry attempts.** Phases 1–3 have working first versions. The [roadmap](ROADMAP.md#five-implementation-phases) separates remaining implementation from calibration. See [coach preferences](#coach-preferences--12-december-2026) for local evidence and limits.
+**Phase 4 started. [Retry comparisons](#retry-comparisons--13-december-2026) are implemented. [Next](NEXT-SESSION.md#next-engineering-task) preserve positions across exploration and return.** Phases 1–3 have working first versions. The [roadmap](ROADMAP.md#five-implementation-phases) separates remaining implementation from calibration. See [coach preferences](#coach-preferences--12-december-2026) for local evidence and limits.
 
 The preceding app release on 12 December 2026 was [29c1fda](https://github.com/omeshsidda-ui/OpenChess/commit/29c1fda4695b46321e0565091de88055394b5843), including [playback 9807632](https://github.com/omeshsidda-ui/OpenChess/commit/9807632). Local typecheck, 163 tests, license checks, build and both Chromium suites passed. [GitHub CI](https://github.com/omeshsidda-ui/OpenChess/actions/runs/49014262104) and [Vercel](https://vercel.com/omeshsidda-uis-projects/open-chess/AKHJKdj8aNxpTmScUEWEbBLxhYew) succeeded for that SHA. Board rectangles stayed fixed in the additional four-size preview check.
 
@@ -213,3 +213,9 @@ F08.1, F08.7 and F16.7 have first implementations. [Coach settings](../../apps/w
 The [coaching fixture](../../tests/browser/coaching-lines.cjs) exercises remote-only fallback, delayed local availability, cancellation, silent hints, avatar independence, Back and fixed geometry. Real audio, notation pronunciation, physical Safari gestures and matched paid behavior remain unverified. Next compare actual retry attempts, preserving existing exact defenses.
 
 Node 24 and pnpm 11.25.0 passed typecheck, 163 tests, license checks, production build and both Chromium suites at `/OpenChess/`. The existing large-chunk warning remains. The 375 × 667 and 390 × 844 suites checked fixed board rectangles. Additional renders checked 320 × 568, 390 × 844 and 667 × 375. A separate Chromium touch run at 375 × 667 verified both swipe directions and saved choices with the speech API removed.
+
+## Retry comparisons · 13 December 2026
+
+[Retry grading](../../packages/review-engine/src/retry-comparison.ts) uses fresh local search for other legal moves. The [worker](../../packages/engine-uci/src/worker.ts) scores the original recommendation and the attempt at the same depth. Stable near-equal alternatives earn credit. A worse attempt can be replayed with its own legal reply. Missing or conflicting evidence stays ungraded. Exact draws and mate in one remain immediate. Success returns to the reviewed move on both layouts. No saved score changes.
+
+Local typecheck, 169 tests, license checks, production build and both Chromium suites under `/OpenChess/` passed. The [browser fixture](../../tests/browser/coaching-lines.cjs) used real search for Nf6 Qxf7#, simulated close scores for Qe7 and a delayed response after exit. Fixed board checks ran at 375 × 667 and 390 × 844. The Qe7 fixture tests the UI only. The [thresholds](DESIGN.md) need independent calibration and device timing. The existing build size warning remains. Next preserve positions through exploration and return.

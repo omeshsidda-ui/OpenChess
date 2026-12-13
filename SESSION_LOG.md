@@ -235,3 +235,7 @@ Resume **Phase 3, Batch 4** with coach choices, separate avatar and mute control
 Added Leo and Pip, independent tone, avatar and local voice preferences, silent retry and pull-down controls. AGY Hydrogen inventoried CSS and reviewed interruption paths read-only. Fixed standalone rendering and avoided restarting narration for equivalent voice lists. Updated the screen captures and [handoff](docs/game-review/NEXT-SESSION.md).
 
 Typecheck, 163 tests, licenses, production build and both Chromium suites passed under /OpenChess/. Checked fixed geometry across four phone sizes, touch in both directions, missing speech API and simulated local and remote voices. Real device audio, Safari and matched comparisons remain open. Next evaluate actual retry attempts in Phase 4.
+
+### 2026-12-13 · Compare retry attempts
+
+Added same-depth local comparison, conservative alternative credit, legal consequence replay and cancellation on exit. Both layouts return to the original reviewed move. AGY Hydrogen inventoried retry fixtures read-only. Typecheck, 169 tests, licenses, production build and desktop and mobile Chromium under /OpenChess/ passed. Simulated near-equal scores test the interaction only. Threshold validation, physical phone testing and exploration handoffs remain open.

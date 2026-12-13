@@ -14,8 +14,14 @@ export type CandidateEvidence = {
   legalMoves: number;
   best: LineScore;
   played: LineScore;
+  reference?: LineScore;
   runnerUp?: LineScore;
-  previous?: { best: LineScore; played: LineScore; runnerUp: LineScore };
+  previous?: {
+    best: LineScore;
+    played: LineScore;
+    reference?: LineScore;
+    runnerUp: LineScore;
+  };
   /** UCI of another proven mate, null for a completed probe without a hit. */
   alternativeMate?: string | null;
   defenses?: { count: number; lines: LineScore[] };
@@ -27,6 +33,8 @@ export type PositionEval = LineScore & {
 };
 export type EvaluateOptions = {
   compareMove?: string;
+  /** Retry target to score alongside compareMove, even outside the top two. */
+  recommendation?: string;
   depth?: number;
   budgetMs?: number;
   signal?: AbortSignal;
@@ -93,6 +101,7 @@ export function createEngine(): {
             fen,
             depth: options.depth,
             compareMove: options.compareMove,
+            recommendation: options.recommendation,
             budgetMs: options.budgetMs,
             moves: options.moves,
             startFen: options.startFen,

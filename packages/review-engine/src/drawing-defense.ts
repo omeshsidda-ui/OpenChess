@@ -1,3 +1,5 @@
+import type { CandidateEvidence } from '@openchess/engine-uci';
+import { compareRetry } from './retry-comparison';
 import { matesImmediately } from './retry';
 import fixtures from './drawing-defenses.json';
 
@@ -36,6 +38,7 @@ export function gradeRetry(
   fen: string,
   move: string,
   recommendation: string,
+  evidence?: CandidateEvidence,
 ): {
   accepted: boolean;
   uncertain?: true;
@@ -58,6 +61,10 @@ export function gradeRetry(
       explanation: 'Correct. That move delivers checkmate.',
     };
   const accepted = move === recommendation;
+  if (!accepted && evidence) {
+    const comparison = compareRetry(fen, move, recommendation, evidence);
+    if (comparison) return comparison;
+  }
   return {
     accepted,
     verified: false,

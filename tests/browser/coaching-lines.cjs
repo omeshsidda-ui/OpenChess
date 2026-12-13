@@ -186,10 +186,84 @@ async function checkCoachingLines(
   assert.equal(await arrows.count(), 0);
   await button('g8 black n').click();
   await button('f6').click();
-  await page.getByText(/can’t tell whether it’s as strong/).waitFor();
-  await checkBoard?.('long feedback');
-  await button('Exit retry').click();
+  await page.getByText(/After Nf6, White can play Qxf7#/).waitFor();
+  await checkBoard?.('searched reply');
+  await button('Replay punishment').click();
   await button('f6 black n').waitFor();
+  await button('Next replay move').click();
+  await button('f7 white q').waitFor();
+  await checkBoard?.('searched mate');
+  await button('Try again').click();
+  await button('g8 black n').waitFor();
+
+  // Hold the response so exiting cannot race a fast worker. Supply a
+  // deterministic close pair on the second attempt, independent of CPU speed.
+  await page.evaluate(() => {
+    const post = Worker.prototype.postMessage;
+    window.retryJobs = [];
+    Worker.prototype.postMessage = function (data, ...args) {
+      if (!data.recommendation) return post.call(this, data, ...args);
+      const job = { cancelled: false };
+      const terminate = this.terminate.bind(this);
+      this.terminate = () => {
+        job.cancelled = true;
+        terminate();
+      };
+      job.complete = () => {
+        const ranking = (depth) => {
+          const reference = {
+            depth,
+            cp: -20,
+            mate: null,
+            pv: [data.recommendation, 'h5f3'],
+          };
+          const played = {
+            depth,
+            cp: -14,
+            mate: null,
+            pv: [data.compareMove, 'h5f3'],
+          };
+          return { best: reference, reference, played, runnerUp: played };
+        };
+        const candidates = {
+          source: 'openchess-local',
+          parentFen: data.fen,
+          ...ranking(4),
+          previous: ranking(3),
+        };
+        this.dispatchEvent(
+          new MessageEvent('message', {
+            data: { result: { ...candidates.best, candidates } },
+          }),
+        );
+      };
+      window.retryJobs.push(job);
+    };
+    window.restoreWorker = () => {
+      Worker.prototype.postMessage = post;
+    };
+  });
+  const tryQueen = async () => {
+    await button('d8 black q').click();
+    await button('e7').click();
+    await page.getByText(/Checking Qe7/).waitFor();
+  };
+  await tryQueen();
+  if (browserBack) await page.goBack();
+  else await button('Exit retry').click();
+  await button('f6 black n').waitFor();
+  await page.waitForFunction(() => window.retryJobs[0]?.cancelled);
+  await button('Retry mistake').click();
+  await tryQueen();
+  await page.evaluate(() => window.retryJobs[0].complete());
+  await page.getByText(/Checking Qe7/).waitFor();
+  await page.evaluate(() => {
+    window.retryJobs[1].complete();
+    window.restoreWorker();
+  });
+  await page.getByText(/Good alternative. Qe7/).waitFor();
+  await button('f6 black n').waitFor();
+  await checkBoard?.('alternative accepted');
 }
 
 module.exports = { checkCoachingLines };

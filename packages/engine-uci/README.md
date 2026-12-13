@@ -29,3 +29,7 @@ The MIT source and compiled module are committed together so normal builds need 
 The optional `previous` ranking stores the preceding completed depth with its own scores. For a unique played leader at depth four, the worker audits possible piece offers with a full window for every legal response. It retains each piece capture and the strongest remaining check, capture or promotion, and quiet reply. Defense lines start at the original parent, including its move in their four-ply depth and mate distance. Incomplete audits are discarded. A proven win by mate against a runner-up losing by mate can trigger this audit earlier.
 
 For mating leaders, `alternativeMate` gives another root move proved to mate within seven plies, null for a completed probe without a hit, or absent if unavailable. After an unrestricted first move, the attacker tries checks and check evasions. The defender can play every legal move. This is a sufficient test for another forced win. A negative result leaves longer mates and other quiet wins unresolved. The extra search uses the worker deadline, position history, legal moves and draw rules. It never replaces the root scores.
+
+### Retry comparison
+
+With a legal `compareMove` (the attempt), optional `recommendation` requests another full-window root score. The worker includes a legal recommendation as `reference` in the current and preceding candidate records, even when it ranks below second place. Both branches use the same parent, history and completed depth. Retry searches are temporary and never replace the saved review.
