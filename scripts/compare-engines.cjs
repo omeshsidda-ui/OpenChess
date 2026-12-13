@@ -6,7 +6,7 @@ const { Chess } = require(
   require.resolve('chess.js', { paths: [path.resolve('packages/core')] }),
 );
 
-(async () => {
+function reviewSamples() {
   const board = new Chess();
   board.loadPgn(
     fs.readFileSync(
@@ -59,6 +59,21 @@ const { Chess } = require(
     child.move(sample.played);
     sample.child = child.fen();
   }
+  return samples;
+}
+
+(async () => {
+  // Keep the solver's answer out of both workers and avoid compareMove bias.
+  const puzzles = process.argv.includes('--puzzles')
+    ? require('../docs/game-review/parity/fixtures/lichess-puzzles.json')
+    : undefined;
+  const samples = puzzles
+    ? puzzles.map(({ id, fen, moves }) => {
+        const board = new Chess(fen);
+        board.move(moves[0]);
+        return { ply: id, fen: board.fen() };
+      })
+    : reviewSamples();
   const assets = 'apps/web/dist/assets';
   const file = fs
     .readdirSync(assets)
@@ -145,13 +160,13 @@ const { Chess } = require(
       engine.terminate();
       const sf = new Worker('stockfish-19-lite-single.js');
       await request(sf, 'uci', (s) => s === 'uciok');
-      async function oracle(fen, count) {
+      async function oracle(fen, count, search = 'go nodes 50000') {
         sf.postMessage('ucinewgame');
         sf.postMessage('setoption name MultiPV value ' + count);
         await request(sf, 'isready', (s) => s === 'readyok');
         sf.postMessage('position fen ' + fen);
         let first, pair;
-        const best = await request(sf, 'go nodes 50000', (s) => {
+        const best = await request(sf, search, (s) => {
           const info = s.match(
             /^info depth (\d+) .* multipv ([12]) .* pv (\S+)/,
           );
@@ -164,6 +179,10 @@ const { Chess } = require(
         return count === 1 ? best.split(' ')[1] : pair;
       }
       for (const [i, { fen, child }] of samples.entries()) {
+        if (!child) {
+          rows[i].single = await oracle(fen, 1, 'go movetime 280');
+          continue;
+        }
         const [sf1, sf2] = await oracle(fen, 2);
         Object.assign(rows[i], {
           sf1,
@@ -190,6 +209,32 @@ const { Chess } = require(
       delete row.lines;
     }
     console.log(browser.version(), local);
+    if (puzzles) {
+      const rows = results.map(({ ply, first, single, depth, ms }, i) => {
+        const { theme, moves } = puzzles[i];
+        for (const move of [first, single]) {
+          if (move && new Chess(samples[i].fen).move(move).lan !== move)
+            throw Error('Illegal engine move at ' + ply);
+        }
+        return {
+          ply,
+          theme,
+          depth,
+          ms,
+          local: first,
+          stockfish: single,
+          solution: moves[1],
+        };
+      });
+      console.table(rows);
+      for (const engine of ['local', 'stockfish']) {
+        const matches = rows.filter(
+          (row) => row[engine] === row.solution,
+        ).length;
+        console.log(engine, matches, '/', rows.length, 'first solution moves');
+      }
+      return;
+    }
     console.table(results);
     for (const [group, rows] of [
       ['pilot', results.slice(0, 12)],

@@ -1,6 +1,8 @@
 # Web app guide
 
-Read the [root guide](../../AGENTS.md#game-review-work), [web design system](DESIGN.md) and [approved screen guide](../../docs/design/README.md). Before review work, check [current status](../../docs/game-review/STATUS.md) and the [matching state and evidence](../../docs/game-review/parity/screens.md). Keep the player-facing experience free and account-free. From the repository root, use `impeccable context --target apps/web` with the project launcher to load web design context. Run hook setup, builds and tests from the repository root.
+Follow the [root guide](../../AGENTS.md). For UI changes, use the [web design system](DESIGN.md) and the relevant [approved screen](../../docs/design/README.md). Look up [matching evidence](../../docs/game-review/parity/screens.md) as needed. Run the project launcher with `impeccable context --target apps/web` from the repository root for design work.
+
+For chess data, analysis, coaching and assets, use the [open resource guide](../../docs/game-review/RESEARCH.md#what-to-use) before adding a dependency or external request. Reuse existing packages and keep offline benchmarks out of the app bundle.
 
 ## Find the right component
 

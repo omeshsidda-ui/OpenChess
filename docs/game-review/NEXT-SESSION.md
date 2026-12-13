@@ -1,16 +1,6 @@
-# OpenChess Game Review handoff
+# Skills implementation brief
 
-**Resume at Phase 5 · Skills and progress**
-
-13 December 2026 · Local exploration and practice implemented · [Verification and limits](STATUS.md#current-checkpoint)
-
-## Start here
-
-Fetch main and check the working tree against [AGENTS.md](../../AGENTS.md), [review guide](README.md) and [status](STATUS.md). Leave unrelated files alone, including the existing untracked `previews/` directory. If main has advanced, reconcile newer changes first.
-
-The public research pass is complete. Use the [five phases](ROADMAP.md#five-implementation-phases) for sequencing, the [implementation map](parity/implementation-map.md) for current files and the [reference index](reference/README.md) for specific behavior. The [comparison](reference/comparison.md) describes d40487a. Its 80 checks across 17 families include unknowns. Earlier “next” notes in the [session log](../../SESSION_LOG.md) and status history belong to those releases.
-
-Build an independent, free, unlimited, account-free MIT reviewer. Implement first versions across all five phases, then refine against measured evidence. Preserve the approved UI, [fixed board](../design/README.md#fixed-board-contract), browser workers, saved games, share links and static subpath. Keep uncertainty visible. Never invent proprietary formulas or claim equivalence from feature coverage.
+See [current progress](../../PROGRESS.md) for sequencing. Use the [resource guide](RESEARCH.md#what-to-use) for existing fixtures and tools.
 
 ## What shipped
 
@@ -32,6 +22,8 @@ See the [responsive review checks](STATUS.md#responsive-review-polish--13-decemb
 
 **Phase 5 · Skills and progress.** Read the [learning evidence](reference/learning.md#skills--f17) and [implementation map](parity/implementation-map.md). Start with evidence-based recognition of development, castling and tactical decisions from the review package. Keep criteria explicit and avoid claiming publisher thresholds.
 
+Use the [CC0 puzzle sample](parity/fixtures/lichess-puzzles.json) and [legal replay tests](../../packages/review-engine/test/lichess-puzzles.test.ts) for tactical examples. Apply the setup move first. Find which ply demonstrates the skill, include counterexamples and keep unseen games separate. Reuse the pinned opening index for opening skills. Use the [Stockfish comparison](RESEARCH.md#reproduce-the-puzzle-comparison) for local validation only.
+
 1. Tie credit to the actual reviewed decision. Test duplicate visits, reopening, repeated imports, disabled earning and temporary retry, exploration or replay lines. Keep progress local and existing saves readable.
 2. Extend the [Skills sheet](../../apps/web/src/ui/MobileSheet.tsx) and [desktop workspace](../../apps/web/src/ui/ReviewWorkspace.tsx) with visible eligibility, progress and access to the catalog. Preserve fixed geometry. Cover both browser suites, including [exploration and return](../../tests/browser/exploration.cjs).
 
@@ -40,11 +32,3 @@ See the [responsive review checks](STATUS.md#responsive-review-polish--13-decemb
 - **Phase 4 follow-up** covers remaining analysis options, annotation and master-game data questions. Preserve the local-only review path.
 - **Phase 5** extends the current Skills detail sheet into recognition and progress. Cover Takeaways, finish and reopen, remaining settings and applicable study handoffs. Audit all 80 checks, recording unknowns and adjacent services separately.
 - **Refinement** needs held-out whole games, stronger defense and label benchmarks, independent coaching assessments, physical iPhone Safari and authorized [matched trials](PARITY-RESEARCH-PLAN.md). Verify live provider availability on a normal network. These gaps do not block Phase 5.
-
-## Verification and handoff
-
-Use Node 24 and pinned pnpm 11.25.0. Check VPS load, memory and available quotas first. Run heavy jobs sequentially. Codex owns all feature code, algorithms, tests and verification. Use the Antigravity skill with AGY Hydrogen for small read-only inventories and independent reviews. Follow [verification commands](../../CONTRIBUTING.md#verify-changes), including typecheck, tests, licenses, production build and both Chromium suites under `/OpenChess/` for this UI work. Update affected context and append the session log with each change. After pushing, fetch main and verify GitHub check runs and combined status including Vercel for that exact SHA.
-
-## Copy into a fresh session
-
-> Continue OpenChess from AGENTS.md and docs/game-review/NEXT-SESSION.md. Reconcile STATUS.md and ROADMAP.md with main. Start Phase 5 with Skills recognition and local progress. Preserve the fixed board and existing features. Check VPS resources and available quotas. Use Antigravity with AGY Hydrogen only for routine read-only support. Write the code and tests yourself. Work autonomously in progressive commits directly to main, run required checks, refresh context and SESSION_LOG.md, and verify GitHub CI and Vercel on the remote SHA. Report results, limits and next steps.

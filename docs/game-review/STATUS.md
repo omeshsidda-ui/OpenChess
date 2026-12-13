@@ -8,6 +8,8 @@ Deliver every player-facing capability of paid Chess.com Game Review in free, MI
 
 **Phase 4 now includes [retry comparisons](#retry-comparisons--13-december-2026) and [local exploration and practice](#exploration-and-practice--13-december-2026). [Next](NEXT-SESSION.md#next-engineering-task) start Phase 5 with Skills.** Phases 1–4 have working first versions. The [roadmap](ROADMAP.md#five-implementation-phases) separates remaining implementation from calibration. See [coach preferences](#coach-preferences--12-december-2026) for local evidence and limits.
 
+The [reuse guide](RESEARCH.md) maps open resources to each feature. The [integration check](#combined-release--13-december-2026) covers the sound and UI worktrees and the first Lichess puzzle comparison.
+
 An earlier app release on 12 December 2026 was [29c1fda](https://github.com/omeshsidda-ui/OpenChess/commit/29c1fda4695b46321e0565091de88055394b5843), including [playback 9807632](https://github.com/omeshsidda-ui/OpenChess/commit/9807632). Local typecheck, 163 tests, license checks, build and both Chromium suites passed. [GitHub CI](https://github.com/omeshsidda-ui/OpenChess/actions/runs/49014262104) and [Vercel](https://vercel.com/omeshsidda-uis-projects/open-chess/AKHJKdj8aNxpTmScUEWEbBLxhYew) succeeded for that SHA. Board rectangles stayed fixed in the additional four-size preview check.
 
 See [board sounds](#board-sounds--13-december-2026) for playback and device verification.
@@ -241,3 +243,9 @@ Node 24 typecheck, 171 Vitest tests, license checks, the production build and bo
 The [desktop workspace](../design/screens/desktop.png) keeps playback in view at 1280 × 720 and 1366 × 768. Scrolling through expanded analysis keeps the board visible. The chart fits at 768px and the theme control names the destination. At 320 × 568 all import sources and Open game fit, and a failed history search offers Clear filters. See [desktop checks](../../tests/browser/smoke.cjs) and [library checks](../../tests/browser/library.cjs).
 
 Typecheck, 169 tests, production build, licenses and both Chromium suites passed, including fixed guided board geometry and Back at 375 × 667 and 390 × 844. Checked both desktop themes and a touch import at 667 × 375. Physical phone keyboards and Safari remain unverified. No judgment or grading changes. The integrated branch includes exploration and return. See the [current handoff](NEXT-SESSION.md#next-engineering-task).
+
+## Combined release · 13 December 2026
+
+Integrated responsive layouts and opt-in board sounds. The tablet sound button now has a 44 × 44 CSS pixel minimum. Updated the desktop capture. The [reuse guide](RESEARCH.md#what-to-use) maps current integrations and external candidates. The 24 CC0 puzzles reproduced byte for byte from the recorded sample and all lines replayed legally. At 280 ms per position, the local worker matched 19–21 published first moves across three runs and Stockfish.js Lite matched 23 each time. These are timing-sensitive development samples. The existing 30-position comparison also completed. No engine or license change shipped.
+
+Node 24 typecheck, 196 tests, licenses and production build passed with the existing chunk-size warning. Desktop and mobile Chromium passed under `/OpenChess/`, including fixed board geometry and Back. See [progress](../../PROGRESS.md) for next tasks. Physical iPhone Safari and matched reference checks remain open.

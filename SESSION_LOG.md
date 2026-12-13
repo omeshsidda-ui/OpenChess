@@ -261,3 +261,9 @@ Created ui-and-ux-polish from local main at 20313d7. Fitted laptop playback and 
 ### 2026-12-13 · Repair Impeccable setup
 
 AGY reviewed the Impeccable setup in ui-and-ux-polish and confirmed the Codex hook uses worktree-relative launcher paths. Installed the project hook, compacted the web design guide after approval, repaired its moved links and refreshed the design examples. The token frontmatter and all original guidance were preserved. Doctor returned no findings at the root or for apps/web. Both hook commands ran on test events. Codex still requires first-time hook approval through /hooks.
+
+## 2026-12-13 · Combined release and shorter startup
+
+- Verified both merged worktrees, refreshed the desktop capture and checked the tablet sound target. Reproduced the 24 Lichess fixtures and ran both engine comparisons. See the [results](docs/game-review/STATUS.md#combined-release--13-december-2026).
+- Node 24 typecheck, 196 unit tests, license checks, production build and both Chromium suites passed. Physical iPhone Safari remains open.
+- Replaced lengthy startup instructions with [progress](PROGRESS.md) and on-demand references. Future features use a branch and Vercel preview before merge. GPLv3 and Stockfish.js remain proposals only.

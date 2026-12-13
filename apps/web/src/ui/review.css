@@ -62,6 +62,7 @@ button:focus-visible,
   border: 0;
 }
 .top-actions button {
+  min-width: var(--touch-target);
   min-height: var(--touch-target);
   padding: 10px 13px;
   font-size: 13px;

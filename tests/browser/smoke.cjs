@@ -53,9 +53,13 @@ const pgn =
       fullPage: true,
     });
     await page.setViewportSize({ width: 1366, height: 768 });
+    if (process.env.DESKTOP_SCREENSHOT)
+      await page.screenshot({ path: process.env.DESKTOP_SCREENSHOT });
     const controls = await page.locator('.controls').boundingBox();
     assert.ok(controls.y + controls.height <= 768, 'laptop controls fit');
     await page.setViewportSize({ width: 768, height: 1024 });
+    const audioTarget = await button('Board sounds').boundingBox();
+    assert.ok(audioTarget.width >= 44 && audioTarget.height >= 44, 'tablet sound control fits a finger');
     assert.ok(
       await page.locator('.graph').evaluate((el) => el.scrollWidth <= el.clientWidth),
       'the evaluation chart fits its panel on tablets',

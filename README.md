@@ -4,7 +4,7 @@ Our first priority is full parity with Chess.com’s paid Game Review, screen by
 
 OpenChess is an MIT-licensed chess review workspace that runs as a static web app. Import a game, find a turning point, replay the engine’s line, and retry a mistake. No account is required.
 
-OpenChess is independent and unaffiliated with Chess.com or Lichess. Contributors can explore the [feature comparison](docs/game-review/reference/comparison.md) and [next engineering task](docs/game-review/NEXT-SESSION.md).
+OpenChess is independent and unaffiliated with Chess.com or Lichess. Contributors can explore the [feature comparison](docs/game-review/reference/comparison.md) and [current progress](PROGRESS.md).
 
 ## Recent games
 

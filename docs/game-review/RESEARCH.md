@@ -1,19 +1,48 @@
 # Open resources for Game Review
 
-Use the [feature comparison](reference/comparison.md) to identify current gaps and the [engineering handoff](NEXT-SESSION.md) for the next benchmark.
+**Reuse first.** Before writing a new evaluator, opening book, motif detector, model, corpus or asset, find the corresponding row below. Start with what OpenChess already ships. Prefer a maintained, compatible implementation or dataset when it meets the need. If a candidate falls short, record the specific gap, measurement or license constraint here and implement only the missing part. Continue from the [handoff](NEXT-SESSION.md) without repeating the public research pass.
 
-Keep the complete paid-equivalent review free and OpenChess MIT-licensed. Distinguish benchmark tools from distributed dependencies. Check redistribution terms and attribution for each shipped asset, engine and dataset.
+## What to use
 
-The existing notices record shipped dependencies. The candidates below can be evaluated independently. Record the upstream revision, license for the exact artifact, fixture provenance, and benchmark result when adopting one. [OpenChess notices](../../THIRD_PARTY_NOTICES.md)
+| Feature | Source and adoption decision | Integration point and limits |
+| --- | --- | --- |
+| Rules and board | **Shipped** · [chess.js](https://github.com/jhlywa/chess.js), [react-chessboard](https://github.com/Clariity/react-chessboard), [Spatial pieces](../../apps/web/public/pieces/spatial/LICENSE) and [CC0 sounds](../../apps/web/public/sounds/ATTRIBUTION.txt) | Reuse [core](../../packages/core/src/index.ts), [ReviewBoard](../../apps/web/src/ui/ReviewBoard.tsx) and [board sounds](../../apps/web/src/boardSounds.ts). Keep board audio independent of coach speech. |
+| Opening names and theory | **Shipped** · [Lichess chess-openings](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074), CC0 | The [compiler](../../apps/web/src/data/compile-opening-positions.mjs) indexes legal continuations by position. The pin gives 7,983 positions, 3,865 labeled positions and 3,177 distinct names. Use the existing lookup for transpositions and Book. New revisions need [attribution](../../apps/web/public/openings/ATTRIBUTION.txt) and opening-trap regressions. |
+| Opening frequency, results and traps | **Offline candidate** · [Lichess game exports](https://database.lichess.org/#standard). [Opening Explorer](https://github.com/lichess-org/lila-openingexplorer) is an AGPL-3.0 service reference. | Aggregate legal position and continuation counts by source, time control and rating band offline. Drop player identifiers. Publish compact optional summaries with denominators. Distinguish popularity, master play and engine quality. Verify a trap's punishment before teaching it. |
+| Tactics, practice and Skills | **Test data integrated** · [Lichess CC0 puzzles](https://database.lichess.org/#puzzles), [24 examples](parity/fixtures/lichess-puzzles.json) | Reuse themes and legal solutions to test the [tactical detector](../../packages/review-engine/src/tactics.ts) and [replay](../../packages/review-engine/src/coaching.ts). A tag can describe a later move. Verify the actual move, targets and outcome before awarding credit. Add negative controls and reserve unseen positions for evaluation. |
+| Analysis, alternatives and retry | **Benchmark only** · [Stockfish](https://github.com/official-stockfish/Stockfish), [Stockfish.js](https://github.com/nmrugg/stockfish.js) Lite single-threaded, GPL-3.0 engine | Run the [comparison](#reproduce-the-puzzle-comparison) before expanding custom search. Test compatible WASM alternatives against the same positions. Keep the current [worker API](../../packages/engine-uci/README.md) and fallback. Review redistribution, exact corresponding source, networks, notices and compatibility with the MIT app before bundling any engine. A worker boundary alone does not resolve licensing. |
+| Grading, accuracy and position checks | **Offline candidate** · [Lichess CC0 evaluations](https://database.lichess.org/#evals) and [accuracy methodology](https://lichess.org/page/accuracy) | Use depth, nodes, score perspective and MultiPV metadata to select reference lines. Preserve mate signs and terminal mate zero. Never combine an imported score and a local runner-up into one ranking. Compare the documented accuracy curve to our own on whole games. |
+| Exact endgames | **Fixture reference** · [Syzygy](https://syzygy-tables.info/) and [Lichess tablebase server](https://github.com/lichess-org/lila-tablebase), AGPL-3.0 server | Extend the [three verified positions](parity/pilot.md#expanded-drawing-defense-check) with checked outcomes for every legal defense. Track side, castling, en passant, halfmove clock and fifty-move rule. Review table files and probing code separately before distribution. |
+| Human mistakes and coach prompts | **Offline candidate** · [Maia-2](https://github.com/CSSLab/maia2) publishes MIT code and rapid and blitz weights. [Original Maia](https://www.maiachess.com/) is separate. | Test plausible replies by rating. Check consequences with the engine. Measure model size, browser latency and rating-pool fit before shipping. Feed verified facts into [narration](../../packages/review-engine/src/narration.ts). A predicted human move is not a best-move score. |
+| Review flow and grading comparisons | **Behavior reference** · [Chess Review](https://github.com/T-Julsgaard/Chess-Review), GPL-3.0 | Compare the same PGN, ply, perspective, settings and feedback. Reuse compatible resources independently. Keep GPL implementation code and separately licensed assets out of the MIT source tree unless distribution requirements have been resolved. |
 
-| Resource and current use | Application and limits |
-| --- | --- |
-| [Stockfish](https://github.com/official-stockfish/Stockfish), reference candidate | Pin the binary, network, settings and node budget for reference lines. Compare tactical agreement, latency and memory with the local engine. Stockfish is GPLv3. Browser distribution requires evaluating the exact build and corresponding-source and notice obligations. The repo also calls for benchmarking a permissive WASM candidate. |
-| [Lichess open database](https://database.lichess.org/), benchmark candidate | CC0 exports include full games, tactical puzzles with ratings and themes, and cached evaluations with depth, node counts and sometimes multiple lines. Sample by rating and time control. Keep quiet games and false-positive positions alongside puzzles. Record source IDs and sample dates. Cached lines vary in search effort. Existing provider imports are separate from adopting these bulk exports. |
-| [Lichess accuracy methodology](https://lichess.org/page/accuracy), scoring reference | OpenChess uses the same logistic coefficient for centipawns. Lichess also documents a distinct per-move curve and volatility-weighted and harmonic aggregation. Compare effects on equal, lopsided and volatile games before changing the OpenChess formula. Neither score alone establishes human difficulty. |
-| [Lichess openings](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074), integrated | OpenChess already pins this CC0 opening dataset. Preserve the recorded revision and attribution when updating it. |
-| [Syzygy tables](https://syzygy-tables.info/) and [Lichess tablebase server](https://github.com/lichess-org/lila-tablebase), fixture references | The [expanded pilot](parity/pilot.md#expanded-drawing-defense-check) verifies three positions locally. Use supported positions to verify win/draw/loss for every candidate. Record side to move, castling rights, halfmove clock, and fifty-move-rule assumptions. Child-position outcomes must be interpreted from the correct side. Check licenses separately for probing code, server and any table files before redistribution. |
-| [Maia research](https://www.maiachess.com/) and [Maia-2](https://github.com/CSSLab/maia2), personalization candidates | A skill-conditioned human move model can suggest the tempting defense a player might try. Verify its consequence independently with the engine. Evaluate rating-pool fit and check the selected model weights and code licenses before integration. |
+## How the pieces fit
+
+1. **At development time**, pin exact source revisions or export dates and hashes. Verify code, weights, data and artwork separately. Keep benchmarks outside the production dependency graph. Store only the smallest useful, reproducible extracts. Keep [notices](../../THIRD_PARTY_NOTICES.md) and the [license generator](../../scripts/licenses.mjs) in sync for shipped material.
+2. **In the browser**, core validates the move history. Workers search locally and cancel stale work. The review engine combines verified lines, tactical evidence and opening context to produce judgments, explanations, retry outcomes and skill events. The app owns presentation and local progress. Never send a player's game to a new service or require a paid API. Preserve existing provider imports and optional Lichess evaluation.
+3. **Before adoption**, compare strength, errors, mobile memory, download size, cold start, latency and cancellation on the same fixtures. Reject incompatible or unmeasured replacements. Record what shipped, what stays offline and why in [status](STATUS.md). Keep independent tests of teaching quality and [matched behavior](reference/trials.md).
+
+## Reproduce the puzzle comparison
+
+The [fixture](parity/fixtures/lichess-puzzles.json) uses the 1 December 2026 [Lichess puzzle export](https://database.lichess.org/#puzzles), CC0. The first 131,072 compressed bytes had SHA-256 `2a0f720aeeb0617ee27a9f4376c3ccd506f7ff7fa0b4e5a54f740ac521bac6e0`. The [extractor](../../scripts/import-lichess-puzzles.cjs) reads the header and 500 records and takes the first two distinct positions per solver side per theme in the listed order. The input URL rotates. Keep the checked-in fixture for repeat comparisons. Record a new date and hash when refreshing.
+
+With a complete matching export, regenerate into a temporary file and compare before replacing anything.
+
+```sh
+zstd -dc lichess_db_puzzle.csv.zst | head -n 501 | node scripts/import-lichess-puzzles.cjs > /tmp/openchess-puzzles.json
+diff -u docs/game-review/parity/fixtures/lichess-puzzles.json /tmp/openchess-puzzles.json
+```
+
+For an offline run after setup, use Node 24, installed Chromium and the pinned Stockfish package outside the repository.
+
+```sh
+ref=$(mktemp -d)
+npm install --prefix "$ref" --ignore-scripts --no-audit --no-fund stockfish@19.0.2
+pnpm build
+STOCKFISH_DIR="$ref/node_modules/stockfish/bin" node scripts/compare-engines.cjs --puzzles
+```
+
+The first UCI move sets up the decision. Both engines receive only the resulting FEN and a 280 ms search budget. Compare each first choice to the second UCI move. The [fixture tests](../../packages/review-engine/test/lichess-puzzles.test.ts) replay complete solutions. This small development sample measures exact first-move matches, not full puzzle solves, human coaching quality or equivalence to paid review. Omit `--puzzles` for the older 30-position protocol with a 50,000-node Stockfish reference.
 
 ## Product comparison
 

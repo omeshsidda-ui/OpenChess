@@ -2,7 +2,9 @@
 
 **Phase 5 is next.** Retry now compares attempts locally. Explore supports private variations, practice against the local engine and position links. Coaching includes personalized text, replay, teaching marks, coach preferences, optional local speech and mobile bubble controls. See the [current checkpoint](STATUS.md#current-checkpoint) and [five-phase plan](ROADMAP.md#five-implementation-phases).
 
-Start a fresh session with the [engineering handoff and prompt](NEXT-SESSION.md). For feature details use the [paid review reference](reference/README.md), [feature comparison](reference/comparison.md) and [matched review workbook](reference/trials.md).
+Use the [open resource guide](RESEARCH.md) before implementing a feature. It identifies the shipped resources, compact datasets, comparison tools and licensing boundaries for each area.
+
+See [current progress](../../PROGRESS.md) for priorities and the [Skills brief](NEXT-SESSION.md) for implementation details. For feature details use the [paid review reference](reference/README.md), [feature comparison](reference/comparison.md) and [matched review workbook](reference/trials.md).
 
 Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free to everyone, open source and MIT-licensed, with no subscription, account requirement or review quota. Follow the [design guide](../design/README.md) and track [screen fidelity](parity/screens.md) alongside feature coverage, chess correctness and teaching quality.
 

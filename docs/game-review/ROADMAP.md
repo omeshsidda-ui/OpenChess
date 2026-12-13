@@ -4,6 +4,8 @@ Our first priority is full parity with Chess.com’s paid Game Review, screen by
 
 **Current stage · Phase 5.** [Resume with Skills](NEXT-SESSION.md#next-engineering-task). Build usable first versions across the five phases, then refine individual features with reproducible comparisons. The [research index](reference/README.md) documents behavior and unknowns. Capture a matched paid run before claiming equivalence.
 
+Use the [reuse guide](RESEARCH.md#what-to-use) in every phase. For Skills, build on the local opening index and Lichess tactical examples. Validate the decision behind each award before expanding the catalog. For engine improvements compare against Stockfish.js separately before adding new search code.
+
 ## Five implementation phases
 
 | Phase | Already available | Work left |
