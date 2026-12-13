@@ -111,9 +111,10 @@ async function desktopSkills(page) {
   await button('Close').click();
 
   await page.reload();
-  await button('Import game').click();
-  await button('Saved games').click();
-  await page.getByRole('button', { name: /Skills Test.*Opening/ }).click();
+  await page
+    .getByRole('region', { name: 'Saved games' })
+    .getByRole('button', { name: /Skills Test.*Opening/ })
+    .click();
   await page
     .locator('.analysis-status')
     .getByText(/complete.*100%/i)
