@@ -399,14 +399,19 @@ export default function App() {
   function navigate(id: string) {
     if (lineReplay) return;
     const next = tree.nodes[id];
+    const moved = next?.parentId === current.id
+      ? next
+      : current.parentId === next?.id
+        ? current
+        : undefined;
     if (
       !retry &&
       (!flow.mobile || flow.route.screen === 'guided') &&
-      next?.parentId === current.id
+      moved
     ) {
-      const recordedEnd = next.id === nodes.at(-1)?.id &&
+      const recordedEnd = moved.id === nodes.at(-1)?.id &&
         ['1-0', '0-1', '1/2-1/2'].includes(tree.tags.Result);
-      sounds.playMove(next.san, next.fen, recordedEnd);
+      sounds.playMove(moved.san, moved.fen, recordedEnd);
     } else if (id !== current.id) {
       sounds.stop();
     }
@@ -646,14 +651,16 @@ export default function App() {
     if (!previous && (exploring || ids[cursor] === current.id)) return;
     const from = previous?.cursor ?? 0;
     if (cursor === from) return;
-    const forward = cursor === from + 1 && (
-      !previous || ids[from] === previous.ids[from]
-    );
-    const restart = !exploring && cursor === 1 && from === ids.length - 1;
-    if (forward || restart) {
-      const { san, fen } = lineTree.nodes[ids[cursor]];
-      sounds.playMove(san, fen);
-    } else sounds.stop();
+    const fromId = previous ? previous.ids[from] : ids[from];
+    const next = lineTree.nodes[ids[cursor]];
+    const prior = previous?.tree.nodes[fromId];
+    const moved = cursor === from + 1 && next.parentId === fromId
+      ? next
+      : cursor === from - 1 && prior?.parentId === next.id
+        ? prior
+        : undefined;
+    if (moved) sounds.playMove(moved.san, moved.fen);
+    else sounds.stop();
   }, [
     lineReplay,
     flow.mobile,
