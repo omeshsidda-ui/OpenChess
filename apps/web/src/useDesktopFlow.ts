@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ComingSoonFeatureId } from './ui/navConfig';
-import type { PuzzleMode } from './usePuzzles';
+import type { PuzzleMode, PuzzleView } from './usePuzzles';
 
 export type DesktopScreen =
   | 'home'
@@ -17,6 +17,7 @@ type DesktopRoute = {
   screen: DesktopScreen;
   comingSoon?: ComingSoonFeatureId;
   puzzleMode?: PuzzleMode;
+  puzzleView?: PuzzleView;
   previous?: DesktopScreen;
 };
 
@@ -45,6 +46,7 @@ export function useDesktopFlow(mobile: boolean) {
           replace?: boolean;
           comingSoon?: ComingSoonFeatureId;
           puzzleMode?: PuzzleMode;
+          puzzleView?: PuzzleView;
         } = false,
   ) {
     const options =
@@ -54,11 +56,13 @@ export function useDesktopFlow(mobile: boolean) {
     const replace = options.replace ?? false;
     const comingSoon = options.comingSoon;
     const puzzleMode = options.puzzleMode;
+    const puzzleView = options.puzzleView;
     const current: DesktopRoute = history.state?.openChessDesktop ?? home;
     if (
       screen === current.screen &&
       comingSoon === current.comingSoon &&
-      puzzleMode === current.puzzleMode
+      puzzleMode === current.puzzleMode &&
+      puzzleView === current.puzzleView
     ) {
       setRoute(current);
       return;
@@ -67,6 +71,7 @@ export function useDesktopFlow(mobile: boolean) {
       screen,
       comingSoon,
       puzzleMode,
+      puzzleView,
       previous: replace ? current.previous : current.screen,
     };
     const state = { ...history.state, openChessDesktop: next };
@@ -84,6 +89,7 @@ export function useDesktopFlow(mobile: boolean) {
     screen: route.screen,
     comingSoon: route.comingSoon,
     puzzleMode: route.puzzleMode,
+    puzzleView: route.puzzleView,
     visit,
     back,
   };

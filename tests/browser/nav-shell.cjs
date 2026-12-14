@@ -138,12 +138,15 @@ async function checkNavMobile(browser, base) {
     await page.getByRole('button', { name: /Pass & Play.*Coming Soon/ }).waitFor();
     await page.screenshot({ path: `${out}/mobile-play-hub-390x844.png` });
 
-    // Puzzles tab -> live fixed-board Puzzles screen
+    // Puzzles tab -> Puzzle Path landing, then Solve Puzzles -> live fixed-board Puzzles screen
     await button('Puzzles').tap();
+    await page.locator('.mobile-puzzle-hub .puzzle-path-root').waitFor();
+    await page.getByRole('button', { name: 'Solve Puzzles', exact: true }).tap();
     await page.locator('.mobile-puzzles').waitFor();
     await page.locator('.mobile-puzzles .guided-board').waitFor();
     await page.screenshot({ path: `${out}/mobile-puzzles-390x844.png` });
     await page.locator('.mobile-puzzles .guided-header').getByRole('button', { name: 'Back', exact: true }).tap();
+    await page.locator('.mobile-puzzle-hub .puzzle-path-root').waitFor();
 
     // Review tab -> Learn & Review hub
     await button('Review').tap();

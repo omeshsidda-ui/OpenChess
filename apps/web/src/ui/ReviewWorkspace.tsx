@@ -70,8 +70,14 @@ import { MobileSheet } from './MobileSheet';
 import { SkillMarker, Takeaways } from './Skills';
 import type { SkillsProgress } from '../useSkills';
 import type { DesktopScreen } from '../useDesktopFlow';
-import type { PuzzleMode, PuzzlesControl } from '../usePuzzles';
+import type { PuzzleMode, PuzzleView, PuzzlesControl } from '../usePuzzles';
 import { DesktopPuzzlesWorkspace } from './PuzzlesPanel';
+import { PuzzlePathView } from './PuzzlePath';
+import {
+  PuzzleBrowseView,
+  PuzzleHistoryView,
+  PuzzleThemesView,
+} from './PuzzleBrowse';
 import knight from './openchess-knight.webp';
 import wordmark from './openchess-wordmark.webp';
 import './review.css';
@@ -169,7 +175,7 @@ type DesktopWorkspaceProps = ReviewWorkspaceProps & {
   onHome: () => void;
   onPlayHub: () => void;
   onPlayBots: () => void;
-  onPuzzles: (mode?: PuzzleMode) => void;
+  onPuzzles: (options?: { view?: PuzzleView; mode?: PuzzleMode }) => void;
   onExplorePuzzlePosition: () => void;
   onHistory: () => void;
   onOpenings: () => void;
@@ -584,7 +590,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
   const handleGroupPrimary = (groupId: DesktopNavGroup['id']) => {
     setOpenMenu(null);
     if (groupId === 'play') p.onPlayHub();
-    else if (groupId === 'puzzles') p.onPuzzles('rated');
+    else if (groupId === 'puzzles') p.onPuzzles({ view: 'path' });
     else p.onReview();
   };
 
@@ -594,9 +600,9 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
     else if (itemId === 'play-online') p.onComingSoon('play-online');
     else if (itemId === 'pass-and-play') p.onComingSoon('pass-and-play');
     else if (itemId === 'history') p.onHistory();
-    else if (itemId === 'puzzles') p.onPuzzles('rated');
-    else if (itemId === 'daily-puzzle') p.onPuzzles('daily');
-    else if (itemId === 'puzzles-by-theme') p.onPuzzles('theme');
+    else if (itemId === 'puzzles') p.onPuzzles({ view: 'path' });
+    else if (itemId === 'daily-puzzle') p.onPuzzles({ view: 'solve', mode: 'daily' });
+    else if (itemId === 'puzzles-by-theme') p.onPuzzles({ view: 'themes' });
     else if (itemId === 'review') p.onReview();
     else if (itemId === 'explore') p.onExploreMode();
     else if (itemId === 'openings') p.onOpenings();
@@ -791,15 +797,51 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
           />
         </main>
       ) : puzzlesScreen ? (
-        <DesktopPuzzlesWorkspace
-          puzzles={p.puzzles}
-          boardSounds={p.boardSounds}
-          theme={p.theme}
-          reviewTitleRef={reviewTitle}
-          onBack={p.onBack}
-          onOpenSettings={openSettings}
-          onExplorePosition={p.onExplorePuzzlePosition}
-        />
+        p.puzzles.view === 'solve' ? (
+          <DesktopPuzzlesWorkspace
+            puzzles={p.puzzles}
+            boardSounds={p.boardSounds}
+            theme={p.theme}
+            reviewTitleRef={reviewTitle}
+            onBack={() => {
+              p.puzzles.stopStormClock();
+              p.puzzles.setView(
+                p.puzzles.mode === 'theme'
+                  ? 'themes'
+                  : p.puzzles.mode === 'path'
+                    ? 'path'
+                    : 'browse',
+              );
+            }}
+            onOpenSettings={openSettings}
+            onExplorePosition={p.onExplorePuzzlePosition}
+          />
+        ) : p.puzzles.view === 'browse' ? (
+          <PuzzleBrowseView
+            puzzles={p.puzzles}
+            theme={p.theme}
+            variant="desktop"
+          />
+        ) : p.puzzles.view === 'themes' ? (
+          <PuzzleThemesView
+            puzzles={p.puzzles}
+            theme={p.theme}
+            variant="desktop"
+          />
+        ) : p.puzzles.view === 'history' ? (
+          <PuzzleHistoryView
+            puzzles={p.puzzles}
+            theme={p.theme}
+            variant="desktop"
+          />
+        ) : (
+          <PuzzlePathView
+            puzzles={p.puzzles}
+            theme={p.theme}
+            variant="desktop"
+            onBack={p.onBack}
+          />
+        )
       ) : playHub ? (
         <main className="desktop-workspace">
           <section className="board-column" aria-label="Chess board">

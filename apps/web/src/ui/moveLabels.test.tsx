@@ -6,7 +6,11 @@ import { MobileGuided } from './MobileGuided';
 import { ReviewWorkspace, type ReviewWorkspaceProps } from './ReviewWorkspace';
 import { createBotGameController } from '../useBotGame';
 import type { PuzzlesControl } from '../usePuzzles';
-import { defaultPuzzleStats } from '../puzzles';
+import {
+  defaultPuzzleStats,
+  getPuzzlePathProgress,
+  stormComboProgress,
+} from '../puzzles';
 import {
   MOVE_LABELS,
   countMoveLabels,
@@ -227,10 +231,14 @@ describe('UI integration for all ten move labels', () => {
       reviewFinishedGame: controller.reviewFinishedGame,
     };
     const puzzles: PuzzlesControl = {
+      pack: null,
       packLoaded: false,
       error: null,
       stats: defaultPuzzleStats(),
-      mode: 'rated',
+      pathProgress: getPuzzlePathProgress(0),
+      view: 'path',
+      setView: noop,
+      mode: 'path',
       themeFilter: 'all',
       puzzle: null,
       themes: [],
@@ -244,10 +252,24 @@ describe('UI integration for all ten move labels', () => {
       flipped: false,
       hintSquare: undefined,
       ratingDelta: null,
+      pointsEarned: null,
+      levelUpBanner: null,
       feedback: '',
       dailySolvedToday: false,
+      dailyPreviewPuzzle: null,
+      ratedPreviewPuzzle: null,
+      streakRun: 0,
+      streakSkipsLeft: 1,
+      stormRemainingMs: 180_000,
+      stormScore: 0,
+      stormCombo: 0,
+      stormBestCombo: 0,
+      stormMistakes: 0,
+      stormFlash: null,
+      stormComboState: stormComboProgress(0),
       boardLocked: true,
       openPuzzles: async () => {},
+      launchMode: async () => {},
       selectMode: noop,
       selectTheme: noop,
       nextPuzzle: noop,
@@ -258,6 +280,8 @@ describe('UI integration for all ten move labels', () => {
       seekStep: noop,
       flipBoard: noop,
       getExplorationInput: () => null,
+      replayHistoryPuzzle: async () => {},
+      stopStormClock: noop,
     };
     const workspace = {
       ...props,

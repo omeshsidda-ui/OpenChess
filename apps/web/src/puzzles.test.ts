@@ -3,19 +3,26 @@ import { Chess } from 'chess.js';
 import { parseGame, mainline } from '@openchess/core';
 import {
   DEFAULT_PUZZLE_RATING,
+  PUZZLE_TIERS,
   applyPuzzleSetup,
   applyPuzzleUci,
+  calculatePuzzlePoints,
   defaultPuzzleStats,
   evaluatePuzzleMove,
+  getPuzzlePathProgress,
   loadPuzzlePack,
   matchesPuzzleTheme,
   pickDailyPuzzle,
   pickNextPuzzle,
+  pickStormPuzzle,
+  pickStreakPuzzle,
   puzzleToExplorationInput,
   readPuzzleStats,
   recordPuzzleFailure,
   recordPuzzleSolve,
   resetPuzzlePackCacheForTests,
+  stormBonusForCombo,
+  stormComboProgress,
   updatePuzzleRating,
   writePuzzleStats,
   type PuzzleEntry,
@@ -201,5 +208,63 @@ describe('puzzles engine & pack', () => {
     expect(line).toHaveLength(3);
     expect(line[1].uci).toBe('f6g5');
     expect(line[2].uci).toBe('c6e7');
+  });
+
+  it('tracks 8 Puzzle Path tiers (20 levels each) and scales points with difficulty & hints', () => {
+    expect(PUZZLE_TIERS.map((t) => t.name)).toEqual([
+      'Wood',
+      'Stone',
+      'Bronze',
+      'Silver',
+      'Crystal',
+      'Elite',
+      'Champion',
+      'Legend',
+    ]);
+    for (const tier of PUZZLE_TIERS) {
+      expect(tier.levels).toBe(20);
+    }
+
+    const start = getPuzzlePathProgress(0);
+    expect(start.tier.id).toBe('wood');
+    expect(start.level).toBe(1);
+    expect(start.nextTier?.id).toBe('stone');
+
+    // Wood has 20 levels * 40 pts = 800 pts
+    const stone = getPuzzlePathProgress(800);
+    expect(stone.tier.id).toBe('stone');
+    expect(stone.level).toBe(1);
+    expect(stone.targetRating).toBeGreaterThan(start.targetRating);
+
+    const easyPts = calculatePuzzlePoints(700, { usedHint: false, tierIndex: 0 });
+    const hardPts = calculatePuzzlePoints(1800, { usedHint: false, tierIndex: 0 });
+    const hintedPts = calculatePuzzlePoints(1800, { usedHint: true, tierIndex: 0 });
+    expect(hardPts).toBeGreaterThan(easyPts);
+    expect(hintedPts).toBeLessThan(hardPts);
+  });
+
+  it('computes Lichess Puzzle Storm combo bonuses and escalating Streak/Storm picks', async () => {
+    expect(stormBonusForCombo(4)).toBe(0);
+    expect(stormBonusForCombo(5)).toBe(3);
+    expect(stormBonusForCombo(12)).toBe(5);
+    expect(stormBonusForCombo(20)).toBe(7);
+    expect(stormBonusForCombo(30)).toBe(10);
+    expect(stormBonusForCombo(40)).toBe(10);
+
+    const progress = stormComboProgress(8);
+    expect(progress.nextMilestone).toBe(12);
+    expect(progress.nextBonus).toBe(5);
+
+    const pack = await loadPuzzlePack();
+    const s0 = pickStreakPuzzle(pack, 0, undefined, () => 0);
+    const s25 = pickStreakPuzzle(pack, 25, undefined, () => 0);
+    expect(s25.rating).toBeGreaterThan(s0.rating);
+
+    const st0 = pickStormPuzzle(pack, 0, undefined, () => 0);
+    const st20 = pickStormPuzzle(pack, 20, undefined, () => 0);
+    expect(st20.rating).toBeGreaterThan(st0.rating);
+
+    expect(pack.some((p) => matchesPuzzleTheme(p, 'skewer'))).toBe(true);
+    expect(pack.some((p) => matchesPuzzleTheme(p, 'discoveredAttack'))).toBe(true);
   });
 });

@@ -35,10 +35,11 @@ import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
 import { MobileSheet } from './ui/MobileSheet';
 import { useBotGame } from './useBotGame';
-import { usePuzzles, type PuzzleMode } from './usePuzzles';
+import { usePuzzles, type PuzzleMode, type PuzzleView } from './usePuzzles';
 import { useSkills } from './useSkills';
 import { useMobileFlow } from './useMobileFlow';
 import { MobilePuzzles } from './ui/PuzzlesPanel';
+import { MobilePuzzleHub } from './ui/MobilePuzzleHub';
 import {
   ReviewWorkspace,
   type ReviewWorkspaceProps,
@@ -1082,20 +1083,43 @@ export default function App() {
 
   useEffect(() => {
     if (!flow.mobile && desktop.screen === 'puzzles') {
-      void puzzles.openPuzzles(desktop.puzzleMode ?? 'rated');
+      void puzzles.openPuzzles(
+        desktop.puzzleView ?? 'path',
+        desktop.puzzleMode,
+      );
     }
-  }, [flow.mobile, desktop.screen, desktop.puzzleMode]);
+  }, [flow.mobile, desktop.screen, desktop.puzzleView, desktop.puzzleMode]);
 
   useEffect(() => {
     if (flow.mobile && flow.route.screen === 'puzzles') {
-      void puzzles.openPuzzles();
+      void puzzles.openPuzzles('path');
     }
   }, [flow.mobile, flow.route.screen]);
 
+  useEffect(() => {
+    const inPuzzles = flow.mobile
+      ? flow.route.screen === 'puzzles'
+      : desktop.screen === 'puzzles';
+    if (!inPuzzles) {
+      puzzles.stopStormClock();
+    }
+  }, [flow.mobile, flow.route.screen, desktop.screen, puzzles.stopStormClock]);
+
   const more = () => flow.visit({ screen: flow.route.screen, overlay: 'more' });
-  const openDesktopPuzzles = (mode: PuzzleMode = 'rated') => {
-    desktop.visit('puzzles', { puzzleMode: mode });
-    void puzzles.openPuzzles(mode);
+  const openDesktopPuzzles = (options?: {
+    view?: PuzzleView;
+    mode?: PuzzleMode;
+  }) => {
+    const view = options?.view ?? 'path';
+    const mode = options?.mode;
+    const sameRoute =
+      desktop.screen === 'puzzles' &&
+      desktop.puzzleView === view &&
+      desktop.puzzleMode === mode;
+    desktop.visit('puzzles', { puzzleView: view, puzzleMode: mode });
+    if (sameRoute) {
+      void puzzles.openPuzzles(view, mode);
+    }
   };
   const explorePuzzlePosition = () => {
     const input = puzzles.getExplorationInput();
@@ -1183,7 +1207,7 @@ export default function App() {
               resume={resume}
               onPlay={() => desktop.visit('play-bots')}
               onOpenings={() => desktop.visit('openings')}
-              onPuzzles={() => openDesktopPuzzles('rated')}
+              onPuzzles={() => openDesktopPuzzles({ view: 'path' })}
               onHistory={() => desktop.visit('history')}
               onResume={(entry, ply) =>
                 open(entry?.pgn ?? demoPgn, entry, ply, 'resume')
@@ -1229,13 +1253,30 @@ export default function App() {
           }}
         />
       ) : flow.route.screen === 'puzzles' ? (
-        <MobilePuzzles
-          puzzles={puzzles}
-          boardSounds={sounds}
-          theme={theme}
-          onBack={() => flow.back('games')}
-          onExplorePosition={explorePuzzlePosition}
-        />
+        puzzles.view === 'solve' ? (
+          <MobilePuzzles
+            puzzles={puzzles}
+            boardSounds={sounds}
+            theme={theme}
+            onBack={() => {
+              puzzles.stopStormClock();
+              puzzles.setView(
+                puzzles.mode === 'theme'
+                  ? 'themes'
+                  : puzzles.mode === 'path'
+                    ? 'path'
+                    : 'browse',
+              );
+            }}
+            onExplorePosition={explorePuzzlePosition}
+          />
+        ) : (
+          <MobilePuzzleHub
+            puzzles={puzzles}
+            theme={theme}
+            onNavigateTab={(page) => flow.visit({ screen: page })}
+          />
+        )
       ) : flow.route.screen !== 'summary' && flow.route.screen !== 'guided' ? (
         <MobileGames
           boardSounds={sounds}

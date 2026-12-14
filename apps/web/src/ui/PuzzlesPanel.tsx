@@ -1,34 +1,43 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   ArrowLeft,
-  Calendar,
-  Check,
   ChevronLeft,
   ChevronRight,
   Compass,
   Eye,
   Flame,
   Lightbulb,
-  Puzzle,
+  List,
   RefreshCw,
   RotateCcw,
   Settings,
-  SlidersHorizontal,
+  SkipForward,
+  Timer,
   Trophy,
+  Wind,
   X,
+  Check,
 } from 'lucide-react';
 import {
   PUZZLE_THEME_FILTERS,
-  type PuzzleThemeFilter,
+  type PuzzleMode,
 } from '../puzzles';
-import type { PuzzleMode, PuzzlesControl, PuzzleStatus } from '../usePuzzles';
+import type { PuzzlesControl, PuzzleStatus } from '../usePuzzles';
 import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton';
 import { CoachAvatar } from './Coach';
 import { Piece } from './Piece';
 import { usePlayBoardInteraction } from './PlayBotsSetup';
+import { TierBadge } from './PuzzlePath';
 import { ReviewBoard } from './ReviewBoard';
 import type { Visuals } from './VisualCoaching';
 import './puzzles.css';
+
+function formatStormClock(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return `${min}:${String(sec).padStart(2, '0')}`;
+}
 
 function usePuzzleBoardHelpers(puzzles: PuzzlesControl) {
   const board = usePlayBoardInteraction(
@@ -50,7 +59,7 @@ function usePuzzleBoardHelpers(puzzles: PuzzlesControl) {
 
   const badge = useMemo(() => {
     if (puzzles.viewCursor !== puzzles.steps.length - 1) return null;
-    if (puzzles.status === 'wrong') {
+    if (puzzles.status === 'wrong' || puzzles.status === 'streak_over') {
       return <X size={14} strokeWidth={3} />;
     }
     if (puzzles.status === 'solved') {
@@ -60,7 +69,7 @@ function usePuzzleBoardHelpers(puzzles: PuzzlesControl) {
   }, [puzzles.status, puzzles.viewCursor, puzzles.steps.length]);
 
   const verdictKey =
-    puzzles.status === 'wrong'
+    puzzles.status === 'wrong' || puzzles.status === 'streak_over'
       ? 'blunder'
       : puzzles.status === 'solved'
         ? 'best'
@@ -69,19 +78,33 @@ function usePuzzleBoardHelpers(puzzles: PuzzlesControl) {
   return { board, visuals, badge, verdictKey };
 }
 
-function statusHeading(status: PuzzleStatus, solverColor: 'w' | 'b'): string {
-  if (status === 'loading') return 'Loading puzzles…';
-  if (status === 'wrong') return 'Incorrect move';
-  if (status === 'solved') return 'Puzzle solved!';
-  if (status === 'solution') return 'Solution';
-  if (status === 'replying') return 'Opponent replying…';
-  return solverColor === 'w' ? 'White to move' : 'Black to move';
+function solveHeading(
+  mode: PuzzleMode,
+  themeFilter: PuzzlesControl['themeFilter'],
+): string {
+  if (mode === 'daily') return 'Daily Puzzle';
+  if (mode === 'streak') return 'Puzzle Streak';
+  if (mode === 'storm') return 'Puzzle Storm';
+  if (mode === 'rated') return 'Healthy Mix';
+  if (mode === 'theme') {
+    return (
+      PUZZLE_THEME_FILTERS.find((item) => item.id === themeFilter)?.label ??
+      'Themes'
+    );
+  }
+  return 'Puzzle Path';
 }
 
-function activeThemeLabel(filter: PuzzleThemeFilter): string {
-  return (
-    PUZZLE_THEME_FILTERS.find((item) => item.id === filter)?.label ?? 'All'
-  );
+function statusHeading(status: PuzzleStatus, solverColor: 'w' | 'b'): string {
+  const side = solverColor === 'w' ? 'White' : 'Black';
+  if (status === 'loading') return 'Loading puzzles…';
+  if (status === 'wrong') return 'Not quite — Try another move';
+  if (status === 'solved') return 'Puzzle solved!';
+  if (status === 'solution') return 'Solution';
+  if (status === 'replying') return 'Good move — Watch the reply';
+  if (status === 'streak_over') return 'Streak ended';
+  if (status === 'storm_over') return "Time's up!";
+  return `${side} to move — Find the winning tactic`;
 }
 
 export function DesktopPuzzlesWorkspace({
@@ -105,10 +128,18 @@ export function DesktopPuzzlesWorkspace({
   const topColor: 'w' | 'b' = puzzles.flipped ? 'w' : 'b';
   const bottomColor: 'w' | 'b' = puzzles.flipped ? 'b' : 'w';
   const solverAtBottom = bottomColor === puzzles.solverColor;
+  const isStorm = puzzles.mode === 'storm';
+  const isStreak = puzzles.mode === 'streak';
   const solvedOrSolution =
     puzzles.status === 'solved' || puzzles.status === 'solution';
+  const streakEnded =
+    isStreak &&
+    (puzzles.status === 'streak_over' || puzzles.status === 'solution');
+  const showMovesReview = solvedOrSolution || streakEnded;
   const canHint =
     puzzles.status === 'playing' || puzzles.status === 'wrong';
+  const stormLow = isStorm && puzzles.stormRemainingMs <= 20_000;
+  const solutionSteps = puzzles.steps.slice(1);
 
   return (
     <main className="desktop-workspace">
@@ -187,13 +218,20 @@ export function DesktopPuzzlesWorkspace({
         className="desktop-review-card"
         aria-labelledby="desktop-puzzles-title"
       >
-        <header className="desktop-review-header">
+        <header className="desktop-review-header puzzle-desktop-header">
           <button aria-label="Back" onClick={onBack}>
             <ArrowLeft size={19} />
           </button>
           <h1 id="desktop-puzzles-title" tabIndex={-1} ref={reviewTitleRef}>
-            {puzzles.mode === 'daily' ? 'Daily Puzzle' : 'Puzzles'}
+            {solveHeading(puzzles.mode, puzzles.themeFilter)}
           </h1>
+          <button
+            type="button"
+            aria-label="Browse puzzle modes"
+            onClick={() => puzzles.setView('browse')}
+          >
+            <List size={18} />
+          </button>
           {boardSounds && <BoardSoundsButton sounds={boardSounds} />}
           <button aria-label="Puzzle settings" onClick={onOpenSettings}>
             <Settings size={18} />
@@ -203,85 +241,116 @@ export function DesktopPuzzlesWorkspace({
         <div
           className={`desktop-puzzles-panel ${theme}`}
           data-puzzle-id={puzzles.puzzle?.id}
+          data-status={puzzles.status}
+          data-mode={puzzles.mode}
+          data-step-count={puzzles.steps.length}
         >
-          <div className="puzzle-stats-grid" aria-label="Puzzle stats">
-            <div className="puzzle-stat-box">
-              <span className="puzzle-stat-label">Rating</span>
-              <strong className="puzzle-stat-value" data-testid="puzzle-rating">
-                {puzzles.stats.rating}
-                {puzzles.ratingDelta !== null && puzzles.ratingDelta !== 0 && (
+          {isStorm ? (
+            <div className="puzzle-storm-hud" aria-label="Puzzle Storm HUD">
+              <div className={`puzzle-storm-clock${stormLow ? ' low' : ''}`} data-testid="storm-clock">
+                <Timer size={18} aria-hidden="true" />
+                <span>{formatStormClock(puzzles.stormRemainingMs)}</span>
+                {puzzles.stormFlash && (
                   <em
-                    className={`puzzle-rating-delta${puzzles.ratingDelta > 0 ? ' pos' : ' neg'}`}
+                    key={puzzles.stormFlash.id}
+                    className={`puzzle-storm-flash ${puzzles.stormFlash.kind}`}
                   >
-                    {puzzles.ratingDelta > 0
-                      ? `+${puzzles.ratingDelta}`
-                      : puzzles.ratingDelta}
+                    {puzzles.stormFlash.text}
                   </em>
                 )}
-              </strong>
+              </div>
+              <div className="puzzle-storm-metrics">
+                <div>
+                  <span>Solved</span>
+                  <strong data-testid="storm-score">{puzzles.stormScore}</strong>
+                </div>
+                <div>
+                  <span>Combo</span>
+                  <strong>{puzzles.stormCombo}</strong>
+                </div>
+              </div>
+              <div className="puzzle-combo-track">
+                <div className="puzzle-combo-label">
+                  <span>
+                    Combo {puzzles.stormCombo}/{puzzles.stormComboState.nextMilestone}
+                  </span>
+                  <span>+{puzzles.stormComboState.nextBonus}s bonus</span>
+                </div>
+                <div className="puzzle-combo-bar">
+                  <div
+                    className="puzzle-combo-fill"
+                    style={{
+                      width: `${Math.round(puzzles.stormComboState.fraction * 100)}%`,
+                    }}
+                  />
+                </div>
+              </div>
             </div>
-            <div className="puzzle-stat-box">
-              <span className="puzzle-stat-label">Streak</span>
-              <strong className="puzzle-stat-value" data-testid="puzzle-streak">
-                <Flame size={15} aria-hidden="true" />
-                {puzzles.stats.dailyStreak}d
-              </strong>
+          ) : isStreak ? (
+            <div className="puzzle-stats-grid" aria-label="Puzzle Streak stats">
+              <div className="puzzle-stat-box">
+                <span className="puzzle-stat-label">Streak</span>
+                <strong className="puzzle-stat-value" data-testid="streak-run">
+                  <Flame size={15} aria-hidden="true" />
+                  {puzzles.streakRun}
+                </strong>
+              </div>
+              <div className="puzzle-stat-box">
+                <span className="puzzle-stat-label">Best</span>
+                <strong className="puzzle-stat-value">
+                  <Trophy size={15} aria-hidden="true" />
+                  {puzzles.stats.bestStreakRun}
+                </strong>
+              </div>
+              <div className="puzzle-stat-box">
+                <span className="puzzle-stat-label">Skips</span>
+                <strong className="puzzle-stat-value">
+                  {puzzles.streakSkipsLeft} left
+                </strong>
+              </div>
             </div>
-            <div className="puzzle-stat-box">
-              <span className="puzzle-stat-label">Solved</span>
-              <strong className="puzzle-stat-value" data-testid="puzzle-solved">
-                <Trophy size={15} aria-hidden="true" />
-                {puzzles.stats.solvedCount}
-              </strong>
+          ) : (
+            <div className="puzzle-stats-grid" aria-label="Puzzle stats">
+              <div className="puzzle-stat-box">
+                <span className="puzzle-stat-label">Tier</span>
+                <strong className="puzzle-stat-value">
+                  <TierBadge
+                    tier={puzzles.pathProgress.tier}
+                    level={puzzles.pathProgress.level}
+                    size="sm"
+                  />
+                  {puzzles.pathProgress.tier.name}
+                </strong>
+              </div>
+              <div className="puzzle-stat-box">
+                <span className="puzzle-stat-label">Rating</span>
+                <strong className="puzzle-stat-value" data-testid="puzzle-rating">
+                  {puzzles.stats.rating}
+                  {puzzles.ratingDelta !== null && puzzles.ratingDelta !== 0 && (
+                    <em
+                      className={`puzzle-rating-delta${puzzles.ratingDelta > 0 ? ' pos' : ' neg'}`}
+                    >
+                      {puzzles.ratingDelta > 0
+                        ? `+${puzzles.ratingDelta}`
+                        : puzzles.ratingDelta}
+                    </em>
+                  )}
+                </strong>
+              </div>
+              <div className="puzzle-stat-box">
+                <span className="puzzle-stat-label">Points</span>
+                <strong className="puzzle-stat-value" data-testid="puzzle-points">
+                  <Trophy size={15} aria-hidden="true" />
+                  {puzzles.stats.points}
+                  {puzzles.pointsEarned !== null && puzzles.pointsEarned > 0 && (
+                    <em className="puzzle-rating-delta pos">
+                      +{puzzles.pointsEarned}
+                    </em>
+                  )}
+                </strong>
+              </div>
             </div>
-          </div>
-
-          <div
-            className="puzzle-mode-tabs"
-            role="tablist"
-            aria-label="Puzzle mode"
-          >
-            {(
-              [
-                ['rated', 'Rated', Puzzle],
-                ['daily', 'Daily Puzzle', Calendar],
-                ['theme', 'By Theme', SlidersHorizontal],
-              ] as const
-            ).map(([modeId, label, Icon]) => (
-              <button
-                key={modeId}
-                type="button"
-                role="tab"
-                aria-selected={puzzles.mode === modeId}
-                className={puzzles.mode === modeId ? 'active' : undefined}
-                onClick={() => puzzles.selectMode(modeId)}
-              >
-                <Icon size={14} aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="puzzle-theme-section">
-            <span className="puzzle-section-label">Theme</span>
-            <div
-              className="puzzle-theme-pills"
-              role="group"
-              aria-label="Puzzle theme"
-            >
-              {PUZZLE_THEME_FILTERS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={puzzles.themeFilter === item.id}
-                  className={`puzzle-theme-pill${puzzles.themeFilter === item.id ? ' active' : ''}`}
-                  onClick={() => puzzles.selectTheme(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          )}
 
           {puzzles.error ? (
             <div className="puzzle-feedback" data-status="wrong" role="status">
@@ -298,7 +367,7 @@ export function DesktopPuzzlesWorkspace({
                 <span className="puzzle-feedback-turn">
                   {statusHeading(puzzles.status, puzzles.solverColor)}
                 </span>
-                {puzzles.puzzle && (
+                {puzzles.puzzle && showMovesReview && (
                   <div className="puzzle-motif-tags">
                     <span className="puzzle-rating-pill">
                       {puzzles.puzzle.rating}
@@ -312,109 +381,247 @@ export function DesktopPuzzlesWorkspace({
                 )}
               </div>
               <p>{puzzles.feedback || 'Loading puzzle pack…'}</p>
+              {puzzles.levelUpBanner && (
+                <div className="puzzle-levelup-chip">{puzzles.levelUpBanner}</div>
+              )}
             </div>
           )}
 
-          <div className="puzzle-moves-card" aria-label="Puzzle moves">
-            <div className="puzzle-moves-header">
-              <span>Moves</span>
-              <div className="puzzle-step-btns">
+          {puzzles.status === 'storm_over' && (
+            <div className="puzzle-run-summary" data-testid="storm-summary">
+              <div className="puzzle-run-summary-head">
+                <Wind size={20} aria-hidden="true" />
+                <strong>Storm Complete</strong>
+              </div>
+              <div className="puzzle-run-summary-grid">
+                <div>
+                  <span>Solved</span>
+                  <strong>{puzzles.stormScore}</strong>
+                </div>
+                <div>
+                  <span>Best Combo</span>
+                  <strong>{puzzles.stormBestCombo}</strong>
+                </div>
+                <div>
+                  <span>Mistakes</span>
+                  <strong>{puzzles.stormMistakes}</strong>
+                </div>
+                <div>
+                  <span>Best Score</span>
+                  <strong>{puzzles.stats.bestStormScore}</strong>
+                </div>
+              </div>
+              <div className="puzzle-run-summary-actions">
                 <button
                   type="button"
-                  aria-label="Previous puzzle move"
-                  disabled={puzzles.viewCursor <= 0}
-                  onClick={() => puzzles.seekStep(puzzles.viewCursor - 1)}
+                  className="desktop-primary"
+                  onClick={() => void puzzles.launchMode('storm')}
                 >
-                  <ChevronLeft size={16} />
+                  Play Again
                 </button>
                 <button
                   type="button"
-                  aria-label="Next puzzle move"
-                  disabled={puzzles.viewCursor >= puzzles.steps.length - 1}
-                  onClick={() => puzzles.seekStep(puzzles.viewCursor + 1)}
+                  className="desktop-secondary"
+                  onClick={() => puzzles.setView('browse')}
                 >
-                  <ChevronRight size={16} />
+                  Browse Modes
                 </button>
               </div>
             </div>
-            <div className="puzzle-moves-list">
-              {puzzles.steps.map((step, idx) => (
+          )}
+
+          {streakEnded && (
+            <div className="puzzle-run-summary" data-testid="streak-summary">
+              <div className="puzzle-run-summary-head">
+                <Flame size={20} aria-hidden="true" />
+                <strong>Streak Complete</strong>
+              </div>
+              <div className="puzzle-run-summary-grid">
+                <div>
+                  <span>Final Streak</span>
+                  <strong>{puzzles.streakRun}</strong>
+                </div>
+                <div>
+                  <span>Best Streak</span>
+                  <strong>{puzzles.stats.bestStreakRun}</strong>
+                </div>
+              </div>
+              <div className="puzzle-run-summary-actions">
                 <button
-                  key={`${step.uci}-${idx}`}
                   type="button"
-                  className={`puzzle-move-chip${idx === puzzles.viewCursor ? ' active' : ''}${step.role === 'wrong' ? ' wrong' : ''}`}
-                  onClick={() => puzzles.seekStep(idx)}
+                  className="desktop-primary"
+                  onClick={() => void puzzles.launchMode('streak')}
                 >
-                  {idx === 0 ? 'Setup: ' : `${idx}. `}
-                  {step.san}
+                  Play Again
                 </button>
-              ))}
+                <button
+                  type="button"
+                  className="desktop-secondary"
+                  onClick={() => puzzles.setView('browse')}
+                >
+                  Browse Modes
+                </button>
+              </div>
             </div>
-          </div>
+          )}
+
+          {showMovesReview && solutionSteps.length > 0 && (
+            <div className="puzzle-moves-card" aria-label="Solution moves">
+              <div className="puzzle-moves-header">
+                <span>Line</span>
+                <div className="puzzle-step-btns">
+                  <button
+                    type="button"
+                    aria-label="Previous puzzle move"
+                    disabled={puzzles.viewCursor <= 0}
+                    onClick={() => puzzles.seekStep(puzzles.viewCursor - 1)}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next puzzle move"
+                    disabled={puzzles.viewCursor >= puzzles.steps.length - 1}
+                    onClick={() => puzzles.seekStep(puzzles.viewCursor + 1)}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
+              <div className="puzzle-moves-list">
+                {solutionSteps.map((step, idx) => {
+                  const cursorIndex = idx + 1;
+                  return (
+                    <button
+                      key={`${step.uci}-${cursorIndex}`}
+                      type="button"
+                      className={`puzzle-move-chip${cursorIndex === puzzles.viewCursor ? ' active' : ''}${step.role === 'wrong' ? ' wrong' : ''}`}
+                      onClick={() => puzzles.seekStep(cursorIndex)}
+                    >
+                      {cursorIndex}. {step.san}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="puzzle-controls-footer">
-            <div className="puzzle-tool-row">
-              <button
-                type="button"
-                className="puzzle-tool-btn"
-                disabled={!canHint}
-                onClick={puzzles.requestHint}
-              >
-                <Lightbulb size={17} aria-hidden="true" />
-                <span>Hint</span>
-              </button>
-              <button
-                type="button"
-                className={`puzzle-tool-btn${puzzles.status === 'wrong' ? ' emphasize' : ''}`}
-                disabled={!puzzles.puzzle || puzzles.status === 'replying'}
-                onClick={puzzles.retry}
-              >
-                <RotateCcw size={17} aria-hidden="true" />
-                <span>Retry</span>
-              </button>
-              <button
-                type="button"
-                className="puzzle-tool-btn"
-                disabled={!puzzles.puzzle || solvedOrSolution}
-                onClick={puzzles.showSolution}
-              >
-                <Eye size={17} aria-hidden="true" />
-                <span>Solution</span>
-              </button>
-              <button
-                type="button"
-                className="puzzle-tool-btn"
-                disabled={!puzzles.puzzle}
-                onClick={onExplorePosition}
-              >
-                <Compass size={17} aria-hidden="true" />
-                <span>Explore Position</span>
-              </button>
-            </div>
-            <div className="puzzle-next-row">
-              <button
-                type="button"
-                className="desktop-secondary puzzle-flip-btn"
-                aria-label="Flip board"
-                onClick={puzzles.flipBoard}
-              >
-                <RefreshCw size={16} aria-hidden="true" />
-                <span>Flip</span>
-              </button>
-              <button
-                type="button"
-                className={
-                  solvedOrSolution
-                    ? 'desktop-primary puzzle-next-btn'
-                    : 'desktop-secondary puzzle-next-btn'
-                }
-                disabled={puzzles.status === 'loading'}
-                onClick={puzzles.nextPuzzle}
-              >
-                <span>Next Puzzle</span>
-                <ChevronRight size={17} aria-hidden="true" />
-              </button>
-            </div>
+            {!isStorm && !isStreak && (
+              <div className="puzzle-tool-row">
+                <button
+                  type="button"
+                  className="puzzle-tool-btn"
+                  disabled={!canHint}
+                  onClick={puzzles.requestHint}
+                >
+                  <Lightbulb size={17} aria-hidden="true" />
+                  <span>Hint</span>
+                </button>
+                <button
+                  type="button"
+                  className={`puzzle-tool-btn${puzzles.status === 'wrong' ? ' emphasize' : ''}`}
+                  disabled={
+                    !puzzles.puzzle ||
+                    solvedOrSolution ||
+                    puzzles.status === 'replying' ||
+                    puzzles.status === 'setup'
+                  }
+                  onClick={puzzles.retry}
+                >
+                  <RotateCcw size={17} aria-hidden="true" />
+                  <span>Retry</span>
+                </button>
+                <button
+                  type="button"
+                  className="puzzle-tool-btn"
+                  disabled={!puzzles.puzzle || solvedOrSolution}
+                  onClick={puzzles.showSolution}
+                >
+                  <Eye size={17} aria-hidden="true" />
+                  <span>Solution</span>
+                </button>
+                <button
+                  type="button"
+                  className={`puzzle-tool-btn${solvedOrSolution ? ' primary-action' : ''}`}
+                  disabled={puzzles.status === 'loading'}
+                  onClick={puzzles.nextPuzzle}
+                >
+                  <ChevronRight size={17} aria-hidden="true" />
+                  <span>Next Puzzle</span>
+                </button>
+              </div>
+            )}
+
+            {isStreak && !streakEnded && (
+              <div className="puzzle-next-row">
+                <button
+                  type="button"
+                  className="desktop-secondary puzzle-flip-btn"
+                  onClick={puzzles.flipBoard}
+                >
+                  <RefreshCw size={16} aria-hidden="true" />
+                  <span>Flip</span>
+                </button>
+                <button
+                  type="button"
+                  className="desktop-primary puzzle-next-btn"
+                  disabled={puzzles.streakSkipsLeft <= 0 || puzzles.status !== 'playing'}
+                  onClick={puzzles.nextPuzzle}
+                >
+                  <SkipForward size={17} aria-hidden="true" />
+                  <span>
+                    Skip ({puzzles.streakSkipsLeft} left)
+                  </span>
+                </button>
+              </div>
+            )}
+
+            {isStorm && puzzles.status !== 'storm_over' && (
+              <div className="puzzle-next-row">
+                <button
+                  type="button"
+                  className="desktop-secondary puzzle-flip-btn"
+                  onClick={puzzles.flipBoard}
+                >
+                  <RefreshCw size={16} aria-hidden="true" />
+                  <span>Flip</span>
+                </button>
+                <button
+                  type="button"
+                  className="desktop-secondary puzzle-next-btn"
+                  onClick={() => {
+                    puzzles.stopStormClock();
+                    puzzles.setView('browse');
+                  }}
+                >
+                  <span>End Storm</span>
+                </button>
+              </div>
+            )}
+
+            {showMovesReview && (
+              <div className="puzzle-next-row">
+                <button
+                  type="button"
+                  className="desktop-secondary puzzle-flip-btn"
+                  aria-label="Flip board"
+                  onClick={puzzles.flipBoard}
+                >
+                  <RefreshCw size={16} aria-hidden="true" />
+                  <span>Flip</span>
+                </button>
+                <button
+                  type="button"
+                  className="desktop-secondary puzzle-next-btn"
+                  disabled={!puzzles.puzzle}
+                  onClick={onExplorePosition}
+                >
+                  <Compass size={17} aria-hidden="true" />
+                  <span>Explore Position</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -436,19 +643,7 @@ export function MobilePuzzles({
   onExplorePosition: () => void;
 }) {
   const { board, visuals, badge, verdictKey } = usePuzzleBoardHelpers(puzzles);
-  const [optionsOpen, setOptionsOpen] = useState(false);
-  const sheetRef = useRef<HTMLDialogElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const dialog = sheetRef.current;
-    if (!dialog) return;
-    if (optionsOpen) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [optionsOpen]);
 
   useEffect(() => {
     const strip = stripRef.current;
@@ -462,76 +657,109 @@ export function MobilePuzzles({
 
   const solvedOrSolution =
     puzzles.status === 'solved' || puzzles.status === 'solution';
+  const isStorm = puzzles.mode === 'storm';
+  const isStreak = puzzles.mode === 'streak';
+  const streakEnded =
+    isStreak &&
+    (puzzles.status === 'streak_over' || puzzles.status === 'solution');
+  const showReviewStrip = solvedOrSolution || streakEnded;
   const canHint =
     puzzles.status === 'playing' || puzzles.status === 'wrong';
-
-  const handleSelectMode = (nextMode: PuzzleMode) => {
-    puzzles.selectMode(nextMode);
-    setOptionsOpen(false);
-  };
-
-  const handleSelectTheme = (nextTheme: PuzzleThemeFilter) => {
-    puzzles.selectTheme(nextTheme);
-    setOptionsOpen(false);
-  };
+  const stormLow = isStorm && puzzles.stormRemainingMs <= 20_000;
+  const solutionSteps = puzzles.steps.slice(1);
 
   return (
     <div
       className={`guided mobile-puzzles ${theme}`}
       data-verdict={verdictKey}
       data-status={puzzles.status}
+      data-mode={puzzles.mode}
       data-puzzle-id={puzzles.puzzle?.id}
+      data-step-count={puzzles.steps.length}
       data-flipped={puzzles.flipped}
     >
       <header className="guided-header">
         <button aria-label="Back" onClick={onBack}>
           <ArrowLeft size={20} />
         </button>
-        <strong>
-          {puzzles.mode === 'daily' ? 'Daily Puzzle' : 'Puzzles'}
-        </strong>
+        <strong>{solveHeading(puzzles.mode, puzzles.themeFilter)}</strong>
         <button
           type="button"
-          aria-label="Filter puzzles"
-          onClick={() => setOptionsOpen(true)}
+          aria-label="Browse puzzle modes"
+          onClick={() => puzzles.setView('browse')}
         >
-          <SlidersHorizontal size={19} />
+          <List size={19} />
         </button>
         <BoardSoundsButton sounds={boardSounds} />
       </header>
 
       <div className="guided-eval puzzle-mobile-stats">
-        <span className="puzzle-mobile-stats-row">
-          <span className="puzzle-mobile-stat" data-testid="puzzle-rating">
-            Rating <b>{puzzles.stats.rating}</b>
-            {puzzles.ratingDelta !== null && puzzles.ratingDelta !== 0 && (
+        {isStorm ? (
+          <span className="puzzle-mobile-stats-row">
+            <span
+              className={`puzzle-mobile-stat storm-timer${stormLow ? ' low' : ''}`}
+              data-testid="storm-clock"
+            >
+              <Timer size={13} aria-hidden="true" />
+              <b>{formatStormClock(puzzles.stormRemainingMs)}</b>
+            </span>
+            <span className="puzzle-mobile-stat" data-testid="storm-score">
+              Score <b>{puzzles.stormScore}</b>
+            </span>
+            <span className="puzzle-mobile-stat">
+              Combo <b>{puzzles.stormCombo}/{puzzles.stormComboState.nextMilestone}</b>
+            </span>
+            {puzzles.stormFlash && (
               <em
-                className={`puzzle-rating-delta${puzzles.ratingDelta > 0 ? ' pos' : ' neg'}`}
+                key={puzzles.stormFlash.id}
+                className={`puzzle-storm-flash ${puzzles.stormFlash.kind}`}
               >
-                {puzzles.ratingDelta > 0
-                  ? `+${puzzles.ratingDelta}`
-                  : puzzles.ratingDelta}
+                {puzzles.stormFlash.text}
               </em>
             )}
           </span>
-          <span className="puzzle-mobile-stat" data-testid="puzzle-streak">
-            <Flame size={13} aria-hidden="true" />
-            <b>{puzzles.stats.dailyStreak}d</b>
+        ) : isStreak ? (
+          <span className="puzzle-mobile-stats-row">
+            <span className="puzzle-mobile-stat" data-testid="streak-run">
+              <Flame size={13} aria-hidden="true" />
+              Streak <b>{puzzles.streakRun}</b>
+            </span>
+            <span className="puzzle-mobile-stat">
+              <Trophy size={13} aria-hidden="true" />
+              Best <b>{puzzles.stats.bestStreakRun}</b>
+            </span>
+            <span className="puzzle-mobile-tier-pill">
+              Skips: {puzzles.streakSkipsLeft}
+            </span>
           </span>
-          <span className="puzzle-mobile-stat" data-testid="puzzle-solved">
-            <Trophy size={13} aria-hidden="true" />
-            <b>{puzzles.stats.solvedCount}</b>
+        ) : (
+          <span className="puzzle-mobile-stats-row">
+            <span className="puzzle-mobile-stat" data-testid="puzzle-rating">
+              Rating <b>{puzzles.stats.rating}</b>
+              {puzzles.ratingDelta !== null && puzzles.ratingDelta !== 0 && (
+                <em
+                  className={`puzzle-rating-delta${puzzles.ratingDelta > 0 ? ' pos' : ' neg'}`}
+                >
+                  {puzzles.ratingDelta > 0
+                    ? `+${puzzles.ratingDelta}`
+                    : puzzles.ratingDelta}
+                </em>
+              )}
+            </span>
+            <span className="puzzle-mobile-stat" data-testid="puzzle-points">
+              <Trophy size={13} aria-hidden="true" />
+              <b>{puzzles.stats.points}</b> pts
+              {puzzles.pointsEarned !== null && puzzles.pointsEarned > 0 && (
+                <em className="puzzle-rating-delta pos">
+                  +{puzzles.pointsEarned}
+                </em>
+              )}
+            </span>
+            <span className="puzzle-mobile-tier-pill">
+              {puzzles.pathProgress.tier.name} Lv {puzzles.pathProgress.level}
+            </span>
           </span>
-          <button
-            type="button"
-            className="puzzle-mobile-filter-chip"
-            onClick={() => setOptionsOpen(true)}
-          >
-            {puzzles.mode === 'daily'
-              ? 'Daily'
-              : activeThemeLabel(puzzles.themeFilter)}
-          </button>
-        </span>
+        )}
       </div>
 
       <section className="guided-coach puzzle-mobile-coach">
@@ -545,8 +773,8 @@ export function MobilePuzzles({
             <strong className="puzzle-mobile-status-title">
               {statusHeading(puzzles.status, puzzles.solverColor)}
             </strong>
-            {puzzles.puzzle && <b>{puzzles.puzzle.rating}</b>}
-            {puzzles.themes[0] && (
+            {showReviewStrip && puzzles.puzzle && <b>{puzzles.puzzle.rating}</b>}
+            {showReviewStrip && puzzles.themes[0] && (
               <span className="puzzle-mobile-motif">{puzzles.themes[0]}</span>
             )}
           </div>
@@ -572,88 +800,204 @@ export function MobilePuzzles({
         showRanks
       />
 
-      <div className="guided-scrubber puzzle-mobile-strip-row">
-        <button
-          type="button"
-          aria-label="Previous puzzle move"
-          disabled={puzzles.viewCursor <= 0}
-          onClick={() => puzzles.seekStep(puzzles.viewCursor - 1)}
-        >
-          <ChevronLeft size={18} />
-        </button>
-        <div className="guided-strip" ref={stripRef} aria-label="Puzzle moves">
-          {puzzles.steps.map((step, idx) => (
-            <button
-              key={`${step.uci}-${idx}`}
-              type="button"
-              className={idx === puzzles.viewCursor ? 'active' : undefined}
-              onClick={() => puzzles.seekStep(idx)}
-            >
-              {idx === 0 ? 'Setup ' : `${idx}. `}
-              <span>{step.san}</span>
-            </button>
-          ))}
+      {showReviewStrip ? (
+        <div className="guided-scrubber puzzle-mobile-strip-row">
+          <button
+            type="button"
+            aria-label="Previous puzzle move"
+            disabled={puzzles.viewCursor <= 0}
+            onClick={() => puzzles.seekStep(puzzles.viewCursor - 1)}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <div className="guided-strip" ref={stripRef} aria-label="Solution moves">
+            {solutionSteps.map((step, idx) => {
+              const cursorIndex = idx + 1;
+              return (
+                <button
+                  key={`${step.uci}-${cursorIndex}`}
+                  type="button"
+                  className={cursorIndex === puzzles.viewCursor ? 'active' : undefined}
+                  onClick={() => puzzles.seekStep(cursorIndex)}
+                >
+                  {cursorIndex}. <span>{step.san}</span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            aria-label="Next puzzle move"
+            disabled={puzzles.viewCursor >= puzzles.steps.length - 1}
+            onClick={() => puzzles.seekStep(puzzles.viewCursor + 1)}
+          >
+            <ChevronRight size={18} />
+          </button>
+          <button
+            type="button"
+            className="puzzle-mobile-explore"
+            aria-label="Explore Position"
+            disabled={!puzzles.puzzle}
+            onClick={onExplorePosition}
+          >
+            <Compass size={16} aria-hidden="true" />
+            <span>Explore</span>
+          </button>
         </div>
-        <button
-          type="button"
-          aria-label="Next puzzle move"
-          disabled={puzzles.viewCursor >= puzzles.steps.length - 1}
-          onClick={() => puzzles.seekStep(puzzles.viewCursor + 1)}
+      ) : (
+        <div
+          className="guided-scrubber puzzle-mobile-strip-spacer"
+          aria-hidden={puzzles.status !== 'storm_over' || undefined}
         >
-          <ChevronRight size={18} />
-        </button>
-        <button
-          type="button"
-          className="puzzle-mobile-explore"
-          aria-label="Explore Position"
-          disabled={!puzzles.puzzle}
-          onClick={onExplorePosition}
-        >
-          <Compass size={16} aria-hidden="true" />
-          <span>Explore</span>
-        </button>
-      </div>
+          {puzzles.status === 'storm_over' && (
+            <div className="puzzle-mobile-storm-summary">
+              <span>
+                Final: <b>{puzzles.stormScore}</b> · Best:{' '}
+                <b>{puzzles.stats.bestStormScore}</b>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
-      <nav className="guided-controls puzzle-mobile-controls" aria-label="Puzzle controls">
-        <button
-          type="button"
-          className="guided-tool"
-          disabled={!canHint}
-          onClick={puzzles.requestHint}
-        >
-          <Lightbulb size={20} aria-hidden="true" />
-          <span>Hint</span>
-        </button>
-        <button
-          type="button"
-          className={
-            puzzles.status === 'wrong' ? 'guided-secondary puzzle-retry-btn' : 'guided-tool'
-          }
-          disabled={!puzzles.puzzle || puzzles.status === 'replying'}
-          onClick={puzzles.retry}
-        >
-          <RotateCcw size={20} aria-hidden="true" />
-          <span>Retry</span>
-        </button>
-        <button
-          type="button"
-          className="guided-tool"
-          disabled={!puzzles.puzzle || solvedOrSolution}
-          onClick={puzzles.showSolution}
-        >
-          <Eye size={20} aria-hidden="true" />
-          <span>Solution</span>
-        </button>
-        <button
-          type="button"
-          className={solvedOrSolution ? 'guided-primary' : 'guided-tool'}
-          disabled={puzzles.status === 'loading'}
-          onClick={puzzles.nextPuzzle}
-        >
-          <ChevronRight size={20} aria-hidden="true" />
-          <span>Next</span>
-        </button>
-      </nav>
+      {isStorm ? (
+        <nav className="guided-controls puzzle-mobile-controls" aria-label="Puzzle Storm controls">
+          {puzzles.status === 'storm_over' ? (
+            <>
+              <button
+                type="button"
+                className="guided-tool"
+                onClick={() => puzzles.setView('browse')}
+              >
+                <List size={20} aria-hidden="true" />
+                <span>Browse</span>
+              </button>
+              <button
+                type="button"
+                className="guided-primary"
+                onClick={() => void puzzles.launchMode('storm')}
+              >
+                <RotateCcw size={20} aria-hidden="true" />
+                <span>Play Again</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="guided-tool"
+                onClick={puzzles.flipBoard}
+              >
+                <RefreshCw size={20} aria-hidden="true" />
+                <span>Flip</span>
+              </button>
+              <button
+                type="button"
+                className="guided-tool"
+                onClick={() => {
+                  puzzles.stopStormClock();
+                  puzzles.setView('browse');
+                }}
+              >
+                <X size={20} aria-hidden="true" />
+                <span>End Storm</span>
+              </button>
+            </>
+          )}
+        </nav>
+      ) : isStreak ? (
+        <nav className="guided-controls puzzle-mobile-controls" aria-label="Puzzle Streak controls">
+          {streakEnded ? (
+            <>
+              <button
+                type="button"
+                className="guided-tool"
+                disabled={!puzzles.puzzle || puzzles.status === 'solution'}
+                onClick={puzzles.showSolution}
+              >
+                <Eye size={20} aria-hidden="true" />
+                <span>Solution</span>
+              </button>
+              <button
+                type="button"
+                className="guided-primary"
+                onClick={() => void puzzles.launchMode('streak')}
+              >
+                <RotateCcw size={20} aria-hidden="true" />
+                <span>Play Again</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="guided-tool"
+                onClick={puzzles.flipBoard}
+              >
+                <RefreshCw size={20} aria-hidden="true" />
+                <span>Flip</span>
+              </button>
+              <button
+                type="button"
+                className="guided-tool"
+                disabled={puzzles.streakSkipsLeft <= 0 || puzzles.status !== 'playing'}
+                onClick={puzzles.nextPuzzle}
+              >
+                <SkipForward size={20} aria-hidden="true" />
+                <span>Skip ({puzzles.streakSkipsLeft})</span>
+              </button>
+            </>
+          )}
+        </nav>
+      ) : (
+        <nav className="guided-controls puzzle-mobile-controls" aria-label="Puzzle controls">
+          <button
+            type="button"
+            className="guided-tool"
+            disabled={!canHint}
+            onClick={puzzles.requestHint}
+          >
+            <Lightbulb size={20} aria-hidden="true" />
+            <span>Hint</span>
+          </button>
+          <button
+            type="button"
+            className={
+              puzzles.status === 'wrong'
+                ? 'guided-secondary puzzle-retry-btn'
+                : 'guided-tool'
+            }
+            disabled={
+              !puzzles.puzzle ||
+              solvedOrSolution ||
+              puzzles.status === 'replying' ||
+              puzzles.status === 'setup'
+            }
+            onClick={puzzles.retry}
+          >
+            <RotateCcw size={20} aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+          <button
+            type="button"
+            className="guided-tool"
+            disabled={!puzzles.puzzle || solvedOrSolution}
+            onClick={puzzles.showSolution}
+          >
+            <Eye size={20} aria-hidden="true" />
+            <span>Solution</span>
+          </button>
+          <button
+            type="button"
+            className={solvedOrSolution ? 'guided-primary' : 'guided-tool'}
+            disabled={puzzles.status === 'loading'}
+            onClick={puzzles.nextPuzzle}
+          >
+            <ChevronRight size={20} aria-hidden="true" />
+            <span>Next Puzzle</span>
+          </button>
+        </nav>
+      )}
 
       {board.promotion && (
         <div
@@ -678,82 +1022,6 @@ export function MobilePuzzles({
           </div>
         </div>
       )}
-
-      <dialog
-        ref={sheetRef}
-        className={`mobile-sheet puzzle-options-sheet ${theme}`}
-        aria-labelledby="mobile-puzzle-options-title"
-        onCancel={(event) => {
-          event.preventDefault();
-          setOptionsOpen(false);
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) setOptionsOpen(false);
-        }}
-      >
-        <div className="mobile-sheet-handle" aria-hidden="true" />
-        <div className="mobile-sheet-header">
-          <strong id="mobile-puzzle-options-title">Puzzle Mode &amp; Theme</strong>
-          <button
-            type="button"
-            aria-label="Close puzzle options"
-            onClick={() => setOptionsOpen(false)}
-          >
-            <X />
-          </button>
-        </div>
-
-        <div className="puzzle-sheet-section">
-          <span className="puzzle-section-label">Mode</span>
-          <div className="puzzle-sheet-grid">
-            <button
-              type="button"
-              className={`puzzle-theme-pill${puzzles.mode !== 'daily' ? ' active' : ''}`}
-              onClick={() => handleSelectMode('rated')}
-            >
-              Rated Puzzles
-            </button>
-            <button
-              type="button"
-              className={`puzzle-theme-pill${puzzles.mode === 'daily' ? ' active' : ''}`}
-              onClick={() => handleSelectMode('daily')}
-            >
-              Daily Puzzle{puzzles.dailySolvedToday ? ' ✓' : ''}
-            </button>
-          </div>
-        </div>
-
-        <div className="puzzle-sheet-section">
-          <span className="puzzle-section-label">Theme</span>
-          <div className="puzzle-sheet-grid">
-            {PUZZLE_THEME_FILTERS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={puzzles.themeFilter === item.id}
-                className={`puzzle-theme-pill${puzzles.themeFilter === item.id ? ' active' : ''}`}
-                onClick={() => handleSelectTheme(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="puzzle-sheet-section">
-          <button
-            type="button"
-            className="puzzle-sheet-action"
-            onClick={() => {
-              puzzles.flipBoard();
-              setOptionsOpen(false);
-            }}
-          >
-            <RefreshCw size={17} aria-hidden="true" />
-            <span>Flip board</span>
-          </button>
-        </div>
-      </dialog>
     </div>
   );
 }
