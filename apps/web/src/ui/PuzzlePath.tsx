@@ -14,7 +14,7 @@ import {
   Wind,
   X,
 } from 'lucide-react';
-import { PUZZLE_TIERS, type PuzzleTier } from '../puzzles';
+import { PUZZLE_TIERS } from '../puzzles';
 import type { PuzzlesControl } from '../usePuzzles';
 import { CoachAvatar } from './Coach';
 import {
@@ -23,84 +23,14 @@ import {
   IsometricTileSvg,
   PuzzlePathCloudsSvg,
   PuzzlePathScenerySvg,
+  TierBadge,
   buildNextTierNodes,
   buildPathNodes,
   getGroundPalette,
 } from './PuzzlePathScenery';
 import { KnightIcon } from './navConfig';
 
-export function TierBadge({
-  tier,
-  level,
-  size = 'md',
-}: {
-  tier: PuzzleTier;
-  level?: number;
-  size?: 'sm' | 'md' | 'lg';
-}) {
-  const dim = size === 'sm' ? 28 : size === 'lg' ? 42 : 34;
-  return (
-    <span
-      className={`puzzle-tier-badge tier-${tier.id} size-${size}`}
-      style={
-        {
-          '--tier-accent': tier.accent,
-          '--tier-light': tier.accentLight,
-        } as React.CSSProperties
-      }
-      title={`${tier.name} Tier${level ? ` · Level ${level}` : ''}`}
-    >
-      <svg
-        width={dim}
-        height={dim}
-        viewBox="0 0 38 36"
-        aria-hidden="true"
-        className="puzzle-tier-emblem"
-      >
-        {/* 3D isometric puzzle-crest base shadow & edge */}
-        <path
-          d="M19 6 L33 14.5 Q35 16 33 17.5 L19 26 Q17 27 15 26 L5 17.5 Q3 16 5 14.5 L15 6 Q17 5 19 6 Z"
-          fill="#2d1a0b"
-          opacity="0.45"
-          transform="translate(0, 5.5)"
-        />
-        <path
-          d="M5 15 L5 20.5 Q5 22 7 23 L17 29.5 Q19 30.5 21 29.5 L31 23 Q33 22 33 20.5 L33 15 L19 24 Z"
-          fill={tier.accent}
-          filter="brightness(0.68)"
-        />
-        {/* Isometric top puzzle-diamond face with puzzle-tab */}
-        <path
-          d="M19 4.5 L24 7.5 Q27 6 28.5 8 Q29.5 10 28 11.5 L33 14.5 Q35 16 33 17.5 L21 24.5 Q19 25.5 17 24.5 L5 17.5 Q3 16 5 14.5 L11 11 Q9.5 9 11 7.5 Q13 6 15 7.5 Z"
-          fill={tier.accentLight}
-          stroke={tier.accent}
-          strokeWidth="1.6"
-        />
-        <path
-          d="M19 7 L29.5 13.5 L19 20 L8.5 13.5 Z"
-          fill={tier.accent}
-          opacity="0.32"
-        />
-        {level !== undefined && (
-          <text
-            x="19"
-            y="18.2"
-            textAnchor="middle"
-            fill="#ffffff"
-            stroke="#2a1608"
-            strokeWidth="2.4"
-            paintOrder="stroke"
-            fontSize="12.5"
-            fontWeight="900"
-            fontFamily="var(--font-ui)"
-          >
-            {level}
-          </text>
-        )}
-      </svg>
-    </span>
-  );
-}
+export { TierBadge } from './PuzzlePathScenery';
 
 export function PuzzlePathView({
   puzzles,
@@ -393,11 +323,6 @@ export function PuzzlePathView({
                       {isCompleted && (
                         <span className="puzzle-stone-check" aria-hidden="true">
                           <Check size={11} strokeWidth={3.5} />
-                        </span>
-                      )}
-                      {isCurrent && (
-                        <span className="puzzle-stone-lv-tag" aria-hidden="true">
-                          {node.lvl}
                         </span>
                       )}
                     </button>
