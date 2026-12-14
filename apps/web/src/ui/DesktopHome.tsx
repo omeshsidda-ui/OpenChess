@@ -6,7 +6,6 @@ import type { RecentGames } from '../useRecentGames';
 import {
   IMPORT_SOURCES,
   SAMPLE_GAMES,
-  type ComingSoonFeatureId,
 } from './navConfig';
 import { Piece } from './Piece';
 import { RecentList } from './RecentGames';
@@ -46,7 +45,7 @@ export function DesktopHome({
   resume,
   onPlay,
   onOpenings,
-  onComingSoon,
+  onPuzzles,
   onHistory,
   onResume,
   onImport,
@@ -59,7 +58,7 @@ export function DesktopHome({
   resume: { id: string; ply: number } | null;
   onPlay: () => void;
   onOpenings: () => void;
-  onComingSoon: (id: ComingSoonFeatureId) => void;
+  onPuzzles: () => void;
   onHistory: () => void;
   onResume: (entry: ImportedGame | undefined, ply: number) => void;
   onImport: () => void;
@@ -171,7 +170,7 @@ export function DesktopHome({
 
         <button
           className="desktop-preview-card"
-          onClick={() => onComingSoon('puzzles')}
+          onClick={onPuzzles}
         >
           <div className="desktop-preview-card-board" aria-hidden="true">
             {MINI_PUZZLE_BOARD.map((cell, i) => {
@@ -191,7 +190,7 @@ export function DesktopHome({
             <span>Lichess CC0 tactics</span>
           </div>
           <span className="desktop-preview-card-cta">
-            Coming Soon
+            Solve Puzzles
             <ChevronRight size={15} aria-hidden="true" />
           </span>
         </button>

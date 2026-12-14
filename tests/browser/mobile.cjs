@@ -21,6 +21,7 @@ fs.mkdirSync(out, { recursive: true });
   });
   try {
     await require('./nav-shell.cjs').checkNavMobile(browser, base);
+    await require('./puzzles.cjs').checkPuzzlesMobile(browser, base);
     await require('./recent.cjs')(browser, base, true);
     await require('./board-sounds.cjs')(browser, base, true);
     await require('./play-bots.cjs').playMobile(browser, base);

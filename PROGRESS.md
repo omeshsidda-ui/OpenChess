@@ -4,6 +4,7 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Done
 
+- **Unlimited Puzzles** on `feat/puzzles`: Lazy-loaded 476-puzzle Lichess CC0 offline pack (ratings 621–2197 across Mate in 1/2, Fork, Pin, Skewer, Discovered Attack, Endgame), rating-matched solver with alternative checkmate acceptance, theme filters (`All`, `Mate`, `Forks`, `Pins`, `Endgames`), Daily Puzzle, piece-square Hint, wrong-move Retry, Solution replay, 1-tap Explore Position handoff, CC0 board sounds, local Rating/Streak/Solved persistence, Desktop 3-column workspace (`Puzzles`, `Daily Puzzle`, `By Theme`), and Mobile fixed-board layout.
 - **Play Bots 2-Step UI & Illustrated Avatars** on `feat/play-bots-ui`: Split Play Bots into Step 1 (Hero Spotlight with white speech bubble, 10 unlocked 600–2200 Elo bots grouped across `Beginner`/`Intermediate`/`Advanced`/`Master` with original Leo/Pip-style SVG portraits, pinned `Choose` and `Continue Game` footer) and Step 2 (Quick Match Options bottom sheet on Mobile / right-panel view on Desktop) while preserving clocks, CC0 sounds, Review handoff, and Mobile's fixed board geometry.
 - **Chess.com-aligned Navigation & App Shell** on `feat/chesscom-nav-shell`: Desktop sidebar uses the OpenChess logo to return Home with `Play`, `Puzzles`, and `Learn` hover/click submenus, a `Play Chess` hub beside the board (`Play Bots` live + `Play Online` / `Pass & Play` Coming Soon slots), live `Openings` CC0 explorer, and bottom `Theme` & `Settings`; Mobile uses the 5-tab native bottom bar (`Home`, `Puzzles`, `Review`, `Games`, `More` iOS grouped list) with a pinned `Play` button on Home and unchanged fixed board geometry.
 - **Play vs. Bots** shipped on `feat/play-vs-bots` with 6 Stockfish 19 Lite bot presets (800–2200 Elo) using the CC0 opening index, `400–700ms` move delay, non-drifting clocks (`untimed`, `3+2`, `5+0`, `10+0`), Friendly/Challenge modes, strict cancellation, CC0 board sounds, IndexedDB PGN saving, and Game Over → Review handoff across Desktop and Mobile.
@@ -20,6 +21,5 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Next tasks
 
-1. Unlimited Puzzles (`feat/puzzles`)
-2. Lichess Online Play (`feat/lichess-online`)
-3. Held-out grading & Skills calibration
+1. Lichess Online Play (`feat/lichess-online`)
+2. Held-out grading & Skills calibration

@@ -72,13 +72,19 @@ async function checkNavDesktop(browser, base) {
     await button('Game Review').waitFor();
     await page.screenshot({ path: `${out}/desktop-coming-soon-1280x720.png` });
 
-    // Puzzles submenu -> Puzzles & Daily Puzzle
+    // Puzzles submenu -> Puzzles, Daily Puzzle & By Theme
     await button('Puzzles').hover();
     const puzzlesMenu = page.getByRole('menu', { name: 'Puzzles menu' });
     await puzzlesMenu.waitFor();
-    await puzzlesMenu.getByRole('menuitem', { name: /Daily Puzzle/ }).click();
+    await puzzlesMenu.getByRole('menuitem', { name: 'Puzzles', exact: true }).waitFor();
+    await puzzlesMenu.getByRole('menuitem', { name: 'By Theme', exact: true }).waitFor();
+    await puzzlesMenu.getByRole('menuitem', { name: 'Daily Puzzle', exact: true }).click();
     await page.getByRole('heading', { name: 'Daily Puzzle', exact: true }).waitFor();
-    await button('Game Review').click();
+    await page.locator('.desktop-review-header').getByRole('button', { name: 'Back', exact: true }).click();
+    await button('Learn').hover();
+    const navLearn = page.getByRole('menu', { name: 'Learn menu' });
+    await navLearn.waitFor();
+    await navLearn.getByRole('menuitem', { name: /Game Review/ }).click();
     await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
     await page.screenshot({ path: `${out}/desktop-review-1280x720.png` });
 
@@ -132,11 +138,12 @@ async function checkNavMobile(browser, base) {
     await page.getByRole('button', { name: /Pass & Play.*Coming Soon/ }).waitFor();
     await page.screenshot({ path: `${out}/mobile-play-hub-390x844.png` });
 
-    // Puzzles tab -> Coming Soon preview card
+    // Puzzles tab -> live fixed-board Puzzles screen
     await button('Puzzles').tap();
-    await page.getByRole('heading', { name: 'Puzzles', exact: true }).first().waitFor();
-    await page.getByText(/Lichess CC0 Puzzles/).waitFor();
-    await page.screenshot({ path: `${out}/mobile-coming-soon-390x844.png` });
+    await page.locator('.mobile-puzzles').waitFor();
+    await page.locator('.mobile-puzzles .guided-board').waitFor();
+    await page.screenshot({ path: `${out}/mobile-puzzles-390x844.png` });
+    await page.locator('.mobile-puzzles .guided-header').getByRole('button', { name: 'Back', exact: true }).tap();
 
     // Review tab -> Learn & Review hub
     await button('Review').tap();

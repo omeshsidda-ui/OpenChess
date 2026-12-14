@@ -16,6 +16,7 @@ This combined OpenChess release uses [GPL-3.0-only](LICENSE). Earlier contributi
 | Lucide | ISC, with MIT notices for icons derived from Feather | [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
 | Chess Puzzle Blitz SFX, el_boss | CC0-1.0 | [Freesound pack](https://freesound.org/people/el_boss/packs/30764/) · [Per-file credits](apps/web/public/sounds/ATTRIBUTION.txt) |
 | Lichess opening names and lines | CC0-1.0 | [Pinned source](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074) · [CC0 text](apps/web/public/openings/CC0.txt) |
+| Lichess puzzle database extract | CC0-1.0 | [Lichess puzzles (2026-12-01 export)](https://database.lichess.org/#puzzles) · [Attribution](apps/web/public/puzzles/ATTRIBUTION.txt) · [CC0 text](apps/web/public/openings/CC0.txt) |
 
 The local evaluator loads unmodified Stockfish.js assets on demand and uses chess.js for move legality and history. Browser imports contact the selected external chess service.
 

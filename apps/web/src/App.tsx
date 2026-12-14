@@ -35,8 +35,10 @@ import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
 import { MobileSheet } from './ui/MobileSheet';
 import { useBotGame } from './useBotGame';
+import { usePuzzles, type PuzzleMode } from './usePuzzles';
 import { useSkills } from './useSkills';
 import { useMobileFlow } from './useMobileFlow';
+import { MobilePuzzles } from './ui/PuzzlesPanel';
 import {
   ReviewWorkspace,
   type ReviewWorkspaceProps,
@@ -226,6 +228,7 @@ export default function App() {
     sounds,
     onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
   });
+  const puzzles = usePuzzles({ sounds });
   const root = tree.nodes[tree.rootId];
   const current = tree.nodes[currentId] ?? root;
   const skills = useSkills({
@@ -279,6 +282,7 @@ export default function App() {
     mode: 'open' | 'link' | 'resume' = 'open',
     shared?: SharedLine,
     exploreStart = false,
+    options?: { ephemeral?: boolean; flipped?: boolean },
   ) {
     const parsed = parseGame(pgn);
     const clearHash = mode !== 'link';
@@ -307,7 +311,8 @@ export default function App() {
     setRecordedNodes(line);
     const profile = recent.feeds.find((feed) => feed.source === entry?.source);
     setFlipped(
-      shared?.flipped ??
+      options?.flipped ??
+        shared?.flipped ??
         (entry?.source === 'bot'
           ? entry.black === 'You'
           : Boolean(entry && playerColor(entry, profile?.username) === 'black')),
@@ -362,7 +367,7 @@ export default function App() {
         location.pathname + location.search,
       );
 
-    if (id !== demoId) {
+    if (id !== demoId && !options?.ephemeral) {
       if (!entry) {
         void db.games
           .put({
@@ -1075,7 +1080,31 @@ export default function App() {
     botGame.leavePlay,
   ]);
 
+  useEffect(() => {
+    if (!flow.mobile && desktop.screen === 'puzzles') {
+      void puzzles.openPuzzles(desktop.puzzleMode ?? 'rated');
+    }
+  }, [flow.mobile, desktop.screen, desktop.puzzleMode]);
+
+  useEffect(() => {
+    if (flow.mobile && flow.route.screen === 'puzzles') {
+      void puzzles.openPuzzles();
+    }
+  }, [flow.mobile, flow.route.screen]);
+
   const more = () => flow.visit({ screen: flow.route.screen, overlay: 'more' });
+  const openDesktopPuzzles = (mode: PuzzleMode = 'rated') => {
+    desktop.visit('puzzles', { puzzleMode: mode });
+    void puzzles.openPuzzles(mode);
+  };
+  const explorePuzzlePosition = () => {
+    const input = puzzles.getExplorationInput();
+    if (!input) return;
+    open(input.pgn, undefined, input.ply, 'resume', undefined, true, {
+      ephemeral: true,
+      flipped: puzzles.flipped,
+    });
+  };
   const openDesktopExplore = () => {
     desktop.visit('guided');
     setLineReplay(startExploration(tree, current.id));
@@ -1105,9 +1134,12 @@ export default function App() {
           gameId={game.id}
           importOpen={isImportOpen}
           botGame={botGame}
+          puzzles={puzzles}
           onHome={() => desktop.visit('home')}
           onPlayHub={() => desktop.visit('play')}
           onPlayBots={() => desktop.visit('play-bots')}
+          onPuzzles={openDesktopPuzzles}
+          onExplorePuzzlePosition={explorePuzzlePosition}
           onHistory={() => desktop.visit('history')}
           onOpenings={() => desktop.visit('openings')}
           onExploreMode={openDesktopExplore}
@@ -1125,6 +1157,7 @@ export default function App() {
               else desktop.back('play');
             } else if (
               desktop.screen === 'play' ||
+              desktop.screen === 'puzzles' ||
               desktop.screen === 'history' ||
               desktop.screen === 'openings' ||
               desktop.screen === 'coming-soon'
@@ -1150,9 +1183,7 @@ export default function App() {
               resume={resume}
               onPlay={() => desktop.visit('play-bots')}
               onOpenings={() => desktop.visit('openings')}
-              onComingSoon={(comingSoon) =>
-                desktop.visit('coming-soon', { comingSoon })
-              }
+              onPuzzles={() => openDesktopPuzzles('rated')}
               onHistory={() => desktop.visit('history')}
               onResume={(entry, ply) =>
                 open(entry?.pgn ?? demoPgn, entry, ply, 'resume')
@@ -1196,6 +1227,14 @@ export default function App() {
             else botGame.leavePlay();
             flow.back('play-bots');
           }}
+        />
+      ) : flow.route.screen === 'puzzles' ? (
+        <MobilePuzzles
+          puzzles={puzzles}
+          boardSounds={sounds}
+          theme={theme}
+          onBack={() => flow.back('games')}
+          onExplorePosition={explorePuzzlePosition}
         />
       ) : flow.route.screen !== 'summary' && flow.route.screen !== 'guided' ? (
         <MobileGames

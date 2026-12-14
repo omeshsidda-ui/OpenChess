@@ -1,4 +1,4 @@
-import { ArrowRight, Bot, ChartNoAxesCombined, Clock } from 'lucide-react';
+import { Bot, ChartNoAxesCombined, Clock } from 'lucide-react';
 import {
   COMING_SOON_FEATURES,
   type ComingSoonFeatureId,
@@ -9,13 +9,11 @@ export function ComingSoonCard({
   variant = 'desktop',
   onPlayBots,
   onGameReview,
-  onSelectFeature,
 }: {
   featureId: ComingSoonFeatureId;
   variant?: 'desktop' | 'mobile';
   onPlayBots: () => void;
   onGameReview: () => void;
-  onSelectFeature?: (id: ComingSoonFeatureId) => void;
 }) {
   const feature = COMING_SOON_FEATURES[featureId];
   const Icon = feature.Icon;
@@ -44,17 +42,6 @@ export function ComingSoonCard({
         <span>Planned open-source integration</span>
         <strong>{feature.sourceLabel}</strong>
       </div>
-
-      {featureId === 'puzzles' && onSelectFeature && (
-        <button
-          type="button"
-          className="oc-coming-soon-link"
-          onClick={() => onSelectFeature('daily-puzzle')}
-        >
-          <span>Preview Daily Puzzle slot</span>
-          <ArrowRight size={15} aria-hidden="true" />
-        </button>
-      )}
 
       <div className="oc-coming-soon-actions">
         <button

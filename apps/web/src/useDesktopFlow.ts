@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ComingSoonFeatureId } from './ui/navConfig';
+import type { PuzzleMode } from './usePuzzles';
 
 export type DesktopScreen =
   | 'home'
   | 'play'
   | 'play-bots'
+  | 'puzzles'
   | 'history'
   | 'openings'
   | 'coming-soon'
@@ -14,6 +16,7 @@ export type DesktopScreen =
 type DesktopRoute = {
   screen: DesktopScreen;
   comingSoon?: ComingSoonFeatureId;
+  puzzleMode?: PuzzleMode;
   previous?: DesktopScreen;
 };
 
@@ -38,7 +41,11 @@ export function useDesktopFlow(mobile: boolean) {
     screen: DesktopScreen,
     replaceOrOptions:
       | boolean
-      | { replace?: boolean; comingSoon?: ComingSoonFeatureId } = false,
+      | {
+          replace?: boolean;
+          comingSoon?: ComingSoonFeatureId;
+          puzzleMode?: PuzzleMode;
+        } = false,
   ) {
     const options =
       typeof replaceOrOptions === 'boolean'
@@ -46,14 +53,20 @@ export function useDesktopFlow(mobile: boolean) {
         : replaceOrOptions;
     const replace = options.replace ?? false;
     const comingSoon = options.comingSoon;
+    const puzzleMode = options.puzzleMode;
     const current: DesktopRoute = history.state?.openChessDesktop ?? home;
-    if (screen === current.screen && comingSoon === current.comingSoon) {
+    if (
+      screen === current.screen &&
+      comingSoon === current.comingSoon &&
+      puzzleMode === current.puzzleMode
+    ) {
       setRoute(current);
       return;
     }
     const next: DesktopRoute = {
       screen,
       comingSoon,
+      puzzleMode,
       previous: replace ? current.previous : current.screen,
     };
     const state = { ...history.state, openChessDesktop: next };
@@ -70,6 +83,7 @@ export function useDesktopFlow(mobile: boolean) {
   return {
     screen: route.screen,
     comingSoon: route.comingSoon,
+    puzzleMode: route.puzzleMode,
     visit,
     back,
   };

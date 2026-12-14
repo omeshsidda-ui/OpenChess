@@ -70,6 +70,8 @@ import { MobileSheet } from './MobileSheet';
 import { SkillMarker, Takeaways } from './Skills';
 import type { SkillsProgress } from '../useSkills';
 import type { DesktopScreen } from '../useDesktopFlow';
+import type { PuzzleMode, PuzzlesControl } from '../usePuzzles';
+import { DesktopPuzzlesWorkspace } from './PuzzlesPanel';
 import knight from './openchess-knight.webp';
 import wordmark from './openchess-wordmark.webp';
 import './review.css';
@@ -163,9 +165,12 @@ type DesktopWorkspaceProps = ReviewWorkspaceProps & {
   home: React.ReactNode;
   historyView: React.ReactNode;
   botGame: BotGameControl;
+  puzzles: PuzzlesControl;
   onHome: () => void;
   onPlayHub: () => void;
   onPlayBots: () => void;
+  onPuzzles: (mode?: PuzzleMode) => void;
+  onExplorePuzzlePosition: () => void;
   onHistory: () => void;
   onOpenings: () => void;
   onExploreMode: () => void;
@@ -189,6 +194,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
   const comingSoonScreen = p.screen === 'coming-soon';
   const playHub = p.screen === 'play';
   const playBots = p.screen === 'play-bots';
+  const puzzlesScreen = p.screen === 'puzzles';
   const openingsScreen = p.screen === 'openings';
   const [promotion, setPromotion] = useState<{
     from: string;
@@ -539,10 +545,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
       );
     }
     if (groupId === 'puzzles') {
-      return (
-        comingSoonScreen &&
-        (p.comingSoon === 'puzzles' || p.comingSoon === 'daily-puzzle')
-      );
+      return puzzlesScreen;
     }
     return (
       p.screen === 'summary' ||
@@ -581,7 +584,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
   const handleGroupPrimary = (groupId: DesktopNavGroup['id']) => {
     setOpenMenu(null);
     if (groupId === 'play') p.onPlayHub();
-    else if (groupId === 'puzzles') p.onComingSoon('puzzles');
+    else if (groupId === 'puzzles') p.onPuzzles('rated');
     else p.onReview();
   };
 
@@ -591,8 +594,9 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
     else if (itemId === 'play-online') p.onComingSoon('play-online');
     else if (itemId === 'pass-and-play') p.onComingSoon('pass-and-play');
     else if (itemId === 'history') p.onHistory();
-    else if (itemId === 'puzzles') p.onComingSoon('puzzles');
-    else if (itemId === 'daily-puzzle') p.onComingSoon('daily-puzzle');
+    else if (itemId === 'puzzles') p.onPuzzles('rated');
+    else if (itemId === 'daily-puzzle') p.onPuzzles('daily');
+    else if (itemId === 'puzzles-by-theme') p.onPuzzles('theme');
     else if (itemId === 'review') p.onReview();
     else if (itemId === 'explore') p.onExploreMode();
     else if (itemId === 'openings') p.onOpenings();
@@ -605,7 +609,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
     : undefined;
 
   const activeComingSoonId: ComingSoonFeatureId =
-    p.comingSoon ?? 'puzzles';
+    p.comingSoon ?? 'play-online';
 
   return (
     <div className={`review-app desktop-shell ${p.theme}`} inert={p.importOpen}>
@@ -735,6 +739,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
               <button
                 onClick={() => {
                   if (openingsScreen) openings.setFlipped(!openings.flipped);
+                  else if (puzzlesScreen) p.puzzles.flipBoard();
                   else p.onFlip();
                 }}
               >
@@ -783,9 +788,18 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             variant="desktop"
             onPlayBots={p.onPlayBots}
             onGameReview={p.onReview}
-            onSelectFeature={p.onComingSoon}
           />
         </main>
+      ) : puzzlesScreen ? (
+        <DesktopPuzzlesWorkspace
+          puzzles={p.puzzles}
+          boardSounds={p.boardSounds}
+          theme={p.theme}
+          reviewTitleRef={reviewTitle}
+          onBack={p.onBack}
+          onOpenSettings={openSettings}
+          onExplorePosition={p.onExplorePuzzlePosition}
+        />
       ) : playHub ? (
         <main className="desktop-workspace">
           <section className="board-column" aria-label="Chess board">

@@ -1,0 +1,6 @@
+Curated tactical puzzles are extracted from the Lichess puzzle database:
+https://database.lichess.org/#puzzles
+Export date: 2026-12-01
+First 131,072 compressed bytes SHA-256:
+2a0f720aeeb0617ee27a9f4376c3ccd506f7ff7fa0b4e5a54f740ac521bac6e0
+Dedicated to the public domain under CC0 1.0. See ../openings/CC0.txt.

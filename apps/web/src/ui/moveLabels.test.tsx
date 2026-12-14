@@ -5,6 +5,8 @@ import { MobileSummary } from './MobileSummary';
 import { MobileGuided } from './MobileGuided';
 import { ReviewWorkspace, type ReviewWorkspaceProps } from './ReviewWorkspace';
 import { createBotGameController } from '../useBotGame';
+import type { PuzzlesControl } from '../usePuzzles';
+import { defaultPuzzleStats } from '../puzzles';
 import {
   MOVE_LABELS,
   countMoveLabels,
@@ -224,16 +226,52 @@ describe('UI integration for all ten move labels', () => {
       leavePlay: controller.leavePlay,
       reviewFinishedGame: controller.reviewFinishedGame,
     };
+    const puzzles: PuzzlesControl = {
+      packLoaded: false,
+      error: null,
+      stats: defaultPuzzleStats(),
+      mode: 'rated',
+      themeFilter: 'all',
+      puzzle: null,
+      themes: [],
+      status: 'idle',
+      steps: [],
+      viewCursor: 0,
+      currentFen: '',
+      lastMoveUci: null,
+      lastParentFen: undefined,
+      solverColor: 'w',
+      flipped: false,
+      hintSquare: undefined,
+      ratingDelta: null,
+      feedback: '',
+      dailySolvedToday: false,
+      boardLocked: true,
+      openPuzzles: async () => {},
+      selectMode: noop,
+      selectTheme: noop,
+      nextPuzzle: noop,
+      playMove: () => false,
+      retry: noop,
+      requestHint: noop,
+      showSolution: noop,
+      seekStep: noop,
+      flipBoard: noop,
+      getExplorationInput: () => null,
+    };
     const workspace = {
       ...props,
       gameId: 'fixture',
       home: null,
       historyView: null,
       botGame,
+      puzzles,
       settings: () => null,
       onHome: noop,
       onPlayHub: noop,
       onPlayBots: noop,
+      onPuzzles: noop,
+      onExplorePuzzlePosition: noop,
       onHistory: noop,
       onOpenings: noop,
       onExploreMode: noop,

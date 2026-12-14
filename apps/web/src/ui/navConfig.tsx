@@ -13,6 +13,7 @@ import {
   Route,
   Settings,
   Share2,
+  SlidersHorizontal,
   Star,
   Swords,
   Calendar,
@@ -61,8 +62,6 @@ export function ChessComPawnIcon({ size }: { size?: number }) {
 export type ComingSoonFeatureId =
   | 'play-online'
   | 'pass-and-play'
-  | 'puzzles'
-  | 'daily-puzzle'
   | 'endgames';
 
 export type ComingSoonFeature = {
@@ -98,26 +97,6 @@ export const COMING_SOON_FEATURES: Record<
     sourceLabel: 'Local Pass & Play',
     primaryCta: 'play-bots',
     Icon: Users,
-  },
-  puzzles: {
-    id: 'puzzles',
-    title: 'Puzzles',
-    subtitle: 'Tactical training with zero paywalls',
-    description:
-      'Unlimited tactical puzzles sourced from the Lichess CC0 Puzzle Database, calibrated to your strength and drawn from real game motifs.',
-    sourceLabel: 'Lichess CC0 Puzzles',
-    primaryCta: 'game-review',
-    Icon: Puzzle,
-  },
-  'daily-puzzle': {
-    id: 'daily-puzzle',
-    title: 'Daily Puzzle',
-    subtitle: 'A fresh tactical motif every day',
-    description:
-      'Solve today’s featured tactic from the Lichess CC0 Puzzle collection and explore every refutation locally with Stockfish 19 Lite.',
-    sourceLabel: 'Lichess CC0 Daily Tactic',
-    primaryCta: 'game-review',
-    Icon: Calendar,
   },
   endgames: {
     id: 'endgames',
@@ -221,12 +200,16 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
     label: 'Puzzles',
     Icon: Puzzle,
     items: [
-      { id: 'puzzles', label: 'Puzzles', badge: 'Soon', Icon: Puzzle },
+      { id: 'puzzles', label: 'Puzzles', Icon: Puzzle },
       {
         id: 'daily-puzzle',
         label: 'Daily Puzzle',
-        badge: 'Soon',
         Icon: Calendar,
+      },
+      {
+        id: 'puzzles-by-theme',
+        label: 'By Theme',
+        Icon: SlidersHorizontal,
       },
     ],
   },

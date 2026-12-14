@@ -292,7 +292,7 @@ export function MobileGames(p: Props) {
 
   const pageTitle =
     page === 'coming-soon'
-      ? COMING_SOON_FEATURES[p.comingSoon ?? 'puzzles'].title
+      ? COMING_SOON_FEATURES[p.comingSoon ?? 'play-online'].title
       : titles[page];
 
   const isTabCurrent = (target: LibraryPage) => {
@@ -304,12 +304,6 @@ export function MobileGames(p: Props) {
         (page === 'coming-soon' &&
           (p.comingSoon === 'play-online' ||
             p.comingSoon === 'pass-and-play')))
-    )
-      return true;
-    if (
-      target === 'puzzles' &&
-      page === 'coming-soon' &&
-      (p.comingSoon === 'puzzles' || p.comingSoon === 'daily-puzzle')
     )
       return true;
     if (
@@ -576,22 +570,12 @@ export function MobileGames(p: Props) {
           />
         </div>
       )}
-      {page === 'puzzles' && (
-        <ComingSoonCard
-          featureId="puzzles"
-          variant="mobile"
-          onPlayBots={() => onPage('play-bots')}
-          onGameReview={() => onPage('review')}
-          onSelectFeature={p.onComingSoon}
-        />
-      )}
       {page === 'coming-soon' && (
         <ComingSoonCard
-          featureId={p.comingSoon ?? 'puzzles'}
+          featureId={p.comingSoon ?? 'play-online'}
           variant="mobile"
           onPlayBots={() => onPage('play-bots')}
           onGameReview={() => onPage('review')}
-          onSelectFeature={p.onComingSoon}
         />
       )}
       {page === 'review' && (

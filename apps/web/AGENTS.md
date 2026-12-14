@@ -20,6 +20,7 @@ Paths below are relative to `apps/web/src`. Update the affected surface and pres
 | Guided review and retry | `ui/MobileGuided.tsx`, `ui/mobile-guided.css` | Keep score, explanation, board, strip and actions in separate tracks. Keep the board fixed through both hints and Reveal. Bind Show and Best by coaching action kind. |
 | Moves, Skills and More | `ui/MobileSheet.tsx`, `ui/mobile-sheet.css` | Use dialog semantics and the existing history overlay. Skills displays existing review data. Flip board changes orientation only. |
 | Board in both layouts | `ui/ReviewBoard.tsx`, `ui/BoardArrow.tsx`, `ui/Piece.tsx` | Keep react-chessboard as the renderer. Preserve legal drag, tap, keyboard, promotion, arrow alignment and motion preferences. |
+| Unlimited Puzzles | `puzzles.ts`, `usePuzzles.ts`, `ui/PuzzlesPanel.tsx`, `data/puzzles.json` | Lazy-load the CC0 puzzle pack on demand (never on Home). Preserve rating/streak persistence, alternative checkmate acceptance, 1-tap Explore handoff and fixed Mobile `.guided-board` geometry. |
 | Desktop | `ui/ReviewWorkspace.tsx`, `ui/review.css` | Keep the board, analysis and review usable together. Exercise desktop after shared component changes. |
 
 ## Fixed reviewer board
