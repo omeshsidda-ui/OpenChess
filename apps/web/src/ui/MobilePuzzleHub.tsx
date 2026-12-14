@@ -29,7 +29,7 @@ export function MobilePuzzleHub({
         {puzzles.view === 'history' && (
           <PuzzleHistoryView puzzles={puzzles} theme={theme} variant="mobile" />
         )}
-        {(puzzles.view === 'path' || puzzles.view === 'solve') && (
+        {puzzles.view === 'path' && (
           <PuzzlePathView puzzles={puzzles} theme={theme} variant="mobile" />
         )}
       </div>

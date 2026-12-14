@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   Check,
   ChevronRight,
   List,
-  Sparkles,
   Swords,
 } from 'lucide-react';
 import type { PuzzleTier } from '../puzzles';
@@ -333,7 +333,7 @@ export function PuzzlePathView({
                 className="puzzle-shortcut-row"
                 onClick={() => puzzles.setView('browse')}
               >
-                <Sparkles size={17} aria-hidden="true" />
+                <BookOpen size={17} aria-hidden="true" />
                 <div>
                   <strong>Trainer Menu</strong>
                   <span>Themes, Streak, Storm, Daily &amp; History</span>

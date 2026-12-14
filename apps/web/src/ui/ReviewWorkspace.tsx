@@ -18,15 +18,10 @@ import {
   DESKTOP_NAV,
   DESKTOP_NAV_GROUPS,
   GUIDED_TOOL_ICONS,
-  PLAY_HUB_MODES,
   type ComingSoonFeatureId,
   type DesktopNavGroup,
 } from './navConfig';
-import { ComingSoonCard } from './ComingSoonCard';
-import {
-  OpeningsPanel,
-  useOpeningsExplorer,
-} from './OpeningsExplorer';
+import { useOpeningsExplorer } from './OpeningsExplorer';
 import {
   ArrowLeft,
   ArrowRight,
@@ -34,9 +29,7 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  Clock,
   Flag,
-  History,
   Lightbulb,
   Moon,
   Play,
@@ -71,13 +64,12 @@ import { SkillMarker, Takeaways } from './Skills';
 import type { SkillsProgress } from '../useSkills';
 import type { DesktopScreen } from '../useDesktopFlow';
 import type { PuzzleMode, PuzzleView, PuzzlesControl } from '../usePuzzles';
-import { DesktopPuzzlesWorkspace } from './PuzzlesPanel';
-import { PuzzlePathView } from './PuzzlePath';
 import {
-  PuzzleBrowseView,
-  PuzzleHistoryView,
-  PuzzleThemesView,
-} from './PuzzleBrowse';
+  DesktopComingSoonView,
+  DesktopOpeningsView,
+  DesktopPlayHubView,
+  DesktopPuzzlesRouter,
+} from './DesktopHubViews';
 import knight from './openchess-knight.webp';
 import wordmark from './openchess-wordmark.webp';
 import './review.css';
@@ -517,7 +509,6 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
       p.botGame.turn !== p.botGame.playerColor,
     p.botGame.playPlayerMove,
   );
-  const hubChess = useMemo(() => new Chess(), []);
   const playFlipped =
     p.botGame.status === 'setup'
       ? p.botGame.sideChoice === 'black'
@@ -778,165 +769,32 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
       ) : historyScreen ? (
         <main className="desktop-library">{p.historyView}</main>
       ) : comingSoonScreen ? (
-        <main className="desktop-library desktop-coming-soon-page">
-          <div className="desktop-coming-soon-header">
-            <button
-              type="button"
-              className="desktop-secondary"
-              onClick={p.onBack}
-            >
-              <ArrowLeft size={16} aria-hidden="true" />
-              Back
-            </button>
-          </div>
-          <ComingSoonCard
-            featureId={activeComingSoonId}
-            variant="desktop"
-            onPlayBots={p.onPlayBots}
-            onGameReview={p.onReview}
-          />
-        </main>
+        <DesktopComingSoonView
+          featureId={activeComingSoonId}
+          onBack={p.onBack}
+          onPlayBots={p.onPlayBots}
+          onGameReview={p.onReview}
+        />
       ) : puzzlesScreen ? (
-        p.puzzles.view === 'solve' ? (
-          <DesktopPuzzlesWorkspace
-            puzzles={p.puzzles}
-            boardSounds={p.boardSounds}
-            theme={p.theme}
-            reviewTitleRef={reviewTitle}
-            onBack={() => {
-              p.puzzles.stopStormClock();
-              p.puzzles.setView(
-                p.puzzles.mode === 'theme'
-                  ? 'themes'
-                  : p.puzzles.mode === 'path'
-                    ? 'path'
-                    : 'browse',
-              );
-            }}
-            onOpenSettings={openSettings}
-            onExplorePosition={p.onExplorePuzzlePosition}
-          />
-        ) : p.puzzles.view === 'browse' ? (
-          <PuzzleBrowseView
-            puzzles={p.puzzles}
-            theme={p.theme}
-            variant="desktop"
-          />
-        ) : p.puzzles.view === 'themes' ? (
-          <PuzzleThemesView
-            puzzles={p.puzzles}
-            theme={p.theme}
-            variant="desktop"
-          />
-        ) : p.puzzles.view === 'history' ? (
-          <PuzzleHistoryView
-            puzzles={p.puzzles}
-            theme={p.theme}
-            variant="desktop"
-          />
-        ) : (
-          <PuzzlePathView
-            puzzles={p.puzzles}
-            theme={p.theme}
-            variant="desktop"
-            onBack={p.onBack}
-          />
-        )
+        <DesktopPuzzlesRouter
+          puzzles={p.puzzles}
+          boardSounds={p.boardSounds}
+          theme={p.theme}
+          reviewTitleRef={reviewTitle}
+          onBack={p.onBack}
+          onOpenSettings={openSettings}
+          onExplorePosition={p.onExplorePuzzlePosition}
+        />
       ) : playHub ? (
-        <main className="desktop-workspace">
-          <section className="board-column" aria-label="Chess board">
-            <div className="player play-player">
-              <span className="desktop-player-icon side-b" aria-hidden="true">
-                <Piece color="b" type="p" />
-              </span>
-              <strong>Opponent</strong>
-            </div>
-            <div className="board-wrap play-no-rail">
-              <div className="board-area">
-                <ReviewBoard
-                  flipped={false}
-                  showRanks
-                  className="chessboard"
-                  chess={hubChess}
-                  move={null}
-                  badge={null}
-                  locked
-                  selected={null}
-                  destinations={[]}
-                  onSquare={() => {}}
-                  onDrop={() => false}
-                />
-              </div>
-            </div>
-            <div className="player play-player white-player">
-              <span className="desktop-player-icon side-w" aria-hidden="true">
-                <Piece color="w" type="p" />
-              </span>
-              <strong>You</strong>
-            </div>
-          </section>
-          <section
-            className="desktop-review-card"
-            aria-labelledby="desktop-play-hub-title"
-          >
-            <header className="desktop-review-header">
-              <button aria-label="Back" onClick={p.onBack}>
-                <ArrowLeft size={19} />
-              </button>
-              <h1 id="desktop-play-hub-title" tabIndex={-1} ref={reviewTitle}>
-                Play Chess
-              </h1>
-              {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} />}
-              <button aria-label="Play settings" onClick={openSettings}>
-                <Settings size={18} />
-              </button>
-            </header>
-            <div className="desktop-play-hub">
-              <div className="desktop-play-hub-list">
-                {PLAY_HUB_MODES.map((mode) => {
-                  const Icon = mode.Icon;
-                  const isBots = mode.id === 'play-bots';
-                  return (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      className={`desktop-play-mode-card${isBots ? ' is-live' : ''}`}
-                      onClick={() => {
-                        if (mode.id === 'play-bots') p.onPlayBots();
-                        else p.onComingSoon(mode.id);
-                      }}
-                    >
-                      <span
-                        className={`desktop-play-mode-icon mode-${mode.id}`}
-                        aria-hidden="true"
-                      >
-                        <Icon size={22} />
-                      </span>
-                      <span className="desktop-play-mode-copy">
-                        <span className="desktop-play-mode-row">
-                          <strong>{mode.title}</strong>
-                          {mode.badge && (
-                            <span className="oc-soon-pill">
-                              <Clock size={11} aria-hidden="true" />
-                              {mode.badge}
-                            </span>
-                          )}
-                        </span>
-                        <small>{mode.subtitle}</small>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="desktop-play-hub-footer">
-                <button type="button" onClick={p.onHistory}>
-                  <History size={16} aria-hidden="true" />
-                  <span>Game History</span>
-                </button>
-              </div>
-            </div>
-          </section>
-        </main>
+        <DesktopPlayHubView
+          boardSounds={p.boardSounds}
+          reviewTitleRef={reviewTitle}
+          onBack={p.onBack}
+          onOpenSettings={openSettings}
+          onPlayBots={p.onPlayBots}
+          onComingSoon={p.onComingSoon}
+          onHistory={p.onHistory}
+        />
       ) : playBots ? (
         <main className="desktop-workspace">
           <section className="board-column" aria-label="Chess board">
@@ -1194,73 +1052,14 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
           </section>
         </main>
       ) : openingsScreen ? (
-        <main className="desktop-workspace">
-          <section className="board-column" aria-label="Chess board">
-            <div className="player play-player">
-              <span
-                className={`desktop-player-icon side-${openings.flipped ? 'w' : 'b'}`}
-                aria-hidden="true"
-              >
-                <Piece color={openings.flipped ? 'w' : 'b'} type="p" />
-              </span>
-              <strong>{openings.flipped ? 'White' : 'Black'}</strong>
-            </div>
-            <div className="board-wrap play-no-rail">
-              <div className="board-area">
-                <ReviewBoard
-                  flipped={openings.flipped}
-                  showRanks
-                  className="chessboard"
-                  chess={openings.chess}
-                  move={openings.steps.at(-1)?.uci ?? null}
-                  parentFen={
-                    openings.steps.length >= 2
-                      ? openings.steps[openings.steps.length - 2].fen
-                      : undefined
-                  }
-                  badge={null}
-                  selected={openings.selected}
-                  destinations={openings.destinations}
-                  onSquare={openings.clickSquare}
-                  onDrop={openings.attemptMove}
-                />
-              </div>
-            </div>
-            <div className="player play-player white-player">
-              <span
-                className={`desktop-player-icon side-${openings.flipped ? 'b' : 'w'}`}
-                aria-hidden="true"
-              >
-                <Piece color={openings.flipped ? 'b' : 'w'} type="p" />
-              </span>
-              <strong>{openings.flipped ? 'Black' : 'White'}</strong>
-            </div>
-          </section>
-          <section
-            className="desktop-review-card"
-            aria-labelledby="desktop-openings-title"
-          >
-            <header className="desktop-review-header">
-              <button aria-label="Back" onClick={p.onBack}>
-                <ArrowLeft size={19} />
-              </button>
-              <h1 id="desktop-openings-title" tabIndex={-1} ref={reviewTitle}>
-                Openings
-              </h1>
-              {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} />}
-              <button aria-label="Settings" onClick={openSettings}>
-                <Settings size={18} />
-              </button>
-            </header>
-            <div className="desktop-play-card-body">
-              <OpeningsPanel
-                state={openings}
-                variant="desktop"
-                onExploreLine={p.onExploreOpeningLine}
-              />
-            </div>
-          </section>
-        </main>
+        <DesktopOpeningsView
+          openings={openings}
+          boardSounds={p.boardSounds}
+          reviewTitleRef={reviewTitle}
+          onBack={p.onBack}
+          onOpenSettings={openSettings}
+          onExploreLine={p.onExploreOpeningLine}
+        />
       ) : (
         <main className="desktop-workspace">
           <section className="board-column" aria-label="Chess board">
