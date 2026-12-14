@@ -58,6 +58,7 @@ No subscription, no login wall, and no daily review limit. OpenChess brings a fu
 
 | Capability | What You Get |
 | --- | --- |
+| **Play vs. Bots** | 10 free, unlocked bots (`600–2200` Elo) with original illustrated portraits, a 2-step picker & match-options flow, non-drifting clocks (`10 min`, `5 min`, `3 \| 2`, `Untimed`), `Friendly` / `Challenge` modes, pause & resume, and one-tap handoff to **Game Review** |
 | **Stockfish 19 Lite WASM** | Lazy-loaded single-threaded Web Worker (`$0` server cost, no COOP/COEP headers required); Home skips engine downloads, with built-in WASM/TS fallbacks and **Quick / Deep / Maximum** strength presets |
 | **10 Move Grades &amp; Reports** | `Brilliant`, `Great`, `Best`, `Excellent`, `Good`, `Book`, `Inaccuracy`, `Mistake`, `Miss`, and `Blunder`, plus evaluation graph, phase accuracy, and experimental game ratings |
 | **Coach, Retry &amp; Explore** | Human-style coaching (**Leo** or **Pip**, **Direct** or **Encouraging**, optional local speech), **Show** consequence &amp; **Best** line replay, interactive square chips, **Retry** with hints/reveal, and **Explore / Practice** against the engine |
@@ -84,9 +85,9 @@ No subscription, no login wall, and no daily review limit. OpenChess brings a fu
 
 V1 Game Review is complete. Next up alongside held-out grading &amp; Skills calibration ([PROGRESS.md](PROGRESS.md) · [Game Review Roadmap](docs/game-review/ROADMAP.md)):
 
-- **Puzzles** — Tactical puzzle training integrated with your reviewed motifs and skills
-- **Play vs. Bots** — Local browser-based bot personalities across rating levels
+- **Puzzles** — Unlimited tactical puzzle training sourced from the Lichess CC0 database
 - **Lichess Online Play** — Play rated or casual Lichess games directly inside OpenChess
+- **Pass & Play** — Face-to-face two-player chess on one device with clocks and Game Review handoff
 
 ---
 

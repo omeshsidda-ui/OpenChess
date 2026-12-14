@@ -28,5 +28,5 @@ Run from the repository root with Node 24 and the pnpm version pinned in package
 
 - Leave unrelated files and untracked `previews/` untouched. Keep [PROGRESS.md](PROGRESS.md) short and current.
 - Reuse open source first. Check existing packages and the relevant [resource entry](docs/game-review/RESEARCH.md#what-to-use). Record concrete gaps before writing replacements. Verify licenses and preserve notices.
-- Keep Game Review free, unlimited, account-free and local. Preserve the MIT license until an approved migration. Preserve worker cancellation, White-relative scores, mate zero, saved games, share links and static subpaths.
+- Keep Game Review free, unlimited, account-free and local. OpenChess is GPL-3.0-only (keeping prior MIT notices intact). Preserve worker cancellation, White-relative scores, mate zero, saved games, share links and static subpaths.
 - Preserve the approved UI. At a fixed viewport the guided board's x, y, width and height must stay identical through moves, coach updates, replay, retry, overlays, flipping and Back. See the [fixed board contract](docs/design/README.md#fixed-board-contract).

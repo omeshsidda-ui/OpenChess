@@ -20,5 +20,6 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Next tasks
 
-1. Check move labels and coaching against held-out games using the stronger engine.
-2. Validate Skills recognition against held-out games.
+1. Unlimited Puzzles (`feat/puzzles`)
+2. Lichess Online Play (`feat/lichess-online`)
+3. Held-out grading & Skills calibration
