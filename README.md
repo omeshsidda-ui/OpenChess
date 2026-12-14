@@ -1,60 +1,138 @@
+<div align="center">
+
+<img src="apps/web/public/icon-192.png" alt="OpenChess logo" width="96" height="96" />
+
 # OpenChess
 
-Our first priority is full parity with Chess.com’s paid Game Review, screen by screen and action by action, under the OpenChess name. Make the entire experience free and open source, with no subscription, account requirement or review quota. See the [Game Review status](docs/game-review/STATUS.md) for what works today.
+**Free, unlimited Chess.com-style Game Review running 100% in your browser.**
 
-OpenChess is a [GPL-3.0-only](LICENSE) chess review workspace that runs as a static web app. Import a game, find a turning point, replay the engine’s line, and retry a mistake. No account is required.
+[Live Demo](https://open-chess-blue.vercel.app) · [Features](#why-openchess) · [Screenshots](#screenshots) · [Quick Start](#quick-start) · [Roadmap](#roadmap)
 
-OpenChess is independent and unaffiliated with Chess.com or Lichess. Contributors can explore the [feature comparison](docs/game-review/reference/comparison.md) and [current progress](PROGRESS.md).
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg?style=flat-square" alt="License: GPL-3.0" /></a>
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
+  <img src="https://img.shields.io/badge/Engine-Stockfish%2019%20Lite%20WASM-4e8a38?style=flat-square" alt="Stockfish 19 Lite WASM" />
+  <a href="https://github.com/omeshsidda-ui/OpenChess/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/omeshsidda-ui/OpenChess/ci.yml?branch=main&style=flat-square&logo=github&label=CI" alt="CI Status" /></a>
+</p>
 
-## Recent games
+</div>
 
-Choose a provider and enable **Remember on this device** before finding games. [Home](docs/design/screens/recent.png) shows the latest five combined. My Games and desktop show up to five per provider. Open a row to start a review from your side. The app checks for updates on launch or return after five minutes. Use Manage to change or remove a username. Removing it leaves saved reviews intact. For a delayed or unavailable game, paste the exported PGN.
+---
 
-## On a phone
+## Screenshots
 
-Start with a sample game or choose Chess.com, Lichess or PGN / FEN. The summary shows accuracy by phase, sample counts and key moments. Tap **Start review** to try the moves yourself. **Continue Review** returns to your last reviewed mainline move in this browser. Use **My Games** to search saved games or copy a PGN.
+### Desktop Workspace (3-Column Review)
 
-Tap a chart marker or key moment to visit that move. In guided review, use the arrows to step through moves and **Next** to jump to a key moment. **Show** and **Best** replay available lines. **Retry** lets you play from the position before a mistake. Try either of the two hints or reveal the move. **Skills** shows the move explanation and game details. Use the gear to flip the board. The board stays in place while the feedback and controls change.
+<table>
+  <tr>
+    <th width="50%">Game Review Summary</th>
+    <th width="50%">Guided Review &amp; Coach</th>
+  </tr>
+  <tr>
+    <td><img src="docs/design/screens/desktop.png" alt="OpenChess Desktop Game Review Summary showing evaluation graph, accuracy, skills, and ten move grades" /></td>
+    <td><img src="docs/design/screens/desktop-guided.png" alt="OpenChess Desktop Guided Review showing coach feedback, best move arrow, move list, and retry controls" /></td>
+  </tr>
+</table>
 
-[Home](docs/design/screens/home.png) · [Summary](docs/design/screens/summary.png) · [Guided review](docs/design/screens/guided.png) · [Retry](docs/design/screens/guided-retry.png) · [All mobile screens](docs/design/README.md)
+### Mobile &amp; iPhone Web App
 
-## Run locally
+<table align="center">
+  <tr>
+    <th align="center">Mobile Home</th>
+    <th align="center">Mobile Guided Review</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/design/screens/home.png" alt="OpenChess Mobile Home screen with sample games and Chess.com, Lichess, and PGN/FEN imports" width="280" /></td>
+    <td align="center"><img src="docs/design/screens/guided.png" alt="OpenChess Mobile Guided Review showing coach bubble, move badge, best move arrow, and Retry button" width="280" /></td>
+  </tr>
+</table>
 
-Use Node.js 24 and the pnpm version pinned in [package.json](package.json).
+> [!NOTE]
+> The guided chessboard keeps a fixed position and size across moves, coach updates, line playback, retry, overlays, board flips, and browser Back. See [docs/design/README.md](docs/design/README.md) for all screens.
+
+---
+
+## Why OpenChess
+
+No subscription, no login wall, and no daily review limit. OpenChess brings a full Game Review workflow to any desktop or mobile browser.
+
+| Capability | What You Get |
+| --- | --- |
+| **Stockfish 19 Lite WASM** | Lazy-loaded single-threaded Web Worker (`$0` server cost, no COOP/COEP headers required); Home skips engine downloads, with built-in WASM/TS fallbacks and **Quick / Deep / Maximum** strength presets |
+| **10 Move Grades &amp; Reports** | `Brilliant`, `Great`, `Best`, `Excellent`, `Good`, `Book`, `Inaccuracy`, `Mistake`, `Miss`, and `Blunder`, plus evaluation graph, phase accuracy, and experimental game ratings |
+| **Coach, Retry &amp; Explore** | Human-style coaching (**Leo** or **Pip**, **Direct** or **Encouraging**, optional local speech), **Show** consequence &amp; **Best** line replay, interactive square chips, **Retry** with hints/reveal, and **Explore / Practice** against the engine |
+| **Skills &amp; Takeaways** | Recognizes 6 chess skills from verified mainline moves, tracks points locally on your device, and links end-of-review **Takeaways** straight back to the board |
+| **Imports &amp; Share Links** | Import recent games by **Chess.com** or **Lichess** username (reuses Lichess evaluations when available), paste/upload **PGN or FEN**, and share positions or variations via URL |
+| **Board Polish &amp; Audio** | Spatial pieces, animated evaluation bar, bent knight arrows, dark &amp; light themes, and opt-in **CC0** wood-board sound effects |
+
+---
+
+## Privacy &amp; Architecture
+
+**100% local by default.** Games, reviews, saved history, skill progress, and preferences stay in your browser's **IndexedDB** (`Dexie`) and `localStorage`. PGN and FEN analysis never leaves your device; username lookups only query the Chess.com or Lichess public API you select.
+
+| Package | Responsibility |
+| --- | --- |
+| [`apps/web`](apps/web) | Responsive React workspace, fixed-frame chessboard, provider &amp; PGN/FEN imports, ECO opening lookup, share links, and IndexedDB persistence |
+| [`packages/core`](packages/core) | Chess rules, PGN parsing with variations, custom FEN positions, and immutable move trees |
+| [`packages/engine-uci`](packages/engine-uci) | Cancellable browser-worker engine adapter (Stockfish 19 Lite WASM + built-in fallback evaluators) |
+| [`packages/review-engine`](packages/review-engine) | Win-percentage deltas, 10 move grades, phase accuracy, tactical coaching, turning points, Skills, and retry comparison |
+
+---
+
+## Roadmap
+
+V1 Game Review is complete. Next up alongside held-out grading &amp; Skills calibration ([PROGRESS.md](PROGRESS.md) · [Game Review Roadmap](docs/game-review/ROADMAP.md)):
+
+- **Puzzles** — Tactical puzzle training integrated with your reviewed motifs and skills
+- **Play vs. Bots** — Local browser-based bot personalities across rating levels
+- **Lichess Online Play** — Play rated or casual Lichess games directly inside OpenChess
+
+---
+
+## Quick Start
+
+Requires **Node.js 24** ([`.nvmrc`](.nvmrc)) and **pnpm 11.25.0** ([`package.json`](package.json)).
 
 ```sh
-pnpm install
+git clone https://github.com/omeshsidda-ui/OpenChess.git
+cd OpenChess
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The development server listens on port 3000. `pnpm build` creates the deployable site in `apps/web/dist`, including its license notices. It supports static hosting under a repository subpath. CI publishes the build as a downloadable artifact.
+Open `http://localhost:3000` and try a built-in sample game or import your own.
 
-## How the review works
-
-| Location | Responsibility |
-| --- | --- |
-| `apps/web` | Responsive board, review panel, PGN/FEN and provider imports, ECO lookup, share links, and IndexedDB storage |
-| `packages/core` | Legal moves, PGN variations, custom starting positions, and the immutable move tree |
-| `packages/engine-uci` | Local evaluator and abortable browser-worker interface |
-| `packages/review-engine` | Expected win-percentage deltas, move categories, turning points, and coaching grounded in legal continuations |
-
-The built-in demo has recorded engine results. Imported games get a bounded local sweep followed by longer searches of selected turning points. The first local search loads Stockfish 19 Lite single-threaded in a worker. Home downloads no engine assets. Analysis runs without cross-origin isolation, with the original WASM and TypeScript engines available as fallbacks. Search time and depth vary by device. Accuracy reflects scored non-book moves. A played mate can surface a mistake even in a named opening. Coaching can replay the consequence and the better line from the same decision. Retry accepts both drawing defenses in each of three verified endgames. An immediate checkmate is also accepted. Other alternatives remain ungraded. Two optional hints lead from a goal to the piece’s starting square. Accuracy by phase includes scored move counts. Share links carry the game and selected mainline position. The recipient can run their own review.
-
-PGN and FEN analysis runs locally. Username imports call the chosen service. A Lichess import can reuse its supplied evaluations and try a single cached cloud position during analysis. Games and reviews stay in the current browser's IndexedDB.
-
-The combined app is distributed under GPLv3. Earlier contributions retain their [MIT notice](LICENSE-MIT). Each production build includes a source archive, the [upstream engine and network links](SOURCE.txt), and build instructions under Settings → Source code. Build from the repository root with `pnpm build` and `tar` available. Distribute the whole output directory.
-
-See [third-party notices](THIRD_PARTY_NOTICES.md) for package licenses and the pinned CC0 opening dataset.
-
-## Verify
+<details>
+<summary><strong>Verification, production build &amp; browser tests</strong></summary>
 
 ```sh
-pnpm typecheck
-pnpm test
-pnpm check:licenses
-pnpm build
+pnpm typecheck       # TypeScript checks across all workspace packages
+pnpm test            # Unit tests via Vitest
+pnpm check:licenses  # Verify third-party license metadata
+pnpm build           # Production static bundle + source archive in apps/web/dist
 ```
 
-With the app running, use `pnpm test:browser` with Chromium installed. Set `CHROMIUM` to the browser executable when needed. Use `pnpm test:browser:mobile` to exercise the mobile review flow. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and [AGENTS.md](AGENTS.md) for the code map.
+To run the desktop and mobile Playwright suites against the built bundle:
 
-See the [Game Review guide](docs/game-review/README.md) for the current status, research, design, and roadmap.
+```sh
+pnpm --filter @openchess/web exec vite preview --host 127.0.0.1 --port 3000 --strictPort
+pnpm test:browser
+pnpm test:browser:mobile
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup details and [AGENTS.md](AGENTS.md) for codebase conventions.
+
+</details>
+
+---
+
+## License &amp; Credits
+
+OpenChess is distributed under [**GPL-3.0-only**](LICENSE); earlier pre-Stockfish contributions retain their [**MIT notice**](LICENSE-MIT). Production builds bundle a source archive and upstream build instructions ([SOURCE.txt](SOURCE.txt)).
+
+- **Engine:** [Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/6ab3d63f7fe06d609b113f1caff2eac039542843) Lite single-threaded (`GPL-3.0`)
+- **Chess Artwork, Openings &amp; Audio:** [Spatial pieces](apps/web/public/pieces/spatial/LICENSE) by Maurizio Monge (`MIT`), [Lichess openings](apps/web/public/openings/CC0.txt) (`CC0-1.0`), and [Chess Puzzle Blitz SFX](apps/web/public/sounds/ATTRIBUTION.txt) by el_boss (`CC0-1.0`)
+- Full dependency list in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
+*OpenChess is independent and unaffiliated with Chess.com or Lichess.*
