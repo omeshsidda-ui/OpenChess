@@ -80,7 +80,7 @@ async function playDesktop(browser, base) {
     await page.locator('.player').getByText('Pip (800)').waitFor();
 
     // Verify saved in Game History on Home with a Review label
-    await button('Home').click();
+    await button('OpenChess home').click();
     await page.locator('.desktop-review-pill').first().waitFor();
     assert.deepEqual(errors, [], 'desktop play-bots page errors');
   } finally {
@@ -104,18 +104,22 @@ async function playMobile(browser, base) {
     await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
     await page.evaluate(() => document.fonts.ready);
 
-    // Tap Play CTA on Mobile Home
-    await page.locator('.library-footer-cta').getByRole('button', { name: 'Play', exact: true }).tap();
+    // Tap Play CTA on Mobile Home -> Play hub -> Play Bots
+    await page.locator('.library-footer > button.review-game').tap();
+    await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
+    await page.getByRole('button', { name: /Play Bots/ }).tap();
     await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
 
     await page.screenshot({ path: `${out}/mobile-setup-dark.png`, fullPage: true });
-    await button('Settings').tap();
+    await button('More').tap();
     await page.getByRole('switch', { name: 'Dark mode' }).click();
-    await button('Play').tap();
+    await page.goBack();
+    await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
     await page.screenshot({ path: `${out}/mobile-setup-light.png`, fullPage: true });
-    await button('Settings').tap();
+    await button('More').tap();
     await page.getByRole('switch', { name: 'Dark mode' }).click();
-    await button('Play').tap();
+    await page.goBack();
+    await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
 
     await page.getByRole('radio', { name: /Pip 800/ }).tap();
     await button('5 min').tap();
@@ -181,9 +185,9 @@ async function playMobile(browser, base) {
 
     // Light mode live play screenshot
     await button('Go back').tap();
-    await button('Settings').tap();
+    await button('More').tap();
     await page.getByRole('switch', { name: 'Dark mode' }).click();
-    await button('Play').tap();
+    await page.goBack();
     await button('Start Game').tap();
     await board.waitFor();
     await page.screenshot({ path: `${out}/mobile-play-light.png`, fullPage: true });

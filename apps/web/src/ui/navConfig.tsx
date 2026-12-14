@@ -1,16 +1,24 @@
 import type { ReactNode } from 'react';
 import {
+  BookOpen,
   Bot,
   ChartNoAxesCombined,
   CircleStar,
+  Compass,
+  Crown,
   FileText,
   History,
+  Menu,
+  Puzzle,
   Route,
   Settings,
   Share2,
-  Compass,
+  Sparkles,
   Star,
+  Calendar,
   Upload,
+  Users,
+  Zap,
 } from 'lucide-react';
 import type { ImportedGame, Provider } from '../data';
 import type { LibraryPage } from '../useMobileFlow';
@@ -50,34 +58,211 @@ export function ChessComPawnIcon({ size }: { size?: number }) {
   );
 }
 
+export type ComingSoonFeatureId =
+  | 'play-online'
+  | 'pass-and-play'
+  | 'puzzles'
+  | 'daily-puzzle'
+  | 'endgames';
+
+export type ComingSoonFeature = {
+  id: ComingSoonFeatureId;
+  title: string;
+  subtitle: string;
+  description: string;
+  sourceLabel: string;
+  primaryCta: 'play-bots' | 'game-review';
+  Icon: typeof Zap;
+};
+
+export const COMING_SOON_FEATURES: Record<
+  ComingSoonFeatureId,
+  ComingSoonFeature
+> = {
+  'play-online': {
+    id: 'play-online',
+    title: 'Play Online',
+    subtitle: 'Play vs a person of similar skill',
+    description:
+      'Upcoming open-source online matchmaking powered by the Lichess Board API—seek rated or casual games and launch straight into local Game Review when finished.',
+    sourceLabel: 'Lichess Online Play',
+    primaryCta: 'play-bots',
+    Icon: Zap,
+  },
+  'pass-and-play': {
+    id: 'pass-and-play',
+    title: 'Pass & Play',
+    subtitle: 'Local over-the-board two-player chess',
+    description:
+      'Play face-to-face on one screen with optional increment clocks, auto-flipping turns, and one-tap handoff to Game Review.',
+    sourceLabel: 'Local Pass & Play',
+    primaryCta: 'play-bots',
+    Icon: Users,
+  },
+  puzzles: {
+    id: 'puzzles',
+    title: 'Puzzles',
+    subtitle: 'Tactical training with zero paywalls',
+    description:
+      'Unlimited tactical puzzles sourced from the Lichess CC0 Puzzle Database, calibrated to your strength and drawn from real game motifs.',
+    sourceLabel: 'Lichess CC0 Puzzles',
+    primaryCta: 'game-review',
+    Icon: Puzzle,
+  },
+  'daily-puzzle': {
+    id: 'daily-puzzle',
+    title: 'Daily Puzzle',
+    subtitle: 'A fresh tactical motif every day',
+    description:
+      'Solve today’s featured tactic from the Lichess CC0 Puzzle collection and explore every refutation locally with Stockfish 19 Lite.',
+    sourceLabel: 'Lichess CC0 Daily Tactic',
+    primaryCta: 'game-review',
+    Icon: Calendar,
+  },
+  endgames: {
+    id: 'endgames',
+    title: 'Endgames',
+    subtitle: 'Practice essential king, pawn, and rook endings',
+    description:
+      'Interactive endgame drills powered by Stockfish 19 Lite so you can master Lucena, Philidor, opposition, and mating patterns.',
+    sourceLabel: 'Stockfish 19 Lite Endgame Drills',
+    primaryCta: 'game-review',
+    Icon: Crown,
+  },
+};
+
+export type PlayHubMode = {
+  id: 'play-bots' | 'play-online' | 'pass-and-play';
+  title: string;
+  subtitle: string;
+  badge?: string;
+  Icon: typeof Bot;
+};
+
+export const PLAY_HUB_MODES: readonly PlayHubMode[] = [
+  {
+    id: 'play-bots',
+    title: 'Play Bots',
+    subtitle: 'Challenge a bot from Easy to Master',
+    Icon: Bot,
+  },
+  {
+    id: 'play-online',
+    title: 'Play Online',
+    subtitle: 'Play vs a person of similar skill',
+    badge: 'Coming Soon',
+    Icon: Zap,
+  },
+  {
+    id: 'pass-and-play',
+    title: 'Pass & Play',
+    subtitle: 'Two-player chess on one device',
+    badge: 'Coming Soon',
+    Icon: Users,
+  },
+];
+
 export const MOBILE_TABS: readonly [
   LibraryPage,
   string,
   () => ReactNode,
 ][] = [
   ['games', 'Home', () => <KnightIcon />],
-  ['play', 'Play', () => <Bot />],
-  ['history', 'My Games', () => <History />],
-  ['settings', 'Settings', () => <Settings />],
+  ['puzzles', 'Puzzles', () => <Puzzle />],
+  ['review', 'Review', () => <ChartNoAxesCombined />],
+  ['history', 'Games', () => <History />],
+  ['more', 'More', () => <Menu />],
+];
+
+export type DesktopSubmenuItem = {
+  id: string;
+  label: string;
+  badge?: string;
+  dividerBefore?: boolean;
+  Icon: typeof Bot;
+};
+
+export type DesktopNavGroup = {
+  id: 'play' | 'puzzles' | 'learn';
+  label: string;
+  Icon: typeof Bot;
+  items: readonly DesktopSubmenuItem[];
+};
+
+export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
+  {
+    id: 'play',
+    label: 'Play',
+    Icon: Sparkles,
+    items: [
+      { id: 'play-bots', label: 'Play Bots', Icon: Bot },
+      {
+        id: 'play-online',
+        label: 'Play Online',
+        badge: 'Soon',
+        Icon: Zap,
+      },
+      {
+        id: 'pass-and-play',
+        label: 'Pass & Play',
+        badge: 'Soon',
+        Icon: Users,
+      },
+      {
+        id: 'history',
+        label: 'Game History',
+        dividerBefore: true,
+        Icon: History,
+      },
+    ],
+  },
+  {
+    id: 'puzzles',
+    label: 'Puzzles',
+    Icon: Puzzle,
+    items: [
+      { id: 'puzzles', label: 'Puzzles', badge: 'Soon', Icon: Puzzle },
+      {
+        id: 'daily-puzzle',
+        label: 'Daily Puzzle',
+        badge: 'Soon',
+        Icon: Calendar,
+      },
+    ],
+  },
+  {
+    id: 'learn',
+    label: 'Learn',
+    Icon: BookOpen,
+    items: [
+      {
+        id: 'review',
+        label: 'Game Review',
+        Icon: ChartNoAxesCombined,
+      },
+      {
+        id: 'explore',
+        label: 'Explore / Analysis',
+        Icon: Compass,
+      },
+      { id: 'openings', label: 'Openings', Icon: BookOpen },
+      {
+        id: 'import',
+        label: 'Import Game',
+        dividerBefore: true,
+        Icon: Upload,
+      },
+      {
+        id: 'endgames',
+        label: 'Endgames',
+        badge: 'Soon',
+        Icon: Crown,
+      },
+    ],
+  },
 ];
 
 export const DESKTOP_NAV = {
-  home: {
-    label: 'Home',
-    renderIcon: () => <KnightIcon size={20} className="desktop-nav-knight" />,
-  },
-  play: {
-    label: 'Play',
-    Icon: Bot,
-  },
-  import: {
-    label: 'Import game',
-    Icon: Upload,
-  },
-  review: {
-    label: 'Game Review',
-    Icon: ChartNoAxesCombined,
-  },
   settings: {
     label: 'Settings',
     Icon: Settings,

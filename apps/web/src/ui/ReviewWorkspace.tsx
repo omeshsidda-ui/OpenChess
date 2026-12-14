@@ -14,7 +14,19 @@ import { ReviewBoard } from './ReviewBoard';
 import { Piece } from './Piece';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import { SummaryComparison } from './SummaryComparison';
-import { DESKTOP_NAV, GUIDED_TOOL_ICONS } from './navConfig';
+import {
+  DESKTOP_NAV,
+  DESKTOP_NAV_GROUPS,
+  GUIDED_TOOL_ICONS,
+  PLAY_HUB_MODES,
+  type ComingSoonFeatureId,
+  type DesktopNavGroup,
+} from './navConfig';
+import { ComingSoonCard } from './ComingSoonCard';
+import {
+  OpeningsPanel,
+  useOpeningsExplorer,
+} from './OpeningsExplorer';
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,15 +35,18 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Flag,
+  History,
   Lightbulb,
   Moon,
   Play,
   RefreshCw,
   RotateCcw,
   Settings,
+  Sparkles,
   Star,
   Sun,
   Undo2,
+  Upload,
 } from 'lucide-react';
 import {
   BotClock,
@@ -140,12 +155,20 @@ const PRESET_FILTERS = [
 const formatEval = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
 type DesktopWorkspaceProps = ReviewWorkspaceProps & {
   screen: DesktopScreen;
+  comingSoon?: ComingSoonFeatureId;
   gameId: string;
   importOpen?: boolean;
   home: React.ReactNode;
+  historyView: React.ReactNode;
   botGame: BotGameControl;
   onHome: () => void;
-  onPlay: () => void;
+  onPlayHub: () => void;
+  onPlayBots: () => void;
+  onHistory: () => void;
+  onOpenings: () => void;
+  onExploreMode: () => void;
+  onExploreOpeningLine: (pgn: string, ply: number) => void;
+  onComingSoon: (id: ComingSoonFeatureId) => void;
   onReview: () => void;
   onBack: () => void;
   onStart: () => void;
@@ -160,7 +183,11 @@ type DesktopWorkspaceProps = ReviewWorkspaceProps & {
 export function ReviewWorkspace(p: DesktopWorkspaceProps) {
   const guided = p.screen === 'guided';
   const home = p.screen === 'home';
-  const play = p.screen === 'play';
+  const historyScreen = p.screen === 'history';
+  const comingSoonScreen = p.screen === 'coming-soon';
+  const playHub = p.screen === 'play';
+  const playBots = p.screen === 'play-bots';
+  const openingsScreen = p.screen === 'openings';
   const [promotion, setPromotion] = useState<{
     from: string;
     to: string;
@@ -169,13 +196,31 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
     [filter, setFilter] = useState<MoveFilter>('All moves'),
     [playing, setPlaying] = useState(false);
   const [showSkills, setShowSkills] = useState(false);
+  const [openMenu, setOpenMenu] = useState<{
+    id: DesktopNavGroup['id'];
+    top: number;
+    left: number;
+  } | null>(null);
+  const closeMenuTimer = useRef<number | undefined>(undefined);
   const settings = useRef<HTMLDialogElement>(null);
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const shouldFocusTitle = useRef(false);
+  const openings = useOpeningsExplorer();
+
   React.useEffect(() => {
     setShowSkills(false);
+    setOpenMenu(null);
     settings.current?.close();
-  }, [p.screen]);
+  }, [p.screen, p.comingSoon]);
+
+  React.useEffect(() => {
+    return () => {
+      if (closeMenuTimer.current !== undefined) {
+        window.clearTimeout(closeMenuTimer.current);
+      }
+    };
+  }, []);
+
   const moveList = useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     const list = moveList.current;
@@ -440,17 +485,18 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
   );
   const playMovesRef = useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    if (!play) return;
+    if (!playBots) return;
     const el = playMovesRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [play, p.botGame.moves.length]);
+  }, [playBots, p.botGame.moves.length]);
   const playBoard = usePlayBoardInteraction(
     p.botGame.fen,
-    !play ||
+    !playBots ||
       p.botGame.status !== 'playing' ||
       p.botGame.turn !== p.botGame.playerColor,
     p.botGame.playPlayerMove,
   );
+  const hubChess = useMemo(() => new Chess(), []);
   const playFlipped =
     p.botGame.status === 'setup'
       ? p.botGame.sideChoice === 'black'
@@ -473,12 +519,92 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
       ? p.botGame.moves[p.botGame.moves.length - 2].fen
       : undefined;
 
+  const isGroupActive = (groupId: DesktopNavGroup['id']) => {
+    if (groupId === 'play') {
+      return (
+        playHub ||
+        playBots ||
+        historyScreen ||
+        (comingSoonScreen &&
+          (p.comingSoon === 'play-online' || p.comingSoon === 'pass-and-play'))
+      );
+    }
+    if (groupId === 'puzzles') {
+      return (
+        comingSoonScreen &&
+        (p.comingSoon === 'puzzles' || p.comingSoon === 'daily-puzzle')
+      );
+    }
+    return (
+      p.screen === 'summary' ||
+      p.screen === 'guided' ||
+      openingsScreen ||
+      (comingSoonScreen && p.comingSoon === 'endgames')
+    );
+  };
+
+  const openGroupFlyout = (
+    groupId: DesktopNavGroup['id'],
+    el: HTMLElement,
+  ) => {
+    if (closeMenuTimer.current !== undefined) {
+      window.clearTimeout(closeMenuTimer.current);
+      closeMenuTimer.current = undefined;
+    }
+    const rect = el.getBoundingClientRect();
+    const sidebar = el.closest('.desktop-sidebar')?.getBoundingClientRect();
+    setOpenMenu({
+      id: groupId,
+      top: Math.max(12, Math.min(rect.top, window.innerHeight - 260)),
+      left: (sidebar?.right ?? rect.right) - 2,
+    });
+  };
+
+  const scheduleCloseFlyout = () => {
+    if (closeMenuTimer.current !== undefined) {
+      window.clearTimeout(closeMenuTimer.current);
+    }
+    closeMenuTimer.current = window.setTimeout(() => {
+      setOpenMenu(null);
+    }, 120);
+  };
+
+  const handleGroupPrimary = (groupId: DesktopNavGroup['id']) => {
+    setOpenMenu(null);
+    if (groupId === 'play') p.onPlayHub();
+    else if (groupId === 'puzzles') p.onComingSoon('puzzles');
+    else p.onReview();
+  };
+
+  const handleSubmenuItem = (itemId: string) => {
+    setOpenMenu(null);
+    if (itemId === 'play-bots') p.onPlayBots();
+    else if (itemId === 'play-online') p.onComingSoon('play-online');
+    else if (itemId === 'pass-and-play') p.onComingSoon('pass-and-play');
+    else if (itemId === 'history') p.onHistory();
+    else if (itemId === 'puzzles') p.onComingSoon('puzzles');
+    else if (itemId === 'daily-puzzle') p.onComingSoon('daily-puzzle');
+    else if (itemId === 'review') p.onReview();
+    else if (itemId === 'explore') p.onExploreMode();
+    else if (itemId === 'openings') p.onOpenings();
+    else if (itemId === 'import') p.onImport();
+    else if (itemId === 'endgames') p.onComingSoon('endgames');
+  };
+
+  const activeFlyoutGroup = openMenu
+    ? DESKTOP_NAV_GROUPS.find((g) => g.id === openMenu.id)
+    : undefined;
+
+  const activeComingSoonId: ComingSoonFeatureId =
+    p.comingSoon ?? 'puzzles';
+
   return (
     <div className={`review-app desktop-shell ${p.theme}`} inert={p.importOpen}>
       <aside className="desktop-sidebar" aria-label="Sidebar">
         <button
           className="desktop-brand"
           aria-label="OpenChess home"
+          aria-current={home ? 'page' : undefined}
           onClick={p.onHome}
         >
           <img
@@ -497,40 +623,35 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
           />
         </button>
         <nav aria-label="Main navigation">
-          <button
-            aria-label={DESKTOP_NAV.home.label}
-            aria-current={home ? 'page' : undefined}
-            onClick={p.onHome}
-          >
-            <DESKTOP_NAV.home.renderIcon />
-            <span>{DESKTOP_NAV.home.label}</span>
-          </button>
-          <button
-            aria-label={DESKTOP_NAV.play.label}
-            aria-current={play ? 'page' : undefined}
-            onClick={p.onPlay}
-          >
-            <DESKTOP_NAV.play.Icon size={19} />
-            <span>{DESKTOP_NAV.play.label}</span>
-          </button>
-          <button aria-label={DESKTOP_NAV.import.label} onClick={p.onImport}>
-            <DESKTOP_NAV.import.Icon size={19} />
-            <span>{DESKTOP_NAV.import.label}</span>
-          </button>
-          <button
-            aria-label={DESKTOP_NAV.review.label}
-            aria-current={!home && !play ? 'page' : undefined}
-            onClick={p.onReview}
-          >
-            <DESKTOP_NAV.review.Icon size={19} />
-            <span>{DESKTOP_NAV.review.label}</span>
-          </button>
+          {DESKTOP_NAV_GROUPS.map((group) => {
+            const Icon = group.Icon;
+            const current = isGroupActive(group.id);
+            const expanded = openMenu?.id === group.id;
+            return (
+              <div
+                key={group.id}
+                className="desktop-nav-group"
+                onMouseEnter={(e) => openGroupFlyout(group.id, e.currentTarget)}
+                onMouseLeave={scheduleCloseFlyout}
+              >
+                <button
+                  type="button"
+                  className={`desktop-nav-btn nav-${group.id}`}
+                  aria-label={group.label}
+                  aria-current={current ? 'page' : undefined}
+                  aria-expanded={expanded}
+                  aria-haspopup="menu"
+                  onClick={() => handleGroupPrimary(group.id)}
+                  onFocus={(e) => openGroupFlyout(group.id, e.currentTarget)}
+                >
+                  <Icon size={19} className="desktop-nav-icon" />
+                  <span>{group.label}</span>
+                </button>
+              </div>
+            );
+          })}
         </nav>
         <div className="desktop-preferences">
-          <button aria-label={DESKTOP_NAV.settings.label} onClick={openSettings}>
-            <DESKTOP_NAV.settings.Icon size={19} />
-            <span>{DESKTOP_NAV.settings.label}</span>
-          </button>
           <button
             className="theme-btn"
             aria-label={
@@ -543,8 +664,50 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             {p.theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
             <span>{p.theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </button>
+          <button aria-label={DESKTOP_NAV.settings.label} onClick={openSettings}>
+            <DESKTOP_NAV.settings.Icon size={19} />
+            <span>{DESKTOP_NAV.settings.label}</span>
+          </button>
         </div>
       </aside>
+      {activeFlyoutGroup && openMenu && (
+        <div
+          className="desktop-submenu"
+          role="menu"
+          aria-label={`${activeFlyoutGroup.label} menu`}
+          style={{ top: `${openMenu.top}px`, left: `${openMenu.left}px` }}
+          onMouseEnter={() => {
+            if (closeMenuTimer.current !== undefined) {
+              window.clearTimeout(closeMenuTimer.current);
+              closeMenuTimer.current = undefined;
+            }
+          }}
+          onMouseLeave={scheduleCloseFlyout}
+        >
+          {activeFlyoutGroup.items.map((item) => {
+            const SubIcon = item.Icon;
+            return (
+              <React.Fragment key={item.id}>
+                {item.dividerBefore && (
+                  <div className="desktop-submenu-divider" role="separator" />
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="desktop-submenu-item"
+                  onClick={() => handleSubmenuItem(item.id)}
+                >
+                  <SubIcon size={18} aria-hidden="true" />
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <em className="desktop-submenu-badge">{item.badge}</em>
+                  )}
+                </button>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      )}
       <dialog
         ref={settings}
         className="desktop-settings"
@@ -559,7 +722,16 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             <button onClick={dismissSettings}>Done</button>
           </header>
           <div className="desktop-settings-options">
-            {!home && <button onClick={p.onFlip}>Flip board</button>}
+            {!home && !historyScreen && !comingSoonScreen && (
+              <button
+                onClick={() => {
+                  if (openingsScreen) openings.setFlipped(!openings.flipped);
+                  else p.onFlip();
+                }}
+              >
+                Flip board
+              </button>
+            )}
             {p.boardSounds && (
               <BoardSoundsButton sounds={p.boardSounds} showLabel />
             )}
@@ -583,7 +755,124 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
           {p.notice && <p role="status">{p.notice}</p>}
           {p.home}
         </main>
-      ) : play ? (
+      ) : historyScreen ? (
+        <main className="desktop-library">{p.historyView}</main>
+      ) : comingSoonScreen ? (
+        <main className="desktop-library desktop-coming-soon-page">
+          <div className="desktop-coming-soon-header">
+            <button
+              type="button"
+              className="desktop-secondary"
+              onClick={p.onBack}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back
+            </button>
+          </div>
+          <ComingSoonCard
+            featureId={activeComingSoonId}
+            variant="desktop"
+            onPlayBots={p.onPlayBots}
+            onGameReview={p.onReview}
+            onSelectFeature={p.onComingSoon}
+          />
+        </main>
+      ) : playHub ? (
+        <main className="desktop-workspace">
+          <section className="board-column" aria-label="Chess board">
+            <div className="player play-player">
+              <span className="desktop-player-icon side-b" aria-hidden="true">
+                <Piece color="b" type="p" />
+              </span>
+              <strong>Opponent</strong>
+            </div>
+            <div className="board-wrap play-no-rail">
+              <div className="board-area">
+                <ReviewBoard
+                  flipped={false}
+                  showRanks
+                  className="chessboard"
+                  chess={hubChess}
+                  move={null}
+                  badge={null}
+                  locked
+                  selected={null}
+                  destinations={[]}
+                  onSquare={() => {}}
+                  onDrop={() => false}
+                />
+              </div>
+            </div>
+            <div className="player play-player white-player">
+              <span className="desktop-player-icon side-w" aria-hidden="true">
+                <Piece color="w" type="p" />
+              </span>
+              <strong>You</strong>
+            </div>
+          </section>
+          <section
+            className="desktop-review-card"
+            aria-labelledby="desktop-play-hub-title"
+          >
+            <header className="desktop-review-header">
+              <button aria-label="Back" onClick={p.onBack}>
+                <ArrowLeft size={19} />
+              </button>
+              <h1 id="desktop-play-hub-title" tabIndex={-1} ref={reviewTitle}>
+                Play Chess
+              </h1>
+              {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} />}
+              <button aria-label="Play settings" onClick={openSettings}>
+                <Settings size={18} />
+              </button>
+            </header>
+            <div className="desktop-play-hub">
+              <div className="desktop-play-hub-list">
+                {PLAY_HUB_MODES.map((mode) => {
+                  const Icon = mode.Icon;
+                  const isBots = mode.id === 'play-bots';
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      className={`desktop-play-mode-card${isBots ? ' is-live' : ''}`}
+                      onClick={() => {
+                        if (mode.id === 'play-bots') p.onPlayBots();
+                        else p.onComingSoon(mode.id);
+                      }}
+                    >
+                      <span
+                        className={`desktop-play-mode-icon mode-${mode.id}`}
+                        aria-hidden="true"
+                      >
+                        <Icon size={22} />
+                      </span>
+                      <span className="desktop-play-mode-copy">
+                        <span className="desktop-play-mode-row">
+                          <strong>{mode.title}</strong>
+                          {mode.badge && (
+                            <span className="oc-soon-pill">
+                              <Sparkles size={11} aria-hidden="true" />
+                              {mode.badge}
+                            </span>
+                          )}
+                        </span>
+                        <small>{mode.subtitle}</small>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="desktop-play-hub-footer">
+                <button type="button" onClick={p.onHistory}>
+                  <History size={16} aria-hidden="true" />
+                  <span>Game History</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      ) : playBots ? (
         <main className="desktop-workspace">
           <section className="board-column" aria-label="Chess board">
             <div className="player play-player">
@@ -825,6 +1114,74 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             )}
           </section>
         </main>
+      ) : openingsScreen ? (
+        <main className="desktop-workspace">
+          <section className="board-column" aria-label="Chess board">
+            <div className="player play-player">
+              <span
+                className={`desktop-player-icon side-${openings.flipped ? 'w' : 'b'}`}
+                aria-hidden="true"
+              >
+                <Piece color={openings.flipped ? 'w' : 'b'} type="p" />
+              </span>
+              <strong>{openings.flipped ? 'White' : 'Black'}</strong>
+            </div>
+            <div className="board-wrap play-no-rail">
+              <div className="board-area">
+                <ReviewBoard
+                  flipped={openings.flipped}
+                  showRanks
+                  className="chessboard"
+                  chess={openings.chess}
+                  move={openings.steps.at(-1)?.uci ?? null}
+                  parentFen={
+                    openings.steps.length >= 2
+                      ? openings.steps[openings.steps.length - 2].fen
+                      : undefined
+                  }
+                  badge={null}
+                  selected={openings.selected}
+                  destinations={openings.destinations}
+                  onSquare={openings.clickSquare}
+                  onDrop={openings.attemptMove}
+                />
+              </div>
+            </div>
+            <div className="player play-player white-player">
+              <span
+                className={`desktop-player-icon side-${openings.flipped ? 'b' : 'w'}`}
+                aria-hidden="true"
+              >
+                <Piece color={openings.flipped ? 'b' : 'w'} type="p" />
+              </span>
+              <strong>{openings.flipped ? 'Black' : 'White'}</strong>
+            </div>
+          </section>
+          <section
+            className="desktop-review-card"
+            aria-labelledby="desktop-openings-title"
+          >
+            <header className="desktop-review-header">
+              <button aria-label="Back" onClick={p.onBack}>
+                <ArrowLeft size={19} />
+              </button>
+              <h1 id="desktop-openings-title" tabIndex={-1} ref={reviewTitle}>
+                Openings
+              </h1>
+              {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} />}
+              <button aria-label="Settings" onClick={openSettings}>
+                <Settings size={18} />
+              </button>
+            </header>
+            <div className="desktop-play-card-body">
+              <OpeningsPanel
+                state={openings}
+                variant="desktop"
+                onExploreLine={p.onExploreOpeningLine}
+              />
+            </div>
+          </section>
+        </main>
       ) : (
         <main className="desktop-workspace">
           <section className="board-column" aria-label="Chess board">
@@ -920,13 +1277,21 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             className="desktop-review-card"
             aria-labelledby="desktop-review-title"
           >
-            <header className="desktop-review-header">
+            <header className="desktop-review-header has-import">
               <button aria-label="Back" onClick={p.onBack}>
                 <ArrowLeft size={19} />
               </button>
               <h1 id="desktop-review-title" tabIndex={-1} ref={reviewTitle}>
                 Game Review
               </h1>
+              <button
+                type="button"
+                aria-label="Import game"
+                title="Import game"
+                onClick={p.onImport}
+              >
+                <Upload size={18} />
+              </button>
               {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} />}
               <button aria-label="Review settings" onClick={openSettings}>
                 <Settings size={18} />

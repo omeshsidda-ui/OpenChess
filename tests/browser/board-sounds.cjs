@@ -51,8 +51,8 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
     await page.goto(base);
 
     if (mobile) {
-      await button('Settings').tap();
-      await button('Board').tap();
+      await button('More').tap();
+      await button('Board & Sounds').tap();
       assert.equal(await boardSetting.isChecked(), false);
       assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
       if (process.env.BOARD_SOUNDS_SCREENSHOT) {
@@ -92,17 +92,17 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await button('Next move').tap();
       await expectSilent(...steppedBack);
       await page.reload();
-      await button('Settings').tap();
-      await button('Board').tap();
+      await button('More').tap();
+      await button('Board & Sounds').tap();
       assert.equal(await boardSetting.isChecked(), false);
     } else {
-      await button('Game Review').click();
+      await button('Learn').click();
       assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
       assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
       await toggle.click();
       await loaded();
       const importGame = async (input) => {
-        await button('Import game').click();
+        await page.getByRole('button', { name: /^import game$/i }).click();
         await page.getByPlaceholder(/\[White/).fill(input);
         await button('Open game').click();
         await button('Start review').click();
@@ -143,14 +143,14 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await importGame('1. d4 d5 *');
       await expectPlayed(...check, 'start', 'promote', 'start');
       await page.reload();
-      await button('Game Review').click();
+      await button('Learn').click();
       assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
       await expectSilent();
       await importGame('1. d4 d5 *');
       await button('Next move').click();
       await expectPlayed('start', 'move');
       await page.reload();
-      await button('Game Review').click();
+      await button('Learn').click();
       await toggle.click();
       await page.reload();
       await importGame('1. d4 d5 *');

@@ -27,7 +27,7 @@ import {
 import { historyQuery, openingHistory } from './data/openingHistory';
 import { useRecentGames, playerColor } from './useRecentGames';
 import { RecentList } from './ui/RecentGames';
-import { DesktopHome } from './ui/DesktopHome';
+import { DesktopHistory, DesktopHome } from './ui/DesktopHome';
 import { useDesktopFlow } from './useDesktopFlow';
 import { MobileGames } from './ui/MobileGames';
 import { MobilePlayLive } from './ui/MobilePlay';
@@ -278,6 +278,7 @@ export default function App() {
     ply?: number,
     mode: 'open' | 'link' | 'resume' = 'open',
     shared?: SharedLine,
+    exploreStart = false,
   ) {
     const parsed = parseGame(pgn);
     const clearHash = mode !== 'link';
@@ -291,6 +292,8 @@ export default function App() {
       exploration = startExploration(parsed, selected.id);
       for (const uci of shared.moves)
         exploration = exploreMove(exploration, uci);
+    } else if (exploreStart) {
+      exploration = startExploration(parsed, selected.id);
     }
     previousLine.current = undefined;
     if (mode === 'open') sounds.play('start');
@@ -346,7 +349,8 @@ export default function App() {
               history.state?.openChessScreen?.overlay,
             )),
       );
-      if (shared) flow.visit({ screen: 'guided', overlay: 'line' });
+      if (shared || exploreStart)
+        flow.visit({ screen: 'guided', overlay: 'line' });
     } else {
       desktop.visit(mode === 'open' ? 'summary' : 'guided');
     }
@@ -1057,13 +1061,24 @@ export default function App() {
   useEffect(() => {
     const inLivePlay = flow.mobile
       ? flow.route.screen === 'play-live'
-      : desktop.screen === 'play';
+      : desktop.screen === 'play-bots';
     if (!inLivePlay && botGame.status !== 'setup') {
       botGame.leavePlay();
     }
   }, [flow.mobile, flow.route.screen, desktop.screen, botGame.status, botGame.leavePlay]);
 
   const more = () => flow.visit({ screen: flow.route.screen, overlay: 'more' });
+  const openDesktopExplore = () => {
+    desktop.visit('guided');
+    setLineReplay(startExploration(tree, current.id));
+    setNotice('');
+  };
+  const openMobileExplore = () => {
+    flow.visit({ screen: 'guided' });
+    flow.visit({ screen: 'guided', overlay: 'line' });
+    setLineReplay(startExploration(tree, current.id));
+    setNotice('');
+  };
   return (
     <CoachProvider
       game={game.id}
@@ -1078,19 +1093,34 @@ export default function App() {
           {...props}
           flipped={flipped}
           screen={desktop.screen}
+          comingSoon={desktop.comingSoon}
           gameId={game.id}
           importOpen={isImportOpen}
           botGame={botGame}
           onHome={() => desktop.visit('home')}
-          onPlay={() => desktop.visit('play')}
-          onReview={() => {
-            if (desktop.screen === 'home' || desktop.screen === 'play')
-              desktop.visit('summary');
-          }}
+          onPlayHub={() => desktop.visit('play')}
+          onPlayBots={() => desktop.visit('play-bots')}
+          onHistory={() => desktop.visit('history')}
+          onOpenings={() => desktop.visit('openings')}
+          onExploreMode={openDesktopExplore}
+          onExploreOpeningLine={(pgn, ply) =>
+            open(pgn, undefined, ply, 'resume', undefined, true)
+          }
+          onComingSoon={(comingSoon) =>
+            desktop.visit('coming-soon', { comingSoon })
+          }
+          onReview={() => desktop.visit('summary')}
           onBack={() => {
-            if (desktop.screen === 'play') {
+            if (desktop.screen === 'play-bots') {
               if (botGame.status !== 'setup') botGame.leavePlay();
-              else desktop.back('home');
+              else desktop.back('play');
+            } else if (
+              desktop.screen === 'play' ||
+              desktop.screen === 'history' ||
+              desktop.screen === 'openings' ||
+              desktop.screen === 'coming-soon'
+            ) {
+              desktop.back('home');
             } else if (lineReplay) closeCoachingLine();
             else if (retry) exitRetry();
             else desktop.back(desktop.screen === 'guided' ? 'summary' : 'home');
@@ -1101,7 +1131,7 @@ export default function App() {
           hasNextKey={Boolean(nextKey)}
           showTakeaways={showTakeaways}
           onFlip={() => {
-            if (desktop.screen === 'play') botGame.flipBoard();
+            if (desktop.screen === 'play-bots') botGame.flipBoard();
             else setFlipped((value) => !value);
           }}
           home={
@@ -1109,7 +1139,12 @@ export default function App() {
               recent={recent}
               saved={saved}
               resume={resume}
-              onPlay={() => desktop.visit('play')}
+              onPlay={() => desktop.visit('play-bots')}
+              onOpenings={() => desktop.visit('openings')}
+              onComingSoon={(comingSoon) =>
+                desktop.visit('coming-soon', { comingSoon })
+              }
+              onHistory={() => desktop.visit('history')}
               onResume={(entry, ply) =>
                 open(entry?.pgn ?? demoPgn, entry, ply, 'resume')
               }
@@ -1117,6 +1152,16 @@ export default function App() {
               onDemo={() => open(demoPgn)}
               onImport={showImport}
               onProvider={openProvider}
+            />
+          }
+          historyView={
+            <DesktopHistory
+              recent={recent}
+              saved={saved}
+              onBack={() => desktop.back('home')}
+              onImport={showImport}
+              onProvider={openProvider}
+              onOpen={(entry) => open(entry.pgn, entry)}
             />
           }
           settings={(dismiss) => (
@@ -1139,7 +1184,7 @@ export default function App() {
           theme={theme}
           onBack={() => {
             botGame.leavePlay();
-            flow.back('play');
+            flow.back('play-bots');
           }}
         />
       ) : flow.route.screen !== 'summary' && flow.route.screen !== 'guided' ? (
@@ -1147,6 +1192,7 @@ export default function App() {
           boardSounds={sounds}
           recent={recent}
           page={flow.route.screen}
+          comingSoon={flow.route.comingSoon}
           botGame={botGame}
           onStartBotGame={() => flow.visit({ screen: 'play-live' })}
           options={
@@ -1170,6 +1216,13 @@ export default function App() {
             flow.back('history');
           }}
           onPage={(screen) => flow.visit({ screen })}
+          onComingSoon={(comingSoon) =>
+            flow.visit({ screen: 'coming-soon', comingSoon })
+          }
+          onExploreMode={openMobileExplore}
+          onExploreOpeningLine={(pgn, ply) =>
+            open(pgn, undefined, ply, 'resume', undefined, true)
+          }
           onBack={() => flow.back('games')}
           resume={resume}
           onResume={(entry, ply) => {

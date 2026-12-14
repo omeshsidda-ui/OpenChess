@@ -381,8 +381,126 @@
 
 .desktop-home-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 11px;
+}
+
+@media (max-width: 960px) {
+  .desktop-home-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Desktop Play Chess hub */
+.desktop-play-hub {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  overflow: auto;
+}
+
+.desktop-play-hub-list {
+  display: grid;
+  gap: 10px;
+}
+
+.desktop-play-mode-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 2px 6px #0002;
+}
+
+.desktop-play-mode-card:hover {
+  background: var(--tint);
+  border-color: var(--accent-ink);
+}
+
+.desktop-play-mode-card.is-live {
+  border-color: color-mix(in srgb, var(--action) 45%, var(--line));
+}
+
+.desktop-play-mode-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--accent-ink);
+}
+
+.desktop-play-mode-icon.mode-play-online {
+  background: color-mix(in srgb, #e8912a 16%, var(--surface));
+  color: #e8912a;
+}
+
+.desktop-play-mode-icon.mode-pass-and-play {
+  background: color-mix(in srgb, #5ea3e3 16%, var(--surface));
+  color: #5ea3e3;
+}
+
+.desktop-play-mode-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.desktop-play-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.desktop-play-mode-row strong {
+  font-size: 16px;
+  font-weight: 880;
+}
+
+.desktop-play-mode-copy small {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+
+.desktop-play-hub-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+}
+
+.desktop-play-hub-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.desktop-play-hub-footer button:hover {
+  background: var(--tint);
+  color: var(--ink);
 }
 
 .desktop-preview-card {

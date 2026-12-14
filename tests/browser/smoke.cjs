@@ -29,6 +29,7 @@ const pgn =
   const start = () => button('Start review').click();
   const current = () => page.locator('.current-move').innerText();
   try {
+    await require('./nav-shell.cjs').checkNavDesktop(browser, base);
     await require('./recent.cjs')(browser, base, false);
     await require('./board-sounds.cjs')(browser, base, false);
     await require('./play-bots.cjs').playDesktop(browser, base);
@@ -232,7 +233,7 @@ const pgn =
     await page.locator('.player').getByText('Smoke White', { exact: true }).waitFor();
     assert.match(await current(), /a3/);
     await page.goto(base);
-    await button('Import game').click();
+    await button('Import Game').click();
     await page
       .getByPlaceholder(/\[White/)
       .fill(
@@ -287,7 +288,7 @@ const pgn =
       { polling: 100 },
     );
     await page.goto(base);
-    await button('Import game').click();
+    await button('Import Game').click();
     await page.getByPlaceholder(/\[White/).fill('7k/P7/8/8/8/8/8/7K w - - 0 1');
     await button('Open game').click();
     await page.getByRole('button', { name: /^a7 white p/ }).click();
@@ -331,16 +332,19 @@ const pgn =
       dimensions.scroll <= dimensions.client,
       `mobile overflow: ${JSON.stringify(dimensions)}`,
     );
+    await button('More').click();
     await button('Settings').click();
     assert.equal(await strength.inputValue(), 'deep');
     await strength.selectOption('maximum');
     await page.reload();
+    await button('More').click();
     await button('Settings').click();
     assert.equal(await strength.inputValue(), 'maximum');
     await page.evaluate(() =>
       localStorage.setItem('openchess-review-strength', 'invalid'),
     );
     await page.reload();
+    await button('More').click();
     await button('Settings').click();
     assert.equal(await strength.inputValue(), 'quick');
     await strength.selectOption('quick');

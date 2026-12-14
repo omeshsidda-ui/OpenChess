@@ -3,24 +3,30 @@ import { CoachSettings } from './Coach';
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
-  ChevronRight,
-  Search,
-  Info,
-  Grid2X2,
-  Moon,
-  FileText,
-  Star,
-  Ellipsis,
-  Copy,
-  Share2,
-  Trash2,
-  X,
-  Timer,
-  Play,
   BookOpen,
+  ChevronRight,
+  Compass,
+  Copy,
+  Crown,
+  Ellipsis,
   ExternalLink,
-  Sun,
+  FileText,
   Gauge,
+  Grid2X2,
+  History,
+  Info,
+  Moon,
+  Play,
+  Search,
+  Settings,
+  Share2,
+  Sparkles,
+  Star,
+  Sun,
+  Timer,
+  Trash2,
+  UserRound,
+  X,
 } from 'lucide-react';
 import { encodeShare, type ImportedGame } from '../data';
 import type { LibraryPage } from '../useMobileFlow';
@@ -29,11 +35,16 @@ import { RecentList } from './RecentGames';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import type { RecentGames } from '../useRecentGames';
 import {
+  COMING_SOON_FEATURES,
   IMPORT_SOURCES,
   KnightIcon,
   MOBILE_TABS,
+  PLAY_HUB_MODES,
   SAMPLE_GAMES,
+  type ComingSoonFeatureId,
 } from './navConfig';
+import { ComingSoonCard } from './ComingSoonCard';
+import { OpeningsPanel, useOpeningsExplorer } from './OpeningsExplorer';
 import { PlayBotsSetup, type BotGameControl } from './PlayBotsSetup';
 import wordmark from './openchess-wordmark.webp';
 import './mobile-games.css';
@@ -42,6 +53,7 @@ type Props = {
   boardSounds: BoardSoundsControl;
   recent: RecentGames;
   page: LibraryPage;
+  comingSoon?: ComingSoonFeatureId;
   botGame: BotGameControl;
   onStartBotGame(): void;
   options?: ImportedGame;
@@ -49,6 +61,9 @@ type Props = {
   onDelete(gameId: string): Promise<void>;
   saved: ImportedGame[];
   onPage(page: LibraryPage): void;
+  onComingSoon(feature: ComingSoonFeatureId): void;
+  onExploreMode(): void;
+  onExploreOpeningLine(pgn: string, ply: number): void;
   onBack(): void;
   onOpen(game: ImportedGame): void;
   onDemo(): void;
@@ -66,11 +81,16 @@ const source = import.meta.env.DEV
 const licenses = import.meta.env.DEV
   ? project + '/blob/main/THIRD_PARTY_NOTICES.md'
   : import.meta.env.BASE_URL + 'THIRD_PARTY_LICENSES.txt';
-const titles = {
-  play: 'Play Bots',
-  history: 'Game History',
+const titles: Partial<Record<LibraryPage, string>> = {
+  puzzles: 'Puzzles',
+  review: 'Review',
+  play: 'Play',
+  'play-bots': 'Play Bots',
+  history: 'Games',
+  openings: 'Openings',
   settings: 'Settings',
-  board: 'Board',
+  board: 'Board & Sounds',
+  usernames: 'Usernames',
   about: 'About OpenChess',
 };
 
@@ -226,10 +246,18 @@ export function MobileGames(p: Props) {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
   const [filter, setFilter] = useState('all');
+  const openings = useOpeningsExplorer();
   const options = p.options;
   const connected = p.recent.feeds.length > 0;
   const home = page === 'games';
   const history = page === 'history';
+  const isTopTab =
+    page === 'games' ||
+    page === 'puzzles' ||
+    page === 'review' ||
+    page === 'history' ||
+    page === 'more';
+
   const resumeGame = saved.find((g) => g.id === p.resume?.id);
   const resume =
     p.resume && (resumeGame || p.resume.id === 'openchess-demo')
@@ -248,11 +276,52 @@ export function MobileGames(p: Props) {
       );
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [page]);
+  }, [page, p.comingSoon]);
+
+  const pageTitle =
+    page === 'coming-soon'
+      ? COMING_SOON_FEATURES[p.comingSoon ?? 'puzzles'].title
+      : titles[page];
+
+  const isTabCurrent = (target: LibraryPage) => {
+    if (target === page) return true;
+    if (
+      target === 'games' &&
+      (page === 'play' ||
+        page === 'play-bots' ||
+        (page === 'coming-soon' &&
+          (p.comingSoon === 'play-online' ||
+            p.comingSoon === 'pass-and-play')))
+    )
+      return true;
+    if (
+      target === 'puzzles' &&
+      page === 'coming-soon' &&
+      (p.comingSoon === 'puzzles' || p.comingSoon === 'daily-puzzle')
+    )
+      return true;
+    if (
+      target === 'review' &&
+      page === 'coming-soon' &&
+      p.comingSoon === 'endgames'
+    )
+      return true;
+    if (
+      target === 'more' &&
+      (page === 'settings' ||
+        page === 'board' ||
+        page === 'usernames' ||
+        page === 'about' ||
+        page === 'openings')
+    )
+      return true;
+    return false;
+  };
+
   return (
     <main className="library">
       <header className="library-header">
-        {home ? (
+        {isTopTab ? (
           <span />
         ) : (
           <button aria-label="Go back" onClick={p.onBack}>
@@ -260,9 +329,11 @@ export function MobileGames(p: Props) {
           </button>
         )}
         <h1>
-          {page === 'games' ? (
+          {page === 'games' || page === 'more' ? (
             <img src={wordmark} width={134} height={40} alt="OpenChess" />
-          ) : titles[page]}
+          ) : (
+            pageTitle
+          )}
         </h1>
         {history ? (
           <button
@@ -276,7 +347,9 @@ export function MobileGames(p: Props) {
           <button aria-label="About OpenChess" onClick={() => onPage('about')}>
             <Info size={21} />
           </button>
-        ) : null}
+        ) : (
+          <span />
+        )}
       </header>
       {home && (
         <>
@@ -432,6 +505,54 @@ export function MobileGames(p: Props) {
         </div>
       )}
       {page === 'play' && (
+        <div className="mobile-play-hub">
+          <div className="mobile-mode-list">
+            {PLAY_HUB_MODES.map((mode) => {
+              const Icon = mode.Icon;
+              const isBots = mode.id === 'play-bots';
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  className={`mobile-mode-card${isBots ? ' is-live' : ''}`}
+                  onClick={() => {
+                    if (mode.id === 'play-bots') onPage('play-bots');
+                    else p.onComingSoon(mode.id);
+                  }}
+                >
+                  <span
+                    className={`desktop-play-mode-icon mode-${mode.id}`}
+                    aria-hidden="true"
+                  >
+                    <Icon size={22} />
+                  </span>
+                  <span className="mobile-mode-copy">
+                    <span className="desktop-play-mode-row">
+                      <strong>{mode.title}</strong>
+                      {mode.badge && (
+                        <span className="oc-soon-pill">
+                          <Sparkles size={11} aria-hidden="true" />
+                          {mode.badge}
+                        </span>
+                      )}
+                    </span>
+                    <small>{mode.subtitle}</small>
+                  </span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+          <div className="ios-group">
+            <button className="pref" onClick={() => onPage('history')}>
+              <History />
+              Game History
+              <ChevronRight />
+            </button>
+          </div>
+        </div>
+      )}
+      {page === 'play-bots' && (
         <div className="mobile-play-setup-wrap">
           <PlayBotsSetup
             botGame={p.botGame}
@@ -440,6 +561,169 @@ export function MobileGames(p: Props) {
           />
         </div>
       )}
+      {page === 'puzzles' && (
+        <ComingSoonCard
+          featureId="puzzles"
+          variant="mobile"
+          onPlayBots={() => onPage('play-bots')}
+          onGameReview={() => onPage('review')}
+          onSelectFeature={p.onComingSoon}
+        />
+      )}
+      {page === 'coming-soon' && (
+        <ComingSoonCard
+          featureId={p.comingSoon ?? 'puzzles'}
+          variant="mobile"
+          onPlayBots={() => onPage('play-bots')}
+          onGameReview={() => onPage('review')}
+          onSelectFeature={p.onComingSoon}
+        />
+      )}
+      {page === 'review' && (
+        <>
+          <button
+            className="spotlight"
+            onClick={() =>
+              resume ? p.onResume(resumeGame, resume.ply) : p.onDemo()
+            }
+          >
+            <strong>{resume ? 'Continue Review' : 'Game Review'}</strong>
+            <span>
+              {resumeGame
+                ? resumeGame.white + ' vs ' + resumeGame.black
+                : 'Scholar’s Mate'}
+            </span>
+            <b>
+              {resume ? 'Resume' : 'Try sample'}
+              <ChevronRight size={17} />
+            </b>
+          </button>
+          <h2>Learn &amp; Analyze</h2>
+          <div className="ios-group">
+            <button className="pref" onClick={p.onExploreMode}>
+              <Compass />
+              Analysis / Explore
+              <ChevronRight />
+            </button>
+            <button className="pref" onClick={() => onPage('openings')}>
+              <BookOpen />
+              Openings
+              <ChevronRight />
+            </button>
+            <button
+              className="pref"
+              onClick={() => p.onComingSoon('endgames')}
+            >
+              <Crown />
+              <span>Endgames</span>
+              <span className="oc-soon-pill">Soon</span>
+              <ChevronRight className="ios-chevron" />
+            </button>
+          </div>
+          <h2>Import Game</h2>
+          <div className="sources">
+            {IMPORT_SOURCES.map(({ id, label, renderIcon }) => (
+              <button key={id} onClick={() => onImport(id)}>
+                {renderIcon()}
+                {label}
+              </button>
+            ))}
+          </div>
+          <h2>Sample Games</h2>
+          {SAMPLE_GAMES.map(({ title, game, count, piece }) => (
+            <div className="game-line" key={title}>
+              <button onClick={() => p.onOpen(game)}>
+                <span className="sample-piece">
+                  <Piece type={piece} color="w" />
+                </span>
+                <span className="players">
+                  <strong>{title}</strong>
+                  <small>{count} moves</small>
+                </span>
+                <span className="review-star">
+                  <Star size={20} fill="currentColor" />
+                </span>
+              </button>
+            </div>
+          ))}
+        </>
+      )}
+      {page === 'openings' && (
+        <OpeningsPanel
+          state={openings}
+          variant="mobile"
+          onExploreLine={p.onExploreOpeningLine}
+        />
+      )}
+      {page === 'more' && (
+        <div className="mobile-more-menu">
+          <h2>Account &amp; Appearance</h2>
+          <div className="ios-group">
+            <button className="pref" onClick={() => onPage('usernames')}>
+              <UserRound />
+              <span>Usernames / Profile</span>
+              <small className="ios-row-value">
+                {p.recent.feeds.length
+                  ? `${p.recent.feeds.length} linked`
+                  : 'Optional'}
+              </small>
+              <ChevronRight className="ios-chevron" />
+            </button>
+            <label className="pref">
+              {p.theme === 'dark' ? <Moon /> : <Sun />}
+              Dark mode
+              <input
+                type="checkbox"
+                role="switch"
+                checked={p.theme === 'dark'}
+                onChange={p.onThemeChange}
+              />
+            </label>
+            <button className="pref" onClick={() => onPage('board')}>
+              <Grid2X2 />
+              Board &amp; Sounds
+              <ChevronRight />
+            </button>
+          </div>
+          <h2>Learn &amp; Tools</h2>
+          <div className="ios-group">
+            <button className="pref" onClick={p.onExploreMode}>
+              <Compass />
+              Analysis / Explore
+              <ChevronRight />
+            </button>
+            <button className="pref" onClick={() => onPage('openings')}>
+              <BookOpen />
+              Openings
+              <ChevronRight />
+            </button>
+            <button className="pref" onClick={() => onPage('settings')}>
+              <Settings />
+              Settings
+              <ChevronRight />
+            </button>
+          </div>
+          <h2>OpenChess</h2>
+          <div className="ios-group">
+            <button className="pref" onClick={() => onPage('about')}>
+              <Info />
+              About OpenChess
+              <ChevronRight />
+            </button>
+            <a className="pref" href={source}>
+              <ExternalLink />
+              Source code
+              <ChevronRight />
+            </a>
+            <a className="pref" href={licenses}>
+              <FileText />
+              Third-party licenses
+              <ChevronRight />
+            </a>
+          </div>
+        </div>
+      )}
+      {page === 'usernames' && <RecentList {...p} manageOnly />}
       {page === 'settings' && (
         <>
           <RecentList {...p} manageOnly />
@@ -514,19 +798,11 @@ export function MobileGames(p: Props) {
       )}
       <footer className="library-footer">
         {home && (
-          <div className="library-footer-cta">
-            <button className="review-game" onClick={() => onPage('play')}>
-              Play
-            </button>
-            <button
-              className="review-game-secondary"
-              onClick={() => onImport()}
-            >
-              Review a Game
-            </button>
-          </div>
+          <button className="review-game" onClick={() => onPage('play')}>
+            Play
+          </button>
         )}
-        {history && (
+        {(history || page === 'review') && (
           <button className="review-game" onClick={() => onImport()}>
             Review a Game
           </button>
@@ -535,13 +811,7 @@ export function MobileGames(p: Props) {
           {MOBILE_TABS.map(([target, label, Icon]) => (
             <button
               key={target}
-              aria-current={
-                target === page ||
-                (target === 'settings' &&
-                  (page === 'board' || page === 'about'))
-                  ? 'page'
-                  : undefined
-              }
+              aria-current={isTabCurrent(target) ? 'page' : undefined}
               onClick={() => {
                 if (target !== page) onPage(target);
                 else window.scrollTo(0, 0);

@@ -20,6 +20,7 @@ fs.mkdirSync(out, { recursive: true });
     args: ['--no-sandbox'],
   });
   try {
+    await require('./nav-shell.cjs').checkNavMobile(browser, base);
     await require('./recent.cjs')(browser, base, true);
     await require('./board-sounds.cjs')(browser, base, true);
     await require('./play-bots.cjs').playMobile(browser, base);
@@ -309,7 +310,7 @@ fs.mkdirSync(out, { recursive: true });
         await page
           .getByRole('heading', { name: 'OpenChess', exact: true })
           .waitFor();
-        await button('Review a Game').click();
+        await button('PGN / FEN').click();
         await page.getByPlaceholder(/\[White/).fill(pgn);
         await button('Open game').click();
         await page
@@ -335,7 +336,7 @@ fs.mkdirSync(out, { recursive: true });
             target: /White can play g7/,
           },
         ]) {
-          await button('Review a Game').click();
+          await button('PGN / FEN').click();
           await page.getByPlaceholder(/\[White/).fill(lesson.moves);
           await button('Open game').click();
           if (lesson.moves.startsWith('1.')) {
@@ -366,7 +367,7 @@ fs.mkdirSync(out, { recursive: true });
           await button('Back').click();
           await button('Go back').click();
         }
-        await button('Review a Game').click();
+        await button('PGN / FEN').click();
         await page.getByPlaceholder(/\[White/).fill(drawingRetry.pgn);
         await button('Open game').click();
         await button('Start review').click();

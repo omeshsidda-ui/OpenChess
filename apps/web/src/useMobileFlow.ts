@@ -1,20 +1,39 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { ComingSoonFeatureId } from './ui/navConfig';
 
 export type LibraryPage =
   | 'games'
-  | 'play'
+  | 'puzzles'
+  | 'review'
   | 'history'
+  | 'more'
+  | 'play'
+  | 'play-bots'
+  | 'openings'
   | 'settings'
   | 'board'
-  | 'about';
+  | 'usernames'
+  | 'about'
+  | 'coming-soon';
+
 type Screen = LibraryPage | 'play-live' | 'summary' | 'guided';
-type Overlay = 'options' | 'skills' | 'import' | 'more' | 'moves' | 'retry' | 'line';
+type Overlay =
+  | 'options'
+  | 'skills'
+  | 'import'
+  | 'more'
+  | 'moves'
+  | 'retry'
+  | 'line';
+
 interface Route {
   screen: Screen;
   overlay?: Overlay;
   gameId?: string;
   source?: 'paste' | 'lichess' | 'chess.com';
+  comingSoon?: ComingSoonFeatureId;
 }
+
 const library: Route = { screen: 'games' };
 const narrow = window.matchMedia('(max-width: 680px)');
 function subscribe(listener: () => void) {

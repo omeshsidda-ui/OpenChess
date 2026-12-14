@@ -1,7 +1,12 @@
-import { Bot, ChevronRight, FileText, Star, Timer, Upload } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Bot, ChevronRight, Search, Star, Timer, Upload } from 'lucide-react';
 import type { ImportedGame, Provider } from '../data';
 import type { RecentGames } from '../useRecentGames';
-import { IMPORT_SOURCES, SAMPLE_GAMES } from './navConfig';
+import {
+  IMPORT_SOURCES,
+  SAMPLE_GAMES,
+  type ComingSoonFeatureId,
+} from './navConfig';
 import { Piece } from './Piece';
 import { RecentList } from './RecentGames';
 import './library-shared.css';
@@ -20,11 +25,28 @@ const MINI_REVIEW_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
   ['p', 'w'], ['p', 'w'], null, ['k', 'w'],
 ];
 
+const MINI_OPENINGS_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
+  null, null, ['n', 'b'], null,
+  null, ['p', 'b'], null, null,
+  null, ['b', 'w'], ['p', 'w'], null,
+  null, ['n', 'w'], null, null,
+];
+
+const MINI_PUZZLE_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
+  null, null, ['k', 'b'], null,
+  ['p', 'b'], ['p', 'b'], null, null,
+  null, null, ['r', 'w'], null,
+  null, null, ['k', 'w'], null,
+];
+
 export function DesktopHome({
   recent,
   saved,
   resume,
   onPlay,
+  onOpenings,
+  onComingSoon,
+  onHistory,
   onResume,
   onImport,
   onProvider,
@@ -35,6 +57,9 @@ export function DesktopHome({
   saved: ImportedGame[];
   resume: { id: string; ply: number } | null;
   onPlay: () => void;
+  onOpenings: () => void;
+  onComingSoon: (id: ComingSoonFeatureId) => void;
+  onHistory: () => void;
   onResume: (entry: ImportedGame | undefined, ply: number) => void;
   onImport: () => void;
   onProvider: (source: Provider) => void;
@@ -77,7 +102,7 @@ export function DesktopHome({
             })}
           </div>
           <div className="desktop-preview-card-meta">
-            <strong>Play vs Bots</strong>
+            <strong>Play Bots</strong>
             <span>6 levels · 800–2200 Elo</span>
           </div>
           <span className="desktop-preview-card-cta primary">
@@ -119,27 +144,53 @@ export function DesktopHome({
           </span>
         </button>
 
-        <button className="desktop-preview-card" onClick={onImport}>
+        <button className="desktop-preview-card" onClick={onOpenings}>
           <div className="desktop-preview-card-board" aria-hidden="true">
-            {Array.from({ length: 16 }, (_, i) => {
+            {MINI_OPENINGS_BOARD.map((cell, i) => {
               const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
               return (
                 <span
                   key={i}
                   className={`desktop-preview-sq${dark ? ' dark' : ''}`}
                 >
-                  {i === 5 && <FileText size={20} />}
-                  {i === 10 && <Piece type="n" color="w" />}
+                  {cell && <Piece type={cell[0]} color={cell[1]} />}
                 </span>
               );
             })}
           </div>
           <div className="desktop-preview-card-meta">
-            <strong>Analyze Your Games</strong>
-            <span>Chess.com · Lichess · PGN</span>
+            <strong>Openings</strong>
+            <span>CC0 ECO opening book</span>
           </div>
           <span className="desktop-preview-card-cta">
-            Import & Review
+            Openings
+            <ChevronRight size={15} aria-hidden="true" />
+          </span>
+        </button>
+
+        <button
+          className="desktop-preview-card"
+          onClick={() => onComingSoon('puzzles')}
+        >
+          <div className="desktop-preview-card-board" aria-hidden="true">
+            {MINI_PUZZLE_BOARD.map((cell, i) => {
+              const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+              return (
+                <span
+                  key={i}
+                  className={`desktop-preview-sq${dark ? ' dark' : ''}`}
+                >
+                  {cell && <Piece type={cell[0]} color={cell[1]} />}
+                </span>
+              );
+            })}
+          </div>
+          <div className="desktop-preview-card-meta">
+            <strong>Puzzles</strong>
+            <span>Lichess CC0 tactics</span>
+          </div>
+          <span className="desktop-preview-card-cta">
+            Coming Soon
             <ChevronRight size={15} aria-hidden="true" />
           </span>
         </button>
@@ -176,6 +227,15 @@ export function DesktopHome({
           <div className="desktop-section-heading">
             <h2 id="desktop-saved-title">Game History</h2>
             {saved.length > 0 && <small>{saved.length}</small>}
+            {saved.length > 0 && (
+              <button
+                type="button"
+                className="desktop-section-link"
+                onClick={onHistory}
+              >
+                View All
+              </button>
+            )}
           </div>
           {saved.length ? (
             <div className="oc-game-group" role="region" aria-label="Saved games">
@@ -257,6 +317,133 @@ export function DesktopHome({
           </div>
         </section>
       </div>
+    </div>
+  );
+}
+
+export function DesktopHistory({
+  recent,
+  saved,
+  onBack,
+  onImport,
+  onProvider,
+  onOpen,
+}: {
+  recent: RecentGames;
+  saved: ImportedGame[];
+  onBack: () => void;
+  onImport: () => void;
+  onProvider: (source: Provider) => void;
+  onOpen: (entry: ImportedGame) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const trimmed = query.trim().toLowerCase();
+  const filtered = saved.filter(
+    (entry) =>
+      (filter === 'all' || entry.source === filter) &&
+      (!trimmed ||
+        [entry.white, entry.black]
+          .join(' ')
+          .toLowerCase()
+          .includes(trimmed)),
+  );
+
+  return (
+    <div className="desktop-home">
+      <div className="desktop-home-top">
+        <div className="desktop-history-heading">
+          <button
+            type="button"
+            className="desktop-secondary"
+            aria-label="Back"
+            onClick={onBack}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back
+          </button>
+          <h1>Game History</h1>
+          {saved.length > 0 && <small>{saved.length}</small>}
+        </div>
+        <button className="desktop-primary" onClick={onImport}>
+          <Upload size={16} aria-hidden="true" />
+          Import Game
+        </button>
+      </div>
+
+      <div className="desktop-history-search">
+        <Search size={16} aria-hidden="true" />
+        <input
+          type="search"
+          aria-label="Search players"
+          placeholder="Search players"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <select
+          aria-label="Game source"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
+          <option value="all">All games</option>
+          <option value="bot">vs Bots</option>
+          <option value="paste">PGN / FEN</option>
+          <option value="chess.com">Chess.com</option>
+          <option value="lichess">Lichess</option>
+        </select>
+      </div>
+
+      {!trimmed && filter === 'all' && (
+        <RecentList
+          recent={recent}
+          saved={saved}
+          all
+          onImport={onProvider}
+          onOpen={onOpen}
+        />
+      )}
+
+      {filtered.length ? (
+        <div className="oc-game-group" role="region" aria-label="Saved games">
+          {filtered.map((entry) => (
+            <div className="game-line" key={entry.id}>
+              <button onClick={() => onOpen(entry)}>
+                <Timer />
+                <span className="players matchup">
+                  <strong>{entry.white}</strong>
+                  <strong>{entry.black}</strong>
+                </span>
+                {entry.accuracy &&
+                  (entry.accuracy.white != null ||
+                    entry.accuracy.black != null) && (
+                    <span
+                      className="game-accuracy"
+                      aria-label="White and Black accuracy"
+                    >
+                      {[entry.accuracy.white, entry.accuracy.black].map(
+                        (score, i) => (
+                          <span key={i}>
+                            {score == null ? '—' : score.toFixed(1) + '%'}
+                          </span>
+                        ),
+                      )}
+                    </span>
+                  )}
+                <span className="score" data-result={entry.result}>
+                  {entry.result === '*' ? '—' : entry.result}
+                </span>
+                <span className="desktop-review-pill">Review</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="desktop-empty-note">
+          {saved.length
+            ? 'No matching games found.'
+            : 'Your imported and bot games will appear here.'}
+        </p>
+      )}
     </div>
   );
 }

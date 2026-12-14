@@ -2,16 +2,16 @@ const assert = require('node:assert/strict');
 
 module.exports = async function checkLibrary(page, pgn) {
   const button = (name) => page.getByRole('button', { name, exact: true });
-  await button('Settings').click();
+  await button('More').click();
   const dark = page.getByRole('switch', { name: 'Dark mode' });
   assert.equal(await dark.isChecked(), true);
   await dark.click();
-  await button('Board').click();
+  await button('Board & Sounds').click();
   await page.getByLabel('Board color').selectOption('blue');
   await page.getByRole('switch', { name: 'Show coordinates' }).click();
   await page.goBack();
   await dark.click();
-  await page.goBack();
+  await button('Home').click();
   await button('Lichess').click();
   await page.route('https://lichess.org/api/games/user/**', (route) =>
     route.fulfill({
@@ -64,7 +64,7 @@ module.exports = async function checkLibrary(page, pgn) {
   assert.equal(await page.locator('.guided-rank').first().isVisible(), false);
   await page.goBack();
   await button('Go back').click();
-  await button('My Games').click();
+  await button('Games').click();
   await button('Search games').click();
   const historySearch = page.getByRole('searchbox', { name: 'Search players' });
   assert.equal(await historySearch.evaluate((el) => getComputedStyle(el).fontSize), '16px');
@@ -88,8 +88,8 @@ module.exports = async function checkLibrary(page, pgn) {
   await page.getByText('No games yet').waitFor();
   await button('Home').click();
   await page.getByText('Try sample').waitFor();
-  await button('Settings').click();
-  await button('Board').click();
+  await button('More').click();
+  await button('Board & Sounds').click();
   await page.getByLabel('Board color').selectOption('green');
   await page.getByRole('switch', { name: 'Show coordinates' }).click();
   await button('Home').click();
