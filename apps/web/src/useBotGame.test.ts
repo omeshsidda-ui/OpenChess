@@ -1,0 +1,308 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mainline, parseGame } from '@openchess/core';
+import type { EvaluateOptions, PositionEval } from '@openchess/engine-uci';
+import { createBotGameController } from './useBotGame';
+import type { ImportedGame } from './data';
+
+function createDeferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+function makeFakeEngine(handler?: (fen: string, options?: EvaluateOptions) => Promise<PositionEval>) {
+  const dispose = vi.fn();
+  const evaluate = vi.fn(
+    handler ??
+      (async () => ({
+        cp: 0,
+        mate: null,
+        pv: ['e7e5'],
+        depth: 4,
+      })),
+  );
+  return { evaluate, dispose };
+}
+
+async function flushMicrotasks() {
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
+describe('createBotGameController', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-14T10:00:00Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('plays natural 400-700ms delayed bot replies, triggers sounds, and handles friendly vs challenge modes', async () => {
+    const sounds = {
+      play: vi.fn(),
+      playMove: vi.fn(),
+      stop: vi.fn(),
+    };
+    const engine = makeFakeEngine(async (_fen) => ({
+      cp: 0,
+      mate: null,
+      pv: ['e7e5'],
+      depth: 4,
+    }));
+
+    const controller = createBotGameController({
+      sounds,
+      createEngine: () => engine,
+      saveGame: vi.fn().mockResolvedValue(undefined),
+      openingBook: null,
+      rng: () => 0.5, // delay = 550ms
+    });
+
+    controller.startGame({
+      botId: 'clara',
+      sideChoice: 'white',
+      timeControlId: 'untimed',
+      mode: 'friendly',
+    });
+    expect(sounds.play).toHaveBeenCalledWith('start');
+    expect(controller.getState().status).toBe('playing');
+    expect(controller.getState().clocks).toBeNull();
+    expect(controller.getState().canTakeback).toBe(false);
+
+    expect(controller.playPlayerMove('e2e4')).toBe(true);
+    expect(sounds.playMove).toHaveBeenLastCalledWith(
+      'e4',
+      expect.any(String),
+      false,
+    );
+    expect(controller.getState().botThinking).toBe(true);
+    expect(controller.getState().canTakeback).toBe(true);
+
+    await flushMicrotasks();
+    // At 500ms, the 550ms natural delay has not elapsed yet
+    await vi.advanceTimersByTimeAsync(500);
+    expect(controller.getState().moves).toHaveLength(1);
+    expect(controller.getState().botThinking).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(60);
+    expect(controller.getState().moves).toHaveLength(2);
+    expect(controller.getState().moves[1].uci).toBe('e7e5');
+    expect(controller.getState().botThinking).toBe(false);
+    expect(sounds.playMove).toHaveBeenLastCalledWith(
+      'e5',
+      expect.any(String),
+      false,
+    );
+
+    // Challenge mode disables takeback & hint
+    controller.startGame({ mode: 'challenge', sideChoice: 'white' });
+    expect(controller.playPlayerMove('e2e4')).toBe(true);
+    expect(controller.getState().canTakeback).toBe(false);
+    expect(controller.takeback()).toBe(false);
+    expect(controller.getState().canHint).toBe(false);
+    controller.dispose();
+  });
+
+  it('strictly cancels pending Stockfish search and timer on takeback, resign, rematch, and leavePlay', async () => {
+    let activeSignal: AbortSignal | undefined;
+    let deferred = createDeferred<PositionEval>();
+    const engine = makeFakeEngine((_fen, options) => {
+      activeSignal = options?.signal;
+      deferred = createDeferred<PositionEval>();
+      return deferred.promise;
+    });
+    const saveGame = vi.fn().mockResolvedValue(undefined);
+
+    const controller = createBotGameController({
+      createEngine: () => engine,
+      saveGame,
+      openingBook: null,
+      rng: () => 0,
+    });
+
+    // 1. Cancel pending search during takeback
+    controller.startGame({ sideChoice: 'white', mode: 'friendly', timeControlId: 'untimed' });
+    expect(controller.playPlayerMove('e2e4')).toBe(true);
+    expect(activeSignal?.aborted).toBe(false);
+    expect(controller.takeback()).toBe(true);
+    expect(activeSignal?.aborted).toBe(true);
+    expect(controller.getState().moves).toHaveLength(0);
+    expect(controller.getState().botThinking).toBe(false);
+
+    // Resolving stale deferred must not apply a ghost move
+    deferred.resolve({ cp: 0, mate: null, pv: ['e7e5'], depth: 4 });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(controller.getState().moves).toHaveLength(0);
+
+    // 2. Cancel during 400-700ms delay timer on leavePlay
+    const fastEngine = makeFakeEngine(async () => ({
+      cp: 0,
+      mate: null,
+      pv: ['c7c5'],
+      depth: 4,
+    }));
+    const controller2 = createBotGameController({
+      createEngine: () => fastEngine,
+      saveGame,
+      openingBook: null,
+      rng: () => 0.9, // ~670ms delay
+    });
+    controller2.startGame({ sideChoice: 'white', timeControlId: 'untimed' });
+    controller2.playPlayerMove('e2e4');
+    await flushMicrotasks();
+    await vi.advanceTimersByTimeAsync(200);
+    controller2.leavePlay();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(controller2.getState().status).toBe('setup');
+    expect(controller2.getState().moves).toHaveLength(0);
+
+    // 3. Cancel pending bot move on resign & rematch
+    controller.startGame({ sideChoice: 'white', mode: 'friendly', timeControlId: 'untimed' });
+    controller.playPlayerMove('e2e4');
+    expect(activeSignal?.aborted).toBe(false);
+    controller.resign();
+    expect(activeSignal?.aborted).toBe(true);
+    expect(controller.getState().status).toBe('gameover');
+    expect(controller.getState().outcome?.result).toBe('0-1');
+
+    controller.rematch();
+    expect(controller.getState().status).toBe('playing');
+    expect(controller.getState().moves).toHaveLength(0);
+
+    controller.dispose();
+    controller2.dispose();
+  });
+
+  it('tracks non-drifting clocks with increment and ends the game on timeout', async () => {
+    const sounds = { play: vi.fn(), playMove: vi.fn(), stop: vi.fn() };
+    const engine = makeFakeEngine(async () => ({
+      cp: 0,
+      mate: null,
+      pv: ['e7e5'],
+      depth: 4,
+    }));
+    const saveGame = vi.fn().mockResolvedValue(undefined);
+
+    const controller = createBotGameController({
+      sounds,
+      createEngine: () => engine,
+      saveGame,
+      openingBook: null,
+      rng: () => 0, // 400ms delay
+    });
+
+    controller.startGame({
+      botId: 'pip',
+      sideChoice: 'white',
+      timeControlId: '3+2',
+    });
+
+    // Advance 5 seconds before White's move, then play e4 (+2s increment)
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(controller.getState().clocks?.w).toBe(175_000);
+    expect(controller.playPlayerMove('e2e4')).toBe(true);
+    expect(controller.getState().clocks?.w).toBe(177_000);
+
+    // Bot replies after 400ms (+2s increment)
+    await flushMicrotasks();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(controller.getState().moves).toHaveLength(2);
+    expect(controller.getState().clocks?.b).toBe(181_600);
+
+    // Let White's remaining 177_000ms expire
+    await vi.advanceTimersByTimeAsync(177_000);
+    expect(controller.getState().status).toBe('gameover');
+    expect(controller.getState().outcome).toMatchObject({
+      result: '0-1',
+      reason: 'timeout',
+      termination: 'Time forfeit',
+    });
+    expect(sounds.play).toHaveBeenLastCalledWith('game-end');
+    expect(saveGame).toHaveBeenCalledOnce();
+    controller.dispose();
+  });
+
+  it('exports valid PGN, saves to history on checkmate, and hands off to Game Review', async () => {
+    const sounds = { play: vi.fn(), playMove: vi.fn(), stop: vi.fn() };
+    const saved: ImportedGame[] = [];
+    const onReviewGame = vi.fn();
+
+    // Script Fool's Mate with bot playing Black
+    const botMoves = ['e7e5', 'd8h4'];
+    const engine = makeFakeEngine(async () => ({
+      cp: 0,
+      mate: null,
+      pv: [botMoves.shift()!],
+      depth: 4,
+    }));
+
+    const controller = createBotGameController({
+      sounds,
+      onReviewGame,
+      createEngine: () => engine,
+      saveGame: async (entry) => {
+        saved.push(entry);
+      },
+      openingBook: null,
+      rng: () => 0,
+    });
+
+    controller.startGame({
+      botId: 'viktor',
+      sideChoice: 'white',
+      timeControlId: '5+0',
+      mode: 'challenge',
+    });
+
+    controller.playPlayerMove('f2f3');
+    await flushMicrotasks();
+    await vi.advanceTimersByTimeAsync(400);
+
+    controller.playPlayerMove('g2g4');
+    await flushMicrotasks();
+    await vi.advanceTimersByTimeAsync(400);
+
+    const state = controller.getState();
+    expect(state.status).toBe('gameover');
+    expect(state.outcome).toMatchObject({
+      result: '0-1',
+      reason: 'checkmate',
+    });
+    expect(sounds.playMove).toHaveBeenLastCalledWith(
+      'Qh4#',
+      expect.any(String),
+      true,
+    );
+
+    expect(saved).toHaveLength(1);
+    const savedEntry = saved[0];
+    expect(savedEntry.source).toBe('bot');
+    expect(savedEntry.white).toBe('You');
+    expect(savedEntry.black).toBe('Viktor (1600)');
+    expect(savedEntry.result).toBe('0-1');
+
+    // Valid PGN must round-trip cleanly through @openchess/core
+    const tree = parseGame(savedEntry.pgn);
+    expect(mainline(tree).map((n) => n.san)).toEqual([
+      null,
+      'f3',
+      'e5',
+      'g4',
+      'Qh4#',
+    ]);
+    expect(tree.tags.Result).toBe('0-1');
+    expect(tree.tags.BlackElo).toBe('1600');
+
+    expect(controller.reviewFinishedGame()).toBe(true);
+    expect(onReviewGame).toHaveBeenCalledWith(savedEntry);
+    controller.dispose();
+  });
+});

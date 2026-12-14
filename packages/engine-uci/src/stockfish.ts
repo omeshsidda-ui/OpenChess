@@ -30,6 +30,8 @@ type Request = {
   recommendation?: string;
   depth: number;
   budget: number;
+  skillLevel?: number;
+  elo?: number;
 };
 
 // One instance belongs to one OpenChess worker. The owner serializes positions
@@ -40,6 +42,9 @@ export class Stockfish {
   private worker = new Worker(
     script + '#' + encodeURIComponent(new URL(wasm, self.location.href).href),
   );
+  private limited = false;
+  private elo: number | undefined;
+  private skill = 20;
 
   private command(
     command: string,
@@ -80,16 +85,46 @@ export class Stockfish {
     const { fen, position, roots, played, recommendation, depth, budget } =
       request;
     const sign = fen.split(' ')[1] === 'w' ? 1 : -1;
+    const useLimit =
+      typeof request.elo === 'number' &&
+      Number.isFinite(request.elo) &&
+      request.elo >= 1320;
+    const targetElo = useLimit
+      ? Math.max(1320, Math.min(3190, Math.round(request.elo!)))
+      : undefined;
+    const targetSkill =
+      !useLimit &&
+      typeof request.skillLevel === 'number' &&
+      Number.isFinite(request.skillLevel)
+        ? Math.max(0, Math.min(20, Math.round(request.skillLevel)))
+        : 20;
+    if (this.limited !== useLimit) {
+      this.worker.postMessage('setoption name UCI_LimitStrength value ' + useLimit);
+      this.limited = useLimit;
+    }
+    if (useLimit && this.elo !== targetElo) {
+      this.worker.postMessage('setoption name UCI_Elo value ' + targetElo);
+      this.elo = targetElo;
+    }
+    if (!useLimit && this.skill !== targetSkill) {
+      this.worker.postMessage('setoption name Skill Level value ' + targetSkill);
+      this.skill = targetSkill;
+    }
     const search = async (count: number, ms: number, restrict?: string[]) => {
       this.worker.postMessage('setoption name MultiPV value ' + count);
       this.worker.postMessage(position);
       const iterations = new Map<number, LineScore[]>();
       let first: LineScore | undefined;
+      let bestMove: string | undefined;
       const filter = restrict ? ' searchmoves ' + restrict.join(' ') : '';
       await this.command(
         'go depth ' + depth + ' movetime ' + ms + filter,
         (text) => {
-          if (text.startsWith('bestmove ')) return true;
+          if (text.startsWith('bestmove ')) {
+            const token = text.split(/\s+/)[1];
+            if (token && (restrict ?? roots).includes(token)) bestMove = token;
+            return true;
+          }
           const info = parseInfo(text, sign);
           if (!info || !(restrict ?? roots).includes(info.line.pv[0]))
             return false;
@@ -108,17 +143,27 @@ export class Stockfish {
         },
         ms + 2000,
       );
-      return iterations;
+      return { iterations, bestMove };
     };
 
-    const main = await search(
+    const mainResult = await search(
       played && roots.length > 1 ? 2 : 1,
       played ? Math.ceil(budget * 0.65) : budget,
     );
+    const main = mainResult.iterations;
     const depths = [...main.keys()].reverse();
     const best = main.get(depths[0])?.[0];
-    if (!best) throw Error('No Stockfish score');
-    if (!played) return best;
+    const strengthLimited = useLimit || targetSkill < 20;
+    if (!best && (!strengthLimited || !mainResult.bestMove))
+      throw Error('No Stockfish score');
+    if (!played) {
+      if (strengthLimited && mainResult.bestMove) {
+        const chosen = mainResult.bestMove;
+        if (!best) return { cp: 0, mate: null, pv: [chosen], depth: 1 };
+        return best.pv[0] === chosen ? best : { ...best, pv: [chosen] };
+      }
+      return best!;
+    }
 
     // Score omitted moves from the SAME parent and mate origin. Keep the
     // previous iteration too, so retry can check stability across depths.
@@ -130,13 +175,14 @@ export class Stockfish {
         .slice(0, 2)
         .some((d) => !main.get(d)!.some((line) => line.pv[0] === move)),
     );
-    const extra = missing.length
+    const extraResult = missing.length
       ? await search(
           missing.length,
           Math.max(1, Math.floor(budget * 0.35)),
           missing,
         )
       : undefined;
+    const extra = extraResult?.iterations;
 
     function ranking(d: number) {
       const lines = main.get(d);
@@ -172,6 +218,6 @@ export class Stockfish {
       };
     }
     // No common iteration. Never attach a mismatched comparison.
-    return best;
+    return best!;
   }
 }

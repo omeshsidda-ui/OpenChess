@@ -22,13 +22,24 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  Flag,
+  Lightbulb,
   Moon,
   Play,
+  RefreshCw,
   RotateCcw,
   Settings,
   Star,
   Sun,
+  Undo2,
 } from 'lucide-react';
+import {
+  BotClock,
+  PlayBotsSetup,
+  pairBotMoves,
+  usePlayBoardInteraction,
+  type BotGameControl,
+} from './PlayBotsSetup';
 import {
   MOVE_LABELS,
   getMoveLabelMeta,
@@ -132,7 +143,9 @@ type DesktopWorkspaceProps = ReviewWorkspaceProps & {
   gameId: string;
   importOpen?: boolean;
   home: React.ReactNode;
+  botGame: BotGameControl;
   onHome: () => void;
+  onPlay: () => void;
   onReview: () => void;
   onBack: () => void;
   onStart: () => void;
@@ -147,6 +160,7 @@ type DesktopWorkspaceProps = ReviewWorkspaceProps & {
 export function ReviewWorkspace(p: DesktopWorkspaceProps) {
   const guided = p.screen === 'guided';
   const home = p.screen === 'home';
+  const play = p.screen === 'play';
   const [promotion, setPromotion] = useState<{
     from: string;
     to: string;
@@ -424,6 +438,41 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
       </div>
     </div>
   );
+  const playMovesRef = useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!play) return;
+    const el = playMovesRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [play, p.botGame.moves.length]);
+  const playBoard = usePlayBoardInteraction(
+    p.botGame.fen,
+    !play ||
+      p.botGame.status !== 'playing' ||
+      p.botGame.turn !== p.botGame.playerColor,
+    p.botGame.playPlayerMove,
+  );
+  const playFlipped =
+    p.botGame.status === 'setup'
+      ? p.botGame.sideChoice === 'black'
+      : p.botGame.flipped;
+  const playPairs = useMemo(
+    () => pairBotMoves(p.botGame.moves),
+    [p.botGame.moves],
+  );
+  const playTopColor: 'w' | 'b' = playFlipped ? 'w' : 'b';
+  const playBottomColor: 'w' | 'b' = playFlipped ? 'b' : 'w';
+  const playTopIsPlayer =
+    p.botGame.status === 'setup'
+      ? p.botGame.sideChoice === 'black' && playTopColor === 'b'
+      : playTopColor === p.botGame.playerColor;
+  const displayedPlayBot =
+    p.botGame.status === 'setup' ? p.botGame.selectedBot : p.botGame.activeBot;
+  const lastPlayMove = p.botGame.moves.at(-1);
+  const lastPlayParentFen =
+    p.botGame.moves.length >= 2
+      ? p.botGame.moves[p.botGame.moves.length - 2].fen
+      : undefined;
+
   return (
     <div className={`review-app desktop-shell ${p.theme}`} inert={p.importOpen}>
       <aside className="desktop-sidebar" aria-label="Sidebar">
@@ -456,13 +505,21 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             <DESKTOP_NAV.home.renderIcon />
             <span>{DESKTOP_NAV.home.label}</span>
           </button>
+          <button
+            aria-label={DESKTOP_NAV.play.label}
+            aria-current={play ? 'page' : undefined}
+            onClick={p.onPlay}
+          >
+            <DESKTOP_NAV.play.Icon size={19} />
+            <span>{DESKTOP_NAV.play.label}</span>
+          </button>
           <button aria-label={DESKTOP_NAV.import.label} onClick={p.onImport}>
             <DESKTOP_NAV.import.Icon size={19} />
             <span>{DESKTOP_NAV.import.label}</span>
           </button>
           <button
             aria-label={DESKTOP_NAV.review.label}
-            aria-current={!home ? 'page' : undefined}
+            aria-current={!home && !play ? 'page' : undefined}
             onClick={p.onReview}
           >
             <DESKTOP_NAV.review.Icon size={19} />
@@ -525,6 +582,248 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
         <main className="desktop-library">
           {p.notice && <p role="status">{p.notice}</p>}
           {p.home}
+        </main>
+      ) : play ? (
+        <main className="desktop-workspace">
+          <section className="board-column" aria-label="Chess board">
+            <div className="player play-player">
+              <span
+                className={`desktop-player-icon side-${playTopColor}`}
+                aria-hidden="true"
+              >
+                <Piece
+                  color={playTopColor}
+                  type={playTopIsPlayer ? 'p' : displayedPlayBot.piece}
+                />
+              </span>
+              <strong>
+                {playTopIsPlayer
+                  ? 'You'
+                  : `${displayedPlayBot.name} (${displayedPlayBot.elo})`}
+              </strong>
+              {!playTopIsPlayer && p.botGame.botThinking && (
+                <small>Thinking…</small>
+              )}
+              {p.botGame.status !== 'setup' && p.botGame.clocks && (
+                <BotClock
+                  ms={p.botGame.clocks[playTopColor]}
+                  active={
+                    p.botGame.status === 'playing' &&
+                    p.botGame.turn === playTopColor
+                  }
+                />
+              )}
+            </div>
+            <div className="board-wrap play-no-rail">
+              <div className="board-area">
+                <ReviewBoard
+                  flipped={playFlipped}
+                  showRanks
+                  className="chessboard"
+                  chess={playBoard.chess}
+                  move={lastPlayMove?.uci ?? null}
+                  parentFen={lastPlayParentFen}
+                  badge={null}
+                  arrow={p.botGame.hint?.uci}
+                  locked={
+                    p.botGame.status !== 'playing' ||
+                    p.botGame.turn !== p.botGame.playerColor ||
+                    Boolean(playBoard.promotion)
+                  }
+                  selected={playBoard.selected}
+                  destinations={playBoard.destinations}
+                  onSquare={playBoard.clickSquare}
+                  onDrop={playBoard.attemptMove}
+                />
+              </div>
+            </div>
+            <div className="player play-player white-player">
+              <span
+                className={`desktop-player-icon side-${playBottomColor}`}
+                aria-hidden="true"
+              >
+                <Piece
+                  color={playBottomColor}
+                  type={!playTopIsPlayer ? 'p' : displayedPlayBot.piece}
+                />
+              </span>
+              <strong>
+                {!playTopIsPlayer
+                  ? 'You'
+                  : `${displayedPlayBot.name} (${displayedPlayBot.elo})`}
+              </strong>
+              {playTopIsPlayer && p.botGame.botThinking && (
+                <small>Thinking…</small>
+              )}
+              {p.botGame.status !== 'setup' && p.botGame.clocks && (
+                <BotClock
+                  ms={p.botGame.clocks[playBottomColor]}
+                  active={
+                    p.botGame.status === 'playing' &&
+                    p.botGame.turn === playBottomColor
+                  }
+                />
+              )}
+            </div>
+            {playBoard.promotion && (
+              <div
+                className="promotion-overlay"
+                role="dialog"
+                aria-label="Choose promotion piece"
+              >
+                <div className="promotion-box">
+                  <strong>Promote pawn</strong>
+                  <div>
+                    {['q', 'r', 'b', 'n'].map((piece) => (
+                      <button
+                        key={piece}
+                        aria-label={`Promote to ${{ q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }[piece]}`}
+                        onClick={() => playBoard.choosePromotion(piece)}
+                      >
+                        <Piece type={piece} color={playBoard.chess.turn()} />
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={playBoard.cancelPromotion}>Cancel</button>
+                </div>
+              </div>
+            )}
+          </section>
+          <section
+            className="desktop-review-card"
+            aria-labelledby="desktop-play-title"
+          >
+            <header className="desktop-review-header">
+              <button aria-label="Back" onClick={p.onBack}>
+                <ArrowLeft size={19} />
+              </button>
+              <h1 id="desktop-play-title" tabIndex={-1} ref={reviewTitle}>
+                Play Bots
+              </h1>
+              {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} />}
+              <button aria-label="Play settings" onClick={openSettings}>
+                <Settings size={18} />
+              </button>
+            </header>
+            {p.botGame.status === 'setup' ? (
+              <div className="desktop-play-card-body">
+                <PlayBotsSetup botGame={p.botGame} variant="desktop" />
+              </div>
+            ) : (
+              <div className="desktop-play-live">
+                {p.botGame.outcome ? (
+                  <div className="play-outcome-card" role="status">
+                    <div className="play-outcome-top">
+                      <strong>{p.botGame.outcome.termination}</strong>
+                      <span className="play-outcome-result">
+                        {p.botGame.outcome.result}
+                      </span>
+                    </div>
+                    <h2>{p.botGame.outcome.message}</h2>
+                    <div className="play-outcome-actions">
+                      <button
+                        type="button"
+                        className="desktop-primary"
+                        onClick={p.botGame.reviewFinishedGame}
+                      >
+                        Review Game
+                      </button>
+                      <div className="play-outcome-row">
+                        <button
+                          type="button"
+                          className="desktop-secondary"
+                          onClick={p.botGame.rematch}
+                        >
+                          Rematch
+                        </button>
+                        <button
+                          type="button"
+                          className="desktop-secondary"
+                          onClick={p.botGame.leavePlay}
+                        >
+                          New Bot
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className={`play-status-banner${p.botGame.botThinking ? ' thinking' : ''}`}
+                    role="status"
+                  >
+                    <span>
+                      {p.botGame.botThinking
+                        ? `${p.botGame.activeBot.name} is thinking…`
+                        : p.botGame.turn === p.botGame.playerColor
+                          ? 'Your turn'
+                          : `${p.botGame.activeBot.name} to move`}
+                    </span>
+                  </div>
+                )}
+                {p.botGame.hint && (
+                  <div className="play-hint-banner" role="status">
+                    Hint: {p.botGame.hint.san}
+                  </div>
+                )}
+                <div
+                  className="desktop-play-moves"
+                  ref={playMovesRef}
+                  aria-label="Game moves"
+                >
+                  {playPairs.length ? (
+                    playPairs.map((pair) => (
+                      <div className="move-pair" key={pair.number}>
+                        <span className="move-number">{pair.number}.</span>
+                        {pair.white && (
+                          <span className="move-row move-w">
+                            <strong>{pair.white.san}</strong>
+                          </span>
+                        )}
+                        {pair.black && (
+                          <span className="move-row move-b">
+                            <strong>{pair.black.san}</strong>
+                          </span>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <p className="empty">Make your move on the board.</p>
+                  )}
+                </div>
+                <div className="desktop-play-actions">
+                  <button type="button" onClick={p.botGame.flipBoard}>
+                    <RefreshCw size={17} aria-hidden="true" />
+                    <span>Flip</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!p.botGame.canHint || p.botGame.hintLoading}
+                    onClick={p.botGame.requestHint}
+                  >
+                    <Lightbulb size={17} aria-hidden="true" />
+                    <span>{p.botGame.hintLoading ? 'Hint…' : 'Hint'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!p.botGame.canTakeback}
+                    onClick={p.botGame.takeback}
+                  >
+                    <Undo2 size={17} aria-hidden="true" />
+                    <span>Takeback</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="danger"
+                    disabled={p.botGame.status !== 'playing'}
+                    onClick={p.botGame.resign}
+                  >
+                    <Flag size={17} aria-hidden="true" />
+                    <span>Resign</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
         </main>
       ) : (
         <main className="desktop-workspace">

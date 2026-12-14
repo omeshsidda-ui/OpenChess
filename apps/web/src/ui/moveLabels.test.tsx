@@ -4,6 +4,7 @@ import { mainline, parseGame } from '@openchess/core';
 import { MobileSummary } from './MobileSummary';
 import { MobileGuided } from './MobileGuided';
 import { ReviewWorkspace, type ReviewWorkspaceProps } from './ReviewWorkspace';
+import { createBotGameController } from '../useBotGame';
 import {
   MOVE_LABELS,
   countMoveLabels,
@@ -203,12 +204,32 @@ describe('UI integration for all ten move labels', () => {
   it('renders desktop summary counts, verdict badges, and all ten filter options in ReviewWorkspace', () => {
     const props = buildFixture(allTen);
     const noop = () => {};
+    const controller = createBotGameController();
+    const botState = controller.getState();
+    const botGame = {
+      ...botState,
+      setBotId: controller.setBotId,
+      setSideChoice: controller.setSideChoice,
+      setTimeControlId: controller.setTimeControlId,
+      setMode: controller.setMode,
+      flipBoard: controller.flipBoard,
+      startGame: controller.startGame,
+      playPlayerMove: controller.playPlayerMove,
+      takeback: controller.takeback,
+      requestHint: controller.requestHint,
+      resign: controller.resign,
+      rematch: controller.rematch,
+      leavePlay: controller.leavePlay,
+      reviewFinishedGame: controller.reviewFinishedGame,
+    };
     const workspace = {
       ...props,
       gameId: 'fixture',
       home: null,
+      botGame,
       settings: () => null,
       onHome: noop,
+      onPlay: noop,
       onReview: noop,
       onBack: noop,
       onStart: noop,
@@ -220,6 +241,7 @@ describe('UI integration for all ten move labels', () => {
     };
     const summary = renderToStaticMarkup(<ReviewWorkspace {...workspace} screen="summary" />);
     const html = renderToStaticMarkup(<ReviewWorkspace {...workspace} screen="guided" />);
+    controller.dispose();
     expect(summary).toContain('desktop-grades');
     expect(summary).toContain('data-verdict="brilliant"');
     expect(html).toContain('e4 · Brilliant');

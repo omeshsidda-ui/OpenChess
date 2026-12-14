@@ -40,6 +40,8 @@ export type EvaluateOptions = {
   signal?: AbortSignal;
   moves?: readonly string[];
   startFen?: string;
+  skillLevel?: number;
+  elo?: number;
 };
 
 /** Run independent searches in dedicated workers so the UI stays responsive. */
@@ -105,6 +107,8 @@ export function createEngine(): {
             budgetMs: options.budgetMs,
             moves: options.moves,
             startFen: options.startFen,
+            skillLevel: options.skillLevel,
+            elo: options.elo,
           });
         } catch (error) {
           fail(error instanceof Error ? error : new Error(String(error)));

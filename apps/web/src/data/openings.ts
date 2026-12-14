@@ -41,3 +41,12 @@ export function lookupOpeningPosition(
   const found = openingPositions[positionKey(fen)]?._;
   return Array.isArray(found) ? { eco: found[0], name: found[1] } : null;
 }
+
+/** Return all CC0 opening book moves (in UCI notation) available from this FEN. */
+export function openingBookMoves(fen: string): string[] {
+  const entry = openingPositions[positionKey(fen)];
+  if (!entry) return [];
+  return Object.entries(entry)
+    .filter(([key, value]) => key !== '_' && value === 1)
+    .map(([uci]) => uci);
+}

@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { providerFetch } from './provider-fetch';
 
-export type GameSource = 'lichess' | 'chess.com' | 'paste';
+export type GameSource = 'lichess' | 'chess.com' | 'paste' | 'bot';
 export interface ImportedGame {
   id: string;
   source: GameSource;

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  Bot,
   ChartNoAxesCombined,
   CircleStar,
   FileText,
@@ -55,6 +56,7 @@ export const MOBILE_TABS: readonly [
   () => ReactNode,
 ][] = [
   ['games', 'Home', () => <KnightIcon />],
+  ['play', 'Play', () => <Bot />],
   ['history', 'My Games', () => <History />],
   ['settings', 'Settings', () => <Settings />],
 ];
@@ -63,6 +65,10 @@ export const DESKTOP_NAV = {
   home: {
     label: 'Home',
     renderIcon: () => <KnightIcon size={20} className="desktop-nav-knight" />,
+  },
+  play: {
+    label: 'Play',
+    Icon: Bot,
   },
   import: {
     label: 'Import game',

@@ -119,3 +119,51 @@ it('terminates a failed engine and falls back for the rest of the review', async
   expect(terminate).toHaveBeenCalledOnce();
   expect(commands).toEqual(['uci']);
 });
+
+it('applies Skill Level and UCI_LimitStrength options and honors weakened bestmove', async () => {
+  vi.resetModules();
+  const commands: string[] = [];
+  class LimitedEngine {
+    onmessage!: (event: { data: string }) => void;
+    onerror!: (error: ErrorEvent) => void;
+    terminate = vi.fn();
+    postMessage(text: string) {
+      commands.push(text);
+      const emit = (data: string) => this.onmessage({ data });
+      if (text === 'uci') emit('uciok');
+      if (text === 'isready') emit('readyok');
+      if (!text.startsWith('go ')) return;
+      emit(info(4, 1, 'cp 28', 'e2e4'));
+      emit('bestmove b2b3');
+    }
+  }
+  const worker = {
+    location: { href: 'https://example.test/OpenChess/worker.js' },
+    postMessage: vi.fn(),
+    onmessage: null as null | ((event: unknown) => Promise<void>),
+  };
+  vi.stubGlobal('Worker', LimitedEngine);
+  vi.stubGlobal('self', worker);
+  await import('./worker');
+
+  const run = async (data: object) => {
+    await worker.onmessage!({
+      data: { fen: new Chess().fen(), depth: 4, budgetMs: 100, ...data },
+    });
+    return worker.postMessage.mock.lastCall![0].result as PositionEval;
+  };
+
+  const weak = await run({ skillLevel: 0 });
+  expect(commands).toContain('setoption name Skill Level value 0');
+  expect(weak.pv[0]).toBe('b2b3');
+
+  const elo = await run({ elo: 1600 });
+  expect(commands).toContain('setoption name UCI_LimitStrength value true');
+  expect(commands).toContain('setoption name UCI_Elo value 1600');
+  expect(elo.pv[0]).toBe('b2b3');
+
+  const full = await run({});
+  expect(commands).toContain('setoption name UCI_LimitStrength value false');
+  expect(commands).toContain('setoption name Skill Level value 20');
+  expect(full.pv[0]).toBe('e2e4');
+});

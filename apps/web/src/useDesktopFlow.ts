@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export type DesktopScreen = 'home' | 'summary' | 'guided';
+export type DesktopScreen = 'home' | 'play' | 'summary' | 'guided';
 type DesktopRoute = { screen: DesktopScreen; previous?: DesktopScreen };
 const home: DesktopRoute = { screen: 'home' };
 

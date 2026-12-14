@@ -288,10 +288,12 @@ self.onmessage = async (
     recommendation?: string;
     moves?: string[];
     startFen?: string;
+    skillLevel?: number;
+    elo?: number;
   }>,
 ) => {
   try {
-    const { fen, moves, startFen } = event.data;
+    const { fen, moves, startFen, skillLevel, elo } = event.data;
     const { chess, position, prior } = rootPosition(fen, startFen, moves);
     const requested = Number.isFinite(event.data.depth)
       ? Math.max(1, Math.min(20, Math.floor(event.data.depth!)))
@@ -318,6 +320,8 @@ self.onmessage = async (
           recommendation: event.data.recommendation,
           depth: requested,
           budget,
+          skillLevel,
+          elo,
         });
         const evidence = result.candidates;
         // Retain independent tactical checks for special labels. They never
@@ -375,10 +379,26 @@ self.onmessage = async (
     let defenses: NonNullable<PositionEval['candidates']>['defenses'];
     const scoreLine = (line: SearchLine) =>
       asWhite(line, chess, completedDepth);
+    const fallbackDepth =
+      typeof skillLevel === 'number' || typeof elo === 'number'
+        ? (() => {
+            const effectiveSkill =
+              typeof skillLevel === 'number' && Number.isFinite(skillLevel)
+                ? Math.max(0, Math.min(20, skillLevel))
+                : Math.max(0, Math.min(20, Math.round(((elo ?? 1500) - 800) / 70)));
+            return effectiveSkill <= 2
+              ? Math.min(requested, 1)
+              : effectiveSkill <= 6
+                ? Math.min(requested, 2)
+                : effectiveSkill <= 12
+                  ? Math.min(requested, 3)
+                  : requested;
+          })()
+        : requested;
     if (!roots.length) result.score = chess.isCheck() ? -MATE : 0;
     else if (chess.isDraw()) result.score = 0;
     else
-      for (let depth = 1; depth <= requested; depth++) {
+      for (let depth = 1; depth <= fallbackDepth; depth++) {
         try {
           // Seed both thresholds early, using only the last finished pass.
           const preferred = [result.pv, result.runnerUp?.pv];

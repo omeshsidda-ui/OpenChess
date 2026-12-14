@@ -1,4 +1,4 @@
-import { ChevronRight, Star, Timer } from 'lucide-react';
+import { Bot, ChevronRight, FileText, Star, Timer, Upload } from 'lucide-react';
 import type { ImportedGame, Provider } from '../data';
 import type { RecentGames } from '../useRecentGames';
 import { IMPORT_SOURCES, SAMPLE_GAMES } from './navConfig';
@@ -6,10 +6,25 @@ import { Piece } from './Piece';
 import { RecentList } from './RecentGames';
 import './library-shared.css';
 
+const MINI_BOT_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
+  ['r', 'b'], ['n', 'b'], ['b', 'b'], ['q', 'b'],
+  ['p', 'b'], ['p', 'b'], null, ['p', 'b'],
+  null, null, ['p', 'w'], null,
+  ['p', 'w'], ['p', 'w'], ['n', 'w'], ['q', 'w'],
+];
+
+const MINI_REVIEW_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
+  ['r', 'b'], null, ['b', 'b'], ['k', 'b'],
+  ['p', 'b'], ['p', 'b'], ['q', 'w'], null,
+  null, null, ['b', 'w'], null,
+  ['p', 'w'], ['p', 'w'], null, ['k', 'w'],
+];
+
 export function DesktopHome({
   recent,
   saved,
   resume,
+  onPlay,
   onResume,
   onImport,
   onProvider,
@@ -19,6 +34,7 @@ export function DesktopHome({
   recent: RecentGames;
   saved: ImportedGame[];
   resume: { id: string; ply: number } | null;
+  onPlay: () => void;
   onResume: (entry: ImportedGame | undefined, ply: number) => void;
   onImport: () => void;
   onProvider: (source: Provider) => void;
@@ -33,27 +49,101 @@ export function DesktopHome({
     <div className="desktop-home">
       <div className="desktop-home-top">
         <h1>Home</h1>
-        <button className="desktop-primary" onClick={onImport}>
-          Review a Game
+        <div className="desktop-home-actions">
+          <button className="desktop-secondary" onClick={onImport}>
+            <Upload size={16} aria-hidden="true" />
+            Import Game
+          </button>
+          <button className="desktop-primary" onClick={onPlay}>
+            <Bot size={17} aria-hidden="true" />
+            Play Bots
+          </button>
+        </div>
+      </div>
+
+      <div className="desktop-home-cards" aria-label="Quick actions">
+        <button className="desktop-preview-card" onClick={onPlay}>
+          <div className="desktop-preview-card-board" aria-hidden="true">
+            {MINI_BOT_BOARD.map((cell, i) => {
+              const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+              return (
+                <span
+                  key={i}
+                  className={`desktop-preview-sq${dark ? ' dark' : ''}`}
+                >
+                  {cell && <Piece type={cell[0]} color={cell[1]} />}
+                </span>
+              );
+            })}
+          </div>
+          <div className="desktop-preview-card-meta">
+            <strong>Play vs Bots</strong>
+            <span>6 levels · 800–2200 Elo</span>
+          </div>
+          <span className="desktop-preview-card-cta primary">
+            Play Bots
+            <ChevronRight size={15} aria-hidden="true" />
+          </span>
+        </button>
+
+        <button
+          className="desktop-preview-card"
+          onClick={() =>
+            canResume && resume ? onResume(resumable, resume.ply) : onDemo()
+          }
+        >
+          <div className="desktop-preview-card-board" aria-hidden="true">
+            {MINI_REVIEW_BOARD.map((cell, i) => {
+              const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+              return (
+                <span
+                  key={i}
+                  className={`desktop-preview-sq${dark ? ' dark' : ''}`}
+                >
+                  {cell && <Piece type={cell[0]} color={cell[1]} />}
+                </span>
+              );
+            })}
+          </div>
+          <div className="desktop-preview-card-meta">
+            <strong>{canResume ? 'Continue Review' : 'Game Review'}</strong>
+            <span>
+              {canResume && resumable
+                ? `${resumable.white} vs ${resumable.black}`
+                : 'Scholar’s Mate'}
+            </span>
+          </div>
+          <span className="desktop-preview-card-cta">
+            {canResume ? 'Resume Review' : 'Review Sample'}
+            <ChevronRight size={15} aria-hidden="true" />
+          </span>
+        </button>
+
+        <button className="desktop-preview-card" onClick={onImport}>
+          <div className="desktop-preview-card-board" aria-hidden="true">
+            {Array.from({ length: 16 }, (_, i) => {
+              const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+              return (
+                <span
+                  key={i}
+                  className={`desktop-preview-sq${dark ? ' dark' : ''}`}
+                >
+                  {i === 5 && <FileText size={20} />}
+                  {i === 10 && <Piece type="n" color="w" />}
+                </span>
+              );
+            })}
+          </div>
+          <div className="desktop-preview-card-meta">
+            <strong>Analyze Your Games</strong>
+            <span>Chess.com · Lichess · PGN</span>
+          </div>
+          <span className="desktop-preview-card-cta">
+            Import & Review
+            <ChevronRight size={15} aria-hidden="true" />
+          </span>
         </button>
       </div>
-      <button
-        className="oc-spotlight desktop-spotlight"
-        onClick={() =>
-          canResume && resume ? onResume(resumable, resume.ply) : onDemo()
-        }
-      >
-        <strong>{canResume ? 'Continue Review' : 'Game Review'}</strong>
-        <span>
-          {canResume && resumable
-            ? `${resumable.white} vs ${resumable.black}`
-            : 'Scholar’s Mate'}
-        </span>
-        <b>
-          {canResume ? 'Resume' : 'Try sample'}
-          <ChevronRight size={17} />
-        </b>
-      </button>
 
       <section aria-labelledby="desktop-import-title">
         <h2 id="desktop-import-title">Import Game</h2>
@@ -116,16 +206,14 @@ export function DesktopHome({
                     <span className="score" data-result={entry.result}>
                       {entry.result === '*' ? '—' : entry.result}
                     </span>
-                    <span className="review-star" aria-hidden="true">
-                      <Star size={20} fill="currentColor" />
-                    </span>
+                    <span className="desktop-review-pill">Review</span>
                   </button>
                 </div>
               ))}
             </div>
           ) : (
             <p className="desktop-empty-note">
-              Your imported games will appear here.
+              Your imported and bot games will appear here.
             </p>
           )}
         </section>

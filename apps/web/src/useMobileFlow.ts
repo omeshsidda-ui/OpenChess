@@ -1,7 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
-export type LibraryPage = 'games' | 'history' | 'settings' | 'board' | 'about';
-type Screen = LibraryPage | 'summary' | 'guided';
+export type LibraryPage =
+  | 'games'
+  | 'play'
+  | 'history'
+  | 'settings'
+  | 'board'
+  | 'about';
+type Screen = LibraryPage | 'play-live' | 'summary' | 'guided';
 type Overlay = 'options' | 'skills' | 'import' | 'more' | 'moves' | 'retry' | 'line';
 interface Route {
   screen: Screen;

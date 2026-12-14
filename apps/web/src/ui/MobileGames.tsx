@@ -34,6 +34,7 @@ import {
   MOBILE_TABS,
   SAMPLE_GAMES,
 } from './navConfig';
+import { PlayBotsSetup, type BotGameControl } from './PlayBotsSetup';
 import wordmark from './openchess-wordmark.webp';
 import './mobile-games.css';
 
@@ -41,6 +42,8 @@ type Props = {
   boardSounds: BoardSoundsControl;
   recent: RecentGames;
   page: LibraryPage;
+  botGame: BotGameControl;
+  onStartBotGame(): void;
   options?: ImportedGame;
   onOptions(gameId: string): void;
   onDelete(gameId: string): Promise<void>;
@@ -64,6 +67,7 @@ const licenses = import.meta.env.DEV
   ? project + '/blob/main/THIRD_PARTY_NOTICES.md'
   : import.meta.env.BASE_URL + 'THIRD_PARTY_LICENSES.txt';
 const titles = {
+  play: 'Play Bots',
   history: 'Game History',
   settings: 'Settings',
   board: 'Board',
@@ -329,6 +333,7 @@ export function MobileGames(p: Props) {
             onChange={(e) => setFilter(e.target.value)}
           >
             <option value="all">All games</option>
+            <option value="bot">vs Bots</option>
             <option value="paste">PGN / FEN</option>
             <option value="chess.com">Chess.com</option>
             <option value="lichess">Lichess</option>
@@ -426,6 +431,15 @@ export function MobileGames(p: Props) {
           )}
         </div>
       )}
+      {page === 'play' && (
+        <div className="mobile-play-setup-wrap">
+          <PlayBotsSetup
+            botGame={p.botGame}
+            variant="mobile"
+            onStart={p.onStartBotGame}
+          />
+        </div>
+      )}
       {page === 'settings' && (
         <>
           <RecentList {...p} manageOnly />
@@ -499,7 +513,20 @@ export function MobileGames(p: Props) {
         </>
       )}
       <footer className="library-footer">
-        {(home || history) && (
+        {home && (
+          <div className="library-footer-cta">
+            <button className="review-game" onClick={() => onPage('play')}>
+              Play
+            </button>
+            <button
+              className="review-game-secondary"
+              onClick={() => onImport()}
+            >
+              Review a Game
+            </button>
+          </div>
+        )}
+        {history && (
           <button className="review-game" onClick={() => onImport()}>
             Review a Game
           </button>

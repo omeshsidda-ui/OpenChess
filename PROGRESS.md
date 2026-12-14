@@ -4,6 +4,7 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Done
 
+- **Play vs. Bots** shipped on `feat/play-vs-bots` with 6 Stockfish 19 Lite bot presets (800–2200 Elo) using the CC0 opening index, `400–700ms` move delay, non-drifting clocks (`untimed`, `3+2`, `5+0`, `10+0`), Friendly/Challenge modes, strict cancellation, CC0 board sounds, IndexedDB PGN saving, and Game Over → Review handoff across Desktop and Mobile.
 - Desktop Home, Summary, and Guided Review now share Mobile's navigation/icon config, coach speech bubble, evaluation chart, player/accuracy comparison, move-grade badges, and tactile button tokens while preserving Desktop's 3-column fixed-board stage and Mobile's fixed geometry.
 - Desktop Home and Game Review share a sidebar. The board stays fixed beside scrollable Summary and Guided cards. The layout passed manual preview review and Chromium checks.
 - OpenChess branding shipped after manual testing on a physical iPhone. It includes the knight and wordmark on Home and desktop, plus browser and home-screen icons.

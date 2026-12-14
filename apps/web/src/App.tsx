@@ -30,9 +30,11 @@ import { RecentList } from './ui/RecentGames';
 import { DesktopHome } from './ui/DesktopHome';
 import { useDesktopFlow } from './useDesktopFlow';
 import { MobileGames } from './ui/MobileGames';
+import { MobilePlayLive } from './ui/MobilePlay';
 import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
 import { MobileSheet } from './ui/MobileSheet';
+import { useBotGame } from './useBotGame';
 import { useSkills } from './useSkills';
 import { useMobileFlow } from './useMobileFlow';
 import {
@@ -217,6 +219,13 @@ export default function App() {
     [finished, openingLookup, nodes, report, tree.tags, analysis.evaluations],
   );
   const [showTakeaways, setShowTakeaways] = useState(false);
+  const openRef = useRef<
+    ((pgn: string, entry?: ImportedGame) => void) | undefined
+  >(undefined);
+  const botGame = useBotGame({
+    sounds,
+    onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
+  });
   const root = tree.nodes[tree.rootId];
   const current = tree.nodes[currentId] ?? root;
   const skills = useSkills({
@@ -296,7 +305,9 @@ export default function App() {
     const profile = recent.feeds.find((feed) => feed.source === entry?.source);
     setFlipped(
       shared?.flipped ??
-        Boolean(entry && playerColor(entry, profile?.username) === 'black'),
+        (entry?.source === 'bot'
+          ? entry.black === 'You'
+          : Boolean(entry && playerColor(entry, profile?.username) === 'black')),
     );
     setLineReplay(exploration);
     setCurrentId(selected.id);
@@ -330,9 +341,10 @@ export default function App() {
       flow.visit(
         { screen: clearHash ? 'summary' : 'guided' },
         clearHash &&
-          ['import', 'options'].includes(
-            history.state?.openChessScreen?.overlay,
-          ),
+          (flow.route.screen === 'play-live' ||
+            ['import', 'options'].includes(
+              history.state?.openChessScreen?.overlay,
+            )),
       );
       if (shared) flow.visit({ screen: 'guided', overlay: 'line' });
     } else {
@@ -379,7 +391,9 @@ export default function App() {
             analysis.restore(cached);
           } else if (
             activeGame.current === id &&
-            (profile || window.matchMedia('(max-width: 680px)').matches)
+            (profile ||
+              entry?.source === 'bot' ||
+              window.matchMedia('(max-width: 680px)').matches)
           ) {
             queueAnalysis(id);
           }
@@ -387,12 +401,15 @@ export default function App() {
         .catch(() => {
           if (
             activeGame.current === id &&
-            (profile || window.matchMedia('(max-width: 680px)').matches)
+            (profile ||
+              entry?.source === 'bot' ||
+              window.matchMedia('(max-width: 680px)').matches)
           )
             queueAnalysis(id);
         });
     }
   }
+  openRef.current = open;
 
   useEffect(() => {
     function loadHash() {
@@ -1037,6 +1054,15 @@ export default function App() {
     if (retry) exitRetry();
   }, [flow.mobile, desktop.screen, retry, lineReplay]);
 
+  useEffect(() => {
+    const inLivePlay = flow.mobile
+      ? flow.route.screen === 'play-live'
+      : desktop.screen === 'play';
+    if (!inLivePlay && botGame.status !== 'setup') {
+      botGame.leavePlay();
+    }
+  }, [flow.mobile, flow.route.screen, desktop.screen, botGame.status, botGame.leavePlay]);
+
   const more = () => flow.visit({ screen: flow.route.screen, overlay: 'more' });
   return (
     <CoachProvider
@@ -1054,12 +1080,18 @@ export default function App() {
           screen={desktop.screen}
           gameId={game.id}
           importOpen={isImportOpen}
+          botGame={botGame}
           onHome={() => desktop.visit('home')}
+          onPlay={() => desktop.visit('play')}
           onReview={() => {
-            if (desktop.screen === 'home') desktop.visit('summary');
+            if (desktop.screen === 'home' || desktop.screen === 'play')
+              desktop.visit('summary');
           }}
           onBack={() => {
-            if (lineReplay) closeCoachingLine();
+            if (desktop.screen === 'play') {
+              if (botGame.status !== 'setup') botGame.leavePlay();
+              else desktop.back('home');
+            } else if (lineReplay) closeCoachingLine();
             else if (retry) exitRetry();
             else desktop.back(desktop.screen === 'guided' ? 'summary' : 'home');
           }}
@@ -1068,12 +1100,16 @@ export default function App() {
           onNextKey={() => (nextKey ? navigate(nextKey.id) : finishReview())}
           hasNextKey={Boolean(nextKey)}
           showTakeaways={showTakeaways}
-          onFlip={() => setFlipped((value) => !value)}
+          onFlip={() => {
+            if (desktop.screen === 'play') botGame.flipBoard();
+            else setFlipped((value) => !value);
+          }}
           home={
             <DesktopHome
               recent={recent}
               saved={saved}
               resume={resume}
+              onPlay={() => desktop.visit('play')}
               onResume={(entry, ply) =>
                 open(entry?.pgn ?? demoPgn, entry, ply, 'resume')
               }
@@ -1096,11 +1132,23 @@ export default function App() {
             />
           )}
         />
+      ) : flow.route.screen === 'play-live' ? (
+        <MobilePlayLive
+          botGame={botGame}
+          boardSounds={sounds}
+          theme={theme}
+          onBack={() => {
+            botGame.leavePlay();
+            flow.back('play');
+          }}
+        />
       ) : flow.route.screen !== 'summary' && flow.route.screen !== 'guided' ? (
         <MobileGames
           boardSounds={sounds}
           recent={recent}
           page={flow.route.screen}
+          botGame={botGame}
+          onStartBotGame={() => flow.visit({ screen: 'play-live' })}
           options={
             flow.route.overlay === 'options'
               ? saved.find((entry) => entry.id === flow.route.gameId)

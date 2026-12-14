@@ -31,6 +31,7 @@ const pgn =
   try {
     await require('./recent.cjs')(browser, base, false);
     await require('./board-sounds.cjs')(browser, base, false);
+    await require('./play-bots.cjs').playDesktop(browser, base);
     await page.goto(base);
     await page.getByRole('heading', { name: 'Home' }).waitFor();
     await button('Scholar’s Mate').click();
