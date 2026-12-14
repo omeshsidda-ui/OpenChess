@@ -1,15 +1,32 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDown,
   ArrowLeft,
   BookOpen,
+  Calendar,
   Check,
   ChevronRight,
+  Flame,
+  History,
   List,
   Swords,
+  Target,
+  Wind,
+  X,
 } from 'lucide-react';
-import type { PuzzleTier } from '../puzzles';
+import { PUZZLE_TIERS, type PuzzleTier } from '../puzzles';
 import type { PuzzlesControl } from '../usePuzzles';
 import { CoachAvatar } from './Coach';
+import {
+  CANVAS_HEIGHT,
+  IsometricGroundSvg,
+  IsometricTileSvg,
+  PuzzlePathCloudsSvg,
+  PuzzlePathScenerySvg,
+  buildNextTierNodes,
+  buildPathNodes,
+  getGroundPalette,
+} from './PuzzlePathScenery';
 import { KnightIcon } from './navConfig';
 
 export function TierBadge({
@@ -21,7 +38,7 @@ export function TierBadge({
   level?: number;
   size?: 'sm' | 'md' | 'lg';
 }) {
-  const dim = size === 'sm' ? 24 : size === 'lg' ? 40 : 30;
+  const dim = size === 'sm' ? 28 : size === 'lg' ? 42 : 34;
   return (
     <span
       className={`puzzle-tier-badge tier-${tier.id} size-${size}`}
@@ -36,28 +53,44 @@ export function TierBadge({
       <svg
         width={dim}
         height={dim}
-        viewBox="0 0 36 36"
+        viewBox="0 0 38 36"
         aria-hidden="true"
         className="puzzle-tier-emblem"
       >
+        {/* 3D isometric puzzle-crest base shadow & edge */}
         <path
-          d="M18 3L31 10v11c0 7.2-5.4 11.4-13 13-7.6-1.6-13-5.8-13-13V10L18 3z"
-          fill={tier.accent}
-          stroke={tier.accentLight}
-          strokeWidth="2.2"
+          d="M19 6 L33 14.5 Q35 16 33 17.5 L19 26 Q17 27 15 26 L5 17.5 Q3 16 5 14.5 L15 6 Q17 5 19 6 Z"
+          fill="#2d1a0b"
+          opacity="0.45"
+          transform="translate(0, 5.5)"
         />
         <path
-          d="M18 6.5L27.5 11.7v8.8c0 5.3-3.9 8.5-9.5 9.9-5.6-1.4-9.5-4.6-9.5-9.9v-8.8L18 6.5z"
+          d="M5 15 L5 20.5 Q5 22 7 23 L17 29.5 Q19 30.5 21 29.5 L31 23 Q33 22 33 20.5 L33 15 L19 24 Z"
+          fill={tier.accent}
+          filter="brightness(0.68)"
+        />
+        {/* Isometric top puzzle-diamond face with puzzle-tab */}
+        <path
+          d="M19 4.5 L24 7.5 Q27 6 28.5 8 Q29.5 10 28 11.5 L33 14.5 Q35 16 33 17.5 L21 24.5 Q19 25.5 17 24.5 L5 17.5 Q3 16 5 14.5 L11 11 Q9.5 9 11 7.5 Q13 6 15 7.5 Z"
           fill={tier.accentLight}
-          opacity="0.26"
+          stroke={tier.accent}
+          strokeWidth="1.6"
+        />
+        <path
+          d="M19 7 L29.5 13.5 L19 20 L8.5 13.5 Z"
+          fill={tier.accent}
+          opacity="0.32"
         />
         {level !== undefined && (
           <text
-            x="18"
-            y="22.5"
+            x="19"
+            y="18.2"
             textAnchor="middle"
             fill="#ffffff"
-            fontSize="13"
+            stroke="#2a1608"
+            strokeWidth="2.4"
+            paintOrder="stroke"
+            fontSize="12.5"
             fontWeight="900"
             fontFamily="var(--font-ui)"
           >
@@ -67,19 +100,6 @@ export function TierBadge({
       </svg>
     </span>
   );
-}
-
-const PATH_X_OFFSETS = [
-  66, 54, 38, 27, 29, 44, 60, 71, 66, 51, 35, 26, 32, 49, 64, 72, 60, 42, 30,
-  50,
-];
-
-function nodeCoords(index: number, total: number): { x: number; y: number } {
-  // Bottom-up progression: node 1 near bottom, node 20 near top
-  const yStep = 100 / (total + 1);
-  const y = 93 - index * yStep * 0.9;
-  const x = PATH_X_OFFSETS[index % PATH_X_OFFSETS.length];
-  return { x, y };
 }
 
 export function PuzzlePathView({
@@ -104,40 +124,158 @@ export function PuzzlePathView({
     totalPoints,
   } = pathProgress;
 
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const activeNodeRef = useRef<HTMLButtonElement | null>(null);
+  const [showReturnBtn, setShowReturnBtn] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const nodes = useMemo(() => buildPathNodes(tier.levels), [tier.levels]);
+  const nextNodes = useMemo(() => buildNextTierNodes(12), []);
+  const previewTier = nextTier ?? PUZZLE_TIERS[0];
+  const groundPal = getGroundPalette(tier.id, theme);
+
+  const updateReturnButton = useCallback(() => {
+    const scroller = scrollRef.current;
+    const active = activeNodeRef.current;
+    if (!scroller || !active) {
+      setShowReturnBtn(false);
+      return;
+    }
+    const nodeTop = active.offsetTop;
+    const nodeBottom = nodeTop + active.offsetHeight;
+    const viewTop = scroller.scrollTop;
+    const viewBottom = viewTop + scroller.clientHeight;
+    const offscreen = nodeTop < viewTop + 72 || nodeBottom > viewBottom - 88;
+    setShowReturnBtn(offscreen);
+  }, []);
 
   useEffect(() => {
     const node = activeNodeRef.current;
-    if (node && typeof node.scrollIntoView === 'function') {
+    const scroller = scrollRef.current;
+    if (node && scroller) {
+      const targetTop =
+        node.offsetTop - scroller.clientHeight * 0.62 + node.offsetHeight / 2;
+      scroller.scrollTop = Math.max(0, targetTop);
+    } else if (node && typeof node.scrollIntoView === 'function') {
       node.scrollIntoView({
         block: 'center',
         behavior: 'instant' as ScrollBehavior,
       });
     }
-  }, [level, tier.id]);
+    const id = requestAnimationFrame(updateReturnButton);
+    return () => cancelAnimationFrame(id);
+  }, [level, tier.id, updateReturnButton]);
 
-  const nodes = Array.from({ length: tier.levels }, (_, idx) => {
-    const lvl = idx + 1;
-    const coords = nodeCoords(idx, tier.levels);
-    return { lvl, ...coords };
-  });
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen]);
 
-  const svgPoints = nodes
-    .map((n, i) => {
-      if (i === 0) return `M ${n.x} ${n.y}`;
-      const prev = nodes[i - 1];
-      const cy = (prev.y + n.y) / 2;
-      return `C ${prev.x} ${cy}, ${n.x} ${cy}, ${n.x} ${n.y}`;
-    })
-    .join(' ');
+  const scrollToCurrent = () => {
+    const node = activeNodeRef.current;
+    const scroller = scrollRef.current;
+    if (node && scroller) {
+      const targetTop =
+        node.offsetTop - scroller.clientHeight * 0.62 + node.offsetHeight / 2;
+      scroller.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: 'smooth',
+      });
+    }
+  };
 
   const coachMessage =
     puzzles.levelUpBanner ?? 'Ready to sharpen your tactics?';
+
+  const accuracy =
+    stats.attemptedCount > 0
+      ? Math.round((stats.solvedCount / stats.attemptedCount) * 100)
+      : null;
+
+  const progressPct = Math.max(4, Math.min(100, Math.round(levelProgress * 100)));
+
+  const drawerItems = [
+    {
+      id: 'daily',
+      label: 'Daily Puzzle',
+      tone: 'tone-daily',
+      icon: <Calendar size={19} aria-hidden="true" />,
+      badge: puzzles.dailySolvedToday ? 'Solved' : undefined,
+      onClick: () => {
+        setDrawerOpen(false);
+        void puzzles.launchMode('daily');
+      },
+    },
+    {
+      id: 'rated',
+      label: 'Healthy Mix (Rated)',
+      tone: 'tone-rated',
+      icon: <Target size={19} aria-hidden="true" />,
+      badge: `${stats.rating}`,
+      onClick: () => {
+        setDrawerOpen(false);
+        void puzzles.launchMode('rated');
+      },
+    },
+    {
+      id: 'streak',
+      label: 'Puzzle Streak',
+      tone: 'tone-streak',
+      icon: <Flame size={19} aria-hidden="true" />,
+      badge: stats.bestStreakRun > 0 ? `Best ${stats.bestStreakRun}` : undefined,
+      onClick: () => {
+        setDrawerOpen(false);
+        void puzzles.launchMode('streak');
+      },
+    },
+    {
+      id: 'storm',
+      label: 'Puzzle Storm',
+      tone: 'tone-storm',
+      icon: <Wind size={19} aria-hidden="true" />,
+      badge: stats.bestStormScore > 0 ? `Best ${stats.bestStormScore}` : undefined,
+      onClick: () => {
+        setDrawerOpen(false);
+        void puzzles.launchMode('storm');
+      },
+    },
+    {
+      id: 'themes',
+      label: 'Puzzle Themes',
+      tone: 'tone-themes',
+      icon: <BookOpen size={19} aria-hidden="true" />,
+      onClick: () => {
+        setDrawerOpen(false);
+        puzzles.setView('themes');
+      },
+    },
+    {
+      id: 'history',
+      label: 'Puzzle History',
+      tone: 'tone-history',
+      icon: <History size={19} aria-hidden="true" />,
+      badge: accuracy !== null ? `${accuracy}%` : undefined,
+      onClick: () => {
+        setDrawerOpen(false);
+        puzzles.setView('history');
+      },
+    },
+  ];
 
   return (
     <div
       className={`puzzle-path-root puzzle-path-${variant} ${theme}`}
       data-tier={tier.id}
+      style={
+        {
+          '--path-scrim-mid': groundPal.scrimTop,
+          '--path-scrim-end': groundPal.scrimBottom,
+        } as React.CSSProperties
+      }
     >
       <header className="puzzle-path-header">
         {variant === 'desktop' && onBack ? (
@@ -150,20 +288,17 @@ export function PuzzlePathView({
             <ArrowLeft size={18} />
           </button>
         ) : (
-          <div className="puzzle-path-header-tier">
-            <TierBadge tier={tier} level={level} size="sm" />
-            <span className="puzzle-path-tier-name">{tier.name}</span>
-          </div>
+          <span className="puzzle-path-header-balance" aria-hidden="true" />
         )}
 
         <div className="puzzle-path-title-group">
-          {variant === 'desktop' && (
-            <TierBadge tier={tier} level={level} size="sm" />
-          )}
+          <TierBadge tier={tier} level={level} size="sm" />
           <h1>Puzzles</h1>
-          <span className="puzzle-path-level-pill">
-            {tier.name} · Lv {level}/{tier.levels}
-          </span>
+          {variant === 'desktop' && (
+            <span className="puzzle-path-level-pill">
+              {tier.name} · Lv {level}/{tier.levels}
+            </span>
+          )}
         </div>
 
         <span className="puzzle-path-header-balance" aria-hidden="true" />
@@ -171,119 +306,209 @@ export function PuzzlePathView({
 
       <div className="puzzle-path-body">
         <div className="puzzle-path-stage">
-          <section className="guided-coach puzzle-path-coach">
-            <CoachAvatar />
-            <div className="coach-bubble puzzle-path-bubble">
-              <p>{coachMessage}</p>
-            </div>
-          </section>
+          <div className="puzzle-path-world">
+            <section className="guided-coach puzzle-path-coach">
+              <CoachAvatar />
+              <div className="coach-bubble puzzle-path-bubble">
+                <p>{coachMessage}</p>
+              </div>
+            </section>
 
-          <div
-            className="puzzle-path-trail-scroll"
-            aria-label={`${tier.name} tier puzzle path`}
-          >
-            <div className="puzzle-path-canvas">
-              <svg
-                className="puzzle-path-guide"
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
+            <div
+              ref={scrollRef}
+              className="puzzle-path-trail-scroll"
+              aria-label={`${tier.name} tier puzzle path`}
+              onScroll={updateReturnButton}
+            >
+              <div
+                className="puzzle-path-canvas"
+                style={{ height: `${CANVAS_HEIGHT}px` }}
               >
-                <path
-                  d={svgPoints}
-                  fill="none"
-                  stroke="rgba(255, 255, 255, 0.24)"
-                  strokeWidth="0.95"
-                  strokeLinecap="round"
-                  strokeDasharray="0.9 2.6"
+                <IsometricGroundSvg
+                  tier={tier}
+                  nextTier={nextTier}
+                  theme={theme}
                 />
-              </svg>
 
-              {nodes.map((node) => {
-                const isCurrent = node.lvl === level;
-                const isCompleted = node.lvl < level;
-                return (
-                  <button
-                    key={node.lvl}
-                    ref={isCurrent ? activeNodeRef : undefined}
-                    type="button"
-                    className={`puzzle-stone tier-${tier.id}${isCurrent ? ' current' : ''}${isCompleted ? ' completed' : ''}`}
+                <PuzzlePathScenerySvg />
+
+                {nextNodes.map((node) => (
+                  <div
+                    key={`next-${node.lvl}`}
+                    className="puzzle-next-stone"
                     style={{
-                      left: `${node.x}%`,
-                      top: `${node.y}%`,
+                      left: `calc(50% + ${node.x}px)`,
+                      top: `${node.y}px`,
                     }}
-                    aria-label={
-                      isCurrent
-                        ? `Current level ${node.lvl}, ${tier.name} tier — Solve puzzle`
-                        : `Level ${node.lvl}`
-                    }
-                    aria-current={isCurrent ? 'step' : undefined}
-                    onClick={() => void puzzles.launchMode('path')}
+                    aria-hidden="true"
                   >
-                    <span className="puzzle-stone-cap">
-                      {isCurrent ? (
-                        <span className="puzzle-stone-knight" aria-hidden="true">
-                          <KnightIcon size={30} className="puzzle-knight-img" />
-                        </span>
-                      ) : isCompleted ? (
-                        <Check size={15} strokeWidth={3} aria-hidden="true" />
-                      ) : (
-                        node.lvl
-                      )}
-                    </span>
-                    {isCurrent && (
-                      <span className="puzzle-stone-lv-tag" aria-hidden="true">
-                        {node.lvl}
+                    <IsometricTileSvg
+                      tierId={previewTier.id}
+                      isDarkChecker={node.lvl % 2 === 0}
+                      isPreview
+                    />
+                    <span className="puzzle-next-stone-num">{node.lvl}</span>
+                  </div>
+                ))}
+
+                {nodes.map((node) => {
+                  const isCurrent = node.lvl === level;
+                  const isCompleted = node.lvl < level;
+                  return (
+                    <button
+                      key={node.lvl}
+                      ref={isCurrent ? activeNodeRef : undefined}
+                      type="button"
+                      className={`puzzle-stone tier-${tier.id}${isCurrent ? ' current' : ''}${isCompleted ? ' completed' : ''}`}
+                      style={{
+                        left: `calc(50% + ${node.x}px)`,
+                        top: `${node.y}px`,
+                      }}
+                      aria-label={
+                        isCurrent
+                          ? `Current level ${node.lvl}, ${tier.name} tier — Solve puzzle`
+                          : `Level ${node.lvl}`
+                      }
+                      aria-current={isCurrent ? 'step' : undefined}
+                      onClick={() => void puzzles.launchMode('path')}
+                    >
+                      <IsometricTileSvg
+                        tierId={tier.id}
+                        isDarkChecker={node.lvl % 2 === 0}
+                        isCurrent={isCurrent}
+                        isCompleted={isCompleted}
+                      />
+                      <span className="puzzle-stone-face">
+                        {isCurrent ? (
+                          <span className="puzzle-stone-knight" aria-hidden="true">
+                            <KnightIcon
+                              size={36}
+                              className="puzzle-knight-img"
+                            />
+                          </span>
+                        ) : (
+                          <span className="puzzle-stone-num">{node.lvl}</span>
+                        )}
                       </span>
-                    )}
-                  </button>
-                );
-              })}
+                      {isCompleted && (
+                        <span className="puzzle-stone-check" aria-hidden="true">
+                          <Check size={11} strokeWidth={3.5} />
+                        </span>
+                      )}
+                      {isCurrent && (
+                        <span className="puzzle-stone-lv-tag" aria-hidden="true">
+                          {node.lvl}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+
+                <PuzzlePathCloudsSvg />
+              </div>
             </div>
+
+            {showReturnBtn && !drawerOpen && (
+              <button
+                type="button"
+                className="puzzle-scroll-return-btn"
+                aria-label="Scroll to current level"
+                onClick={scrollToCurrent}
+              >
+                <ArrowDown size={20} strokeWidth={2.6} aria-hidden="true" />
+              </button>
+            )}
+
+            {!drawerOpen && (
+              <div className="puzzle-xp-scrim" aria-label="Puzzle points progress">
+                <div className="puzzle-xp-hud">
+                  <div className="puzzle-xp-left">
+                    <span
+                      className="puzzle-xp-points"
+                      data-testid="puzzle-points"
+                      title={`${totalPoints} total points · ${levelPoints}/${levelPointsRequired} to next level`}
+                    >
+                      <strong>{totalPoints}</strong>
+                    </span>
+                    <div
+                      className="puzzle-xp-bar"
+                      role="progressbar"
+                      aria-valuenow={progressPct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`${levelPoints} of ${levelPointsRequired} points to next level`}
+                    >
+                      <div
+                        className="puzzle-xp-fill"
+                        style={{ width: `${progressPct}%` }}
+                      />
+                    </div>
+                  </div>
+                  <TierBadge
+                    tier={nextTier ?? tier}
+                    level={nextTier ? pathProgress.tierIndex + 2 : tier.levels}
+                    size="sm"
+                  />
+                </div>
+              </div>
+            )}
+
+            {drawerOpen && (
+              <div
+                className="puzzle-path-drawer-backdrop"
+                onClick={() => setDrawerOpen(false)}
+              >
+                <nav
+                  className="puzzle-path-drawer"
+                  aria-label="Puzzle modes"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {drawerItems.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="puzzle-drawer-item"
+                      onClick={item.onClick}
+                    >
+                      <span
+                        className={`puzzle-drawer-icon ${item.tone}`}
+                        aria-hidden="true"
+                      >
+                        {item.icon}
+                      </span>
+                      <span className="puzzle-drawer-label">{item.label}</span>
+                      {item.badge && (
+                        <span className="puzzle-drawer-badge">{item.badge}</span>
+                      )}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+            )}
           </div>
 
           <div className="puzzle-path-bottom">
-            <div className="puzzle-xp-hud" aria-label="Puzzle points progress">
-              <div className="puzzle-xp-meta">
-                <TierBadge tier={tier} level={level} size="sm" />
-                <span className="puzzle-xp-points" data-testid="puzzle-points">
-                  <strong>{totalPoints}</strong> pts
-                </span>
-                <span className="puzzle-xp-next-label">
-                  {levelPoints}/{levelPointsRequired} to Lv{' '}
-                  {level < tier.levels ? level + 1 : 1}
-                </span>
-                {nextTier && <TierBadge tier={nextTier} size="sm" />}
-              </div>
-              <div
-                className="puzzle-xp-bar"
-                role="progressbar"
-                aria-valuenow={Math.round(levelProgress * 100)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className="puzzle-xp-fill"
-                  style={{
-                    width: `${Math.max(6, Math.round(levelProgress * 100))}%`,
-                  }}
-                />
-              </div>
-            </div>
-
             <div className="puzzle-path-cta-row">
               <button
                 type="button"
-                className="puzzle-path-list-btn"
-                aria-label="Browse"
-                onClick={() => puzzles.setView('browse')}
+                className={`puzzle-path-list-btn${drawerOpen ? ' is-open' : ''}`}
+                aria-label={drawerOpen ? 'Close' : 'Browse'}
+                aria-expanded={drawerOpen}
+                onClick={() => setDrawerOpen((prev) => !prev)}
               >
-                <List size={21} aria-hidden="true" />
+                {drawerOpen ? (
+                  <X size={22} strokeWidth={2.7} aria-hidden="true" />
+                ) : (
+                  <List size={22} aria-hidden="true" />
+                )}
               </button>
               <button
                 type="button"
                 className="puzzle-path-solve-btn"
-                onClick={() => void puzzles.launchMode('path')}
+                onClick={() => {
+                  setDrawerOpen(false);
+                  void puzzles.launchMode('path');
+                }}
               >
                 <Swords size={19} aria-hidden="true" />
                 <span>Solve Puzzles</span>

@@ -171,24 +171,40 @@ async function checkPuzzlesDesktop(browser, base) {
     await page.screenshot({ path: `${out}/desktop-puzzle-path-light-1280x720.png` });
     await page.locator('.theme-btn').click();
 
-    // Open bottom-left Browse -> Lichess-style Trainer Menu
+    // Verify locked next-tier preview tiles do not alter .puzzle-stone count
+    assert.equal(
+      await page.locator('.puzzle-next-stone').count(),
+      12,
+      '12 next-tier preview tiles rendered',
+    );
+
+    // Scroll to top -> verify floating return button appears and returns to Knight tile
+    await page.locator('.puzzle-path-trail-scroll').evaluate((el) => {
+      el.scrollTop = 0;
+      el.dispatchEvent(new Event('scroll'));
+    });
+    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).click();
+    await page.waitForTimeout(350);
+
+    // Open bottom-left Browse -> in-place Quick Mode Drawer (≡ morphs to ✕)
     await page.getByRole('button', { name: 'Browse', exact: true }).click();
-    await page.locator('.puzzle-browse-desktop').waitFor();
-    await page.getByRole('button', { name: /Puzzle Themes/ }).waitFor();
-    await page.getByRole('button', { name: /Puzzle Streak/ }).waitFor();
-    await page.getByRole('button', { name: /Puzzle Storm/ }).waitFor();
-    await page.getByRole('button', { name: /Puzzle History/ }).waitFor();
+    await page.locator('.puzzle-path-drawer').waitFor();
+    await page.getByRole('button', { name: 'Close', exact: true }).waitFor();
     await page.getByRole('button', { name: /Daily Puzzle/ }).waitFor();
     await page.getByRole('button', { name: /Healthy Mix/ }).waitFor();
-    await page.locator('.puzzle-mini-board .piece').first().waitFor();
+    await page.getByRole('button', { name: /Puzzle Streak/ }).waitFor();
+    await page.getByRole('button', { name: /Puzzle Storm/ }).waitFor();
+    await page.getByRole('button', { name: /Puzzle Themes/ }).waitFor();
+    await page.getByRole('button', { name: /Puzzle History/ }).waitFor();
 
-    // Capture Browse Menu dark & light
-    await page.screenshot({ path: `${out}/desktop-puzzle-browse-dark-1280x720.png` });
+    // Capture Quick Mode Drawer dark & light
+    await page.screenshot({ path: `${out}/desktop-puzzle-drawer-dark-1280x720.png` });
     await page.locator('.theme-btn').click();
-    await page.screenshot({ path: `${out}/desktop-puzzle-browse-light-1280x720.png` });
+    await page.screenshot({ path: `${out}/desktop-puzzle-drawer-light-1280x720.png` });
     await page.locator('.theme-btn').click();
 
-    // Launch Puzzle Storm and capture dark & light
+    // Launch Puzzle Storm from drawer and capture dark & light
     await page.getByRole('button', { name: /Puzzle Storm/ }).click();
     await page.getByTestId('storm-clock').waitFor();
     await page.waitForFunction(
@@ -203,6 +219,8 @@ async function checkPuzzlesDesktop(browser, base) {
     await page.locator('.theme-btn').click();
     await page.getByRole('button', { name: 'End Storm', exact: true }).click();
     await page.locator('.puzzle-browse-desktop').waitFor();
+    await page.locator('.puzzle-mini-board .piece').first().waitFor();
+    await page.screenshot({ path: `${out}/desktop-puzzle-browse-dark-1280x720.png` });
 
     // Return to Path and tap Solve Puzzles
     await page.getByRole('button', { name: /Path/, exact: false }).first().click();
@@ -398,23 +416,45 @@ async function checkPuzzlesMobile(browser, base) {
     });
     assert.deepEqual(puzzleNavStyle, homeNavStyle, 'Mobile Puzzle Path bottom nav matches Home');
 
-    // Capture Mobile Puzzle Path dark & light
+    // Capture Mobile Puzzle Path dark & light (trail bottom)
+    await page.waitForFunction(() => document.querySelectorAll('.puzzle-stone').length === 20);
+    assert.equal(await page.locator('.puzzle-next-stone').count(), 12, 'mobile 12 next-tier preview tiles');
     await page.screenshot({ path: `${out}/mobile-puzzle-path-dark-390x844.png` });
     await toggleMobileTheme(page, 'light');
     await page.screenshot({ path: `${out}/mobile-puzzle-path-light-390x844.png` });
     await toggleMobileTheme(page, 'dark');
 
-    // Tap bottom-left Browse -> Lichess-style Trainer Menu
-    await page.getByRole('button', { name: 'Browse', exact: true }).tap();
-    await page.locator('.puzzle-browse-mobile').waitFor();
-    await page.getByRole('button', { name: /Puzzle History/ }).waitFor();
-    await page.locator('.puzzle-mini-board .piece').first().waitFor();
-    await page.screenshot({ path: `${out}/mobile-puzzle-browse-dark-390x844.png` });
+    // Scroll up to next-tier cloud horizon -> verify ↓ button appears & capture dark/light
+    await page.locator('.puzzle-path-trail-scroll').evaluate((el) => {
+      el.scrollTop = 180;
+      el.dispatchEvent(new Event('scroll'));
+    });
+    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).waitFor();
+    await page.screenshot({ path: `${out}/mobile-puzzle-path-clouds-dark-390x844.png` });
     await toggleMobileTheme(page, 'light');
-    await page.screenshot({ path: `${out}/mobile-puzzle-browse-light-390x844.png` });
+    await page.screenshot({ path: `${out}/mobile-puzzle-path-clouds-light-390x844.png` });
     await toggleMobileTheme(page, 'dark');
 
-    // Launch Puzzle Storm on Mobile -> capture dark & light -> check fixed board
+    // Tap ↓ quick-scroll button to return to active Knight tile
+    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).tap();
+    await page.waitForTimeout(350);
+
+    // Tap bottom-left Browse (≡) -> in-place Quick Mode Drawer (≡ morphs to ✕)
+    await page.getByRole('button', { name: 'Browse', exact: true }).tap();
+    await page.locator('.puzzle-path-drawer').waitFor();
+    await page.getByRole('button', { name: 'Close', exact: true }).waitFor();
+    await page.getByRole('button', { name: /Daily Puzzle/ }).waitFor();
+    await page.getByRole('button', { name: /Healthy Mix/ }).waitFor();
+    await page.getByRole('button', { name: /Puzzle Streak/ }).waitFor();
+    await page.getByRole('button', { name: /Puzzle Storm/ }).waitFor();
+    await page.getByRole('button', { name: /Puzzle Themes/ }).waitFor();
+    await page.getByRole('button', { name: /Puzzle History/ }).waitFor();
+    await page.screenshot({ path: `${out}/mobile-puzzle-drawer-dark-390x844.png` });
+    await toggleMobileTheme(page, 'light');
+    await page.screenshot({ path: `${out}/mobile-puzzle-drawer-light-390x844.png` });
+    await toggleMobileTheme(page, 'dark');
+
+    // Launch Puzzle Storm on Mobile from drawer -> capture dark & light -> check fixed board
     await page.getByRole('button', { name: /Puzzle Storm/ }).tap();
     await page.locator('.mobile-puzzles').waitFor();
     await page.getByTestId('storm-clock').waitFor();
@@ -430,6 +470,8 @@ async function checkPuzzlesMobile(browser, base) {
     await toggleMobileTheme(page, 'dark');
     await page.getByRole('button', { name: 'End Storm', exact: true }).tap();
     await page.locator('.puzzle-browse-mobile').waitFor();
+    await page.locator('.puzzle-mini-board .piece').first().waitFor();
+    await page.screenshot({ path: `${out}/mobile-puzzle-browse-dark-390x844.png` });
 
     // Return to Path and tap Solve Puzzles
     await page.getByRole('button', { name: /Path/, exact: false }).first().tap();
