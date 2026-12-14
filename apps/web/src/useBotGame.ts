@@ -70,6 +70,8 @@ export interface BotGameState {
   mode: BotPlayMode;
 
   status: BotGameStatus;
+  paused: boolean;
+  canContinue: boolean;
   activeBot: BotPreset;
   activeTimeControl: TimeControlPreset;
   activeMode: BotPlayMode;
@@ -232,12 +234,13 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   let clockAnchor: ClockSnapshot | null = null;
 
   let state: BotGameState = buildState({
-    botId: 'clara',
+    botId: 'pip',
     sideChoice: 'white',
     timeControlId: '10+0',
     mode: 'friendly',
     status: 'setup',
-    activeBotId: 'clara',
+    paused: false,
+    activeBotId: 'pip',
     activeTimeControlId: '10+0',
     activeMode: 'friendly',
     playerColor: 'w',
@@ -260,6 +263,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     timeControlId: TimeControlId;
     mode: BotPlayMode;
     status: BotGameStatus;
+    paused: boolean;
     activeBotId: string;
     activeTimeControlId: TimeControlId;
     activeMode: BotPlayMode;
@@ -286,6 +290,8 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       selectedTimeControl: getTimeControl(raw.timeControlId),
       mode: raw.mode,
       status: raw.status,
+      paused: raw.paused,
+      canContinue: raw.status === 'setup' && raw.paused,
       activeBot: getBotPreset(raw.activeBotId),
       activeTimeControl: getTimeControl(raw.activeTimeControlId),
       activeMode: raw.activeMode,
@@ -318,6 +324,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       timeControlId: patch.timeControlId ?? state.timeControlId,
       mode: patch.mode ?? state.mode,
       status: patch.status ?? state.status,
+      paused: patch.paused ?? state.paused,
       activeBotId: patch.activeBotId ?? state.activeBot.id,
       activeTimeControlId:
         patch.activeTimeControlId ?? state.activeTimeControl.id,
@@ -642,6 +649,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       timeControlId: nextTcId,
       mode: nextMode,
       status: 'playing',
+      paused: false,
       activeBotId: nextBotId,
       activeTimeControlId: nextTcId,
       activeMode: nextMode,
@@ -804,6 +812,50 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     });
   }
 
+  function pausePlay() {
+    if (disposed || state.status !== 'playing') return;
+    cancelPending();
+    let pausedClocks = state.clocks;
+    if (clockAnchor && state.activeTimeControl.initialMs !== null) {
+      const elapsed = Math.max(0, performance.now() - clockAnchor.startedAt);
+      const remaining = Math.max(
+        0,
+        clockAnchor.snapshot[clockAnchor.turn] - elapsed,
+      );
+      pausedClocks = {
+        ...clockAnchor.snapshot,
+        [clockAnchor.turn]: remaining,
+      };
+    }
+    clearClockTimers();
+    clockAnchor = null;
+    callbacks.sounds?.stop();
+    emit({
+      status: 'setup',
+      paused: true,
+      botThinking: false,
+      hintLoading: false,
+      clocks: pausedClocks,
+    });
+  }
+
+  function resumePlay(): boolean {
+    if (disposed || !state.paused) return false;
+    if (state.activeTimeControl.initialMs !== null && state.clocks) {
+      clockAnchor = {
+        snapshot: { ...state.clocks },
+        turn: state.turn,
+        startedAt: performance.now(),
+      };
+    } else {
+      clockAnchor = null;
+    }
+    emit({ status: 'playing', paused: false });
+    scheduleClockTimers();
+    maybeScheduleBotTurn();
+    return true;
+  }
+
   function leavePlay() {
     cancelPending();
     clearClockTimers();
@@ -811,6 +863,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     callbacks.sounds?.stop();
     emit({
       status: 'setup',
+      paused: false,
       fen: START_FEN,
       moves: [],
       botThinking: false,
@@ -863,6 +916,8 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     requestHint,
     resign,
     rematch,
+    pausePlay,
+    resumePlay,
     leavePlay,
     reviewFinishedGame,
     dispose,
@@ -904,6 +959,8 @@ export function useBotGame(options: UseBotGameOptions = {}) {
     requestHint: controller.requestHint,
     resign: controller.resign,
     rematch: controller.rematch,
+    pausePlay: controller.pausePlay,
+    resumePlay: controller.resumePlay,
     leavePlay: controller.leavePlay,
     reviewFinishedGame: controller.reviewFinishedGame,
   };

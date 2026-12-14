@@ -54,7 +54,9 @@ import {
   pairBotMoves,
   usePlayBoardInteraction,
   type BotGameControl,
+  type PlayBotsStep,
 } from './PlayBotsSetup';
+import { BotAvatar } from './bots/BotAvatar';
 import {
   MOVE_LABELS,
   getMoveLabelMeta,
@@ -196,6 +198,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
     [filter, setFilter] = useState<MoveFilter>('All moves'),
     [playing, setPlaying] = useState(false);
   const [showSkills, setShowSkills] = useState(false);
+  const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
   const [openMenu, setOpenMenu] = useState<{
     id: DesktopNavGroup['id'];
     top: number;
@@ -212,6 +215,12 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
     setOpenMenu(null);
     settings.current?.close();
   }, [p.screen, p.comingSoon]);
+
+  React.useEffect(() => {
+    if (!playBots || p.botGame.status !== 'setup') {
+      setPlayStep('pick');
+    }
+  }, [playBots, p.botGame.status]);
 
   React.useEffect(() => {
     return () => {
@@ -877,13 +886,14 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
           <section className="board-column" aria-label="Chess board">
             <div className="player play-player">
               <span
-                className={`desktop-player-icon side-${playTopColor}`}
+                className={`desktop-player-icon side-${playTopColor}${playTopIsPlayer ? '' : ' is-bot'}`}
                 aria-hidden="true"
               >
-                <Piece
-                  color={playTopColor}
-                  type={playTopIsPlayer ? 'p' : displayedPlayBot.piece}
-                />
+                {playTopIsPlayer ? (
+                  <Piece color={playTopColor} type="p" />
+                ) : (
+                  <BotAvatar botId={displayedPlayBot.id} />
+                )}
               </span>
               <strong>
                 {playTopIsPlayer
@@ -928,13 +938,14 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             </div>
             <div className="player play-player white-player">
               <span
-                className={`desktop-player-icon side-${playBottomColor}`}
+                className={`desktop-player-icon side-${playBottomColor}${!playTopIsPlayer ? '' : ' is-bot'}`}
                 aria-hidden="true"
               >
-                <Piece
-                  color={playBottomColor}
-                  type={!playTopIsPlayer ? 'p' : displayedPlayBot.piece}
-                />
+                {!playTopIsPlayer ? (
+                  <Piece color={playBottomColor} type="p" />
+                ) : (
+                  <BotAvatar botId={displayedPlayBot.id} />
+                )}
               </span>
               <strong>
                 {!playTopIsPlayer
@@ -983,7 +994,16 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             aria-labelledby="desktop-play-title"
           >
             <header className="desktop-review-header">
-              <button aria-label="Back" onClick={p.onBack}>
+              <button
+                aria-label="Back"
+                onClick={() => {
+                  if (p.botGame.status === 'setup' && playStep === 'options') {
+                    setPlayStep('pick');
+                  } else {
+                    p.onBack();
+                  }
+                }}
+              >
                 <ArrowLeft size={19} />
               </button>
               <h1 id="desktop-play-title" tabIndex={-1} ref={reviewTitle}>
@@ -995,9 +1015,12 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
               </button>
             </header>
             {p.botGame.status === 'setup' ? (
-              <div className="desktop-play-card-body">
-                <PlayBotsSetup botGame={p.botGame} variant="desktop" />
-              </div>
+              <PlayBotsSetup
+                botGame={p.botGame}
+                step={playStep}
+                onStepChange={setPlayStep}
+                variant="desktop"
+              />
             ) : (
               <div className="desktop-play-live">
                 {p.botGame.outcome ? (

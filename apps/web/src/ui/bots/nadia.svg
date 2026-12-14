@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110">
+  <circle cx="22" cy="34" r="14" fill="#3a2335"/>
+  <circle cx="74" cy="34" r="14" fill="#3a2335"/>
+  <circle cx="32" cy="18" r="13" fill="#3a2335"/>
+  <circle cx="64" cy="18" r="13" fill="#3a2335"/>
+  <circle cx="48" cy="14" r="13" fill="#3a2335"/>
+  <circle cx="20" cy="52" r="11" fill="#3a2335"/>
+  <circle cx="76" cy="52" r="11" fill="#3a2335"/>
+  <path fill="#cf8a38" d="M6 110Q10 72 48 72T90 110"/>
+  <path fill="#a66b25" d="M35 72q13 12 26 0l-4 14q-9 6-18 0z"/>
+  <path fill="#9d6340" d="M39 67h18v13q-9 6-18 0z"/>
+  <path fill="#8e5636" d="M22 50q-8-4-6 7t8 7m50-14q8-4 6 7t-8 7"/>
+  <circle cx="19" cy="61" r="4.5" fill="none" stroke="#f0c45a" stroke-width="2.2"/>
+  <circle cx="77" cy="61" r="4.5" fill="none" stroke="#f0c45a" stroke-width="2.2"/>
+  <path fill="#ad6e48" d="M23 44Q23 20 48 20t25 24q0 28-25 35Q23 72 23 44"/>
+  <path fill="#c48258" d="M27 42q3-17 21-18-13 5-17 18z"/>
+  <path fill="#3a2335" d="M23 39q5-20 25-20 20 0 25 20-12-10-25-7-13-3-25 7"/>
+  <g fill="#23171b">
+    <ellipse cx="37" cy="48" rx="2.7" ry="4"/>
+    <ellipse cx="59" cy="48" rx="2.7" ry="4"/>
+  </g>
+  <path fill="#8c5332" d="M48 48q5 9-2 10z"/>
+  <path fill="#6d2d25" d="M37 64h22q-11 12-22 0"/>
+  <path fill="#fff" d="M40 64h16q-8 5-16 0"/>
+</svg>

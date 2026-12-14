@@ -1062,10 +1062,18 @@ export default function App() {
     const inLivePlay = flow.mobile
       ? flow.route.screen === 'play-live'
       : desktop.screen === 'play-bots';
-    if (!inLivePlay && botGame.status !== 'setup') {
-      botGame.leavePlay();
+    if (!inLivePlay) {
+      if (botGame.status === 'playing') botGame.pausePlay();
+      else if (botGame.status === 'gameover') botGame.leavePlay();
     }
-  }, [flow.mobile, flow.route.screen, desktop.screen, botGame.status, botGame.leavePlay]);
+  }, [
+    flow.mobile,
+    flow.route.screen,
+    desktop.screen,
+    botGame.status,
+    botGame.pausePlay,
+    botGame.leavePlay,
+  ]);
 
   const more = () => flow.visit({ screen: flow.route.screen, overlay: 'more' });
   const openDesktopExplore = () => {
@@ -1112,7 +1120,8 @@ export default function App() {
           onReview={() => desktop.visit('summary')}
           onBack={() => {
             if (desktop.screen === 'play-bots') {
-              if (botGame.status !== 'setup') botGame.leavePlay();
+              if (botGame.status === 'playing') botGame.pausePlay();
+              else if (botGame.status === 'gameover') botGame.leavePlay();
               else desktop.back('play');
             } else if (
               desktop.screen === 'play' ||
@@ -1183,7 +1192,8 @@ export default function App() {
           boardSounds={sounds}
           theme={theme}
           onBack={() => {
-            botGame.leavePlay();
+            if (botGame.status === 'playing') botGame.pausePlay();
+            else botGame.leavePlay();
             flow.back('play-bots');
           }}
         />

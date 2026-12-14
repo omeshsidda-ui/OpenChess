@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Bot, ChevronRight, Search, Star, Timer, Upload } from 'lucide-react';
+import { BOT_PRESETS } from '../bots';
 import type { ImportedGame, Provider } from '../data';
 import type { RecentGames } from '../useRecentGames';
 import {
@@ -103,7 +104,7 @@ export function DesktopHome({
           </div>
           <div className="desktop-preview-card-meta">
             <strong>Play Bots</strong>
-            <span>6 levels · 800–2200 Elo</span>
+            <span>{BOT_PRESETS.length} bots · {BOT_PRESETS[0].elo}–{BOT_PRESETS.at(-1)!.elo} Elo</span>
           </div>
           <span className="desktop-preview-card-cta primary">
             Play Bots

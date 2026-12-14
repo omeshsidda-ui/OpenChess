@@ -1,11 +1,22 @@
 import { Chess, type Square } from 'chess.js';
 import type { EvaluateOptions, PositionEval } from '@openchess/engine-uci';
 
+export type BotTier = 'Beginner' | 'Intermediate' | 'Advanced' | 'Master';
+
+export const BOT_TIERS: readonly BotTier[] = [
+  'Beginner',
+  'Intermediate',
+  'Advanced',
+  'Master',
+];
+
 export interface BotPreset {
   id: string;
   name: string;
   elo: number;
+  tier: BotTier;
   title: string;
+  greeting: string;
   tagline: string;
   piece: 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
   skillLevel?: number;
@@ -19,10 +30,28 @@ export interface BotPreset {
 
 export const BOT_PRESETS: readonly BotPreset[] = [
   {
+    id: 'sunny',
+    name: 'Sunny',
+    elo: 600,
+    tier: 'Beginner',
+    title: 'Curious',
+    greeting: "Hi, I'm Sunny! Ready for a fun game?",
+    tagline: 'Cheerful newcomer who loves active pieces.',
+    piece: 'p',
+    skillLevel: 0,
+    depth: 1,
+    budgetMs: 90,
+    bookMaxPly: 2,
+    whiteOpenings: ['e2e4', 'd2d4', 'c2c4'],
+    preferredEcoPrefixes: ['A', 'C'],
+  },
+  {
     id: 'pip',
     name: 'Pip',
     elo: 800,
+    tier: 'Beginner',
     title: 'Casual',
+    greeting: "Hi, I'm Pip! Let's play!",
     tagline: 'Playful beginner. Loves pushing pawns and quick attacks.',
     piece: 'p',
     skillLevel: 0,
@@ -36,7 +65,9 @@ export const BOT_PRESETS: readonly BotPreset[] = [
     id: 'milo',
     name: 'Milo',
     elo: 1050,
+    tier: 'Beginner',
     title: 'Club Novice',
+    greeting: "Hey, I'm Milo! Watch out for my knights!",
     tagline: 'Spots simple forks and enjoys open tactical skirmishes.',
     piece: 'n',
     skillLevel: 3,
@@ -50,7 +81,9 @@ export const BOT_PRESETS: readonly BotPreset[] = [
     id: 'clara',
     name: 'Clara',
     elo: 1320,
+    tier: 'Intermediate',
     title: 'Positional',
+    greeting: "Hello, I'm Clara. Let's play a clean opening!",
     tagline: 'Classical openings, steady development, and sound structure.',
     piece: 'b',
     uciElo: 1320,
@@ -61,10 +94,28 @@ export const BOT_PRESETS: readonly BotPreset[] = [
     preferredEcoPrefixes: ['C', 'D'],
   },
   {
+    id: 'soren',
+    name: 'Soren',
+    elo: 1460,
+    tier: 'Intermediate',
+    title: 'Solid',
+    greeting: "I'm Soren. I won't give up a pawn easily.",
+    tagline: 'Patient defender who castles early and trades cleanly.',
+    piece: 'b',
+    uciElo: 1460,
+    depth: 7,
+    budgetMs: 300,
+    bookMaxPly: 8,
+    whiteOpenings: ['d2d4', 'c2c4', 'g1f3'],
+    preferredEcoPrefixes: ['D', 'A'],
+  },
+  {
     id: 'viktor',
     name: 'Viktor',
     elo: 1600,
+    tier: 'Intermediate',
     title: 'Tactician',
+    greeting: "I'm Viktor. Leave a piece loose and I'll find it.",
     tagline: 'Sharp counterattacks. Punishes loose pieces and slow play.',
     piece: 'r',
     uciElo: 1600,
@@ -75,10 +126,28 @@ export const BOT_PRESETS: readonly BotPreset[] = [
     preferredEcoPrefixes: ['B', 'C', 'E'],
   },
   {
+    id: 'nadia',
+    name: 'Nadia',
+    elo: 1750,
+    tier: 'Advanced',
+    title: 'Dynamic',
+    greeting: "Hi, I'm Nadia! Ready for some kingside pressure?",
+    tagline: 'Active piece play, initiative, and daring sacrifices.',
+    piece: 'q',
+    uciElo: 1750,
+    depth: 9,
+    budgetMs: 400,
+    bookMaxPly: 10,
+    whiteOpenings: ['e2e4', 'c2c4', 'd2d4'],
+    preferredEcoPrefixes: ['B', 'C', 'E'],
+  },
+  {
     id: 'elena',
     name: 'Elena',
     elo: 1900,
-    title: 'Master',
+    tier: 'Advanced',
+    title: 'Endgame',
+    greeting: "I'm Elena. Every tempo matters in the endgame.",
     tagline: 'Patient positional pressure and accurate endgame technique.',
     piece: 'q',
     uciElo: 1900,
@@ -89,10 +158,28 @@ export const BOT_PRESETS: readonly BotPreset[] = [
     preferredEcoPrefixes: ['D', 'E', 'B', 'C'],
   },
   {
+    id: 'kael',
+    name: 'Kael',
+    elo: 2050,
+    tier: 'Master',
+    title: 'Strategist',
+    greeting: "I'm Kael. Let's test your long-term planning.",
+    tagline: 'Prophylactic plans and surgical pawn breaks.',
+    piece: 'r',
+    uciElo: 2050,
+    depth: 11,
+    budgetMs: 520,
+    bookMaxPly: 12,
+    whiteOpenings: ['c2c4', 'd2d4', 'g1f3', 'e2e4'],
+    preferredEcoPrefixes: ['D', 'E', 'A'],
+  },
+  {
     id: 'atlas',
     name: 'Atlas',
     elo: 2200,
+    tier: 'Master',
     title: 'Grandmaster',
+    greeting: "I'm Atlas. Bring your sharpest preparation.",
     tagline: 'Deep calculation, broad repertoire, and relentless precision.',
     piece: 'k',
     uciElo: 2200,

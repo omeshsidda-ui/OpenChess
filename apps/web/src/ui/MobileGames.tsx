@@ -45,7 +45,12 @@ import {
 } from './navConfig';
 import { ComingSoonCard } from './ComingSoonCard';
 import { OpeningsPanel, useOpeningsExplorer } from './OpeningsExplorer';
-import { PlayBotsSetup, type BotGameControl } from './PlayBotsSetup';
+import {
+  PlayBotsOptionsSheet,
+  PlayBotsSetup,
+  type BotGameControl,
+  type PlayBotsStep,
+} from './PlayBotsSetup';
 import wordmark from './openchess-wordmark.webp';
 import './mobile-games.css';
 
@@ -246,6 +251,7 @@ export function MobileGames(p: Props) {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
   const [filter, setFilter] = useState('all');
+  const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
   const openings = useOpeningsExplorer();
   const options = p.options;
   const connected = p.recent.feeds.length > 0;
@@ -277,6 +283,12 @@ export function MobileGames(p: Props) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [page, p.comingSoon]);
+
+  useEffect(() => {
+    if (page !== 'play-bots' || p.botGame.status !== 'setup') {
+      setPlayStep('pick');
+    }
+  }, [page, p.botGame.status]);
 
   const pageTitle =
     page === 'coming-soon'
@@ -556,8 +568,11 @@ export function MobileGames(p: Props) {
         <div className="mobile-play-setup-wrap">
           <PlayBotsSetup
             botGame={p.botGame}
+            step={playStep}
+            onStepChange={setPlayStep}
             variant="mobile"
             onStart={p.onStartBotGame}
+            onContinue={p.onStartBotGame}
           />
         </div>
       )}
@@ -802,6 +817,35 @@ export function MobileGames(p: Props) {
             Play
           </button>
         )}
+        {page === 'play-bots' &&
+          (p.botGame.canContinue ? (
+            <div className="library-footer-cta">
+              <button
+                type="button"
+                className="review-game-secondary"
+                onClick={() => {
+                  if (p.botGame.resumePlay()) p.onStartBotGame();
+                }}
+              >
+                Continue Game
+              </button>
+              <button
+                type="button"
+                className="review-game"
+                onClick={() => setPlayStep('options')}
+              >
+                Choose
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="review-game"
+              onClick={() => setPlayStep('options')}
+            >
+              Choose
+            </button>
+          ))}
         {(history || page === 'review') && (
           <button className="review-game" onClick={() => onImport()}>
             Review a Game
@@ -823,6 +867,15 @@ export function MobileGames(p: Props) {
           ))}
         </nav>
       </footer>
+      {page === 'play-bots' && (
+        <PlayBotsOptionsSheet
+          botGame={p.botGame}
+          open={playStep === 'options'}
+          theme={p.theme}
+          onClose={() => setPlayStep('pick')}
+          onStart={p.onStartBotGame}
+        />
+      )}
       {options && (
         <GameOptions
           game={options}

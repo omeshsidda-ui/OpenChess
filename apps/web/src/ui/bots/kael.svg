@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110">
+  <path fill="#363940" d="M5 110Q9 72 48 72T91 110"/>
+  <path fill="#25272d" d="M34 72q14 14 28 0l-3 18q-11 7-22 0z"/>
+  <circle cx="62" cy="92" r="3" fill="#82b64b"/>
+  <path fill="#d9a57e" d="M39 67h18v12q-9 6-18 0z"/>
+  <path fill="#232834" d="M19 45q-3-26 29-28t29 28l-4 13H23z"/>
+  <path fill="#cf956e" d="M21 50q-9-5-7 7t9 8m50-15q9-5 7 7t-9 8"/>
+  <path fill="#f0c19d" d="M22 44Q22 19 48 19t26 25l-5 24Q48 89 27 68z"/>
+  <path fill="#232834" d="M21 41q4-21 27-23 23-2 27 23-12-13-29-10-12 2-25 10"/>
+  <g fill="#22242a">
+    <ellipse cx="37" cy="48" rx="2.4" ry="3.6"/>
+    <ellipse cx="59" cy="48" rx="2.4" ry="3.6"/>
+  </g>
+  <g fill="none" stroke="#c8c6bd" stroke-width="2.2">
+    <circle cx="37" cy="48" r="10"/>
+    <circle cx="59" cy="48" r="10"/>
+    <path d="M47 47h2M22 45l5 2m42 0 5-2"/>
+  </g>
+  <path fill="#cf916a" d="M48 48q5 9-2 9z"/>
+  <path fill="none" stroke="#7d4336" stroke-width="2.5" stroke-linecap="round" d="M40 65q8 4 16 0"/>
+</svg>

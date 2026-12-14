@@ -4,6 +4,7 @@ import {
   BOT_DELAY_MAX_MS,
   BOT_DELAY_MIN_MS,
   BOT_PRESETS,
+  BOT_TIERS,
   TIME_CONTROLS,
   getBotPreset,
   pickBotBookMove,
@@ -14,10 +15,13 @@ import {
 import { lookupOpeningPosition, openingBookMoves } from './data/openings';
 
 describe('bots config & selection', () => {
-  it('defines 6 bot presets spanning 800 to 2200 Elo and expected time controls', () => {
-    expect(BOT_PRESETS).toHaveLength(6);
-    expect(BOT_PRESETS[0].elo).toBe(800);
+  it('defines 10 bot presets spanning 600 to 2200 Elo across 4 tiers and expected time controls', () => {
+    expect(BOT_PRESETS).toHaveLength(10);
+    expect(BOT_PRESETS[0].elo).toBe(600);
     expect(BOT_PRESETS.at(-1)?.elo).toBe(2200);
+    for (const tier of BOT_TIERS) {
+      expect(BOT_PRESETS.some((bot) => bot.tier === tier)).toBe(true);
+    }
     for (let i = 1; i < BOT_PRESETS.length; i++) {
       expect(BOT_PRESETS[i].elo).toBeGreaterThan(BOT_PRESETS[i - 1].elo);
     }

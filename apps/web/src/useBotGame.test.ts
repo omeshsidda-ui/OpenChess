@@ -305,4 +305,61 @@ describe('createBotGameController', () => {
     expect(onReviewGame).toHaveBeenCalledWith(savedEntry);
     controller.dispose();
   });
+
+  it('pauses and resumes an active game without losing moves or drifting clocks', async () => {
+    const engine = makeFakeEngine(async () => ({
+      cp: 0,
+      mate: null,
+      pv: ['e7e5'],
+      depth: 4,
+    }));
+    const controller = createBotGameController({
+      createEngine: () => engine,
+      saveGame: vi.fn().mockResolvedValue(undefined),
+      openingBook: null,
+      rng: () => 0, // 400ms delay
+    });
+
+    controller.startGame({
+      botId: 'pip',
+      sideChoice: 'white',
+      timeControlId: '5+0',
+      mode: 'friendly',
+    });
+    expect(controller.getState().canContinue).toBe(false);
+
+    controller.playPlayerMove('e2e4');
+    await flushMicrotasks();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(controller.getState().moves).toHaveLength(2);
+
+    // Spend 3 seconds on White's clock, then pause to browse bots
+    await vi.advanceTimersByTimeAsync(3000);
+    controller.pausePlay();
+    const pausedState = controller.getState();
+    expect(pausedState.status).toBe('setup');
+    expect(pausedState.paused).toBe(true);
+    expect(pausedState.canContinue).toBe(true);
+    expect(pausedState.clocks?.w).toBe(297_000);
+
+    // Selecting another bot in the picker keeps the paused game intact
+    controller.setBotId('atlas');
+    expect(controller.getState().selectedBot.id).toBe('atlas');
+    expect(controller.getState().activeBot.id).toBe('pip');
+    expect(controller.getState().canContinue).toBe(true);
+
+    // Time elapsing while paused must not drain the clock
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(controller.getState().clocks?.w).toBe(297_000);
+
+    // Resuming restores live play and continues the clock cleanly
+    expect(controller.resumePlay()).toBe(true);
+    expect(controller.getState().status).toBe('playing');
+    expect(controller.getState().canContinue).toBe(false);
+    expect(controller.getState().moves).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(controller.getState().clocks?.w).toBe(296_000);
+
+    controller.dispose();
+  });
 });

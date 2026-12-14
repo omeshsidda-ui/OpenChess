@@ -7,6 +7,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton';
+import { BotAvatar } from './bots/BotAvatar';
 import { Piece } from './Piece';
 import {
   BotClock,
@@ -71,11 +72,15 @@ export function MobilePlayLive({
 
   const renderPlayerContent = (isPlayer: boolean, color: 'w' | 'b') => (
     <>
-      <span className="mobile-play-avatar" aria-hidden="true">
-        <Piece
-          color={color}
-          type={isPlayer ? 'p' : botGame.activeBot.piece}
-        />
+      <span
+        className={`mobile-play-avatar${isPlayer ? '' : ` is-bot side-${color}`}`}
+        aria-hidden="true"
+      >
+        {isPlayer ? (
+          <Piece color={color} type="p" />
+        ) : (
+          <BotAvatar botId={botGame.activeBot.id} />
+        )}
       </span>
       <span className="mobile-play-name">
         <strong>

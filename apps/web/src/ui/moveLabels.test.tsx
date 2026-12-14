@@ -219,6 +219,8 @@ describe('UI integration for all ten move labels', () => {
       requestHint: controller.requestHint,
       resign: controller.resign,
       rematch: controller.rematch,
+      pausePlay: controller.pausePlay,
+      resumePlay: controller.resumePlay,
       leavePlay: controller.leavePlay,
       reviewFinishedGame: controller.reviewFinishedGame,
     };
