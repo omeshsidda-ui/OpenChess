@@ -4,6 +4,7 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Done
 
+- Desktop Home, Summary, and Guided Review now share Mobile's navigation/icon config, coach speech bubble, evaluation chart, player/accuracy comparison, move-grade badges, and tactile button tokens while preserving Desktop's 3-column fixed-board stage and Mobile's fixed geometry.
 - Desktop Home and Game Review share a sidebar. The board stays fixed beside scrollable Summary and Guided cards. The layout passed manual preview review and Chromium checks.
 - OpenChess branding shipped after manual testing on a physical iPhone. It includes the knight and wordmark on Home and desktop, plus browser and home-screen icons.
 - **V1 Game Review is complete.** Skills and Takeaways passed manual testing on a physical iPhone.

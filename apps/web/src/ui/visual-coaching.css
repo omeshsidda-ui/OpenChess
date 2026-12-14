@@ -26,6 +26,7 @@
   min-height: 44px;
 }
 .coach-panel button.coach-square,
+.desktop-coach button.coach-square,
 .guided button.coach-square {
   display: inline;
   font: inherit;

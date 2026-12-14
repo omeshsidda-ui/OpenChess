@@ -7,18 +7,17 @@ import { LayerOptions, CoachText, type Visuals } from './VisualCoaching';
 import { LineText, LineControls, type ReplayControls } from './LineControls';
 import React, { useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
+import { EvalChart } from './EvalChart';
 import { PhaseAccuracy } from './PhaseAccuracy';
 import type { ReviewReport } from '@openchess/review-engine';
 import { ReviewBoard } from './ReviewBoard';
 import { Piece } from './Piece';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
+import { SummaryComparison } from './SummaryComparison';
+import { DESKTOP_NAV, GUIDED_TOOL_ICONS } from './navConfig';
 import {
   ArrowLeft,
   ArrowRight,
-  ChartNoAxesCombined,
-  Compass,
-  House,
-  Settings,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -26,14 +25,12 @@ import {
   Moon,
   Play,
   RotateCcw,
-  Share2,
+  Settings,
   Star,
   Sun,
-  Upload,
 } from 'lucide-react';
 import {
   MOVE_LABELS,
-  countMoveLabels,
   getMoveLabelMeta,
   isHighlightLabel,
   isMistakeLabel,
@@ -303,64 +300,6 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
         .filter(Boolean),
     [p.mainline, p.nodes],
   );
-  const graph = line.map((n, i) => {
-    const e = p.evaluations?.[n.id];
-    if (!e || (e.cp == null && e.mate == null)) return null;
-    const y = Math.max(
-      -3,
-      Math.min(
-        3,
-        e.mate != null
-          ? e.mate > 0 || (e.mate === 0 && n.fen.split(' ')[1] === 'b')
-            ? 3
-            : -3
-          : (e.cp || 0) / 100,
-      ),
-    );
-    return {
-      x: 10 + (i / Math.max(1, line.length - 1)) * 380,
-      y: 64 - y * 17,
-      grade: getMoveLabelMeta(p.review.moves[n.id]?.label),
-      id: n.id,
-    };
-  });
-  const graphPath = graph
-    .map((q, i) => (q ? `${i && graph[i - 1] ? 'L' : 'M'}${q.x} ${q.y}` : ''))
-    .join(' ');
-  const currentPoint = graph.find((point) => point?.id === p.currentId);
-  const graphSegments: NonNullable<(typeof graph)[number]>[][] = [];
-  graph.forEach((point, i) => {
-    if (!point) return;
-    if (!i || !graph[i - 1]) graphSegments.push([]);
-    graphSegments.at(-1)!.push(point);
-  });
-  const moveNumbers = [
-    ...new Set(
-      line.map((node) => Number(p.nodes[node.parentId!].fen.split(' ')[5])),
-    ),
-  ];
-  const ticks =
-    moveNumbers.length <= 5
-      ? moveNumbers
-      : Array.from(
-          { length: 5 },
-          (_, i) => moveNumbers[Math.round((i * (moveNumbers.length - 1)) / 4)],
-        );
-  const sideCounts = useMemo(() => {
-    const bySide = {
-      w: [] as (string | undefined)[],
-      b: [] as (string | undefined)[],
-    };
-    for (const n of line) {
-      const side = n.parentId ? p.nodes[n.parentId]?.fen.split(' ')[1] : null;
-      if (side === 'w' || side === 'b')
-        bySide[side].push(p.review.moves[n.id]?.label);
-    }
-    return {
-      w: countMoveLabels(bySide.w),
-      b: countMoveLabels(bySide.b),
-    };
-  }, [line, p.nodes, p.review.moves]);
   const displayed = line.filter((n) => {
     const label = p.review.moves[n.id]?.label;
     if (filter === 'All moves') return true;
@@ -446,106 +385,22 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
     : index
       ? `${p.nodes[node.parentId!].fen.split(' ')[5]}${p.nodes[node.parentId!].fen.split(' ')[1] === 'w' ? '.' : '...'} ${node.san}`
       : 'Start';
+  const summaryMoments = p.review.turningPoints
+    .filter((id) => p.mainline.includes(id))
+    .slice(0, 3);
   const chart = (
-    <div className="desktop-chart" inert={Boolean(p.coachingReplay)}>
-      <div className="graph">
-        <div className="graph-labels">
-          <span>+3.0</span>
-          <span>+1.5</span>
-          <span>0.0</span>
-          <span>−1.5</span>
-          <span>−3.0</span>
-        </div>
-        <svg
-          viewBox="0 0 400 128"
-          preserveAspectRatio="none"
-          role="img"
-          aria-label="Game evaluation graph"
-        >
-          <defs>
-            <linearGradient id="desktop-eval-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop stopColor="var(--accent-ink)" stopOpacity=".35" />
-              <stop offset="1" stopColor="var(--accent-ink)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {[13, 38, 64, 90, 115].map((y) => (
-            <line
-              key={y}
-              x1="10"
-              y1={y}
-              x2="390"
-              y2={y}
-              stroke="currentColor"
-              opacity=".14"
-            />
-          ))}
-          {graphPath && (
-            <>
-              {graphSegments
-                .filter((segment) => segment.length > 1)
-                .map((segment) => (
-                  <path
-                    key={segment[0].id}
-                    d={`M${segment[0].x} 115 ${segment.map((q) => `L${q.x} ${q.y}`).join(' ')} L${segment.at(-1)!.x} 115 Z`}
-                    fill="url(#desktop-eval-fill)"
-                  />
-                ))}
-              {currentPoint && (
-                <line
-                  x1={currentPoint.x}
-                  x2={currentPoint.x}
-                  y1="13"
-                  y2="115"
-                  stroke="currentColor"
-                  strokeDasharray="3 4"
-                  opacity=".4"
-                />
-              )}
-              <path
-                d={graphPath}
-                fill="none"
-                stroke="var(--accent-ink)"
-                strokeWidth="2.5"
-                vectorEffect="non-scaling-stroke"
-              />
-              {graph.map(
-                (q) =>
-                  q && (
-                    <circle
-                      key={q.id}
-                      cx={q.x}
-                      cy={q.y}
-                      data-verdict={q.grade?.key}
-                      r={
-                        q.id === p.currentId ? 5 : q.grade?.chartMarked ? 3 : 7
-                      }
-                      pointerEvents="all"
-                      stroke={q.id === p.currentId ? 'var(--ink)' : 'none'}
-                      fill={
-                        q.id === p.currentId || q.grade?.chartMarked
-                          ? 'var(--grade, var(--accent-ink))'
-                          : 'transparent'
-                      }
-                      onClick={() => p.onGuidedMove(q.id)}
-                      style={{ cursor: 'pointer' }}
-                    />
-                  ),
-              )}
-            </>
-          )}
-        </svg>
-        {!graphPath && (
-          <span className="desktop-chart-empty">
-            Evaluation appears after analysis
-          </span>
-        )}
-      </div>
-      <div className="graph-axis">
-        {ticks.map((tick) => (
-          <span key={tick}>{tick}</span>
-        ))}
-      </div>
-    </div>
+    <EvalChart
+      variant="desktop"
+      mainline={p.mainline}
+      nodes={p.nodes}
+      evaluations={p.evaluations}
+      review={p.review}
+      currentId={guided ? p.currentId : undefined}
+      moments={summaryMoments}
+      onSelect={guided ? p.onNavigate : p.onGuidedMove}
+      inert={Boolean(p.coachingReplay)}
+      emptyText="Evaluation appears after analysis"
+    />
   );
   const status = (
     <div className="analysis-status">
@@ -594,30 +449,30 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
         </button>
         <nav aria-label="Main navigation">
           <button
-            aria-label="Home"
+            aria-label={DESKTOP_NAV.home.label}
             aria-current={home ? 'page' : undefined}
             onClick={p.onHome}
           >
-            <House size={19} />
-            <span>Home</span>
+            <DESKTOP_NAV.home.renderIcon />
+            <span>{DESKTOP_NAV.home.label}</span>
           </button>
-          <button aria-label="Import game" onClick={p.onImport}>
-            <Upload size={19} />
-            <span>Import game</span>
+          <button aria-label={DESKTOP_NAV.import.label} onClick={p.onImport}>
+            <DESKTOP_NAV.import.Icon size={19} />
+            <span>{DESKTOP_NAV.import.label}</span>
           </button>
           <button
-            aria-label="Game Review"
+            aria-label={DESKTOP_NAV.review.label}
             aria-current={!home ? 'page' : undefined}
             onClick={p.onReview}
           >
-            <ChartNoAxesCombined size={19} />
-            <span>Game Review</span>
+            <DESKTOP_NAV.review.Icon size={19} />
+            <span>{DESKTOP_NAV.review.label}</span>
           </button>
         </nav>
         <div className="desktop-preferences">
-          <button aria-label="Settings" onClick={openSettings}>
-            <Settings size={19} />
-            <span>Settings</span>
+          <button aria-label={DESKTOP_NAV.settings.label} onClick={openSettings}>
+            <DESKTOP_NAV.settings.Icon size={19} />
+            <span>{DESKTOP_NAV.settings.label}</span>
           </button>
           <button
             className="theme-btn"
@@ -688,6 +543,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                     }}
                   />
                   <b
+                    data-black={evalValue < 0}
                     style={{
                       bottom: `${Math.max(7, Math.min(93, whiteShare))}%`,
                     }}
@@ -713,7 +569,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                   }
                   badge={
                     !p.isRetrying && !p.coachingReplay && moveMeta
-                      ? renderMoveLabelIcon(moveMeta.key, 11)
+                      ? renderMoveLabelIcon(moveMeta.key, 15)
                       : node.uci
                         ? '•'
                         : null
@@ -789,7 +645,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                       <div className="desktop-coach-title">
                         {moveMeta && !p.coachingReplay && !p.isRetrying && (
                           <i className="move-label-badge" aria-hidden="true">
-                            {renderMoveLabelIcon(moveMeta.key, 12)}
+                            {renderMoveLabelIcon(moveMeta.key, 14)}
                           </i>
                         )}
                         <h2>
@@ -922,7 +778,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                                     role="img"
                                     aria-label={grade.label}
                                   >
-                                    {renderMoveLabelIcon(grade.key, 10)}
+                                    {renderMoveLabelIcon(grade.key, 11)}
                                   </i>
                                 )}
                                 <strong>{item.san}</strong>
@@ -989,6 +845,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                       const action = p.coachingActions.find(
                         (item) => item.kind === kind,
                       );
+                      const Icon = GUIDED_TOOL_ICONS[kind];
                       return (
                         <button
                           key={kind}
@@ -998,22 +855,25 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                           }
                           onClick={action?.onClick}
                         >
-                          {kind === 'played' ? 'Show' : 'Best'}
+                          <Icon size={17} />
+                          <span>{kind === 'played' ? 'Show' : 'Best'}</span>
                         </button>
                       );
                     })}
                     <button onClick={() => setShowSkills(true)}>
-                      <Star size={14} /> Skills
+                      <GUIDED_TOOL_ICONS.skills size={17} fill="currentColor" />
+                      <span>Skills</span>
                     </button>
                     <button onClick={p.onShare}>
-                      <Share2 size={14} /> Share
+                      <GUIDED_TOOL_ICONS.share size={17} />
+                      <span>Share</span>
                     </button>
                     <button
                       aria-label="Explore position"
                       onClick={p.onExplore}
                       disabled={p.isRetrying || Boolean(p.coachingReplay)}
                     >
-                      <Compass size={14} />
+                      <GUIDED_TOOL_ICONS.explore size={17} />
                       <span>Explore</span>
                     </button>
                   </div>
@@ -1026,9 +886,6 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                   <div className="desktop-coach">
                     <CoachAvatar />
                     <div className="desktop-coach-bubble">
-                      <div className="desktop-coach-title">
-                        <h2>Game summary</h2>
-                      </div>
                       <div className="desktop-coach-copy">
                         <p className="game-recap">
                           {p.recap ||
@@ -1038,65 +895,28 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                     </div>
                   </div>
                   {chart}
-                  <div className="desktop-comparison">
-                    <div className="desktop-grade-row desktop-comparison-players">
-                      <span>Players</span>
-                      {playerBadge('w')}
-                      <span />
-                      {playerBadge('b')}
-                      {(['w', 'b'] as const).map((color) => (
-                        <strong key={color} title={playerName(color)}>
-                          {playerName(color)}
-                        </strong>
-                      ))}
-                    </div>
-                    <div className="desktop-grade-row desktop-comparison-accuracy">
-                      <span>Accuracy</span>
-                      <strong>
-                        {p.review.accuracy.white?.toFixed(1) ?? '—'}
-                      </strong>
-                      <span />
-                      <strong>
-                        {p.review.accuracy.black?.toFixed(1) ?? '—'}
-                      </strong>
-                    </div>
-                    <div className="desktop-skill-total">
-                      <button onClick={() => setShowSkills(true)}>
-                        <Star size={17} /> Skills
-                        <span>{p.skills.ready ? skillsCount : '—'}</span>
-                      </button>
-                    </div>
-                    <div className="desktop-grades" aria-label="Move grades">
-                      {MOVE_LABELS.map((label) => (
-                        <div
-                          key={label.key}
-                          className="desktop-grade-row"
-                          data-verdict={label.key}
-                        >
-                          <span>{label.label}</span>
-                          <b>
-                            {sideCounts.w.scored
-                              ? sideCounts.w.counts[label.key]
-                              : '—'}
-                          </b>
-                          <i aria-hidden="true">
-                            {renderMoveLabelIcon(label.key, 12)}
-                          </i>
-                          <b>
-                            {sideCounts.b.scored
-                              ? sideCounts.b.counts[label.key]
-                              : '—'}
-                          </b>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="desktop-phase-stats">
-                      <PhaseAccuracy
-                        phases={p.review.phases}
-                        rating={p.review.rating}
-                        desktop
-                      />
-                    </div>
+                  <SummaryComparison
+                    nodes={p.nodes}
+                    mainline={p.mainline}
+                    review={p.review}
+                    white={p.white}
+                    black={p.black}
+                    variant="desktop"
+                    skillsSlot={
+                      <div className="desktop-skill-total">
+                        <button onClick={() => setShowSkills(true)}>
+                          <Star size={17} fill="currentColor" /> Skills
+                          <span>{p.skills.ready ? skillsCount : '—'}</span>
+                        </button>
+                      </div>
+                    }
+                  />
+                  <div className="desktop-phase-stats">
+                    <PhaseAccuracy
+                      phases={p.review.phases}
+                      rating={p.review.rating}
+                      desktop
+                    />
                   </div>
                   {p.opening && <p className="opening">{p.opening}</p>}
                   {!p.showTakeaways && <Takeaways {...p} />}

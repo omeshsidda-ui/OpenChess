@@ -1,21 +1,17 @@
 import { CoachAvatar, useLesson } from './Coach';
-import React from 'react';
 import {
   X,
-  ChevronDown,
   ChevronRight,
   Settings,
   ChartNoAxesCombined,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
+import { EvalChart } from './EvalChart';
 import { PhaseAccuracy } from './PhaseAccuracy';
-import { Piece } from './Piece';
+import { SummaryComparison } from './SummaryComparison';
 import {
-  MOVE_LABELS,
-  countMoveLabels,
   getMoveLabelMeta,
   renderMoveLabelIcon,
-  type ReviewMoveLabel,
 } from './moveLabels';
 import { Takeaways } from './Skills';
 import './mobile-summary.css';
@@ -27,86 +23,11 @@ type MobileSummaryProps = ReviewWorkspaceProps & {
   showTakeaways?: boolean;
 };
 
-type ChartPoint = {
-  id: string;
-  x: number;
-  y: number;
-  index: number;
-};
-
 export function MobileSummary(p: MobileSummaryProps) {
-  const [expanded, setExpanded] = React.useState(false);
   const moves = p.mainline
     .slice(1)
     .map((id) => p.nodes[id])
     .filter(Boolean);
-
-  const points: (ChartPoint | null)[] = p.mainline.map((id, i) => {
-    const node = p.nodes[id];
-    const e = p.evaluations?.[id];
-    if (!node || !e || (e.cp == null && e.mate == null)) return null;
-    const value =
-      e.mate != null
-        ? e.mate > 0 || (e.mate === 0 && node.fen.split(' ')[1] === 'b')
-          ? 3
-          : -3
-        : Math.max(-3, Math.min(3, (e.cp ?? 0) / 100));
-    return {
-      id,
-      x: (i / Math.max(1, p.mainline.length - 1)) * 320,
-      y: 40 - value * 11,
-      index: i,
-    };
-  });
-
-  // Dense games have overlapping targets. Resolve pointer clicks by distance
-  // in rendered pixels and keep keyboard activation on the focused move.
-  function selectPoint(
-    event: React.MouseEvent<HTMLButtonElement>,
-    point: ChartPoint,
-  ) {
-    const chart = event.currentTarget.parentElement;
-    if (!chart || !event.detail) return p.onNavigate(point.id);
-    const bounds = chart.getBoundingClientRect();
-    let closest = point;
-    let distance = Infinity;
-    for (const candidate of points) {
-      if (!candidate) continue;
-      const dx =
-        (candidate.x * bounds.width) / 320 - (event.clientX - bounds.left);
-      const dy =
-        (candidate.y * bounds.height) / 80 - (event.clientY - bounds.top);
-      const d = dx * dx + dy * dy;
-      if (d < distance) {
-        distance = d;
-        closest = candidate;
-      }
-    }
-    p.onNavigate(closest.id);
-  }
-
-  const areaPaths: string[] = [];
-  let segment: ChartPoint[] = [];
-  const flushSegment = () => {
-    if (segment.length >= 2) {
-      const first = segment[0];
-      const last = segment[segment.length - 1];
-      const segmentLine = segment
-        .map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${pt.x},${pt.y}`)
-        .join(' ');
-      areaPaths.push(`${segmentLine} L${last.x},80 L${first.x},80 Z`);
-    }
-    segment = [];
-  };
-  for (const point of points) {
-    if (point) {
-      segment.push(point);
-    } else {
-      flushSegment();
-    }
-  }
-  flushSegment();
-  const areaPath = areaPaths.join(' ');
 
   const moments = p.review.turningPoints
     .filter((id) => p.mainline.includes(id))
@@ -132,42 +53,18 @@ export function MobileSummary(p: MobileSummaryProps) {
             : 'This position has no moves to review.'),
     'summary',
   );
-  const players = (['w', 'b'] as const).map((side) => {
-    const played = moves.filter(
+  const players = (['w', 'b'] as const).map((side) => ({
+    side,
+    played: moves.filter(
       (node) =>
         node.parentId && p.nodes[node.parentId]?.fen.split(' ')[1] === side,
-    );
-    const labelCounts = countMoveLabels(
-      played.map((node) => p.review.moves[node.id]?.label),
-    );
-    const white = side === 'w';
-    const accuracy = white ? p.review.accuracy.white : p.review.accuracy.black;
-    const color = white ? 'White' : 'Black';
-    return {
-      side,
-      color,
-      name: (white ? p.white : p.black) || color,
-      played,
-      labelCounts,
-      accuracy,
-    };
-  });
-  const [white, black] = players;
-  const leader =
-    white.accuracy == null ||
-    black.accuracy == null ||
-    white.accuracy === black.accuracy
-      ? null
-      : white.accuracy > black.accuracy
-        ? 'w'
-        : 'b';
+    ),
+  }));
   const stats = [
     { label: 'Moves', matches: () => true },
     { label: 'Captures', matches: (san: string) => san.includes('x') },
     { label: 'Checks', matches: (san: string) => /[+#]$/.test(san) },
   ];
-  const count = (player: typeof white, label: ReviewMoveLabel) =>
-    player.labelCounts.scored ? player.labelCounts.counts[label] : '—';
 
   return (
     <div className={`mobile-summary ${p.theme}`}>
@@ -200,90 +97,23 @@ export function MobileSummary(p: MobileSummaryProps) {
           </div>
         )}
         {p.analysisError && <p role="status">{p.analysisError}</p>}
-        <div className="ms-chart">
-          <svg
-            viewBox="0 0 320 80"
-            preserveAspectRatio="none"
-            aria-label="Game evaluation chart"
-            role="img"
-          >
-            {areaPath && <path d={areaPath} fill="#faf9f6" />}
-            <path d="M0 40H320" stroke="#999793" strokeWidth="1" />
-          </svg>
-          {points.map((point) => {
-            if (!point) return null;
-            const meta = getMoveLabelMeta(p.review.moves[point.id]?.label);
-            const grade = meta?.key;
-            const marked =
-              moments.includes(point.id) || Boolean(meta?.chartMarked);
-            return (
-              <button
-                key={point.id}
-                type="button"
-                className={`ms-chart-hit ${grade ?? ''} ${marked ? 'marked' : ''}`}
-                style={{
-                  left: `${(point.x / 320) * 100}%`,
-                  top: `${(point.y / 80) * 100}%`,
-                }}
-                aria-label={
-                  point.index
-                    ? `Review ${notation(point.id)}`
-                    : 'Review starting position'
-                }
-                onClick={(event) => selectPoint(event, point)}
-              />
-            );
-          })}
-          {!points.some(Boolean) && (
-            <div className="ms-chart-empty">Analysis will appear here</div>
-          )}
-        </div>
-        <section aria-label="Player comparison">
-          <div className="ms-row ms-players">
-            <span>Players</span>
-            {players.map(({ side, color, name }) => (
-              <div key={side} title={name} aria-label={`${color}, ${name}`}>
-                <strong>{name}</strong>
-                <div
-                  className={side === leader ? 'ms-avatar ahead' : 'ms-avatar'}
-                >
-                  <Piece type="p" color={side} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="ms-row ms-accuracy">
-            <span>Accuracy</span>
-            {players.map(({ color, accuracy }) => (
-              <b
-                key={color}
-                aria-label={`${color} accuracy ${accuracy ?? 'unavailable'}`}
-              >
-                {accuracy?.toFixed(1) ?? '—'}
-              </b>
-            ))}
-          </div>
-          <div id="ms-grades">
-            {MOVE_LABELS.filter((c) => expanded || c.compact).map((c) => (
-              <div key={c.key} className={`ms-row ms-grade ${c.key}`}>
-                <span>{c.label}</span>
-                <b>{count(white, c.key)}</b>
-                <i aria-hidden="true">{renderMoveLabelIcon(c.key, 14)}</i>
-                <b>{count(black, c.key)}</b>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="ms-toggle"
-            aria-expanded={expanded}
-            aria-controls="ms-grades"
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded ? 'Show less' : 'All move types'}{' '}
-            <ChevronDown size={18} />
-          </button>
-        </section>
+        <EvalChart
+          mainline={p.mainline}
+          nodes={p.nodes}
+          evaluations={p.evaluations}
+          review={p.review}
+          moments={moments}
+          onSelect={p.onNavigate}
+          variant="mobile"
+        />
+        <SummaryComparison
+          nodes={p.nodes}
+          mainline={p.mainline}
+          review={p.review}
+          white={p.white}
+          black={p.black}
+          variant="mobile"
+        />
         {moments.length > 0 && (
           <section className="ms-moments">
             <h2>Key moments</h2>

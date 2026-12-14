@@ -5,8 +5,6 @@ import {
   ArrowLeft,
   ChevronRight,
   Search,
-  Settings,
-  History,
   Info,
   Grid2X2,
   Moon,
@@ -30,7 +28,12 @@ import { Piece } from './Piece';
 import { RecentList } from './RecentGames';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import type { RecentGames } from '../useRecentGames';
-import knight from './openchess-knight.webp';
+import {
+  IMPORT_SOURCES,
+  KnightIcon,
+  MOBILE_TABS,
+  SAMPLE_GAMES,
+} from './navConfig';
 import wordmark from './openchess-wordmark.webp';
 import './mobile-games.css';
 
@@ -53,11 +56,6 @@ type Props = {
   onResume(entry: ImportedGame | undefined, ply: number): void;
 };
 
-const tabs = [
-  ['games', 'Home', Knight],
-  ['history', 'My Games', History],
-  ['settings', 'Settings', Settings],
-] as const;
 const project = 'https://github.com/omeshsidda-ui/OpenChess';
 const source = import.meta.env.DEV
   ? project
@@ -71,50 +69,6 @@ const titles = {
   board: 'Board',
   about: 'About OpenChess',
 };
-
-function Knight() {
-  return <img className="library-knight" src={knight} width={26} height={30} alt="" />;
-}
-
-function Pawn() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 32 38"
-      width="26"
-      height="30"
-      fill="currentColor"
-    >
-      <circle cx="16" cy="8" r="7" />
-      <path d="M9 14h14q4 2 0 5H9q-4-3 0-5m3 5h8q0 7 7 11H5q7-4 7-11M5 31h22q3 0 3 5H2q0-5 3-5" />
-    </svg>
-  );
-}
-
-const examples = [
-  ['Fool’s Mate', '1. f3 e5 2. g4 Qh4# 0-1'],
-  [
-    'Légal’s Mate',
-    '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0',
-  ],
-  [
-    'Opera Game',
-    '1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0',
-  ],
-].map(([title, moves], index) => {
-  const white = index === 2 ? 'Morphy' : 'White';
-  const black = index === 2 ? 'Duke & Count' : 'Black';
-  const result = moves.split(' ').at(-1)!;
-  const game: ImportedGame = {
-    id: 'example-' + index,
-    source: 'paste',
-    white,
-    black,
-    result,
-    pgn: `[Event "${title}"]\n[White "${white}"]\n[Black "${black}"]\n[Result "${result}"]\n\n${moves}`,
-  };
-  return { title, game, count: moves.split('.').length - 1 };
-});
 
 function BoardPreferences({ boardSounds }: Pick<Props, 'boardSounds'>) {
   const [prefs, setPrefs] = useState(() => ({
@@ -344,18 +298,12 @@ export function MobileGames(p: Props) {
           <RecentList {...p} />
           <h2>Import Game</h2>
           <div className="sources">
-            <button onClick={() => onImport('chess.com')}>
-              <Pawn />
-              Chess.com
-            </button>
-            <button onClick={() => onImport('lichess')}>
-              <Piece color="w" type="n" />
-              Lichess
-            </button>
-            <button onClick={() => onImport('paste')}>
-              <FileText />
-              PGN / FEN
-            </button>
+            {IMPORT_SOURCES.map(({ id, label, renderIcon }) => (
+              <button key={id} onClick={() => onImport(id)}>
+                {renderIcon()}
+                {label}
+              </button>
+            ))}
           </div>
         </>
       )}
@@ -440,11 +388,11 @@ export function MobileGames(p: Props) {
       {home &&
         !connected &&
         !saved.length &&
-        examples.map(({ title, game, count }, i) => (
+        SAMPLE_GAMES.map(({ title, game, count, piece }) => (
           <div className="game-line" key={title}>
             <button onClick={() => p.onOpen(game)}>
               <span className="sample-piece">
-                <Piece type={['q', 'n', 'r'][i]} color="w" />
+                <Piece type={piece} color="w" />
               </span>
               <span className="players">
                 <strong>{title}</strong>
@@ -524,7 +472,7 @@ export function MobileGames(p: Props) {
       {page === 'about' && (
         <>
           <div className="about">
-            <Knight />
+            <KnightIcon />
             <h2>OpenChess</h2>
             <p>
               Free, open-source chess review. Games and analysis stay in this
@@ -557,7 +505,7 @@ export function MobileGames(p: Props) {
           </button>
         )}
         <nav aria-label="Main">
-          {tabs.map(([target, label, Icon]) => (
+          {MOBILE_TABS.map(([target, label, Icon]) => (
             <button
               key={target}
               aria-current={

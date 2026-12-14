@@ -1,0 +1,77 @@
+.ms-chart {
+  position: relative;
+  height: clamp(68px, 19vw, 86px);
+  border-radius: 9px;
+  overflow: hidden;
+  background: #393836;
+  margin-bottom: 15px;
+}
+.ms-chart svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ms-chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #393836;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ms-chart .ms-chart-hit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.ms-chart-hit.marked {
+  z-index: 1;
+}
+.ms-chart-hit.marked:after,
+.ms-chart-hit:focus-visible:after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: var(--grade, #86b950);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #0001;
+}
+.ms-chart-hit.current:after {
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 2px #fff;
+}
+.ms-chart-hit:focus-visible {
+  z-index: 2;
+  background: var(--canvas);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.oc-chart .ms-chart {
+  width: 100%;
+  height: clamp(64px, 10vh, 80px);
+  margin-bottom: 0;
+  overflow: clip;
+  box-shadow: 0 0 0 1px #0002;
+}
+.ms-chart .brilliant { --grade: var(--grade-brilliant); }
+.ms-chart .great { --grade: var(--grade-great); }
+.ms-chart .best { --grade: var(--grade-best); }
+.ms-chart .excellent { --grade: var(--grade-excellent); }
+.ms-chart .good { --grade: var(--grade-good); }
+.ms-chart .book { --grade: var(--grade-book); }
+.ms-chart .inaccuracy { --grade: var(--grade-inaccuracy); }
+.ms-chart .mistake { --grade: var(--grade-mistake); }
+.ms-chart .miss { --grade: var(--grade-miss); }
+.ms-chart .blunder { --grade: var(--grade-blunder); }

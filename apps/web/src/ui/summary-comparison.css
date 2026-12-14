@@ -1,0 +1,159 @@
+.oc-comparison {
+  font-weight: 750;
+}
+.ms-row {
+  display: grid;
+  grid-template-columns: 36% 26% 12% 26%;
+  align-items: center;
+  min-height: 40px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ms-row > :first-child {
+  text-align: left;
+}
+.ms-row > :last-child {
+  grid-column: 4;
+}
+.ms-row b {
+  font-size: 19px;
+  font-weight: 950;
+}
+.ms-players strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 830;
+  margin: 0 -5px 6px;
+}
+.ms-avatar {
+  width: min(100%, 72px);
+  aspect-ratio: 1;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#e9e8e5, #cecdc9);
+  border-radius: 9px;
+  border: 3px solid #faf9f5;
+}
+.ms-avatar.ahead {
+  border-color: #90be57;
+}
+.ms-avatar .piece {
+  width: 98%;
+  height: auto;
+  z-index: auto;
+}
+.ms-accuracy {
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+.ms-accuracy b {
+  padding: 9px 0;
+  border-radius: 7px;
+  background: white;
+  color: #201f1d;
+  font-size: 21px;
+  box-shadow: 0 1px 3px #0001;
+}
+.ms-accuracy b:last-child {
+  background: #383735;
+  color: white;
+}
+.oc-comparison .brilliant {
+  --grade: var(--grade-brilliant);
+}
+.oc-comparison .great {
+  --grade: var(--grade-great);
+}
+.oc-comparison .best {
+  --grade: var(--grade-best);
+}
+.oc-comparison .excellent {
+  --grade: var(--grade-excellent);
+}
+.oc-comparison .good {
+  --grade: var(--grade-good);
+}
+.oc-comparison .book {
+  --grade: var(--grade-book);
+}
+.oc-comparison .inaccuracy {
+  --grade: var(--grade-inaccuracy);
+}
+.oc-comparison .mistake {
+  --grade: var(--grade-mistake);
+}
+.oc-comparison .miss {
+  --grade: var(--grade-miss);
+}
+.oc-comparison .blunder {
+  --grade: var(--grade-blunder);
+}
+.ms-grade b {
+  color: var(--grade);
+}
+:root:not([data-theme='dark']) .ms-grade b,
+.light .ms-grade b {
+  color: color-mix(in srgb, var(--grade) 55%, black);
+}
+.oc-comparison i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  margin: auto;
+  background: var(--grade);
+  color: white;
+  font: 950 14px/1 var(--font-ui);
+  letter-spacing: -0.7px;
+  text-shadow: 0 1px 1px #0003;
+}
+.oc-comparison .inaccuracy i {
+  color: #45361f;
+}
+.oc-comparison .ms-toggle {
+  width: 100%;
+  height: 44px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.ms-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* Desktop card proportions: identical visual style, compact vertical rhythm */
+.desktop-comparison .ms-row {
+  min-height: 32px;
+  font-size: 14px;
+}
+.desktop-comparison .ms-avatar {
+  width: 56px;
+}
+.desktop-comparison .ms-accuracy {
+  padding: 10px 0 12px;
+  margin-bottom: 4px;
+}
+.desktop-comparison .ms-accuracy b {
+  padding: 7px 0;
+  font-size: 18px;
+}
+.desktop-comparison .ms-row b {
+  font-size: 17px;
+}
+.desktop-comparison .ms-accuracy b {
+  font-size: 18px;
+}
+.desktop-comparison i {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+}
+.desktop-comparison .desktop-grades {
+  padding-block: 4px;
+  border-block-start: 1px solid var(--line);
+}

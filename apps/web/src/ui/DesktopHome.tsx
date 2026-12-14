@@ -1,8 +1,10 @@
-import { ArrowRight, ChevronRight, ClipboardPaste, Upload } from 'lucide-react';
+import { ChevronRight, Star, Timer } from 'lucide-react';
 import type { ImportedGame, Provider } from '../data';
 import type { RecentGames } from '../useRecentGames';
+import { IMPORT_SOURCES, SAMPLE_GAMES } from './navConfig';
+import { Piece } from './Piece';
 import { RecentList } from './RecentGames';
-import knight from './openchess-knight.webp';
+import './library-shared.css';
 
 export function DesktopHome({
   recent,
@@ -24,39 +26,50 @@ export function DesktopHome({
   onDemo: () => void;
 }) {
   const resumable = saved.find((entry) => entry.id === resume?.id);
+  const canResume = Boolean(
+    resume && (resumable || resume.id === 'openchess-demo'),
+  );
   return (
-    <>
-      <h1>Home</h1>
-      <section className="desktop-home-intro">
-        <div>
-          <h2>Review your game</h2>
-          <p>
-            See where the position changed, learn from the coach, and retry the
-            moves that mattered.
-          </p>
-          <div className="desktop-home-actions">
-            <button className="desktop-primary" onClick={onImport}>
-              <Upload size={18} /> Review a game
-            </button>
-            {resume && (resumable || resume.id === 'openchess-demo') && (
-              <button
-                className="desktop-secondary"
-                onClick={() => onResume(resumable, resume.ply)}
-              >
-                Continue review <ArrowRight size={16} />
-              </button>
-            )}
-          </div>
-        </div>
-        <img src={knight} alt="" width={126} height={126} />
-      </section>
-      <section className="desktop-home-sources" aria-label="Import sources">
-        <button onClick={onImport}>
-          <ClipboardPaste size={17} /> Paste PGN or FEN
+    <div className="desktop-home">
+      <div className="desktop-home-top">
+        <h1>Home</h1>
+        <button className="desktop-primary" onClick={onImport}>
+          Review a Game
         </button>
-        <button onClick={() => onProvider('chess.com')}>Chess.com</button>
-        <button onClick={() => onProvider('lichess')}>Lichess</button>
+      </div>
+      <button
+        className="oc-spotlight desktop-spotlight"
+        onClick={() =>
+          canResume && resume ? onResume(resumable, resume.ply) : onDemo()
+        }
+      >
+        <strong>{canResume ? 'Continue Review' : 'Game Review'}</strong>
+        <span>
+          {canResume && resumable
+            ? `${resumable.white} vs ${resumable.black}`
+            : 'Scholar’s Mate'}
+        </span>
+        <b>
+          {canResume ? 'Resume' : 'Try sample'}
+          <ChevronRight size={17} />
+        </b>
+      </button>
+
+      <section aria-labelledby="desktop-import-title">
+        <h2 id="desktop-import-title">Import Game</h2>
+        <div className="oc-sources">
+          {IMPORT_SOURCES.map(({ id, label, renderIcon }) => (
+            <button
+              key={id}
+              onClick={() => (id === 'paste' ? onImport() : onProvider(id))}
+            >
+              {renderIcon()}
+              {label}
+            </button>
+          ))}
+        </div>
       </section>
+
       <div className="desktop-library-list">
         <RecentList
           recent={recent}
@@ -65,36 +78,97 @@ export function DesktopHome({
           onImport={onProvider}
           onOpen={onOpen}
         />
+
         <section
-          className="desktop-game-list"
+          className="desktop-section"
           aria-labelledby="desktop-saved-title"
         >
-          <h2 id="desktop-saved-title">Saved games</h2>
+          <div className="desktop-section-heading">
+            <h2 id="desktop-saved-title">Game History</h2>
+            {saved.length > 0 && <small>{saved.length}</small>}
+          </div>
           {saved.length ? (
-            saved.map((entry) => (
-              <button key={entry.id} onClick={() => onOpen(entry)}>
-                <strong>
-                  {entry.white} vs {entry.black}
-                </strong>
-                <span>{entry.result}</span>
-                <ChevronRight size={16} />
-              </button>
-            ))
+            <div className="oc-game-group" role="region" aria-label="Saved games">
+              {saved.map((entry) => (
+                <div className="game-line" key={entry.id}>
+                  <button onClick={() => onOpen(entry)}>
+                    <Timer />
+                    <span className="players matchup">
+                      <strong>{entry.white}</strong>
+                      <strong>{entry.black}</strong>
+                    </span>
+                    {entry.accuracy &&
+                      (entry.accuracy.white != null ||
+                        entry.accuracy.black != null) && (
+                        <span
+                          className="game-accuracy"
+                          aria-label="White and Black accuracy"
+                        >
+                          {[entry.accuracy.white, entry.accuracy.black].map(
+                            (score, i) => (
+                              <span key={i}>
+                                {score == null ? '—' : score.toFixed(1) + '%'}
+                              </span>
+                            ),
+                          )}
+                        </span>
+                      )}
+                    <span className="score" data-result={entry.result}>
+                      {entry.result === '*' ? '—' : entry.result}
+                    </span>
+                    <span className="review-star" aria-hidden="true">
+                      <Star size={20} fill="currentColor" />
+                    </span>
+                  </button>
+                </div>
+              ))}
+            </div>
           ) : (
-            <p>Your imported games will appear here.</p>
+            <p className="desktop-empty-note">
+              Your imported games will appear here.
+            </p>
           )}
         </section>
+
         <section
-          className="desktop-game-list"
+          className="desktop-section"
           aria-labelledby="desktop-example-title"
         >
-          <h2 id="desktop-example-title">Sample game</h2>
-          <button onClick={onDemo}>
-            <strong>Scholar’s Mate</strong>
-            <ChevronRight size={16} />
-          </button>
+          <h2 id="desktop-example-title">Sample Games</h2>
+          <div className="oc-game-group">
+            <div className="game-line">
+              <button aria-label="Scholar’s Mate" onClick={onDemo}>
+                <span className="sample-piece">
+                  <Piece type="k" color="w" />
+                </span>
+                <span className="players">
+                  <strong>Scholar’s Mate</strong>
+                  <small aria-hidden="true">4 moves</small>
+                </span>
+                <span className="review-star" aria-hidden="true">
+                  <Star size={20} fill="currentColor" />
+                </span>
+              </button>
+            </div>
+            {SAMPLE_GAMES.map(({ title, game, count, piece }) => (
+              <div className="game-line" key={title}>
+                <button aria-label={title} onClick={() => onOpen(game)}>
+                  <span className="sample-piece">
+                    <Piece type={piece} color="w" />
+                  </span>
+                  <span className="players">
+                    <strong>{title}</strong>
+                    <small aria-hidden="true">{count} moves</small>
+                  </span>
+                  <span className="review-star" aria-hidden="true">
+                    <Star size={20} fill="currentColor" />
+                  </span>
+                </button>
+              </div>
+            ))}
+          </div>
         </section>
       </div>
-    </>
+    </div>
   );
 }
