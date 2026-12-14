@@ -34,6 +34,7 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  Clock,
   Flag,
   History,
   Lightbulb,
@@ -42,7 +43,6 @@ import {
   RefreshCw,
   RotateCcw,
   Settings,
-  Sparkles,
   Star,
   Sun,
   Undo2,
@@ -861,7 +861,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                           <strong>{mode.title}</strong>
                           {mode.badge && (
                             <span className="oc-soon-pill">
-                              <Sparkles size={11} aria-hidden="true" />
+                              <Clock size={11} aria-hidden="true" />
                               {mode.badge}
                             </span>
                           )}

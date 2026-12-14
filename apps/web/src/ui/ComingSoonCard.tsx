@@ -1,4 +1,4 @@
-import { ArrowRight, Bot, ChartNoAxesCombined, Sparkles } from 'lucide-react';
+import { ArrowRight, Bot, ChartNoAxesCombined, Clock } from 'lucide-react';
 import {
   COMING_SOON_FEATURES,
   type ComingSoonFeatureId,
@@ -31,7 +31,7 @@ export function ComingSoonCard({
           <Icon size={26} />
         </span>
         <span className="oc-coming-soon-badge">
-          <Sparkles size={13} aria-hidden="true" />
+          <Clock size={13} aria-hidden="true" />
           Coming Soon
         </span>
       </div>

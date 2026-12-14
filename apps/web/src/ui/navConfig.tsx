@@ -13,8 +13,8 @@ import {
   Route,
   Settings,
   Share2,
-  Sparkles,
   Star,
+  Swords,
   Calendar,
   Upload,
   Users,
@@ -193,7 +193,7 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
   {
     id: 'play',
     label: 'Play',
-    Icon: Sparkles,
+    Icon: Swords,
     items: [
       { id: 'play-bots', label: 'Play Bots', Icon: Bot },
       {

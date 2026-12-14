@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronRight,
+  Clock,
   Compass,
   Copy,
   Crown,
@@ -20,7 +21,6 @@ import {
   Search,
   Settings,
   Share2,
-  Sparkles,
   Star,
   Sun,
   Timer,
@@ -543,7 +543,7 @@ export function MobileGames(p: Props) {
                       <strong>{mode.title}</strong>
                       {mode.badge && (
                         <span className="oc-soon-pill">
-                          <Sparkles size={11} aria-hidden="true" />
+                          <Clock size={11} aria-hidden="true" />
                           {mode.badge}
                         </span>
                       )}

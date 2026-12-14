@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
-import { Clock, Shield, Sparkles, X } from 'lucide-react';
+import { Clock, Handshake, Shield, X } from 'lucide-react';
 import { BOT_PRESETS, BOT_TIERS, TIME_CONTROLS } from '../bots';
 import { formatClockMs, type BotMoveEntry, type useBotGame } from '../useBotGame';
 import { BotAvatar } from './bots/BotAvatar';
@@ -234,7 +234,7 @@ function QuickMatchOptions({
             aria-pressed={botGame.mode === 'friendly'}
             onClick={() => botGame.setMode('friendly')}
           >
-            <Sparkles size={15} aria-hidden="true" />
+            <Handshake size={15} aria-hidden="true" />
             <span>Friendly</span>
           </button>
           <button
