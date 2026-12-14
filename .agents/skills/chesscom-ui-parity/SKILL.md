@@ -24,7 +24,9 @@ Align OpenChess UI/UX with Chess.com's layout and ergonomics while preserving Op
 ## 3. Reference Capture & Visual Diff Loop
 
 1. **Reference storage:** Store any Chess.com reference PNGs only in `previews/chesscom-ref/` (gitignored/untracked; never commit `previews/`).
-2. **Reference capture:** When you need Chess.com reference screenshots, check `browser-box status` (or run `browser-box start`), then navigate and capture Desktop (`1280x720`) or Mobile (`390x844`) PNGs into `previews/chesscom-ref/` via `@playwright/mcp`.
+2. **Desktop vs. Mobile references:**
+   - **Desktop (`1280x720`):** When you need Chess.com web reference screenshots, check `browser-box status` (or run `browser-box start`) and capture **Desktop (`1280x720`)** PNGs into `previews/chesscom-ref/` via `@playwright/mcp`. Use `browser-box` + `@playwright/mcp` only for Desktop web references.
+   - **Mobile (`< 768px`):** Use only the user's supplied native **iOS Chess.com app** screenshots as the mobile target—never capture or target mobile-web Chess.com.
 3. **Auth & anti-bot boundary:** If a login or human-verification screen appears, stop and ask the user to complete it in `noVNC`—never bypass auth or anti-bot gates.
 4. **Stop `browser-box` immediately:** Always run `browser-box stop` as soon as reference screenshots finish—before running `pnpm build`, Vite, or Playwright test suites—so RAM returns to `0 MiB` on the low-RAM VPS.
-5. **Required pre-push visual check:** Always capture and visually inspect OpenChess dark and light screenshots at `390x844` and `1280x720` side-by-side against the target before pushing. Fix layout, contrast, clipping, or geometry regressions before shipping.
+5. **Required pre-push visual check:** Always capture and visually inspect OpenChess dark and light screenshots at both `390x844` and `1280x720` side-by-side against their respective targets before pushing. Fix layout, contrast, clipping, or geometry regressions before shipping.
