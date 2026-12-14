@@ -51,7 +51,7 @@ module.exports = async function recentGames(browser, base, mobile) {
     await page.goto(base);
     for (const source of ['Lichess', 'Chess.com']) {
       if (!mobile) await button('Import game').click();
-      await button(source).click();
+      await (mobile ? button(source) : page.locator('.import-dialog').getByRole('button', { name: source, exact: true })).click();
       await page.locator('#import-player-search').fill('tester');
       await page.getByLabel(/Remember on this device/).check();
       await button('Find games').click();
@@ -87,7 +87,7 @@ module.exports = async function recentGames(browser, base, mobile) {
       await page.goBack();
     } else {
       await page.locator('.white-player').getByText('Tester').waitFor();
-      await button('Recent games').click();
+      await button('Home').click();
     }
     await page.route('https://lichess.org/api/games/user/**', (r) =>
       r.fulfill({ headers, status: 429 }),

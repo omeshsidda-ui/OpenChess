@@ -25,7 +25,7 @@ Captures show the dark web app at 390 × 844 CSS px, except the book move at 390
 
 ## Desktop workspace
 
-On the [1366 × 768 desktop](screens/desktop.png), Game Review and the opening share a row. The board stays in view while you scroll through evaluation, coaching and moves. At shorter heights the board has a minimum usable size and the page scrolls. The theme button names the mode it will switch to.
+Desktop Home and Game Review share the same sidebar. The evaluation bar and player rows flank a viewport-sized board stage. Summary scrolls inside its card and keeps Start review visible. Guided review scrolls the move list between the coach and the playback controls. The board keeps the same frame when switching review states. The theme button names the mode it will switch to.
 
 ## Two different Game Review screens
 
@@ -53,4 +53,4 @@ The [iPhone studies](iphone-studies/), including Match Report, and the [study re
 
 ### Remembered usernames
 
-[Recent games on Home](screens/recent.png) shows two fictional public feeds. Choose a provider, enable Remember on this device and find games. Manage or Settings lets players change or remove a username. Home merges five results, My Games shows up to five per provider above permanent history. Desktop shows recent games above the workspace with a header toggle. Selecting a game starts analysis and puts the remembered player at the bottom. A manual lookup leaves existing feeds alone.
+[Recent games on Home](screens/recent.png) shows two fictional public feeds. Choose a provider, enable Remember on this device and find games. Manage or Settings lets players change or remove a username. Home merges five results, My Games shows up to five per provider above permanent history. Desktop Home lists recent games and saved games together in the library. Selecting a game starts analysis and puts the remembered player at the bottom. A manual lookup leaves existing feeds alone.

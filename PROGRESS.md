@@ -4,6 +4,7 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Done
 
+- Desktop Home and Game Review share a sidebar. The board stays fixed beside scrollable Summary and Guided cards. The layout passed manual preview review and Chromium checks.
 - OpenChess branding shipped after manual testing on a physical iPhone. It includes the knight and wordmark on Home and desktop, plus browser and home-screen icons.
 - **V1 Game Review is complete.** Skills and Takeaways passed manual testing on a physical iPhone.
 - Stockfish 19 Lite runs single-threaded and loads on demand for local analysis. Home skips engine downloads. The original WASM and TypeScript engines remain available as fallbacks. The GPLv3 build includes [source access](SOURCE.txt) and prior MIT notices.

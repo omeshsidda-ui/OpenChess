@@ -25,11 +25,15 @@ const pgn =
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const button = (name) => page.getByRole('button', { name, exact: true });
+  const board = page.locator('.chessboard');
+  const start = () => button('Start review').click();
   const current = () => page.locator('.current-move').innerText();
   try {
     await require('./recent.cjs')(browser, base, false);
     await require('./board-sounds.cjs')(browser, base, false);
     await page.goto(base);
+    await page.getByRole('heading', { name: 'Home' }).waitFor();
+    await button('Scholar’s Mate').click();
     await page.getByRole('heading', { name: 'Game Review' }).first().waitFor();
     const pieces = page.locator('.chessboard img.piece');
     await pieces.first().waitFor();
@@ -49,15 +53,26 @@ const pgn =
     });
     assert.ok(fontsLoaded, 'local interface fonts are available');
     fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
-    await page.screenshot({
-      path: '/tmp/openchess-qa/screenshots/demo-dark-desktop.png',
-      fullPage: true,
-    });
-    await page.setViewportSize({ width: 1366, height: 768 });
-    if (process.env.DESKTOP_SCREENSHOT)
-      await page.screenshot({ path: process.env.DESKTOP_SCREENSHOT });
-    const controls = await page.locator('.controls').boundingBox();
-    assert.ok(controls.y + controls.height <= 768, 'laptop controls fit');
+    for (const width of [1280, 1366, 1440]) {
+      const height = width === 1280 ? 720 : width === 1366 ? 768 : 900;
+      await page.setViewportSize({ width, height });
+      const frame = await board.boundingBox();
+      const player = await page.locator('.white-player').boundingBox();
+      const startButton = await button('Start review').boundingBox();
+      assert.ok(player.y + player.height <= height && startButton.y + startButton.height <= height);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollHeight === innerHeight));
+      await start();
+      assert.deepEqual(await board.boundingBox(), frame, 'Start keeps the board fixed');
+      await button('Review settings').click();
+      await button('Flip board').click();
+      await button('Done').click();
+      assert.deepEqual(await board.boundingBox(), frame, 'Flip keeps the board fixed');
+      await page.goBack();
+      await button('Start review').waitFor();
+      assert.deepEqual(await board.boundingBox(), frame, 'Browser Back keeps the board fixed');
+      if (width === 1366 && process.env.DESKTOP_SCREENSHOT)
+        await page.screenshot({ path: process.env.DESKTOP_SCREENSHOT });
+    }
     await page.setViewportSize({ width: 768, height: 1024 });
     const audioTarget = await button('Board sounds').boundingBox();
     assert.ok(audioTarget.width >= 44 && audioTarget.height >= 44, 'tablet sound control fits a finger');
@@ -66,18 +81,19 @@ const pgn =
       'the evaluation chart fits its panel on tablets',
     );
     await page.setViewportSize({ width: 1440, height: 900 });
-    const gradeToggle = page.locator('.desktop-grades summary');
-    await gradeToggle.click();
-    await page
-      .locator('.game-recap')
-      .getByText(/4\.Qxf7# ended the game in checkmate/)
-      .waitFor();
-    assert.equal(await page.locator('.desktop-grade-row:visible').count(), 10);
-    await gradeToggle.click();
+    await page.locator('.game-recap').getByText(/4\.Qxf7# ended the game in checkmate/).waitFor();
+    assert.equal(await page.locator('.desktop-grades .desktop-grade-row').count(), 10);
+    await start();
+    await button('Review settings').click();
+    await button('Flip board').click();
+    await button('Done').click();
+    const fixedFrame = await board.boundingBox();
+    await page.getByText('Filter moves', { exact: true }).click();
     const filter = page.getByRole('combobox', { name: 'Filter by move type' });
     await filter.selectOption('blunder');
     assert.equal(await page.locator('.move-row').count(), 1);
     await filter.selectOption('');
+    await page.getByText('Filter moves', { exact: true }).click();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({
@@ -94,7 +110,9 @@ const pgn =
     );
     await page.setViewportSize({ width: 1440, height: 900 });
     assert.match(await current(), /Nf6/);
-    await checkCoachingLines(page);
+    await checkCoachingLines(page, {
+      checkBoard: async (state) => assert.deepEqual(await board.boundingBox(), fixedFrame, state),
+    });
     const demoCredits = await credits(page);
     const knightGlided = await page.evaluate(async () => {
       document.querySelector('[aria-label="Previous move"]').click();
@@ -130,6 +148,7 @@ const pgn =
     await button('Import game').click();
     await page.getByPlaceholder(/\[White/).fill(drawingRetry.pgn);
     await button('Open game').click();
+    await start();
     await button('Next move').click();
     await drawingRetry.checkDrawingRetry(page);
     await button('Import game').click();
@@ -146,14 +165,15 @@ const pgn =
       await page.locator('html').getAttribute('data-theme'),
       'light',
     );
+    await start();
+    await button('First move').click();
     await button('Next move').click();
     await drawingRetry.checkDrawingRetry(page);
     await page.locator('.theme-btn').click();
     await button('Import game').click();
     await page.getByPlaceholder(/\[White/).fill(pgn);
     await button('Open game').click();
-    await page.getByText('Smoke White', { exact: true }).waitFor();
-    assert.equal(await current(), 'Start');
+    await page.locator('.player').getByText('Smoke White', { exact: true }).waitFor();
     await page.getByText(/Anderssen.s Opening/).waitFor();
     await button('Analyze game').click();
     await button('Cancel').waitFor();
@@ -183,6 +203,9 @@ const pgn =
     console.log(
       `Analysis: first evaluation ${firstMs} ms, complete ${Date.now() - started} ms`,
     );
+    await start();
+    await button('First move').click();
+    assert.equal(await current(), 'Start');
     await button('Next move').click();
     assert.match(await current(), /a3/);
     await button('Share').click();
@@ -199,13 +222,13 @@ const pgn =
       .getByRole('button', { name: /Smoke White.*Smoke Black/ })
       .first()
       .click();
-    await page.getByText('Smoke White', { exact: true }).waitFor();
+    await page.locator('.player').getByText('Smoke White', { exact: true }).waitFor();
     await page
       .locator('.analysis-status')
       .getByText(/complete/i)
       .waitFor({ timeout: 10000 });
     await page.goto(share);
-    await page.getByText('Smoke White', { exact: true }).waitFor();
+    await page.locator('.player').getByText('Smoke White', { exact: true }).waitFor();
     assert.match(await current(), /a3/);
     await page.goto(base);
     await button('Import game').click();
@@ -215,7 +238,7 @@ const pgn =
         '[White "Candidate Test"]\n[Black "Response"]\n[Result "0-1"]\n\n1. f3 e5 2. g4 Qh4# 0-1',
       );
     await button('Open game').click();
-    const strength = page.getByLabel('Review strength');
+    const strength = page.getByLabel('Review strength').filter({ visible: true });
     assert.equal(await strength.inputValue(), 'quick');
     await strength.selectOption('deep');
     await button('Analyze game').click();
@@ -284,7 +307,9 @@ const pgn =
       await page.locator('html').getAttribute('data-theme'),
       'light',
     );
+    await button('Settings').click();
     assert.equal(await strength.inputValue(), 'deep');
+    await button('Done').click();
     fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
     await page.screenshot({
       path: '/tmp/openchess-qa/screenshots/desktop.png',

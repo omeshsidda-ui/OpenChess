@@ -96,6 +96,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await button('Board').tap();
       assert.equal(await boardSetting.isChecked(), false);
     } else {
+      await button('Game Review').click();
       assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
       assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
       await toggle.click();
@@ -104,6 +105,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
         await button('Import game').click();
         await page.getByPlaceholder(/\[White/).fill(input);
         await button('Open game').click();
+        await button('Start review').click();
       };
       await importGame('1. e4 a6 2. e5 d5 3. exd6 *');
       await expectPlayed('start');
@@ -141,12 +143,17 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await importGame('1. d4 d5 *');
       await expectPlayed(...check, 'start', 'promote', 'start');
       await page.reload();
+      await button('Game Review').click();
       assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
       await expectSilent();
+      await importGame('1. d4 d5 *');
       await button('Next move').click();
-      await expectPlayed('game-end');
+      await expectPlayed('start', 'move');
       await page.reload();
+      await button('Game Review').click();
       await toggle.click();
+      await page.reload();
+      await importGame('1. d4 d5 *');
       await button('Next move').click();
       await expectSilent();
       assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);

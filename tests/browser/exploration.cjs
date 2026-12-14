@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 
-module.exports = async function checkExploration(page, checkBoard) {
+module.exports = async function checkExploration(page, checkBoard, browserBack = Boolean(checkBoard)) {
   const button = (name) => page.getByRole('button', { name, exact: true });
   const resume = () =>
     page.evaluate(() => localStorage.getItem('review-position'));
@@ -10,7 +10,7 @@ module.exports = async function checkExploration(page, checkBoard) {
     await button('Flip board').click();
     await button('Retry mistake').waitFor();
   }
-  if (checkBoard) {
+  if (browserBack) {
     await flip();
     await button('More options').click();
   }
@@ -55,7 +55,7 @@ module.exports = async function checkExploration(page, checkBoard) {
     await recipient
       .getByRole('button', { name: 'c3 white n', exact: true })
       .waitFor();
-    if (checkBoard)
+    if (browserBack)
       await recipient.locator('.guided[data-flipped=true]').waitFor();
     await recipient.getByRole('button', { name: 'Return to review' }).click();
     await recipient
@@ -68,12 +68,12 @@ module.exports = async function checkExploration(page, checkBoard) {
     await recipient.close();
   }
   await page.bringToFront();
-  if (checkBoard) await page.goBack();
+  if (browserBack) await page.goBack();
   else await page.keyboard.press('Escape');
   await button('Retry mistake').waitFor();
   await button('b1 white n').waitFor();
   await button('f6 black n').waitFor();
   assert.equal(await resume(), original);
   await checkBoard?.('return from exploration');
-  if (checkBoard) await flip();
+  if (browserBack) await flip();
 };
