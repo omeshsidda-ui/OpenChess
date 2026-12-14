@@ -70,14 +70,14 @@ export function TierBadge({
 }
 
 const PATH_X_OFFSETS = [
-  70, 56, 39, 26, 28, 44, 62, 74, 69, 52, 34, 24, 30, 48, 66, 74, 62, 43, 28,
+  66, 54, 38, 27, 29, 44, 60, 71, 66, 51, 35, 26, 32, 49, 64, 72, 60, 42, 30,
   50,
 ];
 
 function nodeCoords(index: number, total: number): { x: number; y: number } {
   // Bottom-up progression: node 1 near bottom, node 20 near top
   const yStep = 100 / (total + 1);
-  const y = 94 - index * yStep * 0.9;
+  const y = 93 - index * yStep * 0.9;
   const x = PATH_X_OFFSETS[index % PATH_X_OFFSETS.length];
   return { x, y };
 }
@@ -105,12 +105,14 @@ export function PuzzlePathView({
   } = pathProgress;
 
   const activeNodeRef = useRef<HTMLButtonElement | null>(null);
-  const trailRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const node = activeNodeRef.current;
     if (node && typeof node.scrollIntoView === 'function') {
-      node.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
+      node.scrollIntoView({
+        block: 'center',
+        behavior: 'instant' as ScrollBehavior,
+      });
     }
   }, [level, tier.id]);
 
@@ -120,7 +122,6 @@ export function PuzzlePathView({
     return { lvl, ...coords };
   });
 
-  // Build smooth SVG polyline/curve connecting all 20 stepping stones
   const svgPoints = nodes
     .map((n, i) => {
       if (i === 0) return `M ${n.x} ${n.y}`;
@@ -165,34 +166,25 @@ export function PuzzlePathView({
           </span>
         </div>
 
-        <button
-          type="button"
-          className="puzzle-path-browse-btn"
-          onClick={() => puzzles.setView('browse')}
-        >
-          <span>Browse</span>
-          <ChevronRight size={15} aria-hidden="true" />
-        </button>
+        <span className="puzzle-path-header-balance" aria-hidden="true" />
       </header>
 
       <div className="puzzle-path-body">
         <div className="puzzle-path-stage">
-          <div className="puzzle-path-coach">
+          <section className="guided-coach puzzle-path-coach">
             <CoachAvatar />
-            <div className="puzzle-path-bubble">
+            <div className="coach-bubble puzzle-path-bubble">
               <p>{coachMessage}</p>
             </div>
-          </div>
+          </section>
 
           <div
             className="puzzle-path-trail-scroll"
-            ref={trailRef}
             aria-label={`${tier.name} tier puzzle path`}
           >
             <div className="puzzle-path-canvas">
-              {/* Decorative chess-park SVG scenery */}
               <svg
-                className="puzzle-path-scenery"
+                className="puzzle-path-guide"
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
                 aria-hidden="true"
@@ -200,43 +192,12 @@ export function PuzzlePathView({
                 <path
                   d={svgPoints}
                   fill="none"
-                  stroke="rgba(255,255,255,0.22)"
-                  strokeWidth="3.2"
+                  stroke="rgba(255, 255, 255, 0.24)"
+                  strokeWidth="0.95"
                   strokeLinecap="round"
-                  strokeDasharray="2.2 2.4"
+                  strokeDasharray="0.9 2.6"
                 />
               </svg>
-
-              {/* Park tree & bench accents */}
-              <div className="puzzle-park-prop prop-pavilion" aria-hidden="true">
-                <svg width="68" height="58" viewBox="0 0 68 58">
-                  <path
-                    d="M8 26L34 8l26 18H8z"
-                    fill="#7b4e26"
-                    stroke="#4f3116"
-                    strokeWidth="2"
-                  />
-                  <rect
-                    x="14"
-                    y="26"
-                    width="40"
-                    height="24"
-                    rx="3"
-                    fill="#a8703c"
-                    stroke="#593819"
-                    strokeWidth="2"
-                  />
-                  <rect x="27" y="32" width="14" height="18" rx="2" fill="#593819" />
-                  <rect x="30" y="35" width="8" height="8" rx="1" fill="#dce7c8" />
-                </svg>
-              </div>
-              <div className="puzzle-park-prop prop-tree" aria-hidden="true">
-                <svg width="48" height="56" viewBox="0 0 48 56">
-                  <rect x="20" y="34" width="8" height="18" rx="2" fill="#6b4423" />
-                  <circle cx="24" cy="24" r="16" fill="#3a6b25" />
-                  <circle cx="19" cy="20" r="10" fill="#4f8832" />
-                </svg>
-              </div>
 
               {nodes.map((node) => {
                 const isCurrent = node.lvl === level;
@@ -259,18 +220,22 @@ export function PuzzlePathView({
                     aria-current={isCurrent ? 'step' : undefined}
                     onClick={() => void puzzles.launchMode('path')}
                   >
-                    {isCurrent && (
-                      <span className="puzzle-stone-knight" aria-hidden="true">
-                        <KnightIcon size={34} className="puzzle-knight-img" />
-                      </span>
-                    )}
                     <span className="puzzle-stone-cap">
-                      {isCompleted ? (
-                        <Check size={14} strokeWidth={3} aria-hidden="true" />
+                      {isCurrent ? (
+                        <span className="puzzle-stone-knight" aria-hidden="true">
+                          <KnightIcon size={30} className="puzzle-knight-img" />
+                        </span>
+                      ) : isCompleted ? (
+                        <Check size={15} strokeWidth={3} aria-hidden="true" />
                       ) : (
                         node.lvl
                       )}
                     </span>
+                    {isCurrent && (
+                      <span className="puzzle-stone-lv-tag" aria-hidden="true">
+                        {node.lvl}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -278,7 +243,7 @@ export function PuzzlePathView({
           </div>
 
           <div className="puzzle-path-bottom">
-            <div className="puzzle-xp-row" aria-label="Puzzle points progress">
+            <div className="puzzle-xp-hud" aria-label="Puzzle points progress">
               <div className="puzzle-xp-meta">
                 <TierBadge tier={tier} level={level} size="sm" />
                 <span className="puzzle-xp-points" data-testid="puzzle-points">
@@ -299,7 +264,9 @@ export function PuzzlePathView({
               >
                 <div
                   className="puzzle-xp-fill"
-                  style={{ width: `${Math.max(6, Math.round(levelProgress * 100))}%` }}
+                  style={{
+                    width: `${Math.max(6, Math.round(levelProgress * 100))}%`,
+                  }}
                 />
               </div>
             </div>
@@ -308,7 +275,7 @@ export function PuzzlePathView({
               <button
                 type="button"
                 className="puzzle-path-list-btn"
-                aria-label="Browse puzzle modes"
+                aria-label="Browse"
                 onClick={() => puzzles.setView('browse')}
               >
                 <List size={21} aria-hidden="true" />

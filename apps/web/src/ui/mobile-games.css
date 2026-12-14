@@ -288,10 +288,12 @@
   min-width: 0;
   height: 49px;
   padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--nav-muted);
   font-size: 11px;
   gap: 4px;
   font-weight: 780;
-  color: var(--nav-muted);
 }
 .library-footer nav button[aria-current] {
   color: var(--active-nav);

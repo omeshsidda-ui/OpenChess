@@ -39,6 +39,7 @@ export function MobilePuzzleHub({
           {MOBILE_TABS.map(([target, label, Icon]) => (
             <button
               key={target}
+              type="button"
               aria-current={target === 'puzzles' ? 'page' : undefined}
               onClick={() => {
                 if (target === 'puzzles') {

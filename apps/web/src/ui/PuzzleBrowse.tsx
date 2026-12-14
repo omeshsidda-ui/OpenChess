@@ -153,20 +153,28 @@ export function PuzzleBrowseView({
       </header>
 
       <div className="puzzle-browse-scroll">
-        <div className="puzzle-browse-group" role="list" aria-label="Puzzle trainer modes">
+        <div
+          className="puzzle-browse-group"
+          role="list"
+          aria-label="Puzzle trainer modes"
+        >
           <button
             type="button"
             className="puzzle-browse-row"
             onClick={() => puzzles.setView('themes')}
           >
-            <span className="puzzle-browse-icon" aria-hidden="true">
+            <span className="puzzle-browse-icon tone-themes" aria-hidden="true">
               <BookOpen size={20} />
             </span>
             <span className="puzzle-browse-copy">
               <strong>Puzzle Themes</strong>
               <span>Mate, Forks, Pins, Skewers, and Endgames.</span>
             </span>
-            <ChevronRight size={18} className="puzzle-browse-chevron" aria-hidden="true" />
+            <ChevronRight
+              size={18}
+              className="puzzle-browse-chevron"
+              aria-hidden="true"
+            />
           </button>
 
           <button
@@ -174,7 +182,7 @@ export function PuzzleBrowseView({
             className="puzzle-browse-row"
             onClick={() => void puzzles.launchMode('streak')}
           >
-            <span className="puzzle-browse-icon" aria-hidden="true">
+            <span className="puzzle-browse-icon tone-streak" aria-hidden="true">
               <Flame size={20} />
             </span>
             <span className="puzzle-browse-copy">
@@ -182,9 +190,15 @@ export function PuzzleBrowseView({
               <span>Solve escalating puzzles until your 1st mistake.</span>
             </span>
             {stats.bestStreakRun > 0 && (
-              <span className="puzzle-browse-badge">Best {stats.bestStreakRun}</span>
+              <span className="puzzle-browse-badge">
+                Best {stats.bestStreakRun}
+              </span>
             )}
-            <ChevronRight size={18} className="puzzle-browse-chevron" aria-hidden="true" />
+            <ChevronRight
+              size={18}
+              className="puzzle-browse-chevron"
+              aria-hidden="true"
+            />
           </button>
 
           <button
@@ -192,7 +206,7 @@ export function PuzzleBrowseView({
             className="puzzle-browse-row"
             onClick={() => void puzzles.launchMode('storm')}
           >
-            <span className="puzzle-browse-icon" aria-hidden="true">
+            <span className="puzzle-browse-icon tone-storm" aria-hidden="true">
               <Wind size={20} />
             </span>
             <span className="puzzle-browse-copy">
@@ -200,9 +214,15 @@ export function PuzzleBrowseView({
               <span>3-minute timed blitz sprint with combo bonuses.</span>
             </span>
             {stats.bestStormScore > 0 && (
-              <span className="puzzle-browse-badge">Best {stats.bestStormScore}</span>
+              <span className="puzzle-browse-badge">
+                Best {stats.bestStormScore}
+              </span>
             )}
-            <ChevronRight size={18} className="puzzle-browse-chevron" aria-hidden="true" />
+            <ChevronRight
+              size={18}
+              className="puzzle-browse-chevron"
+              aria-hidden="true"
+            />
           </button>
 
           <button
@@ -210,21 +230,28 @@ export function PuzzleBrowseView({
             className="puzzle-browse-row"
             onClick={() => puzzles.setView('history')}
           >
-            <span className="puzzle-browse-icon" aria-hidden="true">
+            <span className="puzzle-browse-icon tone-history" aria-hidden="true">
               <History size={20} />
             </span>
             <span className="puzzle-browse-copy">
-              <strong>Puzzle History / Stats</strong>
+              <strong>Puzzle History</strong>
               <span>Review past attempts, accuracy, and tier progress.</span>
             </span>
             {accuracy !== null && (
               <span className="puzzle-browse-badge">{accuracy}%</span>
             )}
-            <ChevronRight size={18} className="puzzle-browse-chevron" aria-hidden="true" />
+            <ChevronRight
+              size={18}
+              className="puzzle-browse-chevron"
+              aria-hidden="true"
+            />
           </button>
         </div>
 
-        <section className="puzzle-trainer-section" aria-label="Chess tactics trainer">
+        <section
+          className="puzzle-trainer-section"
+          aria-label="Chess tactics trainer"
+        >
           <h2>Chess tactics trainer</h2>
 
           <div className="puzzle-trainer-cards">
@@ -245,7 +272,7 @@ export function PuzzleBrowseView({
                     : "Today's shared tactical challenge."}
                 </p>
                 <span className="puzzle-trainer-side">
-                  <Calendar size={16} aria-hidden="true" />
+                  <Calendar size={15} aria-hidden="true" />
                   <span>{dailySide}</span>
                 </span>
               </div>
@@ -263,10 +290,10 @@ export function PuzzleBrowseView({
               <div className="puzzle-trainer-card-body">
                 <strong>Healthy Mix (Rated)</strong>
                 <p>
-                  A bit of everything. Rating-matched tactics just like in real games!
+                  Rating-matched tactics from every motif, just like real games.
                 </p>
                 <span className="puzzle-trainer-side">
-                  <Target size={16} aria-hidden="true" />
+                  <Target size={15} aria-hidden="true" />
                   <span>{ratedSide}</span>
                 </span>
               </div>
@@ -277,6 +304,16 @@ export function PuzzleBrowseView({
     </div>
   );
 }
+
+const THEME_TONES: Record<string, string> = {
+  all: 'tone-themes',
+  mate: 'tone-streak',
+  fork: 'tone-themes',
+  pin: 'tone-storm',
+  skewer: 'tone-history',
+  discoveredAttack: 'tone-streak',
+  endgame: 'tone-storm',
+};
 
 export function PuzzleThemesView({
   puzzles,
@@ -321,7 +358,10 @@ export function PuzzleThemesView({
               className="puzzle-browse-row"
               onClick={() => puzzles.selectTheme(item.id)}
             >
-              <span className="puzzle-browse-icon" aria-hidden="true">
+              <span
+                className={`puzzle-browse-icon ${THEME_TONES[item.id] ?? 'tone-themes'}`}
+                aria-hidden="true"
+              >
                 <SlidersHorizontal size={18} />
               </span>
               <span className="puzzle-browse-copy">
@@ -331,7 +371,11 @@ export function PuzzleThemesView({
               {counts[item.id] > 0 && (
                 <span className="puzzle-browse-badge">{counts[item.id]}</span>
               )}
-              <ChevronRight size={18} className="puzzle-browse-chevron" aria-hidden="true" />
+              <ChevronRight
+                size={18}
+                className="puzzle-browse-chevron"
+                aria-hidden="true"
+              />
             </button>
           ))}
         </div>
@@ -366,7 +410,7 @@ export function PuzzleHistoryView({
         >
           <ArrowLeft size={19} />
         </button>
-        <h1>Puzzle Stats &amp; History</h1>
+        <h1>Puzzle History</h1>
         <span className="puzzle-header-spacer" />
       </header>
 
@@ -412,11 +456,17 @@ export function PuzzleHistoryView({
           </button>
         </div>
 
-        <section className="puzzle-trainer-section" aria-label="Recent puzzle attempts">
+        <section
+          className="puzzle-trainer-section"
+          aria-label="Recent puzzle attempts"
+        >
           <h2>Recent attempts</h2>
           {stats.history.length === 0 ? (
             <div className="puzzle-history-empty">
-              <p>No puzzle attempts recorded yet. Solve a puzzle to see your history here.</p>
+              <p>
+                No puzzle attempts recorded yet. Solve a puzzle to see your
+                history here.
+              </p>
               <button
                 type="button"
                 className="puzzle-path-solve-btn"
@@ -451,13 +501,19 @@ export function PuzzleHistoryView({
                     </strong>
                     <span>
                       {item.themes.join(', ') || item.mode}
-                      {item.pointsEarned > 0 ? ` · +${item.pointsEarned} pts` : ''}
+                      {item.pointsEarned > 0
+                        ? ` · +${item.pointsEarned} pts`
+                        : ''}
                     </span>
                   </span>
                   <span className="puzzle-browse-badge">
                     {item.outcome === 'solved' ? 'Solved' : 'Missed'}
                   </span>
-                  <ChevronRight size={18} className="puzzle-browse-chevron" aria-hidden="true" />
+                  <ChevronRight
+                    size={18}
+                    className="puzzle-browse-chevron"
+                    aria-hidden="true"
+                  />
                 </button>
               ))}
             </div>

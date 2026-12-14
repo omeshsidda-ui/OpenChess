@@ -141,6 +141,12 @@ async function checkPuzzlesDesktop(browser, base) {
     // Home does NOT eagerly download the puzzle pack chunk
     assert.deepEqual(puzzleRequests, [], 'Home does not load puzzle pack');
 
+    // Capture Home dark & light
+    await page.screenshot({ path: `${out}/desktop-home-dark-1280x720.png` });
+    await page.locator('.theme-btn').click();
+    await page.screenshot({ path: `${out}/desktop-home-light-1280x720.png` });
+    await page.locator('.theme-btn').click();
+
     // Open Puzzles via sidebar -> lands on Puzzle Path
     await page.getByRole('button', { name: 'Puzzles', exact: true }).click();
     await page.locator('.puzzle-path-desktop').waitFor();
@@ -165,7 +171,7 @@ async function checkPuzzlesDesktop(browser, base) {
     await page.screenshot({ path: `${out}/desktop-puzzle-path-light-1280x720.png` });
     await page.locator('.theme-btn').click();
 
-    // Open top-right Browse -> Lichess-style Trainer Menu
+    // Open bottom-left Browse -> Lichess-style Trainer Menu
     await page.getByRole('button', { name: 'Browse', exact: true }).click();
     await page.locator('.puzzle-browse-desktop').waitFor();
     await page.getByRole('button', { name: /Puzzle Themes/ }).waitFor();
@@ -336,6 +342,41 @@ async function checkPuzzlesMobile(browser, base) {
     // Home does NOT eagerly load puzzles
     assert.deepEqual(puzzleRequests, [], 'Mobile Home does not load puzzle pack');
 
+    const homeNavStyle = await page.evaluate(() => {
+      const footer = document.querySelector('.library-footer');
+      const btn = document.querySelector('.library-footer nav button');
+      const fs = footer ? getComputedStyle(footer) : null;
+      const bs = btn ? getComputedStyle(btn) : null;
+      return {
+        footerBorderTop: fs?.borderTopWidth,
+        btnBorder: bs?.borderTopWidth,
+        btnBg: bs?.backgroundColor,
+      };
+    });
+    assert.equal(homeNavStyle.footerBorderTop, '0px');
+    assert.equal(homeNavStyle.btnBorder, '0px');
+    assert.equal(homeNavStyle.btnBg, 'rgba(0, 0, 0, 0)');
+
+    // Capture Mobile Home dark & light
+    await page.screenshot({ path: `${out}/mobile-home-dark-390x844.png` });
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'light';
+      localStorage.setItem('openchess-theme', 'light');
+    });
+    await page.locator('.library').evaluate((el) => {
+      el.classList.remove('dark');
+      el.classList.add('light');
+    });
+    await page.screenshot({ path: `${out}/mobile-home-light-390x844.png` });
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dark';
+      localStorage.setItem('openchess-theme', 'dark');
+    });
+    await page.locator('.library').evaluate((el) => {
+      el.classList.remove('light');
+      el.classList.add('dark');
+    });
+
     // Tap bottom Puzzles tab -> Puzzle Path landing
     await page.getByRole('button', { name: 'Puzzles', exact: true }).tap();
     await page.locator('.mobile-puzzle-hub .puzzle-path-mobile').waitFor();
@@ -343,15 +384,30 @@ async function checkPuzzlesMobile(browser, base) {
     await page.locator('.puzzle-stone.current .puzzle-stone-knight').waitFor();
     assert.ok(puzzleRequests.length > 0, 'Mobile Puzzles lazy-loads puzzle pack');
 
+    // Verify mobile bottom nav matches Home cleanly (zero button borders/boxes or extra footer border)
+    const puzzleNavStyle = await page.evaluate(() => {
+      const footer = document.querySelector('.mobile-puzzle-hub .library-footer');
+      const btn = document.querySelector('.mobile-puzzle-hub .library-footer nav button');
+      const fs = footer ? getComputedStyle(footer) : null;
+      const bs = btn ? getComputedStyle(btn) : null;
+      return {
+        footerBorderTop: fs?.borderTopWidth,
+        btnBorder: bs?.borderTopWidth,
+        btnBg: bs?.backgroundColor,
+      };
+    });
+    assert.deepEqual(puzzleNavStyle, homeNavStyle, 'Mobile Puzzle Path bottom nav matches Home');
+
     // Capture Mobile Puzzle Path dark & light
     await page.screenshot({ path: `${out}/mobile-puzzle-path-dark-390x844.png` });
     await toggleMobileTheme(page, 'light');
     await page.screenshot({ path: `${out}/mobile-puzzle-path-light-390x844.png` });
     await toggleMobileTheme(page, 'dark');
 
-    // Tap top-right Browse -> Lichess-style Trainer Menu
+    // Tap bottom-left Browse -> Lichess-style Trainer Menu
     await page.getByRole('button', { name: 'Browse', exact: true }).tap();
     await page.locator('.puzzle-browse-mobile').waitFor();
+    await page.getByRole('button', { name: /Puzzle History/ }).waitFor();
     await page.locator('.puzzle-mini-board .piece').first().waitFor();
     await page.screenshot({ path: `${out}/mobile-puzzle-browse-dark-390x844.png` });
     await toggleMobileTheme(page, 'light');
