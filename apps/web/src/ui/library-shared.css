@@ -385,7 +385,50 @@
 /* Shared Openings explorer */
 .oc-openings-panel {
   display: grid;
-  gap: 14px;
+  gap: 12px;
+}
+.oc-openings-desktop {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.oc-openings-top {
+  flex: none;
+  display: grid;
+  gap: 9px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.oc-openings-scroll {
+  display: grid;
+  gap: 12px;
+}
+.oc-openings-desktop .oc-openings-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  padding: 12px 14px 14px;
+}
+.oc-openings-footer {
+  display: grid;
+}
+.oc-openings-desktop .oc-openings-footer {
+  flex: none;
+  padding: 11px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--desktop-card);
+}
+.oc-openings-desktop .oc-openings-footer .desktop-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: 12px;
 }
 .oc-openings-board-wrap {
   width: min(100%, 360px);
@@ -395,7 +438,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 13px;
+  padding: 10px 12px;
   border-radius: 13px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -456,40 +499,131 @@
   display: grid;
   gap: 8px;
 }
+.oc-openings-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.oc-openings-section-head span {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
 .oc-openings-section h3 {
   margin: 0;
   font-size: 13px;
   font-weight: 850;
   color: var(--ink-muted);
 }
-.oc-openings-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.oc-openings-panel .oc-openings-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+.oc-openings-moves {
+  border-radius: 13px;
+  overflow: hidden;
   background: var(--surface);
+  border: 1px solid var(--line);
+}
+.oc-openings-move-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 11px;
+  border: 0;
+  border-bottom: 1px solid var(--row-divider);
+  background: transparent;
   color: var(--ink);
+  text-align: left;
   font-size: 13px;
 }
-.oc-openings-panel .oc-openings-chip:hover {
-  background: var(--tint);
-  border-color: var(--accent-ink);
+.oc-openings-move-row:last-child {
+  border-bottom: 0;
 }
-.oc-openings-chip small {
-  font-size: 11px;
-  color: var(--ink-muted);
-  max-width: 150px;
+.oc-openings-move-row:hover {
+  background: var(--tint);
+}
+.oc-openings-san {
+  min-width: 44px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  text-align: center;
+  font: 850 12px/1.3 var(--font-notation);
+  flex: none;
+}
+.oc-openings-move-name {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 700;
+}
+.oc-openings-move-eco {
+  font: 750 11px/1 var(--font-notation);
+  color: var(--accent-ink);
+  flex: none;
+}
+.oc-openings-move-row svg {
+  color: var(--ink-muted);
+  flex: none;
+}
+.oc-openings-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 11px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.oc-openings-search svg {
+  color: var(--ink-muted);
+  flex: none;
+}
+.library .oc-openings-search input[type='search'],
+.oc-openings-search input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.oc-openings-mobile .oc-openings-search input[type='search'] {
+  font-size: 16px;
+}
+.library .oc-openings-search input[type='search']:focus,
+.oc-openings-search input[type='search']:focus {
+  outline: none;
+}
+.oc-openings-search:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.oc-openings-families {
+  display: flex;
+  gap: 6px;
+}
+.oc-openings-families button {
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.oc-openings-families button.active {
+  background: var(--tint);
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
 }
 .oc-openings-empty {
   margin: 0;
@@ -500,33 +634,53 @@
 .oc-openings-presets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 7px;
 }
 .oc-openings-presets button {
   display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 6px 10px;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--surface);
   color: var(--ink);
   text-align: left;
   font-size: 13px;
 }
-.oc-openings-presets button:hover {
+.oc-openings-presets button:hover,
+.oc-openings-presets button.active {
   background: var(--tint);
+  border-color: var(--accent-ink);
 }
-.oc-openings-presets button span {
-  font: 800 11px/1 var(--font-notation);
+.oc-openings-preset-eco {
+  margin-top: 1px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--canvas);
+  font: 850 11px/1.2 var(--font-notation);
   color: var(--accent-ink);
+  flex: none;
 }
-.oc-openings-presets button strong {
+.oc-openings-preset-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.oc-openings-preset-copy strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 800;
+  font-weight: 820;
+  font-size: 13px;
+}
+.oc-openings-preset-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 11px/1.2 var(--font-notation);
+  color: var(--ink-muted);
 }
 .oc-openings-mobile .review-game {
   display: inline-flex;
@@ -534,4 +688,14 @@
   justify-content: center;
   gap: 7px;
   margin-bottom: 0;
+}
+.oc-sources.oc-sources-compact button {
+  height: 62px;
+  flex-direction: row;
+  gap: 10px;
+  border-radius: 12px;
+}
+.oc-sources.oc-sources-compact :is(svg, img) {
+  height: 24px;
+  width: 24px;
 }

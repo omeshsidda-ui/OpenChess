@@ -1,3 +1,29 @@
+:root {
+  --mg-shadow: color-mix(in srgb, var(--ink) 12%, transparent);
+  --mg-shadow-strong: color-mix(in srgb, var(--ink) 19%, transparent);
+  --mg-cta-hi: color-mix(in srgb, var(--on-action) 38%, transparent);
+  --mg-cta-text-shadow: color-mix(in srgb, var(--action-edge) 55%, transparent);
+  --mg-spotlight-bg: color-mix(in srgb, var(--board-outline) 65%, var(--well));
+  --mg-spotlight-scrim: color-mix(in srgb, var(--board-outline) 78%, transparent);
+  --mg-spotlight-sub: color-mix(in srgb, var(--on-action) 92%, var(--board-light));
+  --mg-star-bg: color-mix(in srgb, var(--action) 24%, var(--surface));
+  --mg-star-ink: var(--accent-ink);
+  --mg-switch-off: var(--ink-muted);
+  --mg-matchup-b: var(--ink);
+  --mg-import-globe-fill: var(--grade-great);
+  --mg-import-globe-stroke: color-mix(in srgb, var(--grade-great) 24%, var(--on-action));
+}
+
+:root[data-theme='dark'] {
+  --mg-shadow: color-mix(in srgb, var(--well) 52%, transparent);
+  --mg-shadow-strong: color-mix(in srgb, var(--well) 68%, transparent);
+  --mg-spotlight-bg: color-mix(in srgb, var(--board-outline) 78%, var(--well));
+  --mg-spotlight-scrim: color-mix(in srgb, var(--well) 68%, transparent);
+  --mg-star-bg: color-mix(in srgb, var(--action) 34%, var(--well));
+  --mg-star-ink: var(--active-tab);
+  --mg-matchup-b: var(--well);
+}
+
 .library {
   min-height: 100dvh;
   padding: env(safe-area-inset-top) 16px
@@ -12,22 +38,31 @@
   color: inherit;
   padding: 0;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.library :where(button, a):focus:not(:focus-visible) {
+  outline: none;
+}
+.library :where(button, a):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 .library button:active {
-  filter: brightness(0.83);
+  filter: brightness(0.88);
 }
 .library-header {
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
   justify-content: space-between;
   display: grid;
-  height: 64px;
+  height: 58px;
 }
 .library-header button {
   height: 44px;
   display: grid;
   place-items: center;
   margin: 0;
+  border-radius: 12px;
   color: var(--ink-muted);
 }
 .library-header h1 {
@@ -37,6 +72,7 @@
   justify-content: center;
   font-weight: 850;
   font-size: 19px;
+  letter-spacing: -0.3px;
 }
 .library-knight {
   object-fit: contain;
@@ -45,14 +81,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  letter-spacing: -0.45px;
+  letter-spacing: -0.4px;
   font-size: 17px;
-  margin: 22px 0 11px;
+  margin: 20px 0 10px;
   font-weight: 830;
 }
 .library h2 small {
   font-size: 12px;
-  padding: 1px 6px;
+  padding: 1px 7px;
   border-radius: 10px;
   background: var(--surface);
   color: var(--ink-muted);
@@ -65,14 +101,14 @@
   color: var(--accent-ink);
 }
 .spotlight {
-  background: #163827 url(./review-scene.svg) center/cover;
+  background: var(--mg-spotlight-bg) url(./review-scene.svg) center/cover;
   width: 100%;
   min-height: 130px;
   display: flex;
   flex-direction: column;
   align-items: start;
   text-align: left;
-  color: white;
+  color: var(--on-action);
   background-position: 63% center;
   text-shadow: none;
   position: relative;
@@ -81,8 +117,8 @@
   aspect-ratio: 2.17;
   padding: 19px;
   box-shadow:
-    inset 0 1px #ffffff21,
-    0 3px 9px #0002;
+    inset 0 1px color-mix(in srgb, var(--on-action) 14%, transparent),
+    0 3px 9px var(--mg-shadow);
 }
 .spotlight strong {
   font-size: 23px;
@@ -96,7 +132,7 @@
   white-space: nowrap;
   max-width: 55%;
   margin-top: 2px;
-  color: #e6ecdff2;
+  color: var(--mg-spotlight-sub);
   font-weight: 680;
 }
 .spotlight b,
@@ -106,13 +142,13 @@
   align-items: center;
   justify-content: center;
   border-radius: 7px;
-  color: white;
+  color: var(--on-action);
   background: var(--primary);
   box-shadow:
-    inset 0 1px 2px #ffffff48,
+    inset 0 1px 2px var(--mg-cta-hi),
     0 3px var(--action-edge),
-    0 4px 6px #0003;
-  text-shadow: 0 1px 2px #0004;
+    0 4px 6px var(--mg-shadow-strong);
+  text-shadow: 0 1px 2px var(--mg-cta-text-shadow);
   font-weight: 900;
 }
 .spotlight b {
@@ -121,12 +157,12 @@
   padding: 0 10px 0 15px;
   height: 37px;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-action);
   box-shadow:
-    inset 0 1px 1px #ffffff65,
+    inset 0 1px 1px var(--mg-cta-hi),
     0 3px var(--action-edge),
-    0 4px 7px #0002;
-  text-shadow: 0 1px 2px #2237135e;
+    0 4px 7px var(--mg-shadow);
+  text-shadow: 0 1px 2px var(--mg-cta-text-shadow);
   font-weight: 880;
   letter-spacing: -0.15px;
   font-size: 14px;
@@ -142,28 +178,28 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 91px;
+  height: 88px;
   background: var(--raised);
   box-shadow:
     inset 0 1px 1px var(--line),
-    0 2px 2px #0003;
+    0 2px 3px var(--mg-shadow-strong);
   border-radius: 14px;
   font-weight: 800;
   gap: 8px;
   font-size: 14px;
 }
 .sources :is(svg, img) {
-  height: 33px;
-  width: 33px;
-  filter: drop-shadow(0 2px #0002);
+  height: 32px;
+  width: 32px;
+  filter: drop-shadow(0 2px var(--mg-shadow));
 }
 .sources button:first-child svg {
-  color: #97c559;
+  color: var(--action-top);
 }
 .sources button:last-child svg {
   stroke-width: 1.6;
-  fill: #77b4ea;
-  color: #d4edff;
+  fill: var(--mg-import-globe-fill);
+  color: var(--mg-import-globe-stroke);
 }
 .game-line,
 .game-line button {
@@ -177,7 +213,7 @@
   border: 0;
   position: relative;
   background: var(--surface);
-  min-height: 68px;
+  min-height: 66px;
 }
 .game-line button:first-child {
   flex: 1;
@@ -192,7 +228,7 @@
   justify-content: center;
 }
 .game-line button:first-child > svg {
-  color: #93bd55;
+  color: var(--action-top);
   flex: none;
 }
 .players {
@@ -229,12 +265,12 @@
 }
 .review-star {
   margin: 0;
-  background: #414d33;
-  color: #afdd74;
+  background: var(--mg-star-bg);
+  color: var(--mg-star-ink);
   border-radius: 11px;
   width: 34px;
   height: 34px;
-  box-shadow: inset 0 1px 0 #ffffff08;
+  box-shadow: inset 0 1px 0 var(--line);
 }
 .review-star svg {
   border-radius: 50%;
@@ -256,19 +292,19 @@
 }
 .review-game {
   width: 100%;
-  margin-bottom: 17px;
+  margin-bottom: 14px;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-action);
   box-shadow:
-    inset 0 1px 1px #ffffff65,
+    inset 0 1px 1px var(--mg-cta-hi),
     0 3px var(--action-edge),
-    0 4px 7px #0002;
-  text-shadow: 0 1px 2px #2237135e;
+    0 4px 7px var(--mg-shadow);
+  text-shadow: 0 1px 2px var(--mg-cta-text-shadow);
   border-radius: 13px;
   font-weight: 880;
   letter-spacing: -0.15px;
-  height: 51px;
-  font-size: 19px;
+  height: 50px;
+  font-size: 18px;
 }
 .review-game:active,
 .sources button:active,
@@ -289,6 +325,7 @@
   height: 49px;
   padding: 0 2px;
   border: 0;
+  border-radius: 10px;
   background: none;
   color: var(--nav-muted);
   font-size: 11px;
@@ -329,19 +366,19 @@
   position: relative;
   width: 44px;
   height: 26px;
-  background: #888;
+  background: var(--mg-switch-off);
   border-radius: 15px;
   cursor: pointer;
 }
 .pref input:checked {
-  background: #82b64b;
+  background: var(--action);
 }
 .pref input:before {
   content: '';
   position: absolute;
   left: 3px;
   top: 3px;
-  background: white;
+  background: var(--on-action);
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -441,11 +478,11 @@
   width: 9px;
   height: 9px;
   border-radius: 2px;
-  border: 1px solid #8889;
-  background: white;
+  border: 1px solid var(--ink-muted);
+  background: var(--on-action);
 }
 .matchup strong + strong:before {
-  background: #151515;
+  background: var(--mg-matchup-b);
 }
 .score {
   white-space: nowrap;
@@ -472,7 +509,7 @@
   z-index: -1;
   content: '';
   border-radius: inherit;
-  background: linear-gradient(90deg, #071b14a3, transparent 67%);
+  background: linear-gradient(90deg, var(--mg-spotlight-scrim), transparent 67%);
 }
 h2 + .game-line {
   border-radius: 17px 17px 0 0;
@@ -602,7 +639,7 @@ h2 + .pref {
   background: var(--surface);
   box-shadow:
     inset 0 1px 0 var(--line),
-    0 2px 6px #0002;
+    0 2px 6px var(--mg-shadow);
 }
 .ios-group .pref {
   border-radius: 0;
@@ -636,7 +673,7 @@ h2 + .pref {
 }
 .mobile-play-hub {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   padding-top: 4px;
 }
 .mobile-mode-list {
@@ -648,14 +685,19 @@ h2 + .pref {
   align-items: center;
   gap: 13px;
   width: 100%;
-  padding: 14px;
+  min-height: 68px;
+  padding: 13px 14px;
   border-radius: 16px;
   background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow:
     inset 0 1px 0 var(--line),
-    0 2px 6px #0002;
+    0 2px 6px var(--mg-shadow);
   color: var(--ink);
   text-align: left;
+}
+.mobile-mode-card.is-live {
+  border-color: color-mix(in srgb, var(--action) 45%, var(--line));
 }
 .mobile-mode-card > svg:last-child {
   color: var(--ink-muted);

@@ -1,6 +1,15 @@
 import { useState } from 'react';
-import { ArrowLeft, Bot, ChevronRight, Search, Star, Timer, Upload } from 'lucide-react';
-import { BOT_PRESETS } from '../bots';
+import {
+  ArrowLeft,
+  Bot,
+  ChartNoAxesCombined,
+  ChevronRight,
+  History,
+  Search,
+  Star,
+  Timer,
+  Upload,
+} from 'lucide-react';
 import type { ImportedGame, Provider } from '../data';
 import type { RecentGames } from '../useRecentGames';
 import {
@@ -10,13 +19,6 @@ import {
 import { Piece } from './Piece';
 import { RecentList } from './RecentGames';
 import './library-shared.css';
-
-const MINI_BOT_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
-  ['r', 'b'], ['n', 'b'], ['b', 'b'], ['q', 'b'],
-  ['p', 'b'], ['p', 'b'], null, ['p', 'b'],
-  null, null, ['p', 'w'], null,
-  ['p', 'w'], ['p', 'w'], ['n', 'w'], ['q', 'w'],
-];
 
 const MINI_REVIEW_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
   ['r', 'b'], null, ['b', 'b'], ['k', 'b'],
@@ -70,135 +72,148 @@ export function DesktopHome({
   const canResume = Boolean(
     resume && (resumable || resume.id === 'openchess-demo'),
   );
+  const homeSaved = saved.slice(0, 4);
   return (
     <div className="desktop-home">
       <div className="desktop-home-top">
         <h1>Home</h1>
-        <div className="desktop-home-actions">
-          <button className="desktop-secondary" onClick={onImport}>
-            <Upload size={16} aria-hidden="true" />
+        <span className="desktop-home-pill">Local · Free · Unlimited</span>
+      </div>
+
+      <div className="desktop-home-hero">
+        <div className="desktop-home-actions-col" aria-label="Quick start">
+          <button
+            type="button"
+            className="desktop-primary desktop-home-play-cta"
+            onClick={onPlay}
+          >
+            <Bot size={18} aria-hidden="true" />
+            Play Bots
+          </button>
+          <button
+            type="button"
+            className="desktop-home-action"
+            onClick={() =>
+              canResume && resume ? onResume(resumable, resume.ply) : onDemo()
+            }
+          >
+            <ChartNoAxesCombined size={18} aria-hidden="true" />
+            <span>{canResume ? 'Continue Review' : 'Game Review'}</span>
+          </button>
+          <button
+            type="button"
+            className="desktop-home-action"
+            onClick={onHistory}
+          >
+            <History size={18} aria-hidden="true" />
+            <span>Game History</span>
+          </button>
+          <button
+            type="button"
+            className="desktop-home-action"
+            onClick={onImport}
+          >
+            <Upload size={18} aria-hidden="true" />
             Import Game
           </button>
-          <button className="desktop-primary" onClick={onPlay}>
-            <Bot size={17} aria-hidden="true" />
-            Play Bots
+        </div>
+
+        <div className="desktop-home-cards" aria-label="Featured modes">
+          <button
+            type="button"
+            className="desktop-preview-card"
+            onClick={onPuzzles}
+          >
+            <div className="desktop-preview-card-board" aria-hidden="true">
+              {MINI_PUZZLE_BOARD.map((cell, i) => {
+                const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+                return (
+                  <span
+                    key={i}
+                    className={`desktop-preview-sq${dark ? ' dark' : ''}`}
+                  >
+                    {cell && <Piece type={cell[0]} color={cell[1]} />}
+                  </span>
+                );
+              })}
+            </div>
+            <div className="desktop-preview-card-meta">
+              <strong>Puzzles</strong>
+              <span>Lichess CC0 tactics</span>
+            </div>
+            <span className="desktop-preview-card-cta primary">
+              Solve Puzzles
+              <ChevronRight size={15} aria-hidden="true" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="desktop-preview-card"
+            onClick={() =>
+              canResume && resume ? onResume(resumable, resume.ply) : onDemo()
+            }
+          >
+            <div className="desktop-preview-card-board" aria-hidden="true">
+              {MINI_REVIEW_BOARD.map((cell, i) => {
+                const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+                return (
+                  <span
+                    key={i}
+                    className={`desktop-preview-sq${dark ? ' dark' : ''}`}
+                  >
+                    {cell && <Piece type={cell[0]} color={cell[1]} />}
+                  </span>
+                );
+              })}
+            </div>
+            <div className="desktop-preview-card-meta">
+              <strong>{canResume ? 'Continue Review' : 'Game Review'}</strong>
+              <span>
+                {canResume && resumable
+                  ? `${resumable.white} vs ${resumable.black}`
+                  : 'Scholar’s Mate'}
+              </span>
+            </div>
+            <span className="desktop-preview-card-cta">
+              {canResume ? 'Resume Review' : 'Review Sample'}
+              <ChevronRight size={15} aria-hidden="true" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="desktop-preview-card"
+            onClick={onOpenings}
+          >
+            <div className="desktop-preview-card-board" aria-hidden="true">
+              {MINI_OPENINGS_BOARD.map((cell, i) => {
+                const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+                return (
+                  <span
+                    key={i}
+                    className={`desktop-preview-sq${dark ? ' dark' : ''}`}
+                  >
+                    {cell && <Piece type={cell[0]} color={cell[1]} />}
+                  </span>
+                );
+              })}
+            </div>
+            <div className="desktop-preview-card-meta">
+              <strong>Openings</strong>
+              <span>CC0 ECO opening book</span>
+            </div>
+            <span className="desktop-preview-card-cta">
+              Browse Openings
+              <ChevronRight size={15} aria-hidden="true" />
+            </span>
           </button>
         </div>
       </div>
 
-      <div className="desktop-home-cards" aria-label="Quick actions">
-        <button className="desktop-preview-card" onClick={onPlay}>
-          <div className="desktop-preview-card-board" aria-hidden="true">
-            {MINI_BOT_BOARD.map((cell, i) => {
-              const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
-              return (
-                <span
-                  key={i}
-                  className={`desktop-preview-sq${dark ? ' dark' : ''}`}
-                >
-                  {cell && <Piece type={cell[0]} color={cell[1]} />}
-                </span>
-              );
-            })}
-          </div>
-          <div className="desktop-preview-card-meta">
-            <strong>Play Bots</strong>
-            <span>{BOT_PRESETS.length} bots · {BOT_PRESETS[0].elo}–{BOT_PRESETS.at(-1)!.elo} Elo</span>
-          </div>
-          <span className="desktop-preview-card-cta primary">
-            Play Bots
-            <ChevronRight size={15} aria-hidden="true" />
-          </span>
-        </button>
-
-        <button
-          className="desktop-preview-card"
-          onClick={() =>
-            canResume && resume ? onResume(resumable, resume.ply) : onDemo()
-          }
-        >
-          <div className="desktop-preview-card-board" aria-hidden="true">
-            {MINI_REVIEW_BOARD.map((cell, i) => {
-              const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
-              return (
-                <span
-                  key={i}
-                  className={`desktop-preview-sq${dark ? ' dark' : ''}`}
-                >
-                  {cell && <Piece type={cell[0]} color={cell[1]} />}
-                </span>
-              );
-            })}
-          </div>
-          <div className="desktop-preview-card-meta">
-            <strong>{canResume ? 'Continue Review' : 'Game Review'}</strong>
-            <span>
-              {canResume && resumable
-                ? `${resumable.white} vs ${resumable.black}`
-                : 'Scholar’s Mate'}
-            </span>
-          </div>
-          <span className="desktop-preview-card-cta">
-            {canResume ? 'Resume Review' : 'Review Sample'}
-            <ChevronRight size={15} aria-hidden="true" />
-          </span>
-        </button>
-
-        <button className="desktop-preview-card" onClick={onOpenings}>
-          <div className="desktop-preview-card-board" aria-hidden="true">
-            {MINI_OPENINGS_BOARD.map((cell, i) => {
-              const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
-              return (
-                <span
-                  key={i}
-                  className={`desktop-preview-sq${dark ? ' dark' : ''}`}
-                >
-                  {cell && <Piece type={cell[0]} color={cell[1]} />}
-                </span>
-              );
-            })}
-          </div>
-          <div className="desktop-preview-card-meta">
-            <strong>Openings</strong>
-            <span>CC0 ECO opening book</span>
-          </div>
-          <span className="desktop-preview-card-cta">
-            Openings
-            <ChevronRight size={15} aria-hidden="true" />
-          </span>
-        </button>
-
-        <button
-          className="desktop-preview-card"
-          onClick={onPuzzles}
-        >
-          <div className="desktop-preview-card-board" aria-hidden="true">
-            {MINI_PUZZLE_BOARD.map((cell, i) => {
-              const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
-              return (
-                <span
-                  key={i}
-                  className={`desktop-preview-sq${dark ? ' dark' : ''}`}
-                >
-                  {cell && <Piece type={cell[0]} color={cell[1]} />}
-                </span>
-              );
-            })}
-          </div>
-          <div className="desktop-preview-card-meta">
-            <strong>Puzzles</strong>
-            <span>Lichess CC0 tactics</span>
-          </div>
-          <span className="desktop-preview-card-cta">
-            Solve Puzzles
-            <ChevronRight size={15} aria-hidden="true" />
-          </span>
-        </button>
-      </div>
-
       <section aria-labelledby="desktop-import-title">
-        <h2 id="desktop-import-title">Import Game</h2>
-        <div className="oc-sources">
+        <h2 id="desktop-import-title">Import Sources</h2>
+        <div className="oc-sources oc-sources-compact">
           {IMPORT_SOURCES.map(({ id, label, renderIcon }) => (
             <button
               key={id}
@@ -237,9 +252,9 @@ export function DesktopHome({
               </button>
             )}
           </div>
-          {saved.length ? (
+          {homeSaved.length ? (
             <div className="oc-game-group" role="region" aria-label="Saved games">
-              {saved.map((entry) => (
+              {homeSaved.map((entry) => (
                 <div className="game-line" key={entry.id}>
                   <button onClick={() => onOpen(entry)}>
                     <Timer />

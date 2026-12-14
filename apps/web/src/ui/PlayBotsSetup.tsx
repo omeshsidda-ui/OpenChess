@@ -406,9 +406,14 @@ export function PlayBotsSetup({
               className="play-tier-section"
               aria-labelledby={`play-tier-${tier}`}
             >
-              <h2 id={`play-tier-${tier}`} className="play-tier-heading">
-                {tier}
-              </h2>
+              <div className="play-tier-header">
+                <h2 id={`play-tier-${tier}`} className="play-tier-heading">
+                  {tier}
+                </h2>
+                <span className="play-tier-count">
+                  {bots.length} {bots.length === 1 ? 'bot' : 'bots'}
+                </span>
+              </div>
               <div className="play-bot-grid">
                 {bots.map((bot) => {
                   const active = botGame.botId === bot.id;

@@ -1067,16 +1067,71 @@ footer span {
 
 /* Desktop library and settings */
 .desktop-library {
-  width: min(100%, 760px);
+  width: min(100%, 840px);
   margin: 0 auto;
-  padding: clamp(20px, 3.5vw, 40px) clamp(18px, 3vw, 32px);
+  padding: clamp(18px, 2.8vw, 32px) clamp(18px, 3vw, 32px);
   min-width: 0;
 }
 .desktop-home {
-  width: min(100%, 760px);
+  width: min(100%, 840px);
   margin: 0 auto;
   display: grid;
-  gap: 20px;
+  gap: 18px;
+}
+.desktop-home-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 750;
+}
+.desktop-home-hero {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.desktop-home-actions-col {
+  display: grid;
+  grid-template-rows: auto repeat(3, 1fr);
+  gap: 9px;
+}
+.desktop-home-play-cta {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 12px;
+  font-size: 17px;
+}
+.desktop-home-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 820;
+  box-shadow: 0 2px 5px #0002;
+}
+.desktop-home-action:hover {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--action) 45%, var(--line));
+}
+.desktop-home-action svg {
+  color: var(--accent-ink);
+  flex: none;
+}
+@media (max-width: 900px) {
+  .desktop-home-hero {
+    grid-template-columns: 1fr;
+  }
 }
 .desktop-history-heading {
   display: flex;

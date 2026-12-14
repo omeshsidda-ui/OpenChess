@@ -1,21 +1,45 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
-import { BookOpen, Compass, RefreshCw, RotateCcw, Undo2 } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronRight,
+  Compass,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Undo2,
+} from 'lucide-react';
 import { loadOpeningIndex, type OpeningIndex } from '../bots';
 import { ReviewBoard } from './ReviewBoard';
 
-const POPULAR_OPENINGS: readonly {
+type OpeningDirectoryEntry = {
   name: string;
   eco: string;
+  family: '1. e4' | '1. d4' | 'Flank';
   moves: readonly string[];
-}[] = [
-  { name: 'Italian Game', eco: 'C50', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'] },
-  { name: 'Ruy Lopez', eco: 'C60', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5'] },
-  { name: 'Sicilian Defense', eco: 'B20', moves: ['e4', 'c5'] },
-  { name: 'French Defense', eco: 'C00', moves: ['e4', 'e6', 'd4', 'd5'] },
-  { name: 'Queen’s Gambit', eco: 'D06', moves: ['d4', 'd5', 'c4'] },
-  { name: 'King’s Indian', eco: 'E60', moves: ['d4', 'Nf6', 'c4', 'g6'] },
+};
+
+const POPULAR_OPENINGS: readonly OpeningDirectoryEntry[] = [
+  { name: 'Italian Game', eco: 'C50', family: '1. e4', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'] },
+  { name: 'Ruy Lopez', eco: 'C60', family: '1. e4', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5'] },
+  { name: 'Sicilian Defense', eco: 'B20', family: '1. e4', moves: ['e4', 'c5'] },
+  { name: 'French Defense', eco: 'C00', family: '1. e4', moves: ['e4', 'e6', 'd4', 'd5'] },
+  { name: 'Caro-Kann Defense', eco: 'B10', family: '1. e4', moves: ['e4', 'c6', 'd4', 'd5'] },
+  { name: 'Scotch Game', eco: 'C44', family: '1. e4', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'd4'] },
+  { name: 'Queen’s Gambit', eco: 'D06', family: '1. d4', moves: ['d4', 'd5', 'c4'] },
+  { name: 'London System', eco: 'D02', family: '1. d4', moves: ['d4', 'd5', 'Nf3', 'Nf6', 'Bf4'] },
+  { name: 'Slav Defense', eco: 'D10', family: '1. d4', moves: ['d4', 'd5', 'c4', 'c6'] },
+  { name: 'King’s Indian', eco: 'E60', family: '1. d4', moves: ['d4', 'Nf6', 'c4', 'g6'] },
+  { name: 'Nimzo-Indian', eco: 'E20', family: '1. d4', moves: ['d4', 'Nf6', 'c4', 'e6', 'Nc3', 'Bb4'] },
+  { name: 'English Opening', eco: 'A10', family: 'Flank', moves: ['c4'] },
+  { name: 'Réti Opening', eco: 'A04', family: 'Flank', moves: ['Nf3', 'd5', 'c4'] },
 ];
+
+function formatMovesLine(moves: readonly string[]) {
+  return moves
+    .map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${san}` : san))
+    .join(' ');
+}
 
 export type OpeningStep = {
   san: string;
@@ -192,36 +216,30 @@ export function OpeningsPanel({
   variant?: 'desktop' | 'mobile';
   onExploreLine: (pgn: string, ply: number) => void;
 }) {
+  const [query, setQuery] = useState('');
+  const [family, setFamily] = useState<'all' | OpeningDirectoryEntry['family']>('all');
+
   const lineText = state.steps.length
-    ? state.steps
-        .map((s, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${s.san}` : s.san))
-        .join(' ')
+    ? formatMovesLine(state.steps.map((s) => s.san))
     : 'Starting position';
 
-  return (
-    <div className={`oc-openings-panel oc-openings-${variant}`}>
-      {variant === 'mobile' && (
-        <div className="oc-openings-board-wrap">
-          <ReviewBoard
-            flipped={state.flipped}
-            showRanks
-            className="chessboard"
-            chess={state.chess}
-            move={state.steps.at(-1)?.uci ?? null}
-            parentFen={
-              state.steps.length >= 2
-                ? state.steps[state.steps.length - 2].fen
-                : undefined
-            }
-            badge={null}
-            selected={state.selected}
-            destinations={state.destinations}
-            onSquare={state.clickSquare}
-            onDrop={state.attemptMove}
-          />
-        </div>
-      )}
+  const trimmed = query.trim().toLowerCase();
+  const filteredOpenings = useMemo(
+    () =>
+      POPULAR_OPENINGS.filter((item) => {
+        if (family !== 'all' && item.family !== family) return false;
+        if (!trimmed) return true;
+        return (
+          item.name.toLowerCase().includes(trimmed) ||
+          item.eco.toLowerCase().includes(trimmed) ||
+          formatMovesLine(item.moves).toLowerCase().includes(trimmed)
+        );
+      }),
+    [family, trimmed],
+  );
 
+  const statusAndToolbar = (
+    <>
       <div className="oc-openings-status">
         <span className="oc-openings-badge">
           <BookOpen size={14} aria-hidden="true" />
@@ -261,56 +279,144 @@ export function OpeningsPanel({
           Reset
         </button>
       </div>
+    </>
+  );
 
-      <div className="oc-openings-section">
-        <h3>Book moves</h3>
-        {state.continuations.length ? (
-          <div className="oc-openings-chips">
-            {state.continuations.map((move) => (
+  return (
+    <div className={`oc-openings-panel oc-openings-${variant}`}>
+      {variant === 'mobile' && (
+        <div className="oc-openings-board-wrap">
+          <ReviewBoard
+            flipped={state.flipped}
+            showRanks
+            className="chessboard"
+            chess={state.chess}
+            move={state.steps.at(-1)?.uci ?? null}
+            parentFen={
+              state.steps.length >= 2
+                ? state.steps[state.steps.length - 2].fen
+                : undefined
+            }
+            badge={null}
+            selected={state.selected}
+            destinations={state.destinations}
+            onSquare={state.clickSquare}
+            onDrop={state.attemptMove}
+          />
+        </div>
+      )}
+
+      {variant === 'desktop' && (
+        <div className="oc-openings-top">{statusAndToolbar}</div>
+      )}
+
+      <div className="oc-openings-scroll">
+        {variant === 'mobile' && statusAndToolbar}
+
+        <div className="oc-openings-section">
+          <div className="oc-openings-section-head">
+            <h3>Book moves</h3>
+            {state.continuations.length > 0 && (
+              <span>{state.continuations.length} lines</span>
+            )}
+          </div>
+          {state.continuations.length ? (
+            <div className="oc-openings-moves">
+              {state.continuations.map((move) => (
+                <button
+                  key={move.uci}
+                  type="button"
+                  className="oc-openings-move-row"
+                  title={move.label}
+                  onClick={() => state.playUci(move.uci)}
+                >
+                  <strong className="oc-openings-san">{move.san}</strong>
+                  <span className="oc-openings-move-name">
+                    {move.label ? move.label.split(' · ')[1] : 'Book continuation'}
+                  </span>
+                  {move.label && (
+                    <small className="oc-openings-move-eco">
+                      {move.label.split(' · ')[0]}
+                    </small>
+                  )}
+                  <ChevronRight size={14} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="oc-openings-empty">
+              No further CC0 book moves from this position. Explore with Stockfish
+              to continue.
+            </p>
+          )}
+        </div>
+
+        <div className="oc-openings-section">
+          <div className="oc-openings-section-head">
+            <h3>Openings directory</h3>
+            <span>{filteredOpenings.length}</span>
+          </div>
+          <div className="oc-openings-search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search openings"
+              placeholder="Search openings, ECO, or moves"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <div className="oc-openings-families" role="group" aria-label="Opening family">
+            {(['all', '1. e4', '1. d4', 'Flank'] as const).map((item) => (
               <button
-                key={move.uci}
+                key={item}
                 type="button"
-                className="oc-openings-chip"
-                title={move.label}
-                onClick={() => state.playUci(move.uci)}
+                className={family === item ? 'active' : undefined}
+                aria-pressed={family === item}
+                onClick={() => setFamily(item)}
               >
-                <strong>{move.san}</strong>
-                {move.label && <small>{move.label.split(' · ')[1]}</small>}
+                {item === 'all' ? 'All' : item}
               </button>
             ))}
           </div>
-        ) : (
-          <p className="oc-openings-empty">
-            No further CC0 book moves from this position. Explore with Stockfish
-            to continue.
-          </p>
-        )}
-      </div>
-
-      <div className="oc-openings-section">
-        <h3>Popular openings</h3>
-        <div className="oc-openings-presets">
-          {POPULAR_OPENINGS.map((item) => (
-            <button
-              key={item.eco + item.name}
-              type="button"
-              onClick={() => state.loadLine(item.moves)}
-            >
-              <span>{item.eco}</span>
-              <strong>{item.name}</strong>
-            </button>
-          ))}
+          {filteredOpenings.length ? (
+            <div className="oc-openings-presets">
+              {filteredOpenings.map((item) => {
+                const isCurrent = state.opening?.name === item.name;
+                return (
+                  <button
+                    key={item.eco + item.name}
+                    type="button"
+                    className={isCurrent ? 'active' : undefined}
+                    onClick={() => state.loadLine(item.moves)}
+                  >
+                    <span className="oc-openings-preset-eco">{item.eco}</span>
+                    <span className="oc-openings-preset-copy">
+                      <strong>{item.name}</strong>
+                      <small>{formatMovesLine(item.moves)}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="oc-openings-empty">
+              No openings match “{query.trim()}”.
+            </p>
+          )}
         </div>
       </div>
 
-      <button
-        type="button"
-        className={variant === 'desktop' ? 'desktop-primary' : 'review-game'}
-        onClick={() => onExploreLine(state.toPgn(), state.steps.length)}
-      >
-        <Compass size={17} aria-hidden="true" />
-        Explore with Engine
-      </button>
+      <div className="oc-openings-footer">
+        <button
+          type="button"
+          className={variant === 'desktop' ? 'desktop-primary' : 'review-game'}
+          onClick={() => onExploreLine(state.toPgn(), state.steps.length)}
+        >
+          <Compass size={17} aria-hidden="true" />
+          Explore with Engine
+        </button>
+      </div>
     </div>
   );
 }

@@ -280,7 +280,7 @@ export function DesktopOpeningsView({
             <Settings size={18} />
           </button>
         </header>
-        <div className="desktop-play-card-body">
+        <div className="desktop-play-card-body desktop-openings-card-body">
           <OpeningsPanel
             state={openings}
             variant="desktop"
