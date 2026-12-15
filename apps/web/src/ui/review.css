@@ -259,15 +259,57 @@ footer span {
 
 /* Desktop shell and fixed review stage */
 .desktop-shell {
-  --sidebar-width: 172px;
-  --desktop-gap: clamp(12px, 1.6vw, 24px);
-  --stage-inset: clamp(12px, 2.4vh, 24px);
-  --desktop-card: color-mix(in srgb, var(--surface) 45%, var(--canvas));
+  --sidebar-width: 170px;
+  --desktop-gap: clamp(12px, 1.5vw, 20px);
+  --stage-inset: clamp(12px, 2.2vh, 16px);
+  --cc-canvas: #f4f3ef;
+  --cc-sidebar-bg: #ffffff;
+  --cc-card-bg: #ffffff;
+  --cc-card-header-bg: rgba(0, 0, 0, 0.03);
+  --cc-card-border: #deddd9;
+  --cc-sub-bg: rgba(0, 0, 0, 0.04);
+  --cc-zebra-bg: rgba(0, 0, 0, 0.025);
+  --cc-raised-bg: linear-gradient(#ffffff 0%, #f0efe9 100%);
+  --cc-raised-hover: linear-gradient(#f8f7f3 0%, #e7e5de 100%);
+  --cc-raised-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 2px 4px rgba(0, 0, 0, 0.05);
+  --cc-primary-bg: linear-gradient(#81b64c 0%, #5d9948 100%);
+  --cc-primary-edge: #45753c;
+  --cc-primary-shadow:
+    inset 0 1px 0 rgba(178, 224, 104, 0.45),
+    inset 0 -1px 0 #45753c,
+    0 3px 0 #45753c,
+    0 4px 8px rgba(0, 0, 0, 0.16);
+  --cc-input-bg: rgba(0, 0, 0, 0.05);
+  --desktop-card: var(--cc-card-bg);
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100dvh;
   color: var(--ink);
-  background: var(--screen-background);
+  background: var(--cc-canvas);
+}
+:root[data-theme='dark'] .desktop-shell {
+  --cc-canvas: #312e2b;
+  --cc-sidebar-bg: rgba(0, 0, 0, 0.2);
+  --cc-card-bg: rgba(0, 0, 0, 0.2);
+  --cc-card-header-bg: rgba(0, 0, 0, 0.14);
+  --cc-card-border: rgba(255, 255, 255, 0.1);
+  --cc-sub-bg: rgba(255, 255, 255, 0.05);
+  --cc-zebra-bg: rgba(255, 255, 255, 0.02);
+  --cc-raised-bg: linear-gradient(rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  --cc-raised-hover: linear-gradient(rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 100%);
+  --cc-raised-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.1);
+  --cc-input-bg: rgba(255, 255, 255, 0.08);
+  --ink: #ffffff;
+  --ink-muted: rgba(255, 255, 255, 0.72);
+  --nav-muted: rgba(255, 255, 255, 0.72);
+  --line: rgba(255, 255, 255, 0.1);
+  --row-divider: rgba(255, 255, 255, 0.08);
 }
 .desktop-sidebar {
   position: sticky;
@@ -276,51 +318,66 @@ footer span {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: 18px 10px 14px;
-  background: color-mix(in srgb, var(--surface) 65%, var(--canvas));
-  border-inline-end: 1px solid var(--line);
+  padding: 8px 8px 12px;
+  background: var(--cc-sidebar-bg);
+  border-inline-end: 1px solid var(--cc-card-border);
+}
+:root[data-theme='dark'] .desktop-sidebar {
+  border-inline-end: 0;
 }
 .desktop-sidebar nav,
 .desktop-preferences {
   display: grid;
-  gap: 4px;
+  gap: 2px;
 }
 .desktop-preferences {
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 10px;
 }
 .desktop-sidebar button {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 44px;
-  gap: 10px;
-  padding: 6px 11px;
+  min-height: 40px;
+  gap: 12px;
+  padding: 6px 8px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 5px;
   background: transparent;
   color: var(--nav-muted);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   text-align: left;
 }
 .desktop-sidebar :is(svg, .desktop-nav-knight) {
   flex: none;
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
 }
 .desktop-sidebar button:hover {
   color: var(--ink);
-  background: var(--tint);
+  background: rgba(0, 0, 0, 0.06);
+}
+:root[data-theme='dark'] .desktop-sidebar button:hover {
+  background: rgba(255, 255, 255, 0.06);
 }
 .desktop-sidebar button[aria-current='page'] {
-  color: var(--active-nav);
+  color: var(--ink);
   background: var(--tint);
-  font-weight: 850;
+  font-weight: 700;
+}
+:root[data-theme='dark'] .desktop-sidebar button[aria-current='page'] {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 .desktop-sidebar button[aria-current='page'] svg {
-  color: var(--active-nav);
+  color: #81b64c;
+}
+.desktop-preferences button {
+  min-height: 36px;
+  font-size: 13px;
+  gap: 10px;
 }
 .desktop-nav-btn.nav-play svg {
   color: #95c65a;
@@ -385,9 +442,10 @@ footer span {
   color: var(--accent-ink);
 }
 .desktop-sidebar .desktop-brand {
-  justify-content: center;
-  padding: 4px 0;
-  margin-bottom: 18px;
+  justify-content: flex-start;
+  min-height: 52px;
+  padding: 8px;
+  margin-bottom: 4px;
 }
 .desktop-sidebar .desktop-brand[aria-current='page'] {
   background: transparent;
@@ -748,39 +806,41 @@ footer span {
 }
 .desktop-primary,
 .desktop-guided-top .line-actions .retry {
-  background: var(--primary);
+  background: var(--cc-primary-bg, var(--primary));
   color: #fff;
-  font-size: 16px;
+  font-size: 17px;
+  font-weight: 800;
   letter-spacing: -0.15px;
-  text-shadow: 0 1px 2px #2237135e;
-  box-shadow:
+  border-radius: 10px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  box-shadow: var(
+    --cc-primary-shadow,
     inset 0 1px 1px #ffffff65,
     0 3px var(--action-edge),
-    0 4px 7px #0002;
+    0 4px 7px #0002
+  );
 }
 .desktop-primary:hover,
 .desktop-guided-top .line-actions .retry:hover {
-  filter: brightness(1.05);
+  filter: brightness(1.06);
 }
 .desktop-primary:active,
 .desktop-guided-top .line-actions .retry:active {
   transform: translateY(2px);
-  box-shadow: 0 1px var(--action-edge);
+  box-shadow: 0 1px var(--cc-primary-edge, var(--action-edge));
 }
 .desktop-secondary,
 .desktop-guided-top .line-actions .retry-secondary {
-  background: var(--surface);
+  background: var(--cc-raised-bg, var(--surface));
   color: var(--ink);
-  border-radius: 11px;
-  font-size: 14px;
-  font-weight: 850;
-  box-shadow:
-    inset 0 1px 0 var(--line),
-    0 3px #0002;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: var(--cc-raised-shadow, inset 0 1px 0 var(--line), 0 3px #0002);
 }
 .desktop-secondary:hover,
 .desktop-guided-top .line-actions .retry-secondary:hover {
-  background: var(--tint);
+  background: var(--cc-raised-hover, var(--tint));
 }
 .desktop-secondary:active,
 .desktop-guided-top .line-actions .retry-secondary:active {
@@ -1067,62 +1127,70 @@ footer span {
 
 /* Desktop library and settings */
 .desktop-library {
-  width: min(100%, 840px);
+  width: min(100%, 1020px);
   margin: 0 auto;
-  padding: clamp(14px, 2vw, 22px) clamp(18px, 3vw, 28px);
+  padding: 10px 20px 20px;
   min-width: 0;
 }
 .desktop-home {
-  width: min(100%, 840px);
+  width: min(100%, 980px);
   margin: 0 auto;
   display: grid;
-  gap: 9px;
+  gap: 8px;
 }
 .desktop-home-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: var(--cc-card-bg);
+  border: 1px solid var(--cc-card-border);
   color: var(--ink-muted);
-  font-size: 12px;
-  font-weight: 750;
+  font-size: 11px;
+  font-weight: 700;
 }
 .desktop-home-hero {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 13px;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: var(--cc-card-bg);
+  border: 1px solid var(--cc-card-border);
   align-items: stretch;
+}
+:root[data-theme='dark'] .desktop-home-hero {
+  border: 0;
 }
 .desktop-home-actions-col {
   display: grid;
-  grid-template-rows: 48px repeat(3, 1fr);
+  grid-template-rows: 48px repeat(3, 46px);
   gap: 8px;
+  align-content: start;
 }
 .desktop-home-play-cta {
   width: 100%;
   min-height: 48px;
-  border-radius: 11px;
-  font-size: 16px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 800;
 }
 .desktop-home-action {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--raised);
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--cc-raised-bg);
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 820;
-  box-shadow: 0 2px 5px #0002;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: var(--cc-raised-shadow);
 }
 .desktop-home-action:hover {
-  background: var(--tint);
-  border-color: color-mix(in srgb, var(--action) 45%, var(--line));
+  background: var(--cc-raised-hover);
 }
 .desktop-home-action svg {
   color: var(--accent-ink);
@@ -1145,17 +1213,13 @@ footer span {
   }
 }
 .desktop-home .lichess-resume-banner {
-  min-height: 46px;
-  padding: 7px 12px 7px 14px;
-  border-radius: 12px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--action) 14%, var(--surface)),
-    var(--surface) 65%
-  );
-  border: 1px solid color-mix(in srgb, var(--action) 42%, var(--line));
-  border-left: 3px solid var(--action-top);
-  box-shadow: 0 2px 8px #0002;
+  min-height: 42px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 5px;
+  background: var(--cc-card-bg);
+  border: 1px solid color-mix(in srgb, #81b64c 45%, var(--cc-card-border));
+  border-left: 3px solid #81b64c;
+  box-shadow: none;
 }
 .desktop-home .lichess-resume-info {
   gap: 10px;
@@ -1171,60 +1235,80 @@ footer span {
   }
 }
 .desktop-home .lichess-resume-copy {
-  gap: 1px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .desktop-home .lichess-resume-copy strong {
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
   line-height: 1.2;
 }
 .desktop-home .lichess-resume-copy span {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.2;
 }
 .desktop-home .lichess-resume-banner .desktop-primary {
-  min-height: 34px;
-  height: 34px;
+  min-height: 32px;
+  height: 32px;
   padding: 0 14px;
   font-size: 13px;
-  border-radius: 9px;
+  font-weight: 700;
+  border-radius: 6px;
 }
 .desktop-home .lichess-home-strip {
-  padding: 9px 12px;
-  gap: 7px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 2px 8px #0002;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  gap: 6px 12px;
+  border-radius: 5px;
+  background: var(--cc-card-bg);
+  border: 1px solid var(--cc-card-border);
+  box-shadow: none;
+}
+:root[data-theme='dark'] .desktop-home .lichess-home-strip {
+  border: 0;
+}
+.desktop-home .lichess-home-strip-top {
+  gap: 10px;
 }
 .desktop-home .lichess-home-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--ink) 7%, var(--canvas));
-  border: 1px solid var(--line);
+  background: var(--cc-sub-bg);
+  border: 0;
   flex: none;
   overflow: hidden;
 }
 .desktop-home .lichess-home-avatar .piece {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   filter: none;
 }
 .desktop-home .lichess-home-ratings {
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .desktop-home .lichess-home-rating-card {
-  padding: 6px 9px;
-  border-radius: 10px;
-  background: var(--canvas);
-  border: 1px solid var(--line);
-  gap: 2px;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: var(--cc-sub-bg);
+  border: 0;
+  gap: 7px;
 }
 .desktop-home .lichess-home-rating-value strong {
-  font-size: 17px;
-  font-weight: 900;
+  font-size: 14px;
+  font-weight: 800;
 }
 .desktop-home .lichess-home-rating-card[data-perf='rapid'] .lichess-home-rating-label svg,
 .desktop-settings .lichess-rating-badge[data-perf='rapid'] svg {
@@ -1251,32 +1335,49 @@ footer span {
   padding: 0;
   gap: 0;
   overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: 0 2px 8px #0002;
+  border-radius: 5px;
+  border: 1px solid var(--cc-card-border);
+  background: var(--cc-card-bg);
+  box-shadow: none;
+}
+:root[data-theme='dark'] .desktop-home .desktop-preview-card {
+  border: 0;
+  background: #262421;
 }
 .desktop-home .desktop-preview-card:hover {
-  background: var(--surface);
-  border-color: color-mix(in srgb, var(--action) 45%, var(--line));
+  background: var(--cc-sub-bg);
+}
+:root[data-theme='dark'] .desktop-home .desktop-preview-card:hover {
+  background: #2b2926;
 }
 .desktop-home .desktop-preview-card-board {
   width: 100%;
+  aspect-ratio: 1;
   border: 0;
-  border-bottom: 1px solid var(--line);
   border-radius: 0;
 }
 .desktop-home .desktop-preview-card-meta {
-  padding: 7px 10px 4px;
+  padding: 6px 10px 4px;
 }
 .desktop-home .desktop-preview-card-cta {
   margin: auto 10px 8px;
   width: calc(100% - 20px);
   min-height: 31px;
-  border-radius: 9px;
+  border-radius: 6px;
+  background: var(--cc-raised-bg);
+  box-shadow: var(--cc-raised-shadow);
+  font-size: 13px;
+  font-weight: 700;
+}
+.desktop-home .desktop-preview-card-cta.primary {
+  background: var(--cc-primary-bg);
+  box-shadow: var(--cc-primary-shadow);
 }
 .desktop-home .oc-sources.oc-sources-compact button {
-  height: 44px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--cc-raised-bg);
+  box-shadow: var(--cc-raised-shadow);
 }
 .desktop-history-heading {
   display: flex;
@@ -1346,13 +1447,14 @@ footer span {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 28px;
   margin: 0;
 }
 .desktop-home-top h1 {
   margin: 0;
-  font-size: 24px;
-  font-weight: 920;
-  letter-spacing: -0.4px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.25px;
   line-height: 1.1;
 }
 .desktop-home-top .desktop-primary {
@@ -1445,35 +1547,41 @@ footer span {
 }
 .desktop-home .recent-list.is-desktop .recent-rows,
 .desktop-home .desktop-history-group {
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: 0 2px 6px #0002;
+  border-radius: 5px;
+  border: 1px solid var(--cc-card-border);
+  background: var(--cc-card-bg);
+  box-shadow: none;
   overflow: hidden;
+}
+:root[data-theme='dark'] .desktop-home .recent-list.is-desktop .recent-rows,
+:root[data-theme='dark'] .desktop-home .desktop-history-group {
+  border: 0;
 }
 .desktop-home .recent-table-head {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 68px 66px 70px 72px;
+  grid-template-columns: 72px minmax(0, 1fr) 68px 66px 86px 76px;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
-  font-size: 11px;
-  font-weight: 800;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--ink-muted);
   border-bottom: 1px solid var(--row-divider);
-  background: color-mix(in srgb, var(--ink) 2.5%, var(--surface));
+  background: var(--cc-card-header-bg);
 }
 .desktop-home .desktop-table-head {
   display: grid;
   grid-template-columns: 78px minmax(0, 1fr) 74px 86px 74px;
   align-items: center;
   gap: 10px;
-  padding: 7px 14px;
-  font-size: 11px;
-  font-weight: 800;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--ink-muted);
   border-bottom: 1px solid var(--row-divider);
-  background: color-mix(in srgb, var(--ink) 2.5%, var(--surface));
+  background: var(--cc-card-header-bg);
 }
 .desktop-home .recent-table-head span:nth-child(3),
 .desktop-home .desktop-table-head span:nth-child(3) {
@@ -1486,14 +1594,21 @@ footer span {
 }
 .desktop-home .recent-list.is-desktop .recent-rows button {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 68px 66px 70px 72px;
+  grid-template-columns: 72px minmax(0, 1fr) 68px 66px 86px 76px;
   align-items: center;
   gap: 8px;
-  min-height: 52px;
-  padding: 6px 14px;
+  min-height: 56px;
+  padding: 8px 12px;
   text-align: left;
   width: 100%;
   border-top: 0;
+  background: transparent;
+}
+.desktop-home .recent-list.is-desktop .recent-rows button:nth-child(even) {
+  background: var(--cc-zebra-bg);
+}
+.desktop-home .recent-list.is-desktop .recent-rows button:hover {
+  background: var(--cc-sub-bg);
 }
 .desktop-home .recent-list.is-desktop .recent-rows button + button {
   border-top: 1px solid var(--row-divider);
@@ -1689,23 +1804,28 @@ footer span {
   width: min(calc(100% - 32px), 620px);
   max-height: min(calc(100dvh - 28px), 740px);
   padding: 0;
-  background: var(--surface);
+  background: #f4f3ef;
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 1px solid #deddd9;
+  border-radius: 10px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
+:root[data-theme='dark'] .desktop-settings {
+  background: #312e2b;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
 .desktop-settings::backdrop {
-  background: #0009;
+  background: rgba(0, 0, 0, 0.72);
 }
 .desktop-settings-body {
   max-height: min(calc(100dvh - 28px), 740px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 20px 14px;
+  padding: 0 20px 16px;
   display: grid;
-  gap: 9px;
+  gap: 10px;
   align-content: start;
 }
 .desktop-settings header {
@@ -1713,18 +1833,22 @@ footer span {
   top: 0;
   z-index: 2;
   margin: 0 -20px;
-  padding: 10px 20px;
+  padding: 12px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  background: #f4f3ef;
+  border-bottom: 1px solid #deddd9;
+}
+:root[data-theme='dark'] .desktop-settings header {
+  background: #312e2b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 .desktop-settings h2 {
   margin: 0;
-  font-size: 19px;
-  font-weight: 900;
+  font-size: 20px;
+  font-weight: 800;
   letter-spacing: -0.3px;
 }
 .desktop-settings button {
@@ -1733,49 +1857,63 @@ footer span {
   gap: 6px;
   min-height: 36px;
   padding: 5px 14px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--raised);
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(#ffffff 0%, #f0efe9 100%);
   color: var(--ink);
   font-size: 13px;
-  font-weight: 800;
-  box-shadow: none;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+}
+:root[data-theme='dark'] .desktop-settings button {
+  background: linear-gradient(rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.14);
 }
 .desktop-settings button:hover {
-  background: var(--tint);
+  filter: brightness(1.06);
 }
 .desktop-settings input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
   position: relative;
-  width: 40px;
-  height: 22px;
+  width: 48px;
+  height: 24px;
   margin: 0;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--ink) 20%, var(--surface));
+  border-radius: 9999px;
+  border: 0;
+  background: #cfccc5;
   cursor: pointer;
   flex: none;
-  transition: background 150ms ease, border-color 150ms ease;
+  transition: background 150ms ease;
+}
+:root[data-theme='dark'] .desktop-settings input[type='checkbox']:not(:checked) {
+  background: rgba(255, 255, 255, 0.2);
 }
 .desktop-settings input[type='checkbox']::before {
   content: '';
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #f1f1f1;
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
   transition: transform 150ms ease;
 }
-.desktop-settings input[type='checkbox']:checked {
+.desktop-settings input[type='checkbox']:checked,
+:root[data-theme='dark'] .desktop-settings input[type='checkbox']:checked {
   background: #81b64c;
-  border-color: #6b9e39;
 }
 .desktop-settings input[type='checkbox']:checked::before {
-  transform: translateX(18px);
+  transform: translateX(24px);
 }
 .desktop-settings input[type='checkbox']:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -1786,10 +1924,14 @@ footer span {
   justify-items: stretch;
   gap: 0;
   padding: 0;
-  border-radius: 12px;
-  background: var(--canvas);
-  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #deddd9;
   overflow: hidden;
+}
+:root[data-theme='dark'] .desktop-settings-options {
+  background: rgba(0, 0, 0, 0.2);
+  border: 0;
 }
 .desktop-settings-options > * + * {
   border-top: 1px solid var(--row-divider);
@@ -1892,17 +2034,20 @@ footer span {
 }
 .desktop-settings .lichess-settings-panel {
   margin-top: 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--canvas);
-  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #deddd9;
   gap: 8px;
+}
+:root[data-theme='dark'] .desktop-settings .lichess-settings-panel {
+  background: rgba(0, 0, 0, 0.2);
+  border: 0;
 }
 .desktop-settings .lichess-settings-head button {
   min-height: 30px;
   padding: 0 10px;
-  border-radius: 8px;
-  background: var(--surface);
+  border-radius: 5px;
   font-size: 12px;
 }
 .desktop-settings .lichess-rating-badges {
@@ -1913,27 +2058,33 @@ footer span {
   flex-direction: column;
   align-items: flex-start;
   padding: 6px 8px;
-  border-radius: 9px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.04);
+  border: 0;
   font-size: 11.5px;
   gap: 2px;
+}
+:root[data-theme='dark'] .desktop-settings .lichess-rating-badge {
+  background: rgba(255, 255, 255, 0.05);
 }
 .desktop-settings .lichess-badge-label {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   color: var(--ink-muted);
-  font-weight: 760;
+  font-weight: 700;
 }
 .desktop-settings .lichess-autosync-row {
-  min-height: 38px;
+  min-height: 40px;
   padding: 6px 12px;
-  border-radius: 9px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.04);
+  border: 0;
   font-size: 13px;
-  font-weight: 760;
+  font-weight: 700;
+}
+:root[data-theme='dark'] .desktop-settings .lichess-autosync-row {
+  background: rgba(255, 255, 255, 0.05);
 }
 .desktop-settings .lichess-settings-actions {
   gap: 8px;
@@ -1941,20 +2092,23 @@ footer span {
 .desktop-settings .lichess-settings-actions button {
   flex: 1;
   justify-content: center;
-  min-height: 34px;
-  border-radius: 9px;
-  background: var(--surface);
+  min-height: 36px;
+  border-radius: 5px;
 }
 .desktop-settings .lichess-disconnect-btn {
-  border-color: color-mix(in srgb, var(--warning-ink) 35%, var(--line));
+  color: #fa412d;
 }
 .desktop-settings .recent-list {
   margin: 0;
   max-width: none;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--canvas);
-  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #deddd9;
+}
+:root[data-theme='dark'] .desktop-settings .recent-list {
+  background: rgba(0, 0, 0, 0.2);
+  border: 0;
 }
 .desktop-settings .recent-heading {
   margin-bottom: 4px;
