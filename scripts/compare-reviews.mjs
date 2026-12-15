@@ -23,10 +23,10 @@ try {
     ? (await server.ssrLoadModule(process.env.REVIEW_BASELINE)).reviewGame
     : undefined;
   const { isOpeningMove } = await server.ssrLoadModule(
-    '/apps/web/src/data/openings.ts',
+    '/apps/web/src/features/openings/openings.ts',
   );
   const { reviewBudgets } = await server.ssrLoadModule(
-    '/apps/web/src/reviewStrength.ts',
+    '/apps/web/src/shared/lib/reviewStrength.ts',
   );
   const assets = 'apps/web/dist/assets';
   let response;

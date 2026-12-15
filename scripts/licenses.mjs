@@ -91,6 +91,7 @@ if (output) {
     'pnpm-workspace.yaml',
     'tsconfig.json',
     'tsconfig.base.json',
+    'vitest.config.ts',
     '.oxlintrc.json',
     '.prettierrc.json',
     '.prettierignore',

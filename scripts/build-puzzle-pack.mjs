@@ -1,6 +1,6 @@
 // Build a compact, verified CC0 puzzle pack from Lichess puzzle CSV on stdin.
 // Usage:
-//   curl -sL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | head -n 120001 | node scripts/build-puzzle-pack.mjs > apps/web/src/data/puzzles.json
+//   curl -sL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | head -n 120001 | node scripts/build-puzzle-pack.mjs > apps/web/src/features/puzzles/puzzles.json
 import { readFileSync } from 'node:fs';
 import { Chess } from '../apps/web/node_modules/chess.js/dist/esm/chess.js';
 
