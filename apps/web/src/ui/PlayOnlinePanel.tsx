@@ -38,7 +38,7 @@ import './lichess-online.css';
 
 export type LichessGameControl = ReturnType<typeof useLichessGame>;
 
-interface FriendTimePreset {
+export interface FriendTimePreset {
   id: string;
   label: string;
   speed: 'blitz' | 'rapid';
@@ -46,7 +46,7 @@ interface FriendTimePreset {
   incrementSeconds: number;
 }
 
-const FRIEND_TIME_PRESETS: readonly FriendTimePreset[] = [
+export const FRIEND_TIME_PRESETS: readonly FriendTimePreset[] = [
   { id: '3+0', label: '3+0 Blitz', speed: 'blitz', limitSeconds: 180, incrementSeconds: 0 },
   { id: '3+2', label: '3+2 Blitz', speed: 'blitz', limitSeconds: 180, incrementSeconds: 2 },
   { id: '5+0', label: '5+0 Blitz', speed: 'blitz', limitSeconds: 300, incrementSeconds: 0 },
@@ -55,9 +55,12 @@ const FRIEND_TIME_PRESETS: readonly FriendTimePreset[] = [
   { id: '15+10', label: '15+10 Rapid', speed: 'rapid', limitSeconds: 900, incrementSeconds: 10 },
 ];
 
-const FEATURED_SEEK_IDS = ['10+0', '15+10', '30+0'] as const;
+export const FEATURED_SEEK_IDS = ['10+0', '15+10', '30+0'] as const;
 
-function formatPlayerLabel(player: LichessPlayerSummary | null, fallback: string): string {
+export function formatPlayerLabel(
+  player: LichessPlayerSummary | null,
+  fallback: string,
+): string {
   if (!player) return fallback;
   const prefix = player.title ? `${player.title} ` : '';
   const rating =
@@ -67,7 +70,7 @@ function formatPlayerLabel(player: LichessPlayerSummary | null, fallback: string
   return `${prefix}${player.name}${rating}`;
 }
 
-function formatOutcomeHeadline(
+export function formatOutcomeHeadline(
   outcome: NonNullable<LichessGameControl['outcome']>,
   playerColor: 'w' | 'b',
 ): string {

@@ -31,6 +31,11 @@ import { DesktopHistory, DesktopHome } from './ui/DesktopHome';
 import { useDesktopFlow } from './useDesktopFlow';
 import { MobileGames } from './ui/MobileGames';
 import { MobilePlayLive } from './ui/MobilePlay';
+import {
+  MobilePlayOnlineLive,
+  type OnlineSeekConfig,
+} from './ui/MobilePlayOnline';
+import { LICHESS_SEEK_POOLS } from './lichess';
 import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
 import { MobileSheet } from './ui/MobileSheet';
@@ -113,6 +118,12 @@ export default function App() {
   const [lineReplay, setLineReplay] = useState<LinePlayback>();
   const previousLine = useRef<LinePlayback>(undefined);
   const [flipped, setFlipped] = useState(false);
+  const [onlineSeekConfig, setOnlineSeekConfig] = useState<OnlineSeekConfig>({
+    pool: LICHESS_SEEK_POOLS[0],
+    rated: true,
+    colorPref: 'random',
+    subView: 'seek',
+  });
   const [notice, setNotice] = useState('');
   const analysis = useAnalysis(demoEvaluations());
   const saved = useLiveQuery(
@@ -251,17 +262,30 @@ export default function App() {
       void lichessAccount.refresh();
     }
     prevLichessStatus.current = lichessGame.status;
+    if (
+      lichessGame.status === 'playing' ||
+      lichessGame.status === 'gameover'
+    ) {
+      setOnlineSeekConfig((prev) =>
+        prev.subView === 'seek' ? prev : { ...prev, subView: 'seek' },
+      );
+    }
   }, [lichessGame.status, lichessAccount.refresh]);
   useEffect(() => {
     if (lichessAccount.status !== 'signed_in' || !lichessAccount.token) {
       lichessGame.stopEventStream();
       return;
     }
-    if (!flow.mobile && desktop.screen === 'play-online') {
+    const inPlayOnline = flow.mobile
+      ? flow.route.screen === 'play-online' ||
+        flow.route.screen === 'play-online-live'
+      : desktop.screen === 'play-online';
+    if (inPlayOnline) {
       void lichessGame.startEventStream();
     }
   }, [
     flow.mobile,
+    flow.route.screen,
     desktop.screen,
     lichessAccount.status,
     lichessAccount.token,
@@ -390,6 +414,7 @@ export default function App() {
         { screen: clearHash ? 'summary' : 'guided' },
         clearHash &&
           (flow.route.screen === 'play-live' ||
+            flow.route.screen === 'play-online-live' ||
             ['import', 'options'].includes(
               history.state?.openChessScreen?.overlay,
             )),
@@ -1121,6 +1146,24 @@ export default function App() {
   ]);
 
   useEffect(() => {
+    if (!flow.mobile || flow.route.screen === 'play-online-live') return;
+    if (lichessGame.status === 'seeking') {
+      lichessGame.cancelSeek();
+    } else if (lichessGame.status === 'challenging') {
+      void lichessGame.cancelOutgoingChallenge();
+    } else if (lichessGame.status === 'gameover') {
+      lichessGame.leaveGame();
+    }
+  }, [
+    flow.mobile,
+    flow.route.screen,
+    lichessGame.status,
+    lichessGame.cancelSeek,
+    lichessGame.cancelOutgoingChallenge,
+    lichessGame.leaveGame,
+  ]);
+
+  useEffect(() => {
     if (!flow.mobile && desktop.screen === 'puzzles') {
       void puzzles.openPuzzles(
         desktop.puzzleView ?? 'path',
@@ -1316,6 +1359,15 @@ export default function App() {
             flow.back('play-bots');
           }}
         />
+      ) : flow.route.screen === 'play-online-live' ? (
+        <MobilePlayOnlineLive
+          account={lichessAccount}
+          game={lichessGame}
+          config={onlineSeekConfig}
+          boardSounds={sounds}
+          theme={theme}
+          onBack={() => flow.back('play-online')}
+        />
       ) : flow.route.screen === 'puzzles' ? (
         puzzles.view === 'solve' ? (
           <MobilePuzzles
@@ -1349,6 +1401,20 @@ export default function App() {
           comingSoon={flow.route.comingSoon}
           botGame={botGame}
           onStartBotGame={() => flow.visit({ screen: 'play-live' })}
+          lichessAccount={lichessAccount}
+          lichessGame={lichessGame}
+          onlineSeekConfig={onlineSeekConfig}
+          onOnlineSeekConfigChange={setOnlineSeekConfig}
+          onEnterOnlineLive={() => flow.visit({ screen: 'play-online-live' })}
+          onResumeOnlineGame={(active) => {
+            if (active) {
+              void lichessGame.connectToGame(active.gameId);
+              flow.visit({ screen: 'play-online-live' });
+            } else {
+              void lichessAccount.refresh();
+              flow.visit({ screen: 'play-online' });
+            }
+          }}
           options={
             flow.route.overlay === 'options'
               ? saved.find((entry) => entry.id === flow.route.gameId)

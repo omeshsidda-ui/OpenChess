@@ -1,4 +1,12 @@
-import { Crown, LogOut, Puzzle, RefreshCw, Timer, Zap } from 'lucide-react';
+import {
+  ChevronRight,
+  Crown,
+  LogOut,
+  Puzzle,
+  RefreshCw,
+  Timer,
+  Zap,
+} from 'lucide-react';
 import type { LichessNowPlayingGame, LichessPerf } from '../lichess';
 import type { useLichessAccount } from '../useLichessAccount';
 import { Piece } from './Piece';
@@ -244,6 +252,239 @@ export function LichessHomeHeader({
           })}
         </div>
       </section>
+    </>
+  );
+}
+
+export function MobileLichessHomeHeader({
+  account,
+  onResumeGame,
+}: {
+  account: LichessAccountControl;
+  onResumeGame: (game: LichessNowPlayingGame | null) => void;
+}) {
+  if (account.status !== 'signed_in' || !account.profile) return null;
+
+  const { profile, ratings, stats, activeGame } = account;
+  const hasActiveGame = (stats?.playing ?? 0) > 0 || activeGame !== null;
+
+  return (
+    <div className="mobile-lichess-home-wrap">
+      {hasActiveGame && (
+        <div
+          className="lichess-resume-banner is-mobile"
+          role="region"
+          aria-label="Active online game"
+        >
+          <div className="lichess-resume-info">
+            <span className="lichess-live-dot" aria-hidden="true" />
+            <div className="lichess-resume-copy">
+              <strong>
+                {activeGame
+                  ? `${activeGame.isMyTurn ? 'Your turn' : 'Active game'} vs ${activeGame.opponent.username}`
+                  : 'Active Lichess game'}
+              </strong>
+              <span>
+                {activeGame
+                  ? `${activeGame.speed[0].toUpperCase()}${activeGame.speed.slice(1)} · ${activeGame.rated ? 'Rated' : 'Casual'}`
+                  : `${stats?.playing ?? 1} game in progress`}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="mobile-resume-online-btn"
+            onClick={() => onResumeGame(activeGame)}
+          >
+            Resume Online Game
+          </button>
+        </div>
+      )}
+
+      <section
+        className="mobile-lichess-home"
+        aria-label="Lichess player stats"
+      >
+        <div className="lichess-home-strip-top">
+          <div className="lichess-user-identity">
+            {profile.title && (
+              <span className="lichess-title-tag">{profile.title}</span>
+            )}
+            <strong className="lichess-username">@{profile.username}</strong>
+          </div>
+          {stats && (
+            <div className="lichess-home-wdl" aria-label="Win draw loss record">
+              <span>
+                <b className="w">{stats.win}</b>W
+              </span>
+              <span>·</span>
+              <span>
+                <b>{stats.draw}</b>D
+              </span>
+              <span>·</span>
+              <span>
+                <b className="l">{stats.loss}</b>L
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="mobile-lichess-ratings" aria-label="Ratings">
+          {RATING_CATEGORIES.map(({ key, label, Icon }) => {
+            const perf = ratings?.[key];
+            const prog = formatProg(perf?.prog);
+            return (
+              <div className="mobile-lichess-rating-card" key={key}>
+                <span className="mobile-lichess-rating-icon" aria-hidden="true">
+                  <Icon size={15} />
+                </span>
+                <div className="mobile-lichess-rating-num">
+                  <strong>{formatRating(perf)}</strong>
+                  {prog && (
+                    <em className={`lichess-prog ${prog.tone}`}>{prog.text}</em>
+                  )}
+                </div>
+                <span className="mobile-lichess-rating-label">{label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function MobileLichessSettingsGroup({
+  account,
+  onDisconnect,
+}: {
+  account: LichessAccountControl;
+  onDisconnect?: () => void;
+}) {
+  const signedIn = account.status === 'signed_in' && account.profile !== null;
+  const authenticating = account.status === 'authenticating';
+
+  return (
+    <>
+      <h2 id="mobile-lichess-settings-heading">Lichess Account</h2>
+      <div
+        className="ios-group mobile-lichess-settings"
+        role="region"
+        aria-labelledby="mobile-lichess-settings-heading"
+      >
+        {account.error && (
+          <p className="lichess-inline-error mobile-lichess-error" role="alert">
+            {account.error}
+          </p>
+        )}
+
+        {!signedIn ? (
+          <>
+            <div className="pref mobile-lichess-row">
+              <span className="mobile-lichess-piece-icon" aria-hidden="true">
+                <Piece color="w" type="n" />
+              </span>
+              <span className="mobile-lichess-row-copy">
+                <strong>Lichess Account</strong>
+                <small>Play online &amp; auto-sync games</small>
+              </span>
+            </div>
+            <button
+              type="button"
+              className="pref mobile-lichess-connect-row"
+              disabled={authenticating}
+              onClick={() => void account.login()}
+            >
+              <span>
+                {authenticating ? 'Connecting to Lichess…' : 'Connect Lichess'}
+              </span>
+              <ChevronRight className="ios-chevron" aria-hidden="true" />
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="pref mobile-lichess-row">
+              <span className="mobile-lichess-piece-icon" aria-hidden="true">
+                <Piece color="w" type="n" />
+              </span>
+              <span className="lichess-user-identity">
+                {account.profile?.title && (
+                  <span className="lichess-title-tag">
+                    {account.profile.title}
+                  </span>
+                )}
+                <strong className="lichess-username">
+                  @{account.profile?.username}
+                </strong>
+              </span>
+              <button
+                type="button"
+                className="mobile-lichess-refresh-btn"
+                aria-label="Refresh Lichess account"
+                onClick={() => void account.refresh()}
+              >
+                <RefreshCw size={16} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div
+              className="mobile-lichess-settings-ratings"
+              aria-label="Lichess ratings"
+            >
+              {RATING_CATEGORIES.map(({ key, label }) => {
+                const perf = account.ratings?.[key];
+                const prog = formatProg(perf?.prog);
+                return (
+                  <div className="lichess-rating-badge" key={key}>
+                    <span>{label}</span>
+                    <strong>
+                      {formatRating(perf)}
+                      {prog && (
+                        <em className={`lichess-prog ${prog.tone}`}>
+                          {prog.text}
+                        </em>
+                      )}
+                    </strong>
+                  </div>
+                );
+              })}
+            </div>
+
+            <label className="pref">
+              <span>Auto-sync recent games</span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={account.autoSync}
+                onChange={(event) => account.setAutoSync(event.target.checked)}
+              />
+            </label>
+
+            <button
+              type="button"
+              className="pref"
+              onClick={() => void account.syncRecentGames()}
+              disabled={account.syncing}
+            >
+              <RefreshCw aria-hidden="true" />
+              <span>{account.syncing ? 'Syncing…' : 'Sync recent'}</span>
+              <ChevronRight aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              className="pref mobile-lichess-disconnect-row"
+              onClick={() => {
+                onDisconnect?.();
+                void account.logout();
+              }}
+            >
+              <LogOut aria-hidden="true" />
+              <span>Disconnect</span>
+            </button>
+          </>
+        )}
+      </div>
     </>
   );
 }

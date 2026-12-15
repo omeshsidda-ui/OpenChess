@@ -132,9 +132,14 @@ async function checkNavMobile(browser, base) {
     await page.locator('.library-footer > button.review-game').tap();
     await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
     await page.getByRole('button', { name: /Play Bots/ }).waitFor();
-    await page.getByRole('button', { name: /Play Online.*Coming Soon/ }).waitFor();
+    await page.getByRole('button', { name: /Play Online/ }).waitFor();
     await page.getByRole('button', { name: /Pass & Play.*Coming Soon/ }).waitFor();
     await page.screenshot({ path: `${out}/mobile-play-hub-390x844.png` });
+
+    // Tapping Play Online while signed out shows inline Connect Lichess gate with 5-tab bar
+    await page.getByRole('button', { name: /Play Online/ }).tap();
+    await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Connect Lichess', exact: true }).waitFor();
 
     // Puzzles tab -> Puzzle Path landing, then Solve Puzzles -> live fixed-board Puzzles screen
     await button('Puzzles').tap();

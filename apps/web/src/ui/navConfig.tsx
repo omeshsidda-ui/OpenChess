@@ -129,7 +129,6 @@ export const PLAY_HUB_MODES: readonly PlayHubMode[] = [
     id: 'play-online',
     title: 'Play Online',
     subtitle: 'Play vs a person of similar skill',
-    badge: 'Coming Soon',
     Icon: Zap,
   },
   {

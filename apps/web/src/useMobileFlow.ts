@@ -9,6 +9,7 @@ export type LibraryPage =
   | 'more'
   | 'play'
   | 'play-bots'
+  | 'play-online'
   | 'openings'
   | 'settings'
   | 'board'
@@ -16,7 +17,12 @@ export type LibraryPage =
   | 'about'
   | 'coming-soon';
 
-type Screen = LibraryPage | 'play-live' | 'summary' | 'guided';
+type Screen =
+  | LibraryPage
+  | 'play-live'
+  | 'play-online-live'
+  | 'summary'
+  | 'guided';
 type Overlay =
   | 'options'
   | 'skills'
