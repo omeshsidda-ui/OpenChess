@@ -560,10 +560,6 @@ export function PlayOnlineSetup({
       ) : (
         <div className="play-online-setup play-online-friend-setup">
           <div className="play-online-subview-header">
-            <span className="play-online-subview-title">
-              <Users size={17} aria-hidden="true" />
-              <h2>Play a Friend</h2>
-            </span>
             <button
               type="button"
               className="play-online-subview-back"
@@ -572,6 +568,10 @@ export function PlayOnlineSetup({
               <ArrowLeft size={13} aria-hidden="true" />
               <span>Public Seeks</span>
             </button>
+            <span className="play-online-subview-title">
+              <Users size={17} aria-hidden="true" />
+              <h2>Play a Friend</h2>
+            </span>
           </div>
 
           <div className="play-online-pool-group">
