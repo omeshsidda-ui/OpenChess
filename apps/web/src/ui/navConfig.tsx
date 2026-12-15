@@ -178,7 +178,6 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
       {
         id: 'play-online',
         label: 'Play Online',
-        badge: 'Soon',
         Icon: Zap,
       },
       {

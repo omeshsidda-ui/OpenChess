@@ -105,6 +105,7 @@ export function DesktopPlayHubView({
   onBack,
   onOpenSettings,
   onPlayBots,
+  onPlayOnline,
   onComingSoon,
   onHistory,
 }: {
@@ -113,6 +114,7 @@ export function DesktopPlayHubView({
   onBack: () => void;
   onOpenSettings: () => void;
   onPlayBots: () => void;
+  onPlayOnline: () => void;
   onComingSoon: (id: ComingSoonFeatureId) => void;
   onHistory: () => void;
 }) {
@@ -167,14 +169,16 @@ export function DesktopPlayHubView({
           <div className="desktop-play-hub-list">
             {PLAY_HUB_MODES.map((mode) => {
               const Icon = mode.Icon;
-              const isBots = mode.id === 'play-bots';
+              const isLive =
+                mode.id === 'play-bots' || mode.id === 'play-online';
               return (
                 <button
                   key={mode.id}
                   type="button"
-                  className={`desktop-play-mode-card${isBots ? ' is-live' : ''}`}
+                  className={`desktop-play-mode-card${isLive ? ' is-live' : ''}`}
                   onClick={() => {
                     if (mode.id === 'play-bots') onPlayBots();
+                    else if (mode.id === 'play-online') onPlayOnline();
                     else onComingSoon(mode.id);
                   }}
                 >
@@ -184,7 +188,7 @@ export function DesktopPlayHubView({
                   <span className="desktop-play-mode-copy">
                     <span className="desktop-play-mode-row">
                       <strong>{mode.title}</strong>
-                      {mode.badge && (
+                      {!isLive && mode.badge && (
                         <span className="oc-soon-pill">
                           <Clock size={11} aria-hidden="true" />
                           {mode.badge}

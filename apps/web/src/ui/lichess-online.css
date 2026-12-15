@@ -1,0 +1,840 @@
+/* Lichess Account Settings, Home Rating Strip, Resume Banner, and Play Online UI */
+
+.desktop-settings {
+  overflow: auto;
+}
+
+.lichess-settings-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+
+.lichess-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lichess-settings-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 860;
+}
+
+.lichess-settings-title svg,
+.lichess-settings-title .piece {
+  width: 20px;
+  height: 20px;
+  color: var(--accent-ink);
+  flex: none;
+  filter: none;
+}
+
+.lichess-settings-copy {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.lichess-settings-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lichess-user-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.lichess-title-tag {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.lichess-username {
+  font-size: 15px;
+  font-weight: 880;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lichess-rating-badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lichess-rating-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.lichess-rating-badge span {
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.lichess-rating-badge strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 880;
+}
+
+.lichess-prog {
+  font-size: 11px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.lichess-prog.pos {
+  color: var(--accent-ink);
+}
+
+.lichess-prog.neg {
+  color: var(--warning-ink);
+}
+
+.lichess-autosync-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.lichess-autosync-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+
+.lichess-settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.desktop-settings .lichess-connect-btn {
+  width: 100%;
+  justify-content: center;
+  background: var(--primary);
+  color: var(--on-action);
+  font-weight: 900;
+  min-height: 44px;
+}
+
+.desktop-settings .lichess-disconnect-btn {
+  color: var(--warning-ink);
+}
+
+.lichess-inline-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--warning-ink) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--warning-ink) 40%, var(--line));
+  color: var(--warning-ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+/* Desktop Home: Resume Active Game Banner & Player Rating Strip */
+
+.lichess-resume-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--action) 18%, var(--surface)),
+    var(--surface)
+  );
+  border: 1px solid color-mix(in srgb, var(--action) 55%, var(--line));
+  box-shadow: 0 3px 10px #0002;
+}
+
+.lichess-resume-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.lichess-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--action) 25%, transparent);
+  flex: none;
+}
+
+.lichess-resume-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lichess-resume-copy strong {
+  font-size: 15px;
+  font-weight: 880;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lichess-resume-copy span {
+  font-size: 12px;
+  font-weight: 680;
+  color: var(--ink-muted);
+}
+
+.lichess-resume-banner .desktop-primary {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: 10px;
+  flex: none;
+}
+
+.lichess-home-strip {
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px #0002;
+}
+
+.lichess-home-strip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lichess-home-wdl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.lichess-home-wdl b.w {
+  color: var(--accent-ink);
+}
+
+.lichess-home-wdl b.l {
+  color: var(--warning-ink);
+}
+
+.lichess-home-ratings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lichess-home-rating-card {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+
+.lichess-home-rating-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.lichess-home-rating-label svg {
+  color: var(--accent-ink);
+  flex: none;
+}
+
+.lichess-home-rating-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.lichess-home-rating-value strong {
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 900px) {
+  .lichess-home-ratings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Desktop Play Online Setup & Live Controls */
+
+.play-online-signed-out {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin: auto 0;
+}
+
+.play-online-signed-out-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.play-online-signed-out-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--board-arrow) 16%, var(--surface));
+  color: var(--board-arrow);
+  flex: none;
+}
+
+.play-online-signed-out h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.play-online-signed-out p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 640;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.play-online-connect-cta {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.play-online-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  flex: 1;
+  min-height: 0;
+}
+
+.play-online-setup .play-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.play-online-setup .play-pill:hover {
+  background: var(--tint);
+}
+
+.play-online-setup .play-pill.selected {
+  border-color: var(--action-top);
+  background: var(--tint);
+  color: var(--accent-ink);
+}
+
+.play-online-tc-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 860;
+}
+
+.play-online-tc-trigger:hover {
+  background: var(--tint);
+  border-color: var(--accent-ink);
+}
+
+.play-online-tc-trigger-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.play-online-tc-trigger-left svg {
+  color: var(--accent-ink);
+}
+
+.play-online-quick-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.play-online-picker-drawer {
+  display: grid;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.play-online-pool-group {
+  display: grid;
+  gap: 6px;
+}
+
+.play-online-pool-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.play-online-pool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.play-online-start-btn {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.play-online-secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 820;
+}
+
+.play-online-secondary-btn:hover {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--action) 45%, var(--line));
+}
+
+.play-online-subview-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.play-online-subview-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.play-online-subview-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.play-online-friend-form {
+  display: grid;
+  gap: 8px;
+}
+
+.play-online-input-row {
+  display: flex;
+  gap: 7px;
+}
+
+.play-online-input-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.play-online-input-row button {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 820;
+}
+
+.play-online-waiting-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.play-online-waiting-card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.play-online-waiting-card p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+
+.play-online-link-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+
+.play-online-link-box code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-notation);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.play-online-link-box button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--primary);
+  color: var(--on-action);
+  font-size: 12px;
+  font-weight: 850;
+  flex: none;
+}
+
+.play-online-incoming-list {
+  display: grid;
+  gap: 8px;
+}
+
+.play-online-incoming-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--action) 45%, var(--line));
+}
+
+.play-online-incoming-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.play-online-incoming-copy strong {
+  font-size: 13px;
+  font-weight: 860;
+}
+
+.play-online-incoming-copy small {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.play-online-incoming-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.play-online-incoming-actions button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.play-online-incoming-actions button.accept {
+  border: 0;
+  background: var(--primary);
+  color: var(--on-action);
+}
+
+/* Live Online Game Banners & Game Over Modal Overlay */
+
+.play-draw-offer-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--tint);
+  border: 1px solid var(--accent-ink);
+  font-size: 13px;
+  font-weight: 820;
+}
+
+.play-draw-offer-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.play-draw-offer-actions button {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.play-draw-offer-actions button.accept {
+  border: 0;
+  background: var(--primary);
+  color: var(--on-action);
+}
+
+.play-online-board-wrap {
+  position: relative;
+}
+
+.play-online-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 15, 13, 0.56);
+  backdrop-filter: blur(2px);
+}
+
+.play-online-outcome-modal {
+  position: relative;
+  width: min(100%, 340px);
+  display: grid;
+  gap: 12px;
+  padding: 20px 18px 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+  text-align: center;
+}
+
+.play-online-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+}
+
+.play-online-modal-close:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.play-online-outcome-icon {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--board-arrow) 16%, var(--canvas));
+  color: var(--board-arrow);
+}
+
+.play-online-modal-title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 920;
+  letter-spacing: -0.4px;
+}
+
+.play-online-modal-sub {
+  margin: -6px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.play-online-modal-players {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.play-online-modal-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.play-online-modal-actions .desktop-primary {
+  width: 100%;
+  border-radius: 11px;
+}
+
+.play-online-modal-secondary {
+  display: flex;
+  gap: 8px;
+}
+
+.play-online-modal-secondary > * {
+  flex: 1;
+}
+
+.play-online-external-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.play-online-external-link:hover {
+  background: var(--tint);
+}

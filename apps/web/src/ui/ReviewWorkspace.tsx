@@ -70,6 +70,11 @@ import {
   DesktopPlayHubView,
   DesktopPuzzlesRouter,
 } from './DesktopHubViews';
+import type { LichessAccountControl } from './LichessAccountUI';
+import {
+  DesktopPlayOnlineView,
+  type LichessGameControl,
+} from './PlayOnlinePanel';
 import knight from './openchess-knight.webp';
 import wordmark from './openchess-wordmark.webp';
 import './review.css';
@@ -163,10 +168,13 @@ type DesktopWorkspaceProps = ReviewWorkspaceProps & {
   home: React.ReactNode;
   historyView: React.ReactNode;
   botGame: BotGameControl;
+  lichessAccount?: LichessAccountControl;
+  lichessGame?: LichessGameControl;
   puzzles: PuzzlesControl;
   onHome: () => void;
   onPlayHub: () => void;
   onPlayBots: () => void;
+  onPlayOnline?: () => void;
   onPuzzles: (options?: { view?: PuzzleView; mode?: PuzzleMode }) => void;
   onExplorePuzzlePosition: () => void;
   onHistory: () => void;
@@ -192,6 +200,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
   const comingSoonScreen = p.screen === 'coming-soon';
   const playHub = p.screen === 'play';
   const playBots = p.screen === 'play-bots';
+  const playOnline = p.screen === 'play-online';
   const puzzlesScreen = p.screen === 'puzzles';
   const openingsScreen = p.screen === 'openings';
   const [promotion, setPromotion] = useState<{
@@ -536,9 +545,9 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
       return (
         playHub ||
         playBots ||
+        playOnline ||
         historyScreen ||
-        (comingSoonScreen &&
-          (p.comingSoon === 'play-online' || p.comingSoon === 'pass-and-play'))
+        (comingSoonScreen && p.comingSoon === 'pass-and-play')
       );
     }
     if (groupId === 'puzzles') {
@@ -588,7 +597,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
   const handleSubmenuItem = (itemId: string) => {
     setOpenMenu(null);
     if (itemId === 'play-bots') p.onPlayBots();
-    else if (itemId === 'play-online') p.onComingSoon('play-online');
+    else if (itemId === 'play-online') p.onPlayOnline?.();
     else if (itemId === 'pass-and-play') p.onComingSoon('pass-and-play');
     else if (itemId === 'history') p.onHistory();
     else if (itemId === 'puzzles') p.onPuzzles({ view: 'path' });
@@ -737,6 +746,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                 onClick={() => {
                   if (openingsScreen) openings.setFlipped(!openings.flipped);
                   else if (puzzlesScreen) p.puzzles.flipBoard();
+                  else if (playOnline) p.lichessGame?.flipBoard();
                   else p.onFlip();
                 }}
               >
@@ -792,8 +802,19 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
           onBack={p.onBack}
           onOpenSettings={openSettings}
           onPlayBots={p.onPlayBots}
+          onPlayOnline={() => p.onPlayOnline?.()}
           onComingSoon={p.onComingSoon}
           onHistory={p.onHistory}
+        />
+      ) : playOnline && p.lichessAccount && p.lichessGame ? (
+        <DesktopPlayOnlineView
+          account={p.lichessAccount}
+          game={p.lichessGame}
+          boardSounds={p.boardSounds}
+          reviewTitleRef={reviewTitle}
+          onBack={p.onBack}
+          onOpenSettings={openSettings}
+          onPlayBots={p.onPlayBots}
         />
       ) : playBots ? (
         <main className="desktop-workspace">

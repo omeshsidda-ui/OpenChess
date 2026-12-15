@@ -60,17 +60,15 @@ async function checkNavDesktop(browser, base) {
     await button('Play').click();
     await page.getByRole('heading', { name: 'Play Chess', exact: true }).waitFor();
     await page.getByRole('button', { name: /Play Bots/ }).waitFor();
-    await page.getByRole('button', { name: /Play Online.*Coming Soon/ }).waitFor();
+    await page.getByRole('button', { name: /Play Online/ }).waitFor();
     await page.getByRole('button', { name: /Pass & Play.*Coming Soon/ }).waitFor();
     await page.screenshot({ path: `${out}/desktop-play-hub-1280x720.png` });
 
-    // Click Play Online -> Coming Soon preview card with working back-to-live actions
+    // Click Play Online -> live Play Online setup (signed-out Connect Lichess CTA)
     await page.getByRole('button', { name: /Play Online/ }).click();
     await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
-    await page.getByText(/Lichess Online Play/).waitFor();
-    await button('Play Bots').waitFor();
-    await button('Game Review').waitFor();
-    await page.screenshot({ path: `${out}/desktop-coming-soon-1280x720.png` });
+    await page.getByRole('button', { name: 'Connect Lichess', exact: true }).waitFor();
+    await page.screenshot({ path: `${out}/desktop-play-online-signed-out-1280x720.png` });
 
     // Puzzles submenu -> Puzzles, Daily Puzzle & By Theme
     await button('Puzzles').hover();
