@@ -11,7 +11,12 @@ import {
   Upload,
 } from 'lucide-react';
 import type { ImportedGame, Provider } from '../data';
+import type { LichessNowPlayingGame } from '../lichess';
 import type { RecentGames } from '../useRecentGames';
+import {
+  LichessHomeHeader,
+  type LichessAccountControl,
+} from './LichessAccountUI';
 import {
   IMPORT_SOURCES,
   SAMPLE_GAMES,
@@ -45,6 +50,8 @@ export function DesktopHome({
   recent,
   saved,
   resume,
+  lichessAccount,
+  onResumeOnlineGame,
   onPlay,
   onOpenings,
   onPuzzles,
@@ -58,6 +65,8 @@ export function DesktopHome({
   recent: RecentGames;
   saved: ImportedGame[];
   resume: { id: string; ply: number } | null;
+  lichessAccount?: LichessAccountControl;
+  onResumeOnlineGame?: (game: LichessNowPlayingGame | null) => void;
   onPlay: () => void;
   onOpenings: () => void;
   onPuzzles: () => void;
@@ -79,6 +88,13 @@ export function DesktopHome({
         <h1>Home</h1>
         <span className="desktop-home-pill">Local · Free · Unlimited</span>
       </div>
+
+      {lichessAccount && (
+        <LichessHomeHeader
+          account={lichessAccount}
+          onResumeGame={(game) => onResumeOnlineGame?.(game)}
+        />
+      )}
 
       <div className="desktop-home-hero">
         <div className="desktop-home-actions-col" aria-label="Quick start">
@@ -231,6 +247,7 @@ export function DesktopHome({
           recent={recent}
           saved={saved}
           all
+          reviewPill
           onImport={onProvider}
           onOpen={onOpen}
         />
@@ -413,6 +430,7 @@ export function DesktopHistory({
           recent={recent}
           saved={saved}
           all
+          reviewPill
           onImport={onProvider}
           onOpen={onOpen}
         />

@@ -29,8 +29,19 @@ import {
   X,
 } from 'lucide-react';
 import { encodeShare, type ImportedGame } from '../data';
+import type { LichessNowPlayingGame } from '../lichess';
 import type { LibraryPage } from '../useMobileFlow';
+import {
+  MobileLichessHomeHeader,
+  MobileLichessSettingsGroup,
+  type LichessAccountControl,
+} from './LichessAccountUI';
+import {
+  MobilePlayOnlineSetup,
+  type OnlineSeekConfig,
+} from './MobilePlayOnline';
 import { Piece } from './Piece';
+import type { LichessGameControl } from './PlayOnlinePanel';
 import { RecentList } from './RecentGames';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import type { RecentGames } from '../useRecentGames';
@@ -61,6 +72,12 @@ type Props = {
   comingSoon?: ComingSoonFeatureId;
   botGame: BotGameControl;
   onStartBotGame(): void;
+  lichessAccount: LichessAccountControl;
+  lichessGame: LichessGameControl;
+  onlineSeekConfig: OnlineSeekConfig;
+  onOnlineSeekConfigChange(next: OnlineSeekConfig): void;
+  onEnterOnlineLive(): void;
+  onResumeOnlineGame(game: LichessNowPlayingGame | null): void;
   options?: ImportedGame;
   onOptions(gameId: string): void;
   onDelete(gameId: string): Promise<void>;
@@ -91,6 +108,7 @@ const titles: Partial<Record<LibraryPage, string>> = {
   review: 'Review',
   play: 'Play',
   'play-bots': 'Play Bots',
+  'play-online': 'Play Online',
   history: 'Games',
   openings: 'Openings',
   settings: 'Settings',
@@ -301,6 +319,7 @@ export function MobileGames(p: Props) {
       target === 'games' &&
       (page === 'play' ||
         page === 'play-bots' ||
+        page === 'play-online' ||
         (page === 'coming-soon' &&
           (p.comingSoon === 'play-online' ||
             p.comingSoon === 'pass-and-play')))
@@ -359,6 +378,10 @@ export function MobileGames(p: Props) {
       </header>
       {home && (
         <>
+          <MobileLichessHomeHeader
+            account={p.lichessAccount}
+            onResumeGame={p.onResumeOnlineGame}
+          />
           {(!connected || resume) && (
             <button
               className="spotlight"
@@ -515,14 +538,16 @@ export function MobileGames(p: Props) {
           <div className="mobile-mode-list">
             {PLAY_HUB_MODES.map((mode) => {
               const Icon = mode.Icon;
-              const isBots = mode.id === 'play-bots';
+              const isLive =
+                mode.id === 'play-bots' || mode.id === 'play-online';
               return (
                 <button
                   key={mode.id}
                   type="button"
-                  className={`mobile-mode-card${isBots ? ' is-live' : ''}`}
+                  className={`mobile-mode-card${isLive ? ' is-live' : ''}`}
                   onClick={() => {
                     if (mode.id === 'play-bots') onPage('play-bots');
+                    else if (mode.id === 'play-online') onPage('play-online');
                     else p.onComingSoon(mode.id);
                   }}
                 >
@@ -535,7 +560,7 @@ export function MobileGames(p: Props) {
                   <span className="mobile-mode-copy">
                     <span className="desktop-play-mode-row">
                       <strong>{mode.title}</strong>
-                      {mode.badge && (
+                      {!isLive && mode.badge && (
                         <span className="oc-soon-pill">
                           <Clock size={11} aria-hidden="true" />
                           {mode.badge}
@@ -569,6 +594,17 @@ export function MobileGames(p: Props) {
             onContinue={p.onStartBotGame}
           />
         </div>
+      )}
+      {page === 'play-online' && (
+        <MobilePlayOnlineSetup
+          account={p.lichessAccount}
+          game={p.lichessGame}
+          config={p.onlineSeekConfig}
+          onConfigChange={p.onOnlineSeekConfigChange}
+          theme={p.theme}
+          onEnterLive={p.onEnterOnlineLive}
+          onPlayBots={() => onPage('play-bots')}
+        />
       )}
       {page === 'coming-soon' && (
         <ComingSoonCard
@@ -725,6 +761,13 @@ export function MobileGames(p: Props) {
       {page === 'usernames' && <RecentList {...p} manageOnly />}
       {page === 'settings' && (
         <>
+          <MobileLichessSettingsGroup
+            account={p.lichessAccount}
+            onDisconnect={() => {
+              p.lichessGame.leaveGame();
+              p.lichessGame.stopEventStream();
+            }}
+          />
           <RecentList {...p} manageOnly />
           <h2>Appearance</h2>
           <label className="pref">

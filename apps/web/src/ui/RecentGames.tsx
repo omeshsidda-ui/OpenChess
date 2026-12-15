@@ -23,6 +23,7 @@ export function RecentList({
   onImport,
   all = false,
   manageOnly = false,
+  reviewPill = false,
 }: {
   recent: RecentGames;
   saved: ImportedGame[];
@@ -30,6 +31,7 @@ export function RecentList({
   onImport(source: Provider): void;
   all?: boolean;
   manageOnly?: boolean;
+  reviewPill?: boolean;
 }) {
   const { feeds, messages } = recent;
   const [filter, setFilter] = useState<Provider | 'all'>('all');
@@ -170,7 +172,11 @@ export function RecentList({
                     </small>
                   </span>
                   {accuracy != null && <small>{accuracy.toFixed(1)}%</small>}
-                  <ChevronRight size={16} />
+                  {reviewPill ? (
+                    <span className="desktop-review-pill">Review</span>
+                  ) : (
+                    <ChevronRight size={16} />
+                  )}
                 </button>
               );
             })}

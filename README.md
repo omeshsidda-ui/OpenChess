@@ -4,7 +4,7 @@
 
 # OpenChess
 
-**Free, unlimited Chess.com-style Game Review, Play vs. Bots, Unlimited Puzzles, and Openings — running 100% in your browser.**
+**Free, unlimited Chess.com-style Game Review, Play Online (Lichess), Play vs. Bots, Unlimited Puzzles, and Openings — running 100% in your browser.**
 
 *Account-free, local-first, and open source under GPL-3.0-only.*
 
@@ -28,22 +28,24 @@
 <table>
   <tr>
     <th width="33%">Home</th>
+    <th width="33%">Play Online (Lichess)</th>
     <th width="33%">Play vs. Bots</th>
-    <th width="33%">Isometric Puzzle Path</th>
   </tr>
   <tr>
     <td><img src="docs/design/screens/desktop-home.png" alt="OpenChess Desktop Home with quick-action buttons, Puzzles, Game Review, and Openings mini-board cards" /></td>
+    <td><img src="docs/design/screens/desktop-play-online.png" alt="OpenChess Desktop Play Online live Lichess match with shared clocks, move list, and Draw/Abort/Resign controls" /></td>
     <td><img src="docs/design/screens/desktop-play-bots.png" alt="OpenChess Desktop Play vs. Bots setup with illustrated bot portraits and 2-step flow" /></td>
-    <td><img src="docs/design/screens/desktop-puzzle-path.png" alt="OpenChess Desktop Isometric Puzzle Path with wood-ring tiles, cabin scenery, and rating stats" /></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <th width="50%">Game Review Summary</th>
-    <th width="50%">Guided Review &amp; Coach</th>
+    <th width="33%">Isometric Puzzle Path</th>
+    <th width="33%">Game Review Summary</th>
+    <th width="33%">Guided Review &amp; Coach</th>
   </tr>
   <tr>
+    <td><img src="docs/design/screens/desktop-puzzle-path.png" alt="OpenChess Desktop Isometric Puzzle Path with wood-ring tiles, cabin scenery, and rating stats" /></td>
     <td><img src="docs/design/screens/desktop.png" alt="OpenChess Desktop Game Review Summary showing evaluation graph, accuracy, skills, and ten move grades" /></td>
     <td><img src="docs/design/screens/desktop-guided.png" alt="OpenChess Desktop Guided Review showing coach feedback, best move arrow, move list, and retry controls" /></td>
   </tr>
@@ -54,15 +56,17 @@
 <table align="center">
   <tr>
     <th align="center">Home</th>
+    <th align="center">Play Online</th>
     <th align="center">Play vs. Bots</th>
     <th align="center">Puzzle Path</th>
     <th align="center">Guided Review</th>
   </tr>
   <tr>
-    <td align="center"><img src="docs/design/screens/home.png" alt="OpenChess Mobile Home screen with 5-tab bar, Play CTA, sample games, and imports" width="200" /></td>
-    <td align="center"><img src="docs/design/screens/mobile-play-bots.png" alt="OpenChess Mobile Play vs. Bots active game with clocks and controls" width="200" /></td>
-    <td align="center"><img src="docs/design/screens/mobile-puzzle-path.png" alt="OpenChess Mobile Isometric Puzzle Path with scenery, Knight marker, and Solve Puzzles CTA" width="200" /></td>
-    <td align="center"><img src="docs/design/screens/guided.png" alt="OpenChess Mobile Guided Review showing coach bubble, move badge, best move arrow, and Retry button" width="200" /></td>
+    <td align="center"><img src="docs/design/screens/home.png" alt="OpenChess Mobile Home screen with 5-tab bar, Play CTA, sample games, and imports" width="160" /></td>
+    <td align="center"><img src="docs/design/screens/mobile-play-online.png" alt="OpenChess Mobile Play Online live Lichess match with clocks, move strip, and Draw/Abort/Resign controls" width="160" /></td>
+    <td align="center"><img src="docs/design/screens/mobile-play-bots.png" alt="OpenChess Mobile Play vs. Bots active game with clocks and controls" width="160" /></td>
+    <td align="center"><img src="docs/design/screens/mobile-puzzle-path.png" alt="OpenChess Mobile Isometric Puzzle Path with scenery, Knight marker, and Solve Puzzles CTA" width="160" /></td>
+    <td align="center"><img src="docs/design/screens/guided.png" alt="OpenChess Mobile Guided Review showing coach bubble, move badge, best move arrow, and Retry button" width="160" /></td>
   </tr>
 </table>
 
@@ -82,6 +86,7 @@ No subscription, no login wall, and no daily review or puzzle quota. OpenChess b
 | **Coach, Retry &amp; Explore** | Human-style coaching (**Leo** or **Pip**, **Direct** or **Encouraging**, optional local speech), **Show** consequence &amp; **Best** line replay, interactive square chips, **Retry** with hints/reveal, and **Explore / Practice** against the engine |
 | **Skills &amp; Takeaways** | Recognizes 6 chess skills from verified mainline moves, tracks points locally on your device, and links end-of-review **Takeaways** straight back to the board |
 | **Unlimited Puzzles (Puzzle Path)** | Lazy-loaded 476-puzzle Lichess CC0 pack (`621–2197` Elo) with an 8-tier (`Wood`–`Legend`) isometric Puzzle Path, quick mode drawer (**Daily Puzzle**, **Healthy Mix**, **Streak**, **Storm**, **Themes**, **History**), hints, and 1-tap Explore handoff |
+| **Play Online (Lichess)** | Optional zero-dependency OAuth 2.0 PKCE login (`board:play`) for Rapid/Classical public seeks, **Play a Friend** Blitz/Rapid challenge links, server-synced clocks, Draw/Resign/Abort, strict anti-cheat engine lockout, home rating/W-D-L stats, auto-synced recent games, and one-tap **Game Review** handoff |
 | **Play vs. Bots** | 10 unlocked bots (`600–2200` Elo) across `Beginner`–`Master` with original SVG portraits, 2-step setup, non-drifting clocks (`10 min`, `5 min`, `3 \| 2`, `Untimed`), `Friendly` / `Challenge` modes, and one-tap **Game Review** handoff |
 | **CC0 Openings Explorer** | Tabular CC0 ECO book move explorer and searchable/filterable Openings directory (`1. e4`, `1. d4`, `Flank`) with direct **Explore with Engine** handoff |
 | **Imports, Navigation &amp; Audio** | Desktop `Play / Puzzles / Learn` sidebar &amp; 5-tab Mobile shell, **Chess.com** / **Lichess** / **PGN / FEN** imports, share links, Spatial pieces, dark &amp; light themes, and opt-in **CC0** wood-board sounds |
@@ -90,11 +95,11 @@ No subscription, no login wall, and no daily review or puzzle quota. OpenChess b
 
 ## Privacy &amp; Architecture
 
-**100% local by default.** Games, reviews, saved history, puzzle progress, skill points, and preferences stay in your browser's **IndexedDB** (`Dexie`) and `localStorage`. PGN, FEN, puzzle, and bot play run locally on your device; username lookups only query the Chess.com or Lichess public API you select.
+**100% local by default.** Games, reviews, saved history, puzzle progress, skill points, and preferences stay in your browser's **IndexedDB** (`Dexie`) and `localStorage`. PGN, FEN, puzzle, and bot play run locally on your device without an account; username imports only query public APIs, and **Play Online** uses optional Lichess OAuth 2.0 PKCE (`board:play`).
 
 | Package | Responsibility |
 | --- | --- |
-| [`apps/web`](apps/web) | Responsive React UI (`Home`, `Play Bots`, `Isometric Puzzle Path`, `Openings`, `Game Review`), fixed-frame board, imports, share links, and IndexedDB storage |
+| [`apps/web`](apps/web) | Responsive React UI (`Home`, `Play Online`, `Play Bots`, `Isometric Puzzle Path`, `Openings`, `Game Review`), Lichess PKCE + Board API client, fixed-frame board, imports, share links, and IndexedDB storage |
 | [`packages/core`](packages/core) | Chess rules, PGN parsing with variations, custom FEN positions, and immutable move trees |
 | [`packages/engine-uci`](packages/engine-uci) | Cancellable browser-worker engine adapter (Stockfish 19 Lite WASM + built-in fallback evaluators) |
 | [`packages/review-engine`](packages/review-engine) | Win-percentage deltas, 10 move grades, phase accuracy, tactical coaching, turning points, Skills, and retry comparison |
@@ -103,9 +108,8 @@ No subscription, no login wall, and no daily review or puzzle quota. OpenChess b
 
 ## Roadmap
 
-Game Review, Play vs. Bots, CC0 Openings Explorer, and Unlimited CC0 Puzzles are live on `main` ([PROGRESS.md](PROGRESS.md) · [Game Review Roadmap](docs/game-review/ROADMAP.md)). Next up:
+Game Review, Play Online (Lichess), Play vs. Bots, CC0 Openings Explorer, and Unlimited CC0 Puzzles are live on `main` ([PROGRESS.md](PROGRESS.md) · [Game Review Roadmap](docs/game-review/ROADMAP.md)). Next up:
 
-- **Lichess Online Play** — Play rated or casual Lichess games directly inside OpenChess
 - **Pass &amp; Play** — Face-to-face two-player chess on one device with clocks and Game Review handoff
 - **Held-out Grading &amp; Skills Calibration** — Validate move classifications and Skills recognition against held-out games
 

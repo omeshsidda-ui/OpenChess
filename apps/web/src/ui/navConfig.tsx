@@ -129,7 +129,6 @@ export const PLAY_HUB_MODES: readonly PlayHubMode[] = [
     id: 'play-online',
     title: 'Play Online',
     subtitle: 'Play vs a person of similar skill',
-    badge: 'Coming Soon',
     Icon: Zap,
   },
   {
@@ -178,7 +177,6 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
       {
         id: 'play-online',
         label: 'Play Online',
-        badge: 'Soon',
         Icon: Zap,
       },
       {

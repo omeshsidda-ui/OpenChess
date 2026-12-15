@@ -31,10 +31,18 @@ import { DesktopHistory, DesktopHome } from './ui/DesktopHome';
 import { useDesktopFlow } from './useDesktopFlow';
 import { MobileGames } from './ui/MobileGames';
 import { MobilePlayLive } from './ui/MobilePlay';
+import {
+  MobilePlayOnlineLive,
+  type OnlineSeekConfig,
+} from './ui/MobilePlayOnline';
+import { LICHESS_SEEK_POOLS } from './lichess';
 import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
 import { MobileSheet } from './ui/MobileSheet';
 import { useBotGame } from './useBotGame';
+import { useLichessAccount } from './useLichessAccount';
+import { useLichessGame } from './useLichessGame';
+import { LichessSettingsPanel } from './ui/LichessAccountUI';
 import { usePuzzles, type PuzzleMode, type PuzzleView } from './usePuzzles';
 import { useSkills } from './useSkills';
 import { useMobileFlow } from './useMobileFlow';
@@ -110,6 +118,12 @@ export default function App() {
   const [lineReplay, setLineReplay] = useState<LinePlayback>();
   const previousLine = useRef<LinePlayback>(undefined);
   const [flipped, setFlipped] = useState(false);
+  const [onlineSeekConfig, setOnlineSeekConfig] = useState<OnlineSeekConfig>({
+    pool: LICHESS_SEEK_POOLS[0],
+    rated: true,
+    colorPref: 'random',
+    subView: 'seek',
+  });
   const [notice, setNotice] = useState('');
   const analysis = useAnalysis(demoEvaluations());
   const saved = useLiveQuery(
@@ -229,6 +243,55 @@ export default function App() {
     sounds,
     onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
   });
+  const lichessAccount = useLichessAccount({
+    recent,
+    defaultAutoSync: true,
+  });
+  const lichessGame = useLichessGame({
+    token: lichessAccount.token,
+    username: lichessAccount.profile?.username,
+    sounds,
+    onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
+  });
+  const prevLichessStatus = useRef(lichessGame.status);
+  useEffect(() => {
+    if (
+      prevLichessStatus.current !== 'gameover' &&
+      lichessGame.status === 'gameover'
+    ) {
+      void lichessAccount.refresh();
+    }
+    prevLichessStatus.current = lichessGame.status;
+    if (
+      lichessGame.status === 'playing' ||
+      lichessGame.status === 'gameover'
+    ) {
+      setOnlineSeekConfig((prev) =>
+        prev.subView === 'seek' ? prev : { ...prev, subView: 'seek' },
+      );
+    }
+  }, [lichessGame.status, lichessAccount.refresh]);
+  useEffect(() => {
+    if (lichessAccount.status !== 'signed_in' || !lichessAccount.token) {
+      lichessGame.stopEventStream();
+      return;
+    }
+    const inPlayOnline = flow.mobile
+      ? flow.route.screen === 'play-online' ||
+        flow.route.screen === 'play-online-live'
+      : desktop.screen === 'play-online';
+    if (inPlayOnline) {
+      void lichessGame.startEventStream();
+    }
+  }, [
+    flow.mobile,
+    flow.route.screen,
+    desktop.screen,
+    lichessAccount.status,
+    lichessAccount.token,
+    lichessGame.startEventStream,
+    lichessGame.stopEventStream,
+  ]);
   const puzzles = usePuzzles({ sounds });
   const root = tree.nodes[tree.rootId];
   const current = tree.nodes[currentId] ?? root;
@@ -351,6 +414,7 @@ export default function App() {
         { screen: clearHash ? 'summary' : 'guided' },
         clearHash &&
           (flow.route.screen === 'play-live' ||
+            flow.route.screen === 'play-online-live' ||
             ['import', 'options'].includes(
               history.state?.openChessScreen?.overlay,
             )),
@@ -1082,6 +1146,24 @@ export default function App() {
   ]);
 
   useEffect(() => {
+    if (!flow.mobile || flow.route.screen === 'play-online-live') return;
+    if (lichessGame.status === 'seeking') {
+      lichessGame.cancelSeek();
+    } else if (lichessGame.status === 'challenging') {
+      void lichessGame.cancelOutgoingChallenge();
+    } else if (lichessGame.status === 'gameover') {
+      lichessGame.leaveGame();
+    }
+  }, [
+    flow.mobile,
+    flow.route.screen,
+    lichessGame.status,
+    lichessGame.cancelSeek,
+    lichessGame.cancelOutgoingChallenge,
+    lichessGame.leaveGame,
+  ]);
+
+  useEffect(() => {
     if (!flow.mobile && desktop.screen === 'puzzles') {
       void puzzles.openPuzzles(
         desktop.puzzleView ?? 'path',
@@ -1158,10 +1240,13 @@ export default function App() {
           gameId={game.id}
           importOpen={isImportOpen}
           botGame={botGame}
+          lichessAccount={lichessAccount}
+          lichessGame={lichessGame}
           puzzles={puzzles}
           onHome={() => desktop.visit('home')}
           onPlayHub={() => desktop.visit('play')}
           onPlayBots={() => desktop.visit('play-bots')}
+          onPlayOnline={() => desktop.visit('play-online')}
           onPuzzles={openDesktopPuzzles}
           onExplorePuzzlePosition={explorePuzzlePosition}
           onHistory={() => desktop.visit('history')}
@@ -1179,6 +1264,9 @@ export default function App() {
               if (botGame.status === 'playing') botGame.pausePlay();
               else if (botGame.status === 'gameover') botGame.leavePlay();
               else desktop.back('play');
+            } else if (desktop.screen === 'play-online') {
+              if (lichessGame.status === 'gameover') lichessGame.leaveGame();
+              desktop.back('play');
             } else if (
               desktop.screen === 'play' ||
               desktop.screen === 'puzzles' ||
@@ -1198,6 +1286,7 @@ export default function App() {
           showTakeaways={showTakeaways}
           onFlip={() => {
             if (desktop.screen === 'play-bots') botGame.flipBoard();
+            else if (desktop.screen === 'play-online') lichessGame.flipBoard();
             else setFlipped((value) => !value);
           }}
           home={
@@ -1205,6 +1294,15 @@ export default function App() {
               recent={recent}
               saved={saved}
               resume={resume}
+              lichessAccount={lichessAccount}
+              onResumeOnlineGame={(active) => {
+                if (active) {
+                  void lichessGame.connectToGame(active.gameId);
+                } else {
+                  void lichessAccount.refresh();
+                }
+                desktop.visit('play-online');
+              }}
               onPlay={() => desktop.visit('play-bots')}
               onOpenings={() => desktop.visit('openings')}
               onPuzzles={() => openDesktopPuzzles({ view: 'path' })}
@@ -1229,16 +1327,25 @@ export default function App() {
             />
           }
           settings={(dismiss) => (
-            <RecentList
-              recent={recent}
-              saved={saved}
-              manageOnly
-              onOpen={(entry) => open(entry.pgn, entry)}
-              onImport={(source) => {
-                dismiss();
-                openProvider(source);
-              }}
-            />
+            <>
+              <LichessSettingsPanel
+                account={lichessAccount}
+                onDisconnect={() => {
+                  lichessGame.leaveGame();
+                  lichessGame.stopEventStream();
+                }}
+              />
+              <RecentList
+                recent={recent}
+                saved={saved}
+                manageOnly
+                onOpen={(entry) => open(entry.pgn, entry)}
+                onImport={(source) => {
+                  dismiss();
+                  openProvider(source);
+                }}
+              />
+            </>
           )}
         />
       ) : flow.route.screen === 'play-live' ? (
@@ -1251,6 +1358,15 @@ export default function App() {
             else botGame.leavePlay();
             flow.back('play-bots');
           }}
+        />
+      ) : flow.route.screen === 'play-online-live' ? (
+        <MobilePlayOnlineLive
+          account={lichessAccount}
+          game={lichessGame}
+          config={onlineSeekConfig}
+          boardSounds={sounds}
+          theme={theme}
+          onBack={() => flow.back('play-online')}
         />
       ) : flow.route.screen === 'puzzles' ? (
         puzzles.view === 'solve' ? (
@@ -1285,6 +1401,20 @@ export default function App() {
           comingSoon={flow.route.comingSoon}
           botGame={botGame}
           onStartBotGame={() => flow.visit({ screen: 'play-live' })}
+          lichessAccount={lichessAccount}
+          lichessGame={lichessGame}
+          onlineSeekConfig={onlineSeekConfig}
+          onOnlineSeekConfigChange={setOnlineSeekConfig}
+          onEnterOnlineLive={() => flow.visit({ screen: 'play-online-live' })}
+          onResumeOnlineGame={(active) => {
+            if (active) {
+              void lichessGame.connectToGame(active.gameId);
+              flow.visit({ screen: 'play-online-live' });
+            } else {
+              void lichessAccount.refresh();
+              flow.visit({ screen: 'play-online' });
+            }
+          }}
           options={
             flow.route.overlay === 'options'
               ? saved.find((entry) => entry.id === flow.route.gameId)
