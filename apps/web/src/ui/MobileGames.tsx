@@ -760,7 +760,7 @@ export function MobileGames(p: Props) {
       )}
       {page === 'usernames' && <RecentList {...p} manageOnly />}
       {page === 'settings' && (
-        <>
+        <div className="mobile-settings-page">
           <MobileLichessSettingsGroup
             account={p.lichessAccount}
             onDisconnect={() => {
@@ -768,45 +768,53 @@ export function MobileGames(p: Props) {
               p.lichessGame.stopEventStream();
             }}
           />
-          <RecentList {...p} manageOnly />
+          <div className="mobile-settings-recent-wrap">
+            <RecentList {...p} manageOnly />
+          </div>
           <h2>Appearance</h2>
-          <label className="pref">
-            {p.theme === 'dark' ? <Moon /> : <Sun />}Dark mode
-            <input
-              type="checkbox"
-              role="switch"
-              checked={p.theme === 'dark'}
-              onChange={p.onThemeChange}
-            />
-          </label>
-          <button className="pref" onClick={() => onPage('board')}>
-            <Grid2X2 />
-            Board
-            <ChevronRight />
-          </button>
+          <div className="ios-group">
+            <label className="pref">
+              {p.theme === 'dark' ? <Moon /> : <Sun />}Dark mode
+              <input
+                type="checkbox"
+                role="switch"
+                checked={p.theme === 'dark'}
+                onChange={p.onThemeChange}
+              />
+            </label>
+            <button className="pref" onClick={() => onPage('board')}>
+              <Grid2X2 />
+              Board
+              <ChevronRight />
+            </button>
+          </div>
           <h2>Analysis</h2>
-          <ReviewStrengthSelect
-            className="pref"
-            icon={<Gauge aria-hidden="true" />}
-          />
-          <CoachSettings />
+          <div className="ios-group">
+            <ReviewStrengthSelect
+              className="pref"
+              icon={<Gauge aria-hidden="true" />}
+            />
+            <CoachSettings />
+          </div>
           <h2>OpenChess</h2>
-          <button className="pref" onClick={() => onPage('about')}>
-            <Info />
-            About OpenChess
-            <ChevronRight />
-          </button>
-          <a className="pref" href={source}>
-            <ExternalLink />
-            Source code
-            <ChevronRight />
-          </a>
-          <a className="pref" href={licenses}>
-            <FileText />
-            Third-party licenses
-            <ChevronRight />
-          </a>
-        </>
+          <div className="ios-group">
+            <button className="pref" onClick={() => onPage('about')}>
+              <Info />
+              About OpenChess
+              <ChevronRight />
+            </button>
+            <a className="pref" href={source}>
+              <ExternalLink />
+              Source code
+              <ChevronRight />
+            </a>
+            <a className="pref" href={licenses}>
+              <FileText />
+              Third-party licenses
+              <ChevronRight />
+            </a>
+          </div>
+        </div>
       )}
       {page === 'board' && <BoardPreferences boardSounds={boardSounds} />}
       {page === 'about' && (

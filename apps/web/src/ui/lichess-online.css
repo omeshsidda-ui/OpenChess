@@ -1394,72 +1394,181 @@
   background: var(--tint);
 }
 
-/* Mobile Home Lichess Stats, Settings Account Row & Play Online */
+/* Mobile Home Lichess Stats, Settings Account Row & Play Online (iOS Parity) */
+
+:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap),
+:root[data-theme='dark'] .library:has(.mobile-settings-page),
+:root[data-theme='dark'] .library:has(.mobile-play-online-setup) {
+  background: #262521;
+}
+
+:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .library-footer,
+:root[data-theme='dark'] .library:has(.mobile-settings-page) .library-footer,
+:root[data-theme='dark'] .library:has(.mobile-play-online-setup) .library-footer {
+  background: rgba(52, 51, 49, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .library-footer nav button,
+:root[data-theme='dark'] .library:has(.mobile-settings-page) .library-footer nav button,
+:root[data-theme='dark'] .library:has(.mobile-play-online-setup) .library-footer nav button {
+  color: #9e9d9b;
+}
+
+:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .library-footer nav button[aria-current],
+:root[data-theme='dark'] .library:has(.mobile-settings-page) .library-footer nav button[aria-current],
+:root[data-theme='dark'] .library:has(.mobile-play-online-setup) .library-footer nav button[aria-current] {
+  color: #ffffff;
+}
+
+.library:has(.mobile-lichess-home-wrap) .library-footer > .review-game {
+  height: 54px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #81b64c 0%, #6aa243 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px #4b782e;
+  font-size: 18px;
+  font-weight: 850;
+}
 
 .mobile-lichess-home-wrap {
   display: grid;
   gap: 10px;
-  margin: 4px 0 14px;
+  margin: 2px 0 12px;
 }
 
 .lichess-resume-banner.is-mobile {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 10px;
-  padding: 11px 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
 }
 
-.mobile-resume-online-btn {
-  width: 100%;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 10px;
-  background: var(--primary);
-  color: var(--on-action);
-  font-size: 14px;
-  font-weight: 880;
+:root[data-theme='dark'] .lichess-resume-banner.is-mobile {
+  background: #383735;
+  border-color: rgba(129, 182, 76, 0.45);
+}
+
+.library .mobile-resume-online-btn {
+  width: auto;
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #81b64c 0%, #6aa243 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 850;
   box-shadow:
-    inset 0 1px 1px var(--mg-cta-hi),
-    0 2px var(--action-edge);
-  text-shadow: 0 1px 2px var(--mg-cta-text-shadow);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px #4b782e;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
 }
 
 .mobile-lichess-home {
   display: grid;
   gap: 10px;
   padding: 12px;
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow:
-    inset 0 1px 0 var(--line),
-    0 2px 6px var(--mg-shadow);
+}
+
+:root[data-theme='dark'] .mobile-lichess-home {
+  background: #302e2b;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.mobile-lichess-home .lichess-home-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #e4e2dd;
+}
+
+:root[data-theme='dark'] .mobile-lichess-home .lichess-home-avatar {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mobile-lichess-home .lichess-home-avatar .piece {
+  width: 28px;
+  height: 28px;
+  filter: none;
+}
+
+.mobile-lichess-identity-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mobile-lichess-name-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mobile-lichess-ratings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 2px;
 }
 
 .mobile-lichess-ratings {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 
 .mobile-lichess-rating-card {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  align-content: center;
+  gap: 3px;
+  min-height: 78px;
   padding: 8px 4px;
-  border-radius: 11px;
+  border-radius: 10px;
   background: var(--canvas);
-  border: 1px solid var(--line);
+  border: 0;
   text-align: center;
   min-width: 0;
 }
 
+:root[data-theme='dark'] .mobile-lichess-rating-card {
+  background: #383735;
+}
+
 .mobile-lichess-rating-icon {
-  color: var(--accent-ink);
   display: grid;
   place-items: center;
+  color: #81b64c;
+}
+
+.mobile-lichess-rating-card[data-perf='blitz'] .mobile-lichess-rating-icon {
+  color: #f0b429;
+}
+
+.mobile-lichess-rating-card[data-perf='classical'] .mobile-lichess-rating-icon {
+  color: #e8912a;
+}
+
+.mobile-lichess-rating-card[data-perf='puzzle'] .mobile-lichess-rating-icon {
+  color: #d88a3b;
 }
 
 .mobile-lichess-rating-num {
@@ -1479,8 +1588,125 @@
 
 .mobile-lichess-rating-label {
   font-size: 11px;
-  font-weight: 760;
+  font-weight: 700;
   color: var(--ink-muted);
+}
+
+:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .game-line {
+  background: #302e2b;
+  min-height: 54px;
+}
+
+:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .game-line button:first-child {
+  min-height: 52px;
+}
+
+:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .review-star {
+  background: #81b250;
+  color: #ffffff;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+}
+
+:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .recent-rows {
+  background: #302e2b;
+  border-color: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+}
+
+:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .recent-rows button + button {
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+.mobile-settings-recent-wrap {
+  margin-top: 14px;
+}
+
+.mobile-settings-recent-wrap .recent-list {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 0;
+}
+
+:root[data-theme='dark'] .mobile-settings-recent-wrap .recent-list {
+  background: #302e2b;
+}
+
+.mobile-settings-recent-wrap .recent-heading strong {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.mobile-settings-recent-wrap .recent-account {
+  background: var(--canvas);
+  border-radius: 8px;
+}
+
+:root[data-theme='dark'] .mobile-settings-recent-wrap .recent-heading strong {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.mobile-settings-recent-wrap .recent-account {
+  background: #383735;
+}
+
+.mobile-settings-page h2 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  margin: 18px 4px 8px;
+}
+
+.mobile-settings-page .ios-group {
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+:root[data-theme='dark'] .mobile-settings-page .ios-group {
+  background: #302e2b;
+}
+
+.mobile-settings-page .pref {
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 650;
+  background: transparent;
+  border-bottom: 1px solid var(--row-divider);
+}
+
+.mobile-settings-page .ios-group > :last-child {
+  border-bottom: 0;
+}
+
+.mobile-settings-page .pref input[role='switch'] {
+  width: 46px;
+  height: 28px;
+}
+
+.mobile-settings-page .pref input[role='switch']:checked {
+  background: #70a74a;
+}
+
+.mobile-settings-page .pref input[role='switch']:before {
+  width: 22px;
+  height: 22px;
+}
+
+.mobile-settings-page .pref input[role='switch']:checked:before {
+  left: 21px;
 }
 
 .mobile-lichess-settings .mobile-lichess-error {
@@ -1492,16 +1718,18 @@
 }
 
 .mobile-lichess-piece-icon {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.14);
   display: grid;
   place-items: center;
   flex: none;
 }
 
 .mobile-lichess-piece-icon .piece {
-  width: 100%;
-  height: 100%;
+  width: 22px;
+  height: 22px;
   filter: none;
 }
 
@@ -1514,24 +1742,24 @@
 
 .mobile-lichess-row-copy strong {
   font-size: 15px;
-  font-weight: 820;
+  font-weight: 800;
 }
 
 .mobile-lichess-row-copy small {
   font-size: 12px;
-  font-weight: 640;
+  font-weight: 600;
   color: var(--ink-muted);
 }
 
 .library .mobile-lichess-connect-row {
   color: var(--accent-ink);
-  font-weight: 860;
+  font-weight: 800;
 }
 
 .library .mobile-lichess-refresh-btn {
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   color: var(--ink-muted);
@@ -1539,15 +1767,39 @@
 
 .mobile-lichess-settings-ratings {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--row-divider);
+}
+
+.mobile-lichess-settings-ratings .lichess-rating-badge {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--canvas);
+  text-align: center;
+}
+
+:root[data-theme='dark'] .mobile-lichess-settings-ratings .lichess-rating-badge {
+  background: #383735;
+}
+
+.mobile-lichess-settings-ratings .lichess-rating-badge span {
+  font-size: 10px;
+}
+
+.mobile-lichess-settings-ratings .lichess-rating-badge strong {
+  font-size: 13px;
 }
 
 .library .mobile-lichess-disconnect-row {
   color: var(--warning-ink);
-  font-weight: 820;
+  font-weight: 750;
 }
 
 .library .mobile-lichess-disconnect-row :last-child {
@@ -1560,100 +1812,480 @@
 
 .mobile-play-online-setup {
   display: grid;
-  gap: 12px;
-  padding-top: 4px;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.mobile-online-hero {
+  display: grid;
+  place-items: center;
+  padding: 4px 0 2px;
+}
+
+.mobile-online-hero-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--action) 16%, var(--surface));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='dark'] .mobile-online-hero-badge {
+  background: #353432;
+}
+
+.mobile-online-hero-badge .piece {
+  width: 34px;
+  height: 34px;
+  filter: none;
 }
 
 .mobile-online-card {
   margin: 0;
 }
 
+.mobile-online-seek {
+  gap: 10px;
+}
+
 .library .mobile-online-cta {
   margin-bottom: 0;
   gap: 8px;
+  height: 56px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #81b64c 0%, #679c43 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px #4b782e;
+  font-size: 18px;
+  font-weight: 850;
 }
 
 .library .mobile-online-tc-btn {
-  min-height: 54px;
-  padding: 8px 14px;
-  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 14px;
+  border-radius: 10px;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme='dark'] .library .mobile-online-tc-btn {
+  background: #363533;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px rgba(0, 0, 0, 0.25);
+}
+
+.library .mobile-online-tc-btn .play-online-tc-trigger-left {
+  flex: 1;
+  justify-content: center;
+  gap: 10px;
+  padding-left: 22px;
 }
 
 .mobile-online-tc-copy {
-  display: grid;
-  text-align: left;
-  gap: 1px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .mobile-online-tc-copy strong {
   font-size: 16px;
-  font-weight: 880;
+  font-weight: 850;
 }
 
 .mobile-online-tc-copy small {
   font-size: 12px;
-  font-weight: 660;
+  font-weight: 700;
   color: var(--ink-muted);
 }
 
+.mobile-online-seek .play-online-quick-row .play-pill {
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+:root[data-theme='dark'] .mobile-online-seek .play-online-quick-row .play-pill {
+  background: #353432;
+}
+
+.mobile-online-seek .play-online-quick-row .play-pill.selected {
+  outline: 2px solid #81b64c;
+  outline-offset: -2px;
+}
+
 .library .mobile-online-friend-btn {
-  padding: 12px 14px;
-  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 55px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme='dark'] .library .mobile-online-friend-btn {
+  background: #3a3937;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px rgba(0, 0, 0, 0.22);
+}
+
+.mobile-online-friend-btn .desktop-play-mode-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.mobile-online-friend-btn .mobile-mode-copy strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.mobile-online-friend-btn .mobile-mode-copy small {
+  font-size: 12px;
+}
+
+.mobile-online-time-sheet {
+  min-height: min(74dvh, 630px);
+  padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+}
+
+:root[data-theme='dark'] .mobile-online-time-sheet {
+  background: #242321;
 }
 
 .mobile-online-sheet-body {
   display: grid;
-  gap: 12px;
-  padding: 4px 2px 6px;
+  gap: 14px;
+  padding: 4px 0 6px;
+}
+
+.mobile-online-time-sheet .play-online-pool-grid {
+  gap: 9px;
 }
 
 .mobile-online-time-sheet .play-pill {
-  min-height: 44px;
-  font-size: 14px;
+  min-height: 52px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+:root[data-theme='dark'] .mobile-online-time-sheet .play-pill {
+  background: #353432;
+}
+
+:root[data-theme='dark'] .mobile-online-time-sheet .play-pill.selected {
+  background: #393836;
+  outline: 2px solid #81b64c;
+  outline-offset: -2px;
 }
 
 .mobile-online-sheet-body .play-start-btn {
   width: 100%;
   margin: 4px 0 0;
-  height: 48px;
-  font-size: 16px;
+  height: 52px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 850;
+  background: linear-gradient(180deg, #81b64c 0%, #679c43 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px #4b782e;
+}
+
+.mobile-online-friend {
+  gap: 12px;
 }
 
 .mobile-online-friend .play-pill {
-  min-height: 44px;
-  font-size: 14px;
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] .mobile-online-friend .play-pill {
+  background: #393836;
+}
+
+.mobile-online-friend .play-pill.selected {
+  outline: 2px solid #81b64c;
+  outline-offset: -2px;
+}
+
+:root[data-theme='dark'] .mobile-online-friend .play-online-search-field {
+  background: #393836;
 }
 
 .mobile-online-friend-form input {
   font-size: 16px;
-  min-height: 44px;
+  min-height: 46px;
 }
 
 .mobile-online-friend-form button {
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 16px;
+  border-radius: 10px;
   font-size: 14px;
+  font-weight: 750;
+}
+
+/* Live Online Game Stage (iOS Chess.com Layout + Strict Fixed Board Contract) */
+
+.mobile-play-live.mobile-play-online {
+  grid-template-rows:
+    clamp(42px, 5.8svh, 48px)
+    clamp(32px, 4.5svh, 38px)
+    minmax(54px, 1fr)
+    var(--side)
+    minmax(54px, 1fr)
+    clamp(54px, 7.4svh, 64px);
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online {
+  background: #242321;
 }
 
 .mobile-play-live.mobile-play-online > * {
   grid-column: 1;
 }
 
-.mobile-play-live.mobile-play-online .guided-board {
-  grid-row: 4;
-  grid-column: 1;
+.mobile-play-live.mobile-play-online .guided-header {
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 6px;
+  background: var(--surface);
 }
 
-.mobile-play-live.mobile-play-online .guided-coach {
-  gap: 6px;
-  padding: 2px 12px 5px;
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-header {
+  background: #232220;
+}
+
+.mobile-play-live.mobile-play-online .guided-header > button:first-child {
+  justify-self: start;
+}
+
+.mobile-play-live.mobile-play-online .guided-header strong {
+  margin-left: 0;
+  font-size: 18px;
+  font-weight: 850;
+}
+
+.mobile-online-header-tools {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.mobile-play-live.mobile-play-online .guided-scrubber,
+.mobile-play-live.mobile-play-online .guided-eval {
+  grid-row: 2;
+  margin: 0;
+  padding: 0 8px;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--canvas);
+  display: flex;
+  align-items: center;
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-scrubber,
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-eval {
+  background: #232220;
+}
+
+.mobile-play-live.mobile-play-online .guided-eval {
+  justify-content: center;
+}
+
+.mobile-play-live.mobile-play-online .guided-strip {
+  mask-image: linear-gradient(to right, black 90%, transparent);
+}
+
+.mobile-play-live.mobile-play-online .guided-strip:before {
+  flex: 0 0 4px;
+}
+
+.mobile-play-live.mobile-play-online .guided-strip:after {
+  flex: 0 0 24px;
+}
+
+.mobile-play-live.mobile-play-online .guided-strip button {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 7px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-strip button.active {
+  background: #3d3b38;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.mobile-online-player-slot {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 12px;
+}
+
+.mobile-online-player-slot.is-top {
+  grid-row: 3;
+  align-items: center;
+}
+
+.mobile-online-player-slot.is-top:has(.mobile-online-seeking-coach) {
+  align-items: flex-end;
+  padding-bottom: 6px;
+}
+
+.mobile-online-player-slot.is-bottom {
+  grid-row: 5;
+  align-items: center;
+}
+
+.mobile-online-seeking-coach {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  max-height: 100%;
+}
+
+.mobile-online-seeking-coach .coach-avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 10px;
+}
+
+.mobile-online-seeking-coach .coach-bubble {
+  padding: 7px 10px;
+  border-radius: 11px;
+}
+
+.mobile-online-seeking-coach .coach-bubble p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.25;
+  font-weight: 650;
 }
 
 .mobile-play-live.mobile-play-online .mobile-play-player-row {
-  min-height: 38px;
-  padding: 4px 10px;
+  min-height: 46px;
+  padding: 0;
+  gap: 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.mobile-play-live.mobile-play-online .mobile-play-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: #e4e2dd;
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .mobile-play-avatar {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mobile-play-live.mobile-play-online .mobile-play-avatar .piece {
+  width: 34px;
+  height: 34px;
+}
+
+.mobile-play-live.mobile-play-online .mobile-play-name {
+  gap: 5px;
+}
+
+.mobile-play-live.mobile-play-online .mobile-play-name strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mobile-play-live.mobile-play-online .mobile-play-name small {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mobile-play-live.mobile-play-online .bot-clock,
+.mobile-play-live.mobile-play-online .mobile-play-preview-clock {
+  margin-left: auto;
+  min-width: 100px;
+  height: 44px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  background: #deddd9;
+  color: #5e5c57;
+  font: 700 18px/1 var(--font-notation);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .bot-clock,
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .mobile-play-preview-clock {
+  background: #929091;
+  color: #343331;
+}
+
+.mobile-play-live.mobile-play-online .bot-clock:not(.active) svg {
+  display: none;
+}
+
+.mobile-play-live.mobile-play-online .bot-clock.active {
+  justify-content: space-between;
+  background: #262421;
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .mobile-play-player-row:has(.side-w) .bot-clock.active {
+  background: #ffffff;
+  color: #1a1917;
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .mobile-play-player-row:has(.side-b) .bot-clock.active {
+  background: #000000;
+  color: #ffffff;
+}
+
+.mobile-play-live.mobile-play-online .bot-clock.active.low,
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .mobile-play-player-row .bot-clock.active.low {
+  background: #b23330;
+  color: #ffffff;
+}
+
+.mobile-play-live.mobile-play-online .guided-board {
+  grid-row: 4;
+  grid-column: 1;
 }
 
 .mobile-online-board-overlay {
@@ -1664,8 +2296,39 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(16, 15, 13, 0.56);
-  backdrop-filter: blur(2px);
+  background: linear-gradient(
+    180deg,
+    rgba(16, 15, 13, 0.68) 0%,
+    rgba(16, 15, 13, 0.68) 50%,
+    rgba(16, 15, 13, 0.14) 50%
+  );
+}
+
+.mobile-online-searching-stage {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  transform: translateY(-6px);
+}
+
+.mobile-online-searching-stage strong {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 850;
+  letter-spacing: -0.3px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.mobile-online-searching-badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #2b2a27;
+  color: #81b64c;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 .mobile-online-waiting-pill {
@@ -1674,7 +2337,7 @@
   justify-items: center;
   gap: 8px;
   padding: 18px 16px;
-  border-radius: 18px;
+  border-radius: 14px;
   background: color-mix(in srgb, var(--surface) 96%, transparent);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -1682,21 +2345,26 @@
   text-align: center;
 }
 
+:root[data-theme='dark'] .mobile-online-waiting-pill {
+  background: rgba(44, 41, 38, 0.96);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
 .mobile-online-waiting-pill strong {
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 850;
 }
 
 .mobile-online-waiting-pill span {
   font-size: 13px;
-  font-weight: 660;
+  font-weight: 640;
   color: var(--ink-muted);
 }
 
 .mobile-online-waiting-badge {
   width: 46px;
   height: 46px;
-  border-radius: 14px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--action) 20%, var(--canvas));
@@ -1719,24 +2387,109 @@
   font-weight: 850;
 }
 
+.mobile-online-options-backdrop {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  z-index: 8;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 50px 10px 0 0;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.mobile-online-options-popover {
+  width: 236px;
+  display: grid;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .mobile-online-options-popover {
+  background: rgba(48, 45, 42, 0.92);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.guided .mobile-online-options-popover button {
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 1px solid var(--row-divider);
+}
+
+.guided .mobile-online-options-popover button:last-child {
+  border-bottom: 0;
+}
+
+.guided .mobile-online-options-popover button.is-danger {
+  color: #e05246;
+}
+
 .mobile-online-float-alert {
   grid-row: 4;
   grid-column: 1;
   align-self: end;
   z-index: 6;
-  margin: 8px 12px;
+  margin: 10px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 11px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(18px);
   color: var(--ink);
-  border: 1px solid var(--accent-ink);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(129, 182, 76, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+  font-size: 13px;
+  font-weight: 780;
+}
+
+:root[data-theme='dark'] .mobile-online-float-alert {
+  background: rgba(44, 41, 38, 0.94);
+  color: #ffffff;
+  border-color: rgba(129, 182, 76, 0.55);
+}
+
+.mobile-online-draw-copy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mobile-online-draw-copy strong {
+  display: block;
   font-size: 13px;
   font-weight: 820;
+}
+
+.mobile-online-draw-copy small {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.mobile-online-draw-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: rgba(129, 182, 76, 0.22);
+  color: #81b64c;
 }
 
 .guided .mobile-online-float-alert .play-draw-offer-actions button {
@@ -1744,24 +2497,69 @@
   min-width: auto;
   padding: 0 12px;
   border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
+  border: 0;
+  background: #e4e2dd;
+  color: #292825;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
+}
+
+:root[data-theme='dark'] .guided .mobile-online-float-alert .play-draw-offer-actions button {
+  background: #3f3e3c;
+  color: #ffffff;
 }
 
 .guided .mobile-online-float-alert .play-draw-offer-actions button.accept {
-  border: 0;
-  background: var(--primary);
-  color: var(--on-action);
+  background: #70a74a;
+  color: #ffffff;
+}
+
+.mobile-play-live.mobile-play-online .guided-controls {
+  grid-row: 6;
+  margin: 0;
+  padding: 0 8px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  align-items: center;
+  gap: 4px;
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-controls {
+  background: #302d2a;
+  border-top-color: rgba(255, 255, 255, 0.07);
+}
+
+.mobile-play-live.mobile-play-online .guided-controls button.guided-tool {
+  height: 48px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4b4843;
+  gap: 3px;
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-controls button.guided-tool {
+  color: #b4b2ad;
+}
+
+.mobile-play-live.mobile-play-online .guided-controls button.guided-tool svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mobile-play-live.mobile-play-online .guided-controls button.guided-tool.danger:enabled {
+  color: #e05246;
 }
 
 .guided .mobile-online-cancel-btn {
   grid-column: 1 / -1;
   gap: 6px;
-  height: 46px;
-  border-radius: 12px;
+  height: 44px;
+  border-radius: 10px;
+  box-shadow: none;
+  background: transparent;
 }
 
 .mobile-online-gameover-bar {
@@ -1769,6 +2567,7 @@
   display: grid;
   grid-template-columns: 1fr 1.35fr;
   gap: 8px;
+  width: 100%;
 }
 
 .mobile-online-gameover-bar:has(> :only-child) {
@@ -1776,60 +2575,163 @@
 }
 
 .guided .mobile-online-gameover-bar button {
-  height: 46px;
-  border-radius: 12px;
+  height: 44px;
+  border-radius: 10px;
 }
 
 .guided .mobile-online-gameover-bar .guided-primary {
-  background: var(--primary);
-  color: var(--on-action);
-  font-weight: 900;
+  background: linear-gradient(180deg, #81b64c 0%, #679c43 100%);
+  color: #ffffff;
+  font-weight: 850;
   box-shadow:
-    inset 0 1px #fff4,
-    0 3px var(--action-edge);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px #4b782e;
 }
+
+/* Game Over Sheet (ios-game-over.jpg) */
 
 .mobile-online-modal {
   position: relative;
+  width: min(calc(100% - 24px), 366px);
+  padding: 18px 14px 16px;
+  border-radius: 16px;
+}
+
+:root[data-theme='dark'] .mobile-online-modal {
+  background: #2c2825;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.mobile-online-modal .mobile-play-modal-body {
+  gap: 10px;
+}
+
+.mobile-online-modal-head {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.mobile-online-modal .play-online-outcome-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+
+.mobile-online-modal h2 {
+  font-size: 23px;
+  font-weight: 850;
+}
+
+.mobile-online-modal .play-online-modal-players {
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+:root[data-theme='dark'] .mobile-online-modal .play-online-modal-players {
+  background: #34302d;
+}
+
+.mobile-online-mini-board {
+  width: 132px;
+  height: 132px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.mobile-online-mini-board span {
+  display: grid;
+  place-items: center;
+}
+
+.mobile-online-mini-board span.is-light {
+  background: #eeeed2;
+}
+
+.mobile-online-mini-board span.is-dark {
+  background: #769656;
+}
+
+.mobile-online-mini-board .piece {
+  width: 90%;
+  height: 90%;
+  filter: none;
+}
+
+.mobile-online-modal-coach {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  text-align: left;
+}
+
+.mobile-online-modal-coach .coach-avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+}
+
+.mobile-online-modal-coach .coach-bubble {
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #292825;
+}
+
+.mobile-online-modal-coach .coach-bubble p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #292825;
 }
 
 .guided .mobile-online-modal .play-online-modal-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
   border-radius: 8px;
   color: var(--ink-muted);
 }
 
 .guided .mobile-online-modal .review-game {
-  background: var(--primary);
-  color: var(--on-action);
-  border-radius: 13px;
-  height: 48px;
+  background: linear-gradient(180deg, #81b64c 0%, #679c43 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  height: 52px;
   font-size: 17px;
-  font-weight: 880;
+  font-weight: 850;
   box-shadow:
-    inset 0 1px 1px var(--mg-cta-hi),
-    0 3px var(--action-edge),
-    0 4px 7px var(--mg-shadow);
-  text-shadow: 0 1px 2px var(--mg-cta-text-shadow);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px #4b782e;
 }
 
 .guided .mobile-online-modal .mobile-play-modal-secondary button {
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 10px;
   background: var(--raised);
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 850;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+:root[data-theme='dark'] .guided .mobile-online-modal .mobile-play-modal-secondary button,
+:root[data-theme='dark'] .mobile-online-modal .mobile-play-modal-secondary a {
+  background: #3f3e3c;
+  color: #ffffff;
+  box-shadow: none;
 }
 
 .mobile-online-modal .mobile-play-modal-secondary a {
-  min-height: 44px;
-  border-radius: 12px;
+  min-height: 48px;
+  border-radius: 10px;
 }
