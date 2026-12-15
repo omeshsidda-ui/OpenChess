@@ -589,10 +589,10 @@ export function LogCabinProp({ x, y }: PropPos) {
         <ellipse cx="0.1" cy="-21.1" rx="4.5" ry="2.2" fill="#2d3338" stroke="#7d8892" strokeWidth="0.6" />
 
         {/* Soft rising smoke puffs */}
-        <circle cx="1.5" cy="-28" r="5" fill="url(#oc-cabin-smoke)" opacity="0.62" />
-        <circle cx="5.2" cy="-37" r="6.8" fill="url(#oc-cabin-smoke)" opacity="0.52" />
-        <circle cx="3.2" cy="-47" r="8.2" fill="url(#oc-cabin-smoke)" opacity="0.38" />
-        <circle cx="7.5" cy="-57" r="9.4" fill="url(#oc-cabin-smoke)" opacity="0.24" />
+        <circle className="puzzle-smoke-puff puff-1" cx="1.5" cy="-27" r="4.8" fill="url(#oc-cabin-smoke)" opacity="0.62" />
+        <circle className="puzzle-smoke-puff puff-2" cx="4.8" cy="-36" r="6.5" fill="url(#oc-cabin-smoke)" opacity="0.52" />
+        <circle className="puzzle-smoke-puff puff-3" cx="3.2" cy="-46" r="8" fill="url(#oc-cabin-smoke)" opacity="0.38" />
+        <circle className="puzzle-smoke-puff puff-4" cx="7.2" cy="-56" r="9.2" fill="url(#oc-cabin-smoke)" opacity="0.24" />
       </g>
 
       {/* Cute tiny white chicken/bird perched on the roof peak */}

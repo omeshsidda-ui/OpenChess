@@ -65,8 +65,8 @@ const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#33622f',
     dark: '#2a5427',
     border: '#1c3b1a',
-    scrimTop: 'rgba(18, 34, 18, 0.86)',
-    scrimBottom: 'rgba(18, 34, 18, 0.94)',
+    scrimTop: 'rgba(42, 58, 36, 0.84)',
+    scrimBottom: '#2a3a24',
   },
   stone: {
     light: '#96a3ab',

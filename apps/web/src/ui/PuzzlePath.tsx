@@ -9,7 +9,6 @@ import {
   Flame,
   History,
   List,
-  Swords,
   Target,
   Wind,
   X,
@@ -437,7 +436,6 @@ export function PuzzlePathView({
                   void puzzles.launchMode('path');
                 }}
               >
-                <Swords size={19} aria-hidden="true" />
                 <span>Solve Puzzles</span>
               </button>
             </div>
