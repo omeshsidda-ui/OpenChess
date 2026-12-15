@@ -2,18 +2,24 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import {
   ArrowLeft,
+  Bot,
   Check,
   ChevronDown,
   ChevronRight,
   Clock,
   Copy,
+  Crown,
   ExternalLink,
   Flag,
   Handshake,
+  MoreHorizontal,
   RefreshCw,
+  Search,
   Swords,
   Trophy,
   Users,
+  Volume2,
+  VolumeX,
   X,
   Zap,
 } from 'lucide-react';
@@ -22,7 +28,9 @@ import {
   type LichessColorPreference,
   type LichessSeekPoolPreset,
 } from '../lichess';
+import { formatClockMs } from '../useBotGame';
 import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton';
+import { CoachAvatar } from './Coach';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from './Piece';
 import { BotClock, usePlayBoardInteraction } from './PlayBotsSetup';
@@ -231,6 +239,12 @@ export function MobilePlayOnlineSetup({
 
       {subView === 'seek' ? (
         <div className="play-online-setup mobile-online-seek">
+          <div className="mobile-online-hero" aria-hidden="true">
+            <span className="mobile-online-hero-badge">
+              <Piece color="w" type="n" />
+            </span>
+          </div>
+
           <button
             type="button"
             className="play-online-tc-trigger mobile-online-tc-btn"
@@ -302,6 +316,24 @@ export function MobilePlayOnlineSetup({
             <ChevronRight size={18} aria-hidden="true" />
           </button>
 
+          <button
+            type="button"
+            className="mobile-mode-card mobile-online-friend-btn mobile-online-bots-shortcut"
+            onClick={onPlayBots}
+          >
+            <span
+              className="desktop-play-mode-icon mode-play-bots"
+              aria-hidden="true"
+            >
+              <Bot size={21} />
+            </span>
+            <span className="mobile-mode-copy">
+              <strong>Play Bots</strong>
+              <small>Practice offline against Stockfish personalities</small>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+
           <p className="play-mode-note">
             Lichess Board API public seeks support Rapid &amp; Classical. Blitz
             is available in Play a Friend.
@@ -310,15 +342,25 @@ export function MobilePlayOnlineSetup({
       ) : (
         <div className="play-online-setup mobile-online-friend">
           <div className="play-online-subview-header">
-            <button type="button" onClick={() => setSubView('seek')}>
+            <button
+              type="button"
+              className="play-online-subview-back"
+              onClick={() => setSubView('seek')}
+            >
               <ArrowLeft size={14} aria-hidden="true" />
               <span>Public Seeks</span>
             </button>
-            <h2>Play a Friend</h2>
+            <span className="play-online-subview-title">
+              <Users size={17} aria-hidden="true" />
+              <h2>Play a Friend</h2>
+            </span>
           </div>
 
           <div className="play-online-pool-group">
-            <span className="play-online-pool-label">Blitz</span>
+            <span className="play-online-pool-label">
+              <Zap size={13} className="play-online-cat-icon is-blitz" aria-hidden="true" />
+              <span>Blitz</span>
+            </span>
             <div className="play-online-pool-grid">
               {blitzFriendPresets.map((preset) => (
                 <button
@@ -335,7 +377,10 @@ export function MobilePlayOnlineSetup({
           </div>
 
           <div className="play-online-pool-group">
-            <span className="play-online-pool-label">Rapid</span>
+            <span className="play-online-pool-label">
+              <Clock size={13} className="play-online-cat-icon is-rapid" aria-hidden="true" />
+              <span>Rapid</span>
+            </span>
             <div className="play-online-pool-grid">
               {rapidFriendPresets.map((preset) => (
                 <button
@@ -424,16 +469,19 @@ export function MobilePlayOnlineSetup({
           >
             <span className="play-online-pool-label">Or challenge user</span>
             <div className="play-online-input-row">
-              <input
-                type="text"
-                aria-label="Lichess username"
-                placeholder="Lichess username"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                value={friendUsername}
-                onChange={(event) => setFriendUsername(event.target.value)}
-              />
+              <span className="play-online-search-field">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  type="text"
+                  aria-label="Lichess username"
+                  placeholder="Lichess username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  value={friendUsername}
+                  onChange={(event) => setFriendUsername(event.target.value)}
+                />
+              </span>
               <button type="submit" disabled={!friendUsername.trim()}>
                 Challenge
               </button>
@@ -469,7 +517,10 @@ export function MobilePlayOnlineSetup({
 
         <div className="mobile-online-sheet-body">
           <div className="play-online-pool-group">
-            <span className="play-online-pool-label">Rapid</span>
+            <span className="play-online-pool-label">
+              <Clock size={13} className="play-online-cat-icon is-rapid" aria-hidden="true" />
+              <span>Rapid</span>
+            </span>
             <div className="play-online-pool-grid">
               {rapidPools.map((pool) => (
                 <button
@@ -486,7 +537,10 @@ export function MobilePlayOnlineSetup({
           </div>
 
           <div className="play-online-pool-group">
-            <span className="play-online-pool-label">Classical</span>
+            <span className="play-online-pool-label">
+              <Crown size={13} className="play-online-cat-icon is-classical" aria-hidden="true" />
+              <span>Classical</span>
+            </span>
             <div className="play-online-pool-grid">
               {classicalPools.map((pool) => (
                 <button
@@ -572,6 +626,43 @@ export function MobilePlayOnlineSetup({
   );
 }
 
+function MiniFinalBoard({
+  fen,
+  flipped,
+}: {
+  fen: string;
+  flipped: boolean;
+}) {
+  const squares = useMemo(() => {
+    const chess = new Chess(fen);
+    const board = chess.board();
+    const cells: { key: string; dark: boolean; piece?: { color: 'w' | 'b'; type: string } }[] = [];
+    for (let r = 0; r < 8; r += 1) {
+      for (let c = 0; c < 8; c += 1) {
+        const row = flipped ? 7 - r : r;
+        const col = flipped ? 7 - c : c;
+        const sq = board[row]?.[col];
+        cells.push({
+          key: `${row}-${col}`,
+          dark: (row + col) % 2 === 1,
+          piece: sq ? { color: sq.color, type: sq.type } : undefined,
+        });
+      }
+    }
+    return cells;
+  }, [fen, flipped]);
+
+  return (
+    <div className="mobile-online-mini-board" aria-hidden="true">
+      {squares.map((sq) => (
+        <span key={sq.key} className={sq.dark ? 'is-dark' : 'is-light'}>
+          {sq.piece && <Piece color={sq.piece.color} type={sq.piece.type} />}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function MobilePlayOnlineLive({
   account,
   game,
@@ -591,6 +682,7 @@ export function MobilePlayOnlineLive({
   const modalRef = useRef<HTMLDialogElement>(null);
   const [modalDismissed, setModalDismissed] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
 
   useEffect(() => {
     setModalDismissed(false);
@@ -598,6 +690,7 @@ export function MobilePlayOnlineLive({
 
   useEffect(() => {
     if (game.status !== 'challenging') setCopiedUrl(null);
+    if (game.status !== 'playing') setOptionsOpen(false);
   }, [game.status]);
 
   useEffect(() => {
@@ -708,6 +801,9 @@ export function MobilePlayOnlineLive({
   const speedLabel = game.speed
     ? `${game.speed[0].toUpperCase()}${game.speed.slice(1)}`
     : config.pool.label;
+  const topPlayer = topColor === 'w' ? game.whitePlayer : game.blackPlayer;
+  const bottomPlayer =
+    bottomColor === 'w' ? game.whitePlayer : game.blackPlayer;
 
   return (
     <div
@@ -719,61 +815,109 @@ export function MobilePlayOnlineLive({
           <ArrowLeft size={20} />
         </button>
         <strong>Play Online</strong>
-        <BoardSoundsButton sounds={boardSounds} />
-        <button
-          aria-label="Flip board"
-          disabled={!inMatch}
-          onClick={game.flipBoard}
-        >
-          <RefreshCw size={18} />
-        </button>
+        <div className="mobile-online-header-tools">
+          <BoardSoundsButton sounds={boardSounds} />
+          <button
+            type="button"
+            aria-label="Game options"
+            aria-expanded={optionsOpen}
+            disabled={game.status !== 'playing'}
+            onClick={() => setOptionsOpen((open) => !open)}
+          >
+            <MoreHorizontal size={19} />
+          </button>
+          <button
+            aria-label="Flip board"
+            disabled={!inMatch}
+            onClick={game.flipBoard}
+          >
+            <RefreshCw size={18} />
+          </button>
+        </div>
       </header>
 
-      <div className="guided-eval">
-        <span className="mobile-play-meta">
-          {game.status === 'seeking'
-            ? `Searching · ${config.pool.label} · ${config.rated ? 'Rated' : 'Casual'}`
-            : game.status === 'challenging'
-              ? 'Play a Friend · Waiting for opponent'
-              : `${speedLabel} · ${game.rated ? 'Rated' : 'Casual'}${
-                  game.reconnecting
-                    ? ' · Reconnecting…'
-                    : sentDrawOffer
-                      ? ' · Draw offer sent'
-                      : ''
-                }`}
-        </span>
-      </div>
+      {inMatch && game.moves.length ? (
+        <div className="guided-scrubber">
+          <div className="guided-strip" ref={stripRef} aria-label="Moves">
+            {game.moves.map((m, i) => (
+              <button
+                key={m.id}
+                type="button"
+                className={i === game.moves.length - 1 ? 'active' : undefined}
+                tabIndex={-1}
+              >
+                {m.ply % 2 === 1 && <small>{Math.ceil(m.ply / 2)}.</small>}
+                <span>{m.san}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="guided-eval">
+          <span className="mobile-play-meta">
+            {game.status === 'seeking'
+              ? `Searching · ${config.pool.label} · ${config.rated ? 'Rated' : 'Casual'}`
+              : game.status === 'challenging'
+                ? 'Play a Friend · Waiting for opponent'
+                : `${speedLabel} · ${game.rated ? 'Rated' : 'Casual'}${
+                    game.reconnecting
+                      ? ' · Reconnecting…'
+                      : sentDrawOffer
+                        ? ' · Draw offer sent'
+                        : game.status === 'playing'
+                          ? game.turn === game.playerColor
+                            ? ' · Your move'
+                            : ` · ${opponentName} to move`
+                          : ''
+                  }`}
+          </span>
+        </div>
+      )}
 
-      <section className="guided-coach" aria-label="Players and clocks">
-        <div className="mobile-play-player-row">
-          <span className="mobile-play-avatar" aria-hidden="true">
-            <Piece color={topColor} type="p" />
-          </span>
-          <span className="mobile-play-name">
-            <strong title={topLabel}>{topLabel}</strong>
-          </span>
-          {topClockMs !== null && (
-            <BotClock
-              ms={topClockMs}
-              active={game.status === 'playing' && game.turn === topColor}
-            />
-          )}
-        </div>
-        <div className="mobile-play-player-row">
-          <span className="mobile-play-avatar" aria-hidden="true">
-            <Piece color={bottomColor} type="p" />
-          </span>
-          <span className="mobile-play-name">
-            <strong title={bottomLabel}>{bottomLabel}</strong>
-          </span>
-          {bottomClockMs !== null && (
-            <BotClock
-              ms={bottomClockMs}
-              active={game.status === 'playing' && game.turn === bottomColor}
-            />
-          )}
-        </div>
+      <section
+        className="mobile-online-player-slot is-top"
+        aria-label={game.status === 'seeking' ? 'Coach tip' : 'Top player'}
+      >
+        {game.status === 'seeking' ? (
+          <div className="mobile-online-seeking-coach">
+            <CoachAvatar />
+            <div className="coach-bubble">
+              <p>Safeguard your king and connect your rooks early by castling.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="mobile-play-player-row">
+            <span
+              className={`mobile-play-avatar side-${topColor}`}
+              aria-hidden="true"
+            >
+              <Piece color={topColor} type="p" />
+            </span>
+            <span className="mobile-play-name">
+              <strong title={topLabel}>
+                {inMatch ? topPlayer?.name ?? (topColor === 'w' ? 'White' : 'Black') : topLabel}
+              </strong>
+              {inMatch && typeof topPlayer?.rating === 'number' && (
+                <small>
+                  ({topPlayer.rating}
+                  {topPlayer.provisional ? '?' : ''})
+                </small>
+              )}
+            </span>
+            {inMatch && topClockMs !== null ? (
+              <BotClock
+                ms={topClockMs}
+                active={game.status === 'playing' && game.turn === topColor}
+              />
+            ) : (
+              topClockMs !== null && (
+                <span className="mobile-play-preview-clock">
+                  {formatClockMs(topClockMs)}
+                </span>
+              )
+            )}
+          </div>
+        )}
       </section>
 
       <ReviewBoard
@@ -799,57 +943,139 @@ export function MobilePlayOnlineLive({
 
       {!inMatch && (
         <div className="mobile-online-board-overlay" role="status">
-          <div className="mobile-online-waiting-pill">
-            <span className="mobile-online-waiting-badge" aria-hidden="true">
-              {game.status === 'challenging' ? (
+          {game.status === 'seeking' ? (
+            <div className="mobile-online-searching-stage">
+              <strong>Searching…</strong>
+              <span className="mobile-online-searching-badge" aria-hidden="true">
+                <Clock size={26} />
+              </span>
+            </div>
+          ) : (
+            <div className="mobile-online-waiting-pill">
+              <span className="mobile-online-waiting-badge" aria-hidden="true">
                 <Users size={22} />
-              ) : (
-                <Clock size={22} />
-              )}
-            </span>
-            <strong>
-              {game.status === 'seeking'
-                ? 'Searching…'
-                : game.status === 'challenging'
+              </span>
+              <strong>
+                {game.status === 'challenging'
                   ? game.openChallenge?.url
                     ? 'Challenge Link Ready'
                     : `Challenging ${game.outgoingChallenge?.destUser?.name ?? 'friend'}…`
                   : game.error
                     ? 'Unable to connect'
                     : 'Preparing match…'}
-            </strong>
-            <span>
-              {game.status === 'seeking'
-                ? `${config.pool.label} · ${config.rated ? 'Rated' : 'Casual'}`
-                : game.status === 'challenging'
+              </strong>
+              <span>
+                {game.status === 'challenging'
                   ? game.openChallenge?.url
                     ? 'Share this link with a friend to start'
                     : 'Waiting for opponent to accept on Lichess'
                   : game.error ?? ''}
-            </span>
-            {game.status === 'challenging' && game.openChallenge?.url && (
-              <div className="play-online-link-box mobile-online-link-box">
-                <code title={game.openChallenge.url}>
-                  {game.openChallenge.url}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => void copyLink(game.openChallenge!.url)}
-                >
-                  {copiedUrl === game.openChallenge.url ? (
-                    <>
-                      <Check size={14} aria-hidden="true" />
-                      <span>Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={14} aria-hidden="true" />
-                      <span>Copy Link</span>
-                    </>
-                  )}
-                </button>
-              </div>
+              </span>
+              {game.status === 'challenging' && game.openChallenge?.url && (
+                <div className="play-online-link-box mobile-online-link-box">
+                  <code title={game.openChallenge.url}>
+                    {game.openChallenge.url}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => void copyLink(game.openChallenge!.url)}
+                  >
+                    {copiedUrl === game.openChallenge.url ? (
+                      <>
+                        <Check size={14} aria-hidden="true" />
+                        <span>Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={14} aria-hidden="true" />
+                        <span>Copy Link</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {optionsOpen && game.status === 'playing' && (
+        <div
+          className="mobile-online-options-backdrop"
+          onClick={() => setOptionsOpen(false)}
+        >
+          <div
+            className="mobile-online-options-popover"
+            role="menu"
+            aria-label="Game options"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              disabled={game.drawOffer?.by === game.playerColor}
+              onClick={() => {
+                setOptionsOpen(false);
+                void game.offerDraw();
+              }}
+            >
+              <Handshake size={18} aria-hidden="true" />
+              <span>Offer Draw</span>
+            </button>
+            {game.canAbort && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOptionsOpen(false);
+                  void game.abort();
+                }}
+              >
+                <X size={18} aria-hidden="true" />
+                <span>Abort Game</span>
+              </button>
             )}
+            <button
+              type="button"
+              role="menuitem"
+              className="is-danger"
+              disabled={!game.canResign}
+              onClick={() => {
+                setOptionsOpen(false);
+                void game.resign();
+              }}
+            >
+              <Flag size={18} aria-hidden="true" />
+              <span>Resign</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOptionsOpen(false);
+                game.flipBoard();
+              }}
+            >
+              <RefreshCw size={18} aria-hidden="true" />
+              <span>Flip Board</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                boardSounds.toggle();
+                setOptionsOpen(false);
+              }}
+            >
+              {boardSounds.enabled ? (
+                <VolumeX size={18} aria-hidden="true" />
+              ) : (
+                <Volume2 size={18} aria-hidden="true" />
+              )}
+              <span>
+                {boardSounds.enabled ? 'Disable Sounds' : 'Enable Sounds'}
+              </span>
+            </button>
           </div>
         </div>
       )}
@@ -868,7 +1094,15 @@ export function MobilePlayOnlineLive({
             <span>{game.error}</span>
           ) : incomingDrawOffer ? (
             <>
-              <span>Opponent offered a draw</span>
+              <div className="mobile-online-draw-copy">
+                <span className="mobile-online-draw-icon" aria-hidden="true">
+                  <Check size={16} />
+                </span>
+                <div>
+                  <strong>Opponent offered a draw</strong>
+                  <small>Agree to end the game ½–½?</small>
+                </div>
+              </div>
               <div className="play-draw-offer-actions">
                 <button
                   type="button"
@@ -901,35 +1135,46 @@ export function MobilePlayOnlineLive({
         </div>
       )}
 
-      {inMatch && game.moves.length ? (
-        <div className="guided-scrubber">
-          <div className="guided-strip" ref={stripRef} aria-label="Moves">
-            {game.moves.map((m, i) => (
-              <button
-                key={m.id}
-                type="button"
-                className={i === game.moves.length - 1 ? 'active' : undefined}
-                tabIndex={-1}
-              >
-                {m.ply % 2 === 1 && <small>{Math.ceil(m.ply / 2)}.</small>}
-                <span>{m.san}</span>
-              </button>
-            ))}
-          </div>
+      <section
+        className="mobile-online-player-slot is-bottom"
+        aria-label="Your player bar"
+      >
+        <div className="mobile-play-player-row">
+          <span
+            className={`mobile-play-avatar side-${bottomColor}`}
+            aria-hidden="true"
+          >
+            <Piece color={bottomColor} type="p" />
+          </span>
+          <span className="mobile-play-name">
+            <strong title={bottomLabel}>
+              {inMatch
+                ? bottomPlayer?.name ?? (bottomColor === 'w' ? 'White' : 'Black')
+                : bottomLabel}
+            </strong>
+            {inMatch && typeof bottomPlayer?.rating === 'number' && (
+              <small>
+                ({bottomPlayer.rating}
+                {bottomPlayer.provisional ? '?' : ''})
+              </small>
+            )}
+          </span>
+          {inMatch && bottomClockMs !== null ? (
+            <BotClock
+              ms={bottomClockMs}
+              active={game.status === 'playing' && game.turn === bottomColor}
+            />
+          ) : (
+            bottomClockMs !== null && (
+              <span className="mobile-play-preview-clock">
+                {config.pool.id.includes('+')
+                  ? config.pool.id
+                  : `${config.pool.timeMinutes} min`}
+              </span>
+            )
+          )}
         </div>
-      ) : (
-        <div className="guided-context">
-          {game.status === 'seeking'
-            ? 'Searching for opponent…'
-            : game.status === 'challenging'
-              ? 'Waiting for friend…'
-              : game.status === 'playing'
-                ? game.turn === game.playerColor
-                  ? 'Your move'
-                  : `${opponentName} to move`
-                : game.outcome?.message ?? 'Ready'}
-        </div>
-      )}
+      </section>
 
       <div className="guided-controls">
         {game.status === 'seeking' ? (
@@ -945,19 +1190,17 @@ export function MobilePlayOnlineLive({
             <span>Cancel Search</span>
           </button>
         ) : game.status === 'challenging' ? (
-          <>
-            <button
-              type="button"
-              className="guided-secondary mobile-online-cancel-btn"
-              onClick={() => {
-                void game.cancelOutgoingChallenge();
-                onBack();
-              }}
-            >
-              <X size={18} aria-hidden="true" />
-              <span>Cancel Challenge</span>
-            </button>
-          </>
+          <button
+            type="button"
+            className="guided-secondary mobile-online-cancel-btn"
+            onClick={() => {
+              void game.cancelOutgoingChallenge();
+              onBack();
+            }}
+          >
+            <X size={18} aria-hidden="true" />
+            <span>Cancel Challenge</span>
+          </button>
         ) : game.status === 'idle' ? (
           <button
             type="button"
@@ -1076,20 +1319,74 @@ export function MobilePlayOnlineLive({
             >
               <X size={18} />
             </button>
-            <div className="play-online-outcome-icon" aria-hidden="true">
-              <Trophy size={24} />
+            <div className="mobile-online-modal-head">
+              <div
+                className={`play-online-outcome-icon${
+                  game.outcome.winner === game.playerColor
+                    ? ' is-win'
+                    : game.outcome.winner
+                      ? ' is-loss'
+                      : ''
+                }`}
+                aria-hidden="true"
+              >
+                <Trophy size={22} />
+              </div>
+              <h2 id="mobile-online-gameover-title">
+                {formatOutcomeHeadline(game.outcome, game.playerColor)}
+              </h2>
+              <p>{game.outcome.message}</p>
             </div>
-            <h2 id="mobile-online-gameover-title">
-              {formatOutcomeHeadline(game.outcome, game.playerColor)}
-            </h2>
-            <p>{game.outcome.message}</p>
             <div className="play-online-modal-players">
-              <span>{game.whitePlayer?.name ?? 'White'}</span>
+              <span className="play-online-modal-player">
+                <span className="play-online-color-sq side-w" aria-hidden="true" />
+                <span className="play-online-modal-player-name">
+                  {game.whitePlayer?.name ?? 'White'}
+                </span>
+              </span>
               <span className="play-outcome-result">{game.outcome.result}</span>
-              <span>{game.blackPlayer?.name ?? 'Black'}</span>
+              <span className="play-online-modal-player">
+                <span className="play-online-color-sq side-b" aria-hidden="true" />
+                <span className="play-online-modal-player-name">
+                  {game.blackPlayer?.name ?? 'Black'}
+                </span>
+              </span>
             </div>
-            <div className="mobile-play-modal-actions">
-              {game.savedGame && (
+            <MiniFinalBoard fen={game.fen} flipped={flipped} />
+            <div className="mobile-play-modal-secondary">
+              <button
+                type="button"
+                className={game.savedGame ? undefined : 'review-game'}
+                onClick={() => {
+                  game.leaveGame();
+                  onBack();
+                }}
+              >
+                New Game
+              </button>
+              {game.gameUrl && (
+                <a
+                  className="play-online-external-link"
+                  href={game.gameUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>Lichess</span>
+                  <ExternalLink size={14} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            <div className="mobile-online-modal-coach">
+              <CoachAvatar />
+              <div className="coach-bubble">
+                <p>
+                  Even in a tough game, there’s real value in review. This is a
+                  good chance to see what stood out.
+                </p>
+              </div>
+            </div>
+            {game.savedGame && (
+              <div className="mobile-play-modal-actions">
                 <button
                   type="button"
                   className="review-game"
@@ -1097,31 +1394,8 @@ export function MobilePlayOnlineLive({
                 >
                   Review Game
                 </button>
-              )}
-              <div className="mobile-play-modal-secondary">
-                <button
-                  type="button"
-                  className={game.savedGame ? undefined : 'review-game'}
-                  onClick={() => {
-                    game.leaveGame();
-                    onBack();
-                  }}
-                >
-                  New Game
-                </button>
-                {game.gameUrl && (
-                  <a
-                    className="play-online-external-link"
-                    href={game.gameUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span>Lichess</span>
-                    <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                )}
               </div>
-            </div>
+            )}
           </div>
         )}
       </dialog>

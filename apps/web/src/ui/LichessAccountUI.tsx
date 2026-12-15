@@ -16,10 +16,15 @@ export type LichessAccountControl = ReturnType<typeof useLichessAccount>;
 
 const RATING_CATEGORIES = [
   { key: 'rapid', label: 'Rapid', Icon: Timer },
+  { key: 'bullet', label: 'Bullet', Icon: Zap },
   { key: 'blitz', label: 'Blitz', Icon: Zap },
   { key: 'classical', label: 'Classical', Icon: Crown },
   { key: 'puzzle', label: 'Puzzles', Icon: Puzzle },
 ] as const;
+
+const HOME_RATING_CATEGORIES = RATING_CATEGORIES.filter(
+  (c) => c.key !== 'bullet',
+);
 
 function formatProg(prog: number | undefined): { text: string; tone: 'pos' | 'neg' } | null {
   if (!prog) return null;
@@ -104,7 +109,7 @@ export function LichessSettingsPanel({
           </div>
 
           <div className="lichess-rating-badges" aria-label="Lichess ratings">
-            {RATING_CATEGORIES.map(({ key, label, Icon }) => {
+            {HOME_RATING_CATEGORIES.map(({ key, label, Icon }) => {
               const perf = account.ratings?.[key];
               const prog = formatProg(perf?.prog);
               return (
@@ -237,7 +242,7 @@ export function LichessHomeHeader({
         </div>
 
         <div className="lichess-home-ratings">
-          {RATING_CATEGORIES.map(({ key, label, Icon }) => {
+          {HOME_RATING_CATEGORIES.map(({ key, label, Icon }) => {
             const perf = ratings?.[key];
             const prog = formatProg(perf?.prog);
             return (
@@ -321,36 +326,48 @@ export function MobileLichessHomeHeader({
             <span className="lichess-home-avatar" aria-hidden="true">
               <Piece color="w" type="p" />
             </span>
-            {profile.title && (
-              <span className="lichess-title-tag">{profile.title}</span>
-            )}
-            <strong className="lichess-username">@{profile.username}</strong>
-          </div>
-          {stats && (
-            <div className="lichess-home-wdl" aria-label="Win draw loss record">
-              <span>
-                <b className="w">{stats.win}</b>W
-              </span>
-              <span>·</span>
-              <span>
-                <b>{stats.draw}</b>D
-              </span>
-              <span>·</span>
-              <span>
-                <b className="l">{stats.loss}</b>L
-              </span>
+            <div className="mobile-lichess-identity-copy">
+              <div className="mobile-lichess-name-line">
+                {profile.title && (
+                  <span className="lichess-title-tag">{profile.title}</span>
+                )}
+                <strong className="lichess-username">@{profile.username}</strong>
+              </div>
+              {stats && (
+                <div className="lichess-home-wdl" aria-label="Win draw loss record">
+                  <span>
+                    <b className="w">{stats.win}</b>W
+                  </span>
+                  <span>·</span>
+                  <span>
+                    <b>{stats.draw}</b>D
+                  </span>
+                  <span>·</span>
+                  <span>
+                    <b className="l">{stats.loss}</b>L
+                  </span>
+                </div>
+              )}
             </div>
-          )}
+          </div>
+        </div>
+
+        <div className="mobile-lichess-ratings-head">
+          <span>Ratings</span>
         </div>
 
         <div className="mobile-lichess-ratings" aria-label="Ratings">
-          {RATING_CATEGORIES.map(({ key, label, Icon }) => {
+          {HOME_RATING_CATEGORIES.map(({ key, label, Icon }) => {
             const perf = ratings?.[key];
             const prog = formatProg(perf?.prog);
             return (
-              <div className="mobile-lichess-rating-card" key={key}>
+              <div
+                className="mobile-lichess-rating-card"
+                data-perf={key}
+                key={key}
+              >
                 <span className="mobile-lichess-rating-icon" aria-hidden="true">
-                  <Icon size={15} />
+                  <Icon size={18} />
                 </span>
                 <div className="mobile-lichess-rating-num">
                   <strong>{formatRating(perf)}</strong>
@@ -445,11 +462,11 @@ export function MobileLichessSettingsGroup({
               className="mobile-lichess-settings-ratings"
               aria-label="Lichess ratings"
             >
-              {RATING_CATEGORIES.map(({ key, label }) => {
+              {HOME_RATING_CATEGORIES.map(({ key, label }) => {
                 const perf = account.ratings?.[key];
                 const prog = formatProg(perf?.prog);
                 return (
-                  <div className="lichess-rating-badge" key={key}>
+                  <div className="lichess-rating-badge" data-perf={key} key={key}>
                     <span>{label}</span>
                     <strong>
                       {formatRating(perf)}
