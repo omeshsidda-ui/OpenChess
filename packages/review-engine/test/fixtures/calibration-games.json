@@ -1,0 +1,1834 @@
+[
+  {
+    "id": "levitsky-marshall-1912",
+    "source": "Breslau 1912 (Public Domain)",
+    "license": "Public-Domain",
+    "pgn": "[Event \"Breslau\"]\n[Site \"Breslau GER\"]\n[Date \"1912.07.20\"]\n[White \"Stepan Levitsky\"]\n[Black \"Frank Marshall\"]\n[Result \"0-1\"]\n[ECO \"C10\"]\n\n1. d4 e6 2. e4 d5 3. Nc3 c5 4. Nf3 Nc6 5. exd5 exd5 6. Be2 Nf6 7. O-O Be7 8. Bg5 O-O 9. dxc5 Be6 10. Nd4 Bxc5 11. Nxe6 fxe6 12. Bg4 Qd6 13. Bh3 Rae8 14. Qd2 Bb4 15. Bxf6 Rxf6 16. Rad1 Qc5 17. Qe2 Bxc3 18. bxc3 Qxc3 19. Rxd5 Nd4 20. Qh5 Ref8 21. Re5 Rh6 22. Qg5 Rxh3 23. Rc5 Qg3 0-1",
+    "checkpoints": [
+      {
+        "ply": 46,
+        "san": "Qg3",
+        "uci": "c3g3",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Famous Marshall queen sacrifice (23...Qg3!!)"
+      }
+    ]
+  },
+  {
+    "id": "lasker-thomas-1912",
+    "source": "London 1912 (Public Domain)",
+    "license": "Public-Domain",
+    "pgn": "[Event \"London\"]\n[Site \"London ENG\"]\n[Date \"1912.??.??\"]\n[White \"Edward Lasker\"]\n[Black \"Sir George Alan Thomas\"]\n[Result \"1-0\"]\n[ECO \"A83\"]\n\n1. d4 f5 2. e4 fxe4 3. Nc3 Nf6 4. Bg5 e6 5. Nxe4 Be7 6. Bxf6 Bxf6 7. Nf3 O-O 8. Bd3 b6 9. Ne5 Bb7 10. Qh5 Qe7 11. Qxh7+ Kxh7 12. Nxf6+ Kh6 13. Neg4+ Kg5 14. h4+ Kf4 15. g3+ Kf3 16. Be2+ Kg2 17. Rh2+ Kg1 18. Kd2# 1-0",
+    "checkpoints": [
+      {
+        "ply": 21,
+        "san": "Qxh7+",
+        "uci": "h5h7",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Queen sacrifice starting forced king-hunt mate"
+      }
+    ]
+  },
+  {
+    "id": "topalov-shirov-1998",
+    "source": "Linares 1998",
+    "license": "Game-Score-Facts",
+    "ratings": {
+      "white": 2740,
+      "black": 2710
+    },
+    "pgn": "[Event \"Linares 15th\"]\n[Site \"Linares ESP\"]\n[Date \"1998.03.04\"]\n[Round \"10\"]\n[White \"Topalov, Veselin\"]\n[Black \"Shirov, Alexei\"]\n[Result \"0-1\"]\n[ECO \"D85\"]\n[WhiteElo \"2740\"]\n[BlackElo \"2710\"]\n\n1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Bb5+ c6 8. Ba4 O-O 9. Ne2 Nd7 10. O-O e5 11. f3 Qe7 12. Be3 Rd8 13. Qc2 Nb6 14. Bb3 Be6 15. Rad1 Nc4 16. Bc1 b5 17. f4 exd4 18. Nxd4 Bg4 19. Rde1 Qc5 20. Kh1 a5 21. h3 Bd7 22. a4 bxa4 23. Ba2 Be8 24. e5 Nb6 25. f5 Nd5 26. Bd2 Nb4 27. Qxa4 Nxa2 28. Qxa2 Bxe5 29. fxg6 hxg6 30. Bg5 Rd5 31. Re3 Qd6 32. Qe2 Bd7 33. c4 Bxd4 34. cxd5 Bxe3 35. Qxe3 Re8 36. Qc3 Qxd5 37. Bh6 Re5 38. Rf3 Qc5 39. Qa1 Bf5 40. Re3 f6 41. Rxe5 Qxe5 42. Qa2+ Qd5 43. Qxd5+ cxd5 44. Bd2 a4 45. Bc3 Kf7 46. h4 Ke6 47. Kg1 Bh3 48. gxh3 Kf5 49. Kf2 Ke4 50. Bxf6 d4 51. Be7 Kd3 52. Bc5 Kc4 53. Be7 Kb3 0-1",
+    "checkpoints": [
+      {
+        "ply": 94,
+        "san": "Bh3",
+        "uci": "f5h3",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Shirov's quiet endgame bishop sacrifice (47...Bh3!!)"
+      }
+    ]
+  },
+  {
+    "id": "lichess-FuHMbr5a",
+    "source": "https://lichess.org/FuHMbr5a",
+    "license": "CC0-1.0",
+    "ratings": {
+      "white": 1152,
+      "black": 1260
+    },
+    "speed": "rapid",
+    "status": "mate",
+    "winner": "black",
+    "lichessSummary": {
+      "white": {
+        "inaccuracy": 0,
+        "mistake": 1,
+        "blunder": 3,
+        "acpl": 87,
+        "accuracy": 61,
+        "phases": {
+          "opening": 59,
+          "middlegame": 39,
+          "endgame": 53
+        }
+      },
+      "black": {
+        "inaccuracy": 1,
+        "mistake": 1,
+        "blunder": 2,
+        "acpl": 52,
+        "accuracy": 74,
+        "phases": {
+          "opening": 65,
+          "middlegame": 32,
+          "endgame": 84
+        }
+      }
+    },
+    "pgn": "[Event \"Daily Rapid Arena\"]\n[Site \"https://lichess.org/game/FuHMbr5a\"]\n[Date \"2026.12.15\"]\n[Round \"-\"]\n[White \"Den44444\"]\n[Black \"Mr_d0bby_1s_free\"]\n[Result \"0-1\"]\n[GameId \"FuHMbr5a\"]\n[UTCDate \"2026.12.15\"]\n[UTCTime \"19:32:23\"]\n[WhiteElo \"1152\"]\n[BlackElo \"1260\"]\n[WhiteRatingDiff \"-4\"]\n[BlackRatingDiff \"+40\"]\n[Variant \"Standard\"]\n[TimeControl \"600+0\"]\n[ECO \"C47\"]\n[Opening \"Four Knights Game: Scotch Variation Accepted\"]\n[Termination \"Normal\"]\n\n1. e4 { [%eval 0.18] } 1... e5 { [%eval 0.22] } 2. Nf3 { [%eval 0.18] } 2... Nc6 { [%eval 0.22] } 3. Nc3 { [%eval 0.06] } 3... Nf6 { [%eval 0.07] } 4. d4 { [%eval 0.06] } 4... exd4 { [%eval 0.09] } 5. Nxd4 { [%eval 0.06] } 5... Nxd4 { [%eval 0.85] } 6. Qxd4 { [%eval 0.94] } 6... d6 { [%eval 0.88] } 7. Be2 { [%eval 0.78] } 7... Be7 { [%eval 0.78] } 8. O-O { [%eval 0.55] } 8... O-O { [%eval 0.53] } 9. Bd3 { [%eval 0.12] } 9... Bg4 { [%eval 0.62] } 10. Re1 { [%eval 0.33] } 10... Nd7 { [%eval 0.75] } 11. e5 { [%eval 0.45] } 11... Nxe5 { [%eval 4.89] } 12. Qe4 { [%eval -0.31] } 12... Nxd3 { [%eval -0.33] } 13. cxd3 { [%eval -0.38] } 13... Bh5 { [%eval 5.66] } 14. Nd5 { [%eval -0.06] } 14... Bf6 { [%eval 0.09] } 15. Nxf6+ { [%eval 0.05] } 15... Qxf6 { [%eval 0.0] } 16. Qxb7 { [%eval 0.0] } 16... Rfe8 { [%eval 0.06] } 17. Rxe8+ { [%eval 0.04] } 17... Rxe8 { [%eval 0.08] } 18. Be3 { [%eval 0.05] } 18... h6 { [%eval 0.11] } 19. Qxc7 { [%eval -0.02] } 19... Qxb2 { [%eval -0.01] } 20. Rc1 { [%eval -0.09] } 20... Qf6 { [%eval 0.0] } 21. Qxa7 { [%eval 0.06] } 21... Qg6 { [%eval 0.07] } 22. Qd4 { [%eval -0.38] } 22... Bf3 { [%eval -0.44] } 23. g3 { [%eval -0.38] } 23... Qh5 { [%eval -0.05] } 24. Qh4 { [%eval -0.3] } 24... Qxh4 { [%eval -0.04] } 25. gxh4 { [%eval 0.0] } 25... Ra8 { [%eval 0.14] } 26. a3 { [%eval 0.0] } 26... Rxa3 { [%eval 0.0] } 27. Rc8+ { [%eval -0.34] } 27... Kh7 { [%eval -0.4] } 28. d4 { [%eval -1.53] } 28... Rd3 { [%eval -0.02] } 29. Rd8 { [%eval #-1] } 29... Rd1# { [%eval #0] } 0-1",
+    "lichessAnalysis": [
+      {
+        "ply": 1,
+        "san": "e4",
+        "cp": 18
+      },
+      {
+        "ply": 2,
+        "san": "e5",
+        "cp": 22
+      },
+      {
+        "ply": 3,
+        "san": "Nf3",
+        "cp": 18
+      },
+      {
+        "ply": 4,
+        "san": "Nc6",
+        "cp": 22
+      },
+      {
+        "ply": 5,
+        "san": "Nc3",
+        "cp": 6
+      },
+      {
+        "ply": 6,
+        "san": "Nf6",
+        "cp": 7
+      },
+      {
+        "ply": 7,
+        "san": "d4",
+        "cp": 6
+      },
+      {
+        "ply": 8,
+        "san": "exd4",
+        "cp": 9
+      },
+      {
+        "ply": 9,
+        "san": "Nxd4",
+        "cp": 6
+      },
+      {
+        "ply": 10,
+        "san": "Nxd4",
+        "cp": 85,
+        "best": "f8b4",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 11,
+        "san": "Qxd4",
+        "cp": 94
+      },
+      {
+        "ply": 12,
+        "san": "d6",
+        "cp": 88
+      },
+      {
+        "ply": 13,
+        "san": "Be2",
+        "cp": 78
+      },
+      {
+        "ply": 14,
+        "san": "Be7",
+        "cp": 78
+      },
+      {
+        "ply": 15,
+        "san": "O-O",
+        "cp": 55
+      },
+      {
+        "ply": 16,
+        "san": "O-O",
+        "cp": 53
+      },
+      {
+        "ply": 17,
+        "san": "Bd3",
+        "cp": 12
+      },
+      {
+        "ply": 18,
+        "san": "Bg4",
+        "cp": 62
+      },
+      {
+        "ply": 19,
+        "san": "Re1",
+        "cp": 33
+      },
+      {
+        "ply": 20,
+        "san": "Nd7",
+        "cp": 75
+      },
+      {
+        "ply": 21,
+        "san": "e5",
+        "cp": 45
+      },
+      {
+        "ply": 22,
+        "san": "Nxe5",
+        "cp": 489,
+        "best": "g4h5",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 23,
+        "san": "Qe4",
+        "cp": -31,
+        "best": "e1e5",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 24,
+        "san": "Nxd3",
+        "cp": -33
+      },
+      {
+        "ply": 25,
+        "san": "cxd3",
+        "cp": -38
+      },
+      {
+        "ply": 26,
+        "san": "Bh5",
+        "cp": 566,
+        "best": "g4e6",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 27,
+        "san": "Nd5",
+        "cp": -6,
+        "best": "e4e7",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 28,
+        "san": "Bf6",
+        "cp": 9
+      },
+      {
+        "ply": 29,
+        "san": "Nxf6+",
+        "cp": 5
+      },
+      {
+        "ply": 30,
+        "san": "Qxf6",
+        "cp": 0
+      },
+      {
+        "ply": 31,
+        "san": "Qxb7",
+        "cp": 0
+      },
+      {
+        "ply": 32,
+        "san": "Rfe8",
+        "cp": 6
+      },
+      {
+        "ply": 33,
+        "san": "Rxe8+",
+        "cp": 4
+      },
+      {
+        "ply": 34,
+        "san": "Rxe8",
+        "cp": 8
+      },
+      {
+        "ply": 35,
+        "san": "Be3",
+        "cp": 5
+      },
+      {
+        "ply": 36,
+        "san": "h6",
+        "cp": 11
+      },
+      {
+        "ply": 37,
+        "san": "Qxc7",
+        "cp": -2
+      },
+      {
+        "ply": 38,
+        "san": "Qxb2",
+        "cp": -1
+      },
+      {
+        "ply": 39,
+        "san": "Rc1",
+        "cp": -9
+      },
+      {
+        "ply": 40,
+        "san": "Qf6",
+        "cp": 0
+      },
+      {
+        "ply": 41,
+        "san": "Qxa7",
+        "cp": 6
+      },
+      {
+        "ply": 42,
+        "san": "Qg6",
+        "cp": 7
+      },
+      {
+        "ply": 43,
+        "san": "Qd4",
+        "cp": -38
+      },
+      {
+        "ply": 44,
+        "san": "Bf3",
+        "cp": -44
+      },
+      {
+        "ply": 45,
+        "san": "g3",
+        "cp": -38
+      },
+      {
+        "ply": 46,
+        "san": "Qh5",
+        "cp": -5
+      },
+      {
+        "ply": 47,
+        "san": "Qh4",
+        "cp": -30
+      },
+      {
+        "ply": 48,
+        "san": "Qxh4",
+        "cp": -4
+      },
+      {
+        "ply": 49,
+        "san": "gxh4",
+        "cp": 0
+      },
+      {
+        "ply": 50,
+        "san": "Ra8",
+        "cp": 14
+      },
+      {
+        "ply": 51,
+        "san": "a3",
+        "cp": 0
+      },
+      {
+        "ply": 52,
+        "san": "Rxa3",
+        "cp": 0
+      },
+      {
+        "ply": 53,
+        "san": "Rc8+",
+        "cp": -34
+      },
+      {
+        "ply": 54,
+        "san": "Kh7",
+        "cp": -40
+      },
+      {
+        "ply": 55,
+        "san": "d4",
+        "cp": -153,
+        "best": "h2h3",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 56,
+        "san": "Rd3",
+        "cp": -2,
+        "best": "h7g6",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 57,
+        "san": "Rd8",
+        "mate": -1,
+        "best": "h2h3",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 58,
+        "san": "Rd1#",
+        "mate": 0
+      }
+    ],
+    "checkpoints": [
+      {
+        "ply": 22,
+        "san": "Nxe5",
+        "expectedOneOf": [
+          "blunder"
+        ],
+        "note": "Hangs knight to Rxe5 (+4.89)"
+      },
+      {
+        "ply": 23,
+        "san": "Qe4",
+        "expectedOneOf": [
+          "miss"
+        ],
+        "bestUci": "e1e5",
+        "note": "Misses Rxe5 after Black blundered, returning to -0.31 (equal, NOT a Blunder)"
+      },
+      {
+        "ply": 26,
+        "san": "Bh5",
+        "expectedOneOf": [
+          "blunder"
+        ],
+        "note": "Allows Qe7 (+5.66)"
+      },
+      {
+        "ply": 27,
+        "san": "Nd5",
+        "expectedOneOf": [
+          "miss"
+        ],
+        "bestUci": "e4e7",
+        "note": "Misses Qe7 winning tactic, returning to -0.06 (equal, NOT a Blunder)"
+      },
+      {
+        "ply": 57,
+        "san": "Rd8",
+        "expectedOneOf": [
+          "blunder"
+        ],
+        "note": "Walks into mate in 1 (29...Rd1#)"
+      }
+    ]
+  },
+  {
+    "id": "lichess-nsgyAe5V",
+    "source": "https://lichess.org/nsgyAe5V",
+    "license": "CC0-1.0",
+    "ratings": {
+      "white": 1093,
+      "black": 1112
+    },
+    "speed": "rapid",
+    "status": "mate",
+    "winner": "black",
+    "lichessSummary": {
+      "white": {
+        "inaccuracy": 2,
+        "mistake": 1,
+        "blunder": 6,
+        "acpl": 106,
+        "accuracy": 63,
+        "phases": {
+          "opening": 91,
+          "middlegame": 48
+        }
+      },
+      "black": {
+        "inaccuracy": 2,
+        "mistake": 1,
+        "blunder": 3,
+        "acpl": 70,
+        "accuracy": 64,
+        "phases": {
+          "opening": 85,
+          "middlegame": 56
+        }
+      }
+    },
+    "pgn": "[Event \"\u22641300 Rapid Arena\"]\n[Site \"https://lichess.org/game/nsgyAe5V\"]\n[Date \"2026.12.15\"]\n[Round \"-\"]\n[White \"sfbfarw\"]\n[Black \"LautaroTrani86\"]\n[Result \"0-1\"]\n[GameId \"nsgyAe5V\"]\n[UTCDate \"2026.12.15\"]\n[UTCTime \"19:14:42\"]\n[WhiteElo \"1093\"]\n[BlackElo \"1112\"]\n[WhiteRatingDiff \"-6\"]\n[BlackRatingDiff \"+24\"]\n[Variant \"Standard\"]\n[TimeControl \"600+0\"]\n[ECO \"D04\"]\n[Opening \"Queen's Pawn Game: Colle System\"]\n[Termination \"Normal\"]\n\n1. Nf3 { [%eval 0.1] } 1... d5 { [%eval 0.18] } 2. d4 { [%eval 0.08] } 2... Nf6 { [%eval 0.11] } 3. e3 { [%eval 0.0] } 3... Nc6 { [%eval 0.41] } 4. c3 { [%eval 0.17] } 4... Bg4 { [%eval 0.45] } 5. Nbd2 { [%eval 0.3] } 5... e5 { [%eval 0.44] } 6. Qa4 { [%eval -0.17] } 6... exd4 { [%eval -0.14] } 7. Nxd4 { [%eval -0.1] } 7... Bd7 { [%eval -0.07] } 8. Bb5 { [%eval -0.32] } 8... Bc5 { [%eval 0.91] } 9. Nxc6 { [%eval 0.91] } 9... bxc6 { [%eval 0.95] } 10. Bxc6 { [%eval 0.9] } 10... Rb8 { [%eval 1.34] } 11. b4 { [%eval 0.9] } 11... Bd6 { [%eval 0.92] } 12. Bxd7+ { [%eval 0.73] } 12... Nxd7 { [%eval 0.85] } 13. Ba3 { [%eval 0.34] } 13... O-O { [%eval 0.31] } 14. O-O { [%eval 0.33] } 14... Re8 { [%eval 0.53] } 15. Qd1 { [%eval 0.15] } 15... Re6 { [%eval 0.27] } 16. h3 { [%eval -0.15] } 16... Rg6 { [%eval -0.12] } 17. Nf3 { [%eval -0.11] } 17... Qf6 { [%eval 0.09] } 18. Bb2 { [%eval -0.71] } 18... Be5 { [%eval 1.77] } 19. Rb1 { [%eval -0.01] } 19... c6 { [%eval 0.52] } 20. a3 { [%eval 0.0] } 20... a6 { [%eval 0.76] } 21. Nxe5 { [%eval -0.48] } 21... Nxe5 { [%eval -0.64] } 22. Qe2 { [%eval -3.64] } 22... Qg5 { [%eval 3.97] } 23. g3 { [%eval -0.99] } 23... Re8 { [%eval -0.86] } 24. Qxa6 { [%eval -5.94] } 24... Nf3+ { [%eval -4.35] } 25. Kg2 { [%eval -3.66] } 25... Nd2 { [%eval -1.41] } 26. h4 { [%eval -4.39] } 26... Qg4 { [%eval -4.26] } 27. f3 { [%eval #-2] } 27... Qxg3+ { [%eval #-1] } 28. Kh1 { [%eval #-1] } 28... Qg2# 0-1",
+    "lichessAnalysis": [
+      {
+        "ply": 1,
+        "san": "Nf3",
+        "cp": 10
+      },
+      {
+        "ply": 2,
+        "san": "d5",
+        "cp": 18
+      },
+      {
+        "ply": 3,
+        "san": "d4",
+        "cp": 8
+      },
+      {
+        "ply": 4,
+        "san": "Nf6",
+        "cp": 11
+      },
+      {
+        "ply": 5,
+        "san": "e3",
+        "cp": 0
+      },
+      {
+        "ply": 6,
+        "san": "Nc6",
+        "cp": 41
+      },
+      {
+        "ply": 7,
+        "san": "c3",
+        "cp": 17
+      },
+      {
+        "ply": 8,
+        "san": "Bg4",
+        "cp": 45
+      },
+      {
+        "ply": 9,
+        "san": "Nbd2",
+        "cp": 30
+      },
+      {
+        "ply": 10,
+        "san": "e5",
+        "cp": 44
+      },
+      {
+        "ply": 11,
+        "san": "Qa4",
+        "cp": -17,
+        "best": "h2h3",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 12,
+        "san": "exd4",
+        "cp": -14
+      },
+      {
+        "ply": 13,
+        "san": "Nxd4",
+        "cp": -10
+      },
+      {
+        "ply": 14,
+        "san": "Bd7",
+        "cp": -7
+      },
+      {
+        "ply": 15,
+        "san": "Bb5",
+        "cp": -32
+      },
+      {
+        "ply": 16,
+        "san": "Bc5",
+        "cp": 91,
+        "best": "c6d4",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 17,
+        "san": "Nxc6",
+        "cp": 91
+      },
+      {
+        "ply": 18,
+        "san": "bxc6",
+        "cp": 95
+      },
+      {
+        "ply": 19,
+        "san": "Bxc6",
+        "cp": 90
+      },
+      {
+        "ply": 20,
+        "san": "Rb8",
+        "cp": 134
+      },
+      {
+        "ply": 21,
+        "san": "b4",
+        "cp": 90
+      },
+      {
+        "ply": 22,
+        "san": "Bd6",
+        "cp": 92
+      },
+      {
+        "ply": 23,
+        "san": "Bxd7+",
+        "cp": 73
+      },
+      {
+        "ply": 24,
+        "san": "Nxd7",
+        "cp": 85
+      },
+      {
+        "ply": 25,
+        "san": "Ba3",
+        "cp": 34
+      },
+      {
+        "ply": 26,
+        "san": "O-O",
+        "cp": 31
+      },
+      {
+        "ply": 27,
+        "san": "O-O",
+        "cp": 33
+      },
+      {
+        "ply": 28,
+        "san": "Re8",
+        "cp": 53
+      },
+      {
+        "ply": 29,
+        "san": "Qd1",
+        "cp": 15
+      },
+      {
+        "ply": 30,
+        "san": "Re6",
+        "cp": 27
+      },
+      {
+        "ply": 31,
+        "san": "h3",
+        "cp": -15
+      },
+      {
+        "ply": 32,
+        "san": "Rg6",
+        "cp": -12
+      },
+      {
+        "ply": 33,
+        "san": "Nf3",
+        "cp": -11
+      },
+      {
+        "ply": 34,
+        "san": "Qf6",
+        "cp": 9
+      },
+      {
+        "ply": 35,
+        "san": "Bb2",
+        "cp": -71,
+        "best": "d1d5",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 36,
+        "san": "Be5",
+        "cp": 177,
+        "best": "f6f5",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 37,
+        "san": "Rb1",
+        "cp": -1,
+        "best": "d1d5",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 38,
+        "san": "c6",
+        "cp": 52
+      },
+      {
+        "ply": 39,
+        "san": "a3",
+        "cp": 0
+      },
+      {
+        "ply": 40,
+        "san": "a6",
+        "cp": 76,
+        "best": "f6f5",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 41,
+        "san": "Nxe5",
+        "cp": -48,
+        "best": "f1e1",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 42,
+        "san": "Nxe5",
+        "cp": -64
+      },
+      {
+        "ply": 43,
+        "san": "Qe2",
+        "cp": -364,
+        "best": "c3c4",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 44,
+        "san": "Qg5",
+        "cp": 397,
+        "best": "e5f3",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 45,
+        "san": "g3",
+        "cp": -99,
+        "best": "f2f4",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 46,
+        "san": "Re8",
+        "cp": -86
+      },
+      {
+        "ply": 47,
+        "san": "Qxa6",
+        "cp": -594,
+        "best": "c3c4",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 48,
+        "san": "Nf3+",
+        "cp": -435,
+        "best": "g5f5",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 49,
+        "san": "Kg2",
+        "cp": -366
+      },
+      {
+        "ply": 50,
+        "san": "Nd2",
+        "cp": -141,
+        "best": "g5h5",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 51,
+        "san": "h4",
+        "cp": -439,
+        "best": "a6e2",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 52,
+        "san": "Qg4",
+        "cp": -426
+      },
+      {
+        "ply": 53,
+        "san": "f3",
+        "mate": -2,
+        "best": "b1d1",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 54,
+        "san": "Qxg3+",
+        "mate": -1
+      },
+      {
+        "ply": 55,
+        "san": "Kh1",
+        "mate": -1
+      }
+    ],
+    "checkpoints": [
+      {
+        "ply": 36,
+        "san": "Be5",
+        "expectedOneOf": [
+          "mistake",
+          "blunder"
+        ],
+        "note": "Hangs material (+1.77)"
+      },
+      {
+        "ply": 37,
+        "san": "Rb1",
+        "expectedOneOf": [
+          "miss"
+        ],
+        "bestUci": "d1d5",
+        "note": "Misses Qd5 punishment, returning to -0.01 (Miss)"
+      },
+      {
+        "ply": 44,
+        "san": "Qg5",
+        "expectedOneOf": [
+          "blunder"
+        ],
+        "note": "Blunders into +3.97"
+      },
+      {
+        "ply": 45,
+        "san": "g3",
+        "expectedOneOf": [
+          "miss"
+        ],
+        "bestUci": "f2f4",
+        "note": "Misses winning f4 punishment"
+      },
+      {
+        "ply": 53,
+        "san": "f3",
+        "expectedOneOf": [
+          "blunder"
+        ],
+        "note": "Allows forced mate in 2"
+      }
+    ]
+  },
+  {
+    "id": "lichess-xX2UaNs4",
+    "source": "https://lichess.org/xX2UaNs4",
+    "license": "CC0-1.0",
+    "ratings": {
+      "white": 1901,
+      "black": 1909
+    },
+    "speed": "rapid",
+    "status": "mate",
+    "winner": "white",
+    "lichessSummary": {
+      "white": {
+        "inaccuracy": 2,
+        "mistake": 0,
+        "blunder": 4,
+        "acpl": 90,
+        "accuracy": 66,
+        "phases": {
+          "opening": 96,
+          "middlegame": 37,
+          "endgame": 59
+        }
+      },
+      "black": {
+        "inaccuracy": 1,
+        "mistake": 3,
+        "blunder": 6,
+        "acpl": 123,
+        "accuracy": 63,
+        "phases": {
+          "opening": 94,
+          "middlegame": 52,
+          "endgame": 40
+        }
+      }
+    },
+    "pgn": "[Event \"Daily Rapid Arena\"]\n[Site \"https://lichess.org/game/xX2UaNs4\"]\n[Date \"2026.12.15\"]\n[Round \"-\"]\n[White \"Fabrix-98\"]\n[Black \"Bopson_1\"]\n[Result \"1-0\"]\n[GameId \"xX2UaNs4\"]\n[UTCDate \"2026.12.15\"]\n[UTCTime \"19:00:43\"]\n[WhiteElo \"1901\"]\n[BlackElo \"1909\"]\n[WhiteRatingDiff \"+12\"]\n[BlackRatingDiff \"-6\"]\n[Variant \"Standard\"]\n[TimeControl \"600+0\"]\n[ECO \"A21\"]\n[Opening \"English Opening: King's English Variation, Reversed Sicilian\"]\n[Termination \"Normal\"]\n\n1. c4 { [%eval 0.11] } 1... e5 { [%eval 0.14] } 2. Nc3 { [%eval 0.13] } 2... Bc5 { [%eval 0.43] } 3. g3 { [%eval 0.21] } 3... Nc6 { [%eval 0.26] } 4. Nf3 { [%eval 0.19] } 4... d6 { [%eval 0.23] } 5. Bg2 { [%eval 0.23] } 5... Nge7 { [%eval 0.45] } 6. d3 { [%eval 0.26] } 6... O-O { [%eval 0.36] } 7. O-O { [%eval 0.25] } 7... Ng6 { [%eval 0.53] } 8. a3 { [%eval 0.37] } 8... a5 { [%eval 0.6] } 9. Rb1 { [%eval 0.21] } 9... f5 { [%eval 0.37] } 10. Ne1 { [%eval -0.19] } 10... f4 { [%eval -0.04] } 11. Nc2 { [%eval -0.36] } 11... fxg3 { [%eval 0.16] } 12. hxg3 { [%eval 0.14] } 12... h5 { [%eval 1.44] } 13. Bd5+ { [%eval 0.98] } 13... Kh7 { [%eval 1.86] } 14. Kg2 { [%eval 0.8] } 14... h4 { [%eval 7.24] } 15. Be3 { [%eval -0.6] } 15... h3+ { [%eval 1.53] } 16. Kh2 { [%eval 1.41] } 16... Nd4 { [%eval 5.1] } 17. Bxd4 { [%eval 4.88] } 17... exd4 { [%eval 5.06] } 18. e4 { [%eval -1.34] } 18... Qg5 { [%eval -1.32] } 19. f4 { [%eval -1.21] } 19... Nxf4 { [%eval -0.64] } 20. Rxf4 { [%eval -5.56] } 20... Rxf4 { [%eval -5.43] } 21. Qd2 { [%eval -5.21] } 21... dxc3 { [%eval -2.8] } 22. Qxf4 { [%eval -2.5] } 22... Qxf4 { [%eval -0.13] } 23. gxf4 { [%eval -0.09] } 23... cxb2 { [%eval -0.16] } 24. d4 { [%eval -0.3] } 24... Bb6 { [%eval 0.0] } 25. Rxb2 { [%eval -0.04] } 25... Kg6 { [%eval 0.4] } 26. e5 { [%eval 0.08] } 26... Kf5 { [%eval 0.34] } 27. exd6 { [%eval -0.05] } 27... cxd6 { [%eval 4.6] } 28. Rxb6 { [%eval 4.58] } 28... Kxf4 { [%eval 4.51] } 29. Rxd6 { [%eval 0.0] } 29... g5 { [%eval 7.49] } 30. Rf6+ { [%eval 7.29] } 30... Kg4 { [%eval #2] } 31. Bf3+ { [%eval #1] } 31... Kh4 { [%eval #1] } 32. Rh6# { [%eval #0] } 1-0",
+    "lichessAnalysis": [
+      {
+        "ply": 1,
+        "san": "c4",
+        "cp": 11
+      },
+      {
+        "ply": 2,
+        "san": "e5",
+        "cp": 14
+      },
+      {
+        "ply": 3,
+        "san": "Nc3",
+        "cp": 13
+      },
+      {
+        "ply": 4,
+        "san": "Bc5",
+        "cp": 43
+      },
+      {
+        "ply": 5,
+        "san": "g3",
+        "cp": 21
+      },
+      {
+        "ply": 6,
+        "san": "Nc6",
+        "cp": 26
+      },
+      {
+        "ply": 7,
+        "san": "Nf3",
+        "cp": 19
+      },
+      {
+        "ply": 8,
+        "san": "d6",
+        "cp": 23
+      },
+      {
+        "ply": 9,
+        "san": "Bg2",
+        "cp": 23
+      },
+      {
+        "ply": 10,
+        "san": "Nge7",
+        "cp": 45
+      },
+      {
+        "ply": 11,
+        "san": "d3",
+        "cp": 26
+      },
+      {
+        "ply": 12,
+        "san": "O-O",
+        "cp": 36
+      },
+      {
+        "ply": 13,
+        "san": "O-O",
+        "cp": 25
+      },
+      {
+        "ply": 14,
+        "san": "Ng6",
+        "cp": 53
+      },
+      {
+        "ply": 15,
+        "san": "a3",
+        "cp": 37
+      },
+      {
+        "ply": 16,
+        "san": "a5",
+        "cp": 60
+      },
+      {
+        "ply": 17,
+        "san": "Rb1",
+        "cp": 21
+      },
+      {
+        "ply": 18,
+        "san": "f5",
+        "cp": 37
+      },
+      {
+        "ply": 19,
+        "san": "Ne1",
+        "cp": -19,
+        "best": "e2e3",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 20,
+        "san": "f4",
+        "cp": -4
+      },
+      {
+        "ply": 21,
+        "san": "Nc2",
+        "cp": -36
+      },
+      {
+        "ply": 22,
+        "san": "fxg3",
+        "cp": 16
+      },
+      {
+        "ply": 23,
+        "san": "hxg3",
+        "cp": 14
+      },
+      {
+        "ply": 24,
+        "san": "h5",
+        "cp": 144,
+        "best": "g6h4",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 25,
+        "san": "Bd5+",
+        "cp": 98
+      },
+      {
+        "ply": 26,
+        "san": "Kh7",
+        "cp": 186,
+        "best": "g8h8",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 27,
+        "san": "Kg2",
+        "cp": 80,
+        "best": "c3e4",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 28,
+        "san": "h4",
+        "cp": 724,
+        "best": "d8d7",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 29,
+        "san": "Be3",
+        "cp": -60,
+        "best": "e2e4",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 30,
+        "san": "h3+",
+        "cp": 153,
+        "best": "c5e3",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 31,
+        "san": "Kh2",
+        "cp": 141
+      },
+      {
+        "ply": 32,
+        "san": "Nd4",
+        "cp": 510,
+        "best": "c5e3",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 33,
+        "san": "Bxd4",
+        "cp": 488
+      },
+      {
+        "ply": 34,
+        "san": "exd4",
+        "cp": 506
+      },
+      {
+        "ply": 35,
+        "san": "e4",
+        "cp": -134,
+        "best": "e2e3",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 36,
+        "san": "Qg5",
+        "cp": -132
+      },
+      {
+        "ply": 37,
+        "san": "f4",
+        "cp": -121
+      },
+      {
+        "ply": 38,
+        "san": "Nxf4",
+        "cp": -64
+      },
+      {
+        "ply": 39,
+        "san": "Rxf4",
+        "cp": -556,
+        "best": "d1d2",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 40,
+        "san": "Rxf4",
+        "cp": -543
+      },
+      {
+        "ply": 41,
+        "san": "Qd2",
+        "cp": -521
+      },
+      {
+        "ply": 42,
+        "san": "dxc3",
+        "cp": -280,
+        "best": "f4g4",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 43,
+        "san": "Qxf4",
+        "cp": -250
+      },
+      {
+        "ply": 44,
+        "san": "Qxf4",
+        "cp": -13,
+        "best": "g5g4",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 45,
+        "san": "gxf4",
+        "cp": -9
+      },
+      {
+        "ply": 46,
+        "san": "cxb2",
+        "cp": -16
+      },
+      {
+        "ply": 47,
+        "san": "d4",
+        "cp": -30
+      },
+      {
+        "ply": 48,
+        "san": "Bb6",
+        "cp": 0
+      },
+      {
+        "ply": 49,
+        "san": "Rxb2",
+        "cp": -4
+      },
+      {
+        "ply": 50,
+        "san": "Kg6",
+        "cp": 40
+      },
+      {
+        "ply": 51,
+        "san": "e5",
+        "cp": 8
+      },
+      {
+        "ply": 52,
+        "san": "Kf5",
+        "cp": 34
+      },
+      {
+        "ply": 53,
+        "san": "exd6",
+        "cp": -5
+      },
+      {
+        "ply": 54,
+        "san": "cxd6",
+        "cp": 460,
+        "best": "f5f4",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 55,
+        "san": "Rxb6",
+        "cp": 458
+      },
+      {
+        "ply": 56,
+        "san": "Kxf4",
+        "cp": 451
+      },
+      {
+        "ply": 57,
+        "san": "Rxd6",
+        "cp": 0,
+        "best": "b6b1",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 58,
+        "san": "g5",
+        "cp": 749,
+        "best": "c8f5",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 59,
+        "san": "Rf6+",
+        "cp": 729
+      },
+      {
+        "ply": 60,
+        "san": "Kg4",
+        "mate": 2,
+        "best": "c8f5",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 61,
+        "san": "Bf3+",
+        "mate": 1
+      },
+      {
+        "ply": 62,
+        "san": "Kh4",
+        "mate": 1
+      },
+      {
+        "ply": 63,
+        "san": "Rh6#",
+        "mate": 0
+      }
+    ],
+    "checkpoints": [
+      {
+        "ply": 28,
+        "san": "h4",
+        "expectedOneOf": [
+          "blunder"
+        ],
+        "note": "Blunders +7.24"
+      },
+      {
+        "ply": 29,
+        "san": "Be3",
+        "expectedOneOf": [
+          "miss"
+        ],
+        "bestUci": "e2e4",
+        "note": "Misses winning tactical punishment, returning to -0.60"
+      },
+      {
+        "ply": 57,
+        "san": "Rxd6",
+        "expectedOneOf": [
+          "miss"
+        ],
+        "bestUci": "b6b1",
+        "note": "Misses winning Rb1, dropping to 0.00"
+      }
+    ]
+  },
+  {
+    "id": "lichess-MixtK7Fa",
+    "source": "https://lichess.org/MixtK7Fa",
+    "license": "CC0-1.0",
+    "ratings": {
+      "white": 1276,
+      "black": 1288
+    },
+    "speed": "rapid",
+    "status": "resign",
+    "winner": "white",
+    "lichessSummary": {
+      "white": {
+        "inaccuracy": 3,
+        "mistake": 1,
+        "blunder": 1,
+        "acpl": 34,
+        "accuracy": 87,
+        "phases": {
+          "opening": 89,
+          "middlegame": 83
+        }
+      },
+      "black": {
+        "inaccuracy": 1,
+        "mistake": 2,
+        "blunder": 2,
+        "acpl": 65,
+        "accuracy": 73,
+        "phases": {
+          "opening": 92,
+          "middlegame": 70
+        }
+      }
+    },
+    "pgn": "[Event \"\u22641300 Rapid Arena\"]\n[Site \"https://lichess.org/game/MixtK7Fa\"]\n[Date \"2026.12.15\"]\n[Round \"-\"]\n[White \"taha0330\"]\n[Black \"Klaus_Schwabe\"]\n[Result \"1-0\"]\n[GameId \"MixtK7Fa\"]\n[UTCDate \"2026.12.15\"]\n[UTCTime \"19:09:55\"]\n[WhiteElo \"1276\"]\n[BlackElo \"1288\"]\n[WhiteRatingDiff \"+18\"]\n[BlackRatingDiff \"-9\"]\n[Variant \"Standard\"]\n[TimeControl \"600+0\"]\n[ECO \"B30\"]\n[Opening \"Sicilian Defense: Old Sicilian\"]\n[Termination \"Normal\"]\n\n1. e4 { [%eval 0.18] } 1... c5 { [%eval 0.32] } 2. Nf3 { [%eval 0.2] } 2... Nc6 { [%eval 0.3] } 3. c3 { [%eval 0.0] } 3... e5 { [%eval 0.37] } 4. Bb5 { [%eval 0.16] } 4... Nf6 { [%eval 0.47] } 5. Bxc6 { [%eval -0.23] } 5... bxc6 { [%eval 0.0] } 6. Nxe5 { [%eval 0.0] } 6... Bd6 { [%eval 0.12] } 7. Ng4 { [%eval -0.28] } 7... O-O { [%eval -0.17] } 8. Nxf6+ { [%eval -0.28] } 8... Qxf6 { [%eval -0.22] } 9. h3 { [%eval -1.31] } 9... Qe5 { [%eval 0.03] } 10. d4 { [%eval -2.89] } 10... cxd4 { [%eval -0.05] } 11. Qxd4 { [%eval -0.08] } 11... Qe6 { [%eval -0.09] } 12. O-O { [%eval -0.03] } 12... Ba6 { [%eval 0.22] } 13. Re1 { [%eval 0.15] } 13... c5 { [%eval 0.2] } 14. Qa4 { [%eval -0.04] } 14... Bc7 { [%eval 0.2] } 15. b3 { [%eval -0.48] } 15... Qd6 { [%eval 0.46] } 16. g3 { [%eval -0.83] } 16... Bb7 { [%eval 0.32] } 17. Bf4 { [%eval 0.44] } 17... Qc6 { [%eval 6.07] } 18. Qxc6 { [%eval 5.93] } 18... dxc6 { [%eval 6.28] } 19. Bxc7 { [%eval 6.47] } 19... Rac8 { [%eval 6.64] } 20. Bd6 { [%eval 6.66] } 20... Rfd8 { [%eval 6.52] } 21. Bxc5 { [%eval 6.6] } 21... h6 { [%eval 6.8] } 22. Bxa7 { [%eval 6.73] } 22... c5 { [%eval 6.69] } 23. c4 { [%eval 6.56] } 23... Re8 { [%eval 7.38] } 24. Nc3 { [%eval 7.0] } 24... Ra8 { [%eval 8.07] } 25. Bxc5 { [%eval 8.11] } 25... Rac8 { [%eval 8.38] } 26. Bb6 { [%eval 7.94] } 26... Rc6 { [%eval 8.0] } 27. Ba7 { [%eval 8.22] } 27... Rd6 { [%eval 7.77] } 28. Nb5 { [%eval 7.32] } 28... Rde6 { [%eval 8.7] } 29. Nc7 { [%eval 8.64] } 1-0",
+    "lichessAnalysis": [
+      {
+        "ply": 1,
+        "san": "e4",
+        "cp": 18
+      },
+      {
+        "ply": 2,
+        "san": "c5",
+        "cp": 32
+      },
+      {
+        "ply": 3,
+        "san": "Nf3",
+        "cp": 20
+      },
+      {
+        "ply": 4,
+        "san": "Nc6",
+        "cp": 30
+      },
+      {
+        "ply": 5,
+        "san": "c3",
+        "cp": 0
+      },
+      {
+        "ply": 6,
+        "san": "e5",
+        "cp": 37
+      },
+      {
+        "ply": 7,
+        "san": "Bb5",
+        "cp": 16
+      },
+      {
+        "ply": 8,
+        "san": "Nf6",
+        "cp": 47
+      },
+      {
+        "ply": 9,
+        "san": "Bxc6",
+        "cp": -23,
+        "best": "e1h1",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 10,
+        "san": "bxc6",
+        "cp": 0
+      },
+      {
+        "ply": 11,
+        "san": "Nxe5",
+        "cp": 0
+      },
+      {
+        "ply": 12,
+        "san": "Bd6",
+        "cp": 12
+      },
+      {
+        "ply": 13,
+        "san": "Ng4",
+        "cp": -28
+      },
+      {
+        "ply": 14,
+        "san": "O-O",
+        "cp": -17
+      },
+      {
+        "ply": 15,
+        "san": "Nxf6+",
+        "cp": -28
+      },
+      {
+        "ply": 16,
+        "san": "Qxf6",
+        "cp": -22
+      },
+      {
+        "ply": 17,
+        "san": "h3",
+        "cp": -131,
+        "best": "d2d3",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 18,
+        "san": "Qe5",
+        "cp": 3,
+        "best": "d6c7",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 19,
+        "san": "d4",
+        "cp": -289,
+        "best": "d2d3",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 20,
+        "san": "cxd4",
+        "cp": -5,
+        "best": "e5e4",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 21,
+        "san": "Qxd4",
+        "cp": -8
+      },
+      {
+        "ply": 22,
+        "san": "Qe6",
+        "cp": -9
+      },
+      {
+        "ply": 23,
+        "san": "O-O",
+        "cp": -3
+      },
+      {
+        "ply": 24,
+        "san": "Ba6",
+        "cp": 22
+      },
+      {
+        "ply": 25,
+        "san": "Re1",
+        "cp": 15
+      },
+      {
+        "ply": 26,
+        "san": "c5",
+        "cp": 20
+      },
+      {
+        "ply": 27,
+        "san": "Qa4",
+        "cp": -4
+      },
+      {
+        "ply": 28,
+        "san": "Bc7",
+        "cp": 20
+      },
+      {
+        "ply": 29,
+        "san": "b3",
+        "cp": -48,
+        "best": "b1d2",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 30,
+        "san": "Qd6",
+        "cp": 46,
+        "best": "f7f5",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 31,
+        "san": "g3",
+        "cp": -83,
+        "best": "e4e5",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 32,
+        "san": "Bb7",
+        "cp": 32,
+        "best": "d6e6",
+        "lichessJudgment": "Mistake"
+      },
+      {
+        "ply": 33,
+        "san": "Bf4",
+        "cp": 44
+      },
+      {
+        "ply": 34,
+        "san": "Qc6",
+        "cp": 607,
+        "best": "d6b6",
+        "lichessJudgment": "Blunder"
+      },
+      {
+        "ply": 35,
+        "san": "Qxc6",
+        "cp": 593
+      },
+      {
+        "ply": 36,
+        "san": "dxc6",
+        "cp": 628
+      },
+      {
+        "ply": 37,
+        "san": "Bxc7",
+        "cp": 647
+      },
+      {
+        "ply": 38,
+        "san": "Rac8",
+        "cp": 664
+      },
+      {
+        "ply": 39,
+        "san": "Bd6",
+        "cp": 666
+      },
+      {
+        "ply": 40,
+        "san": "Rfd8",
+        "cp": 652
+      },
+      {
+        "ply": 41,
+        "san": "Bxc5",
+        "cp": 660
+      },
+      {
+        "ply": 42,
+        "san": "h6",
+        "cp": 680
+      },
+      {
+        "ply": 43,
+        "san": "Bxa7",
+        "cp": 673
+      },
+      {
+        "ply": 44,
+        "san": "c5",
+        "cp": 669
+      },
+      {
+        "ply": 45,
+        "san": "c4",
+        "cp": 656
+      },
+      {
+        "ply": 46,
+        "san": "Re8",
+        "cp": 738
+      },
+      {
+        "ply": 47,
+        "san": "Nc3",
+        "cp": 700
+      },
+      {
+        "ply": 48,
+        "san": "Ra8",
+        "cp": 807
+      },
+      {
+        "ply": 49,
+        "san": "Bxc5",
+        "cp": 811
+      },
+      {
+        "ply": 50,
+        "san": "Rac8",
+        "cp": 838
+      },
+      {
+        "ply": 51,
+        "san": "Bb6",
+        "cp": 794
+      },
+      {
+        "ply": 52,
+        "san": "Rc6",
+        "cp": 800
+      },
+      {
+        "ply": 53,
+        "san": "Ba7",
+        "cp": 822
+      },
+      {
+        "ply": 54,
+        "san": "Rd6",
+        "cp": 777
+      },
+      {
+        "ply": 55,
+        "san": "Nb5",
+        "cp": 732
+      },
+      {
+        "ply": 56,
+        "san": "Rde6",
+        "cp": 870
+      },
+      {
+        "ply": 57,
+        "san": "Nc7",
+        "cp": 864
+      }
+    ],
+    "checkpoints": [
+      {
+        "ply": 19,
+        "san": "d4",
+        "expectedOneOf": [
+          "blunder"
+        ],
+        "note": "Blunders -2.89 tactic"
+      },
+      {
+        "ply": 20,
+        "san": "cxd4",
+        "expectedOneOf": [
+          "miss"
+        ],
+        "bestUci": "e5e4",
+        "note": "Misses Qe4 winning fork/pin, returning to -0.05 (Miss)"
+      },
+      {
+        "ply": 34,
+        "san": "Qc6",
+        "expectedOneOf": [
+          "blunder"
+        ],
+        "note": "True blunder allowing +6.07 tactic"
+      }
+    ]
+  },
+  {
+    "id": "lichess-kAXtHQPF",
+    "source": "https://lichess.org/kAXtHQPF",
+    "license": "CC0-1.0",
+    "ratings": {
+      "white": 1986,
+      "black": 1983
+    },
+    "speed": "rapid",
+    "status": "outoftime",
+    "winner": "white",
+    "lichessSummary": {
+      "white": {
+        "inaccuracy": 2,
+        "mistake": 0,
+        "blunder": 0,
+        "acpl": 22,
+        "accuracy": 88,
+        "phases": {
+          "opening": 90,
+          "middlegame": 84
+        }
+      },
+      "black": {
+        "inaccuracy": 0,
+        "mistake": 0,
+        "blunder": 0,
+        "acpl": 12,
+        "accuracy": 96,
+        "phases": {
+          "opening": 94,
+          "middlegame": 97
+        }
+      }
+    },
+    "pgn": "[Event \"Daily Rapid Arena\"]\n[Site \"https://lichess.org/game/kAXtHQPF\"]\n[Date \"2026.12.15\"]\n[Round \"-\"]\n[White \"keria24\"]\n[Black \"ponzi\"]\n[Result \"1-0\"]\n[GameId \"kAXtHQPF\"]\n[UTCDate \"2026.12.15\"]\n[UTCTime \"19:07:13\"]\n[WhiteElo \"1986\"]\n[BlackElo \"1983\"]\n[WhiteRatingDiff \"+7\"]\n[BlackRatingDiff \"-6\"]\n[WhiteBerserk \"true\"]\n[BlackBerserk \"true\"]\n[Variant \"Standard\"]\n[TimeControl \"600+0\"]\n[ECO \"D00\"]\n[Opening \"Queen's Pawn Game: Accelerated London System, Steinitz Countergambit\"]\n[Termination \"Time forfeit\"]\n\n1. d4 { [%eval 0.15] } 1... d5 { [%eval 0.27] } 2. Bf4 { [%eval 0.0] } 2... c5 { [%eval 0.06] } 3. e3 { [%eval 0.0] } 3... Nc6 { [%eval 0.05] } 4. c3 { [%eval 0.0] } 4... Qb6 { [%eval 0.0] } 5. Qb3 { [%eval -0.07] } 5... c4 { [%eval 0.0] } 6. Qc2 { [%eval 0.02] } 6... g6 { [%eval 0.42] } 7. Nd2 { [%eval 0.41] } 7... Bf5 { [%eval 0.69] } 8. Qc1 { [%eval 0.09] } 8... Nf6 { [%eval 0.15] } 9. Ngf3 { [%eval -0.36] } 9... Nh5 { [%eval -0.3] } 10. Bg5 { [%eval -0.72] } 10... h6 { [%eval -0.42] } 11. Bh4 { [%eval -0.68] } 11... g5 { [%eval -0.52] } 12. Bg3 { [%eval -0.57] } 12... Nxg3 { [%eval -0.64] } 13. hxg3 { [%eval -0.46] } 13... Bg7 { [%eval -0.29] } 14. Be2 { [%eval -0.36] } 14... e6 { [%eval -0.29] } 15. b4 { [%eval -1.35] } 15... Ne7 { [%eval -1.36] } 16. a4 { [%eval -1.38] } 1-0",
+    "lichessAnalysis": [
+      {
+        "ply": 1,
+        "san": "d4",
+        "cp": 15
+      },
+      {
+        "ply": 2,
+        "san": "d5",
+        "cp": 27
+      },
+      {
+        "ply": 3,
+        "san": "Bf4",
+        "cp": 0
+      },
+      {
+        "ply": 4,
+        "san": "c5",
+        "cp": 6
+      },
+      {
+        "ply": 5,
+        "san": "e3",
+        "cp": 0
+      },
+      {
+        "ply": 6,
+        "san": "Nc6",
+        "cp": 5
+      },
+      {
+        "ply": 7,
+        "san": "c3",
+        "cp": 0
+      },
+      {
+        "ply": 8,
+        "san": "Qb6",
+        "cp": 0
+      },
+      {
+        "ply": 9,
+        "san": "Qb3",
+        "cp": -7
+      },
+      {
+        "ply": 10,
+        "san": "c4",
+        "cp": 0
+      },
+      {
+        "ply": 11,
+        "san": "Qc2",
+        "cp": 2
+      },
+      {
+        "ply": 12,
+        "san": "g6",
+        "cp": 42
+      },
+      {
+        "ply": 13,
+        "san": "Nd2",
+        "cp": 41
+      },
+      {
+        "ply": 14,
+        "san": "Bf5",
+        "cp": 69
+      },
+      {
+        "ply": 15,
+        "san": "Qc1",
+        "cp": 9,
+        "best": "e3e4",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 16,
+        "san": "Nf6",
+        "cp": 15
+      },
+      {
+        "ply": 17,
+        "san": "Ngf3",
+        "cp": -36
+      },
+      {
+        "ply": 18,
+        "san": "Nh5",
+        "cp": -30
+      },
+      {
+        "ply": 19,
+        "san": "Bg5",
+        "cp": -72
+      },
+      {
+        "ply": 20,
+        "san": "h6",
+        "cp": -42
+      },
+      {
+        "ply": 21,
+        "san": "Bh4",
+        "cp": -68
+      },
+      {
+        "ply": 22,
+        "san": "g5",
+        "cp": -52
+      },
+      {
+        "ply": 23,
+        "san": "Bg3",
+        "cp": -57
+      },
+      {
+        "ply": 24,
+        "san": "Nxg3",
+        "cp": -64
+      },
+      {
+        "ply": 25,
+        "san": "hxg3",
+        "cp": -46
+      },
+      {
+        "ply": 26,
+        "san": "Bg7",
+        "cp": -29
+      },
+      {
+        "ply": 27,
+        "san": "Be2",
+        "cp": -36
+      },
+      {
+        "ply": 28,
+        "san": "e6",
+        "cp": -29
+      },
+      {
+        "ply": 29,
+        "san": "b4",
+        "cp": -135,
+        "best": "b2b3",
+        "lichessJudgment": "Inaccuracy"
+      },
+      {
+        "ply": 30,
+        "san": "Ne7",
+        "cp": -136
+      },
+      {
+        "ply": 31,
+        "san": "a4",
+        "cp": -138
+      }
+    ],
+    "checkpoints": [
+      {
+        "ply": 15,
+        "san": "Qc1",
+        "expectedOneOf": [
+          "good",
+          "inaccuracy",
+          "excellent"
+        ],
+        "note": "Clean 1980-Elo rapid game control: zero Blunders/Brilliants"
+      }
+    ]
+  }
+]
