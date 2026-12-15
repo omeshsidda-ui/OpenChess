@@ -104,12 +104,15 @@ export function LichessSettingsPanel({
           </div>
 
           <div className="lichess-rating-badges" aria-label="Lichess ratings">
-            {RATING_CATEGORIES.map(({ key, label }) => {
+            {RATING_CATEGORIES.map(({ key, label, Icon }) => {
               const perf = account.ratings?.[key];
               const prog = formatProg(perf?.prog);
               return (
-                <div className="lichess-rating-badge" key={key}>
-                  <span>{label}</span>
+                <div className="lichess-rating-badge" data-perf={key} key={key}>
+                  <span className="lichess-badge-label">
+                    <Icon size={13} aria-hidden="true" />
+                    <span>{label}</span>
+                  </span>
                   <strong>
                     {formatRating(perf)}
                     {prog && (
@@ -127,6 +130,7 @@ export function LichessSettingsPanel({
             <span>Auto-sync recent games</span>
             <input
               type="checkbox"
+              role="switch"
               checked={account.autoSync}
               onChange={(event) => account.setAutoSync(event.target.checked)}
             />
@@ -206,6 +210,9 @@ export function LichessHomeHeader({
       >
         <div className="lichess-home-strip-top">
           <div className="lichess-user-identity">
+            <span className="lichess-home-avatar" aria-hidden="true">
+              <Piece color="w" type="p" />
+            </span>
             {profile.title && (
               <span className="lichess-title-tag">{profile.title}</span>
             )}
@@ -234,7 +241,11 @@ export function LichessHomeHeader({
             const perf = ratings?.[key];
             const prog = formatProg(perf?.prog);
             return (
-              <div className="lichess-home-rating-card" key={key}>
+              <div
+                className="lichess-home-rating-card"
+                data-perf={key}
+                key={key}
+              >
                 <span className="lichess-home-rating-label">
                   <Icon size={13} aria-hidden="true" />
                   <span>{label}</span>
@@ -307,6 +318,9 @@ export function MobileLichessHomeHeader({
       >
         <div className="lichess-home-strip-top">
           <div className="lichess-user-identity">
+            <span className="lichess-home-avatar" aria-hidden="true">
+              <Piece color="w" type="p" />
+            </span>
             {profile.title && (
               <span className="lichess-title-tag">{profile.title}</span>
             )}

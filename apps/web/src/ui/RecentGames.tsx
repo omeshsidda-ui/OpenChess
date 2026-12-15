@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronRight, RefreshCw, Timer, Zap } from 'lucide-react';
 import type { ImportedGame, Provider } from '../data';
 import { playerColor, type RecentGames } from '../useRecentGames';
 import './recent-games.css';
@@ -14,6 +14,22 @@ function timeControl(raw?: string) {
   const seconds = Number(match[1]);
   const base = seconds % 60 ? seconds + 's' : seconds / 60 + ' min';
   return Number(match[2]) ? base + ' + ' + match[2] + 's' : base;
+}
+
+function isFastTimeControl(raw?: string) {
+  const match = raw ? /^(\d+)/.exec(raw) : null;
+  return match ? Number(match[1]) < 600 : false;
+}
+
+function compactTimeControl(raw?: string) {
+  if (!raw) return '';
+  const match = /^(\d+)(?:\+(\d+))?$/.exec(raw);
+  if (!match) return raw;
+  const seconds = Number(match[1]);
+  const inc = Number(match[2] || 0);
+  if (seconds % 60) return inc ? `${seconds}s+${inc}` : `${seconds}s`;
+  const mins = seconds / 60;
+  return inc ? `${mins}+${inc}` : `${mins} min`;
 }
 
 export function RecentList({
@@ -49,7 +65,10 @@ export function RecentList({
     .slice(0, all ? 10 : 5);
   if (!feeds.length && !manageOnly) return null;
   return (
-    <section className="recent-list" aria-label="Recent games">
+    <section
+      className={`recent-list${reviewPill ? ' is-desktop' : ''}`}
+      aria-label="Recent games"
+    >
       <div className="recent-heading">
         <strong>{manageOnly ? 'Public usernames' : 'Recent games'}</strong>
         {!manageOnly && (
@@ -123,6 +142,16 @@ export function RecentList({
               ),
           )}
           <div className="recent-rows">
+            {reviewPill && entries.length > 0 && (
+              <div className="recent-table-head" aria-hidden="true">
+                <span></span>
+                <span>Players</span>
+                <span>Result</span>
+                <span>Accuracy</span>
+                <span>Date</span>
+                <span></span>
+              </div>
+            )}
             {entries.map(({ game, username, source }) => {
               const color = playerColor(game, username);
               const opponent = color === 'white' ? game.black : game.white;
@@ -135,6 +164,14 @@ export function RecentList({
                     : 'Loss';
               const stored = saved.find((item) => item.id === game.id);
               const accuracy = color && stored?.accuracy?.[color];
+              const TcIcon = isFastTimeControl(game.timeControl) ? Zap : Timer;
+              const tcLabel = compactTimeControl(game.timeControl);
+              const shortDate = game.playedAt
+                ? new Date(game.playedAt).toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                  })
+                : '';
               return (
                 <button
                   key={game.id}
@@ -148,34 +185,82 @@ export function RecentList({
                     }
                   }}
                 >
-                  <b data-result={result}>{result}</b>
-                  <span>
-                    <strong>
-                      {color
-                        ? 'vs ' + opponent
-                        : game.white + ' vs ' + game.black}
-                    </strong>
-                    <small>
-                      {[
-                        names[source],
-                        timeControl(game.timeControl),
-                        game.playedAt &&
-                          new Date(game.playedAt).toLocaleString(undefined, {
-                            month: 'short',
-                            day: 'numeric',
-                            hour: 'numeric',
-                            minute: '2-digit',
-                          }),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </small>
-                  </span>
-                  {accuracy != null && <small>{accuracy.toFixed(1)}%</small>}
                   {reviewPill ? (
-                    <span className="desktop-review-pill">Review</span>
+                    <>
+                      <span className="recent-tc">
+                        <TcIcon size={15} aria-hidden="true" />
+                        <span>{tcLabel || names[source]}</span>
+                      </span>
+                      <b data-result={result}>{result}</b>
+                      <span className="recent-players">
+                        <span
+                          className={`recent-player-line${color === 'white' ? ' is-self' : ''}`}
+                        >
+                          <span
+                            className="recent-sq is-white"
+                            aria-hidden="true"
+                          />
+                          <strong>{game.white}</strong>
+                        </span>
+                        <span
+                          className={`recent-player-line${color === 'black' ? ' is-self' : ''}`}
+                        >
+                          <span
+                            className="recent-sq is-black"
+                            aria-hidden="true"
+                          />
+                          <strong>{game.black}</strong>
+                        </span>
+                      </span>
+                      <span className="recent-acc-col">
+                        {accuracy != null ? (
+                          <strong className="recent-acc">
+                            {accuracy.toFixed(1)}%
+                          </strong>
+                        ) : (
+                          <span className="recent-acc-empty">—</span>
+                        )}
+                      </span>
+                      <span className="recent-date-col">
+                        <small className="recent-date">
+                          {shortDate || names[source]}
+                        </small>
+                      </span>
+                      <span className="desktop-review-pill">Review</span>
+                    </>
                   ) : (
-                    <ChevronRight size={16} />
+                    <>
+                      <b data-result={result}>{result}</b>
+                      <span>
+                        <strong>
+                          {color
+                            ? 'vs ' + opponent
+                            : game.white + ' vs ' + game.black}
+                        </strong>
+                        <small>
+                          {[
+                            names[source],
+                            timeControl(game.timeControl),
+                            game.playedAt &&
+                              new Date(game.playedAt).toLocaleString(
+                                undefined,
+                                {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  hour: 'numeric',
+                                  minute: '2-digit',
+                                },
+                              ),
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </small>
+                      </span>
+                      {accuracy != null && (
+                        <small>{accuracy.toFixed(1)}%</small>
+                      )}
+                      <ChevronRight size={16} />
+                    </>
                   )}
                 </button>
               );

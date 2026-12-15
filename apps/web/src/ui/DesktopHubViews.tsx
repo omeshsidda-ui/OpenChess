@@ -120,7 +120,7 @@ export function DesktopPlayHubView({
 }) {
   const hubChess = useMemo(() => new Chess(), []);
   return (
-    <main className="desktop-workspace">
+    <main className="desktop-workspace play-hub-workspace">
       <section className="board-column" aria-label="Chess board">
         <div className="player play-player">
           <span className="desktop-player-icon side-b" aria-hidden="true">

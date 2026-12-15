@@ -270,7 +270,18 @@ export function DesktopHome({
             )}
           </div>
           {homeSaved.length ? (
-            <div className="oc-game-group" role="region" aria-label="Saved games">
+            <div
+              className="oc-game-group desktop-history-group"
+              role="region"
+              aria-label="Saved games"
+            >
+              <div className="desktop-table-head" aria-hidden="true">
+                <span></span>
+                <span>Players</span>
+                <span>Result</span>
+                <span>Accuracy</span>
+                <span></span>
+              </div>
               {homeSaved.map((entry) => (
                 <div className="game-line" key={entry.id}>
                   <button onClick={() => onOpen(entry)}>
@@ -437,7 +448,18 @@ export function DesktopHistory({
       )}
 
       {filtered.length ? (
-        <div className="oc-game-group" role="region" aria-label="Saved games">
+        <div
+          className="oc-game-group desktop-history-group"
+          role="region"
+          aria-label="Saved games"
+        >
+          <div className="desktop-table-head" aria-hidden="true">
+            <span></span>
+            <span>Players</span>
+            <span>Result</span>
+            <span>Accuracy</span>
+            <span></span>
+          </div>
           {filtered.map((entry) => (
             <div className="game-line" key={entry.id}>
               <button onClick={() => onOpen(entry)}>

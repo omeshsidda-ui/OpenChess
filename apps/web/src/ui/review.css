@@ -1069,14 +1069,14 @@ footer span {
 .desktop-library {
   width: min(100%, 840px);
   margin: 0 auto;
-  padding: clamp(18px, 2.8vw, 32px) clamp(18px, 3vw, 32px);
+  padding: clamp(14px, 2vw, 22px) clamp(18px, 3vw, 28px);
   min-width: 0;
 }
 .desktop-home {
   width: min(100%, 840px);
   margin: 0 auto;
   display: grid;
-  gap: 18px;
+  gap: 9px;
 }
 .desktop-home-pill {
   padding: 4px 10px;
@@ -1089,20 +1089,20 @@ footer span {
 }
 .desktop-home-hero {
   display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 13px;
   align-items: stretch;
 }
 .desktop-home-actions-col {
   display: grid;
-  grid-template-rows: auto repeat(3, 1fr);
-  gap: 9px;
+  grid-template-rows: 48px repeat(3, 1fr);
+  gap: 8px;
 }
 .desktop-home-play-cta {
   width: 100%;
-  min-height: 50px;
-  border-radius: 12px;
-  font-size: 17px;
+  min-height: 48px;
+  border-radius: 11px;
+  font-size: 16px;
 }
 .desktop-home-action {
   display: flex;
@@ -1110,10 +1110,10 @@ footer span {
   justify-content: flex-start;
   gap: 10px;
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 11px;
   background: var(--raised);
   color: var(--ink);
   font-size: 14px;
@@ -1132,6 +1132,151 @@ footer span {
   .desktop-home-hero {
     grid-template-columns: 1fr;
   }
+}
+
+/* Signed-in Desktop Home Header, Resume Banner, Rating Strip & Preview Cards */
+@keyframes lichess-live-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 28%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--action) 8%, transparent);
+  }
+}
+.desktop-home .lichess-resume-banner {
+  min-height: 46px;
+  padding: 7px 12px 7px 14px;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--action) 14%, var(--surface)),
+    var(--surface) 65%
+  );
+  border: 1px solid color-mix(in srgb, var(--action) 42%, var(--line));
+  border-left: 3px solid var(--action-top);
+  box-shadow: 0 2px 8px #0002;
+}
+.desktop-home .lichess-resume-info {
+  gap: 10px;
+}
+.desktop-home .lichess-live-dot {
+  width: 8px;
+  height: 8px;
+  animation: lichess-live-pulse 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop-home .lichess-live-dot {
+    animation: none;
+  }
+}
+.desktop-home .lichess-resume-copy {
+  gap: 1px;
+}
+.desktop-home .lichess-resume-copy strong {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.desktop-home .lichess-resume-copy span {
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+.desktop-home .lichess-resume-banner .desktop-primary {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.desktop-home .lichess-home-strip {
+  padding: 9px 12px;
+  gap: 7px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px #0002;
+}
+.desktop-home .lichess-home-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink) 7%, var(--canvas));
+  border: 1px solid var(--line);
+  flex: none;
+  overflow: hidden;
+}
+.desktop-home .lichess-home-avatar .piece {
+  width: 26px;
+  height: 26px;
+  filter: none;
+}
+.desktop-home .lichess-home-ratings {
+  gap: 8px;
+}
+.desktop-home .lichess-home-rating-card {
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+.desktop-home .lichess-home-rating-value strong {
+  font-size: 17px;
+  font-weight: 900;
+}
+.desktop-home .lichess-home-rating-card[data-perf='rapid'] .lichess-home-rating-label svg,
+.desktop-settings .lichess-rating-badge[data-perf='rapid'] svg {
+  color: #81b64c;
+}
+.desktop-home .lichess-home-rating-card[data-perf='blitz'] .lichess-home-rating-label svg,
+.desktop-settings .lichess-rating-badge[data-perf='blitz'] svg {
+  color: #d69d22;
+}
+:root[data-theme='dark'] .desktop-home .lichess-home-rating-card[data-perf='blitz'] .lichess-home-rating-label svg,
+:root[data-theme='dark'] .desktop-settings .lichess-rating-badge[data-perf='blitz'] svg {
+  color: #f0c15c;
+}
+.desktop-home .lichess-home-rating-card[data-perf='classical'] .lichess-home-rating-label svg,
+.desktop-settings .lichess-rating-badge[data-perf='classical'] svg {
+  color: #e8912a;
+}
+.desktop-home .lichess-home-rating-card[data-perf='puzzle'] .lichess-home-rating-label svg,
+.desktop-settings .lichess-rating-badge[data-perf='puzzle'] svg {
+  color: #e87a24;
+}
+
+.desktop-home .desktop-preview-card {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 2px 8px #0002;
+}
+.desktop-home .desktop-preview-card:hover {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--action) 45%, var(--line));
+}
+.desktop-home .desktop-preview-card-board {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.desktop-home .desktop-preview-card-meta {
+  padding: 7px 10px 4px;
+}
+.desktop-home .desktop-preview-card-cta {
+  margin: auto 10px 8px;
+  width: calc(100% - 20px);
+  min-height: 31px;
+  border-radius: 9px;
+}
+.desktop-home .oc-sources.oc-sources-compact button {
+  height: 44px;
 }
 .desktop-history-heading {
   display: flex;
@@ -1201,12 +1346,13 @@ footer span {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin: 0;
 }
 .desktop-home-top h1 {
   margin: 0;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 920;
-  letter-spacing: -0.45px;
+  letter-spacing: -0.4px;
   line-height: 1.1;
 }
 .desktop-home-top .desktop-primary {
@@ -1220,16 +1366,16 @@ footer span {
   max-height: 196px;
 }
 .desktop-home h2 {
-  margin: 0 0 10px;
-  font-size: 17px;
+  margin: 0 0 8px;
+  font-size: 16px;
   font-weight: 830;
-  letter-spacing: -0.45px;
+  letter-spacing: -0.4px;
 }
 .desktop-section-heading {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .desktop-section-heading h2 {
   margin: 0;
@@ -1245,7 +1391,8 @@ footer span {
 .desktop-empty-note {
   margin: 0;
   padding: 16px 14px;
-  border-radius: 17px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink-muted);
   font-size: 14px;
@@ -1253,63 +1400,584 @@ footer span {
 }
 .desktop-library-list {
   display: grid;
-  gap: 20px;
+  gap: 15px;
 }
 .desktop-library-list .recent-list {
   margin: 0;
 }
+
+/* Desktop Recent Games & Game History Grouped Tables */
+.desktop-home .recent-list.is-desktop {
+  max-width: none;
+  margin: 0;
+}
+.desktop-home .recent-list.is-desktop .recent-heading {
+  margin-bottom: 8px;
+  gap: 6px;
+}
+.desktop-home .recent-list.is-desktop .recent-heading strong {
+  font-size: 16px;
+  font-weight: 830;
+  letter-spacing: -0.35px;
+  color: var(--ink);
+}
+.desktop-home .recent-list.is-desktop .recent-heading button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.desktop-home .recent-list.is-desktop .recent-heading button:hover {
+  background: var(--tint);
+}
+.desktop-home .recent-list.is-desktop .recent-heading button:last-child {
+  width: 34px;
+  padding: 0;
+}
+.desktop-home .recent-list.is-desktop .recent-tabs {
+  margin: 0 0 8px;
+  border-radius: 10px;
+}
+.desktop-home .recent-list.is-desktop .recent-tabs button {
+  min-height: 34px;
+  font-size: 13px;
+}
+.desktop-home .recent-list.is-desktop .recent-rows,
+.desktop-home .desktop-history-group {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 2px 6px #0002;
+  overflow: hidden;
+}
+.desktop-home .recent-table-head {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 68px 66px 70px 72px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--row-divider);
+  background: color-mix(in srgb, var(--ink) 2.5%, var(--surface));
+}
+.desktop-home .desktop-table-head {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 74px 86px 74px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--row-divider);
+  background: color-mix(in srgb, var(--ink) 2.5%, var(--surface));
+}
+.desktop-home .recent-table-head span:nth-child(3),
+.desktop-home .desktop-table-head span:nth-child(3) {
+  text-align: center;
+}
+.desktop-home .recent-table-head span:nth-child(4),
+.desktop-home .recent-table-head span:nth-child(5),
+.desktop-home .desktop-table-head span:nth-child(4) {
+  text-align: right;
+}
+.desktop-home .recent-list.is-desktop .recent-rows button {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 68px 66px 70px 72px;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 14px;
+  text-align: left;
+  width: 100%;
+  border-top: 0;
+}
+.desktop-home .recent-list.is-desktop .recent-rows button + button {
+  border-top: 1px solid var(--row-divider);
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-tc {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 760;
+  color: var(--ink-muted);
+  text-align: center;
+  line-height: 1.15;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-tc svg {
+  color: #81b64c;
+  flex: none;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-players {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-player-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-player-line strong {
+  font-size: 13.5px;
+  font-weight: 720;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-player-line.is-self strong {
+  font-weight: 850;
+  color: var(--ink);
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-sq {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  flex: none;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-sq.is-white {
+  background: #f5f4f0;
+  border-color: rgba(0, 0, 0, 0.24);
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-sq.is-black {
+  background: #2b2926;
+  border-color: rgba(0, 0, 0, 0.35);
+}
+:root[data-theme='dark'] .desktop-home .recent-list.is-desktop .recent-rows .recent-sq.is-black {
+  background: #615e59;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.desktop-home .recent-list.is-desktop .recent-rows b[data-result] {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: center;
+  min-width: 52px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 850;
+  text-align: center;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink-muted);
+}
+.desktop-home .recent-list.is-desktop .recent-rows b[data-result='Win'] {
+  background: color-mix(in srgb, #81b64c 20%, transparent);
+  color: var(--accent-ink);
+}
+.desktop-home .recent-list.is-desktop .recent-rows b[data-result='Loss'] {
+  background: color-mix(in srgb, var(--warning-ink) 18%, transparent);
+  color: var(--warning-ink);
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-acc-col {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-acc {
+  font-size: 13px;
+  font-weight: 850;
+  color: var(--accent-ink);
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-acc-empty {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  opacity: 0.6;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-date-col {
+  grid-column: 5;
+  grid-row: 1;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .recent-date {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 680;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.desktop-home .recent-list.is-desktop .recent-rows .desktop-review-pill {
+  grid-column: 6;
+  grid-row: 1;
+  justify-self: end;
+}
+.desktop-home .recent-list.is-desktop .recent-rows button:hover .desktop-review-pill {
+  background: var(--tint);
+  color: var(--accent-ink);
+}
+
+.desktop-home .desktop-history-group .game-line {
+  min-height: 54px;
+  padding: 0;
+}
+.desktop-home .desktop-history-group .game-line + .game-line:before {
+  inset: 0 0 auto 0;
+}
+.desktop-home .desktop-history-group .game-line:hover {
+  background: var(--tint);
+}
+.desktop-home .desktop-history-group .game-line button:first-child {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 74px 86px 74px;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 7px 14px;
+}
+.desktop-home .desktop-history-group .game-line button:first-child > svg {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  color: #81b64c;
+}
+.desktop-home .desktop-history-group .players.matchup {
+  grid-column: 2;
+  grid-row: 1;
+  gap: 3px;
+}
+.desktop-home .desktop-history-group .players.matchup strong {
+  font-size: 13.5px;
+}
+.desktop-home .desktop-history-group .score {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: center;
+  min-width: 52px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.desktop-home .desktop-history-group .game-accuracy {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.desktop-home .desktop-history-group .desktop-review-pill {
+  grid-column: 5;
+  grid-row: 1;
+  justify-self: end;
+}
+@media (max-width: 720px) {
+  .desktop-home .recent-table-head,
+  .desktop-home .desktop-table-head,
+  .desktop-home .recent-list.is-desktop .recent-rows button,
+  .desktop-home .desktop-history-group .game-line button:first-child {
+    grid-template-columns: 56px minmax(0, 1fr) 58px 66px 66px;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+}
+
+/* Desktop Settings Modal */
 .desktop-settings {
-  width: min(calc(100% - 28px), 460px);
-  max-height: calc(100dvh - 32px);
+  width: min(calc(100% - 32px), 620px);
+  max-height: min(calc(100dvh - 28px), 740px);
   padding: 0;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: 0 12px 48px #0006;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
 }
 .desktop-settings::backdrop {
   background: #0009;
 }
 .desktop-settings-body {
-  padding: 18px;
+  max-height: min(calc(100dvh - 28px), 740px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 14px;
+  display: grid;
+  gap: 9px;
+  align-content: start;
 }
 .desktop-settings header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -20px;
+  padding: 10px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 .desktop-settings h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 900;
+  letter-spacing: -0.3px;
 }
 .desktop-settings button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 5px 12px;
-  border: 0;
-  border-radius: 10px;
+  min-height: 36px;
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
   background: var(--raised);
   color: var(--ink);
   font-size: 13px;
   font-weight: 800;
-  box-shadow: inset 0 1px 0 var(--line), 0 2px #0002;
+  box-shadow: none;
 }
 .desktop-settings button:hover {
   background: var(--tint);
 }
+.desktop-settings input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 20%, var(--surface));
+  cursor: pointer;
+  flex: none;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.desktop-settings input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 150ms ease;
+}
+.desktop-settings input[type='checkbox']:checked {
+  background: #81b64c;
+  border-color: #6b9e39;
+}
+.desktop-settings input[type='checkbox']:checked::before {
+  transform: translateX(18px);
+}
+.desktop-settings input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .desktop-settings-options {
   display: grid;
-  justify-items: start;
+  justify-items: stretch;
+  gap: 0;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.desktop-settings-options > * + * {
+  border-top: 1px solid var(--row-divider);
+}
+.desktop-settings-options > button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 38px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 760;
+}
+.desktop-settings-options > [data-board-sounds-toggle]::after {
+  content: 'Off';
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 850;
+  background: color-mix(in srgb, var(--ink) 10%, var(--surface));
+  color: var(--ink-muted);
+}
+.desktop-settings-options > [data-board-sounds-toggle][aria-pressed='true']::after {
+  content: 'On';
+  background: color-mix(in srgb, #81b64c 22%, var(--surface));
+  color: var(--accent-ink);
+}
+.desktop-settings .review-strength {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 12px;
+  font-size: 13.5px;
+  font-weight: 760;
+  color: var(--ink);
+}
+.desktop-settings .review-strength select {
+  min-height: 28px;
+  padding: 2px 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 760;
+  background: var(--surface);
+}
+.desktop-settings .coach-settings {
+  padding: 0;
+  width: 100%;
+}
+.desktop-settings .coach-settings summary {
+  min-height: 38px;
+  padding: 0 12px;
+  line-height: 38px;
+  font-size: 13.5px;
+  font-weight: 760;
+}
+.desktop-settings .coach-settings summary:hover {
+  background: var(--tint);
+}
+.desktop-settings .coach-settings label {
+  padding: 5px 12px 5px 20px;
+  min-height: 38px;
+  border-top: 1px solid var(--row-divider);
+  font-size: 13px;
+  font-weight: 720;
+}
+.desktop-settings .coach-settings select {
+  min-height: 28px;
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+.desktop-settings .coach-settings small {
+  padding: 4px 12px 8px 20px;
+  color: var(--ink-muted);
+}
+.desktop-settings .layer-options {
+  display: grid;
+  gap: 0;
+  width: 100%;
+}
+.desktop-settings .layer-options label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  min-height: 38px;
+  padding: 4px 12px;
+  font-size: 13.5px;
+  font-weight: 760;
+  color: var(--ink);
+}
+.desktop-settings .layer-options label + label {
+  border-top: 1px solid var(--row-divider);
+}
+.desktop-settings .lichess-settings-panel {
+  margin-top: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
   gap: 8px;
-  padding: 8px 0;
+}
+.desktop-settings .lichess-settings-head button {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 12px;
+}
+.desktop-settings .lichess-rating-badges {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.desktop-settings .lichess-rating-badge {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  gap: 2px;
+}
+.desktop-settings .lichess-badge-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-muted);
+  font-weight: 760;
+}
+.desktop-settings .lichess-autosync-row {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 760;
+}
+.desktop-settings .lichess-settings-actions {
+  gap: 8px;
+}
+.desktop-settings .lichess-settings-actions button {
+  flex: 1;
+  justify-content: center;
+  min-height: 34px;
+  border-radius: 9px;
+  background: var(--surface);
+}
+.desktop-settings .lichess-disconnect-btn {
+  border-color: color-mix(in srgb, var(--warning-ink) 35%, var(--line));
 }
 .desktop-settings .recent-list {
-  margin: 10px 0 0;
+  margin: 0;
+  max-width: none;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+.desktop-settings .recent-heading {
+  margin-bottom: 4px;
+}
+.desktop-settings .recent-heading strong {
+  font-size: 13.5px;
+  font-weight: 860;
+}
+.desktop-settings .recent-account {
+  padding: 2px 0;
+  gap: 8px;
+}
+.desktop-settings .recent-account button {
+  min-height: 32px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 12.5px;
+}
+.desktop-settings .recent-list small {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.35;
 }
 @media (max-width: 1100px) {
   .desktop-shell {
