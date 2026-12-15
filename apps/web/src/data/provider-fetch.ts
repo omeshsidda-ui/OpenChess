@@ -2,6 +2,61 @@
 const queues = new Map<string, Promise<void>>();
 const blockedUntil = new Map<string, number>();
 
+export function rateLimitStorageKey(origin: string): string {
+  return 'openchess-retry-' + origin;
+}
+
+export function getOriginBlockedUntil(origin: string): number {
+  let until = blockedUntil.get(origin) ?? 0;
+  try {
+    until = Math.max(
+      until,
+      Number(localStorage.getItem(rateLimitStorageKey(origin))) || 0,
+    );
+  } catch {
+    /* Memory only. */
+  }
+  return until;
+}
+
+export function assertOriginReady(origin: string): void {
+  const until = getOriginBlockedUntil(origin);
+  if (until > Date.now()) {
+    throw new Error(
+      'Too many requests. Try again in ' +
+        Math.ceil((until - Date.now()) / 1000) +
+        ' seconds.',
+    );
+  }
+}
+
+export function recordOriginRateLimit(
+  origin: string,
+  retryAfterHeader?: string | null,
+): number {
+  const value = retryAfterHeader ?? '';
+  const deadline = /^\d+$/.test(value)
+    ? Date.now() + Number(value) * 1000
+    : Date.parse(value);
+  const until = Math.max(Date.now() + 60_000, deadline || 0);
+  blockedUntil.set(origin, until);
+  try {
+    localStorage.setItem(rateLimitStorageKey(origin), String(until));
+  } catch {
+    /* Memory only. */
+  }
+  return until;
+}
+
+export function clearOriginRateLimit(origin: string): void {
+  blockedUntil.delete(origin);
+  try {
+    localStorage.removeItem(rateLimitStorageKey(origin));
+  } catch {
+    /* Memory only. */
+  }
+}
+
 export async function providerFetch(input: string | URL, init?: RequestInit) {
   const { origin } = new URL(input);
   const previous = queues.get(origin);
@@ -16,20 +71,7 @@ export async function providerFetch(input: string | URL, init?: RequestInit) {
   let streaming = false;
   try {
     init?.signal?.throwIfAborted();
-    const key = 'openchess-retry-' + origin;
-    let until = blockedUntil.get(origin) ?? 0;
-    try {
-      until = Math.max(until, Number(localStorage.getItem(key)) || 0);
-    } catch {
-      /* Memory only. */
-    }
-    if (until > Date.now()) {
-      throw new Error(
-        'Too many requests. Try again in ' +
-          Math.ceil((until - Date.now()) / 1000) +
-          ' seconds.',
-      );
-    }
+    assertOriginReady(origin);
     const response = await fetch(input, init).catch((error: unknown) => {
       if (init?.signal?.aborted || !(error instanceof TypeError)) throw error;
       const service =
@@ -39,17 +81,7 @@ export async function providerFetch(input: string | URL, init?: RequestInit) {
       );
     });
     if (response.status === 429) {
-      const value = response.headers.get('Retry-After') ?? '';
-      const deadline = /^\d+$/.test(value)
-        ? Date.now() + Number(value) * 1000
-        : Date.parse(value);
-      until = Math.max(Date.now() + 60_000, deadline || 0);
-      blockedUntil.set(origin, until);
-      try {
-        localStorage.setItem(key, String(until));
-      } catch {
-        /* Memory only. */
-      }
+      recordOriginRateLimit(origin, response.headers.get('Retry-After'));
     }
     if (!response.ok || !response.body) {
       await response.body?.cancel().catch(() => {});

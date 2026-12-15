@@ -1,0 +1,649 @@
+import {
+  assertOriginReady,
+  recordOriginRateLimit,
+} from '../data/provider-fetch';
+
+export const LICHESS_ORIGIN = 'https://lichess.org';
+export const LICHESS_DEFAULT_CLIENT_ID = 'openchess';
+export const LICHESS_OAUTH_SCOPE = 'board:play';
+
+const AUTH_STORAGE_KEY = 'openchess-lichess-auth';
+const PROFILE_STORAGE_KEY = 'openchess-lichess-profile';
+const PKCE_STORAGE_KEY = 'openchess-lichess-pkce';
+const PKCE_TTL_MS = 15 * 60 * 1000;
+
+export interface LichessAuthToken {
+  accessToken: string;
+  tokenType: string;
+  scope: string;
+  expiresAt: number | null;
+  createdAt: number;
+}
+
+export interface LichessPerf {
+  rating: number;
+  games: number;
+  prog: number;
+  prov?: boolean;
+  rd?: number;
+}
+
+export interface LichessPerfs {
+  rapid?: LichessPerf;
+  blitz?: LichessPerf;
+  classical?: LichessPerf;
+  bullet?: LichessPerf;
+  puzzle?: LichessPerf;
+}
+
+export interface LichessAccountCount {
+  all: number;
+  win: number;
+  loss: number;
+  draw: number;
+  playing?: number;
+  rated?: number;
+}
+
+export interface LichessAccountProfile {
+  id: string;
+  username: string;
+  title?: string;
+  url?: string;
+  perfs: LichessPerfs;
+  count: LichessAccountCount;
+  fetchedAt: number;
+}
+
+export interface LichessNowPlayingGame {
+  fullId: string;
+  gameId: string;
+  fen: string;
+  color: 'white' | 'black';
+  lastMove?: string;
+  source?: string;
+  status: { id: number; name: string };
+  variant: { key: string; name: string };
+  speed: string;
+  perf: string;
+  rated: boolean;
+  hasMoved: boolean;
+  opponent: {
+    id?: string;
+    username: string;
+    rating?: number;
+    ai?: number;
+  };
+  isMyTurn: boolean;
+  secondsLeft?: number;
+}
+
+export interface LichessStoredSession {
+  token: LichessAuthToken;
+  profile: LichessAccountProfile | null;
+}
+
+interface PendingPkceTransaction {
+  state: string;
+  codeVerifier: string;
+  redirectUri: string;
+  clientId: string;
+  scope: string;
+  createdAt: number;
+}
+
+export class LichessAuthError extends Error {
+  readonly status?: number;
+  readonly code?: string;
+
+  constructor(message: string, options?: { status?: number; code?: string }) {
+    super(message);
+    this.name = 'LichessAuthError';
+    this.status = options?.status;
+    this.code = options?.code;
+  }
+}
+
+export interface LocationLike {
+  origin?: string;
+  pathname?: string;
+  search?: string;
+  hash?: string;
+  href?: string;
+  assign?: (url: string) => void;
+}
+
+export interface HistoryLike {
+  replaceState: (data: unknown, unused: string, url?: string | URL | null) => void;
+}
+
+function getStorage(kind: 'local' | 'session'): Storage | null {
+  try {
+    const store =
+      kind === 'local' ? globalThis.localStorage : globalThis.sessionStorage;
+    return store ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readJson<T>(store: Storage | null, key: string): T | null {
+  if (!store) return null;
+  try {
+    const raw = store.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJson(store: Storage | null, key: string, value: unknown): void {
+  if (!store) return;
+  try {
+    store.setItem(key, JSON.stringify(value));
+  } catch {
+    /* Ignore storage quota or private-browsing errors. */
+  }
+}
+
+function removeKey(store: Storage | null, key: string): void {
+  if (!store) return;
+  try {
+    store.removeItem(key);
+  } catch {
+    /* Ignore storage removal errors. */
+  }
+}
+
+function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+export function generateRandomBase64Url(byteLength = 32): string {
+  const bytes = new Uint8Array(byteLength);
+  globalThis.crypto.getRandomValues(bytes);
+  return base64UrlEncode(bytes);
+}
+
+/** Generate a fresh RFC 7636 PKCE verifier and SHA-256 S256 challenge using Web Crypto. */
+export async function createPkcePair(): Promise<{
+  codeVerifier: string;
+  codeChallenge: string;
+}> {
+  const codeVerifier = generateRandomBase64Url(48);
+  const digest = await globalThis.crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(codeVerifier),
+  );
+  const codeChallenge = base64UrlEncode(new Uint8Array(digest));
+  return { codeVerifier, codeChallenge };
+}
+
+/**
+ * Compute redirect_uri dynamically from current origin + pathname (stripping query & hash)
+ * so OAuth works seamlessly on localhost, Vercel previews, and /OpenChess/ subpaths.
+ */
+export function computeRedirectUri(locationLike?: LocationLike): string {
+  const loc =
+    locationLike ??
+    (typeof window !== 'undefined' ? window.location : undefined);
+  if (!loc) {
+    throw new LichessAuthError(
+      'Cannot determine redirect_uri outside a browser location.',
+    );
+  }
+  if (loc.href) {
+    const parsed = new URL(loc.href);
+    return `${parsed.origin}${parsed.pathname}`;
+  }
+  const origin = loc.origin ?? '';
+  const pathname = loc.pathname ?? '/';
+  if (!origin || origin === 'null') {
+    throw new LichessAuthError('Cannot determine redirect_uri origin.');
+  }
+  const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  return `${origin}${normalizedPath}`;
+}
+
+function savePendingPkce(pending: PendingPkceTransaction): void {
+  const session = getStorage('session');
+  const local = getStorage('local');
+  writeJson(session, PKCE_STORAGE_KEY, pending);
+  // Keep a fallback in localStorage in case mobile browsers or tests do not share sessionStorage.
+  writeJson(local, PKCE_STORAGE_KEY, pending);
+}
+
+function consumePendingPkce(): PendingPkceTransaction | null {
+  const session = getStorage('session');
+  const local = getStorage('local');
+  const pending =
+    readJson<PendingPkceTransaction>(session, PKCE_STORAGE_KEY) ??
+    readJson<PendingPkceTransaction>(local, PKCE_STORAGE_KEY);
+  removeKey(session, PKCE_STORAGE_KEY);
+  removeKey(local, PKCE_STORAGE_KEY);
+  if (!pending) return null;
+  if (Date.now() - pending.createdAt > PKCE_TTL_MS) {
+    return null;
+  }
+  return pending;
+}
+
+export function clearPendingPkce(): void {
+  removeKey(getStorage('session'), PKCE_STORAGE_KEY);
+  removeKey(getStorage('local'), PKCE_STORAGE_KEY);
+}
+
+export function buildAuthorizationUrl(params: {
+  clientId?: string;
+  redirectUri: string;
+  codeChallenge: string;
+  state: string;
+  scope?: string;
+}): string {
+  const query = new URLSearchParams({
+    response_type: 'code',
+    client_id: params.clientId ?? LICHESS_DEFAULT_CLIENT_ID,
+    redirect_uri: params.redirectUri,
+    scope: params.scope ?? LICHESS_OAUTH_SCOPE,
+    code_challenge_method: 'S256',
+    code_challenge: params.codeChallenge,
+    state: params.state,
+  });
+  return `${LICHESS_ORIGIN}/oauth?${query.toString()}`;
+}
+
+export interface BeginLichessLoginOptions {
+  clientId?: string;
+  scope?: string;
+  location?: LocationLike;
+  redirect?: boolean;
+  navigate?: (url: string) => void;
+}
+
+/** Start OAuth 2.0 PKCE flow and navigate to Lichess authorization screen. */
+export async function beginLichessLogin(
+  options: BeginLichessLoginOptions = {},
+): Promise<{ url: string; state: string; redirectUri: string }> {
+  const clientId = options.clientId ?? LICHESS_DEFAULT_CLIENT_ID;
+  const scope = options.scope ?? LICHESS_OAUTH_SCOPE;
+  const redirectUri = computeRedirectUri(options.location);
+  const { codeVerifier, codeChallenge } = await createPkcePair();
+  const state = generateRandomBase64Url(24);
+
+  savePendingPkce({
+    state,
+    codeVerifier,
+    redirectUri,
+    clientId,
+    scope,
+    createdAt: Date.now(),
+  });
+
+  const url = buildAuthorizationUrl({
+    clientId,
+    redirectUri,
+    codeChallenge,
+    state,
+    scope,
+  });
+
+  if (options.redirect !== false) {
+    if (options.navigate) {
+      options.navigate(url);
+    } else if (options.location?.assign) {
+      options.location.assign(url);
+    } else if (typeof window !== 'undefined' && window.location?.assign) {
+      window.location.assign(url);
+    }
+  }
+
+  return { url, state, redirectUri };
+}
+
+export function parseOAuthCallbackParams(search?: string): {
+  code: string | null;
+  state: string | null;
+  error: string | null;
+  errorDescription: string | null;
+} {
+  const raw =
+    search ?? (typeof window !== 'undefined' ? window.location.search : '');
+  const params = new URLSearchParams(raw.startsWith('?') ? raw.slice(1) : raw);
+  return {
+    code: params.get('code'),
+    state: params.get('state'),
+    error: params.get('error'),
+    errorDescription: params.get('error_description'),
+  };
+}
+
+function stripOAuthCallbackParamsFromUrl(
+  locationLike?: LocationLike,
+  historyLike?: HistoryLike,
+): void {
+  const loc =
+    locationLike ??
+    (typeof window !== 'undefined' ? window.location : undefined);
+  const hist =
+    historyLike ?? (typeof window !== 'undefined' ? window.history : undefined);
+  if (!loc || !hist?.replaceState) return;
+  try {
+    const rawSearch = loc.search ?? '';
+    const params = new URLSearchParams(
+      rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch,
+    );
+    let changed = false;
+    for (const key of ['code', 'state', 'error', 'error_description']) {
+      if (params.has(key)) {
+        params.delete(key);
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    const base = computeRedirectUri(loc);
+    const remaining = params.toString();
+    const hash = loc.hash ?? '';
+    const cleanUrl = `${base}${remaining ? `?${remaining}` : ''}${hash}`;
+    hist.replaceState(null, '', cleanUrl);
+  } catch {
+    /* Ignore history errors in restricted frames. */
+  }
+}
+
+function normalizePerf(raw: unknown): LichessPerf | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const record = raw as Record<string, unknown>;
+  if (typeof record.rating !== 'number') return undefined;
+  return {
+    rating: record.rating,
+    games: typeof record.games === 'number' ? record.games : 0,
+    prog: typeof record.prog === 'number' ? record.prog : 0,
+    ...(typeof record.prov === 'boolean' ? { prov: record.prov } : {}),
+    ...(typeof record.rd === 'number' ? { rd: record.rd } : {}),
+  };
+}
+
+export function normalizeAccountProfile(
+  raw: unknown,
+  fetchedAt = Date.now(),
+): LichessAccountProfile {
+  if (!raw || typeof raw !== 'object') {
+    throw new LichessAuthError('Invalid Lichess account response.');
+  }
+  const data = raw as Record<string, unknown>;
+  if (typeof data.username !== 'string' || !data.username) {
+    throw new LichessAuthError('Lichess account response missing username.');
+  }
+  const rawPerfs =
+    data.perfs && typeof data.perfs === 'object'
+      ? (data.perfs as Record<string, unknown>)
+      : {};
+  const perfs: LichessPerfs = {};
+  for (const key of ['rapid', 'blitz', 'classical', 'bullet', 'puzzle'] as const) {
+    const perf = normalizePerf(rawPerfs[key]);
+    if (perf) perfs[key] = perf;
+  }
+  const rawCount =
+    data.count && typeof data.count === 'object'
+      ? (data.count as Record<string, unknown>)
+      : {};
+  const count: LichessAccountCount = {
+    all: typeof rawCount.all === 'number' ? rawCount.all : 0,
+    win: typeof rawCount.win === 'number' ? rawCount.win : 0,
+    loss: typeof rawCount.loss === 'number' ? rawCount.loss : 0,
+    draw: typeof rawCount.draw === 'number' ? rawCount.draw : 0,
+    ...(typeof rawCount.playing === 'number'
+      ? { playing: rawCount.playing }
+      : {}),
+    ...(typeof rawCount.rated === 'number' ? { rated: rawCount.rated } : {}),
+  };
+  return {
+    id: typeof data.id === 'string' && data.id ? data.id : data.username.toLowerCase(),
+    username: data.username,
+    ...(typeof data.title === 'string' && data.title ? { title: data.title } : {}),
+    ...(typeof data.url === 'string' && data.url ? { url: data.url } : {}),
+    perfs,
+    count,
+    fetchedAt,
+  };
+}
+
+async function fetchWithRateLimit(
+  input: string,
+  init: RequestInit,
+  fetchFn: typeof fetch = globalThis.fetch,
+): Promise<Response> {
+  init.signal?.throwIfAborted();
+  assertOriginReady(LICHESS_ORIGIN);
+  const response = await fetchFn(input, init).catch((error: unknown) => {
+    if (init.signal?.aborted || !(error instanceof TypeError)) throw error;
+    throw new LichessAuthError('Could not reach Lichess. Check your connection.');
+  });
+  if (response.status === 429) {
+    recordOriginRateLimit(LICHESS_ORIGIN, response.headers.get('Retry-After'));
+    throw new LichessAuthError(
+      'Lichess rate limit reached. Try again in a minute.',
+      { status: 429, code: 'rate_limited' },
+    );
+  }
+  return response;
+}
+
+export async function fetchLichessAccount(
+  accessToken: string,
+  options: { signal?: AbortSignal; fetchFn?: typeof fetch } = {},
+): Promise<LichessAccountProfile> {
+  const response = await fetchWithRateLimit(
+    `${LICHESS_ORIGIN}/api/account`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/json',
+      },
+      signal: options.signal,
+    },
+    options.fetchFn,
+  );
+  if (response.status === 401) {
+    throw new LichessAuthError('Lichess session expired. Please sign in again.', {
+      status: 401,
+      code: 'unauthorized',
+    });
+  }
+  if (!response.ok) {
+    throw new LichessAuthError(
+      `Could not fetch Lichess account (${response.status}).`,
+      { status: response.status },
+    );
+  }
+  const profile = normalizeAccountProfile(await response.json());
+  persistLichessProfile(profile);
+  return profile;
+}
+
+export async function fetchLichessPlaying(
+  accessToken: string,
+  options: { nb?: number; signal?: AbortSignal; fetchFn?: typeof fetch } = {},
+): Promise<LichessNowPlayingGame[]> {
+  const query = options.nb ? `?nb=${encodeURIComponent(String(options.nb))}` : '';
+  const response = await fetchWithRateLimit(
+    `${LICHESS_ORIGIN}/api/account/playing${query}`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/json',
+      },
+      signal: options.signal,
+    },
+    options.fetchFn,
+  );
+  if (response.status === 401) {
+    throw new LichessAuthError('Lichess session expired. Please sign in again.', {
+      status: 401,
+      code: 'unauthorized',
+    });
+  }
+  if (!response.ok) {
+    throw new LichessAuthError(
+      `Could not fetch active Lichess games (${response.status}).`,
+      { status: response.status },
+    );
+  }
+  const data = (await response.json()) as { nowPlaying?: LichessNowPlayingGame[] };
+  return Array.isArray(data?.nowPlaying) ? data.nowPlaying : [];
+}
+
+export function persistLichessToken(token: LichessAuthToken): void {
+  writeJson(getStorage('local'), AUTH_STORAGE_KEY, token);
+}
+
+export function persistLichessProfile(profile: LichessAccountProfile): void {
+  writeJson(getStorage('local'), PROFILE_STORAGE_KEY, profile);
+}
+
+export function clearStoredLichessSession(): void {
+  const local = getStorage('local');
+  removeKey(local, AUTH_STORAGE_KEY);
+  removeKey(local, PROFILE_STORAGE_KEY);
+  clearPendingPkce();
+}
+
+export function getStoredLichessSession(): LichessStoredSession | null {
+  const local = getStorage('local');
+  const token = readJson<LichessAuthToken>(local, AUTH_STORAGE_KEY);
+  if (!token || typeof token.accessToken !== 'string' || !token.accessToken) {
+    return null;
+  }
+  if (token.expiresAt !== null && token.expiresAt <= Date.now()) {
+    clearStoredLichessSession();
+    return null;
+  }
+  const profile = readJson<LichessAccountProfile>(local, PROFILE_STORAGE_KEY);
+  return { token, profile };
+}
+
+export interface HandleOAuthCallbackOptions {
+  search?: string;
+  location?: LocationLike;
+  history?: HistoryLike;
+  signal?: AbortSignal;
+  fetchFn?: typeof fetch;
+}
+
+/**
+ * Inspect callback query params (`?code=&state=` or `?error=`).
+ * Returns `{ token, profile }` when an OAuth login callback completed, or `null` when absent.
+ */
+export async function handleOAuthCallback(
+  options: HandleOAuthCallbackOptions = {},
+): Promise<LichessStoredSession | null> {
+  const { code, state, error, errorDescription } = parseOAuthCallbackParams(
+    options.search ?? options.location?.search,
+  );
+  if (!code && !error) return null;
+
+  stripOAuthCallbackParamsFromUrl(options.location, options.history);
+
+  if (error) {
+    clearPendingPkce();
+    throw new LichessAuthError(
+      errorDescription || `Lichess sign-in failed (${error}).`,
+      { code: error },
+    );
+  }
+
+  const pending = consumePendingPkce();
+  if (!pending || !state || pending.state !== state || !code) {
+    throw new LichessAuthError(
+      'Lichess sign-in state expired or did not match. Please try again.',
+      { code: 'invalid_state' },
+    );
+  }
+
+  const body = new URLSearchParams({
+    grant_type: 'authorization_code',
+    code,
+    code_verifier: pending.codeVerifier,
+    redirect_uri: pending.redirectUri,
+    client_id: pending.clientId,
+  });
+
+  const tokenResponse = await fetchWithRateLimit(
+    `${LICHESS_ORIGIN}/api/token`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json',
+      },
+      body: body.toString(),
+      signal: options.signal,
+    },
+    options.fetchFn,
+  );
+
+  if (!tokenResponse.ok) {
+    throw new LichessAuthError(
+      `Lichess token exchange failed (${tokenResponse.status}).`,
+      { status: tokenResponse.status, code: 'token_exchange_failed' },
+    );
+  }
+
+  const tokenJson = (await tokenResponse.json()) as {
+    access_token?: string;
+    token_type?: string;
+    expires_in?: number;
+  };
+  if (!tokenJson.access_token) {
+    throw new LichessAuthError('Lichess token response missing access_token.');
+  }
+
+  const now = Date.now();
+  const token: LichessAuthToken = {
+    accessToken: tokenJson.access_token,
+    tokenType: tokenJson.token_type || 'Bearer',
+    scope: pending.scope,
+    expiresAt:
+      typeof tokenJson.expires_in === 'number' &&
+      Number.isFinite(tokenJson.expires_in)
+        ? now + tokenJson.expires_in * 1000
+        : null,
+    createdAt: now,
+  };
+  persistLichessToken(token);
+
+  const profile = await fetchLichessAccount(token.accessToken, {
+    signal: options.signal,
+    fetchFn: options.fetchFn,
+  });
+
+  return { token, profile };
+}
+
+/** Revoke the Lichess OAuth token (`DELETE /api/token`) and clear all local session data. */
+export async function signOutLichess(
+  options: { accessToken?: string | null; fetchFn?: typeof fetch } = {},
+): Promise<void> {
+  const stored = getStoredLichessSession();
+  const token = options.accessToken ?? stored?.token.accessToken ?? null;
+  clearStoredLichessSession();
+  if (!token) return;
+  try {
+    const fetchFn = options.fetchFn ?? globalThis.fetch;
+    await fetchFn(`${LICHESS_ORIGIN}/api/token`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    /* Local session is already cleared even when offline or revoke fails. */
+  }
+}

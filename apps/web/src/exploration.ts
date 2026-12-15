@@ -4,6 +4,10 @@ import { playMove, type MoveTree } from '@openchess/core';
 import { createEngine, type PositionEval } from '@openchess/engine-uci';
 import { readReviewStrength, reviewBudgets } from './reviewStrength';
 import type { LinePlayback } from './linePlayback';
+import {
+  isOnlineGameActive,
+  useOnlineGameActive,
+} from './lichess/onlineGameLock';
 
 export function startExploration(tree: MoveTree, id: string): LinePlayback {
   return {
@@ -71,7 +75,8 @@ function describe(line: LinePlayback, score: PositionEval) {
 export function useExploration(active?: LinePlayback) {
   // Keep the compiled worker warm across a variation, including practice.
   const session = useRef<ReturnType<typeof createEngine> | null>(null);
-  const exploring = !!active;
+  const onlineLocked = useOnlineGameActive();
+  const exploring = !!active && !onlineLocked;
   useEffect(() => {
     if (!exploring) return;
     session.current = createEngine();
@@ -87,7 +92,7 @@ export function useExploration(active?: LinePlayback) {
     terminal?: boolean;
   }>();
   useEffect(() => {
-    if (!active) {
+    if (!active || onlineLocked || isOnlineGameActive()) {
       setResult(undefined);
       return;
     }
@@ -133,5 +138,5 @@ export function useExploration(active?: LinePlayback) {
       });
     return () => controller.abort();
   }, [active]);
-  return active && result?.line === active ? result : undefined;
+  return active && !onlineLocked && result?.line === active ? result : undefined;
 }

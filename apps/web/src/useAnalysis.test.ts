@@ -1,6 +1,16 @@
-import { expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, expect, it } from 'vitest';
 import type { PositionEval } from '@openchess/engine-uci';
-import { mergeEvaluation } from './useAnalysis';
+import {
+  resetOnlineGameLockForTests,
+  setOnlineGameLock,
+} from './lichess/onlineGameLock';
+import { mergeEvaluation, useAnalysis } from './useAnalysis';
+
+afterEach(() => {
+  resetOnlineGameLockForTests();
+});
 
 const best = { cp: 30, mate: null, depth: 3, pv: ['b1c3', 'b8c6', 'g1f3'] };
 const played = { cp: 0, mate: null, depth: 3, pv: ['a2a3', 'b8c6', 'g1f3'] };
@@ -45,4 +55,17 @@ it('replaces a sweep atomically and retains an older report on timeout', () => {
   expect(mergeEvaluation(result, { ...best, depth: 0, pv: [] }, true)).toBe(
     result,
   );
+});
+
+it('locks Stockfish analysis whenever an online Lichess game is active', () => {
+  function Probe() {
+    const analysis = useAnalysis({});
+    return createElement('span', null, analysis.locked ? 'locked' : 'unlocked');
+  }
+
+  expect(renderToStaticMarkup(createElement(Probe))).toBe('<span>unlocked</span>');
+  setOnlineGameLock('test-game', true);
+  expect(renderToStaticMarkup(createElement(Probe))).toBe('<span>locked</span>');
+  setOnlineGameLock('test-game', false);
+  expect(renderToStaticMarkup(createElement(Probe))).toBe('<span>unlocked</span>');
 });

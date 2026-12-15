@@ -4,6 +4,11 @@ import type { MoveNode } from '@openchess/core';
 import { createEngine, type PositionEval } from '@openchess/engine-uci';
 import { reviewGame, refinementRoots } from '@openchess/review-engine';
 import { fetchCloudEvaluation } from './data/cloud-eval';
+import {
+  isOnlineGameActive,
+  subscribeOnlineGameLock,
+  useOnlineGameActive,
+} from './lichess/onlineGameLock';
 
 export type Evaluations = Record<string, PositionEval>;
 export type AnalysisStatus =
@@ -30,14 +35,33 @@ export function mergeEvaluation(
   };
 }
 
-export function useAnalysis(initial: Evaluations) {
+export function useAnalysis(
+  initial: Evaluations,
+  options?: { onlineGameActive?: boolean },
+) {
   const [evaluations, setEvaluations] = useState(initial);
   const [status, setStatus] = useState<AnalysisStatus>('idle');
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const operation = useRef<AbortController | null>(null);
+  const globalLocked = useOnlineGameActive();
+  const locked = Boolean(options?.onlineGameActive || globalLocked);
 
   useEffect(() => () => operation.current?.abort(), []);
+
+  useEffect(() => {
+    const enforceLock = () => {
+      if (options?.onlineGameActive || isOnlineGameActive()) {
+        operation.current?.abort();
+        operation.current = null;
+        setStatus((prev) =>
+          prev === 'sweeping' || prev === 'refining' ? 'idle' : prev,
+        );
+      }
+    };
+    enforceLock();
+    return subscribeOnlineGameLock(enforceLock);
+  }, [options?.onlineGameActive]);
 
   function reset(next: Evaluations = {}) {
     operation.current?.abort();
@@ -69,6 +93,11 @@ export function useAnalysis(initial: Evaluations) {
     useCloud = false,
   ) {
     operation.current?.abort();
+    if (options?.onlineGameActive || isOnlineGameActive()) {
+      operation.current = null;
+      setStatus('idle');
+      return;
+    }
     const controller = new AbortController();
     operation.current = controller;
     const { signal } = controller;
@@ -209,6 +238,7 @@ export function useAnalysis(initial: Evaluations) {
     status,
     progress,
     error,
+    locked,
     start,
     reset,
     restore,
