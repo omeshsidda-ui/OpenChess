@@ -480,7 +480,7 @@
         }
       }
     },
-    "pgn": "[Event \"\u22641300 Rapid Arena\"]\n[Site \"https://lichess.org/game/nsgyAe5V\"]\n[Date \"2026.12.15\"]\n[Round \"-\"]\n[White \"sfbfarw\"]\n[Black \"LautaroTrani86\"]\n[Result \"0-1\"]\n[GameId \"nsgyAe5V\"]\n[UTCDate \"2026.12.15\"]\n[UTCTime \"19:14:42\"]\n[WhiteElo \"1093\"]\n[BlackElo \"1112\"]\n[WhiteRatingDiff \"-6\"]\n[BlackRatingDiff \"+24\"]\n[Variant \"Standard\"]\n[TimeControl \"600+0\"]\n[ECO \"D04\"]\n[Opening \"Queen's Pawn Game: Colle System\"]\n[Termination \"Normal\"]\n\n1. Nf3 { [%eval 0.1] } 1... d5 { [%eval 0.18] } 2. d4 { [%eval 0.08] } 2... Nf6 { [%eval 0.11] } 3. e3 { [%eval 0.0] } 3... Nc6 { [%eval 0.41] } 4. c3 { [%eval 0.17] } 4... Bg4 { [%eval 0.45] } 5. Nbd2 { [%eval 0.3] } 5... e5 { [%eval 0.44] } 6. Qa4 { [%eval -0.17] } 6... exd4 { [%eval -0.14] } 7. Nxd4 { [%eval -0.1] } 7... Bd7 { [%eval -0.07] } 8. Bb5 { [%eval -0.32] } 8... Bc5 { [%eval 0.91] } 9. Nxc6 { [%eval 0.91] } 9... bxc6 { [%eval 0.95] } 10. Bxc6 { [%eval 0.9] } 10... Rb8 { [%eval 1.34] } 11. b4 { [%eval 0.9] } 11... Bd6 { [%eval 0.92] } 12. Bxd7+ { [%eval 0.73] } 12... Nxd7 { [%eval 0.85] } 13. Ba3 { [%eval 0.34] } 13... O-O { [%eval 0.31] } 14. O-O { [%eval 0.33] } 14... Re8 { [%eval 0.53] } 15. Qd1 { [%eval 0.15] } 15... Re6 { [%eval 0.27] } 16. h3 { [%eval -0.15] } 16... Rg6 { [%eval -0.12] } 17. Nf3 { [%eval -0.11] } 17... Qf6 { [%eval 0.09] } 18. Bb2 { [%eval -0.71] } 18... Be5 { [%eval 1.77] } 19. Rb1 { [%eval -0.01] } 19... c6 { [%eval 0.52] } 20. a3 { [%eval 0.0] } 20... a6 { [%eval 0.76] } 21. Nxe5 { [%eval -0.48] } 21... Nxe5 { [%eval -0.64] } 22. Qe2 { [%eval -3.64] } 22... Qg5 { [%eval 3.97] } 23. g3 { [%eval -0.99] } 23... Re8 { [%eval -0.86] } 24. Qxa6 { [%eval -5.94] } 24... Nf3+ { [%eval -4.35] } 25. Kg2 { [%eval -3.66] } 25... Nd2 { [%eval -1.41] } 26. h4 { [%eval -4.39] } 26... Qg4 { [%eval -4.26] } 27. f3 { [%eval #-2] } 27... Qxg3+ { [%eval #-1] } 28. Kh1 { [%eval #-1] } 28... Qg2# 0-1",
+    "pgn": "[Event \"≤1300 Rapid Arena\"]\n[Site \"https://lichess.org/game/nsgyAe5V\"]\n[Date \"2026.12.15\"]\n[Round \"-\"]\n[White \"sfbfarw\"]\n[Black \"LautaroTrani86\"]\n[Result \"0-1\"]\n[GameId \"nsgyAe5V\"]\n[UTCDate \"2026.12.15\"]\n[UTCTime \"19:14:42\"]\n[WhiteElo \"1093\"]\n[BlackElo \"1112\"]\n[WhiteRatingDiff \"-6\"]\n[BlackRatingDiff \"+24\"]\n[Variant \"Standard\"]\n[TimeControl \"600+0\"]\n[ECO \"D04\"]\n[Opening \"Queen's Pawn Game: Colle System\"]\n[Termination \"Normal\"]\n\n1. Nf3 { [%eval 0.1] } 1... d5 { [%eval 0.18] } 2. d4 { [%eval 0.08] } 2... Nf6 { [%eval 0.11] } 3. e3 { [%eval 0.0] } 3... Nc6 { [%eval 0.41] } 4. c3 { [%eval 0.17] } 4... Bg4 { [%eval 0.45] } 5. Nbd2 { [%eval 0.3] } 5... e5 { [%eval 0.44] } 6. Qa4 { [%eval -0.17] } 6... exd4 { [%eval -0.14] } 7. Nxd4 { [%eval -0.1] } 7... Bd7 { [%eval -0.07] } 8. Bb5 { [%eval -0.32] } 8... Bc5 { [%eval 0.91] } 9. Nxc6 { [%eval 0.91] } 9... bxc6 { [%eval 0.95] } 10. Bxc6 { [%eval 0.9] } 10... Rb8 { [%eval 1.34] } 11. b4 { [%eval 0.9] } 11... Bd6 { [%eval 0.92] } 12. Bxd7+ { [%eval 0.73] } 12... Nxd7 { [%eval 0.85] } 13. Ba3 { [%eval 0.34] } 13... O-O { [%eval 0.31] } 14. O-O { [%eval 0.33] } 14... Re8 { [%eval 0.53] } 15. Qd1 { [%eval 0.15] } 15... Re6 { [%eval 0.27] } 16. h3 { [%eval -0.15] } 16... Rg6 { [%eval -0.12] } 17. Nf3 { [%eval -0.11] } 17... Qf6 { [%eval 0.09] } 18. Bb2 { [%eval -0.71] } 18... Be5 { [%eval 1.77] } 19. Rb1 { [%eval -0.01] } 19... c6 { [%eval 0.52] } 20. a3 { [%eval 0.0] } 20... a6 { [%eval 0.76] } 21. Nxe5 { [%eval -0.48] } 21... Nxe5 { [%eval -0.64] } 22. Qe2 { [%eval -3.64] } 22... Qg5 { [%eval 3.97] } 23. g3 { [%eval -0.99] } 23... Re8 { [%eval -0.86] } 24. Qxa6 { [%eval -5.94] } 24... Nf3+ { [%eval -4.35] } 25. Kg2 { [%eval -3.66] } 25... Nd2 { [%eval -1.41] } 26. h4 { [%eval -4.39] } 26... Qg4 { [%eval -4.26] } 27. f3 { [%eval #-2] } 27... Qxg3+ { [%eval #-1] } 28. Kh1 { [%eval #-1] } 28... Qg2# 0-1",
     "lichessAnalysis": [
       {
         "ply": 1,
@@ -1285,7 +1285,7 @@
         }
       }
     },
-    "pgn": "[Event \"\u22641300 Rapid Arena\"]\n[Site \"https://lichess.org/game/MixtK7Fa\"]\n[Date \"2026.12.15\"]\n[Round \"-\"]\n[White \"taha0330\"]\n[Black \"Klaus_Schwabe\"]\n[Result \"1-0\"]\n[GameId \"MixtK7Fa\"]\n[UTCDate \"2026.12.15\"]\n[UTCTime \"19:09:55\"]\n[WhiteElo \"1276\"]\n[BlackElo \"1288\"]\n[WhiteRatingDiff \"+18\"]\n[BlackRatingDiff \"-9\"]\n[Variant \"Standard\"]\n[TimeControl \"600+0\"]\n[ECO \"B30\"]\n[Opening \"Sicilian Defense: Old Sicilian\"]\n[Termination \"Normal\"]\n\n1. e4 { [%eval 0.18] } 1... c5 { [%eval 0.32] } 2. Nf3 { [%eval 0.2] } 2... Nc6 { [%eval 0.3] } 3. c3 { [%eval 0.0] } 3... e5 { [%eval 0.37] } 4. Bb5 { [%eval 0.16] } 4... Nf6 { [%eval 0.47] } 5. Bxc6 { [%eval -0.23] } 5... bxc6 { [%eval 0.0] } 6. Nxe5 { [%eval 0.0] } 6... Bd6 { [%eval 0.12] } 7. Ng4 { [%eval -0.28] } 7... O-O { [%eval -0.17] } 8. Nxf6+ { [%eval -0.28] } 8... Qxf6 { [%eval -0.22] } 9. h3 { [%eval -1.31] } 9... Qe5 { [%eval 0.03] } 10. d4 { [%eval -2.89] } 10... cxd4 { [%eval -0.05] } 11. Qxd4 { [%eval -0.08] } 11... Qe6 { [%eval -0.09] } 12. O-O { [%eval -0.03] } 12... Ba6 { [%eval 0.22] } 13. Re1 { [%eval 0.15] } 13... c5 { [%eval 0.2] } 14. Qa4 { [%eval -0.04] } 14... Bc7 { [%eval 0.2] } 15. b3 { [%eval -0.48] } 15... Qd6 { [%eval 0.46] } 16. g3 { [%eval -0.83] } 16... Bb7 { [%eval 0.32] } 17. Bf4 { [%eval 0.44] } 17... Qc6 { [%eval 6.07] } 18. Qxc6 { [%eval 5.93] } 18... dxc6 { [%eval 6.28] } 19. Bxc7 { [%eval 6.47] } 19... Rac8 { [%eval 6.64] } 20. Bd6 { [%eval 6.66] } 20... Rfd8 { [%eval 6.52] } 21. Bxc5 { [%eval 6.6] } 21... h6 { [%eval 6.8] } 22. Bxa7 { [%eval 6.73] } 22... c5 { [%eval 6.69] } 23. c4 { [%eval 6.56] } 23... Re8 { [%eval 7.38] } 24. Nc3 { [%eval 7.0] } 24... Ra8 { [%eval 8.07] } 25. Bxc5 { [%eval 8.11] } 25... Rac8 { [%eval 8.38] } 26. Bb6 { [%eval 7.94] } 26... Rc6 { [%eval 8.0] } 27. Ba7 { [%eval 8.22] } 27... Rd6 { [%eval 7.77] } 28. Nb5 { [%eval 7.32] } 28... Rde6 { [%eval 8.7] } 29. Nc7 { [%eval 8.64] } 1-0",
+    "pgn": "[Event \"≤1300 Rapid Arena\"]\n[Site \"https://lichess.org/game/MixtK7Fa\"]\n[Date \"2026.12.15\"]\n[Round \"-\"]\n[White \"taha0330\"]\n[Black \"Klaus_Schwabe\"]\n[Result \"1-0\"]\n[GameId \"MixtK7Fa\"]\n[UTCDate \"2026.12.15\"]\n[UTCTime \"19:09:55\"]\n[WhiteElo \"1276\"]\n[BlackElo \"1288\"]\n[WhiteRatingDiff \"+18\"]\n[BlackRatingDiff \"-9\"]\n[Variant \"Standard\"]\n[TimeControl \"600+0\"]\n[ECO \"B30\"]\n[Opening \"Sicilian Defense: Old Sicilian\"]\n[Termination \"Normal\"]\n\n1. e4 { [%eval 0.18] } 1... c5 { [%eval 0.32] } 2. Nf3 { [%eval 0.2] } 2... Nc6 { [%eval 0.3] } 3. c3 { [%eval 0.0] } 3... e5 { [%eval 0.37] } 4. Bb5 { [%eval 0.16] } 4... Nf6 { [%eval 0.47] } 5. Bxc6 { [%eval -0.23] } 5... bxc6 { [%eval 0.0] } 6. Nxe5 { [%eval 0.0] } 6... Bd6 { [%eval 0.12] } 7. Ng4 { [%eval -0.28] } 7... O-O { [%eval -0.17] } 8. Nxf6+ { [%eval -0.28] } 8... Qxf6 { [%eval -0.22] } 9. h3 { [%eval -1.31] } 9... Qe5 { [%eval 0.03] } 10. d4 { [%eval -2.89] } 10... cxd4 { [%eval -0.05] } 11. Qxd4 { [%eval -0.08] } 11... Qe6 { [%eval -0.09] } 12. O-O { [%eval -0.03] } 12... Ba6 { [%eval 0.22] } 13. Re1 { [%eval 0.15] } 13... c5 { [%eval 0.2] } 14. Qa4 { [%eval -0.04] } 14... Bc7 { [%eval 0.2] } 15. b3 { [%eval -0.48] } 15... Qd6 { [%eval 0.46] } 16. g3 { [%eval -0.83] } 16... Bb7 { [%eval 0.32] } 17. Bf4 { [%eval 0.44] } 17... Qc6 { [%eval 6.07] } 18. Qxc6 { [%eval 5.93] } 18... dxc6 { [%eval 6.28] } 19. Bxc7 { [%eval 6.47] } 19... Rac8 { [%eval 6.64] } 20. Bd6 { [%eval 6.66] } 20... Rfd8 { [%eval 6.52] } 21. Bxc5 { [%eval 6.6] } 21... h6 { [%eval 6.8] } 22. Bxa7 { [%eval 6.73] } 22... c5 { [%eval 6.69] } 23. c4 { [%eval 6.56] } 23... Re8 { [%eval 7.38] } 24. Nc3 { [%eval 7.0] } 24... Ra8 { [%eval 8.07] } 25. Bxc5 { [%eval 8.11] } 25... Rac8 { [%eval 8.38] } 26. Bb6 { [%eval 7.94] } 26... Rc6 { [%eval 8.0] } 27. Ba7 { [%eval 8.22] } 27... Rd6 { [%eval 7.77] } 28. Nb5 { [%eval 7.32] } 28... Rde6 { [%eval 8.7] } 29. Nc7 { [%eval 8.64] } 1-0",
     "lichessAnalysis": [
       {
         "ply": 1,
@@ -1828,6 +1828,186 @@
           "excellent"
         ],
         "note": "Clean 1980-Elo rapid game control: zero Blunders/Brilliants"
+      }
+    ]
+  },
+  {
+    "id": "kasparov-topalov-1999",
+    "source": "Wijk aan Zee 1999",
+    "license": "Game-Score-Facts",
+    "ratings": {
+      "white": 2812,
+      "black": 2700
+    },
+    "pgn": "[Event \"Hoogovens Group A\"]\n[Site \"Wijk aan Zee NED\"]\n[Date \"1999.01.20\"]\n[Round \"4\"]\n[White \"Garry Kasparov\"]\n[Black \"Veselin Topalov\"]\n[Result \"1-0\"]\n[ECO \"B07\"]\n[WhiteElo \"2812\"]\n[BlackElo \"2700\"]\n\n1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 c6 6. f3 b5 7. Nge2 Nbd7 8. Bh6 Bxh6 9. Qxh6 Bb7 10. a3 e5 11. O-O-O Qe7 12. Kb1 a6 13. Nc1 O-O-O 14. Nb3 exd4 15. Rxd4 c5 16. Rd1 Nb6 17. g3 Kb8 18. Na5 Ba8 19. Bh3 d5 20. Qf4+ Ka7 21. Rhe1 d4 22. Nd5 Nbxd5 23. exd5 Qd6 24. Rxd4 cxd4 25. Re7+ Kb6 26. Qxd4+ Kxa5 27. b4+ Ka4 28. Qc3 Qxd5 29. Ra7 Bb7 30. Rxb7 Qc4 31. Qxf6 Kxa3 32. Qxa6+ Kxb4 33. c3+ Kxc3 34. Qa1+ Kd2 35. Qb2+ Kd1 36. Bf1 Rd2 37. Rd7 Rxd7 38. Bxc4 bxc4 39. Qxh8 Rd3 40. Qa8 c3 41. Qa4+ Ke1 42. f4 f5 43. Kc1 Rd2 44. Qa7 1-0",
+    "checkpoints": [
+      {
+        "ply": 47,
+        "san": "Rxd4",
+        "uci": "d1d4",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Kasparov's Immortal rook sacrifice (24.Rxd4!!)"
+      },
+      {
+        "ply": 49,
+        "san": "Re7+",
+        "uci": "e1e7",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Second rook sacrifice launching decisive king hunt (25.Re7+!)"
+      }
+    ]
+  },
+  {
+    "id": "reshevsky-petrosian-1953",
+    "source": "Zurich Candidates 1953",
+    "license": "Game-Score-Facts",
+    "pgn": "[Event \"Zurich Candidates\"]\n[Site \"Zurich SUI\"]\n[Date \"1953.09.07\"]\n[Round \"2\"]\n[White \"Samuel Reshevsky\"]\n[Black \"Tigran Petrosian\"]\n[Result \"1/2-1/2\"]\n[ECO \"E11\"]\n\n1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. e3 O-O 5. Bd3 d5 6. Nf3 c5 7. O-O Nc6 8. a3 Bxc3 9. bxc3 b6 10. cxd5 exd5 11. Bb2 c4 12. Bc2 Bg4 13. Qe1 Ne4 14. Nd2 Nxd2 15. Qxd2 Bh5 16. f3 Bg6 17. e4 Qd7 18. Rae1 dxe4 19. fxe4 Rfe8 20. Qf4 b5 21. Bd1 Re7 22. Bg4 Qe8 23. e5 a5 24. Re3 Rd8 25. Rfe1 Re6 26. a4 Ne7 27. Bxe6 fxe6 28. Qf1 Nd5 29. Rf3 Bd3 30. Rxd3 cxd3 31. Qxd3 b4 32. cxb4 axb4 33. a5 Ra8 34. Ra1 Qc6 35. Bc1 Qc7 36. a6 Qb6 37. Bd2 b3 38. Qc4 h6 39. h3 b2 40. Rb1 Kh8 41. Be1 1/2-1/2",
+    "checkpoints": [
+      {
+        "ply": 50,
+        "san": "Re6",
+        "uci": "e7e6",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Petrosian's textbook positional exchange sacrifice (25...Re6!)"
+      }
+    ]
+  },
+  {
+    "id": "lasker-bauer-1889",
+    "source": "Amsterdam 1889 (Public Domain)",
+    "license": "Public-Domain",
+    "pgn": "[Event \"Amsterdam\"]\n[Site \"Amsterdam NED\"]\n[Date \"1889.08.26\"]\n[Round \"1\"]\n[White \"Emanuel Lasker\"]\n[Black \"Johann Hermann Bauer\"]\n[Result \"1-0\"]\n[ECO \"A03\"]\n\n1. f4 d5 2. e3 Nf6 3. b3 e6 4. Bb2 Be7 5. Bd3 b6 6. Nc3 Bb7 7. Nf3 Nbd7 8. O-O O-O 9. Ne2 c5 10. Ng3 Qc7 11. Ne5 Nxe5 12. Bxe5 Qc6 13. Qe2 a6 14. Nh5 Nxh5 15. Bxh7+ Kxh7 16. Qxh5+ Kg8 17. Bxg7 Kxg7 18. Qg4+ Kh7 19. Rf3 e5 20. Rh3+ Qh6 21. Rxh6+ Kxh6 22. Qd7 Bf6 23. Qxb7 Kg7 24. Rf1 Rab8 25. Qd7 Rfd8 26. Qg4+ Kf8 27. fxe5 Bg7 28. e6 Rb7 29. Qg6 f6 30. Rxf6+ Bxf6 31. Qxf6+ Ke8 32. Qh8+ Ke7 33. Qg7+ Kxe6 34. Qxb7 Rd6 35. Qxa6 d4 36. exd4 cxd4 37. h4 d3 38. Qxd3 1-0",
+    "checkpoints": [
+      {
+        "ply": 29,
+        "san": "Bxh7+",
+        "uci": "d3h7",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "First bishop sacrifice of Lasker's double-bishop motif (15.Bxh7+!)"
+      },
+      {
+        "ply": 33,
+        "san": "Bxg7",
+        "uci": "e5g7",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Second bishop sacrifice destroying kingside shelter (17.Bxg7!)"
+      }
+    ]
+  },
+  {
+    "id": "botvinnik-tal-1960",
+    "source": "Moscow World Championship 1960, Game 6",
+    "license": "Game-Score-Facts",
+    "pgn": "[Event \"World Championship 23rd\"]\n[Site \"Moscow URS\"]\n[Date \"1960.03.26\"]\n[Round \"6\"]\n[White \"Mikhail Botvinnik\"]\n[Black \"Mikhail Tal\"]\n[Result \"0-1\"]\n[ECO \"E69\"]\n\n1. c4 Nf6 2. Nf3 g6 3. g3 Bg7 4. Bg2 O-O 5. d4 d6 6. Nc3 Nbd7 7. O-O e5 8. e4 c6 9. h3 Qb6 10. d5 cxd5 11. cxd5 Nc5 12. Ne1 Bd7 13. Nd3 Nxd3 14. Qxd3 Rfc8 15. Rb1 Nh5 16. Be3 Qb4 17. Qe2 Rc4 18. Rfc1 Rac8 19. Kh2 f5 20. exf5 Bxf5 21. Ra1 Nf4 22. gxf4 exf4 23. Bd2 Qxb2 24. Rab1 f3 25. Rxb2 fxe2 26. Rb3 Rd4 27. Be1 Be5+ 28. Kg1 Bf4 29. Nxe2 Rxc1 30. Nxd4 Rxe1+ 31. Bf1 Be4 32. Ne2 Be5 33. f4 Bf6 34. Rxb7 Bxd5 35. Rc7 Bxa2 36. Rxa7 Bc4 37. Ra8+ Kf7 38. Ra7+ Ke6 39. Ra3 d5 40. Kf2 Bh4+ 41. Kg2 Kd6 42. Ng3 Bxg3 43. Bxc4 dxc4 44. Kxg3 Kd5 45. Ra7 c3 46. Rc7 Kd4 0-1",
+    "checkpoints": [
+      {
+        "ply": 42,
+        "san": "Nf4",
+        "uci": "h5f4",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Tal's deep positional/tactical knight sacrifice (21...Nf4!)"
+      }
+    ]
+  },
+  {
+    "id": "byrne-fischer-1956",
+    "source": "Third Rosenwald Trophy, New York 1956",
+    "license": "Game-Score-Facts",
+    "pgn": "[Event \"Third Rosenwald Trophy\"]\n[Site \"New York USA\"]\n[Date \"1956.10.17\"]\n[Round \"8\"]\n[White \"Donald Byrne\"]\n[Black \"Robert James Fischer\"]\n[Result \"0-1\"]\n[ECO \"D92\"]\n\n1. Nf3 Nf6 2. c4 g6 3. Nc3 Bg7 4. d4 O-O 5. Bf4 d5 6. Qb3 dxc4 7. Qxc4 c6 8. e4 Nbd7 9. Rd1 Nb6 10. Qc5 Bg4 11. Bg5 Na4 12. Qa3 Nxc3 13. bxc3 Nxe4 14. Bxe7 Qb6 15. Bc4 Nxc3 16. Bc5 Rfe8+ 17. Kf1 Be6 18. Bxb6 Bxc4+ 19. Kg1 Ne2+ 20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1 Nc3+ 23. Kg1 axb6 24. Qb4 Ra4 25. Qxb6 Nxd1 26. h3 Rxa2 27. Kh2 Nxf2 28. Re1 Rxe1 29. Qd8+ Bf8 30. Nxe1 Bd5 31. Nf3 Ne4 32. Qb8 b5 33. h4 h5 34. Ne5 Kg7 35. Kg1 Bc5+ 36. Kf1 Ng3+ 37. Ke1 Bb4+ 38. Kd1 Bb3+ 39. Kc1 Ne2+ 40. Kb1 Nc3+ 41. Kc1 Rc2# 0-1",
+    "checkpoints": [
+      {
+        "ply": 34,
+        "san": "Be6",
+        "uci": "g4e6",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Game of the Century queen sacrifice leaving queen en prise on b6 (17...Be6!!)"
+      }
+    ]
+  },
+  {
+    "id": "reti-alekhine-1925",
+    "source": "Baden-Baden 1925 (Public Domain)",
+    "license": "Public-Domain",
+    "pgn": "[Event \"Baden-Baden\"]\n[Site \"Baden-Baden GER\"]\n[Date \"1925.04.25\"]\n[Round \"8\"]\n[White \"Richard Reti\"]\n[Black \"Alexander Alekhine\"]\n[Result \"0-1\"]\n[ECO \"A00\"]\n\n1. g3 e5 2. Nf3 e4 3. Nd4 d5 4. d3 exd3 5. Qxd3 Nf6 6. Bg2 Bb4+ 7. Bd2 Bxd2+ 8. Nxd2 O-O 9. c4 Na6 10. cxd5 Nb4 11. Qc4 Nbxd5 12. N2b3 c6 13. O-O Re8 14. Rfd1 Bg4 15. Rd2 Qc8 16. Nc5 Bh3 17. Bf3 Bg4 18. Bg2 Bh3 19. Bf3 Bg4 20. Bh1 h5 21. b4 a6 22. Rc1 h4 23. a4 hxg3 24. hxg3 Qc7 25. b5 axb5 26. axb5 Re3 27. Nf3 cxb5 28. Qxb5 Nc3 29. Qxb7 Qxb7 30. Nxb7 Nxe2+ 31. Kh2 Ne4 32. Rc4 Nxf2 33. Bg2 Be6 34. Rcc2 Ng4+ 35. Kh3 Ne5+ 36. Kh2 Rxf3 37. Rxe2 Ng4+ 38. Kh3 Ne3+ 39. Kh2 Nxc2 40. Bxf3 Nd4 41. Rf2 Nxf3+ 42. Rxf3 Bd5 0-1",
+    "checkpoints": [
+      {
+        "ply": 52,
+        "san": "Re3",
+        "uci": "e8e3",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Alekhine's quiet clearance rook sacrifice initiating a 16-move winning combination (26...Re3!!)"
+      }
+    ]
+  },
+  {
+    "id": "anderssen-kieseritzky-1851",
+    "source": "London 1851 (Public Domain)",
+    "license": "Public-Domain",
+    "pgn": "[Event \"London (Immortal Game)\"]\n[Site \"London ENG\"]\n[Date \"1851.06.21\"]\n[Round \"?\"]\n[White \"Adolf Anderssen\"]\n[Black \"Lionel Kieseritzky\"]\n[Result \"1-0\"]\n[ECO \"C33\"]\n\n1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ 4. Kf1 b5 5. Bxb5 Nf6 6. Nf3 Qh6 7. d3 Nh5 8. Nh4 Qg5 9. Nf5 c6 10. g4 Nf6 11. Rg1 cxb5 12. h4 Qg6 13. h5 Qg5 14. Qf3 Ng8 15. Bxf4 Qf6 16. Nc3 Bc5 17. Nd5 Qxb2 18. Bd6 Bxg1 19. e5 Qxa1+ 20. Ke2 Na6 21. Nxg7+ Kd8 22. Qf6+ Nxf6 23. Be7# 1-0",
+    "checkpoints": [
+      {
+        "ply": 35,
+        "san": "Bd6",
+        "uci": "f4d6",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Immortal Game bishop move offering both rooks (18.Bd6!!)"
+      },
+      {
+        "ply": 43,
+        "san": "Qf6+",
+        "uci": "f3f6",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Immortal Game mating queen sacrifice (22.Qf6+!!)"
+      }
+    ]
+  },
+  {
+    "id": "aronian-anand-2013",
+    "source": "Tata Steel Wijk aan Zee 2013",
+    "license": "Game-Score-Facts",
+    "ratings": {
+      "white": 2802,
+      "black": 2772
+    },
+    "pgn": "[Event \"75th Tata Steel GpA\"]\n[Site \"Wijk aan Zee NED\"]\n[Date \"2013.01.15\"]\n[Round \"4\"]\n[White \"Levon Aronian\"]\n[Black \"Viswanathan Anand\"]\n[Result \"0-1\"]\n[ECO \"D47\"]\n[WhiteElo \"2802\"]\n[BlackElo \"2772\"]\n\n1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bd6 9. O-O O-O 10. Qc2 Bb7 11. a3 Rc8 12. Ng5 c5 13. Nxh7 Ng4 14. f4 cxd4 15. exd4 Bc5 16. Be2 Nde5 17. Bxg4 Bxd4+ 18. Kh1 Nxg4 19. Nxf8 f5 20. Ng6 Qf6 21. h3 Qxg6 22. Qe2 Qh5 23. Qd3 Be3 0-1",
+    "checkpoints": [
+      {
+        "ply": 32,
+        "san": "Nde5",
+        "uci": "d7e5",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Anand's Immortal knight sacrifice clearing lines toward the white king (16...Nde5!!)"
+      },
+      {
+        "ply": 46,
+        "san": "Be3",
+        "uci": "d4e3",
+        "expectedOneOf": [
+          "brilliant"
+        ],
+        "note": "Decisive bishop sacrifice cutting off defense of h3 (23...Be3!)"
       }
     ]
   }

@@ -4,6 +4,8 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Done
 
+- **Brilliant Sacrifice Benchmark Expansion** on `feat/game-review-calibration`: Added 12 `chess.js`-verified, source-documented Brilliant sacrifice games across all sacrifice types (8 to `calibration-games.json` → 16 games; 4 to `heldout-games.json` → 8 games; updated `calibration-fixtures.test.ts` and `fixtures/README.md`) without modifying engine/UI source files, and recorded honest Quick baselines (`20/32` calibration, `7/14` held-out; `0/17` on the 12 new sacrifice games).
+
 - **Game Review calibration** on `feat/game-review-calibration` improved Quick from 10/20 to 20/20, with mean absolute accuracy error against Lichess down from 10.36 to 3.38 percentage points. The single blind run scored 7/9 (1.42 points). Stockfish now rechecks likely sacrifices and swings. Grading distinguishes missed wins from losses, coaching replays the tactic, and Skills ignores equal recaptures and duplicate decisions.
 
 - **Game Review Calibration Fixtures & Harness** on `feat/game-review-calibration`: Added `packages/review-engine/test/fixtures/calibration-games.json` (8 games: 3 classic sacrifice games + 5 CC0 Lichess Rapid games with server Stockfish evals, accuracies, and verified `Brilliant`/`Miss`/`Blunder` checkpoints), `heldout-games.json` (4 unseen generalization games), `calibration-fixtures.test.ts`, and `scripts/calibrate-review.mjs` (running the real `worker.ts`, Stockfish 19 Lite, `useAnalysis.ts`, and `review-engine` directly in Node; baseline `10/20` checkpoints).

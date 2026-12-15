@@ -35,8 +35,8 @@ describe('game review calibration & held-out fixtures', () => {
   it('keeps calibration and held-out game IDs disjoint', () => {
     const calIds = new Set(calibration.map((g) => g.id));
     const heldIds = new Set(heldout.map((g) => g.id));
-    expect(calIds.size).toBe(8);
-    expect(heldIds.size).toBe(4);
+    expect(calIds.size).toBe(16);
+    expect(heldIds.size).toBe(8);
     for (const id of heldIds) expect(calIds.has(id)).toBe(false);
   });
 
