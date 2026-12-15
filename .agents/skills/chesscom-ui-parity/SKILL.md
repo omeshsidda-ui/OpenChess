@@ -1,32 +1,37 @@
 ---
 name: chesscom-ui-parity
-description: Rules and visual diff loop for OpenChess UI/UX targeting Chess.com parity on mobile (< 768px iOS ergonomics) and desktop (>= 768px web layout). Use when building, redesigning, styling, or verifying OpenChess screens, navigation, or layouts.
+description: Measurement-driven visual parity workflow for OpenChess UI/UX targeting Chess.com Desktop (>= 768px web) and Mobile (< 768px iOS app). Use when building, redesigning, styling, or visually verifying OpenChess screens, navigation, or layouts.
 ---
 
-Align OpenChess UI/UX with Chess.com's layout and ergonomics while preserving OpenChess's identity, shared components, and free GPL-3.0 scope. Read the [web guide](../../../apps/web/AGENTS.md), [design system](../../../apps/web/DESIGN.md), and [fixed board contract](../../../docs/design/README.md#fixed-board-contract) before editing.
+Align OpenChess UI/UX pixel-for-pixel with Chess.com's layout, palette, typography, and ergonomics while preserving OpenChess identity, shared components, and free GPL-3.0 scope. Read [apps/web/AGENTS.md](../../../apps/web/AGENTS.md), [apps/web/DESIGN.md](../../../apps/web/DESIGN.md), and the [fixed board contract](../../../docs/design/README.md#fixed-board-contract) before editing.
 
 ## 1. Dual Target Parity
 
-- **Mobile (`< 768px`):** Match the Chess.com iOS native app's ergonomics:
-  - Keep the 5-tab bottom navigation bar (`Home`, `Puzzles`, `Review`, `Games`, `More`) and iOS-style grouped native lists.
+- **Mobile (`< 768px`):** Match the native Chess.com iOS app:
+  - Keep the 5-tab bottom bar (`Home`, `Puzzles`, `Review`, `Games`, `More`) and iOS-style grouped lists.
   - Honor the [fixed board contract](../../../docs/design/README.md#fixed-board-contract): 0 px board frame movement or resize across moves, coach updates, retry, replay, overlays, flipping, and Back.
   - Use `>= 16px` font-size on inputs to prevent iOS Safari auto-zoom, and preserve safe-area spacing.
 - **Desktop (`>= 768px`):** Match Chess.com's web layout:
   - Keep the OpenChess logo at the top of the left sidebar as Home.
-  - Use the 3-column board/panel stage fitting cleanly inside `1280x720` with no clipped primary controls.
-  - Reuse OpenChess's shared components (`apps/web/src/ui/`) and CSS tokens in [design-tokens.css](../../../apps/web/src/ui/design-tokens.css) across both viewports and themes.
+  - Fit the 3-column board/panel stage cleanly inside `1280×720` with zero clipped controls.
+  - Reuse shared components (`apps/web/src/ui/`) and [design-tokens.css](../../../apps/web/src/ui/design-tokens.css) across viewports and themes.
 
 ## 2. Branding & Scope Guardrails
 
-- **Preserve OpenChess identity:** Keep OpenChess branding, Leo/Pip, and the free, unlimited, account-free, local **GPL-3.0-only** open-source scope.
-- **No Chess.com trademarks or bloat:** Never copy Chess.com trademarks or proprietary assets, and never add commercial or social bloat (`Free Trial`, `Ads`, `Shop`, `Forums`, `Clubs`, `News`).
+- **Preserve OpenChess identity:** Keep OpenChess branding, Leo/Pip, and the free, unlimited, account-free, local **GPL-3.0-only** scope.
+- **No Chess.com trademarks or bloat:** Keep Chess.com trademarks/proprietary assets and commercial/social bloat (`Free Trial`, `Ads`, `Shop`, `Forums`, `Clubs`, `News`) out of OpenChess.
 
-## 3. Reference Capture & Visual Diff Loop
+## 3. Measurement & Visual Diff Loop
 
-1. **Reference storage:** Store any Chess.com reference PNGs only in `previews/chesscom-ref/` (gitignored/untracked; never commit `previews/`).
-2. **Desktop vs. Mobile references:**
-   - **Desktop (`1280x720`):** When you need Chess.com web reference screenshots, check `browser-box status` (or run `browser-box start`) and capture **Desktop (`1280x720`)** PNGs into `previews/chesscom-ref/` via `@playwright/mcp`. Use `browser-box` + `@playwright/mcp` only for Desktop web references.
-   - **Mobile (`< 768px`):** Use only the user's native **iOS Chess.com app** screenshots as the mobile target—never capture or target mobile-web Chess.com. If the task changes mobile UI and the user has not yet uploaded iOS Chess.com app screenshots for those screens (and none are saved in `previews/chesscom-ref/`), capture any needed Desktop references first, run `browser-box stop`, then pause and ask the user to upload the iOS Chess.com app screenshots before redesigning mobile.
-3. **Auth & anti-bot boundary:** If a login or human-verification screen appears, stop and ask the user to complete it in `noVNC`—never bypass auth or anti-bot gates.
-4. **Stop `browser-box` immediately:** Always run `browser-box stop` as soon as reference screenshots finish—before running `pnpm build`, Vite, or Playwright test suites—so RAM returns to `0 MiB` on the low-RAM VPS.
-5. **Required pre-push visual check:** Always capture and visually inspect OpenChess dark and light screenshots at both `390x844` and `1280x720` side-by-side against their respective targets before pushing. Fix layout, contrast, clipping, or geometry regressions before shipping.
+1. **Reference storage:** Store Chess.com reference PNGs, extracted specs, and scratch diff images only in `previews/chesscom-ref/` (gitignored/untracked; leave `previews/` out of git).
+2. **Desktop (`1280×720`) DOM & CSS extraction:**
+   - Start `browser-box` (`browser-box status` / `browser-box start`), capture `1280×720` Chess.com PNGs via `@playwright/mcp`, **and** run `browser_evaluate` to extract exact `getBoundingClientRect()` (column widths, heights, gaps, board/panel ratios) and `getComputedStyle()` (exact surface hexes, `borderRadius`, `padding`, `fontSize`, `fontWeight`, `boxShadow`) into `previews/chesscom-ref/desktop-spec.json`.
+   - If a login or human-verification screen appears, pause and ask the user to complete it in `noVNC`.
+   - **Always run `browser-box stop` immediately after reference captures/extraction finish**—before any `pnpm build`, Vite, or Playwright suite—so VPS RAM returns to `0 MiB`.
+3. **Mobile (`< 768px`) iOS measurement:**
+   - Target only the user's native **iOS Chess.com app** screenshots (never mobile-web Chess.com). If any mobile screen lacks an iOS reference in `previews/chesscom-ref/`, capture Desktop references first, run `browser-box stop`, then pause and ask the user to upload those iOS screenshots.
+   - Run a scratch `python3` + `PIL` script on the iOS screenshots (normalized to `390×844` width) to measure exact region heights/ratios (header, player bars, board, clocks, action bar, bottom nav) and sample hex swatches into `previews/chesscom-ref/ios-spec.json`.
+4. **Multi-pass visual diff loop (minimum 3 iterations on parity/redesign work):**
+   - Capture OpenChess dark & light screenshots (`390×844` and `1280×720`) plus OpenChess DOM bounding boxes/computed styles.
+   - Compare OpenChess measurements against `desktop-spec.json` / `ios-spec.json` and generate scratch diff overlays in `previews/` (`python3` `PIL.ImageChops` or temporary `npx pixelmatch`—without adding diff libraries to `package.json`).
+   - Inspect OpenChess PNGs, diff overlays, and numeric deltas side-by-side against `previews/chesscom-ref/`, fix every concrete mismatch (palette, surface contrast, button depth, radii, spacing, proportions), and re-capture until parity holds before pushing.
