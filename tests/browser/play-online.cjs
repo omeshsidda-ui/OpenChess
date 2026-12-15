@@ -19,6 +19,7 @@ async function playOnlineDesktop(browser, base) {
     let gameMoves = '';
     let gameStatus = 'started';
     let gameWinner;
+    let seekDelayMs = 450;
 
     const headers = {
       'access-control-allow-origin': '*',
@@ -116,6 +117,9 @@ async function playOnlineDesktop(browser, base) {
       }
 
       if (url.endsWith('/api/board/seek') && method === 'POST') {
+        if (seekDelayMs) {
+          await new Promise((r) => setTimeout(r, seekDelayMs));
+        }
         gameStarted = true;
         return route.fulfill({
           status: 200,
@@ -290,18 +294,37 @@ async function playOnlineDesktop(browser, base) {
     await page.screenshot({ path: `${out}/desktop-play-online-setup-light.png` });
     await page.locator('.theme-btn').click();
 
-    // Play a Friend challenge link supporting Blitz/Rapid
+    // Time Control Picker expanded (dark & light)
+    await page.locator('.play-online-tc-trigger').click();
+    await button('10+5').waitFor();
+    await button('30+20').waitFor();
+    await page.screenshot({ path: `${out}/desktop-play-online-time-dark.png` });
+    await page.locator('.theme-btn').click();
+    await page.screenshot({ path: `${out}/desktop-play-online-time-light.png` });
+    await page.locator('.theme-btn').click();
+    await page.locator('.play-online-tc-trigger').click();
+
+    // Play a Friend setup + challenge link supporting Blitz/Rapid (dark & light)
     await button('Play a Friend').click();
     await button('3+2').click();
+    await page.screenshot({ path: `${out}/desktop-play-online-friend-setup-dark.png` });
+    await page.locator('.theme-btn').click();
+    await page.screenshot({ path: `${out}/desktop-play-online-friend-setup-light.png` });
+    await page.locator('.theme-btn').click();
     await button('Create Challenge Link').click();
     await page.getByText('Challenge Link Ready').waitFor();
     await page.getByText('https://lichess.org/chal123').waitFor();
     await page.screenshot({ path: `${out}/desktop-play-online-friend-dark.png` });
+    await page.locator('.theme-btn').click();
+    await page.screenshot({ path: `${out}/desktop-play-online-friend-light.png` });
+    await page.locator('.theme-btn').click();
     await button('Cancel Challenge').click();
     await button('Back').click();
 
-    // 4. Start Seek -> Live Game -> 3-column stage + clocks + anti-cheat lock + Draw/Resign/Abort
+    // 4. Start Seek -> Searching -> Live Game -> 3-column stage + clocks + anti-cheat lock + Draw/Resign/Abort
     await button('Start Game').click();
+    await page.getByText('Searching for opponent…').waitFor();
+    await page.screenshot({ path: `${out}/desktop-play-online-searching-dark.png` });
     await page.locator('.bot-clock').first().waitFor({ timeout: 10000 });
     assert.equal(await page.locator('.eval-rail').count(), 0, 'eval bar locked out in online game');
     assert.ok(

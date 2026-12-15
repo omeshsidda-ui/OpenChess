@@ -327,7 +327,144 @@
   }
 }
 
+/* Desktop Play Hub & Play Online Workspace Overrides */
+
+.play-online-workspace,
+.play-hub-workspace {
+  --player-row: 44px;
+}
+
+:is(.play-online-workspace, .play-hub-workspace) .desktop-player-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #e4e2dd;
+}
+
+:root[data-theme='dark'] :is(.play-online-workspace, .play-hub-workspace) .desktop-player-icon {
+  background: #3c3a37;
+}
+
+.play-online-player-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.play-online-player-identity .lichess-title-tag {
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 10px;
+  line-height: 1.3;
+  flex: none;
+  background: color-mix(in srgb, var(--board-arrow) 20%, var(--surface));
+  border-color: color-mix(in srgb, var(--board-arrow) 45%, var(--line));
+  color: var(--board-arrow);
+}
+
+.play-online-player-name {
+  font-size: 14px;
+  font-weight: 850;
+  color: var(--ink);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.play-online-player-rating {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.play-online-workspace .bot-clock {
+  margin-left: auto;
+  min-width: 92px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 6px;
+  border: 0;
+  justify-content: flex-end;
+  gap: 8px;
+  background: #e6e4df;
+  color: #625f59;
+  font: 800 18px/1 var(--font-notation);
+  font-variant-numeric: tabular-nums;
+}
+
+.play-online-workspace .bot-clock:not(.active) svg {
+  display: none;
+}
+
+:root[data-theme='dark'] .play-online-workspace .bot-clock {
+  background: #2b2926;
+  color: #989795;
+}
+
+.play-online-workspace .bot-clock.active {
+  justify-content: space-between;
+  background: #262522;
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .play-online-workspace .bot-clock.active {
+  background: #ffffff;
+  color: #262522;
+}
+
+.play-online-workspace .bot-clock.active svg {
+  color: var(--action-top);
+}
+
+.play-online-workspace .bot-clock.active.low,
+:root[data-theme='dark'] .play-online-workspace .bot-clock.active.low {
+  background: #b23330;
+  color: #ffffff;
+}
+
+.play-online-workspace .bot-clock.active.low svg,
+:root[data-theme='dark'] .play-online-workspace .bot-clock.active.low svg {
+  color: #ffffff;
+}
+
+:is(.play-online-workspace, .play-hub-workspace) .desktop-review-header {
+  background: color-mix(in srgb, var(--surface) 70%, var(--canvas));
+  padding: 3px 6px;
+}
+
+:is(.play-online-workspace, .play-hub-workspace) .desktop-review-header h1 {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.35px;
+}
+
+:is(.play-online-workspace, .play-hub-workspace) .desktop-review-header button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.play-hub-workspace .desktop-play-hub {
+  padding: 16px 18px;
+  gap: 12px;
+}
+
+.play-hub-workspace .desktop-play-hub-footer {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
 /* Desktop Play Online Setup & Live Controls */
+
+.play-online-workspace .desktop-play-card-body {
+  padding: 16px 18px;
+  gap: 12px;
+}
 
 .play-online-signed-out {
   display: grid;
@@ -372,15 +509,26 @@
 
 .play-online-connect-cta {
   width: 100%;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .play-online-setup {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
   flex: 1;
   min-height: 0;
+}
+
+.play-online-setup > * {
+  flex: none;
+}
+
+.play-online-setup .play-mode-note {
+  margin-top: auto;
+  text-align: center;
+  padding-top: 8px;
+  line-height: 1.4;
 }
 
 .play-online-setup .play-pill,
@@ -389,10 +537,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 42px;
-  padding: 7px 10px;
+  min-height: 40px;
+  padding: 6px 10px;
   border: 1.5px solid var(--line);
-  border-radius: 11px;
+  border-radius: 9px;
   background: var(--surface);
   color: var(--ink);
   font-size: 13px;
@@ -407,30 +555,35 @@
 
 .play-online-setup .play-pill.selected,
 .mobile-online-time-sheet .play-pill.selected {
-  border-color: var(--action-top);
-  background: var(--tint);
+  border: 2px solid #81b64c;
+  background: color-mix(in srgb, #81b64c 14%, var(--surface));
   color: var(--accent-ink);
 }
 
 .play-online-tc-trigger {
-  display: flex;
+  display: grid;
+  grid-template-columns: 24px 1fr 24px;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-items: center;
+  gap: 8px;
   width: 100%;
-  min-height: 46px;
-  padding: 0 13px;
-  border-radius: 12px;
+  min-height: 50px;
+  padding: 0 14px;
+  border-radius: 10px;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--raised);
   color: var(--ink);
   font-size: 15px;
   font-weight: 860;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px #0002;
 }
 
-.play-online-tc-trigger:hover {
+.play-online-tc-trigger:hover,
+.play-online-tc-trigger[aria-expanded='true'] {
   background: var(--tint);
-  border-color: var(--accent-ink);
+  border-color: color-mix(in srgb, #81b64c 65%, var(--line));
 }
 
 .play-online-tc-trigger-left {
@@ -440,21 +593,39 @@
 }
 
 .play-online-tc-trigger-left svg {
-  color: var(--accent-ink);
+  color: var(--action-top);
+  flex: none;
+}
+
+.play-online-tc-chevron {
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
 }
 
 .play-online-quick-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
+  gap: 8px;
+}
+
+.play-online-quick-row .play-pill {
+  font-size: 14px;
+  font-weight: 820;
 }
 
 .play-online-picker-drawer {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
   display: grid;
   gap: 10px;
-  padding: 11px;
-  border-radius: 13px;
-  background: var(--surface);
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--canvas);
   border: 1px solid var(--line);
 }
 
@@ -466,7 +637,7 @@
 .play-online-pool-label {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   font-size: 11px;
   font-weight: 850;
   text-transform: uppercase;
@@ -474,15 +645,39 @@
   color: var(--ink-muted);
 }
 
+.play-online-cat-icon {
+  flex: none;
+}
+
+.play-online-cat-icon.is-blitz {
+  color: #f0b429;
+}
+
+.play-online-cat-icon.is-rapid {
+  color: var(--action-top);
+}
+
+.play-online-cat-icon.is-classical {
+  color: var(--board-arrow);
+}
+
 .play-online-pool-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 7px;
 }
 
 .play-online-start-btn {
   width: 100%;
-  border-radius: 12px;
+  min-height: 54px;
+  font-size: 18px;
+  font-weight: 900;
+  border-radius: 10px;
+}
+
+.play-online-friend-cta {
+  min-height: 50px;
+  font-size: 16px;
 }
 
 .play-online-secondary-btn {
@@ -491,14 +686,17 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 14px;
-  border-radius: 11px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--raised);
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 820;
+  font-size: 15px;
+  font-weight: 840;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px #0002;
 }
 
 .play-online-secondary-btn:hover {
@@ -506,24 +704,46 @@
   border-color: color-mix(in srgb, var(--action) 45%, var(--line));
 }
 
+.play-online-friend-setup {
+  gap: 11px;
+}
+
 .play-online-subview-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 2px;
 }
 
-.play-online-subview-header button {
+.play-online-subview-header .play-online-subview-back {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 30px;
+  padding: 0 10px;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--surface);
-  color: var(--ink);
+  color: var(--ink-muted);
   font-size: 12px;
   font-weight: 800;
+}
+
+.play-online-subview-header .play-online-subview-back:hover {
+  background: var(--tint);
+  color: var(--accent-ink);
+}
+
+.play-online-subview-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.play-online-subview-title svg {
+  color: var(--accent-ink);
+  flex: none;
 }
 
 .play-online-subview-header h2 {
@@ -534,51 +754,103 @@
 
 .play-online-friend-form {
   display: grid;
-  gap: 8px;
+  gap: 7px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 
 .play-online-input-row {
   display: flex;
-  gap: 7px;
+  gap: 8px;
 }
 
-.play-online-input-row input {
+.play-online-search-field {
   flex: 1;
   min-width: 0;
-  min-height: 40px;
-  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface);
+  color: var(--ink-muted);
+}
+
+.play-online-search-field:focus-within {
+  border-color: var(--action-top);
+  outline: 2px solid color-mix(in srgb, var(--action-top) 28%, transparent);
+}
+
+.play-online-search-field svg {
+  flex: none;
+}
+
+.play-online-search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
   color: var(--ink);
   font: inherit;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 680;
+  outline: none;
 }
 
 .play-online-input-row button {
-  min-height: 40px;
-  padding: 0 13px;
+  min-height: 42px;
+  padding: 0 14px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--raised);
   color: var(--ink);
   font-size: 13px;
-  font-weight: 820;
+  font-weight: 840;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 2px #0002;
+}
+
+.play-online-input-row button:hover:enabled {
+  background: var(--tint);
+}
+
+.play-online-input-row button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .play-online-waiting-card {
+  margin: auto 0;
   display: grid;
-  gap: 10px;
-  padding: 14px;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 22px 18px;
   border-radius: 14px;
   background: var(--surface);
   border: 1px solid var(--line);
+  box-shadow: 0 4px 14px #0002;
+}
+
+.play-online-waiting-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--action-top) 16%, var(--canvas));
+  border: 1px solid color-mix(in srgb, var(--action-top) 40%, var(--line));
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--action-top) 10%, transparent);
 }
 
 .play-online-waiting-card h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 900;
 }
 
@@ -586,10 +858,18 @@
   margin: 0;
   font-size: 13px;
   font-weight: 650;
+  line-height: 1.45;
   color: var(--ink-muted);
 }
 
+.play-online-cancel-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+}
+
 .play-online-link-box {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -608,6 +888,7 @@
   font-family: var(--font-notation);
   font-size: 12px;
   color: var(--ink);
+  text-align: left;
 }
 
 .play-online-link-box button {
@@ -615,7 +896,7 @@
   align-items: center;
   gap: 5px;
   min-height: 32px;
-  padding: 0 10px;
+  padding: 0 11px;
   border-radius: 8px;
   border: 0;
   background: var(--primary);
@@ -680,7 +961,163 @@
   color: var(--on-action);
 }
 
-/* Live Online Game Banners & Game Over Modal Overlay */
+/* Live Online Game Stage, Move Table, Banners & Game Over Modal Overlay */
+
+.play-online-workspace .desktop-play-live {
+  padding: 0;
+  gap: 0;
+}
+
+.play-online-workspace .lichess-inline-error {
+  margin: 10px 16px 0;
+}
+
+.play-online-workspace .play-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 820;
+  color: var(--ink);
+}
+
+.play-online-workspace .play-status-banner.thinking {
+  color: var(--accent-ink);
+}
+
+.play-status-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.play-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  flex: none;
+}
+
+.play-status-dot.active {
+  background: #81b64c;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #81b64c 28%, transparent);
+}
+
+.play-status-mode-pill {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 800;
+  flex: none;
+}
+
+.play-online-workspace .play-draw-offer-banner,
+.play-online-workspace .play-hint-banner {
+  margin: 0 14px 10px;
+}
+
+.play-online-workspace .play-outcome-card {
+  margin: 14px 16px 12px;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.play-online-workspace .play-outcome-card .desktop-primary,
+.play-online-workspace .play-outcome-card .desktop-secondary,
+.play-online-workspace .play-outcome-card .play-online-external-link {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.play-online-workspace .desktop-play-moves {
+  flex: 1;
+  min-height: 80px;
+  overflow: auto;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+
+.play-online-workspace .desktop-play-moves .empty {
+  margin: 18px 16px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+
+.play-online-workspace .desktop-play-moves .move-pair {
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  min-height: 32px;
+  border-radius: 0;
+}
+
+.play-online-workspace .desktop-play-moves .move-pair:nth-child(odd) {
+  background: rgba(0, 0, 0, 0.025);
+  border-radius: 0;
+}
+
+:root[data-theme='dark'] .play-online-workspace .desktop-play-moves .move-pair:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.play-online-workspace .desktop-play-moves .move-number {
+  padding-inline-start: 14px;
+  font: 600 12px var(--font-notation);
+  color: var(--ink-muted);
+}
+
+.play-online-workspace .desktop-play-moves .move-row {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 2px 5px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.play-online-workspace .desktop-play-moves .move-row.is-last {
+  background: color-mix(in srgb, var(--action-top) 22%, transparent);
+  color: var(--ink);
+}
+
+.play-online-workspace .desktop-play-actions {
+  border-top: 1px solid var(--line);
+  padding: 10px 14px 12px;
+  background: var(--desktop-card);
+  gap: 8px;
+}
+
+.play-online-workspace .desktop-play-actions button {
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 2px #0002;
+}
+
+.play-online-workspace .desktop-play-actions button.danger:hover:enabled {
+  border-color: color-mix(in srgb, var(--warning-ink) 50%, var(--line));
+  background: color-mix(in srgb, var(--warning-ink) 12%, var(--surface));
+  color: var(--warning-ink);
+}
 
 .play-draw-offer-banner {
   display: flex;
@@ -728,21 +1165,21 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(16, 15, 13, 0.56);
-  backdrop-filter: blur(2px);
+  background: rgba(16, 15, 13, 0.48);
+  backdrop-filter: blur(1.5px);
 }
 
 .play-online-outcome-modal {
   position: relative;
-  width: min(100%, 340px);
+  width: min(100%, 336px);
   display: grid;
   gap: 12px;
   padding: 20px 18px 18px;
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
   text-align: center;
 }
 
@@ -766,20 +1203,30 @@
 }
 
 .play-online-outcome-icon {
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   margin: 0 auto;
-  border-radius: 14px;
+  border-radius: 13px;
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--board-arrow) 16%, var(--canvas));
   color: var(--board-arrow);
 }
 
+.play-online-outcome-icon.is-win {
+  background: color-mix(in srgb, #81b64c 20%, var(--canvas));
+  color: #f0b429;
+}
+
+.play-online-outcome-icon.is-loss {
+  background: color-mix(in srgb, var(--warning-ink) 14%, var(--canvas));
+  color: var(--warning-ink);
+}
+
 .play-online-modal-title {
   margin: 0;
-  font-size: 23px;
-  font-weight: 920;
+  font-size: 24px;
+  font-weight: 900;
   letter-spacing: -0.4px;
 }
 
@@ -796,11 +1243,47 @@
   justify-content: space-between;
   gap: 8px;
   padding: 9px 11px;
-  border-radius: 11px;
+  border-radius: 10px;
   background: var(--canvas);
   border: 1px solid var(--line);
   font-size: 13px;
   font-weight: 800;
+}
+
+.play-online-modal-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.play-online-modal-player-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-online-color-sq {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex: none;
+  border: 1px solid var(--line);
+}
+
+.play-online-color-sq.side-w {
+  background: #f5f4f0;
+  border-color: rgba(0, 0, 0, 0.24);
+}
+
+.play-online-color-sq.side-b {
+  background: #2b2926;
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='dark'] .play-online-color-sq.side-b {
+  background: #615e59;
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .play-online-modal-actions {
@@ -810,7 +1293,10 @@
 
 .play-online-modal-actions .desktop-primary {
   width: 100%;
-  border-radius: 11px;
+  min-height: 50px;
+  font-size: 17px;
+  font-weight: 900;
+  border-radius: 10px;
 }
 
 .play-online-modal-secondary {
@@ -822,12 +1308,17 @@
   flex: 1;
 }
 
+.play-online-modal-secondary button {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
 .play-online-external-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--line);
