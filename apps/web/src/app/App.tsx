@@ -1,0 +1,594 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useBoardSounds } from '@/shared/board/boardSounds';
+import { CoachProvider } from '@/shared/coach/Coach';
+import { db, type ImportedGame } from '@/shared/data';
+import { demoPgn } from '@/shared/lib/demo';
+import { readStorageItem, writeStorageItem } from '@/shared/lib/safeStorage';
+import { useBotGame } from '@/features/bots/useBotGame';
+import { DesktopHistory, DesktopHome } from '@/features/home/DesktopHome';
+import { RecentList } from '@/features/home/RecentGames';
+import { useRecentGames } from '@/features/home/useRecentGames';
+import {
+  LICHESS_SEEK_POOLS,
+  useOnlineGameActive,
+} from '@/features/play-online/lichess';
+import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
+import { useLichessAccount } from '@/features/play-online/useLichessAccount';
+import { useLichessGame } from '@/features/play-online/useLichessGame';
+import {
+  puzzleBackView,
+  usePuzzles,
+  type PuzzleMode,
+  type PuzzleView,
+} from '@/features/puzzles/usePuzzles';
+import {
+  errorText,
+  useReviewController,
+} from '@/features/review/useReviewController';
+import { useDesktopFlow } from './useDesktopFlow';
+import { useMobileFlow } from './useMobileFlow';
+
+const DesktopShell = lazy(() =>
+  import('./DesktopShell').then((m) => ({ default: m.DesktopShell })),
+);
+const MobileGames = lazy(() =>
+  import('@/features/home/MobileGames').then((m) => ({
+    default: m.MobileGames,
+  })),
+);
+const MobilePlayLive = lazy(() =>
+  import('@/features/bots/MobilePlay').then((m) => ({
+    default: m.MobilePlayLive,
+  })),
+);
+const MobilePlayOnlineLive = lazy(() =>
+  import('@/features/play-online/MobilePlayOnline').then((m) => ({
+    default: m.MobilePlayOnlineLive,
+  })),
+);
+const MobileSummary = lazy(() =>
+  import('@/features/review/MobileSummary').then((m) => ({
+    default: m.MobileSummary,
+  })),
+);
+const MobileGuided = lazy(() =>
+  import('@/features/review/MobileGuided').then((m) => ({
+    default: m.MobileGuided,
+  })),
+);
+const MobileSheet = lazy(() =>
+  import('@/features/review/MobileSheet').then((m) => ({
+    default: m.MobileSheet,
+  })),
+);
+const LichessSettingsPanel = lazy(() =>
+  import('@/features/play-online/LichessAccountUI').then((m) => ({
+    default: m.LichessSettingsPanel,
+  })),
+);
+const MobilePuzzles = lazy(() =>
+  import('@/features/puzzles/PuzzlesPanel').then((m) => ({
+    default: m.MobilePuzzles,
+  })),
+);
+const MobilePuzzleHub = lazy(() =>
+  import('@/features/puzzles/MobilePuzzleHub').then((m) => ({
+    default: m.MobilePuzzleHub,
+  })),
+);
+const ImportDialog = lazy(() =>
+  import('./ImportDialog').then((m) => ({ default: m.ImportDialog })),
+);
+
+export default function App() {
+  const flow = useMobileFlow();
+  const desktop = useDesktopFlow(flow.mobile);
+  const sounds = useBoardSounds();
+  const recent = useRecentGames();
+  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
+    readStorageItem('openchess-theme') === 'light' ? 'light' : 'dark',
+  );
+  const [onlineSeekConfig, setOnlineSeekConfig] = useState<OnlineSeekConfig>({
+    pool: LICHESS_SEEK_POOLS[0],
+    rated: true,
+    colorPref: 'random',
+    subView: 'seek',
+  });
+  const onlineLocked = useOnlineGameActive();
+  const saved = useLiveQuery(
+    async () => {
+      try {
+        return await db.games.orderBy('savedAt').reverse().toArray();
+      } catch {
+        return [];
+      }
+    },
+    [],
+    [],
+  );
+
+  const openRef = useRef<
+    ((pgn: string, entry?: ImportedGame) => void) | undefined
+  >(undefined);
+  const botGame = useBotGame({
+    sounds,
+    onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
+  });
+  const lichessAccount = useLichessAccount({
+    recent,
+    defaultAutoSync: true,
+  });
+  const lichessGame = useLichessGame({
+    token: lichessAccount.token,
+    username: lichessAccount.profile?.username,
+    sounds,
+    onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
+  });
+  const puzzles = usePuzzles({ sounds });
+
+  const review = useReviewController({
+    flow,
+    desktop,
+    sounds,
+    recent,
+    saved,
+    onlineLocked,
+    theme,
+    onThemeChange: () =>
+      setTheme((value) => (value === 'dark' ? 'light' : 'dark')),
+  });
+  openRef.current = review.open;
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'light' ? '#f4f3ef' : '#201f1d');
+    writeStorageItem('openchess-theme', theme);
+  }, [theme]);
+
+  const prevLichessStatus = useRef(lichessGame.status);
+  useEffect(() => {
+    if (
+      prevLichessStatus.current !== 'gameover' &&
+      lichessGame.status === 'gameover'
+    ) {
+      void lichessAccount.refresh();
+    }
+    prevLichessStatus.current = lichessGame.status;
+    if (
+      lichessGame.status === 'playing' ||
+      lichessGame.status === 'gameover'
+    ) {
+      setOnlineSeekConfig((prev) =>
+        prev.subView === 'seek' ? prev : { ...prev, subView: 'seek' },
+      );
+    }
+  }, [lichessGame.status, lichessAccount.refresh]);
+
+  useEffect(() => {
+    if (lichessAccount.status !== 'signed_in' || !lichessAccount.token) {
+      lichessGame.stopEventStream();
+      if (lichessGame.status !== 'idle') {
+        lichessGame.leaveGame();
+      }
+      return;
+    }
+    const inPlayOnline = flow.mobile
+      ? flow.route.screen === 'play-online' ||
+        flow.route.screen === 'play-online-live'
+      : desktop.screen === 'play-online';
+    if (inPlayOnline) {
+      void lichessGame.startEventStream();
+    } else if (lichessGame.status === 'idle') {
+      lichessGame.stopEventStream();
+    }
+  }, [
+    flow.mobile,
+    flow.route.screen,
+    desktop.screen,
+    lichessAccount.status,
+    lichessAccount.token,
+    lichessGame.status,
+    lichessGame.startEventStream,
+    lichessGame.stopEventStream,
+    lichessGame.leaveGame,
+  ]);
+
+  useEffect(() => {
+    const inLivePlay = flow.mobile
+      ? flow.route.screen === 'play-live'
+      : desktop.screen === 'play-bots';
+    if (!inLivePlay) {
+      if (botGame.status === 'playing') botGame.pausePlay();
+      else if (botGame.status === 'gameover') botGame.leavePlay();
+    }
+  }, [
+    flow.mobile,
+    flow.route.screen,
+    desktop.screen,
+    botGame.status,
+    botGame.pausePlay,
+    botGame.leavePlay,
+  ]);
+
+  useEffect(() => {
+    const inPlayOnlineLive = flow.mobile
+      ? flow.route.screen === 'play-online-live'
+      : desktop.screen === 'play-online';
+    if (inPlayOnlineLive) return;
+    if (lichessGame.status === 'seeking') {
+      lichessGame.cancelSeek();
+    } else if (lichessGame.status === 'challenging') {
+      void lichessGame.cancelOutgoingChallenge();
+    } else if (lichessGame.status === 'gameover') {
+      lichessGame.leaveGame();
+    }
+  }, [
+    flow.mobile,
+    flow.route.screen,
+    desktop.screen,
+    lichessGame.status,
+    lichessGame.cancelSeek,
+    lichessGame.cancelOutgoingChallenge,
+    lichessGame.leaveGame,
+  ]);
+
+  useEffect(() => {
+    if (!flow.mobile && desktop.screen === 'puzzles') {
+      void puzzles.openPuzzles(
+        desktop.puzzleView ?? 'path',
+        desktop.puzzleMode,
+      );
+    }
+  }, [flow.mobile, desktop.screen, desktop.puzzleView, desktop.puzzleMode]);
+
+  useEffect(() => {
+    if (flow.mobile && flow.route.screen === 'puzzles') {
+      void puzzles.openPuzzles('path');
+    }
+  }, [flow.mobile, flow.route.screen]);
+
+  useEffect(() => {
+    const inPuzzles = flow.mobile
+      ? flow.route.screen === 'puzzles'
+      : desktop.screen === 'puzzles';
+    if (!inPuzzles) {
+      puzzles.stopStormClock();
+    }
+  }, [flow.mobile, flow.route.screen, desktop.screen, puzzles.stopStormClock]);
+
+  const more = () =>
+    flow.visit({ screen: flow.route.screen, overlay: 'more' });
+  const openDesktopPuzzles = (options?: {
+    view?: PuzzleView;
+    mode?: PuzzleMode;
+  }) => {
+    const view = options?.view ?? 'path';
+    const mode = options?.mode;
+    const sameRoute =
+      desktop.screen === 'puzzles' &&
+      desktop.puzzleView === view &&
+      desktop.puzzleMode === mode;
+    desktop.visit('puzzles', { puzzleView: view, puzzleMode: mode });
+    if (sameRoute) {
+      void puzzles.openPuzzles(view, mode);
+    }
+  };
+  const explorePuzzlePosition = () => {
+    const input = puzzles.getExplorationInput();
+    if (!input) return;
+    review.open(input.pgn, undefined, input.ply, 'resume', undefined, true, {
+      ephemeral: true,
+      flipped: puzzles.flipped,
+    });
+  };
+  const resumeOnlineGame = (
+    active: { gameId: string } | null,
+    mobile: boolean,
+  ) => {
+    if (active) {
+      if (lichessGame.gameId !== active.gameId) {
+        void lichessGame.connectToGame(active.gameId);
+      }
+      if (mobile) flow.visit({ screen: 'play-online-live' });
+      else desktop.visit('play-online');
+    } else {
+      void lichessAccount.refresh();
+      if (mobile) flow.visit({ screen: 'play-online' });
+      else desktop.visit('play-online');
+    }
+  };
+
+  return (
+    <CoachProvider game={review.gameId} paused={review.pausedForCoach}>
+      <Suspense fallback={null}>
+        {!flow.mobile ? (
+          <DesktopShell
+            {...review.workspaceProps}
+            flipped={review.flipped}
+            screen={desktop.screen}
+            comingSoon={desktop.comingSoon}
+            gameId={review.gameId}
+            importOpen={review.isImportOpen}
+            botGame={botGame}
+            lichessAccount={lichessAccount}
+            lichessGame={lichessGame}
+            puzzles={puzzles}
+            onHome={() => desktop.visit('home')}
+            onPlayHub={() => desktop.visit('play')}
+            onPlayBots={() => desktop.visit('play-bots')}
+            onPlayOnline={() => desktop.visit('play-online')}
+            onPuzzles={openDesktopPuzzles}
+            onExplorePuzzlePosition={explorePuzzlePosition}
+            onHistory={() => desktop.visit('history')}
+            onOpenings={() => desktop.visit('openings')}
+            onExploreMode={() => review.startExplore(false)}
+            onExploreOpeningLine={(pgn, ply) =>
+              review.safeOpen(pgn, undefined, ply, 'resume', undefined, true)
+            }
+            onComingSoon={(comingSoon) =>
+              desktop.visit('coming-soon', { comingSoon })
+            }
+            onReview={() => desktop.visit('summary')}
+            onBack={() => {
+              if (desktop.screen === 'play-bots') {
+                if (botGame.status === 'playing') botGame.pausePlay();
+                else if (botGame.status === 'gameover') botGame.leavePlay();
+                else desktop.back('play');
+              } else if (desktop.screen === 'play-online') {
+                if (lichessGame.status === 'gameover') lichessGame.leaveGame();
+                desktop.back('play');
+              } else if (
+                desktop.screen === 'play' ||
+                desktop.screen === 'puzzles' ||
+                desktop.screen === 'history' ||
+                desktop.screen === 'openings' ||
+                desktop.screen === 'coming-soon'
+              ) {
+                desktop.back('home');
+              } else if (review.hasLineReplay) review.closeCoachingLine();
+              else if (review.hasRetry) review.exitRetry();
+              else desktop.back(desktop.screen === 'guided' ? 'summary' : 'home');
+            }}
+            onStart={() => review.showDesktopMove(review.firstReviewNodeId)}
+            onGuidedMove={review.showDesktopMove}
+            onNextKey={() =>
+              review.nextKeyId
+                ? review.navigate(review.nextKeyId)
+                : review.finishReview()
+            }
+            hasNextKey={review.hasNextKey}
+            showTakeaways={review.showTakeaways}
+            onFlip={() => {
+              if (desktop.screen === 'play-bots') botGame.flipBoard();
+              else if (desktop.screen === 'play-online') lichessGame.flipBoard();
+              else review.toggleFlip();
+            }}
+            home={
+              <DesktopHome
+                recent={recent}
+                saved={saved}
+                resume={review.resume}
+                lichessAccount={lichessAccount}
+                onResumeOnlineGame={(active) => resumeOnlineGame(active, false)}
+                onPlay={() => desktop.visit('play-bots')}
+                onOpenings={() => desktop.visit('openings')}
+                onPuzzles={() => openDesktopPuzzles({ view: 'path' })}
+                onHistory={() => desktop.visit('history')}
+                onResume={(entry, ply) =>
+                  review.safeOpen(entry?.pgn ?? demoPgn, entry, ply, 'resume')
+                }
+                onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
+                onDemo={() => review.safeOpen(demoPgn)}
+                onImport={review.showImport}
+                onProvider={review.openProvider}
+              />
+            }
+            historyView={
+              <DesktopHistory
+                recent={recent}
+                saved={saved}
+                onBack={() => desktop.back('home')}
+                onImport={review.showImport}
+                onProvider={review.openProvider}
+                onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
+              />
+            }
+            settings={(dismiss) => (
+              <>
+                <Suspense fallback={null}>
+                  <LichessSettingsPanel
+                    account={lichessAccount}
+                    onDisconnect={() => {
+                      lichessGame.leaveGame();
+                      lichessGame.stopEventStream();
+                    }}
+                  />
+                </Suspense>
+                <RecentList
+                  recent={recent}
+                  saved={saved}
+                  manageOnly
+                  onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
+                  onImport={(source) => {
+                    dismiss();
+                    review.openProvider(source);
+                  }}
+                />
+              </>
+            )}
+          />
+        ) : flow.route.screen === 'play-live' ? (
+          <MobilePlayLive
+            botGame={botGame}
+            boardSounds={sounds}
+            theme={theme}
+            onBack={() => {
+              if (botGame.status === 'playing') botGame.pausePlay();
+              else botGame.leavePlay();
+              flow.back('play-bots');
+            }}
+          />
+        ) : flow.route.screen === 'play-online-live' ? (
+          <MobilePlayOnlineLive
+            account={lichessAccount}
+            game={lichessGame}
+            config={onlineSeekConfig}
+            boardSounds={sounds}
+            theme={theme}
+            onBack={() => flow.back('play-online')}
+          />
+        ) : flow.route.screen === 'puzzles' ? (
+          puzzles.view === 'solve' ? (
+            <MobilePuzzles
+              puzzles={puzzles}
+              boardSounds={sounds}
+              theme={theme}
+              onBack={() => {
+                puzzles.stopStormClock();
+                puzzles.setView(puzzleBackView(puzzles.mode));
+              }}
+              onExplorePosition={explorePuzzlePosition}
+            />
+          ) : (
+            <MobilePuzzleHub
+              puzzles={puzzles}
+              theme={theme}
+              onNavigateTab={(page) => flow.visit({ screen: page })}
+            />
+          )
+        ) : flow.route.screen !== 'summary' &&
+          flow.route.screen !== 'guided' ? (
+          <MobileGames
+            boardSounds={sounds}
+            recent={recent}
+            page={flow.route.screen}
+            comingSoon={flow.route.comingSoon}
+            botGame={botGame}
+            onStartBotGame={() => flow.visit({ screen: 'play-live' })}
+            lichessAccount={lichessAccount}
+            lichessGame={lichessGame}
+            onlineSeekConfig={onlineSeekConfig}
+            onOnlineSeekConfigChange={setOnlineSeekConfig}
+            onEnterOnlineLive={() => flow.visit({ screen: 'play-online-live' })}
+            onResumeOnlineGame={(active) => resumeOnlineGame(active, true)}
+            options={
+              flow.route.overlay === 'options'
+                ? saved.find((entry) => entry.id === flow.route.gameId)
+                : undefined
+            }
+            onOptions={(gameId) =>
+              flow.visit({ screen: 'history', overlay: 'options', gameId })
+            }
+            onDelete={async (id) => {
+              review.clearResumeIfDeleted(id);
+              await db.transaction('rw', db.games, db.reviews, async () => {
+                await db.games.delete(id);
+                await db.reviews.delete(id);
+              });
+              flow.back('history');
+            }}
+            onPage={(screen) => flow.visit({ screen })}
+            onComingSoon={(comingSoon) =>
+              flow.visit({ screen: 'coming-soon', comingSoon })
+            }
+            onExploreMode={() => review.startExplore(true)}
+            onExploreOpeningLine={(pgn, ply) =>
+              review.safeOpen(pgn, undefined, ply, 'resume', undefined, true)
+            }
+            onBack={() => flow.back('games')}
+            resume={review.resume}
+            onResume={(entry, ply) => {
+              if (review.safeOpen(entry?.pgn ?? demoPgn, entry, ply, 'resume')) {
+                flow.visit({ screen: 'guided' });
+              }
+            }}
+            saved={saved}
+            onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
+            onDemo={() => review.safeOpen(demoPgn, undefined, 6)}
+            onImport={(source) =>
+              flow.visit({ screen: flow.route.screen, overlay: 'import', source })
+            }
+            theme={theme}
+            onThemeChange={review.workspaceProps.onThemeChange}
+          />
+        ) : flow.route.screen === 'summary' ? (
+          <MobileSummary
+            {...review.workspaceProps}
+            onNavigate={(id) => {
+              review.clearTakeaways();
+              review.showMove(id);
+            }}
+            showTakeaways={review.showTakeaways}
+            onMore={more}
+            onBack={() => flow.back('games')}
+            onStart={() => {
+              review.clearTakeaways();
+              review.showMove(review.firstMobileSummaryNodeId);
+            }}
+          />
+        ) : (
+          <MobileGuided
+            {...review.workspaceProps}
+            onBack={
+              review.hasLineReplay
+                ? review.closeCoachingLine
+                : () => flow.back('summary')
+            }
+            flipped={review.flipped}
+            onSkills={() => flow.visit({ screen: 'guided', overlay: 'skills' })}
+            onMoves={() => flow.visit({ screen: 'guided', overlay: 'moves' })}
+            onMore={more}
+            hasNextKey={review.hasNextKey}
+            onNextKey={() =>
+              review.nextKeyId
+                ? review.navigate(review.nextKeyId)
+                : review.finishReview()
+            }
+          />
+        )}
+      </Suspense>
+      {flow.mobile &&
+        (flow.route.overlay === 'moves' ||
+          flow.route.overlay === 'more' ||
+          flow.route.overlay === 'skills') && (
+          <Suspense fallback={null}>
+            <MobileSheet
+              {...review.workspaceProps}
+              kind={flow.route.overlay}
+              onFlip={
+                flow.route.screen === 'guided' ? review.toggleFlip : undefined
+              }
+              onNavigate={review.navigate}
+              onClose={() => flow.back(flow.route.screen)}
+            />
+          </Suspense>
+        )}
+      {(flow.mobile ? flow.route.overlay === 'import' : review.isImportOpen) && (
+        <Suspense fallback={null}>
+          <ImportDialog
+            recent={recent}
+            initialTab={flow.mobile ? flow.route.source : review.desktopTab}
+            saved={saved}
+            onClose={() =>
+              flow.mobile
+                ? flow.back(flow.route.screen)
+                : review.setImportOpen(false)
+            }
+            onDemo={() => review.open(demoPgn, undefined, flow.mobile ? 6 : 0)}
+            onOpen={(pgn, entry) => {
+              try {
+                review.open(pgn, entry);
+                return '';
+              } catch (cause) {
+                return errorText(cause);
+              }
+            }}
+          />
+        </Suspense>
+      )}
+    </CoachProvider>
+  );
+}

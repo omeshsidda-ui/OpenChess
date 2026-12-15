@@ -16,7 +16,7 @@ Run from the repository root with Node 24 and the pnpm version pinned in package
 - `packages/core` handles rules, PGN, FEN and immutable move trees.
 - `packages/engine-uci` runs cancellable browser searches. See its [score contract](packages/engine-uci/README.md).
 - `packages/review-engine` owns grading, accuracy, coaching, turning points and retry.
-- `apps/web/src/App.tsx` coordinates navigation, local saves and sharing. See [web guide](apps/web/AGENTS.md) for UI changes.
+- `apps/web/src/app/App.tsx` coordinates navigation, local saves and sharing. See [web guide](apps/web/AGENTS.md) for UI changes.
 - `tests/browser` covers desktop and mobile. `scripts` contains benchmarks and license checks.
 - `docs/game-review` holds optional references for individual features, experiments and historical results.
 

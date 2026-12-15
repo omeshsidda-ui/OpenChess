@@ -5,7 +5,7 @@ const path = require('node:path');
 const out = '/tmp/openchess-qa/screenshots/puzzles';
 const pack = JSON.parse(
   fs.readFileSync(
-    path.join(__dirname, '../../apps/web/src/data/puzzles.json'),
+    path.join(__dirname, '../../apps/web/src/features/puzzles/puzzles.json'),
     'utf8',
   ),
 );

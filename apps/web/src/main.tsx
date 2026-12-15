@@ -1,8 +1,8 @@
-import './ui/design-tokens.css';
-import './ui/base-board.css';
+import '@/shared/styles/design-tokens.css';
+import '@/shared/styles/base-board.css';
 import { createRoot } from 'react-dom/client';
-import App from './App';
-import { readStorageItem } from './safeStorage';
+import App from '@/app/App';
+import { readStorageItem } from '@/shared/lib/safeStorage';
 
 for (const key of ['board', 'coordinates', 'motion', 'highlight', 'hints']) {
   const value = readStorageItem('openchess-' + key);
