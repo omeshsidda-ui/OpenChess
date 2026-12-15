@@ -1,0 +1,11 @@
+dist/
+node_modules/
+previews/
+coverage/
+playwright-report/
+test-results/
+apps/web/src/data/puzzles.json
+apps/web/public/
+packages/engine-uci/wasm/
+*.min.js
+*.tsbuildinfo

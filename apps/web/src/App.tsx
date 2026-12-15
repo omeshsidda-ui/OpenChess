@@ -11,7 +11,15 @@ import { readReviewStrength, reviewBudgets } from './reviewStrength';
 import { CoachProvider } from './ui/Coach';
 import { useVisualCoaching } from './ui/VisualCoaching';
 import { prepareLine, seekLine, type LinePlayback } from './linePlayback';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
 import {
@@ -29,12 +37,7 @@ import { useRecentGames, playerColor } from './useRecentGames';
 import { RecentList } from './ui/RecentGames';
 import { DesktopHistory, DesktopHome } from './ui/DesktopHome';
 import { useDesktopFlow } from './useDesktopFlow';
-import { MobileGames } from './ui/MobileGames';
-import { MobilePlayLive } from './ui/MobilePlay';
-import {
-  MobilePlayOnlineLive,
-  type OnlineSeekConfig,
-} from './ui/MobilePlayOnline';
+import type { OnlineSeekConfig } from './ui/MobilePlayOnline';
 import {
   LICHESS_SEEK_POOLS,
   isOnlineGameActive,
@@ -45,13 +48,9 @@ import {
   removeStorageItem,
   writeStorageItem,
 } from './safeStorage';
-import { MobileSummary } from './ui/MobileSummary';
-import { MobileGuided } from './ui/MobileGuided';
-import { MobileSheet } from './ui/MobileSheet';
 import { useBotGame } from './useBotGame';
 import { useLichessAccount } from './useLichessAccount';
 import { useLichessGame } from './useLichessGame';
-import { LichessSettingsPanel } from './ui/LichessAccountUI';
 import {
   puzzleBackView,
   usePuzzles,
@@ -60,16 +59,50 @@ import {
 } from './usePuzzles';
 import { useSkills } from './useSkills';
 import { useMobileFlow } from './useMobileFlow';
-import { MobilePuzzles } from './ui/PuzzlesPanel';
-import { MobilePuzzleHub } from './ui/MobilePuzzleHub';
-import {
-  ReviewWorkspace,
-  type ReviewWorkspaceProps,
-} from './ui/ReviewWorkspace';
+import type { ReviewWorkspaceProps } from './ui/ReviewWorkspace';
 import { demoEvaluations, demoPgn, demoTree } from './demo';
 import { useAnalysis, type Evaluations } from './useAnalysis';
-import { ImportDialog } from './ImportDialog';
 import { db, decodeShare, encodeShare, type ImportedGame } from './data';
+
+const ReviewWorkspace = lazy(() =>
+  import('./ui/ReviewWorkspace').then((m) => ({
+    default: m.ReviewWorkspace,
+  })),
+);
+const MobileGames = lazy(() =>
+  import('./ui/MobileGames').then((m) => ({ default: m.MobileGames })),
+);
+const MobilePlayLive = lazy(() =>
+  import('./ui/MobilePlay').then((m) => ({ default: m.MobilePlayLive })),
+);
+const MobilePlayOnlineLive = lazy(() =>
+  import('./ui/MobilePlayOnline').then((m) => ({
+    default: m.MobilePlayOnlineLive,
+  })),
+);
+const MobileSummary = lazy(() =>
+  import('./ui/MobileSummary').then((m) => ({ default: m.MobileSummary })),
+);
+const MobileGuided = lazy(() =>
+  import('./ui/MobileGuided').then((m) => ({ default: m.MobileGuided })),
+);
+const MobileSheet = lazy(() =>
+  import('./ui/MobileSheet').then((m) => ({ default: m.MobileSheet })),
+);
+const LichessSettingsPanel = lazy(() =>
+  import('./ui/LichessAccountUI').then((m) => ({
+    default: m.LichessSettingsPanel,
+  })),
+);
+const MobilePuzzles = lazy(() =>
+  import('./ui/PuzzlesPanel').then((m) => ({ default: m.MobilePuzzles })),
+);
+const MobilePuzzleHub = lazy(() =>
+  import('./ui/MobilePuzzleHub').then((m) => ({ default: m.MobilePuzzleHub })),
+);
+const ImportDialog = lazy(() =>
+  import('./ImportDialog').then((m) => ({ default: m.ImportDialog })),
+);
 
 const demoNodes = mainline(demoTree);
 const demoId = 'openchess-demo';
@@ -1238,8 +1271,9 @@ export default function App() {
         Boolean(retry || preview || lineReplay)
       }
     >
-      {!flow.mobile ? (
-        <ReviewWorkspace
+      <Suspense fallback={null}>
+        {!flow.mobile ? (
+          <ReviewWorkspace
           {...props}
           flipped={flipped}
           screen={desktop.screen}
@@ -1328,13 +1362,15 @@ export default function App() {
           }
           settings={(dismiss) => (
             <>
-              <LichessSettingsPanel
-                account={lichessAccount}
-                onDisconnect={() => {
-                  lichessGame.leaveGame();
-                  lichessGame.stopEventStream();
-                }}
-              />
+              <Suspense fallback={null}>
+                <LichessSettingsPanel
+                  account={lichessAccount}
+                  onDisconnect={() => {
+                    lichessGame.leaveGame();
+                    lichessGame.stopEventStream();
+                  }}
+                />
+              </Suspense>
               <RecentList
                 recent={recent}
                 saved={saved}
@@ -1471,41 +1507,46 @@ export default function App() {
           hasNextKey={Boolean(nextKey)}
           onNextKey={() => (nextKey ? navigate(nextKey.id) : finishReview())}
         />
-      )}
+        )}
+      </Suspense>
       {flow.mobile &&
         (flow.route.overlay === 'moves' ||
           flow.route.overlay === 'more' ||
           flow.route.overlay === 'skills') && (
-          <MobileSheet
-            {...props}
-            kind={flow.route.overlay}
-            onFlip={
-              flow.route.screen === 'guided'
-                ? () => setFlipped((value) => !value)
-                : undefined
-            }
-            onNavigate={navigate}
-            onClose={() => flow.back(flow.route.screen)}
-          />
+          <Suspense fallback={null}>
+            <MobileSheet
+              {...props}
+              kind={flow.route.overlay}
+              onFlip={
+                flow.route.screen === 'guided'
+                  ? () => setFlipped((value) => !value)
+                  : undefined
+              }
+              onNavigate={navigate}
+              onClose={() => flow.back(flow.route.screen)}
+            />
+          </Suspense>
         )}
       {(flow.mobile ? flow.route.overlay === 'import' : isImportOpen) && (
-        <ImportDialog
-          recent={recent}
-          initialTab={flow.mobile ? flow.route.source : desktopTab}
-          saved={saved}
-          onClose={() =>
-            flow.mobile ? flow.back(flow.route.screen) : setImportOpen(false)
-          }
-          onDemo={() => open(demoPgn, undefined, flow.mobile ? 6 : 0)}
-          onOpen={(pgn, entry) => {
-            try {
-              open(pgn, entry);
-              return '';
-            } catch (cause) {
-              return errorText(cause);
+        <Suspense fallback={null}>
+          <ImportDialog
+            recent={recent}
+            initialTab={flow.mobile ? flow.route.source : desktopTab}
+            saved={saved}
+            onClose={() =>
+              flow.mobile ? flow.back(flow.route.screen) : setImportOpen(false)
             }
-          }}
-        />
+            onDemo={() => open(demoPgn, undefined, flow.mobile ? 6 : 0)}
+            onOpen={(pgn, entry) => {
+              try {
+                open(pgn, entry);
+                return '';
+              } catch (cause) {
+                return errorText(cause);
+              }
+            }}
+          />
+        </Suspense>
       )}
     </CoachProvider>
   );

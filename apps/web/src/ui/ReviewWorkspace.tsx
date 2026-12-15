@@ -5,9 +5,8 @@ import {
 import { CoachAvatar, CoachSettings, useLesson } from './Coach';
 import { LayerOptions, CoachText, type Visuals } from './VisualCoaching';
 import { LineText, LineControls, type ReplayControls } from './LineControls';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
-import { EvalChart } from './EvalChart';
 import { PhaseAccuracy } from './PhaseAccuracy';
 import type { ReviewReport } from '@openchess/review-engine';
 import { ReviewBoard } from './ReviewBoard';
@@ -22,7 +21,6 @@ import {
   type ComingSoonFeatureId,
   type DesktopNavGroup,
 } from './navConfig';
-import { useOpeningsExplorer } from './OpeningsExplorer';
 import {
   ArrowLeft,
   ArrowRight,
@@ -44,13 +42,11 @@ import {
 } from 'lucide-react';
 import {
   BotClock,
-  PlayBotsSetup,
   pairBotMoves,
   usePlayBoardInteraction,
   type BotGameControl,
   type PlayBotsStep,
-} from './PlayBotsSetup';
-import { BotAvatar } from './bots/BotAvatar';
+} from './playBoardShared';
 import {
   MOVE_LABELS,
   getMoveLabelMeta,
@@ -60,25 +56,75 @@ import {
   renderMoveLabelIcon,
   type ReviewMoveLabel,
 } from './moveLabels';
-import { MobileSheet } from './MobileSheet';
 import { SkillMarker, Takeaways } from './Skills';
 import type { SkillsProgress } from '../useSkills';
 import type { DesktopScreen } from '../useDesktopFlow';
 import type { PuzzleMode, PuzzleView, PuzzlesControl } from '../usePuzzles';
-import {
-  DesktopComingSoonView,
-  DesktopOpeningsView,
-  DesktopPlayHubView,
-  DesktopPuzzlesRouter,
-} from './DesktopHubViews';
 import type { LichessAccountControl } from './LichessAccountUI';
-import {
-  DesktopPlayOnlineView,
-  type LichessGameControl,
-} from './PlayOnlinePanel';
+import type { LichessGameControl } from './PlayOnlinePanel';
 import knight from './openchess-knight.webp';
 import wordmark from './openchess-wordmark.webp';
+import './play-bots.css';
 import './review.css';
+
+const EvalChart = lazy(() =>
+  import('./EvalChart').then((m) => ({ default: m.EvalChart })),
+);
+const MobileSheet = lazy(() =>
+  import('./MobileSheet').then((m) => ({ default: m.MobileSheet })),
+);
+const PlayBotsSetup = lazy(() =>
+  import('./PlayBotsSetup').then((m) => ({ default: m.PlayBotsSetup })),
+);
+const BotAvatar = lazy(() =>
+  import('./bots/BotAvatar').then((m) => ({ default: m.BotAvatar })),
+);
+const DesktopComingSoonView = lazy(() =>
+  import('./DesktopHubViews').then((m) => ({
+    default: m.DesktopComingSoonView,
+  })),
+);
+const DesktopOpeningsView = lazy(() =>
+  import('./DesktopHubViews').then((m) => ({
+    default: m.DesktopOpeningsView,
+  })),
+);
+const DesktopPlayHubView = lazy(() =>
+  import('./DesktopHubViews').then((m) => ({ default: m.DesktopPlayHubView })),
+);
+const DesktopPuzzlesRouter = lazy(() =>
+  import('./DesktopHubViews').then((m) => ({
+    default: m.DesktopPuzzlesRouter,
+  })),
+);
+const DesktopPlayOnlineView = lazy(() =>
+  import('./PlayOnlinePanel').then((m) => ({
+    default: m.DesktopPlayOnlineView,
+  })),
+);
+
+function prefetchDesktopGroup(groupId: DesktopNavGroup['id']) {
+  if (groupId === 'play') {
+    void import('./DesktopHubViews');
+    void import('./PlayBotsSetup');
+    void import('./PlayOnlinePanel');
+  } else if (groupId === 'puzzles') {
+    void import('./DesktopHubViews');
+    void import('./PuzzlePath');
+  } else {
+    void import('./EvalChart');
+    void import('./DesktopHubViews');
+  }
+}
+
+function prefetchDesktopItem(itemId: string) {
+  if (itemId === 'play-bots') void import('./PlayBotsSetup');
+  else if (itemId === 'play-online') void import('./PlayOnlinePanel');
+  else if (itemId === 'puzzles') void import('./PuzzlePath');
+  else if (itemId === 'daily-puzzle') void import('./PuzzlesPanel');
+  else if (itemId === 'puzzles-by-theme') void import('./PuzzleBrowse');
+  else if (itemId === 'openings') void import('./OpeningsExplorer');
+}
 
 export type MoveNode = {
   id: string;
@@ -222,7 +268,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
   const settings = useRef<HTMLDialogElement>(null);
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const shouldFocusTitle = useRef(false);
-  const openings = useOpeningsExplorer();
+  const openingsFlipRef = useRef<(() => void) | null>(null);
 
   React.useEffect(() => {
     setShowSkills(false);
@@ -471,18 +517,20 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
     .filter((id) => p.mainline.includes(id))
     .slice(0, 3);
   const chart = (
-    <EvalChart
-      variant="desktop"
-      mainline={p.mainline}
-      nodes={p.nodes}
-      evaluations={p.evaluations}
-      review={p.review}
-      currentId={guided ? p.currentId : undefined}
-      moments={summaryMoments}
-      onSelect={guided ? p.onNavigate : p.onGuidedMove}
-      inert={Boolean(p.coachingReplay)}
-      emptyText="Evaluation appears after analysis"
-    />
+    <Suspense fallback={<div className="eval-chart" aria-hidden="true" />}>
+      <EvalChart
+        variant="desktop"
+        mainline={p.mainline}
+        nodes={p.nodes}
+        evaluations={p.evaluations}
+        review={p.review}
+        currentId={guided ? p.currentId : undefined}
+        moments={summaryMoments}
+        onSelect={guided ? p.onNavigate : p.onGuidedMove}
+        inert={Boolean(p.coachingReplay)}
+        emptyText="Evaluation appears after analysis"
+      />
+    </Suspense>
   );
   const status = (
     <div className="analysis-status">
@@ -651,7 +699,10 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
               <div
                 key={group.id}
                 className="desktop-nav-group"
-                onMouseEnter={(e) => openGroupFlyout(group.id, e.currentTarget)}
+                onMouseEnter={(e) => {
+                  prefetchDesktopGroup(group.id);
+                  openGroupFlyout(group.id, e.currentTarget);
+                }}
                 onMouseLeave={scheduleCloseFlyout}
               >
                 <button
@@ -662,7 +713,10 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                   aria-expanded={expanded}
                   aria-haspopup="menu"
                   onClick={() => handleGroupPrimary(group.id)}
-                  onFocus={(e) => openGroupFlyout(group.id, e.currentTarget)}
+                  onFocus={(e) => {
+                    prefetchDesktopGroup(group.id);
+                    openGroupFlyout(group.id, e.currentTarget);
+                  }}
                 >
                   <Icon size={19} className="desktop-nav-icon" />
                   <span>{group.label}</span>
@@ -715,6 +769,8 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                   type="button"
                   role="menuitem"
                   className="desktop-submenu-item"
+                  onMouseEnter={() => prefetchDesktopItem(item.id)}
+                  onFocus={() => prefetchDesktopItem(item.id)}
                   onClick={() => handleSubmenuItem(item.id)}
                 >
                   <SubIcon size={18} aria-hidden="true" />
@@ -745,7 +801,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             {!home && !historyScreen && !comingSoonScreen && (
               <button
                 onClick={() => {
-                  if (openingsScreen) openings.setFlipped(!openings.flipped);
+                  if (openingsScreen) openingsFlipRef.current?.();
                   else if (puzzlesScreen) p.puzzles.flipBoard();
                   else if (playOnline) p.lichessGame?.flipBoard();
                   else p.onFlip();
@@ -765,12 +821,14 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
         </div>
       </dialog>
       {showSkills && (
-        <MobileSheet
-          {...p}
-          desktop
-          kind="skills"
-          onClose={() => setShowSkills(false)}
-        />
+        <Suspense fallback={null}>
+          <MobileSheet
+            {...p}
+            desktop
+            kind="skills"
+            onClose={() => setShowSkills(false)}
+          />
+        </Suspense>
       )}
       {home ? (
         <main className="desktop-library">
@@ -780,43 +838,51 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
       ) : historyScreen ? (
         <main className="desktop-library">{p.historyView}</main>
       ) : comingSoonScreen ? (
-        <DesktopComingSoonView
-          featureId={activeComingSoonId}
-          onBack={p.onBack}
-          onPlayBots={p.onPlayBots}
-          onGameReview={p.onReview}
-        />
+        <Suspense fallback={null}>
+          <DesktopComingSoonView
+            featureId={activeComingSoonId}
+            onBack={p.onBack}
+            onPlayBots={p.onPlayBots}
+            onGameReview={p.onReview}
+          />
+        </Suspense>
       ) : puzzlesScreen ? (
-        <DesktopPuzzlesRouter
-          puzzles={p.puzzles}
-          boardSounds={p.boardSounds}
-          theme={p.theme}
-          reviewTitleRef={reviewTitle}
-          onBack={p.onBack}
-          onOpenSettings={openSettings}
-          onExplorePosition={p.onExplorePuzzlePosition}
-        />
+        <Suspense fallback={null}>
+          <DesktopPuzzlesRouter
+            puzzles={p.puzzles}
+            boardSounds={p.boardSounds}
+            theme={p.theme}
+            reviewTitleRef={reviewTitle}
+            onBack={p.onBack}
+            onOpenSettings={openSettings}
+            onExplorePosition={p.onExplorePuzzlePosition}
+          />
+        </Suspense>
       ) : playHub ? (
-        <DesktopPlayHubView
-          boardSounds={p.boardSounds}
-          reviewTitleRef={reviewTitle}
-          onBack={p.onBack}
-          onOpenSettings={openSettings}
-          onPlayBots={p.onPlayBots}
-          onPlayOnline={() => p.onPlayOnline?.()}
-          onComingSoon={p.onComingSoon}
-          onHistory={p.onHistory}
-        />
+        <Suspense fallback={null}>
+          <DesktopPlayHubView
+            boardSounds={p.boardSounds}
+            reviewTitleRef={reviewTitle}
+            onBack={p.onBack}
+            onOpenSettings={openSettings}
+            onPlayBots={p.onPlayBots}
+            onPlayOnline={() => p.onPlayOnline?.()}
+            onComingSoon={p.onComingSoon}
+            onHistory={p.onHistory}
+          />
+        </Suspense>
       ) : playOnline && p.lichessAccount && p.lichessGame ? (
-        <DesktopPlayOnlineView
-          account={p.lichessAccount}
-          game={p.lichessGame}
-          boardSounds={p.boardSounds}
-          reviewTitleRef={reviewTitle}
-          onBack={p.onBack}
-          onOpenSettings={openSettings}
-          onPlayBots={p.onPlayBots}
-        />
+        <Suspense fallback={null}>
+          <DesktopPlayOnlineView
+            account={p.lichessAccount}
+            game={p.lichessGame}
+            boardSounds={p.boardSounds}
+            reviewTitleRef={reviewTitle}
+            onBack={p.onBack}
+            onOpenSettings={openSettings}
+            onPlayBots={p.onPlayBots}
+          />
+        </Suspense>
       ) : playBots ? (
         <main className="desktop-workspace">
           <section className="board-column" aria-label="Chess board">
@@ -828,7 +894,9 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                 {playTopIsPlayer ? (
                   <Piece color={playTopColor} type="p" />
                 ) : (
-                  <BotAvatar botId={displayedPlayBot.id} />
+                  <Suspense fallback={null}>
+                    <BotAvatar botId={displayedPlayBot.id} />
+                  </Suspense>
                 )}
               </span>
               <strong>
@@ -880,7 +948,9 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                 {!playTopIsPlayer ? (
                   <Piece color={playBottomColor} type="p" />
                 ) : (
-                  <BotAvatar botId={displayedPlayBot.id} />
+                  <Suspense fallback={null}>
+                    <BotAvatar botId={displayedPlayBot.id} />
+                  </Suspense>
                 )}
               </span>
               <strong>
@@ -934,12 +1004,14 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
               </button>
             </header>
             {p.botGame.status === 'setup' ? (
-              <PlayBotsSetup
-                botGame={p.botGame}
-                step={playStep}
-                onStepChange={setPlayStep}
-                variant="desktop"
-              />
+              <Suspense fallback={null}>
+                <PlayBotsSetup
+                  botGame={p.botGame}
+                  step={playStep}
+                  onStepChange={setPlayStep}
+                  variant="desktop"
+                />
+              </Suspense>
             ) : (
               <div className="desktop-play-live">
                 {p.botGame.outcome ? (
@@ -1057,14 +1129,18 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
           </section>
         </main>
       ) : openingsScreen ? (
-        <DesktopOpeningsView
-          openings={openings}
-          boardSounds={p.boardSounds}
-          reviewTitleRef={reviewTitle}
-          onBack={p.onBack}
-          onOpenSettings={openSettings}
-          onExploreLine={p.onExploreOpeningLine}
-        />
+        <Suspense fallback={null}>
+          <DesktopOpeningsView
+            boardSounds={p.boardSounds}
+            reviewTitleRef={reviewTitle}
+            onRegisterFlip={(fn) => {
+              openingsFlipRef.current = fn;
+            }}
+            onBack={p.onBack}
+            onOpenSettings={openSettings}
+            onExploreLine={p.onExploreOpeningLine}
+          />
+        </Suspense>
       ) : (
         <main className="desktop-workspace">
           <section className="board-column" aria-label="Chess board">

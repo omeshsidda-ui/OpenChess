@@ -1,0 +1,8 @@
+# Core & Game Review packages (reserved for Astra / review maintainers)
+/packages/core/ @omeshsidda-ui
+/packages/engine-uci/ @omeshsidda-ui
+/packages/review-engine/ @omeshsidda-ui
+
+# License & corresponding-source packaging + CI workflows
+/scripts/licenses.mjs @omeshsidda-ui
+/.github/workflows/ @omeshsidda-ui

@@ -1,6 +1,6 @@
 import type { BoardSoundsControl } from './BoardSoundsButton';
 import { CoachSettings } from './Coach';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -37,10 +37,7 @@ import {
   MobileLichessSettingsGroup,
   type LichessAccountControl,
 } from './LichessAccountUI';
-import {
-  MobilePlayOnlineSetup,
-  type OnlineSeekConfig,
-} from './MobilePlayOnline';
+import type { OnlineSeekConfig } from './MobilePlayOnline';
 import { Piece } from './Piece';
 import type { LichessGameControl } from './PlayOnlinePanel';
 import { RecentList } from './RecentGames';
@@ -61,15 +58,36 @@ import {
   resolveResumableGame,
 } from './gameLibraryShared';
 import { ComingSoonCard } from './ComingSoonCard';
-import { OpeningsPanel, useOpeningsExplorer } from './OpeningsExplorer';
-import {
-  PlayBotsOptionsSheet,
-  PlayBotsSetup,
-  type BotGameControl,
-  type PlayBotsStep,
-} from './PlayBotsSetup';
+import type { BotGameControl, PlayBotsStep } from './playBoardShared';
 import wordmark from './openchess-wordmark.webp';
 import './mobile-games.css';
+
+const MobilePlayOnlineSetup = lazy(() =>
+  import('./MobilePlayOnline').then((m) => ({
+    default: m.MobilePlayOnlineSetup,
+  })),
+);
+const MobileOpeningsView = lazy(() =>
+  import('./OpeningsExplorer').then((m) => ({
+    default: m.MobileOpeningsView,
+  })),
+);
+const PlayBotsSetup = lazy(() =>
+  import('./PlayBotsSetup').then((m) => ({ default: m.PlayBotsSetup })),
+);
+const PlayBotsOptionsSheet = lazy(() =>
+  import('./PlayBotsSetup').then((m) => ({ default: m.PlayBotsOptionsSheet })),
+);
+
+function prefetchMobileTab(target: LibraryPage) {
+  if (target === 'puzzles') {
+    void import('./MobilePuzzleHub');
+    void import('./PuzzlePath');
+  } else if (target === 'review') {
+    void import('./MobileSummary');
+    void import('./MobileGuided');
+  }
+}
 
 type Props = {
   boardSounds: BoardSoundsControl;
@@ -330,7 +348,6 @@ export function MobileGames(p: Props) {
   const [search, setSearch] = useState(false);
   const [filter, setFilter] = useState('all');
   const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
-  const openings = useOpeningsExplorer();
   const options = p.options;
   const connected = p.recent.feeds.length > 0;
   const home = page === 'games';
@@ -557,6 +574,16 @@ export function MobileGames(p: Props) {
                   key={mode.id}
                   type="button"
                   className={`mobile-mode-card${isLive ? ' is-live' : ''}`}
+                  onPointerDown={() => {
+                    if (mode.id === 'play-bots') void import('./PlayBotsSetup');
+                    else if (mode.id === 'play-online')
+                      void import('./MobilePlayOnline');
+                  }}
+                  onFocus={() => {
+                    if (mode.id === 'play-bots') void import('./PlayBotsSetup');
+                    else if (mode.id === 'play-online')
+                      void import('./MobilePlayOnline');
+                  }}
                   onClick={() => {
                     if (mode.id === 'play-bots') onPage('play-bots');
                     else if (mode.id === 'play-online') onPage('play-online');
@@ -597,26 +624,30 @@ export function MobileGames(p: Props) {
       )}
       {page === 'play-bots' && (
         <div className="mobile-play-setup-wrap">
-          <PlayBotsSetup
-            botGame={p.botGame}
-            step={playStep}
-            onStepChange={setPlayStep}
-            variant="mobile"
-            onStart={p.onStartBotGame}
-            onContinue={p.onStartBotGame}
-          />
+          <Suspense fallback={null}>
+            <PlayBotsSetup
+              botGame={p.botGame}
+              step={playStep}
+              onStepChange={setPlayStep}
+              variant="mobile"
+              onStart={p.onStartBotGame}
+              onContinue={p.onStartBotGame}
+            />
+          </Suspense>
         </div>
       )}
       {page === 'play-online' && (
-        <MobilePlayOnlineSetup
-          account={p.lichessAccount}
-          game={p.lichessGame}
-          config={p.onlineSeekConfig}
-          onConfigChange={p.onOnlineSeekConfigChange}
-          theme={p.theme}
-          onEnterLive={p.onEnterOnlineLive}
-          onPlayBots={() => onPage('play-bots')}
-        />
+        <Suspense fallback={null}>
+          <MobilePlayOnlineSetup
+            account={p.lichessAccount}
+            game={p.lichessGame}
+            config={p.onlineSeekConfig}
+            onConfigChange={p.onOnlineSeekConfigChange}
+            theme={p.theme}
+            onEnterLive={p.onEnterOnlineLive}
+            onPlayBots={() => onPage('play-bots')}
+          />
+        </Suspense>
       )}
       {page === 'coming-soon' && (
         <ComingSoonCard
@@ -641,7 +672,12 @@ export function MobileGames(p: Props) {
               Analysis / Explore
               <ChevronRight />
             </button>
-            <button className="pref" onClick={() => onPage('openings')}>
+            <button
+              className="pref"
+              onPointerDown={() => void import('./OpeningsExplorer')}
+              onFocus={() => void import('./OpeningsExplorer')}
+              onClick={() => onPage('openings')}
+            >
               <BookOpen />
               Openings
               <ChevronRight />
@@ -670,11 +706,9 @@ export function MobileGames(p: Props) {
         </>
       )}
       {page === 'openings' && (
-        <OpeningsPanel
-          state={openings}
-          variant="mobile"
-          onExploreLine={p.onExploreOpeningLine}
-        />
+        <Suspense fallback={null}>
+          <MobileOpeningsView onExploreLine={p.onExploreOpeningLine} />
+        </Suspense>
       )}
       {page === 'more' && (
         <div className="mobile-more-menu">
@@ -713,7 +747,12 @@ export function MobileGames(p: Props) {
               Analysis / Explore
               <ChevronRight />
             </button>
-            <button className="pref" onClick={() => onPage('openings')}>
+            <button
+              className="pref"
+              onPointerDown={() => void import('./OpeningsExplorer')}
+              onFocus={() => void import('./OpeningsExplorer')}
+              onClick={() => onPage('openings')}
+            >
               <BookOpen />
               Openings
               <ChevronRight />
@@ -800,7 +839,18 @@ export function MobileGames(p: Props) {
       )}
       <footer className="library-footer">
         {home && (
-          <button className="review-game" onClick={() => onPage('play')}>
+          <button
+            className="review-game"
+            onPointerDown={() => {
+              void import('./PlayBotsSetup');
+              void import('./MobilePlayOnline');
+            }}
+            onFocus={() => {
+              void import('./PlayBotsSetup');
+              void import('./MobilePlayOnline');
+            }}
+            onClick={() => onPage('play')}
+          >
             Play
           </button>
         )}
@@ -843,6 +893,8 @@ export function MobileGames(p: Props) {
             <button
               key={target}
               aria-current={isTabCurrent(target) ? 'page' : undefined}
+              onPointerDown={() => prefetchMobileTab(target)}
+              onFocus={() => prefetchMobileTab(target)}
               onClick={() => {
                 if (target !== page) onPage(target);
                 else window.scrollTo(0, 0);
@@ -855,13 +907,15 @@ export function MobileGames(p: Props) {
         </nav>
       </footer>
       {page === 'play-bots' && (
-        <PlayBotsOptionsSheet
-          botGame={p.botGame}
-          open={playStep === 'options'}
-          theme={p.theme}
-          onClose={() => setPlayStep('pick')}
-          onStart={p.onStartBotGame}
-        />
+        <Suspense fallback={null}>
+          <PlayBotsOptionsSheet
+            botGame={p.botGame}
+            open={playStep === 'options'}
+            theme={p.theme}
+            onClose={() => setPlayStep('pick')}
+            onStart={p.onStartBotGame}
+          />
+        </Suspense>
       )}
       {options && (
         <GameOptions

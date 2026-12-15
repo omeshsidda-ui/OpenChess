@@ -9,7 +9,7 @@ import {
 import type { LichessPlayerSummary, useLichessGame } from '../useLichessGame';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from './Piece';
-import { usePlayBoardInteraction } from './PlayBotsSetup';
+import { usePlayBoardInteraction } from './playBoardShared';
 
 export type LichessGameControl = ReturnType<typeof useLichessGame>;
 

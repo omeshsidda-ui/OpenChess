@@ -28,7 +28,7 @@ import type { LichessPlayerSummary } from '../useLichessGame';
 import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from './Piece';
-import { BotClock, pairBotMoves } from './PlayBotsSetup';
+import { BotClock, pairBotMoves } from './playBoardShared';
 import {
   CLASSICAL_POOLS,
   FEATURED_POOLS,

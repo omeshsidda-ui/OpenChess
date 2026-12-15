@@ -156,7 +156,12 @@ export function MobileSummary(p: MobileSummaryProps) {
         </section>
       </main>
       <div className="ms-sticky">
-        <button type="button" onClick={p.onStart}>
+        <button
+          type="button"
+          onPointerDown={() => void import('./MobileGuided')}
+          onFocus={() => void import('./MobileGuided')}
+          onClick={p.onStart}
+        >
           Start review
         </button>
       </div>

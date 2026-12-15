@@ -1,6 +1,29 @@
-import { openingPositions } from './opening-positions';
 import { positionKey } from './openingHistory';
 import type { ReviewNode } from '@openchess/review-engine';
+
+type OpeningPositionsMap = Record<string, Record<string, 1 | [string, string]>>;
+
+async function loadOpeningPositions(): Promise<OpeningPositionsMap> {
+  if (typeof process !== 'undefined' && Boolean(process.versions?.node)) {
+    const fsModule = 'node:fs';
+    const { readFileSync } = (await import(
+      /* @vite-ignore */ fsModule
+    )) as typeof import('node:fs');
+    const path = new URL(
+      '../../public/openings/positions.json',
+      import.meta.url,
+    );
+    return JSON.parse(readFileSync(path, 'utf8')) as OpeningPositionsMap;
+  }
+  const base = import.meta.env?.BASE_URL ?? './';
+  const response = await fetch(`${base}openings/positions.json`);
+  if (!response.ok) {
+    throw new Error(`Opening book unavailable (${response.status})`);
+  }
+  return (await response.json()) as OpeningPositionsMap;
+}
+
+const openingPositions: OpeningPositionsMap = await loadOpeningPositions();
 
 export function traceOpening(
   nodes: readonly ReviewNode[],

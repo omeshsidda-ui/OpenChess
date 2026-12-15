@@ -23,6 +23,7 @@ import {
 import type { PuzzlesControl } from '../usePuzzles';
 import { Piece } from './Piece';
 import { puzzleAccuracyPct } from './PuzzlePath';
+import './puzzles.css';
 import { TierBadge } from './PuzzlePathScenery';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;

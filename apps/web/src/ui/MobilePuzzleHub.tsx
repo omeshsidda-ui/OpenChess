@@ -1,12 +1,21 @@
+import { lazy, Suspense } from 'react';
 import type { LibraryPage } from '../useMobileFlow';
 import type { PuzzlesControl } from '../usePuzzles';
 import { MOBILE_TABS } from './navConfig';
-import {
-  PuzzleBrowseView,
-  PuzzleHistoryView,
-  PuzzleThemesView,
-} from './PuzzleBrowse';
-import { PuzzlePathView } from './PuzzlePath';
+import './puzzles.css';
+
+const PuzzleBrowseView = lazy(() =>
+  import('./PuzzleBrowse').then((m) => ({ default: m.PuzzleBrowseView })),
+);
+const PuzzleHistoryView = lazy(() =>
+  import('./PuzzleBrowse').then((m) => ({ default: m.PuzzleHistoryView })),
+);
+const PuzzleThemesView = lazy(() =>
+  import('./PuzzleBrowse').then((m) => ({ default: m.PuzzleThemesView })),
+);
+const PuzzlePathView = lazy(() =>
+  import('./PuzzlePath').then((m) => ({ default: m.PuzzlePathView })),
+);
 
 export function MobilePuzzleHub({
   puzzles,
@@ -20,18 +29,32 @@ export function MobilePuzzleHub({
   return (
     <div className={`mobile-puzzle-hub ${theme}`}>
       <div className="mobile-puzzle-hub-content">
-        {puzzles.view === 'browse' && (
-          <PuzzleBrowseView puzzles={puzzles} theme={theme} variant="mobile" />
-        )}
-        {puzzles.view === 'themes' && (
-          <PuzzleThemesView puzzles={puzzles} theme={theme} variant="mobile" />
-        )}
-        {puzzles.view === 'history' && (
-          <PuzzleHistoryView puzzles={puzzles} theme={theme} variant="mobile" />
-        )}
-        {puzzles.view === 'path' && (
-          <PuzzlePathView puzzles={puzzles} theme={theme} variant="mobile" />
-        )}
+        <Suspense fallback={null}>
+          {puzzles.view === 'browse' && (
+            <PuzzleBrowseView
+              puzzles={puzzles}
+              theme={theme}
+              variant="mobile"
+            />
+          )}
+          {puzzles.view === 'themes' && (
+            <PuzzleThemesView
+              puzzles={puzzles}
+              theme={theme}
+              variant="mobile"
+            />
+          )}
+          {puzzles.view === 'history' && (
+            <PuzzleHistoryView
+              puzzles={puzzles}
+              theme={theme}
+              variant="mobile"
+            />
+          )}
+          {puzzles.view === 'path' && (
+            <PuzzlePathView puzzles={puzzles} theme={theme} variant="mobile" />
+          )}
+        </Suspense>
       </div>
 
       <footer className="library-footer">

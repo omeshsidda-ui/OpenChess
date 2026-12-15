@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { PUZZLE_TIERS } from '../puzzles';
+import './puzzles.css';
 import type { PuzzlesControl } from '../usePuzzles';
 import { CoachAvatar } from './Coach';
 import {

@@ -21,4 +21,7 @@ for (const letter of 'abcde') {
     (positions[position] ??= {})._ = [eco, name];
   }
 }
-writeFileSync(new URL('./opening-positions.ts', import.meta.url), `// Generated from the pinned CC0 opening lines.\nexport const openingPositions: Record<string, Record<string, 1 | [string, string]>> = ${JSON.stringify(positions)};\n`);
+writeFileSync(
+  new URL('../../public/openings/positions.json', import.meta.url),
+  `${JSON.stringify(positions)}\n`,
+);

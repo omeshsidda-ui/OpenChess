@@ -23,11 +23,12 @@ import type { PuzzlesControl, PuzzleStatus, StormFlash } from '../usePuzzles';
 import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton';
 import { CoachAvatar } from './Coach';
 import { Piece } from './Piece';
-import { usePlayBoardInteraction } from './PlayBotsSetup';
+import { usePlayBoardInteraction } from './playBoardShared';
 import { TierBadge } from './PuzzlePathScenery';
 import { PromotionOverlay } from './PromotionOverlay';
 import { ReviewBoard } from './ReviewBoard';
 import type { Visuals } from './VisualCoaching';
+import './mobile-guided.css';
 import './puzzles.css';
 
 function formatStormClock(ms: number): string {

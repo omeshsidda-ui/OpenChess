@@ -1,0 +1,24 @@
+name: Feature Request
+description: Suggest an improvement or new capability for OpenChess
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or goal
+      description: What training, play, or UX need does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should it work while keeping OpenChess free, local-first, and account-free by default?
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Open-source data or references (optional)
+      description: Note any CC0/MIT/GPL-3.0-compatible datasets, packages, or UI references.
