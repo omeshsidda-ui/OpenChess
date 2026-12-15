@@ -5,6 +5,7 @@
 Run from the repository root with Node 24 and the pnpm version pinned in package.json.
 
 - Start with `git status -sb` and [PROGRESS.md](PROGRESS.md). Open detailed docs only as needed.
+- Follow the [openchess-dev](.agents/skills/openchess-dev/SKILL.md) skill for end-to-end execution, context syncing, and preview-gated shipping (plus [chesscom-ui-parity](.agents/skills/chesscom-ui-parity/SKILL.md) for UI/layout work).
 - Install with `pnpm install --frozen-lockfile` and run locally with `pnpm dev`.
 - Before pushing, run `pnpm typecheck && pnpm test && pnpm check:licenses && pnpm build`.
 - For UI or navigation, serve the production build under `/OpenChess/` and run `pnpm test:browser && pnpm test:browser:mobile`. See [setup](CONTRIBUTING.md#verify-changes).
