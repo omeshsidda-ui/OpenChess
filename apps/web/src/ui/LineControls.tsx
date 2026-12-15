@@ -1,5 +1,5 @@
 import { CoachText, type Visuals } from './VisualCoaching';
-import React, { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import {
   ChevronLeft,
   ChevronRight,

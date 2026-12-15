@@ -185,7 +185,7 @@ async function checkPuzzlesDesktop(browser, base) {
     });
     await page.getByRole('button', { name: 'Scroll to current level', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Scroll to current level', exact: true }).click();
-    await page.waitForTimeout(350);
+    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).waitFor({ state: 'hidden' });
 
     // Open bottom-left Browse -> in-place Quick Mode Drawer (≡ morphs to ✕)
     await page.getByRole('button', { name: 'Browse', exact: true }).click();
@@ -437,7 +437,7 @@ async function checkPuzzlesMobile(browser, base) {
 
     // Tap ↓ quick-scroll button to return to active Knight tile
     await page.getByRole('button', { name: 'Scroll to current level', exact: true }).tap();
-    await page.waitForTimeout(350);
+    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).waitFor({ state: 'hidden' });
 
     // Tap bottom-left Browse (≡) -> in-place Quick Mode Drawer (≡ morphs to ✕)
     await page.getByRole('button', { name: 'Browse', exact: true }).tap();
@@ -554,8 +554,8 @@ async function checkPuzzlesMobile(browser, base) {
     // Solve puzzle -> Explore revealed, board stays fixed 0px
     await solveActivePuzzle(page, true);
     await page.getByText(/Puzzle solved!/).waitFor();
+    await page.getByRole('button', { name: 'Explore Position', exact: true }).waitFor();
     await checkBoard('mobile puzzles solved');
-    await page.waitForTimeout(220);
 
     await page.screenshot({ path: `${out}/mobile-puzzles-dark-390x844.png` });
     await toggleMobileTheme(page, 'light');

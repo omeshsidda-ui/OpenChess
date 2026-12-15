@@ -3,6 +3,15 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createEngine } from '@openchess/engine-uci';
 import type { useBoardSounds } from './boardSounds';
 import { db, type ImportedGame } from './data';
+import { isOnlineGameActive, subscribeOnlineGameLock } from './lichess';
+import {
+  START_FEN,
+  createClockTicker,
+  formatPgnDate,
+  remainingClockMs,
+  type ClockAnchor,
+  type MoveLogEntry,
+} from './playGameShared';
 import {
   getBotPreset,
   getTimeControl,
@@ -16,10 +25,10 @@ import {
   type TimeControlPreset,
 } from './bots';
 
-export type BotSideChoice = 'white' | 'random' | 'black';
-export type BotPlayMode = 'friendly' | 'challenge';
-export type BotGameStatus = 'setup' | 'playing' | 'gameover';
-export type BotGameEndReason =
+type BotSideChoice = 'white' | 'random' | 'black';
+type BotPlayMode = 'friendly' | 'challenge';
+type BotGameStatus = 'setup' | 'playing' | 'gameover';
+type BotGameEndReason =
   | 'checkmate'
   | 'stalemate'
   | 'insufficient'
@@ -28,7 +37,7 @@ export type BotGameEndReason =
   | 'resign'
   | 'timeout';
 
-export interface BotGameOutcome {
+interface BotGameOutcome {
   result: '1-0' | '0-1' | '1/2-1/2';
   winner: 'w' | 'b' | null;
   reason: BotGameEndReason;
@@ -36,16 +45,9 @@ export interface BotGameOutcome {
   message: string;
 }
 
-export interface BotMoveEntry {
-  id: string;
-  ply: number;
-  san: string;
-  uci: string;
-  fen: string;
-  clocksAfter?: { w: number; b: number };
-}
+export type BotMoveEntry = MoveLogEntry;
 
-export interface BotHint {
+interface BotHint {
   uci: string;
   san: string;
   from: string;
@@ -66,7 +68,6 @@ export interface BotGameState {
   selectedBot: BotPreset;
   sideChoice: BotSideChoice;
   timeControlId: TimeControlId;
-  selectedTimeControl: TimeControlPreset;
   mode: BotPlayMode;
 
   status: BotGameStatus;
@@ -90,13 +91,27 @@ export interface BotGameState {
   canHint: boolean;
 }
 
-interface ClockSnapshot {
-  snapshot: { w: number; b: number };
-  turn: 'w' | 'b';
-  startedAt: number;
+interface RawBotState {
+  botId: string;
+  sideChoice: BotSideChoice;
+  timeControlId: TimeControlId;
+  mode: BotPlayMode;
+  status: BotGameStatus;
+  paused: boolean;
+  activeBotId: string;
+  activeTimeControlId: TimeControlId;
+  activeMode: BotPlayMode;
+  playerColor: 'w' | 'b';
+  flipped: boolean;
+  fen: string;
+  moves: readonly BotMoveEntry[];
+  botThinking: boolean;
+  hint: BotHint | null;
+  hintLoading: boolean;
+  clocks: { w: number; b: number } | null;
+  outcome: BotGameOutcome | null;
+  savedGame: ImportedGame | null;
 }
-
-const START_FEN = new Chess().fen();
 
 function resolvePlayerColor(
   choice: BotSideChoice,
@@ -107,14 +122,7 @@ function resolvePlayerColor(
   return rng() < 0.5 ? 'w' : 'b';
 }
 
-function formatPgnDate(date: Date): string {
-  const yyyy = date.getUTCFullYear();
-  const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(date.getUTCDate()).padStart(2, '0');
-  return `${yyyy}.${mm}.${dd}`;
-}
-
-export function buildBotPgn({
+function buildBotPgn({
   moves,
   bot,
   playerColor,
@@ -229,11 +237,9 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   let botAbort: AbortController | null = null;
   let hintAbort: AbortController | null = null;
   let botTimer: ReturnType<typeof setTimeout> | null = null;
-  let clockInterval: ReturnType<typeof setInterval> | null = null;
-  let clockTimeout: ReturnType<typeof setTimeout> | null = null;
-  let clockAnchor: ClockSnapshot | null = null;
+  let clockAnchor: ClockAnchor | null = null;
 
-  let state: BotGameState = buildState({
+  let rawState: RawBotState = {
     botId: 'pip',
     sideChoice: 'white',
     timeControlId: '10+0',
@@ -253,31 +259,11 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     clocks: null,
     outcome: null,
     savedGame: null,
-  });
+  };
 
   const listeners = new Set<() => void>();
 
-  function buildState(raw: {
-    botId: string;
-    sideChoice: BotSideChoice;
-    timeControlId: TimeControlId;
-    mode: BotPlayMode;
-    status: BotGameStatus;
-    paused: boolean;
-    activeBotId: string;
-    activeTimeControlId: TimeControlId;
-    activeMode: BotPlayMode;
-    playerColor: 'w' | 'b';
-    flipped: boolean;
-    fen: string;
-    moves: readonly BotMoveEntry[];
-    botThinking: boolean;
-    hint: BotHint | null;
-    hintLoading: boolean;
-    clocks: { w: number; b: number } | null;
-    outcome: BotGameOutcome | null;
-    savedGame: ImportedGame | null;
-  }): BotGameState {
+  function buildState(raw: RawBotState): BotGameState {
     const turn: 'w' | 'b' = raw.fen.split(' ')[1] === 'b' ? 'b' : 'w';
     const playerMoveCount = raw.moves.filter(
       (m) => (m.ply % 2 === 1 ? 'w' : 'b') === raw.playerColor,
@@ -287,7 +273,6 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       selectedBot: getBotPreset(raw.botId),
       sideChoice: raw.sideChoice,
       timeControlId: raw.timeControlId,
-      selectedTimeControl: getTimeControl(raw.timeControlId),
       mode: raw.mode,
       status: raw.status,
       paused: raw.paused,
@@ -311,48 +296,36 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
         raw.status === 'playing' &&
         playerMoveCount >= 1,
       canHint:
+        !isOnlineGameActive() &&
         raw.activeMode === 'friendly' &&
         raw.status === 'playing' &&
         turn === raw.playerColor,
     };
   }
 
-  function emit(patch: Partial<Parameters<typeof buildState>[0]>) {
-    state = buildState({
-      botId: patch.botId ?? state.botId,
-      sideChoice: patch.sideChoice ?? state.sideChoice,
-      timeControlId: patch.timeControlId ?? state.timeControlId,
-      mode: patch.mode ?? state.mode,
-      status: patch.status ?? state.status,
-      paused: patch.paused ?? state.paused,
-      activeBotId: patch.activeBotId ?? state.activeBot.id,
-      activeTimeControlId:
-        patch.activeTimeControlId ?? state.activeTimeControl.id,
-      activeMode: patch.activeMode ?? state.activeMode,
-      playerColor: patch.playerColor ?? state.playerColor,
-      flipped: patch.flipped ?? state.flipped,
-      fen: patch.fen ?? state.fen,
-      moves: patch.moves ?? state.moves,
-      botThinking: patch.botThinking ?? state.botThinking,
-      hint: patch.hint !== undefined ? patch.hint : state.hint,
-      hintLoading: patch.hintLoading ?? state.hintLoading,
-      clocks: patch.clocks !== undefined ? patch.clocks : state.clocks,
-      outcome: patch.outcome !== undefined ? patch.outcome : state.outcome,
-      savedGame:
-        patch.savedGame !== undefined ? patch.savedGame : state.savedGame,
-    });
+  let state: BotGameState = buildState(rawState);
+
+  function emit(patch: Partial<RawBotState>) {
+    if (disposed) return;
+    rawState = { ...rawState, ...patch };
+    state = buildState(rawState);
     for (const listener of listeners) listener();
   }
 
-  function clearClockTimers() {
-    if (clockInterval !== null) {
-      clearInterval(clockInterval);
-      clockInterval = null;
-    }
-    if (clockTimeout !== null) {
-      clearTimeout(clockTimeout);
-      clockTimeout = null;
-    }
+  const clockTicker = createClockTicker({
+    onTick: (clocks) => {
+      if (!clockAnchor || state.status !== 'playing') return;
+      emit({ clocks });
+    },
+    onTimeout: (flaggedSide) => {
+      handleTimeout(flaggedSide);
+    },
+  });
+
+  function scheduleClockTimers() {
+    clockTicker.stop();
+    if (disposed || state.status !== 'playing' || !clockAnchor) return;
+    clockTicker.start(clockAnchor);
   }
 
   function cancelPending() {
@@ -376,35 +349,6 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     return engine;
   }
 
-  function scheduleClockTimers() {
-    clearClockTimers();
-    if (disposed || state.status !== 'playing' || !clockAnchor) return;
-    const anchor = clockAnchor;
-    const remainingAtSchedule = Math.max(
-      0,
-      anchor.snapshot[anchor.turn] -
-        Math.max(0, performance.now() - anchor.startedAt),
-    );
-    if (remainingAtSchedule <= 0) {
-      handleTimeout(anchor.turn);
-      return;
-    }
-    clockInterval = setInterval(() => {
-      if (!clockAnchor || state.status !== 'playing') return;
-      const elapsed = Math.max(0, performance.now() - clockAnchor.startedAt);
-      const remaining = Math.max(
-        0,
-        clockAnchor.snapshot[clockAnchor.turn] - elapsed,
-      );
-      emit({
-        clocks: { ...clockAnchor.snapshot, [clockAnchor.turn]: remaining },
-      });
-    }, 100);
-    clockTimeout = setTimeout(() => {
-      handleTimeout(anchor.turn);
-    }, remainingAtSchedule);
-  }
-
   function finalizeGame(
     finalOutcome: BotGameOutcome,
     finalMoves: readonly BotMoveEntry[],
@@ -414,7 +358,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     finalClocks: { w: number; b: number } | null,
   ) {
     cancelPending();
-    clearClockTimers();
+    clockTicker.stop();
     clockAnchor = null;
 
     const pgn = buildBotPgn({
@@ -451,6 +395,10 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
 
   function handleTimeout(flaggedSide: 'w' | 'b') {
     if (disposed || state.status !== 'playing') return;
+    if (clockAnchor && remainingClockMs(clockAnchor, flaggedSide) > 0) {
+      scheduleClockTimers();
+      return;
+    }
     const winner: 'w' | 'b' = flaggedSide === 'w' ? 'b' : 'w';
     const result = winner === 'w' ? '1-0' : '0-1';
     const finalClocks = clockAnchor
@@ -622,7 +570,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   }) {
     if (disposed) return;
     cancelPending();
-    clearClockTimers();
+    clockTicker.stop();
 
     const nextBotId = overrides?.botId ?? state.botId;
     const nextSide = overrides?.sideChoice ?? state.sideChoice;
@@ -686,7 +634,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     if (state.moves.length < pliesToPop) return false;
 
     cancelPending();
-    clearClockTimers();
+    clockTicker.stop();
     callbacks.sounds?.stop();
 
     const nextMoves = state.moves.slice(0, state.moves.length - pliesToPop);
@@ -723,6 +671,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   function requestHint() {
     if (
       disposed ||
+      isOnlineGameActive() ||
       state.status !== 'playing' ||
       state.activeMode !== 'friendly' ||
       state.turn !== state.playerColor
@@ -804,6 +753,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   }
 
   function rematch() {
+    if (disposed) return;
     startGame({
       botId: state.activeBot.id,
       sideChoice: state.sideChoice,
@@ -817,17 +767,13 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     cancelPending();
     let pausedClocks = state.clocks;
     if (clockAnchor && state.activeTimeControl.initialMs !== null) {
-      const elapsed = Math.max(0, performance.now() - clockAnchor.startedAt);
-      const remaining = Math.max(
-        0,
-        clockAnchor.snapshot[clockAnchor.turn] - elapsed,
-      );
+      const remaining = remainingClockMs(clockAnchor, clockAnchor.turn);
       pausedClocks = {
         ...clockAnchor.snapshot,
         [clockAnchor.turn]: remaining,
       };
     }
-    clearClockTimers();
+    clockTicker.stop();
     clockAnchor = null;
     callbacks.sounds?.stop();
     emit({
@@ -857,8 +803,9 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   }
 
   function leavePlay() {
+    if (disposed) return;
     cancelPending();
-    clearClockTimers();
+    clockTicker.stop();
     clockAnchor = null;
     callbacks.sounds?.stop();
     emit({
@@ -877,19 +824,51 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
 
   function reviewFinishedGame(): boolean {
     const entry = state.savedGame;
-    if (!entry) return false;
+    if (disposed || !entry) return false;
     cancelPending();
-    clearClockTimers();
+    clockTicker.stop();
     callbacks.sounds?.stop();
     callbacks.onReviewGame?.(entry);
     return true;
   }
 
+  function handleLockChange() {
+    if (disposed) return;
+    if (isOnlineGameActive()) {
+      if (hintAbort) {
+        hintAbort.abort();
+        hintAbort = null;
+      }
+      if (state.hint !== null || state.hintLoading || state.canHint) {
+        emit({ hint: null, hintLoading: false });
+      }
+    } else {
+      emit({});
+    }
+  }
+
+  let unsubscribeLock = subscribeOnlineGameLock(handleLockChange);
+
+  function mount() {
+    unsubscribeLock();
+    unsubscribeLock = subscribeOnlineGameLock(handleLockChange);
+    handleLockChange();
+    return () => {
+      unsubscribeLock();
+      cancelPending();
+      clockTicker.stop();
+      clockAnchor = null;
+      engine?.dispose();
+      engine = null;
+    };
+  }
+
   function dispose() {
     if (disposed) return;
     disposed = true;
+    unsubscribeLock();
     cancelPending();
-    clearClockTimers();
+    clockTicker.stop();
     clockAnchor = null;
     engine?.dispose();
     engine = null;
@@ -905,6 +884,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     updateCallbacks(next: Pick<UseBotGameOptions, 'sounds' | 'onReviewGame'>) {
       callbacks = next;
     },
+    mount,
     setBotId: (botId: string) => emit({ botId }),
     setSideChoice: (sideChoice: BotSideChoice) => emit({ sideChoice }),
     setTimeControlId: (timeControlId: TimeControlId) => emit({ timeControlId }),
@@ -938,11 +918,7 @@ export function useBotGame(options: UseBotGameOptions = {}) {
     onReviewGame: options.onReviewGame,
   });
 
-  useEffect(() => {
-    return () => {
-      controller.dispose();
-    };
-  }, [controller]);
+  useEffect(() => controller.mount(), [controller]);
 
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
 

@@ -29,7 +29,24 @@ import {
 } from './PuzzlePathScenery';
 import { KnightIcon } from './navConfig';
 
-export { TierBadge } from './PuzzlePathScenery';
+function computePathScrollTop(
+  scroller: HTMLDivElement,
+  node: HTMLButtonElement,
+  variant: 'mobile' | 'desktop',
+): number {
+  const focusRatio = variant === 'desktop' ? 0.72 : 0.78;
+  return Math.max(
+    0,
+    node.offsetTop - scroller.clientHeight * focusRatio + node.offsetHeight / 2,
+  );
+}
+
+export function puzzleAccuracyPct(
+  solvedCount: number,
+  attemptedCount: number,
+): number | null {
+  return attemptedCount > 0 ? Math.round((solvedCount / attemptedCount) * 100) : null;
+}
 
 export function PuzzlePathView({
   puzzles,
@@ -82,10 +99,7 @@ export function PuzzlePathView({
     const node = activeNodeRef.current;
     const scroller = scrollRef.current;
     if (node && scroller) {
-      const focusRatio = variant === 'desktop' ? 0.72 : 0.78;
-      const targetTop =
-        node.offsetTop - scroller.clientHeight * focusRatio + node.offsetHeight / 2;
-      scroller.scrollTop = Math.max(0, targetTop);
+      scroller.scrollTop = computePathScrollTop(scroller, node, variant);
     } else if (node && typeof node.scrollIntoView === 'function') {
       node.scrollIntoView({
         block: 'center',
@@ -109,11 +123,8 @@ export function PuzzlePathView({
     const node = activeNodeRef.current;
     const scroller = scrollRef.current;
     if (node && scroller) {
-      const focusRatio = variant === 'desktop' ? 0.72 : 0.78;
-      const targetTop =
-        node.offsetTop - scroller.clientHeight * focusRatio + node.offsetHeight / 2;
       scroller.scrollTo({
-        top: Math.max(0, targetTop),
+        top: computePathScrollTop(scroller, node, variant),
         behavior: 'smooth',
       });
     }
@@ -122,10 +133,7 @@ export function PuzzlePathView({
   const coachMessage =
     puzzles.levelUpBanner ?? 'Ready to sharpen your tactics?';
 
-  const accuracy =
-    stats.attemptedCount > 0
-      ? Math.round((stats.solvedCount / stats.attemptedCount) * 100)
-      : null;
+  const accuracy = puzzleAccuracyPct(stats.solvedCount, stats.attemptedCount);
 
   const progressPct = Math.max(4, Math.min(100, Math.round(levelProgress * 100)));
 

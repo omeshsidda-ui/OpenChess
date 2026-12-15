@@ -1,8 +1,13 @@
-import { it, expect } from 'vitest';
+import { it, expect, afterEach } from 'vitest';
 import { mainline, parseGame } from '@openchess/core';
 import { historyTo, exploreMove, startExploration } from './exploration';
 import { seekLine } from './linePlayback';
 import { decodeShare, encodeShare } from './data/share';
+import {
+  isOnlineGameActive,
+  resetOnlineGameLockForTests,
+  setOnlineGameLock,
+} from './lichess/onlineGameLock';
 
 const pgn = '1. e4 e5 2. Nf3 *';
 it('branches privately even after stepping back onto an existing game move', () => {
@@ -31,4 +36,27 @@ it('shares only the chosen moves and orientation with the original PGN and ply',
   await expect(
     encodeShare(pgn, 1, { ...line, moves: Array(101).fill('a2a3') }),
   ).rejects.toThrow();
+});
+
+afterEach(() => {
+  resetOnlineGameLockForTests();
+});
+
+it('toggles practice turn parity when branching from a move and exposes onlineGameLock state cleanly', () => {
+  const original = parseGame(pgn);
+  const practiceLine = {
+    ...startExploration(original, original.nodes[original.rootId].id),
+    practice: 'player' as const,
+  };
+  const afterPlayer = exploreMove(practiceLine, 'e2e4');
+  expect(afterPlayer.practice).toBe('engine');
+  const afterEngine = exploreMove(afterPlayer, 'c7c5');
+  expect(afterEngine.practice).toBe('player');
+  expect(
+    historyTo(afterEngine.tree, afterEngine.ids[afterEngine.cursor]),
+  ).toEqual(['e2e4', 'c7c5']);
+
+  expect(isOnlineGameActive()).toBe(false);
+  setOnlineGameLock('play-online', true);
+  expect(isOnlineGameActive()).toBe(true);
 });

@@ -13,6 +13,7 @@ import {
   fetchLichessPlaying,
   getStoredLichessSession,
   handleOAuthCallback,
+  persistLichessToken,
   signOutLichess,
 } from './lichessAuth';
 
@@ -254,5 +255,125 @@ describe('lichessAuth', () => {
     ).rejects.toThrow(/rate limit/i);
 
     expect(getOriginBlockedUntil(LICHESS_ORIGIN)).toBeGreaterThan(Date.now());
+  });
+
+  it('does not persist bearer token if /api/account fails after token exchange', async () => {
+    const location = { href: 'http://localhost:3000/' };
+    const { state } = await beginLichessLogin({ location, redirect: false });
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const target = String(input);
+      if (target === 'https://lichess.org/api/token') {
+        return Response.json({
+          access_token: 'lip_temp_token',
+          token_type: 'Bearer',
+          expires_in: 3600,
+        });
+      }
+      if (target === 'https://lichess.org/api/account') {
+        return new Response('Server error', { status: 500 });
+      }
+      throw new Error(`Unexpected fetch: ${target}`);
+    });
+
+    await expect(
+      handleOAuthCallback({
+        location: {
+          href: `http://localhost:3000/?code=c1&state=${state}`,
+          search: `?code=c1&state=${state}`,
+        },
+        fetchFn: fetchMock as unknown as typeof fetch,
+      }),
+    ).rejects.toThrow(/500/);
+
+    expect(getStoredLichessSession()).toBeNull();
+  });
+
+  it('preserves existing history.state on callback cleanup and validates error state / corrupted PKCE', async () => {
+    const existingState = { openChessScreen: { screen: 'play-online' } };
+    vi.stubGlobal('window', {
+      history: { state: existingState },
+      location: { href: 'http://localhost:3000/' },
+    });
+    const replaceState = vi.fn();
+
+    const { state } = await beginLichessLogin({
+      location: { href: 'http://localhost:3000/' },
+      redirect: false,
+    });
+
+    // An ?error=... without matching state must not wipe another tab's pending PKCE
+    await expect(
+      handleOAuthCallback({
+        location: {
+          href: 'http://localhost:3000/?error=access_denied&state=wrong',
+          search: '?error=access_denied&state=wrong',
+        },
+        history: { replaceState },
+      }),
+    ).rejects.toThrow(/access_denied/i);
+    expect(replaceState).toHaveBeenCalledWith(
+      existingState,
+      '',
+      'http://localhost:3000/',
+    );
+
+    // Original pending PKCE must still allow legitimate callback if not corrupted
+    // Corrupt createdAt and ensure TTL cannot be bypassed via NaN
+    const raw = JSON.parse(localStorage.getItem('openchess-lichess-pkce')!);
+    localStorage.setItem(
+      'openchess-lichess-pkce',
+      JSON.stringify({ ...raw, createdAt: 'not-a-number' }),
+    );
+    sessionStorage.setItem(
+      'openchess-lichess-pkce',
+      JSON.stringify({ ...raw, createdAt: 'not-a-number' }),
+    );
+
+    await expect(
+      handleOAuthCallback({
+        search: `?code=abc&state=${state}`,
+      }),
+    ).rejects.toThrow(/state/i);
+  });
+
+  it('evicts expired stored tokens, rejects expired PKCE flows, and clears storage cleanly when offline during sign-out', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 6, 1, 12, 0, 0));
+
+    persistLichessToken({
+      accessToken: 'lip_expired',
+      tokenType: 'Bearer',
+      scope: 'board:play',
+      expiresAt: Date.now() - 1_000,
+      createdAt: Date.now() - 10_000,
+    });
+    expect(getStoredLichessSession()).toBeNull();
+    expect(localStorage.getItem('openchess-lichess-auth')).toBeNull();
+
+    // Expired PKCE flow (> 15 min)
+    const { state } = await beginLichessLogin({
+      location: { href: 'http://localhost:3000/' },
+      redirect: false,
+    });
+    vi.advanceTimersByTime(16 * 60 * 1000);
+    await expect(
+      handleOAuthCallback({ search: `?code=c1&state=${state}` }),
+    ).rejects.toThrow(/expired|state/i);
+
+    // Offline signOutLichess still clears local session even if DELETE /api/token rejects
+    persistLichessToken({
+      accessToken: 'lip_live',
+      tokenType: 'Bearer',
+      scope: 'board:play',
+      expiresAt: Date.now() + 60_000,
+      createdAt: Date.now(),
+    });
+    await expect(
+      signOutLichess({
+        fetchFn: vi.fn().mockRejectedValue(new Error('offline')) as unknown as typeof fetch,
+      }),
+    ).resolves.toBeUndefined();
+    expect(getStoredLichessSession()).toBeNull();
+    vi.useRealTimers();
   });
 });

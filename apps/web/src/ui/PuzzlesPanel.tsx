@@ -24,17 +24,11 @@ import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton'
 import { CoachAvatar } from './Coach';
 import { Piece } from './Piece';
 import { usePlayBoardInteraction } from './PlayBotsSetup';
-import { TierBadge } from './PuzzlePath';
+import { TierBadge } from './PuzzlePathScenery';
+import { PromotionOverlay } from './PromotionOverlay';
 import { ReviewBoard } from './ReviewBoard';
 import type { Visuals } from './VisualCoaching';
 import './puzzles.css';
-
-const PROMO_PIECES = [
-  ['q', 'queen'],
-  ['r', 'rook'],
-  ['b', 'bishop'],
-  ['n', 'knight'],
-] as const;
 
 function formatStormClock(ms: number): string {
   const totalSec = Math.max(0, Math.ceil(ms / 1000));
@@ -124,21 +118,13 @@ function usePuzzleSolveState(puzzles: PuzzlesControl) {
 type SolveState = ReturnType<typeof usePuzzleSolveState>;
 
 function PuzzlePromotionOverlay({ board }: { board: SolveState['board'] }) {
-  if (!board.promotion) return null;
   return (
-    <div className="promotion-overlay" role="dialog" aria-label="Choose promotion piece">
-      <div className="promotion-box">
-        <strong>Promote pawn</strong>
-        <div>
-          {PROMO_PIECES.map(([piece, name]) => (
-            <button key={piece} aria-label={`Promote to ${name}`} onClick={() => board.choosePromotion(piece)}>
-              <Piece type={piece} color={board.chess.turn()} />
-            </button>
-          ))}
-        </div>
-        <button onClick={board.cancelPromotion}>Cancel</button>
-      </div>
-    </div>
+    <PromotionOverlay
+      promotion={board.promotion}
+      turnColor={board.chess.turn()}
+      onChoose={board.choosePromotion}
+      onCancel={board.cancelPromotion}
+    />
   );
 }
 

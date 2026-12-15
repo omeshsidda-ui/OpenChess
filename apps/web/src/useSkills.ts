@@ -13,6 +13,7 @@ import {
   skillDecisionKey,
   skillGameKey,
 } from './data/skillProgress';
+import { readStorageItem, writeStorageItem } from './safeStorage';
 
 const preference = 'openchess-skill-earning';
 const skills: readonly Skill[] = [
@@ -42,7 +43,7 @@ export function useSkills({
   paused: boolean;
 }) {
   const [enabled, setEnabled] = useState(
-    () => localStorage.getItem(preference) !== 'off',
+    () => readStorageItem(preference) !== 'off',
   );
   const [identity, setIdentity] = useState<{
     nodes: typeof nodes;
@@ -130,7 +131,7 @@ export function useSkills({
     toggle() {
       const next = !enabled;
       setEnabled(next);
-      localStorage.setItem(preference, next ? 'on' : 'off');
+      writeStorageItem(preference, next ? 'on' : 'off');
     },
     counts,
     storageError,

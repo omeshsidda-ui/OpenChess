@@ -15,18 +15,64 @@ export function playerColor(game: ImportedGame, username?: string) {
   if (name === game.black.toLowerCase()) return 'black';
 }
 
-export function useRecentGames() {
-  const feeds = useLiveQuery(() => db.feeds.toArray(), [], []);
-  const pending = useRef(new Map<Provider, AbortController>());
-  const lastAttempt = useRef(new Map<Provider, number>());
-  const [messages, setMessages] = useState<Partial<Record<Provider, string>>>(
-    {},
-  );
+export interface RecentGamesDeps {
+  loadGames?: (
+    source: Provider,
+    username: string,
+    options: { signal: AbortSignal; limit: number },
+  ) => Promise<ImportedGame[]>;
+  commitFeedIfUnchanged?: (
+    source: Provider,
+    username: string,
+    expectedCheckedAt: number,
+    nextFeed: Feed,
+    signal: AbortSignal,
+  ) => Promise<unknown>;
+  putFeed?: (feed: Feed) => Promise<unknown>;
+  deleteFeed?: (source: Provider) => Promise<unknown>;
+  now?: () => number;
+}
+
+export function createRecentGamesManager(deps: RecentGamesDeps = {}) {
+  const loadGames =
+    deps.loadGames ??
+    ((source, username, options) =>
+      (source === 'lichess' ? importLichessGames : importChessComGames)(
+        username,
+        options,
+      ));
+  const putFeed = deps.putFeed ?? ((feed) => db.feeds.put(feed));
+  const commitFeedIfUnchanged =
+    deps.commitFeedIfUnchanged ??
+    ((source, username, expectedCheckedAt, nextFeed, signal) =>
+      db.transaction('rw', db.feeds, async () => {
+        const current = await db.feeds.get(source);
+        if (
+          !signal.aborted &&
+          current?.username === username &&
+          current.checkedAt === expectedCheckedAt
+        ) {
+          await db.feeds.put(nextFeed);
+        }
+      }));
+  const deleteFeed = deps.deleteFeed ?? ((source) => db.feeds.delete(source));
+  const nowFn = deps.now ?? Date.now;
+
+  const pending = new Map<Provider, AbortController>();
+  const lastAttempt = new Map<Provider, number>();
+  let messages: Partial<Record<Provider, string>> = {};
+  const listeners = new Set<() => void>();
+
+  function setMessage(source: Provider, value: string | undefined) {
+    messages = { ...messages, [source]: value };
+    for (const listener of listeners) listener();
+  }
+
   function cancel(source: Provider) {
-    pending.current.get(source)?.abort();
-    pending.current.delete(source);
-    lastAttempt.current.delete(source);
-    setMessages((old) => ({ ...old, [source]: undefined }));
+    pending.get(source)?.abort();
+    pending.delete(source);
+    lastAttempt.delete(source);
+    setMessage(source, undefined);
   }
 
   async function remember(
@@ -35,96 +81,143 @@ export function useRecentGames() {
     games: ImportedGame[],
   ) {
     cancel(source);
-    await db.feeds.put({
+    await putFeed({
       source,
       username,
       games: games.slice(0, 5),
-      checkedAt: Date.now(),
+      checkedAt: nowFn(),
     });
   }
 
   async function remove(source: Provider) {
     cancel(source);
-    await db.feeds.delete(source);
+    await deleteFeed(source);
   }
 
   async function update(feed: Feed, manual: boolean) {
     const { source, username } = feed;
-    if (pending.current.has(source)) return;
-    const now = Date.now();
-    const last = lastAttempt.current.get(source) ?? 0;
-    const message = (value: string) =>
-      setMessages((old) => ({ ...old, [source]: value }));
+    if (pending.has(source)) return;
+    const now = nowFn();
+    const last = lastAttempt.get(source) ?? 0;
     if (!manual && now - Math.max(last, feed.checkedAt) < 300000) return;
     if (now - last < 15000) {
-      message('Please wait a few seconds before refreshing again.');
+      setMessage(source, 'Please wait a few seconds before refreshing again.');
       return;
     }
-    lastAttempt.current.set(source, now);
+    lastAttempt.set(source, now);
     const controller = new AbortController();
-    pending.current.set(source, controller);
-    message('Refreshing…');
+    pending.set(source, controller);
+    setMessage(source, 'Refreshing…');
     try {
-      const load =
-        source === 'lichess' ? importLichessGames : importChessComGames;
-      const games = await load(username, {
+      const games = await loadGames(source, username, {
         signal: controller.signal,
         limit: 5,
       });
       if (controller.signal.aborted) return;
       if (!games.length)
         throw new Error('No recent games found. Showing saved results.');
-      await db.transaction('rw', db.feeds, async () => {
-        const current = await db.feeds.get(source);
-        if (
-          !controller.signal.aborted &&
-          current?.username === username &&
-          current.checkedAt === feed.checkedAt
-        )
-          await db.feeds.put({
-            source,
-            username,
-            games,
-            checkedAt: Date.now(),
-          });
-      });
-      if (!controller.signal.aborted) message('');
+      await commitFeedIfUnchanged(
+        source,
+        username,
+        feed.checkedAt,
+        {
+          source,
+          username,
+          games,
+          checkedAt: nowFn(),
+        },
+        controller.signal,
+      );
+      if (!controller.signal.aborted) setMessage(source, '');
     } catch (error) {
-      if (!controller.signal.aborted)
-        message(
+      if (!controller.signal.aborted) {
+        setMessage(
+          source,
           error instanceof Error
             ? error.message
             : 'Refresh failed. Showing saved results.',
         );
+      }
     } finally {
-      if (pending.current.get(source) === controller)
-        pending.current.delete(source);
+      if (pending.get(source) === controller) pending.delete(source);
     }
   }
 
+  function abortAll() {
+    for (const controller of pending.values()) controller.abort();
+    pending.clear();
+  }
+
+  return {
+    getMessages: () => messages,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    remember,
+    remove,
+    update,
+    abortAll,
+  };
+}
+
+export function useRecentGames() {
+  const feeds = useLiveQuery(
+    async () => {
+      try {
+        return await db.feeds.toArray();
+      } catch {
+        return [];
+      }
+    },
+    [],
+    [],
+  );
+
+  const managerRef = useRef<ReturnType<typeof createRecentGamesManager> | null>(
+    null,
+  );
+  if (!managerRef.current) {
+    managerRef.current = createRecentGamesManager();
+  }
+  const manager = managerRef.current;
+  const [messages, setMessages] = useState(manager.getMessages);
+  const feedsRef = useRef(feeds);
+  feedsRef.current = feeds;
+
   useEffect(() => {
-    const controllers = pending.current;
-    return () => controllers.forEach((controller) => controller.abort());
-  }, []);
+    return manager.subscribe(() => setMessages(manager.getMessages()));
+  }, [manager]);
+
   useEffect(() => {
-    const refresh = () => {
-      if (!document.hidden) feeds.forEach((feed) => void update(feed, false));
+    if (!document.hidden) {
+      feeds.forEach((feed) => void manager.update(feed, false));
+    }
+  }, [feeds, manager]);
+
+  useEffect(() => {
+    const refreshVisible = () => {
+      if (!document.hidden) {
+        feedsRef.current.forEach((feed) => void manager.update(feed, false));
+      }
     };
-    refresh();
-    document.addEventListener('visibilitychange', refresh);
-    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', refreshVisible);
+    window.addEventListener('online', refreshVisible);
     return () => {
-      document.removeEventListener('visibilitychange', refresh);
-      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', refreshVisible);
+      window.removeEventListener('online', refreshVisible);
+      manager.abortAll();
     };
-  }, [feeds]);
+  }, [manager]);
 
   return {
     feeds,
     messages,
-    remember,
-    remove,
-    refresh: () => feeds.forEach((feed) => void update(feed, true)),
+    remember: manager.remember,
+    remove: manager.remove,
+    refresh: () => feeds.forEach((feed) => void manager.update(feed, true)),
   };
 }
 export type RecentGames = ReturnType<typeof useRecentGames>;

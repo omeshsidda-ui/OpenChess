@@ -1,12 +1,17 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { mainline, parseGame } from '@openchess/core';
 import type { PositionEval } from '@openchess/engine-uci';
 import {
   resetOnlineGameLockForTests,
   setOnlineGameLock,
 } from './lichess/onlineGameLock';
-import { mergeEvaluation, useAnalysis } from './useAnalysis';
+import {
+  createAnalysisController,
+  mergeEvaluation,
+  useAnalysis,
+} from './useAnalysis';
 
 afterEach(() => {
   resetOnlineGameLockForTests();
@@ -68,4 +73,68 @@ it('locks Stockfish analysis whenever an online Lichess game is active', () => {
   expect(renderToStaticMarkup(createElement(Probe))).toBe('<span>locked</span>');
   setOnlineGameLock('test-game', false);
   expect(renderToStaticMarkup(createElement(Probe))).toBe('<span>unlocked</span>');
+});
+
+it('aborts sweeping analysis immediately on onlineGameLock and blocks start/restore while locked', async () => {
+  const nodes = mainline(parseGame('1. e4 e5 2. Nf3 Nc6 *'));
+  let evaluateSignal: AbortSignal | undefined;
+  let resolveEval!: (value: PositionEval) => void;
+  const dispose = vi.fn();
+  const evaluate = vi.fn((_fen: string, opts?: { signal?: AbortSignal }) => {
+    evaluateSignal = opts?.signal;
+    return new Promise<PositionEval>((res) => {
+      resolveEval = res;
+    });
+  });
+
+  const controller = createAnalysisController(
+    {},
+    {
+      createEngine: () => ({ evaluate, dispose }),
+      fetchCloudEvaluation: async () => null,
+    },
+  );
+  const unmount = controller.mount();
+
+  const onComplete = vi.fn();
+  const runPromise = controller.start(
+    nodes,
+    new Set(),
+    nodes[1].id,
+    onComplete,
+  );
+  expect(controller.getState().status).toBe('sweeping');
+  expect(evaluate).toHaveBeenCalledTimes(1);
+  expect(evaluateSignal?.aborted).toBe(false);
+
+  // Engaging online game lock aborts the in-flight engine search and resets status to idle
+  setOnlineGameLock('live-game', true);
+  expect(evaluateSignal?.aborted).toBe(true);
+  expect(controller.getState().locked).toBe(true);
+  expect(controller.getState().status).toBe('idle');
+
+  resolveEval(best);
+  await runPromise;
+  expect(onComplete).not.toHaveBeenCalled();
+  expect(dispose).toHaveBeenCalled();
+
+  // start() and restore() are blocked while locked
+  await controller.start(nodes, new Set(), nodes[1].id, onComplete);
+  expect(evaluate).toHaveBeenCalledTimes(1);
+  controller.restore({ [nodes[1].id]: best });
+  expect(controller.getState().evaluations).toEqual({});
+  expect(controller.getState().status).toBe('idle');
+
+  // Releasing lock allows restore() and reset()
+  setOnlineGameLock('live-game', false);
+  expect(controller.getState().locked).toBe(false);
+  controller.restore({ [nodes[1].id]: best });
+  expect(controller.getState().status).toBe('complete');
+  expect(controller.getState().evaluations[nodes[1].id]).toEqual(best);
+  controller.reset();
+  expect(controller.getState().status).toBe('idle');
+  expect(controller.getState().evaluations).toEqual({});
+
+  unmount();
+  controller.dispose();
 });

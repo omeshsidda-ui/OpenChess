@@ -3,12 +3,15 @@ import {
   clearOriginRateLimit,
   providerFetch,
   rateLimitStorageKey,
+  recordOriginRateLimit,
 } from '../data/provider-fetch';
 import { LICHESS_ORIGIN } from './lichessAuth';
 import {
   LichessApiError,
   acceptChallenge,
   abortBoardGame,
+  cancelChallenge,
+  claimBoardVictory,
   createOpenChallenge,
   createSeek,
   createUserChallenge,
@@ -99,10 +102,8 @@ describe('lichessClient', () => {
 
   it('does NOT block moves behind long-lived ND-JSON streams', async () => {
     const encoder = new TextEncoder();
-    let streamController!: ReadableStreamDefaultController<Uint8Array>;
     const longLivedStream = new ReadableStream<Uint8Array>({
       start(controller) {
-        streamController = controller;
         controller.enqueue(
           encoder.encode(
             JSON.stringify({
@@ -247,6 +248,72 @@ describe('lichessClient', () => {
     expect(events).toHaveLength(1);
   });
 
+  it('halts reconnect loops immediately when Lichess origin is in 429 cooldown', async () => {
+    vi.useFakeTimers();
+    recordOriginRateLimit(LICHESS_ORIGIN, '60');
+    const fetchMock = vi.fn();
+    const onDisconnect = vi.fn();
+
+    await expect(
+      streamEvents(
+        'lip_test',
+        { onEvent: () => {}, onDisconnect },
+        {
+          fetchFn: fetchMock as unknown as typeof fetch,
+          baseBackoffMs: 50,
+        },
+      ),
+    ).rejects.toMatchObject({ status: 429 });
+
+    expect(onDisconnect).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('triggers reconnect when a persistent stream stalls past inactivityTimeoutMs', async () => {
+    vi.useFakeTimers();
+    const disconnectDelays: number[] = [];
+    const events: unknown[] = [];
+    let call = 0;
+
+    const fetchMock = vi.fn(async () => {
+      call += 1;
+      if (call === 1) {
+        // Stalled stream that never emits data or closes
+        const stalled = new ReadableStream<Uint8Array>({ start() {} });
+        return new Response(stalled, { status: 200 });
+      }
+      return chunkedResponse([
+        JSON.stringify({ type: 'gameStart', game: { gameId: 'recovered' } }) + '\n',
+      ]);
+    });
+
+    const abort = new AbortController();
+    const promise = streamEvents(
+      'lip_test',
+      {
+        onEvent: (ev) => {
+          events.push(ev);
+          abort.abort();
+        },
+        onDisconnect: (_err, retryInMs) => disconnectDelays.push(retryInMs),
+      },
+      {
+        signal: abort.signal,
+        fetchFn: fetchMock as unknown as typeof fetch,
+        baseBackoffMs: 50,
+        inactivityTimeoutMs: 500,
+      },
+    );
+    const rejection = expect(promise).rejects.toThrow();
+
+    await vi.advanceTimersByTimeAsync(500);
+    await vi.advanceTimersByTimeAsync(50);
+    await rejection;
+
+    expect(disconnectDelays).toEqual([50]);
+    expect(events).toHaveLength(1);
+  });
+
   it('supports seek cancellation via AbortSignal and challenge/board endpoints', async () => {
     const calls: Array<{ url: string; method?: string; body?: string }> = [];
     const fetchMock = vi.fn(
@@ -350,6 +417,90 @@ describe('lichessClient', () => {
       '/api/board/game/g2/abort',
       '/api/board/game/g3/draw/yes',
       '/api/board/game/g3/draw/no',
+    ]);
+  });
+
+  it('rejects empty challenge username, does not retry 401/404 streams, retries 503 EOF, aborts mid-backoff, and calls cancel/claimVictory', async () => {
+    await expect(
+      createUserChallenge('lip_test', '   ', {}, { fetchFn: vi.fn() as unknown as typeof fetch }),
+    ).rejects.toMatchObject({ status: 400 });
+
+    const authFailFetch = vi.fn(async () => new Response('Unauthorized', { status: 401 }));
+    await expect(
+      streamGame('lip_bad', 'g1', { onEvent: () => {} }, {
+        fetchFn: authFailFetch as unknown as typeof fetch,
+        baseBackoffMs: 1,
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(authFailFetch).toHaveBeenCalledTimes(1);
+
+    const notFoundFetch = vi.fn(async () => new Response('Missing', { status: 404 }));
+    await expect(
+      streamGame('lip_tok', 'g404', { onEvent: () => {} }, {
+        fetchFn: notFoundFetch as unknown as typeof fetch,
+        baseBackoffMs: 1,
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(notFoundFetch).toHaveBeenCalledTimes(1);
+
+    // 503 retries once then cleanly reads stream and stops when aborted
+    const retryCalls = [
+      new Response('Busy', { status: 503 }),
+      new Response(JSON.stringify({ type: 'ping' }) + '\n', { status: 200 }),
+    ];
+    const events: unknown[] = [];
+    const pingAbort = new AbortController();
+    const retryFetch = vi.fn(async () => retryCalls.shift()!);
+    await expect(
+      streamEvents(
+        'lip_tok',
+        {
+          onEvent: (e) => {
+            events.push(e);
+            pingAbort.abort();
+          },
+        },
+        {
+          fetchFn: retryFetch as unknown as typeof fetch,
+          signal: pingAbort.signal,
+          baseBackoffMs: 1,
+          maxRetries: 2,
+        },
+      ),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(retryFetch).toHaveBeenCalledTimes(2);
+    expect(events).toEqual([{ type: 'ping' }]);
+
+    // Abort rejects cleanly with AbortError without extra retry attempts
+    const abortCtrl = new AbortController();
+    const backoffFetch = vi.fn(async () => {
+      abortCtrl.abort();
+      return new Response('', { status: 200 });
+    });
+    await expect(
+      streamEvents(
+        'lip_tok',
+        { onEvent: () => {} },
+        {
+          fetchFn: backoffFetch as unknown as typeof fetch,
+          signal: abortCtrl.signal,
+          baseBackoffMs: 1000,
+        },
+      ),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(backoffFetch).toHaveBeenCalledTimes(1);
+
+    // cancelChallenge & claimBoardVictory hit expected endpoints
+    const endpoints: string[] = [];
+    const okFetch = vi.fn(async (input: string | URL) => {
+      endpoints.push(new URL(String(input)).pathname);
+      return Response.json({ ok: true });
+    });
+    await cancelChallenge('lip_tok', 'ch99', { fetchFn: okFetch as unknown as typeof fetch });
+    await claimBoardVictory('lip_tok', 'g99', { fetchFn: okFetch as unknown as typeof fetch });
+    expect(endpoints).toEqual([
+      '/api/challenge/ch99/cancel',
+      '/api/board/game/g99/claim-victory',
     ]);
   });
 });

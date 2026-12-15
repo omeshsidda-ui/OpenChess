@@ -14,6 +14,7 @@ import {
   usePlayBoardInteraction,
   type BotGameControl,
 } from './PlayBotsSetup';
+import { PromotionOverlay } from './PromotionOverlay';
 import { ReviewBoard } from './ReviewBoard';
 import './mobile-guided.css';
 
@@ -216,29 +217,12 @@ export function MobilePlayLive({
         </button>
       </div>
 
-      {board.promotion && (
-        <div
-          className="promotion-overlay"
-          role="dialog"
-          aria-label="Choose promotion piece"
-        >
-          <div className="promotion-box">
-            <strong>Promote pawn</strong>
-            <div>
-              {['q', 'r', 'b', 'n'].map((piece) => (
-                <button
-                  key={piece}
-                  aria-label={`Promote to ${{ q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }[piece]}`}
-                  onClick={() => board.choosePromotion(piece)}
-                >
-                  <Piece type={piece} color={board.chess.turn()} />
-                </button>
-              ))}
-            </div>
-            <button onClick={board.cancelPromotion}>Cancel</button>
-          </div>
-        </div>
-      )}
+      <PromotionOverlay
+        promotion={board.promotion}
+        turnColor={board.chess.turn()}
+        onChoose={board.choosePromotion}
+        onCancel={board.cancelPromotion}
+      />
 
       <dialog
         ref={modalRef}

@@ -22,11 +22,12 @@ import {
 } from '../puzzles';
 import type { PuzzlesControl } from '../usePuzzles';
 import { Piece } from './Piece';
-import { TierBadge } from './PuzzlePath';
+import { puzzleAccuracyPct } from './PuzzlePath';
+import { TierBadge } from './PuzzlePathScenery';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
 
-export function MiniChessBoard({
+function MiniChessBoard({
   puzzle,
   label,
 }: {
@@ -118,10 +119,7 @@ export function PuzzleBrowseView({
   variant: 'mobile' | 'desktop';
 }) {
   const { stats, dailyPreviewPuzzle, ratedPreviewPuzzle } = puzzles;
-  const accuracy =
-    stats.attemptedCount > 0
-      ? Math.round((stats.solvedCount / stats.attemptedCount) * 100)
-      : null;
+  const accuracy = puzzleAccuracyPct(stats.solvedCount, stats.attemptedCount);
 
   const dailySide = previewSolverSide(dailyPreviewPuzzle);
   const ratedSide = previewSolverSide(ratedPreviewPuzzle);

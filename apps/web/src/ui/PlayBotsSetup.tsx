@@ -27,6 +27,7 @@ export function usePlayBoardInteraction(
   fen: string,
   locked: boolean,
   onMove: (uci: string) => boolean,
+  options?: { autoPromoteQueen?: boolean },
 ) {
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{
@@ -64,6 +65,9 @@ export function usePlayBoardInteraction(
     if (!match) return false;
     setSelected(null);
     if (match.promotion) {
+      if (options?.autoPromoteQueen) {
+        return onMove(from + to + 'q');
+      }
       setPromotion({ from, to });
       return false;
     }

@@ -44,7 +44,15 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       assert.deepEqual(await page.evaluate(() => window.boardSounds.played), clips);
     };
     const expectSilent = async (...clips) => {
-      await page.evaluate(() => new Promise(requestAnimationFrame));
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            setTimeout(
+              () => requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              30,
+            ),
+          ),
+      );
       assert.deepEqual(await page.evaluate(() => window.boardSounds.played), clips);
     };
     const loaded = () => page.waitForFunction(() => window.boardSounds.loaded.length === 7);

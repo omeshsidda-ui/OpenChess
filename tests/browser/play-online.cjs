@@ -21,6 +21,9 @@ async function playOnlineDesktop(browser, base) {
     let gameWinner;
     let seekDelayMs = 450;
 
+    let tokenExchangeCount = 0;
+    let abortedLiveGame = false;
+
     const headers = {
       'access-control-allow-origin': '*',
       'content-type': 'application/json',
@@ -29,6 +32,27 @@ async function playOnlineDesktop(browser, base) {
     await page.route('https://lichess.org/api/**', async (route) => {
       const url = route.request().url();
       const method = route.request().method();
+
+      if (url.endsWith('/api/token') && method === 'POST') {
+        const body = route.request().postData() ?? '';
+        const params = new URLSearchParams(body);
+        assert.equal(params.get('grant_type'), 'authorization_code');
+        assert.equal(params.get('code'), 'oauth_code_1');
+        assert.equal(
+          params.get('code_verifier'),
+          'test_verifier_1234567890123456789012345678901234',
+        );
+        tokenExchangeCount += 1;
+        return route.fulfill({
+          status: 200,
+          headers,
+          json: {
+            access_token: 'lip_test_token',
+            token_type: 'Bearer',
+            expires_in: 3600,
+          },
+        });
+      }
 
       if (url.endsWith('/api/account')) {
         return route.fulfill({
@@ -199,6 +223,13 @@ async function playOnlineDesktop(browser, base) {
         return route.fulfill({ status: 200, headers, json: { ok: true } });
       }
 
+      if (url.endsWith('/api/board/game/live999/abort') && method === 'POST') {
+        gameStatus = 'aborted';
+        gameWinner = undefined;
+        abortedLiveGame = true;
+        return route.fulfill({ status: 200, headers, json: { ok: true } });
+      }
+
       if (url.endsWith('/api/token') && method === 'DELETE') {
         return route.fulfill({ status: 204, headers });
       }
@@ -218,35 +249,38 @@ async function playOnlineDesktop(browser, base) {
     await button('Connect Lichess').waitFor();
     await button('Done').click();
 
-    // 2. Seed signed-in Lichess PKCE session & reload
+    // 2. Complete real OAuth PKCE callback (?code=...&state=...), strip URL params cleanly, and preserve history.state
     await page.evaluate(() => {
-      localStorage.setItem(
-        'openchess-lichess-auth',
-        JSON.stringify({
-          accessToken: 'lip_test_token',
-          tokenType: 'Bearer',
-          scope: 'board:play',
-          expiresAt: Date.now() + 3600_000,
-          createdAt: Date.now(),
-        }),
-      );
-      localStorage.setItem(
-        'openchess-lichess-profile',
-        JSON.stringify({
-          id: 'alice',
-          username: 'Alice',
-          title: 'WIM',
-          perfs: {
-            rapid: { rating: 1755, games: 55, prog: 22 },
-            blitz: { rating: 1680, games: 80, prog: -4 },
-          },
-          count: { all: 155, win: 80, loss: 60, draw: 15, playing: 1 },
-          fetchedAt: Date.now(),
-        }),
+      const pending = {
+        codeVerifier: 'test_verifier_1234567890123456789012345678901234',
+        state: 'oauth_state_1',
+        redirectUri: `${location.origin}${location.pathname}`,
+        clientId: 'openchess',
+        scope: 'board:play',
+        createdAt: Date.now(),
+      };
+      sessionStorage.setItem('openchess-lichess-pkce', JSON.stringify(pending));
+      localStorage.setItem('openchess-lichess-pkce', JSON.stringify(pending));
+      history.replaceState(
+        { oauthOriginState: 'keep-me' },
+        '',
+        `${location.pathname}?code=oauth_code_1&state=oauth_state_1`,
       );
     });
     await page.reload();
     await page.getByRole('heading', { name: 'Home', exact: true }).waitFor();
+    await page.locator('.lichess-home-strip').getByText('@Alice', { exact: true }).waitFor();
+    assert.equal(tokenExchangeCount, 1, 'OAuth /api/token code exchange ran');
+    assert.equal(
+      await page.evaluate(() => new URL(location.href).search),
+      '',
+      'OAuth callback stripped query parameters',
+    );
+    assert.equal(
+      await page.evaluate(() => history.state?.oauthOriginState),
+      'keep-me',
+      'OAuth callback cleanup preserved existing history.state',
+    );
 
     // Home shows Resume Active Game banner, rating strip (Rapid, Blitz, Classical, Puzzles), and auto-synced Recent Games
     await button('Resume Active Game').waitFor();
@@ -360,6 +394,23 @@ async function playOnlineDesktop(browser, base) {
     await button('Review Game').click();
     await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
     await page.locator('.player').getByText('Bob').waitFor();
+
+    // 4b. Verify Abort before ply 2 cleanly finishes an unplayed game
+    gameStarted = false;
+    gameMoves = '';
+    gameStatus = 'started';
+    gameWinner = undefined;
+    seekDelayMs = 0;
+    await button('Play').hover();
+    await page
+      .getByRole('menu', { name: 'Play menu' })
+      .getByRole('menuitem', { name: 'Play Online' })
+      .click();
+    await button('Start Game').click();
+    await page.locator('.bot-clock').first().waitFor({ timeout: 10000 });
+    await button('Abort').click();
+    await page.locator('.play-online-outcome-modal').waitFor({ timeout: 10000 });
+    assert.equal(abortedLiveGame, true, 'Abort before ply 2 hits /abort endpoint');
 
     // 5. Disconnect returns Home to clean signed-out state
     await button('OpenChess home').click();
@@ -819,7 +870,15 @@ async function playOnlineMobile(browser, base) {
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
       } else {
+        // Verify 375x667 light-mode Setup + More navigation without errors
         await button('More').tap();
+        await page.getByRole('switch', { name: 'Dark mode' }).click();
+        await button('Home').tap();
+        await page.locator('.library-footer > button.review-game').tap();
+        await page.getByRole('button', { name: /Play Online/ }).tap();
+        await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+        await button('More').tap();
+        await page.getByRole('switch', { name: 'Dark mode' }).click();
       }
 
       // Disconnect -> Home returns to clean signed-out state

@@ -179,4 +179,123 @@ describe('createLichessAccountController', () => {
     expect(controller.getState().error).toMatch(/expired/i);
     controller.dispose();
   });
+
+  it('aborts in-flight OAuth initialization on logout so stale responses never re-sign-in', async () => {
+    const location = {
+      href: 'http://localhost:3000/',
+      origin: 'http://localhost:3000',
+      pathname: '/',
+      search: '',
+      hash: '',
+    };
+    let resolveToken!: (res: Response) => void;
+    const tokenPromise = new Promise<Response>((res) => {
+      resolveToken = res;
+    });
+
+    const controller = createLichessAccountController({
+      location,
+      fetchFn: vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/api/token')) return tokenPromise;
+        if (url.endsWith('/api/token') || url.includes('/api/token')) {
+          return new Response(null, { status: 204 });
+        }
+        return Response.json({
+          id: 'alice',
+          username: 'Alice',
+          perfs: {},
+          count: { all: 0, win: 0, loss: 0, draw: 0 },
+        });
+      }) as unknown as typeof fetch,
+    });
+
+    const { state } = await controller.login({ location, redirect: false });
+    location.search = `?code=c1&state=${state}`;
+    location.href = `http://localhost:3000/?code=c1&state=${state}`;
+
+    const initPromise = controller.initialize();
+    expect(controller.getState().status).toBe('authenticating');
+
+    await controller.logout();
+    expect(controller.getState().status).toBe('signed_out');
+
+    // Late resolution of /api/token must not flip signed_out back to signed_in
+    resolveToken(
+      Response.json({
+        access_token: 'lip_late',
+        token_type: 'Bearer',
+        expires_in: 3600,
+      }),
+    );
+    await initPromise;
+    expect(controller.getState().status).toBe('signed_out');
+    expect(controller.getState().token).toBeNull();
+    controller.dispose();
+  });
+
+  it('handles ?error OAuth callback, keeps signed_in on nowPlaying soft failure, and preserves token on non-401 refresh failure', async () => {
+    const replaceState = vi.fn();
+    const location = {
+      href: 'http://localhost:3000/?error=access_denied',
+      search: '?error=access_denied',
+    };
+    const errCtrl = createLichessAccountController({
+      location,
+      history: { replaceState },
+    });
+    await errCtrl.initialize();
+    expect(errCtrl.getState().status).toBe('error');
+    expect(errCtrl.getState().token).toBeNull();
+    expect(errCtrl.getState().error).toMatch(/access_denied/i);
+    errCtrl.dispose();
+
+    // Valid stored session with cached profile keeps signed_in + profile on nowPlaying 500 or refresh 502
+    persistLichessToken({
+      accessToken: 'lip_ok',
+      tokenType: 'Bearer',
+      scope: 'board:play',
+      expiresAt: Date.now() + 60_000,
+      createdAt: Date.now(),
+    });
+    persistLichessProfile({
+      id: 'alice',
+      username: 'Alice',
+      perfs: {},
+      count: { all: 1, win: 1, loss: 0, draw: 0 },
+      fetchedAt: Date.now(),
+    });
+    const fetchMock = vi.fn(async (url: string | URL) => {
+      const s = String(url);
+      if (s.endsWith('/api/account/playing')) {
+        return new Response('Server error', { status: 500 });
+      }
+      if (s.endsWith('/api/account')) {
+        return Response.json({
+          id: 'alice',
+          username: 'Alice',
+          perfs: {},
+          count: { all: 1, win: 1, loss: 0, draw: 0 },
+        });
+      }
+      return new Response('Not found', { status: 404 });
+    });
+
+    const controller = createLichessAccountController({
+      fetchFn: fetchMock as unknown as typeof fetch,
+      location: { href: 'http://localhost:3000/', search: '' },
+    });
+    await controller.initialize();
+    expect(controller.getState().status).toBe('signed_in');
+    expect(controller.getState().profile?.username).toBe('Alice');
+
+    // Non-401 error on subsequent refresh() keeps session intact instead of signing out
+    fetchMock.mockImplementationOnce(async () => new Response('Bad gateway', { status: 502 }));
+    await controller.refresh();
+    expect(controller.getState().status).toBe('signed_in');
+    expect(controller.getState().token).toBe('lip_ok');
+    expect(controller.getState().error).toBeTruthy();
+
+    controller.dispose();
+  });
 });

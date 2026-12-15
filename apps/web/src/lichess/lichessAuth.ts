@@ -1,11 +1,12 @@
 import {
+  OriginRateLimitError,
   assertOriginReady,
   recordOriginRateLimit,
 } from '../data/provider-fetch';
 
 export const LICHESS_ORIGIN = 'https://lichess.org';
-export const LICHESS_DEFAULT_CLIENT_ID = 'openchess';
-export const LICHESS_OAUTH_SCOPE = 'board:play';
+const LICHESS_DEFAULT_CLIENT_ID = 'openchess';
+const LICHESS_OAUTH_SCOPE = 'board:play';
 
 const AUTH_STORAGE_KEY = 'openchess-lichess-auth';
 const PROFILE_STORAGE_KEY = 'openchess-lichess-profile';
@@ -166,7 +167,7 @@ function base64UrlEncode(bytes: Uint8Array): string {
     .replace(/=+$/g, '');
 }
 
-export function generateRandomBase64Url(byteLength = 32): string {
+function generateRandomBase64Url(byteLength = 32): string {
   const bytes = new Uint8Array(byteLength);
   globalThis.crypto.getRandomValues(bytes);
   return base64UrlEncode(bytes);
@@ -220,27 +221,54 @@ function savePendingPkce(pending: PendingPkceTransaction): void {
   writeJson(local, PKCE_STORAGE_KEY, pending);
 }
 
-function consumePendingPkce(): PendingPkceTransaction | null {
-  const session = getStorage('session');
-  const local = getStorage('local');
-  const pending =
-    readJson<PendingPkceTransaction>(session, PKCE_STORAGE_KEY) ??
-    readJson<PendingPkceTransaction>(local, PKCE_STORAGE_KEY);
-  removeKey(session, PKCE_STORAGE_KEY);
-  removeKey(local, PKCE_STORAGE_KEY);
-  if (!pending) return null;
-  if (Date.now() - pending.createdAt > PKCE_TTL_MS) {
-    return null;
-  }
-  return pending;
+function isValidPendingPkce(
+  value: unknown,
+): value is PendingPkceTransaction {
+  if (!value || typeof value !== 'object') return false;
+  const p = value as Partial<PendingPkceTransaction>;
+  return (
+    typeof p.state === 'string' &&
+    p.state.length > 0 &&
+    typeof p.codeVerifier === 'string' &&
+    p.codeVerifier.length > 0 &&
+    typeof p.redirectUri === 'string' &&
+    p.redirectUri.length > 0 &&
+    typeof p.clientId === 'string' &&
+    p.clientId.length > 0 &&
+    typeof p.scope === 'string' &&
+    typeof p.createdAt === 'number' &&
+    Number.isFinite(p.createdAt)
+  );
 }
 
-export function clearPendingPkce(): void {
+function consumePendingPkce(
+  expectedState?: string | null,
+  onlyClearIfStateMatches = false,
+): PendingPkceTransaction | null {
+  const session = getStorage('session');
+  const local = getStorage('local');
+  const raw =
+    readJson<unknown>(session, PKCE_STORAGE_KEY) ??
+    readJson<unknown>(local, PKCE_STORAGE_KEY);
+  const valid = isValidPendingPkce(raw) ? raw : null;
+  if (onlyClearIfStateMatches && valid && valid.state !== expectedState) {
+    return null;
+  }
+  removeKey(session, PKCE_STORAGE_KEY);
+  removeKey(local, PKCE_STORAGE_KEY);
+  if (!valid) return null;
+  if (Date.now() - valid.createdAt > PKCE_TTL_MS) {
+    return null;
+  }
+  return valid;
+}
+
+function clearPendingPkce(): void {
   removeKey(getStorage('session'), PKCE_STORAGE_KEY);
   removeKey(getStorage('local'), PKCE_STORAGE_KEY);
 }
 
-export function buildAuthorizationUrl(params: {
+function buildAuthorizationUrl(params: {
   clientId?: string;
   redirectUri: string;
   codeChallenge: string;
@@ -351,7 +379,9 @@ function stripOAuthCallbackParamsFromUrl(
     const remaining = params.toString();
     const hash = loc.hash ?? '';
     const cleanUrl = `${base}${remaining ? `?${remaining}` : ''}${hash}`;
-    hist.replaceState(null, '', cleanUrl);
+    const existingState =
+      typeof window !== 'undefined' ? (window.history?.state ?? null) : null;
+    hist.replaceState(existingState, '', cleanUrl);
   } catch {
     /* Ignore history errors in restricted frames. */
   }
@@ -370,7 +400,7 @@ function normalizePerf(raw: unknown): LichessPerf | undefined {
   };
 }
 
-export function normalizeAccountProfile(
+function normalizeAccountProfile(
   raw: unknown,
   fetchedAt = Date.now(),
 ): LichessAccountProfile {
@@ -421,7 +451,17 @@ async function fetchWithRateLimit(
   fetchFn: typeof fetch = globalThis.fetch,
 ): Promise<Response> {
   init.signal?.throwIfAborted();
-  assertOriginReady(LICHESS_ORIGIN);
+  try {
+    assertOriginReady(LICHESS_ORIGIN);
+  } catch (error) {
+    if (error instanceof OriginRateLimitError) {
+      throw new LichessAuthError(
+        'Lichess rate limit reached. Try again in a minute.',
+        { status: 429, code: 'rate_limited' },
+      );
+    }
+    throw error;
+  }
   const response = await fetchFn(input, init).catch((error: unknown) => {
     if (init.signal?.aborted || !(error instanceof TypeError)) throw error;
     throw new LichessAuthError('Could not reach Lichess. Check your connection.');
@@ -554,7 +594,7 @@ export async function handleOAuthCallback(
   stripOAuthCallbackParamsFromUrl(options.location, options.history);
 
   if (error) {
-    clearPendingPkce();
+    consumePendingPkce(state, true);
     throw new LichessAuthError(
       errorDescription || `Lichess sign-in failed (${error}).`,
       { code: error },
@@ -619,12 +659,12 @@ export async function handleOAuthCallback(
         : null,
     createdAt: now,
   };
-  persistLichessToken(token);
 
   const profile = await fetchLichessAccount(token.accessToken, {
     signal: options.signal,
     fetchFn: options.fetchFn,
   });
+  persistLichessToken(token);
 
   return { token, profile };
 }

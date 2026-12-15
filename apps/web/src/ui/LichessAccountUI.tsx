@@ -14,17 +14,89 @@ import './lichess-online.css';
 
 export type LichessAccountControl = ReturnType<typeof useLichessAccount>;
 
-const RATING_CATEGORIES = [
+const HOME_RATING_CATEGORIES = [
   { key: 'rapid', label: 'Rapid', Icon: Timer },
-  { key: 'bullet', label: 'Bullet', Icon: Zap },
   { key: 'blitz', label: 'Blitz', Icon: Zap },
   { key: 'classical', label: 'Classical', Icon: Crown },
   { key: 'puzzle', label: 'Puzzles', Icon: Puzzle },
 ] as const;
 
-const HOME_RATING_CATEGORIES = RATING_CATEGORIES.filter(
-  (c) => c.key !== 'bullet',
-);
+function LichessResumeBanner({
+  stats,
+  activeGame,
+  variant,
+  onResumeGame,
+}: {
+  stats: LichessAccountControl['stats'];
+  activeGame: LichessNowPlayingGame | null;
+  variant: 'desktop' | 'mobile';
+  onResumeGame: (game: LichessNowPlayingGame | null) => void;
+}) {
+  const hasActiveGame = (stats?.playing ?? 0) > 0 || activeGame !== null;
+  if (!hasActiveGame) return null;
+  const isMobile = variant === 'mobile';
+  return (
+    <div
+      className={
+        isMobile ? 'lichess-resume-banner is-mobile' : 'lichess-resume-banner'
+      }
+      role="region"
+      aria-label="Active online game"
+    >
+      <div className="lichess-resume-info">
+        <span className="lichess-live-dot" aria-hidden="true" />
+        <div className="lichess-resume-copy">
+          <strong>
+            {activeGame
+              ? `${activeGame.isMyTurn ? 'Your turn' : 'Active game'} vs ${activeGame.opponent.username}`
+              : isMobile
+                ? 'Active Lichess game'
+                : 'Active Lichess game in progress'}
+          </strong>
+          <span>
+            {activeGame
+              ? `${activeGame.speed[0].toUpperCase()}${activeGame.speed.slice(1)} · ${activeGame.rated ? 'Rated' : 'Casual'}`
+              : isMobile
+                ? `${stats?.playing ?? 1} game in progress`
+                : `${stats?.playing ?? 1} game currently active`}
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        className={isMobile ? 'mobile-resume-online-btn' : 'desktop-primary'}
+        onClick={() => onResumeGame(activeGame)}
+      >
+        {isMobile ? 'Resume Online Game' : 'Resume Active Game'}
+      </button>
+    </div>
+  );
+}
+
+function LichessWdlRecord({
+  stats,
+  showTotal,
+}: {
+  stats: NonNullable<LichessAccountControl['stats']>;
+  showTotal?: boolean;
+}) {
+  return (
+    <div className="lichess-home-wdl" aria-label="Win draw loss record">
+      <span>
+        <b className="w">{stats.win}</b>W
+      </span>
+      <span>·</span>
+      <span>
+        <b>{stats.draw}</b>D
+      </span>
+      <span>·</span>
+      <span>
+        <b className="l">{stats.loss}</b>L
+      </span>
+      {showTotal && <span>({stats.all} games)</span>}
+    </div>
+  );
+}
 
 function formatProg(prog: number | undefined): { text: string; tone: 'pos' | 'neg' } | null {
   if (!prog) return null;
@@ -178,36 +250,15 @@ export function LichessHomeHeader({
   if (account.status !== 'signed_in' || !account.profile) return null;
 
   const { profile, ratings, stats, activeGame } = account;
-  const hasActiveGame = (stats?.playing ?? 0) > 0 || activeGame !== null;
 
   return (
     <>
-      {hasActiveGame && (
-        <div className="lichess-resume-banner" role="region" aria-label="Active online game">
-          <div className="lichess-resume-info">
-            <span className="lichess-live-dot" aria-hidden="true" />
-            <div className="lichess-resume-copy">
-              <strong>
-                {activeGame
-                  ? `${activeGame.isMyTurn ? 'Your turn' : 'Active game'} vs ${activeGame.opponent.username}`
-                  : 'Active Lichess game in progress'}
-              </strong>
-              <span>
-                {activeGame
-                  ? `${activeGame.speed[0].toUpperCase()}${activeGame.speed.slice(1)} · ${activeGame.rated ? 'Rated' : 'Casual'}`
-                  : `${stats?.playing ?? 1} game currently active`}
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="desktop-primary"
-            onClick={() => onResumeGame(activeGame)}
-          >
-            Resume Active Game
-          </button>
-        </div>
-      )}
+      <LichessResumeBanner
+        stats={stats}
+        activeGame={activeGame}
+        variant="desktop"
+        onResumeGame={onResumeGame}
+      />
 
       <section
         className="lichess-home-strip"
@@ -223,22 +274,7 @@ export function LichessHomeHeader({
             )}
             <strong className="lichess-username">@{profile.username}</strong>
           </div>
-          {stats && (
-            <div className="lichess-home-wdl" aria-label="Win draw loss record">
-              <span>
-                <b className="w">{stats.win}</b>W
-              </span>
-              <span>·</span>
-              <span>
-                <b>{stats.draw}</b>D
-              </span>
-              <span>·</span>
-              <span>
-                <b className="l">{stats.loss}</b>L
-              </span>
-              <span>({stats.all} games)</span>
-            </div>
-          )}
+          {stats && <LichessWdlRecord stats={stats} showTotal />}
         </div>
 
         <div className="lichess-home-ratings">
@@ -282,40 +318,15 @@ export function MobileLichessHomeHeader({
   if (account.status !== 'signed_in' || !account.profile) return null;
 
   const { profile, ratings, stats, activeGame } = account;
-  const hasActiveGame = (stats?.playing ?? 0) > 0 || activeGame !== null;
 
   return (
     <div className="mobile-lichess-home-wrap">
-      {hasActiveGame && (
-        <div
-          className="lichess-resume-banner is-mobile"
-          role="region"
-          aria-label="Active online game"
-        >
-          <div className="lichess-resume-info">
-            <span className="lichess-live-dot" aria-hidden="true" />
-            <div className="lichess-resume-copy">
-              <strong>
-                {activeGame
-                  ? `${activeGame.isMyTurn ? 'Your turn' : 'Active game'} vs ${activeGame.opponent.username}`
-                  : 'Active Lichess game'}
-              </strong>
-              <span>
-                {activeGame
-                  ? `${activeGame.speed[0].toUpperCase()}${activeGame.speed.slice(1)} · ${activeGame.rated ? 'Rated' : 'Casual'}`
-                  : `${stats?.playing ?? 1} game in progress`}
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="mobile-resume-online-btn"
-            onClick={() => onResumeGame(activeGame)}
-          >
-            Resume Online Game
-          </button>
-        </div>
-      )}
+      <LichessResumeBanner
+        stats={stats}
+        activeGame={activeGame}
+        variant="mobile"
+        onResumeGame={onResumeGame}
+      />
 
       <section
         className="mobile-lichess-home"
@@ -333,21 +344,7 @@ export function MobileLichessHomeHeader({
                 )}
                 <strong className="lichess-username">@{profile.username}</strong>
               </div>
-              {stats && (
-                <div className="lichess-home-wdl" aria-label="Win draw loss record">
-                  <span>
-                    <b className="w">{stats.win}</b>W
-                  </span>
-                  <span>·</span>
-                  <span>
-                    <b>{stats.draw}</b>D
-                  </span>
-                  <span>·</span>
-                  <span>
-                    <b className="l">{stats.loss}</b>L
-                  </span>
-                </div>
-              )}
+              {stats && <LichessWdlRecord stats={stats} />}
             </div>
           </div>
         </div>

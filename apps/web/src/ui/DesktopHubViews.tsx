@@ -2,6 +2,7 @@ import { useMemo, type RefObject } from 'react';
 import { Chess } from 'chess.js';
 import { ArrowLeft, Clock, History, Settings } from 'lucide-react';
 import type { PuzzlesControl } from '../usePuzzles';
+import { puzzleBackView } from '../usePuzzles';
 import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton';
 import { ComingSoonCard } from './ComingSoonCard';
 import { OpeningsPanel, type OpeningsExplorerState } from './OpeningsExplorer';
@@ -67,13 +68,7 @@ export function DesktopPuzzlesRouter({
         reviewTitleRef={reviewTitleRef}
         onBack={() => {
           puzzles.stopStormClock();
-          puzzles.setView(
-            puzzles.mode === 'theme'
-              ? 'themes'
-              : puzzles.mode === 'path'
-                ? 'path'
-                : 'browse',
-          );
+          puzzles.setView(puzzleBackView(puzzles.mode));
         }}
         onOpenSettings={onOpenSettings}
         onExplorePosition={onExplorePosition}

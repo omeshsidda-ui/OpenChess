@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Chess, type Square } from 'chess.js';
+import { Chess } from 'chess.js';
 import {
   BookOpen,
   ChevronRight,
@@ -10,6 +10,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { loadOpeningIndex, type OpeningIndex } from '../bots';
+import { usePlayBoardInteraction } from './PlayBotsSetup';
 import { ReviewBoard } from './ReviewBoard';
 
 type OpeningDirectoryEntry = {
@@ -41,7 +42,7 @@ function formatMovesLine(moves: readonly string[]) {
     .join(' ');
 }
 
-export type OpeningStep = {
+type OpeningStep = {
   san: string;
   uci: string;
   fen: string;
@@ -51,7 +52,6 @@ export function useOpeningsExplorer() {
   const [book, setBook] = useState<OpeningIndex | null>(null);
   const [steps, setSteps] = useState<OpeningStep[]>([]);
   const [flipped, setFlipped] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -63,24 +63,29 @@ export function useOpeningsExplorer() {
     };
   }, []);
 
-  const currentFen = steps.at(-1)?.fen;
-  const chess = useMemo(() => {
-    try {
-      return new Chess(currentFen);
-    } catch {
-      return new Chess();
-    }
-  }, [currentFen]);
+  const currentFen = steps.at(-1)?.fen ?? 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
-  const destinations = useMemo(
-    () =>
-      selected
-        ? chess
-            .moves({ square: selected as Square, verbose: true })
-            .map((m) => m.to)
-        : [],
-    [chess, selected],
-  );
+  function playUci(uci: string): boolean {
+    try {
+      const probe = new Chess(currentFen);
+      const move = probe.move({
+        from: uci.slice(0, 2),
+        to: uci.slice(2, 4),
+        promotion: uci[4] || 'q',
+      });
+      setSteps((prev) => [
+        ...prev,
+        { san: move.san, uci: move.from + move.to + (move.promotion ?? ''), fen: probe.fen() },
+      ]);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const board = usePlayBoardInteraction(currentFen, false, playUci, {
+    autoPromoteQueen: true,
+  });
 
   const opening = useMemo(() => {
     if (!book) return null;
@@ -93,11 +98,11 @@ export function useOpeningsExplorer() {
 
   const continuations = useMemo(() => {
     if (!book) return [];
-    const ucis = book.openingBookMoves(chess.fen());
+    const ucis = book.openingBookMoves(board.chess.fen());
     const out: { uci: string; san: string; label?: string }[] = [];
     for (const uci of ucis.slice(0, 12)) {
       try {
-        const probe = new Chess(chess.fen());
+        const probe = new Chess(board.chess.fen());
         const move = probe.move({
           from: uci.slice(0, 2),
           to: uci.slice(2, 4),
@@ -114,42 +119,7 @@ export function useOpeningsExplorer() {
       }
     }
     return out;
-  }, [book, chess]);
-
-  function playUci(uci: string): boolean {
-    try {
-      const probe = new Chess(chess.fen());
-      const move = probe.move({
-        from: uci.slice(0, 2),
-        to: uci.slice(2, 4),
-        promotion: uci[4] || 'q',
-      });
-      setSteps((prev) => [
-        ...prev,
-        { san: move.san, uci: move.from + move.to + (move.promotion ?? ''), fen: probe.fen() },
-      ]);
-      setSelected(null);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function attemptMove(from: string, to: string): boolean {
-    const legal = chess.moves({ square: from as Square, verbose: true });
-    const match = legal.find((m) => m.to === to);
-    if (!match) return false;
-    return playUci(from + to + (match.promotion ? 'q' : ''));
-  }
-
-  function clickSquare(square: string) {
-    if (selected && destinations.includes(square as Square)) {
-      attemptMove(selected, square);
-      return;
-    }
-    const piece = chess.get(square as Square);
-    setSelected(piece?.color === chess.turn() ? square : null);
-  }
+  }, [book, board.chess]);
 
   function loadLine(sans: readonly string[]) {
     const probe = new Chess();
@@ -164,17 +134,14 @@ export function useOpeningsExplorer() {
       });
     }
     setSteps(next);
-    setSelected(null);
   }
 
   function stepBack() {
     setSteps((prev) => prev.slice(0, -1));
-    setSelected(null);
   }
 
   function reset() {
     setSteps([]);
-    setSelected(null);
   }
 
   function toPgn() {
@@ -187,17 +154,17 @@ export function useOpeningsExplorer() {
   }
 
   return {
-    chess,
+    chess: board.chess,
     steps,
     flipped,
     setFlipped,
-    selected,
-    destinations,
+    selected: board.selected,
+    destinations: board.destinations,
     opening,
     continuations,
     playUci,
-    attemptMove,
-    clickSquare,
+    attemptMove: board.attemptMove,
+    clickSquare: board.clickSquare,
     loadLine,
     stepBack,
     reset,

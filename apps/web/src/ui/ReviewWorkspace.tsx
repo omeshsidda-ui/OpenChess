@@ -12,6 +12,7 @@ import { PhaseAccuracy } from './PhaseAccuracy';
 import type { ReviewReport } from '@openchess/review-engine';
 import { ReviewBoard } from './ReviewBoard';
 import { Piece } from './Piece';
+import { PromotionOverlay } from './PromotionOverlay';
 import { ReviewStrengthSelect } from './ReviewStrengthSelect';
 import { SummaryComparison } from './SummaryComparison';
 import {
@@ -615,7 +616,7 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
     : undefined;
 
   const activeComingSoonId: ComingSoonFeatureId =
-    p.comingSoon ?? 'play-online';
+    p.comingSoon ?? 'pass-and-play';
 
   return (
     <div className={`review-app desktop-shell ${p.theme}`} inert={p.importOpen}>
@@ -900,29 +901,12 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
                 />
               )}
             </div>
-            {playBoard.promotion && (
-              <div
-                className="promotion-overlay"
-                role="dialog"
-                aria-label="Choose promotion piece"
-              >
-                <div className="promotion-box">
-                  <strong>Promote pawn</strong>
-                  <div>
-                    {['q', 'r', 'b', 'n'].map((piece) => (
-                      <button
-                        key={piece}
-                        aria-label={`Promote to ${{ q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }[piece]}`}
-                        onClick={() => playBoard.choosePromotion(piece)}
-                      >
-                        <Piece type={piece} color={playBoard.chess.turn()} />
-                      </button>
-                    ))}
-                  </div>
-                  <button onClick={playBoard.cancelPromotion}>Cancel</button>
-                </div>
-              </div>
-            )}
+            <PromotionOverlay
+              promotion={playBoard.promotion}
+              turnColor={playBoard.chess.turn()}
+              onChoose={playBoard.choosePromotion}
+              onCancel={playBoard.cancelPromotion}
+            />
           </section>
           <section
             className="desktop-review-card"
@@ -1145,32 +1129,15 @@ export function ReviewWorkspace(p: DesktopWorkspaceProps) {
             </div>
 
             {playerBar(p.flipped ? 'b' : 'w', true)}
-            {promotion && (
-              <div
-                className="promotion-overlay"
-                role="dialog"
-                aria-label="Choose promotion piece"
-              >
-                <div className="promotion-box">
-                  <strong>Promote pawn</strong>
-                  <div>
-                    {['q', 'r', 'b', 'n'].map((piece) => (
-                      <button
-                        key={piece}
-                        aria-label={`Promote to ${{ q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }[piece]}`}
-                        onClick={() => {
-                          p.onMove(promotion.from + promotion.to + piece);
-                          setPromotion(null);
-                        }}
-                      >
-                        <Piece type={piece} color={chess.turn()} />
-                      </button>
-                    ))}
-                  </div>
-                  <button onClick={() => setPromotion(null)}>Cancel</button>
-                </div>
-              </div>
-            )}
+            <PromotionOverlay
+              promotion={promotion}
+              turnColor={chess.turn()}
+              onChoose={(piece) => {
+                p.onMove(promotion!.from + promotion!.to + piece);
+                setPromotion(null);
+              }}
+              onCancel={() => setPromotion(null)}
+            />
           </section>
           <section
             className="desktop-review-card"

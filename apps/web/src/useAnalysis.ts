@@ -1,5 +1,5 @@
 import { readReviewStrength, reviewBudgets } from './reviewStrength';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { MoveNode } from '@openchess/core';
 import { createEngine, type PositionEval } from '@openchess/engine-uci';
 import { reviewGame, refinementRoots } from '@openchess/review-engine';
@@ -7,12 +7,25 @@ import { fetchCloudEvaluation } from './data/cloud-eval';
 import {
   isOnlineGameActive,
   subscribeOnlineGameLock,
-  useOnlineGameActive,
 } from './lichess/onlineGameLock';
 
 export type Evaluations = Record<string, PositionEval>;
 export type AnalysisStatus =
   'idle' | 'sweeping' | 'refining' | 'complete' | 'error';
+
+export interface AnalysisState {
+  evaluations: Evaluations;
+  status: AnalysisStatus;
+  progress: number;
+  error: string;
+  locked: boolean;
+}
+
+export interface CreateAnalysisOptions {
+  onlineGameActive?: boolean;
+  createEngine?: typeof createEngine;
+  fetchCloudEvaluation?: typeof fetchCloudEvaluation;
+}
 
 /** Keep a provider or deeper sweep score independent of a local ranking.
  * Only a replacement of the whole evaluation may install a paired score. */
@@ -35,53 +48,89 @@ export function mergeEvaluation(
   };
 }
 
-export function useAnalysis(
+export function createAnalysisController(
   initial: Evaluations,
-  options?: { onlineGameActive?: boolean },
+  options?: CreateAnalysisOptions,
 ) {
-  const [evaluations, setEvaluations] = useState(initial);
-  const [status, setStatus] = useState<AnalysisStatus>('idle');
-  const [progress, setProgress] = useState(0);
-  const [error, setError] = useState('');
-  const operation = useRef<AbortController | null>(null);
-  const globalLocked = useOnlineGameActive();
-  const locked = Boolean(options?.onlineGameActive || globalLocked);
+  const makeEngine = options?.createEngine ?? createEngine;
+  const fetchCloud = options?.fetchCloudEvaluation ?? fetchCloudEvaluation;
+  let onlineOverride = Boolean(options?.onlineGameActive);
+  let operation: AbortController | null = null;
+  const listeners = new Set<() => void>();
 
-  useEffect(() => () => operation.current?.abort(), []);
+  const isLocked = () => Boolean(onlineOverride || isOnlineGameActive());
 
-  useEffect(() => {
-    const enforceLock = () => {
-      if (options?.onlineGameActive || isOnlineGameActive()) {
-        operation.current?.abort();
-        operation.current = null;
-        setStatus((prev) =>
-          prev === 'sweeping' || prev === 'refining' ? 'idle' : prev,
-        );
-      }
+  let state: AnalysisState = {
+    evaluations: initial,
+    status: 'idle',
+    progress: 0,
+    error: '',
+    locked: isLocked(),
+  };
+
+  function emit(patch: Partial<AnalysisState>) {
+    const nextLocked = patch.locked ?? isLocked();
+    state = {
+      evaluations: patch.evaluations ?? state.evaluations,
+      status: patch.status ?? state.status,
+      progress: patch.progress ?? state.progress,
+      error: patch.error ?? state.error,
+      locked: nextLocked,
     };
+    for (const listener of listeners) listener();
+  }
+
+  function enforceLock() {
+    const lockedNow = isLocked();
+    if (lockedNow) {
+      operation?.abort();
+      operation = null;
+      const nextStatus =
+        state.status === 'sweeping' || state.status === 'refining'
+          ? 'idle'
+          : state.status;
+      if (state.locked !== true || state.status !== nextStatus) {
+        emit({ locked: true, status: nextStatus });
+      }
+    } else if (state.locked) {
+      emit({ locked: false });
+    }
+  }
+
+  let unsubLock = subscribeOnlineGameLock(enforceLock);
+
+  function setOnlineGameActive(active: boolean) {
+    onlineOverride = active;
     enforceLock();
-    return subscribeOnlineGameLock(enforceLock);
-  }, [options?.onlineGameActive]);
+  }
+
+  function mount() {
+    unsubLock();
+    unsubLock = subscribeOnlineGameLock(enforceLock);
+    enforceLock();
+    return () => {
+      operation?.abort();
+      operation = null;
+      unsubLock();
+    };
+  }
 
   function reset(next: Evaluations = {}) {
-    operation.current?.abort();
-    operation.current = null;
-    setEvaluations(next);
-    setStatus('idle');
-    setProgress(0);
-    setError('');
+    operation?.abort();
+    operation = null;
+    emit({ evaluations: next, status: 'idle', progress: 0, error: '' });
   }
 
   function restore(next: Evaluations) {
-    if (operation.current && !operation.current.signal.aborted) return;
-    setEvaluations(next);
-    setStatus('complete');
-    setProgress(1);
+    if (isLocked()) return;
+    if (operation && !operation.signal.aborted) return;
+    emit({ evaluations: next, status: 'complete', progress: 1 });
   }
 
   function cancel() {
-    operation.current?.abort();
-    setStatus('idle');
+    operation?.abort();
+    operation = null;
+    emit({ status: 'idle' });
   }
 
   async function start(
@@ -92,23 +141,26 @@ export function useAnalysis(
     force = false,
     useCloud = false,
   ) {
-    operation.current?.abort();
-    if (options?.onlineGameActive || isOnlineGameActive()) {
-      operation.current = null;
-      setStatus('idle');
+    operation?.abort();
+    if (isLocked()) {
+      operation = null;
+      emit({ status: 'idle', locked: true });
       return;
     }
     const controller = new AbortController();
-    operation.current = controller;
+    operation = controller;
     const { signal } = controller;
     const budget = reviewBudgets[readReviewStrength()];
-    setStatus('sweeping');
-    setProgress(0);
-    setError('');
 
     let engine: ReturnType<typeof createEngine> | undefined;
-    const results = force ? {} : { ...evaluations };
-    if (force) setEvaluations({});
+    const results = force ? {} : { ...state.evaluations };
+    emit({
+      evaluations: force ? {} : state.evaluations,
+      status: 'sweeping',
+      progress: 0,
+      error: '',
+    });
+
     const index = Math.max(
       0,
       nodes.findIndex((node) => node.id === selectedId),
@@ -147,7 +199,7 @@ export function useAnalysis(
       const moves = nodes
         .slice(1, position + 1)
         .flatMap((step) => (step.uci ? [step.uci] : []));
-      engine ??= createEngine();
+      engine ??= makeEngine();
       const result = await engine.evaluate(node.fen, {
         signal,
         depth: 18,
@@ -169,12 +221,13 @@ export function useAnalysis(
     let cloudTimer: ReturnType<typeof setTimeout> | undefined;
     if (useCloud && !force && required.length && !results[nodes[index].id]) {
       cloudTimer = setTimeout(() => cloud.abort(), 1400);
-      void fetchCloudEvaluation(nodes[index].fen, cloud.signal)
+      void fetchCloud(nodes[index].fen, cloud.signal)
         .then((value) => {
           if (
             !value ||
             signal.aborted ||
             cloud.signal.aborted ||
+            isLocked() ||
             results[nodes[index].id]
           )
             return;
@@ -183,7 +236,7 @@ export function useAnalysis(
             cp: value.cp ?? null,
             mate: value.mate ?? null,
           };
-          setEvaluations({ ...results });
+          emit({ evaluations: { ...results } });
         })
         .catch(() => {});
     }
@@ -196,52 +249,103 @@ export function useAnalysis(
         if (signal.aborted) return;
         // Each snapshot replays PVs across the whole game. Show the first
         // evaluation immediately, then batch the graph while progress ticks.
-        if (job % Math.ceil(required.length / 4) === 0)
-          setEvaluations({ ...results });
-        setProgress(0.8 * (job + 1) / required.length);
+        if (job % Math.ceil(required.length / 4) === 0) {
+          emit({
+            evaluations: { ...results },
+            progress: (0.8 * (job + 1)) / required.length,
+          });
+        } else {
+          emit({ progress: (0.8 * (job + 1)) / required.length });
+        }
       }
       const report = reviewGame(nodes, results, book);
       const critical = refinementRoots(nodes, report);
       if (critical.size) {
-        setEvaluations({ ...results });
-        setStatus('refining');
-        setProgress(0.8);
+        emit({
+          evaluations: { ...results },
+          status: 'refining',
+          progress: 0.8,
+        });
       }
       let refined = 0;
       for (const position of critical) {
         await evaluate(position, true);
         if (signal.aborted) return;
-        setProgress(0.8 + (0.2 * ++refined) / critical.size);
+        emit({ progress: 0.8 + (0.2 * ++refined) / critical.size });
       }
-      setEvaluations(results);
-      setProgress(1);
-      setStatus('complete');
+      emit({ evaluations: results, progress: 1, status: 'complete' });
       onComplete(results);
     } catch (cause) {
       if (signal.aborted) return;
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'Analysis could not be completed.',
-      );
-      setStatus('error');
+      emit({
+        error:
+          cause instanceof Error
+            ? cause.message
+            : 'Analysis could not be completed.',
+        status: 'error',
+      });
     } finally {
       cloud.abort();
       clearTimeout(cloudTimer);
-      if (operation.current === controller) operation.current = null;
+      if (operation === controller) operation = null;
       engine?.dispose();
     }
   }
 
+  function dispose() {
+    operation?.abort();
+    operation = null;
+    unsubLock();
+    listeners.clear();
+  }
+
   return {
-    evaluations,
-    status,
-    progress,
-    error,
-    locked,
+    getState: () => state,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    setOnlineGameActive,
+    mount,
     start,
     reset,
     restore,
     cancel,
+    dispose,
+  };
+}
+
+export function useAnalysis(
+  initial: Evaluations,
+  options?: { onlineGameActive?: boolean },
+) {
+  const controllerRef = useRef<ReturnType<
+    typeof createAnalysisController
+  > | null>(null);
+  if (!controllerRef.current) {
+    controllerRef.current = createAnalysisController(initial, options);
+  }
+  const controller = controllerRef.current;
+
+  useEffect(() => {
+    controller.setOnlineGameActive(Boolean(options?.onlineGameActive));
+  }, [controller, options?.onlineGameActive]);
+
+  useEffect(() => controller.mount(), [controller]);
+
+  const state = useSyncExternalStore(
+    controller.subscribe,
+    controller.getState,
+    controller.getState,
+  );
+
+  return {
+    ...state,
+    start: controller.start,
+    reset: controller.reset,
+    restore: controller.restore,
+    cancel: controller.cancel,
   };
 }

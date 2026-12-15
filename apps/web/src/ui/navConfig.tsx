@@ -59,10 +59,7 @@ export function ChessComPawnIcon({ size }: { size?: number }) {
   );
 }
 
-export type ComingSoonFeatureId =
-  | 'play-online'
-  | 'pass-and-play'
-  | 'endgames';
+export type ComingSoonFeatureId = 'pass-and-play' | 'endgames';
 
 export type ComingSoonFeature = {
   id: ComingSoonFeatureId;
@@ -78,16 +75,6 @@ export const COMING_SOON_FEATURES: Record<
   ComingSoonFeatureId,
   ComingSoonFeature
 > = {
-  'play-online': {
-    id: 'play-online',
-    title: 'Play Online',
-    subtitle: 'Play vs a person of similar skill',
-    description:
-      'Upcoming open-source online matchmaking powered by the Lichess Board API—seek rated or casual games and launch straight into local Game Review when finished.',
-    sourceLabel: 'Lichess Online Play',
-    primaryCta: 'play-bots',
-    Icon: Zap,
-  },
   'pass-and-play': {
     id: 'pass-and-play',
     title: 'Pass & Play',

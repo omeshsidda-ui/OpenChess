@@ -24,7 +24,7 @@ import {
   reviewGame,
   type CoachingLine,
 } from '@openchess/review-engine';
-import { historyQuery, openingHistory } from './data/openingHistory';
+import { useOpeningHistoryNarrative } from './useOpeningHistoryNarrative';
 import { useRecentGames, playerColor } from './useRecentGames';
 import { RecentList } from './ui/RecentGames';
 import { DesktopHistory, DesktopHome } from './ui/DesktopHome';
@@ -35,7 +35,16 @@ import {
   MobilePlayOnlineLive,
   type OnlineSeekConfig,
 } from './ui/MobilePlayOnline';
-import { LICHESS_SEEK_POOLS } from './lichess';
+import {
+  LICHESS_SEEK_POOLS,
+  isOnlineGameActive,
+  useOnlineGameActive,
+} from './lichess';
+import {
+  readStorageItem,
+  removeStorageItem,
+  writeStorageItem,
+} from './safeStorage';
 import { MobileSummary } from './ui/MobileSummary';
 import { MobileGuided } from './ui/MobileGuided';
 import { MobileSheet } from './ui/MobileSheet';
@@ -43,7 +52,12 @@ import { useBotGame } from './useBotGame';
 import { useLichessAccount } from './useLichessAccount';
 import { useLichessGame } from './useLichessGame';
 import { LichessSettingsPanel } from './ui/LichessAccountUI';
-import { usePuzzles, type PuzzleMode, type PuzzleView } from './usePuzzles';
+import {
+  puzzleBackView,
+  usePuzzles,
+  type PuzzleMode,
+  type PuzzleView,
+} from './usePuzzles';
 import { useSkills } from './useSkills';
 import { useMobileFlow } from './useMobileFlow';
 import { MobilePuzzles } from './ui/PuzzlesPanel';
@@ -71,7 +85,6 @@ type Retry = {
 };
 const retryPrompt =
   'Find the better move. Select a piece, then its destination.';
-const openingBook = import('./data/openings').catch(() => null);
 
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : String(error);
@@ -97,13 +110,13 @@ export default function App() {
     source?: ImportedGame['source'];
   }>({ id: demoId, pgn: demoPgn });
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    localStorage.getItem('openchess-theme') === 'light' ? 'light' : 'dark',
+    readStorageItem('openchess-theme') === 'light' ? 'light' : 'dark',
   );
   const [resume, setResume] = useState<{ id: string; ply: number } | null>(
     () => {
       try {
         const value = JSON.parse(
-          localStorage.getItem('review-position') ?? 'null',
+          readStorageItem('review-position') ?? 'null',
         );
         return typeof value?.id === 'string' && Number.isSafeInteger(value.ply)
           ? value
@@ -125,28 +138,20 @@ export default function App() {
     subView: 'seek',
   });
   const [notice, setNotice] = useState('');
+  const onlineLocked = useOnlineGameActive();
   const analysis = useAnalysis(demoEvaluations());
   const saved = useLiveQuery(
-    () => db.games.orderBy('savedAt').reverse().toArray(),
+    async () => {
+      try {
+        return await db.games.orderBy('savedAt').reverse().toArray();
+      } catch {
+        return [];
+      }
+    },
     [],
     [],
   );
-  const [openingLookup, setOpeningLookup] =
-    useState<Awaited<typeof openingBook>>(null);
-  useEffect(() => {
-    void openingBook.then(setOpeningLookup);
-  }, []);
   const nodes = useMemo(() => mainline(tree), [tree]);
-  const book = useMemo(
-    () =>
-      openingLookup?.traceOpening(nodes, decisionBeforeMate(nodes)) ?? {
-        ids: new Set<string>(),
-        name: '',
-        last: '',
-        key: '',
-      },
-    [nodes, openingLookup],
-  );
   const profile = recent.feeds.find((feed) => feed.source === game.source);
   const username = profile?.username.trim().toLowerCase();
   const matches = (['White', 'Black'] as const).filter(
@@ -156,49 +161,14 @@ export default function App() {
   const finished =
     analysis.status === 'complete' ||
     (game.id === demoId && analysis.status === 'idle');
-  const query = useMemo(
-    () =>
-      finished && book.key && audience && username && game.source
-        ? historyQuery(
-            { id: game.id, pgn: game.pgn, source: game.source },
-            saved,
-            book.key,
-            username,
-          )
-        : undefined,
-    [finished, book.key, audience, username, game, saved],
-  );
-  const [past, setPast] = useState<{
-    query: NonNullable<typeof query>;
-    text: string;
-  }>();
-  useEffect(() => {
-    if (!query?.games.length) return;
-    // PGN parsing stays off the UI thread. Cancel on game or account change.
-    let worker: Worker;
-    try {
-      worker = new Worker(
-        new URL('./data/openingHistory.worker.ts', import.meta.url),
-        { type: 'module' },
-      );
-    } catch {
-      return;
-    }
-    worker.onmessage = (event) => {
-      setPast({ query, text: event.data });
-      worker.terminate();
-    };
-    worker.onerror = () => worker.terminate();
-    worker.postMessage(query);
-    return () => worker.terminate();
-  }, [query]);
-  const historyText =
-    query &&
-    (!query.games.length
-      ? openingHistory(query)
-      : past?.query === query
-        ? past.text
-        : undefined);
+  const { openingLookup, book, historyText } = useOpeningHistoryNarrative({
+    game,
+    nodes,
+    saved,
+    audience,
+    username,
+    finished,
+  });
   const report = useMemo(
     () =>
       reviewGame(
@@ -274,6 +244,9 @@ export default function App() {
   useEffect(() => {
     if (lichessAccount.status !== 'signed_in' || !lichessAccount.token) {
       lichessGame.stopEventStream();
+      if (lichessGame.status !== 'idle') {
+        lichessGame.leaveGame();
+      }
       return;
     }
     const inPlayOnline = flow.mobile
@@ -282,6 +255,8 @@ export default function App() {
       : desktop.screen === 'play-online';
     if (inPlayOnline) {
       void lichessGame.startEventStream();
+    } else if (lichessGame.status === 'idle') {
+      lichessGame.stopEventStream();
     }
   }, [
     flow.mobile,
@@ -289,8 +264,10 @@ export default function App() {
     desktop.screen,
     lichessAccount.status,
     lichessAccount.token,
+    lichessGame.status,
     lichessGame.startEventStream,
     lichessGame.stopEventStream,
+    lichessGame.leaveGame,
   ]);
   const puzzles = usePuzzles({ sounds });
   const root = tree.nodes[tree.rootId];
@@ -312,7 +289,7 @@ export default function App() {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', theme === 'light' ? '#f4f3ef' : '#201f1d');
-    localStorage.setItem('openchess-theme', theme);
+    writeStorageItem('openchess-theme', theme);
   }, [theme]);
 
   useEffect(() => {
@@ -321,7 +298,7 @@ export default function App() {
     if (ply < 0) return;
     const position = { id: game.id, ply };
     setResume(position);
-    localStorage.setItem('review-position', JSON.stringify(position));
+    writeStorageItem('review-position', JSON.stringify(position));
   }, [
     isGuided,
     game.id,
@@ -400,7 +377,7 @@ export default function App() {
         };
     }
     queueAnalysis(undefined);
-    if (window.matchMedia('(max-width: 680px)').matches) {
+    if (flow.mobile) {
       if (!clearHash) {
         // Consume the deep link once. Internal Back entries must not reimport it.
         history.replaceState(
@@ -465,9 +442,7 @@ export default function App() {
             analysis.restore(cached);
           } else if (
             activeGame.current === id &&
-            (profile ||
-              entry?.source === 'bot' ||
-              window.matchMedia('(max-width: 680px)').matches)
+            (profile || entry?.source === 'bot' || flow.mobile)
           ) {
             queueAnalysis(id);
           }
@@ -475,15 +450,23 @@ export default function App() {
         .catch(() => {
           if (
             activeGame.current === id &&
-            (profile ||
-              entry?.source === 'bot' ||
-              window.matchMedia('(max-width: 680px)').matches)
+            (profile || entry?.source === 'bot' || flow.mobile)
           )
             queueAnalysis(id);
         });
     }
   }
   openRef.current = open;
+
+  function safeOpen(...args: Parameters<typeof open>): boolean {
+    try {
+      open(...args);
+      return true;
+    } catch (error) {
+      setNotice(errorText(error));
+      return false;
+    }
+  }
 
   useEffect(() => {
     function loadHash() {
@@ -536,6 +519,8 @@ export default function App() {
     if (
       !retry ||
       !checking ||
+      onlineLocked ||
+      isOnlineGameActive() ||
       current.id !== retry.parentId ||
       (flow.mobile && flow.route.overlay !== 'retry')
     )
@@ -583,7 +568,7 @@ export default function App() {
       controller.abort();
       engine.dispose();
     };
-  }, [retry, current, tree, root, flow.mobile, flow.route.overlay, sounds.playMove]);
+  }, [retry, current, tree, root, flow.mobile, flow.route.overlay, sounds.playMove, onlineLocked]);
 
   function move(uci: string) {
     if (lineReplay?.exploring) {
@@ -640,6 +625,7 @@ export default function App() {
   }
 
   function startRetry() {
+    if (isOnlineGameActive()) return;
     const best = report.moves[current.id]?.bestMove;
     if (!best || !current.parentId) return;
     sounds.stop();
@@ -804,8 +790,9 @@ export default function App() {
           : undefined;
       const url = new URL(location.href);
       url.hash = await encodeShare(game.pgn, ply, branch);
-      if (!navigator.clipboard) throw new Error('Clipboard unavailable');
       try {
+        if (!navigator.clipboard?.writeText)
+          throw new Error('Clipboard unavailable');
         await navigator.clipboard.writeText(url.href);
         setNotice('Game link copied.');
       } catch {
@@ -1018,14 +1005,15 @@ export default function App() {
     recap,
     skills,
     onExplore: explore,
-    evaluation: practice
-      ? undefined
-      : exploring
-        ? explored?.score
-        : preview
-          ? undefined
-          : analysis.evaluations[current.id],
-    evaluations: analysis.evaluations,
+    evaluation:
+      onlineLocked || practice
+        ? undefined
+        : exploring
+          ? explored?.score
+          : preview
+            ? undefined
+            : analysis.evaluations[current.id],
+    evaluations: onlineLocked ? {} : analysis.evaluations,
     white: tree.tags.White ?? 'White',
     black: tree.tags.Black ?? 'Black',
     opening: book.name,
@@ -1110,7 +1098,7 @@ export default function App() {
   };
   function finishReview() {
     setShowTakeaways(true);
-    localStorage.removeItem('review-position');
+    removeStorageItem('review-position');
     setResume(null);
     if (flow.mobile) flow.back('summary');
     else desktop.back('summary');
@@ -1146,7 +1134,10 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    if (!flow.mobile || flow.route.screen === 'play-online-live') return;
+    const inPlayOnlineLive = flow.mobile
+      ? flow.route.screen === 'play-online-live'
+      : desktop.screen === 'play-online';
+    if (inPlayOnlineLive) return;
     if (lichessGame.status === 'seeking') {
       lichessGame.cancelSeek();
     } else if (lichessGame.status === 'challenging') {
@@ -1157,6 +1148,7 @@ export default function App() {
   }, [
     flow.mobile,
     flow.route.screen,
+    desktop.screen,
     lichessGame.status,
     lichessGame.cancelSeek,
     lichessGame.cancelOutgoingChallenge,
@@ -1211,16 +1203,31 @@ export default function App() {
       flipped: puzzles.flipped,
     });
   };
-  const openDesktopExplore = () => {
-    desktop.visit('guided');
+  const startExplore = (mobile: boolean) => {
+    if (mobile) {
+      flow.visit({ screen: 'guided' });
+      flow.visit({ screen: 'guided', overlay: 'line' });
+    } else {
+      desktop.visit('guided');
+    }
     setLineReplay(startExploration(tree, current.id));
     setNotice('');
   };
-  const openMobileExplore = () => {
-    flow.visit({ screen: 'guided' });
-    flow.visit({ screen: 'guided', overlay: 'line' });
-    setLineReplay(startExploration(tree, current.id));
-    setNotice('');
+  const resumeOnlineGame = (
+    active: { gameId: string } | null,
+    mobile: boolean,
+  ) => {
+    if (active) {
+      if (lichessGame.gameId !== active.gameId) {
+        void lichessGame.connectToGame(active.gameId);
+      }
+      if (mobile) flow.visit({ screen: 'play-online-live' });
+      else desktop.visit('play-online');
+    } else {
+      void lichessAccount.refresh();
+      if (mobile) flow.visit({ screen: 'play-online' });
+      else desktop.visit('play-online');
+    }
   };
   return (
     <CoachProvider
@@ -1251,9 +1258,9 @@ export default function App() {
           onExplorePuzzlePosition={explorePuzzlePosition}
           onHistory={() => desktop.visit('history')}
           onOpenings={() => desktop.visit('openings')}
-          onExploreMode={openDesktopExplore}
+          onExploreMode={() => startExplore(false)}
           onExploreOpeningLine={(pgn, ply) =>
-            open(pgn, undefined, ply, 'resume', undefined, true)
+            safeOpen(pgn, undefined, ply, 'resume', undefined, true)
           }
           onComingSoon={(comingSoon) =>
             desktop.visit('coming-soon', { comingSoon })
@@ -1295,23 +1302,16 @@ export default function App() {
               saved={saved}
               resume={resume}
               lichessAccount={lichessAccount}
-              onResumeOnlineGame={(active) => {
-                if (active) {
-                  void lichessGame.connectToGame(active.gameId);
-                } else {
-                  void lichessAccount.refresh();
-                }
-                desktop.visit('play-online');
-              }}
+              onResumeOnlineGame={(active) => resumeOnlineGame(active, false)}
               onPlay={() => desktop.visit('play-bots')}
               onOpenings={() => desktop.visit('openings')}
               onPuzzles={() => openDesktopPuzzles({ view: 'path' })}
               onHistory={() => desktop.visit('history')}
               onResume={(entry, ply) =>
-                open(entry?.pgn ?? demoPgn, entry, ply, 'resume')
+                safeOpen(entry?.pgn ?? demoPgn, entry, ply, 'resume')
               }
-              onOpen={(entry) => open(entry.pgn, entry)}
-              onDemo={() => open(demoPgn)}
+              onOpen={(entry) => safeOpen(entry.pgn, entry)}
+              onDemo={() => safeOpen(demoPgn)}
               onImport={showImport}
               onProvider={openProvider}
             />
@@ -1323,7 +1323,7 @@ export default function App() {
               onBack={() => desktop.back('home')}
               onImport={showImport}
               onProvider={openProvider}
-              onOpen={(entry) => open(entry.pgn, entry)}
+              onOpen={(entry) => safeOpen(entry.pgn, entry)}
             />
           }
           settings={(dismiss) => (
@@ -1339,7 +1339,7 @@ export default function App() {
                 recent={recent}
                 saved={saved}
                 manageOnly
-                onOpen={(entry) => open(entry.pgn, entry)}
+                onOpen={(entry) => safeOpen(entry.pgn, entry)}
                 onImport={(source) => {
                   dismiss();
                   openProvider(source);
@@ -1376,13 +1376,7 @@ export default function App() {
             theme={theme}
             onBack={() => {
               puzzles.stopStormClock();
-              puzzles.setView(
-                puzzles.mode === 'theme'
-                  ? 'themes'
-                  : puzzles.mode === 'path'
-                    ? 'path'
-                    : 'browse',
-              );
+              puzzles.setView(puzzleBackView(puzzles.mode));
             }}
             onExplorePosition={explorePuzzlePosition}
           />
@@ -1406,15 +1400,7 @@ export default function App() {
           onlineSeekConfig={onlineSeekConfig}
           onOnlineSeekConfigChange={setOnlineSeekConfig}
           onEnterOnlineLive={() => flow.visit({ screen: 'play-online-live' })}
-          onResumeOnlineGame={(active) => {
-            if (active) {
-              void lichessGame.connectToGame(active.gameId);
-              flow.visit({ screen: 'play-online-live' });
-            } else {
-              void lichessAccount.refresh();
-              flow.visit({ screen: 'play-online' });
-            }
-          }}
+          onResumeOnlineGame={(active) => resumeOnlineGame(active, true)}
           options={
             flow.route.overlay === 'options'
               ? saved.find((entry) => entry.id === flow.route.gameId)
@@ -1430,7 +1416,7 @@ export default function App() {
               await db.reviews.delete(id);
             });
             if (resume?.id === id) {
-              localStorage.removeItem('review-position');
+              removeStorageItem('review-position');
               setResume(null);
             }
             flow.back('history');
@@ -1439,19 +1425,20 @@ export default function App() {
           onComingSoon={(comingSoon) =>
             flow.visit({ screen: 'coming-soon', comingSoon })
           }
-          onExploreMode={openMobileExplore}
+          onExploreMode={() => startExplore(true)}
           onExploreOpeningLine={(pgn, ply) =>
-            open(pgn, undefined, ply, 'resume', undefined, true)
+            safeOpen(pgn, undefined, ply, 'resume', undefined, true)
           }
           onBack={() => flow.back('games')}
           resume={resume}
           onResume={(entry, ply) => {
-            open(entry?.pgn ?? demoPgn, entry, ply, 'resume');
-            flow.visit({ screen: 'guided' });
+            if (safeOpen(entry?.pgn ?? demoPgn, entry, ply, 'resume')) {
+              flow.visit({ screen: 'guided' });
+            }
           }}
           saved={saved}
-          onOpen={(entry) => open(entry.pgn, entry)}
-          onDemo={() => open(demoPgn, undefined, 6)}
+          onOpen={(entry) => safeOpen(entry.pgn, entry)}
+          onDemo={() => safeOpen(demoPgn, undefined, 6)}
           onImport={(source) =>
             flow.visit({ screen: flow.route.screen, overlay: 'import', source })
           }

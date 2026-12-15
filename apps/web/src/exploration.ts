@@ -114,7 +114,11 @@ export function useExploration(active?: LinePlayback) {
       });
       return;
     }
-    const engine = session.current!;
+    const engine = session.current;
+    if (!engine) {
+      setResult(undefined);
+      return;
+    }
     const controller = new AbortController();
     const { signal } = controller;
     void engine
@@ -126,17 +130,17 @@ export function useExploration(active?: LinePlayback) {
         signal,
       })
       .then((score) => {
-        if (!signal.aborted)
+        if (!signal.aborted && !isOnlineGameActive())
           setResult({ line: active, score, ...describe(active, score) });
       })
       .catch(() => {
-        if (!signal.aborted)
+        if (!signal.aborted && !isOnlineGameActive())
           setResult({
             line: active,
             message: 'Local analysis unavailable. You can still try moves.',
           });
       });
     return () => controller.abort();
-  }, [active]);
+  }, [active, onlineLocked]);
   return active && !onlineLocked && result?.line === active ? result : undefined;
 }

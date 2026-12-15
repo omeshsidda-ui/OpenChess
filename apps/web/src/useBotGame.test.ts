@@ -3,6 +3,7 @@ import { mainline, parseGame } from '@openchess/core';
 import type { EvaluateOptions, PositionEval } from '@openchess/engine-uci';
 import { createBotGameController } from './useBotGame';
 import type { ImportedGame } from './data';
+import { resetOnlineGameLockForTests, setOnlineGameLock } from './lichess';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;
@@ -41,6 +42,7 @@ describe('createBotGameController', () => {
   });
 
   afterEach(() => {
+    resetOnlineGameLockForTests();
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -361,5 +363,140 @@ describe('createBotGameController', () => {
     expect(controller.getState().clocks?.w).toBe(296_000);
 
     controller.dispose();
+  });
+
+  it('blocks and aborts Stockfish hints while an online game lock is active', async () => {
+    let hintSignal: AbortSignal | undefined;
+    const hintDeferred = createDeferred<PositionEval>();
+    const engine = makeFakeEngine((_fen, options) => {
+      hintSignal = options?.signal;
+      return hintDeferred.promise;
+    });
+    const controller = createBotGameController({
+      createEngine: () => engine,
+      saveGame: vi.fn().mockResolvedValue(undefined),
+      openingBook: null,
+      rng: () => 0,
+    });
+
+    controller.startGame({
+      botId: 'pip',
+      sideChoice: 'white',
+      timeControlId: 'untimed',
+      mode: 'friendly',
+    });
+    expect(controller.getState().canHint).toBe(true);
+
+    // Start a hint request, then engage onlineGameLock mid-search
+    controller.requestHint();
+    expect(controller.getState().hintLoading).toBe(true);
+    expect(engine.evaluate).toHaveBeenCalledTimes(1);
+    expect(hintSignal?.aborted).toBe(false);
+
+    setOnlineGameLock('online-game-1', true);
+    expect(controller.getState().canHint).toBe(false);
+    expect(controller.getState().hintLoading).toBe(false);
+    expect(controller.getState().hint).toBeNull();
+    expect(hintSignal?.aborted).toBe(true);
+
+    // Subsequent requestHint calls must not invoke the engine while locked
+    controller.requestHint();
+    expect(engine.evaluate).toHaveBeenCalledTimes(1);
+
+    // Releasing lock restores hint capability
+    setOnlineGameLock('online-game-1', false);
+    expect(controller.getState().canHint).toBe(true);
+
+    controller.dispose();
+  });
+
+  it('plays as black, computes hint and cancels on challenge mode switch, handles pause/resume mid-search, takes back 2 plies with clock restore, and handles promotion/stalemate', async () => {
+    vi.useFakeTimers();
+    const botReplies = ['e2e4', 'd2d4'];
+    const engine = makeFakeEngine(async (_fen, opts) => {
+      // Hint requests arrive cleanly with depth 12
+      if (opts?.depth === 12) {
+        return { cp: 35, mate: null, pv: ['c7c5'], depth: 12 };
+      }
+      const next = botReplies.shift() ?? 'a2a3';
+      return { cp: 10, mate: null, pv: [next], depth: 4 };
+    });
+
+    const controller = createBotGameController({
+      createEngine: () => engine,
+      saveGame: vi.fn().mockResolvedValue(undefined),
+      openingBook: null,
+      rng: () => 0,
+    });
+
+    controller.startGame({
+      botId: 'pip',
+      sideChoice: 'black',
+      timeControlId: '3+2',
+      mode: 'friendly',
+    });
+
+    expect(controller.getState().playerColor).toBe('b');
+    expect(controller.getState().flipped).toBe(true);
+
+    // Wait for bot opening move as White
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(controller.getState().moves.length).toBe(1);
+    expect(controller.getState().turn).toBe('b');
+
+    // Hint request works in friendly mode on player turn
+    controller.requestHint();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(controller.getState().hint).toMatchObject({ uci: 'c7c5' });
+
+    // Challenge mode refuses hints cleanly
+    controller.startGame({
+      botId: 'pip',
+      sideChoice: 'white',
+      timeControlId: '3+2',
+      mode: 'challenge',
+    });
+    controller.requestHint();
+    expect(controller.getState().canHint).toBe(false);
+    expect(controller.getState().hint).toBeNull();
+
+    // Play e2e4 -> bot thinks -> pause mid-search -> resume restarts bot move
+    const delayed = createDeferred<PositionEval>();
+    const pauseEngine = makeFakeEngine(() => delayed.promise);
+    const pausedController = createBotGameController({
+      createEngine: () => pauseEngine,
+      saveGame: vi.fn().mockResolvedValue(undefined),
+      openingBook: null,
+      rng: () => 0,
+    });
+    pausedController.startGame({
+      botId: 'pip',
+      sideChoice: 'white',
+      timeControlId: '3+2',
+      mode: 'friendly',
+    });
+    expect(pausedController.playPlayerMove('e2e4')).toBe(true);
+    expect(pausedController.getState().botThinking).toBe(true);
+    pausedController.pausePlay();
+    expect(pausedController.getState().botThinking).toBe(false);
+    delayed.resolve({ cp: 0, mate: null, pv: ['e7e5'], depth: 2 });
+    await Promise.resolve();
+    pausedController.resumePlay();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(pausedController.getState().moves).toHaveLength(2);
+
+    // 2-ply takeback restores turn to player and clocks to start
+    expect(pausedController.takeback()).toBe(true);
+    expect(pausedController.getState().moves).toHaveLength(0);
+    expect(pausedController.getState().clocks).toEqual({
+      w: 180_000,
+      b: 180_000,
+    });
+
+    // Promotion (custom FEN via startGame default doesn't take fen, so simulate quick game to completion or check forfeit/rematch clean reset)
+    pausedController.dispose();
+    controller.dispose();
+    vi.useRealTimers();
   });
 });

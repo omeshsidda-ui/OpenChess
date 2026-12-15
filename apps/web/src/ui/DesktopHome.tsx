@@ -19,8 +19,13 @@ import {
 } from './LichessAccountUI';
 import {
   IMPORT_SOURCES,
-  SAMPLE_GAMES,
 } from './navConfig';
+import {
+  SampleGamesItems,
+  SavedGameAccuracy,
+  filterSavedGames,
+  resolveResumableGame,
+} from './gameLibraryShared';
 import { Piece } from './Piece';
 import { RecentList } from './RecentGames';
 import './library-shared.css';
@@ -77,10 +82,7 @@ export function DesktopHome({
   onOpen: (entry: ImportedGame) => void;
   onDemo: () => void;
 }) {
-  const resumable = saved.find((entry) => entry.id === resume?.id);
-  const canResume = Boolean(
-    resume && (resumable || resume.id === 'openchess-demo'),
-  );
+  const { resumable, canResume } = resolveResumableGame(saved, resume);
   const homeSaved = saved.slice(0, 4);
   return (
     <div className="desktop-home">
@@ -270,50 +272,7 @@ export function DesktopHome({
             )}
           </div>
           {homeSaved.length ? (
-            <div
-              className="oc-game-group desktop-history-group"
-              role="region"
-              aria-label="Saved games"
-            >
-              <div className="desktop-table-head" aria-hidden="true">
-                <span></span>
-                <span>Players</span>
-                <span>Result</span>
-                <span>Accuracy</span>
-                <span></span>
-              </div>
-              {homeSaved.map((entry) => (
-                <div className="game-line" key={entry.id}>
-                  <button onClick={() => onOpen(entry)}>
-                    <Timer />
-                    <span className="players matchup">
-                      <strong>{entry.white}</strong>
-                      <strong>{entry.black}</strong>
-                    </span>
-                    {entry.accuracy &&
-                      (entry.accuracy.white != null ||
-                        entry.accuracy.black != null) && (
-                        <span
-                          className="game-accuracy"
-                          aria-label="White and Black accuracy"
-                        >
-                          {[entry.accuracy.white, entry.accuracy.black].map(
-                            (score, i) => (
-                              <span key={i}>
-                                {score == null ? '—' : score.toFixed(1) + '%'}
-                              </span>
-                            ),
-                          )}
-                        </span>
-                      )}
-                    <span className="score" data-result={entry.result}>
-                      {entry.result === '*' ? '—' : entry.result}
-                    </span>
-                    <span className="desktop-review-pill">Review</span>
-                  </button>
-                </div>
-              ))}
-            </div>
+            <DesktopSavedGamesTable games={homeSaved} onOpen={onOpen} />
           ) : (
             <p className="desktop-empty-note">
               Your imported and bot games will appear here.
@@ -341,22 +300,11 @@ export function DesktopHome({
                 </span>
               </button>
             </div>
-            {SAMPLE_GAMES.map(({ title, game, count, piece }) => (
-              <div className="game-line" key={title}>
-                <button aria-label={title} onClick={() => onOpen(game)}>
-                  <span className="sample-piece">
-                    <Piece type={piece} color="w" />
-                  </span>
-                  <span className="players">
-                    <strong>{title}</strong>
-                    <small aria-hidden="true">{count} moves</small>
-                  </span>
-                  <span className="review-star" aria-hidden="true">
-                    <Star size={20} fill="currentColor" />
-                  </span>
-                </button>
-              </div>
-            ))}
+            <SampleGamesItems
+              onOpen={onOpen}
+              ariaLabelOnButton
+              hideCountFromAssistive
+            />
           </div>
         </section>
       </div>
@@ -364,6 +312,45 @@ export function DesktopHome({
   );
 }
 
+function DesktopSavedGamesTable({
+  games,
+  onOpen,
+}: {
+  games: readonly ImportedGame[];
+  onOpen: (entry: ImportedGame) => void;
+}) {
+  return (
+    <div
+      className="oc-game-group desktop-history-group"
+      role="region"
+      aria-label="Saved games"
+    >
+      <div className="desktop-table-head" aria-hidden="true">
+        <span></span>
+        <span>Players</span>
+        <span>Result</span>
+        <span>Accuracy</span>
+        <span></span>
+      </div>
+      {games.map((entry) => (
+        <div className="game-line" key={entry.id}>
+          <button onClick={() => onOpen(entry)}>
+            <Timer />
+            <span className="players matchup">
+              <strong>{entry.white}</strong>
+              <strong>{entry.black}</strong>
+            </span>
+            <SavedGameAccuracy accuracy={entry.accuracy} />
+            <span className="score" data-result={entry.result}>
+              {entry.result === '*' ? '—' : entry.result}
+            </span>
+            <span className="desktop-review-pill">Review</span>
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
 export function DesktopHistory({
   recent,
   saved,
@@ -382,15 +369,7 @@ export function DesktopHistory({
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const trimmed = query.trim().toLowerCase();
-  const filtered = saved.filter(
-    (entry) =>
-      (filter === 'all' || entry.source === filter) &&
-      (!trimmed ||
-        [entry.white, entry.black]
-          .join(' ')
-          .toLowerCase()
-          .includes(trimmed)),
-  );
+  const filtered = filterSavedGames(saved, query, filter);
 
   return (
     <div className="desktop-home">
@@ -448,50 +427,7 @@ export function DesktopHistory({
       )}
 
       {filtered.length ? (
-        <div
-          className="oc-game-group desktop-history-group"
-          role="region"
-          aria-label="Saved games"
-        >
-          <div className="desktop-table-head" aria-hidden="true">
-            <span></span>
-            <span>Players</span>
-            <span>Result</span>
-            <span>Accuracy</span>
-            <span></span>
-          </div>
-          {filtered.map((entry) => (
-            <div className="game-line" key={entry.id}>
-              <button onClick={() => onOpen(entry)}>
-                <Timer />
-                <span className="players matchup">
-                  <strong>{entry.white}</strong>
-                  <strong>{entry.black}</strong>
-                </span>
-                {entry.accuracy &&
-                  (entry.accuracy.white != null ||
-                    entry.accuracy.black != null) && (
-                    <span
-                      className="game-accuracy"
-                      aria-label="White and Black accuracy"
-                    >
-                      {[entry.accuracy.white, entry.accuracy.black].map(
-                        (score, i) => (
-                          <span key={i}>
-                            {score == null ? '—' : score.toFixed(1) + '%'}
-                          </span>
-                        ),
-                      )}
-                    </span>
-                  )}
-                <span className="score" data-result={entry.result}>
-                  {entry.result === '*' ? '—' : entry.result}
-                </span>
-                <span className="desktop-review-pill">Review</span>
-              </button>
-            </div>
-          ))}
-        </div>
+        <DesktopSavedGamesTable games={filtered} onOpen={onOpen} />
       ) : (
         <p className="desktop-empty-note">
           {saved.length

@@ -29,6 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { encodeShare, type ImportedGame } from '../data';
+import { writeStorageItem } from '../safeStorage';
 import type { LichessNowPlayingGame } from '../lichess';
 import type { LibraryPage } from '../useMobileFlow';
 import {
@@ -51,9 +52,14 @@ import {
   KnightIcon,
   MOBILE_TABS,
   PLAY_HUB_MODES,
-  SAMPLE_GAMES,
   type ComingSoonFeatureId,
 } from './navConfig';
+import {
+  SampleGamesItems,
+  SavedGameAccuracy,
+  filterSavedGames,
+  resolveResumableGame,
+} from './gameLibraryShared';
 import { ComingSoonCard } from './ComingSoonCard';
 import { OpeningsPanel, useOpeningsExplorer } from './OpeningsExplorer';
 import {
@@ -104,7 +110,6 @@ const licenses = import.meta.env.DEV
   ? project + '/blob/main/THIRD_PARTY_NOTICES.md'
   : import.meta.env.BASE_URL + 'THIRD_PARTY_LICENSES.txt';
 const titles: Partial<Record<LibraryPage, string>> = {
-  puzzles: 'Puzzles',
   review: 'Review',
   play: 'Play',
   'play-bots': 'Play Bots',
@@ -117,13 +122,68 @@ const titles: Partial<Record<LibraryPage, string>> = {
   about: 'About OpenChess',
 };
 
+function MobileSpotlightCard({
+  resume,
+  resumeGame,
+  onResume,
+  onDemo,
+}: {
+  resume: { id: string; ply: number } | null;
+  resumeGame?: ImportedGame;
+  onResume: (entry: ImportedGame | undefined, ply: number) => void;
+  onDemo: () => void;
+}) {
+  return (
+    <button
+      className="spotlight"
+      onClick={() => (resume ? onResume(resumeGame, resume.ply) : onDemo())}
+    >
+      <strong>{resume ? 'Continue Review' : 'Game Review'}</strong>
+      <span>
+        {resumeGame
+          ? resumeGame.white + ' vs ' + resumeGame.black
+          : 'Scholar’s Mate'}
+      </span>
+      <b>
+        {resume ? 'Resume' : 'Try sample'}
+        <ChevronRight size={17} />
+      </b>
+    </button>
+  );
+}
+
+function OpenChessLinksGroup({ onAbout }: { onAbout: () => void }) {
+  return (
+    <>
+      <h2>OpenChess</h2>
+      <div className="ios-group">
+        <button className="pref" onClick={onAbout}>
+          <Info />
+          About OpenChess
+          <ChevronRight />
+        </button>
+        <a className="pref" href={source}>
+          <ExternalLink />
+          Source code
+          <ChevronRight />
+        </a>
+        <a className="pref" href={licenses}>
+          <FileText />
+          Third-party licenses
+          <ChevronRight />
+        </a>
+      </div>
+    </>
+  );
+}
+
 function BoardPreferences({ boardSounds }: Pick<Props, 'boardSounds'>) {
   const [prefs, setPrefs] = useState(() => ({
     ...document.documentElement.dataset,
   }));
   function set(key: string, value: string) {
     document.documentElement.dataset[key] = value;
-    localStorage.setItem('openchess-' + key, value);
+    writeStorageItem('openchess-' + key, value);
     setPrefs({ ...prefs, [key]: value });
   }
   return (
@@ -277,27 +337,20 @@ export function MobileGames(p: Props) {
   const history = page === 'history';
   const isTopTab =
     page === 'games' ||
-    page === 'puzzles' ||
     page === 'review' ||
     page === 'history' ||
     page === 'more';
 
-  const resumeGame = saved.find((g) => g.id === p.resume?.id);
-  const resume =
-    p.resume && (resumeGame || p.resume.id === 'openchess-demo')
-      ? p.resume
-      : null;
+  const { resumable: resumeGame, canResume } = resolveResumableGame(
+    saved,
+    p.resume,
+  );
+  const resume = canResume ? p.resume : null;
   const games = home
     ? saved.slice(0, 4)
-    : saved.filter(
-        (g) =>
-          !search ||
-          ((filter === 'all' || g.source === filter) &&
-            [g.white, g.black]
-              .join(' ')
-              .toLowerCase()
-              .includes(query.trim().toLowerCase())),
-      );
+    : search
+      ? filterSavedGames(saved, query, filter)
+      : saved;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [page, p.comingSoon]);
@@ -310,7 +363,7 @@ export function MobileGames(p: Props) {
 
   const pageTitle =
     page === 'coming-soon'
-      ? COMING_SOON_FEATURES[p.comingSoon ?? 'play-online'].title
+      ? COMING_SOON_FEATURES[p.comingSoon ?? 'pass-and-play'].title
       : titles[page];
 
   const isTabCurrent = (target: LibraryPage) => {
@@ -320,9 +373,7 @@ export function MobileGames(p: Props) {
       (page === 'play' ||
         page === 'play-bots' ||
         page === 'play-online' ||
-        (page === 'coming-soon' &&
-          (p.comingSoon === 'play-online' ||
-            p.comingSoon === 'pass-and-play')))
+        (page === 'coming-soon' && p.comingSoon === 'pass-and-play'))
     )
       return true;
     if (
@@ -383,23 +434,12 @@ export function MobileGames(p: Props) {
             onResumeGame={p.onResumeOnlineGame}
           />
           {(!connected || resume) && (
-            <button
-              className="spotlight"
-              onClick={() =>
-                resume ? p.onResume(resumeGame, resume.ply) : p.onDemo()
-              }
-            >
-              <strong>{resume ? 'Continue Review' : 'Game Review'}</strong>
-              <span>
-                {resumeGame
-                  ? resumeGame.white + ' vs ' + resumeGame.black
-                  : 'Scholar’s Mate'}
-              </span>
-              <b>
-                {resume ? 'Resume' : 'Try sample'}
-                <ChevronRight size={17} />
-              </b>
-            </button>
+            <MobileSpotlightCard
+              resume={resume}
+              resumeGame={resumeGame}
+              onResume={p.onResume}
+              onDemo={p.onDemo}
+            />
           )}
           <RecentList {...p} />
           <h2>Import Game</h2>
@@ -462,19 +502,7 @@ export function MobileGames(p: Props) {
                 <strong>{g.white}</strong>
                 <strong>{g.black}</strong>
               </span>
-              {g.accuracy &&
-                (g.accuracy.white != null || g.accuracy.black != null) && (
-                  <span
-                    className="game-accuracy"
-                    aria-label="White and Black accuracy"
-                  >
-                    {[g.accuracy.white, g.accuracy.black].map((score, i) => (
-                      <span key={i}>
-                        {score == null ? '—' : score.toFixed(1) + '%'}
-                      </span>
-                    ))}
-                  </span>
-                )}
+              <SavedGameAccuracy accuracy={g.accuracy} />
               <span className="score" data-result={g.result}>
                 {g.result === '*' ? '—' : g.result}
               </span>
@@ -492,25 +520,9 @@ export function MobileGames(p: Props) {
             )}
           </div>
         ))}
-      {home &&
-        !connected &&
-        !saved.length &&
-        SAMPLE_GAMES.map(({ title, game, count, piece }) => (
-          <div className="game-line" key={title}>
-            <button onClick={() => p.onOpen(game)}>
-              <span className="sample-piece">
-                <Piece type={piece} color="w" />
-              </span>
-              <span className="players">
-                <strong>{title}</strong>
-                <small>{count} moves</small>
-              </span>
-              <span className="review-star">
-                <Star size={20} fill="currentColor" />
-              </span>
-            </button>
-          </div>
-        ))}
+      {home && !connected && !saved.length && (
+        <SampleGamesItems onOpen={p.onOpen} />
+      )}
       {history && !games.length && (!connected || search) && (
         <div className="no-games">
           <BookOpen size={44} />
@@ -608,7 +620,7 @@ export function MobileGames(p: Props) {
       )}
       {page === 'coming-soon' && (
         <ComingSoonCard
-          featureId={p.comingSoon ?? 'play-online'}
+          featureId={p.comingSoon ?? 'pass-and-play'}
           variant="mobile"
           onPlayBots={() => onPage('play-bots')}
           onGameReview={() => onPage('review')}
@@ -616,23 +628,12 @@ export function MobileGames(p: Props) {
       )}
       {page === 'review' && (
         <>
-          <button
-            className="spotlight"
-            onClick={() =>
-              resume ? p.onResume(resumeGame, resume.ply) : p.onDemo()
-            }
-          >
-            <strong>{resume ? 'Continue Review' : 'Game Review'}</strong>
-            <span>
-              {resumeGame
-                ? resumeGame.white + ' vs ' + resumeGame.black
-                : 'Scholar’s Mate'}
-            </span>
-            <b>
-              {resume ? 'Resume' : 'Try sample'}
-              <ChevronRight size={17} />
-            </b>
-          </button>
+          <MobileSpotlightCard
+            resume={resume}
+            resumeGame={resumeGame}
+            onResume={p.onResume}
+            onDemo={p.onDemo}
+          />
           <h2>Learn &amp; Analyze</h2>
           <div className="ios-group">
             <button className="pref" onClick={p.onExploreMode}>
@@ -665,22 +666,7 @@ export function MobileGames(p: Props) {
             ))}
           </div>
           <h2>Sample Games</h2>
-          {SAMPLE_GAMES.map(({ title, game, count, piece }) => (
-            <div className="game-line" key={title}>
-              <button onClick={() => p.onOpen(game)}>
-                <span className="sample-piece">
-                  <Piece type={piece} color="w" />
-                </span>
-                <span className="players">
-                  <strong>{title}</strong>
-                  <small>{count} moves</small>
-                </span>
-                <span className="review-star">
-                  <Star size={20} fill="currentColor" />
-                </span>
-              </button>
-            </div>
-          ))}
+          <SampleGamesItems onOpen={p.onOpen} />
         </>
       )}
       {page === 'openings' && (
@@ -738,24 +724,7 @@ export function MobileGames(p: Props) {
               <ChevronRight />
             </button>
           </div>
-          <h2>OpenChess</h2>
-          <div className="ios-group">
-            <button className="pref" onClick={() => onPage('about')}>
-              <Info />
-              About OpenChess
-              <ChevronRight />
-            </button>
-            <a className="pref" href={source}>
-              <ExternalLink />
-              Source code
-              <ChevronRight />
-            </a>
-            <a className="pref" href={licenses}>
-              <FileText />
-              Third-party licenses
-              <ChevronRight />
-            </a>
-          </div>
+          <OpenChessLinksGroup onAbout={() => onPage('about')} />
         </div>
       )}
       {page === 'usernames' && <RecentList {...p} manageOnly />}
@@ -796,24 +765,7 @@ export function MobileGames(p: Props) {
             />
             <CoachSettings />
           </div>
-          <h2>OpenChess</h2>
-          <div className="ios-group">
-            <button className="pref" onClick={() => onPage('about')}>
-              <Info />
-              About OpenChess
-              <ChevronRight />
-            </button>
-            <a className="pref" href={source}>
-              <ExternalLink />
-              Source code
-              <ChevronRight />
-            </a>
-            <a className="pref" href={licenses}>
-              <FileText />
-              Third-party licenses
-              <ChevronRight />
-            </a>
-          </div>
+          <OpenChessLinksGroup onAbout={() => onPage('about')} />
         </div>
       )}
       {page === 'board' && <BoardPreferences boardSounds={boardSounds} />}

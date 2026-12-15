@@ -1,4 +1,5 @@
 import {
+  OriginRateLimitError,
   assertOriginReady,
   recordOriginRateLimit,
 } from '../data/provider-fetch';
@@ -229,7 +230,7 @@ async function readApiErrorMessage(response: Response): Promise<string> {
  * Intentionally bypasses providerFetch's serial queue lock so long-lived streams never
  * block moves or account requests, while still sharing the 429 cooldown state.
  */
-export async function lichessFetch(
+async function lichessFetch(
   pathOrUrl: string,
   options: {
     token?: string;
@@ -245,7 +246,18 @@ export async function lichessFetch(
     ? pathOrUrl
     : `${LICHESS_ORIGIN}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
   const { origin } = new URL(url);
-  assertOriginReady(origin);
+  try {
+    assertOriginReady(origin);
+  } catch (error) {
+    if (error instanceof OriginRateLimitError) {
+      throw new LichessApiError(
+        'Too many requests to Lichess. Try again in a minute.',
+        429,
+        { retryAfterMs: error.retryAfterMs },
+      );
+    }
+    throw error;
+  }
 
   const headers = new Headers(options.headers);
   if (options.token && !headers.has('Authorization')) {
@@ -325,6 +337,30 @@ export interface StreamNdjsonOptions<T> {
   baseBackoffMs?: number;
   maxBackoffMs?: number;
   maxRetries?: number;
+  inactivityTimeoutMs?: number;
+}
+
+async function readWithTimeout(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  timeoutMs?: number,
+): Promise<ReadableStreamReadResult<Uint8Array>> {
+  if (!timeoutMs || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    return reader.read();
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      reader.read(),
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          void reader.cancel().catch(() => {});
+          reject(new LichessApiError('Lichess stream timed out.', 0));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 /**
@@ -391,7 +427,10 @@ export async function streamNdjson<T>(
         try {
           while (true) {
             throwIfAborted(options.signal);
-            const { value, done } = await reader.read();
+            const { value, done } = await readWithTimeout(
+              reader,
+              options.inactivityTimeoutMs,
+            );
             if (done) {
               streamDone = true;
               break;
@@ -475,7 +514,10 @@ export interface StreamRetryOptions extends LichessRequestOptions {
   baseBackoffMs?: number;
   maxBackoffMs?: number;
   maxRetries?: number;
+  inactivityTimeoutMs?: number;
 }
+
+const DEFAULT_STREAM_INACTIVITY_TIMEOUT_MS = 25_000;
 
 /** Stream incoming account events (`gameStart`, `gameFinish`, `challenge`, etc.). */
 export function streamEvents(
@@ -483,12 +525,16 @@ export function streamEvents(
   callbacks: StreamCallbacks<LichessAccountEvent>,
   options: StreamRetryOptions = {},
 ): Promise<void> {
+  const reconnect = options.reconnect ?? true;
   return streamNdjson<LichessAccountEvent>('/api/stream/event', {
     token,
-    reconnect: options.reconnect ?? true,
+    reconnect,
     baseBackoffMs: options.baseBackoffMs,
     maxBackoffMs: options.maxBackoffMs,
     maxRetries: options.maxRetries,
+    inactivityTimeoutMs:
+      options.inactivityTimeoutMs ??
+      (reconnect ? DEFAULT_STREAM_INACTIVITY_TIMEOUT_MS : undefined),
     signal: options.signal,
     fetchFn: options.fetchFn,
     onEvent: callbacks.onEvent,
@@ -690,14 +736,18 @@ export function streamGame(
   callbacks: StreamCallbacks<LichessGameStreamEvent>,
   options: StreamRetryOptions = {},
 ): Promise<void> {
+  const reconnect = options.reconnect ?? true;
   return streamNdjson<LichessGameStreamEvent>(
     `/api/board/game/stream/${encodeURIComponent(gameId)}`,
     {
       token,
-      reconnect: options.reconnect ?? true,
+      reconnect,
       baseBackoffMs: options.baseBackoffMs,
       maxBackoffMs: options.maxBackoffMs,
       maxRetries: options.maxRetries,
+      inactivityTimeoutMs:
+        options.inactivityTimeoutMs ??
+        (reconnect ? DEFAULT_STREAM_INACTIVITY_TIMEOUT_MS : undefined),
       signal: options.signal,
       fetchFn: options.fetchFn,
       onEvent: callbacks.onEvent,

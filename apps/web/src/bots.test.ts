@@ -155,5 +155,93 @@ describe('bots config & selection', () => {
       }),
     ).rejects.toMatchObject({ name: 'AbortError' });
     expect(engine.evaluate).not.toHaveBeenCalled();
+
+    // Mid-search abort rejects rather than falling back to a random move
+    const midController = new AbortController();
+    const slowEngine: BotEngine = {
+      evaluate: vi.fn(async (_fen, opts) => {
+        midController.abort();
+        if (opts?.signal?.aborted) {
+          throw new DOMException('Aborted', 'AbortError');
+        }
+        return { cp: 0, mate: null, pv: ['e2e4'], depth: 1 };
+      }),
+      dispose: vi.fn(),
+    };
+    await expect(
+      selectBotMove({
+        fen: new Chess().fen(),
+        startFen: new Chess().fen(),
+        moves: [],
+        ply: 10,
+        bot: getBotPreset('clara'),
+        engine: slowEngine,
+        signal: midController.signal,
+        book: null,
+      }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('uses opening book hits before invoking engine and falls back on illegal or empty PV', async () => {
+    const clara = getBotPreset('clara');
+    const engine: BotEngine = {
+      evaluate: vi.fn().mockResolvedValue({ cp: 0, mate: null, pv: [], depth: 2 }),
+      dispose: vi.fn(),
+    };
+    const fakeBook = {
+      openingBookMoves: () => ['e2e4', 'd2d4'],
+      lookupOpeningPosition: () => null,
+    };
+
+    const bookResult = await selectBotMove({
+      fen: new Chess().fen(),
+      startFen: new Chess().fen(),
+      moves: [],
+      ply: 0,
+      bot: clara,
+      engine,
+      book: fakeBook,
+      rng: () => 0.1,
+    });
+    expect(bookResult).toEqual({ uci: 'e2e4', source: 'book' });
+    expect(engine.evaluate).not.toHaveBeenCalled();
+
+    // Empty PV -> legal fallback without crashing
+    const emptyPvFallback = await selectBotMove({
+      fen: new Chess().fen(),
+      startFen: new Chess().fen(),
+      moves: [],
+      ply: 16,
+      bot: clara,
+      engine,
+      book: null,
+      rng: () => 0,
+    });
+    expect(emptyPvFallback.source).toBe('fallback');
+    expect(() =>
+      new Chess().move({
+        from: emptyPvFallback.uci.slice(0, 2),
+        to: emptyPvFallback.uci.slice(2, 4),
+      }),
+    ).not.toThrow();
+
+    // Illegal PV -> legal fallback
+    const illegalEngine: BotEngine = {
+      evaluate: vi
+        .fn()
+        .mockResolvedValue({ cp: 0, mate: null, pv: ['e1e8'], depth: 2 }),
+      dispose: vi.fn(),
+    };
+    const illegalPvFallback = await selectBotMove({
+      fen: new Chess().fen(),
+      startFen: new Chess().fen(),
+      moves: [],
+      ply: 16,
+      bot: clara,
+      engine: illegalEngine,
+      book: null,
+      rng: () => 0,
+    });
+    expect(illegalPvFallback.source).toBe('fallback');
   });
 });

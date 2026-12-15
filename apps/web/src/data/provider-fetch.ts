@@ -19,14 +19,25 @@ export function getOriginBlockedUntil(origin: string): number {
   return until;
 }
 
+export class OriginRateLimitError extends Error {
+  readonly status = 429;
+  readonly retryAfterMs: number;
+
+  constructor(retryAfterMs: number) {
+    super(
+      'Too many requests. Try again in ' +
+        Math.ceil(retryAfterMs / 1000) +
+        ' seconds.',
+    );
+    this.name = 'OriginRateLimitError';
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
 export function assertOriginReady(origin: string): void {
   const until = getOriginBlockedUntil(origin);
   if (until > Date.now()) {
-    throw new Error(
-      'Too many requests. Try again in ' +
-        Math.ceil((until - Date.now()) / 1000) +
-        ' seconds.',
-    );
+    throw new OriginRateLimitError(until - Date.now());
   }
 }
 

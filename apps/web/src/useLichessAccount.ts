@@ -99,6 +99,7 @@ export function createLichessAccountController(
 
   let disposed = false;
   let initPromise: Promise<void> | null = null;
+  let initAbort: AbortController | null = null;
   let refreshAbort: AbortController | null = null;
   let syncAbort: AbortController | null = null;
 
@@ -159,6 +160,9 @@ export function createLichessAccountController(
   }
 
   function abortPending() {
+    initAbort?.abort();
+    initAbort = null;
+    initPromise = null;
     refreshAbort?.abort();
     refreshAbort = null;
     syncAbort?.abort();
@@ -274,63 +278,75 @@ export function createLichessAccountController(
   async function initialize(): Promise<void> {
     if (disposed) return;
     if (initPromise) return initPromise;
+    initAbort?.abort();
+    const controller = new AbortController();
+    initAbort = controller;
     initPromise = (async () => {
-      const callbackParams = parseOAuthCallbackParams(options.location?.search);
-      if (callbackParams.code || callbackParams.error) {
-        emit({ status: 'authenticating', error: null });
-        try {
-          const session = await handleOAuthCallback({
-            location: options.location,
-            history: options.history,
-            fetchFn,
-          });
-          if (disposed || !session) return;
-          emit({
-            status: 'signed_in',
-            token: session.token.accessToken,
-            profile: session.profile,
-            nowPlaying: [],
-            error: null,
-          });
+      try {
+        const callbackParams = parseOAuthCallbackParams(
+          options.location?.search,
+        );
+        if (callbackParams.code || callbackParams.error) {
+          emit({ status: 'authenticating', error: null });
           try {
-            const nowPlaying = await fetchLichessPlaying(
-              session.token.accessToken,
-              { fetchFn },
-            );
-            if (!disposed) emit({ nowPlaying });
-          } catch {
-            /* Account is already signed in; active game list can refresh later. */
-          }
-          if (!disposed && state.autoSync) {
-            void syncRecentGames();
-          }
-          return;
-        } catch (error) {
-          if (!disposed) {
-            emit({
-              status: 'error',
-              token: null,
-              profile: null,
-              nowPlaying: [],
-              error:
-                error instanceof Error
-                  ? error.message
-                  : 'Lichess sign-in failed.',
+            const session = await handleOAuthCallback({
+              location: options.location,
+              history: options.history,
+              signal: controller.signal,
+              fetchFn,
             });
+            if (disposed || controller.signal.aborted || !session) return;
+            emit({
+              status: 'signed_in',
+              token: session.token.accessToken,
+              profile: session.profile,
+              nowPlaying: [],
+              error: null,
+            });
+            try {
+              const nowPlaying = await fetchLichessPlaying(
+                session.token.accessToken,
+                { signal: controller.signal, fetchFn },
+              );
+              if (!disposed && !controller.signal.aborted) {
+                emit({ nowPlaying });
+              }
+            } catch {
+              /* Account is already signed in; active game list can refresh later. */
+            }
+            if (!disposed && !controller.signal.aborted && state.autoSync) {
+              void syncRecentGames();
+            }
+            return;
+          } catch (error) {
+            if (!disposed && !controller.signal.aborted) {
+              emit({
+                status: 'error',
+                token: null,
+                profile: null,
+                nowPlaying: [],
+                error:
+                  error instanceof Error
+                    ? error.message
+                    : 'Lichess sign-in failed.',
+              });
+            }
+            return;
           }
-          return;
         }
-      }
 
-      const stored = getStoredLichessSession();
-      if (!stored) return;
-      emit({
-        status: 'signed_in',
-        token: stored.token.accessToken,
-        profile: stored.profile,
-        error: null,
-      });
-      await refresh();
+        const stored = getStoredLichessSession();
+        if (!stored || controller.signal.aborted) return;
+        emit({
+          status: 'signed_in',
+          token: stored.token.accessToken,
+          profile: stored.profile,
+          error: null,
+        });
+        await refresh();
+      } finally {
+        if (initAbort === controller) initAbort = null;
+      }
     })();
     return initPromise;
   }
@@ -370,8 +386,8 @@ export function createLichessAccountController(
     setAutoSync(!state.autoSync);
   }
 
-  function clearError() {
-    emit({ error: null });
+  function cleanup() {
+    abortPending();
   }
 
   function dispose() {
@@ -399,7 +415,7 @@ export function createLichessAccountController(
     setAutoSync,
     toggleAutoSync,
     syncRecentGames,
-    clearError,
+    cleanup,
     dispose,
   };
 }
@@ -421,7 +437,7 @@ export function useLichessAccount(options: UseLichessAccountOptions = {}) {
   useEffect(() => {
     void controller.initialize();
     return () => {
-      controller.dispose();
+      controller.cleanup();
     };
   }, [controller]);
 
@@ -440,6 +456,5 @@ export function useLichessAccount(options: UseLichessAccountOptions = {}) {
     setAutoSync: controller.setAutoSync,
     toggleAutoSync: controller.toggleAutoSync,
     syncRecentGames: controller.syncRecentGames,
-    clearError: controller.clearError,
   };
 }
