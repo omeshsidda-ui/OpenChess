@@ -686,10 +686,11 @@ export function MobilePlayOnlineLive({
 
   const copyLink = async (url: string) => {
     try {
-      await navigator.clipboard?.writeText(url);
+      if (!navigator.clipboard?.writeText) return;
+      await navigator.clipboard.writeText(url);
       setCopiedUrl(url);
     } catch {
-      setCopiedUrl(url);
+      /* Clipboard permission denied or unavailable; keep link visible for manual copy. */
     }
   };
 
@@ -970,7 +971,7 @@ export function MobilePlayOnlineLive({
           <div className="mobile-online-gameover-bar">
             <button
               type="button"
-              className="guided-secondary"
+              className={game.savedGame ? 'guided-secondary' : 'guided-primary'}
               onClick={() => {
                 game.leaveGame();
                 onBack();
@@ -978,13 +979,15 @@ export function MobilePlayOnlineLive({
             >
               New Game
             </button>
-            <button
-              type="button"
-              className="guided-primary"
-              onClick={game.reviewFinishedGame}
-            >
-              Review Game
-            </button>
+            {game.savedGame && (
+              <button
+                type="button"
+                className="guided-primary"
+                onClick={game.reviewFinishedGame}
+              >
+                Review Game
+              </button>
+            )}
           </div>
         ) : (
           <>
@@ -1086,16 +1089,19 @@ export function MobilePlayOnlineLive({
               <span>{game.blackPlayer?.name ?? 'Black'}</span>
             </div>
             <div className="mobile-play-modal-actions">
-              <button
-                type="button"
-                className="review-game"
-                onClick={game.reviewFinishedGame}
-              >
-                Review Game
-              </button>
+              {game.savedGame && (
+                <button
+                  type="button"
+                  className="review-game"
+                  onClick={game.reviewFinishedGame}
+                >
+                  Review Game
+                </button>
+              )}
               <div className="mobile-play-modal-secondary">
                 <button
                   type="button"
+                  className={game.savedGame ? undefined : 'review-game'}
                   onClick={() => {
                     game.leaveGame();
                     onBack();

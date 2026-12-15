@@ -737,6 +737,14 @@ async function playOnlineMobile(browser, base) {
 
       // Decline draw offer, flip board, verify 0 px shift
       await button('Decline').tap();
+      if (viewport.width === 390) {
+        await page.waitForFunction(
+          () => !document.querySelector('.mobile-online-float-alert'),
+          undefined,
+          { timeout: 5000 },
+        );
+        await page.screenshot({ path: `${out}/mobile-play-online-live-clean-dark.png` });
+      }
       await button('Flip').tap();
       await page.locator('.guided[data-flipped="true"]').waitFor();
       await checkFixed('after flip');

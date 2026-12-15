@@ -1219,6 +1219,10 @@
   gap: 8px;
 }
 
+.mobile-online-gameover-bar:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
 .guided .mobile-online-gameover-bar button {
   height: 46px;
   border-radius: 12px;

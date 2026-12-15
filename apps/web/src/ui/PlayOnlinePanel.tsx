@@ -120,10 +120,11 @@ export function PlayOnlineSetup({
 
   const copyLink = async (url: string) => {
     try {
-      await navigator.clipboard?.writeText(url);
+      if (!navigator.clipboard?.writeText) return;
+      await navigator.clipboard.writeText(url);
       setCopiedUrl(url);
     } catch {
-      setCopiedUrl(url);
+      /* Clipboard permission denied or unavailable; keep link visible for manual copy. */
     }
   };
 
@@ -670,17 +671,19 @@ export function PlayOnlineLive({
           </div>
           <h2>{game.outcome.message}</h2>
           <div className="play-outcome-actions">
-            <button
-              type="button"
-              className="desktop-primary"
-              onClick={game.reviewFinishedGame}
-            >
-              Review Game
-            </button>
+            {game.savedGame && (
+              <button
+                type="button"
+                className="desktop-primary"
+                onClick={game.reviewFinishedGame}
+              >
+                Review Game
+              </button>
+            )}
             <div className="play-outcome-row">
               <button
                 type="button"
-                className="desktop-secondary"
+                className={game.savedGame ? 'desktop-secondary' : 'desktop-primary'}
                 onClick={game.leaveGame}
               >
                 New Game
@@ -981,17 +984,19 @@ export function DesktopPlayOnlineView({
                   <span>{game.blackPlayer?.name ?? 'Black'}</span>
                 </div>
                 <div className="play-online-modal-actions">
-                  <button
-                    type="button"
-                    className="desktop-primary"
-                    onClick={game.reviewFinishedGame}
-                  >
-                    Review Game
-                  </button>
+                  {game.savedGame && (
+                    <button
+                      type="button"
+                      className="desktop-primary"
+                      onClick={game.reviewFinishedGame}
+                    >
+                      Review Game
+                    </button>
+                  )}
                   <div className="play-online-modal-secondary">
                     <button
                       type="button"
-                      className="desktop-secondary"
+                      className={game.savedGame ? 'desktop-secondary' : 'desktop-primary'}
                       onClick={game.leaveGame}
                     >
                       New Game
