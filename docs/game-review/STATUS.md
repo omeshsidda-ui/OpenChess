@@ -51,7 +51,7 @@ The [shared board](../../apps/web/src/ui/ReviewBoard.tsx) uses react-chessboard 
 
 The [mobile suite](../../tests/browser/mobile.cjs) compares the entire board rectangle at 375 × 667 and 390 × 844 across navigation, perspective, coaching, retry, sheets and Back. Additional checks covered 320 × 568 and 667 × 375 light mode, 1.e4 from Black’s side and a reconstructed 5.Bd2. The deployed app retained a 390px square through retry, replay, Back and flip. [Library checks](../../tests/browser/library.cjs) cover settings, imports, resume, history and deletion.
 
-On 12 December the documentation refresh rendered 12 mobile states from the production bundle with fictional history and provider fixtures. See the [screen gallery](../design/README.md#current-mobile-interface). Earlier measurements and release history remain in the [previous handoff](https://github.com/omeshsidda-ui/OpenChess/blob/024b8ac9105b99a6028391a5a30ccbee6a1f5bfd/docs/game-review/STATUS.md) and [session log](../../SESSION_LOG.md).
+On 12 December the documentation refresh rendered 12 mobile states from the production bundle with fictional history and provider fixtures. See the [screen gallery](../design/README.md#current-mobile-interface). Earlier measurements and release history remain in the [previous handoff](https://github.com/omeshsidda-ui/OpenChess/blob/024b8ac9105b99a6028391a5a30ccbee6a1f5bfd/docs/game-review/STATUS.md) and [archived session log](../archive/SESSION_LOG.md).
 
 ## Device and comparator checks still open
 

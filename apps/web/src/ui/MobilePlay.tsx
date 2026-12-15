@@ -13,9 +13,10 @@ import {
   BotClock,
   usePlayBoardInteraction,
   type BotGameControl,
-} from './PlayBotsSetup';
+} from './playBoardShared';
 import { PromotionOverlay } from './PromotionOverlay';
 import { ReviewBoard } from './ReviewBoard';
+import './play-bots.css';
 import './mobile-guided.css';
 
 export function MobilePlayLive({

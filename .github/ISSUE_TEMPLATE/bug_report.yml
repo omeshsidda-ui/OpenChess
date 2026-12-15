@@ -1,0 +1,35 @@
+name: Bug Report
+description: Report a bug in OpenChess (UI, board geometry, play modes, imports, or build)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly and concisely.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can maintainers reproduce the issue?
+      placeholder: |
+        1. Open OpenChess (Home / Play Bots / Puzzles / Game Review)
+        2. Click '...'
+        3. Observe '...'
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & viewport
+      description: e.g., Chrome 131 desktop 1280×720, iOS Safari 390×844, etc.
+      placeholder: Chrome Desktop 1280×720
+  - type: textarea
+    id: pgn
+    attributes:
+      label: Sample PGN / FEN (optional)
+      description: Paste any PGN or FEN needed to reproduce (avoid private/personal data if unwanted).
+      render: text

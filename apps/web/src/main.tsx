@@ -1,4 +1,5 @@
 import './ui/design-tokens.css';
+import './ui/base-board.css';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { readStorageItem } from './safeStorage';

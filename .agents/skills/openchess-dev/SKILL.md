@@ -20,6 +20,7 @@ Execute OpenChess tasks end-to-end without dropping verification, context update
 - Reuse existing OSS packages, CC0 data, shared UI components (`apps/web/src/ui/`), and CSS tokens (`design-tokens.css`) before adding new code.
 - Keep UI-only passes out of working logic hooks/packages (`packages/*`, `useAnalysis.ts`, `useBotGame.ts`, `usePuzzles.ts`), and split large feature + UI redesigns into separate passes (or parallel subagents for independent assets).
 - Preserve OpenChess invariants: **GPL-3.0-only** compliance (prior MIT notices intact), `/OpenChess/` deployment-relative paths (`import.meta.env.BASE_URL`), worker cancellation, free/account-free local Game Review, and fixed mobile board geometry.
+- Keep `.github/workflows/*.yml` untouched unless `workflow` OAuth scope is granted; wire new CI checks through `package.json` scripts instead.
 - *Done when:* the requested scope is implemented cleanly with `previews/` and unrelated files untouched.
 
 ## 3. Verify Locally

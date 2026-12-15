@@ -10,7 +10,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { loadOpeningIndex, type OpeningIndex } from '../bots';
-import { usePlayBoardInteraction } from './PlayBotsSetup';
+import { usePlayBoardInteraction } from './playBoardShared';
 import { ReviewBoard } from './ReviewBoard';
 
 type OpeningDirectoryEntry = {
@@ -385,5 +385,20 @@ export function OpeningsPanel({
         </button>
       </div>
     </div>
+  );
+}
+
+export function MobileOpeningsView({
+  onExploreLine,
+}: {
+  onExploreLine: (pgn: string, ply: number) => void;
+}) {
+  const state = useOpeningsExplorer();
+  return (
+    <OpeningsPanel
+      state={state}
+      variant="mobile"
+      onExploreLine={onExploreLine}
+    />
   );
 }

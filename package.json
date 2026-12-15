@@ -3,10 +3,17 @@
   "private": true,
   "license": "GPL-3.0-only",
   "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=11"
+  },
   "scripts": {
     "dev": "pnpm --filter @openchess/web dev",
     "build": "pnpm --filter @openchess/web build",
-    "typecheck": "tsc --noEmit",
+    "lint": "oxlint -c .oxlintrc.json --deny-warnings apps packages scripts tests",
+    "format": "prettier --write",
+    "format:check": "prettier --check",
+    "typecheck": "tsc --noEmit && pnpm lint",
     "test": "vitest run",
     "check:licenses": "node scripts/licenses.mjs",
     "test:browser": "node tests/browser/smoke.cjs",
@@ -14,7 +21,9 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "oxlint": "^1.98.0",
     "playwright-core": "1.58.2",
+    "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "vitest": "^4.1.0"
   }

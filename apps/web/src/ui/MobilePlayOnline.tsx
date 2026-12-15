@@ -30,7 +30,7 @@ import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton'
 import { CoachAvatar } from './Coach';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from './Piece';
-import { BotClock } from './PlayBotsSetup';
+import { BotClock } from './playBoardShared';
 import {
   CLASSICAL_POOLS,
   FEATURED_POOLS,

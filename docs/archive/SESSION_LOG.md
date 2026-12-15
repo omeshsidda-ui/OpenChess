@@ -1,4 +1,7 @@
-# OpenChess session log
+# OpenChess session log (Archived)
+
+> [!NOTE]
+> Historical session log covering `2026-12-11` through `2026-12-13`. Superseded by [PROGRESS.md](../../PROGRESS.md). Some entries below reflect earlier pre-GPL-3.0-only milestones.
 
 ## 2026-12-11 · Replayable Game Review coaching
 

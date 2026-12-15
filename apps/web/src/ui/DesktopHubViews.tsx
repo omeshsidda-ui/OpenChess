@@ -1,17 +1,47 @@
-import { useMemo, type RefObject } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  type RefObject,
+} from 'react';
 import { Chess } from 'chess.js';
 import { ArrowLeft, Clock, History, Settings } from 'lucide-react';
 import type { PuzzlesControl } from '../usePuzzles';
 import { puzzleBackView } from '../usePuzzles';
 import { BoardSoundsButton, type BoardSoundsControl } from './BoardSoundsButton';
 import { ComingSoonCard } from './ComingSoonCard';
-import { OpeningsPanel, type OpeningsExplorerState } from './OpeningsExplorer';
+import {
+  useOpeningsExplorer,
+  type OpeningsExplorerState,
+} from './OpeningsExplorer';
 import { Piece } from './Piece';
-import { PuzzleBrowseView, PuzzleHistoryView, PuzzleThemesView } from './PuzzleBrowse';
-import { PuzzlePathView } from './PuzzlePath';
-import { DesktopPuzzlesWorkspace } from './PuzzlesPanel';
 import { ReviewBoard } from './ReviewBoard';
 import { PLAY_HUB_MODES, type ComingSoonFeatureId } from './navConfig';
+import './library-shared.css';
+import './play-bots.css';
+import './lichess-online.css';
+
+const OpeningsPanel = lazy(() =>
+  import('./OpeningsExplorer').then((m) => ({ default: m.OpeningsPanel })),
+);
+const PuzzleBrowseView = lazy(() =>
+  import('./PuzzleBrowse').then((m) => ({ default: m.PuzzleBrowseView })),
+);
+const PuzzleHistoryView = lazy(() =>
+  import('./PuzzleBrowse').then((m) => ({ default: m.PuzzleHistoryView })),
+);
+const PuzzleThemesView = lazy(() =>
+  import('./PuzzleBrowse').then((m) => ({ default: m.PuzzleThemesView })),
+);
+const PuzzlePathView = lazy(() =>
+  import('./PuzzlePath').then((m) => ({ default: m.PuzzlePathView })),
+);
+const DesktopPuzzlesWorkspace = lazy(() =>
+  import('./PuzzlesPanel').then((m) => ({
+    default: m.DesktopPuzzlesWorkspace,
+  })),
+);
 
 export function DesktopComingSoonView({
   featureId,
@@ -61,36 +91,52 @@ export function DesktopPuzzlesRouter({
 }) {
   if (puzzles.view === 'solve') {
     return (
-      <DesktopPuzzlesWorkspace
-        puzzles={puzzles}
-        boardSounds={boardSounds}
-        theme={theme}
-        reviewTitleRef={reviewTitleRef}
-        onBack={() => {
-          puzzles.stopStormClock();
-          puzzles.setView(puzzleBackView(puzzles.mode));
-        }}
-        onOpenSettings={onOpenSettings}
-        onExplorePosition={onExplorePosition}
-      />
+      <Suspense fallback={null}>
+        <DesktopPuzzlesWorkspace
+          puzzles={puzzles}
+          boardSounds={boardSounds}
+          theme={theme}
+          reviewTitleRef={reviewTitleRef}
+          onBack={() => {
+            puzzles.stopStormClock();
+            puzzles.setView(puzzleBackView(puzzles.mode));
+          }}
+          onOpenSettings={onOpenSettings}
+          onExplorePosition={onExplorePosition}
+        />
+      </Suspense>
     );
   }
   if (puzzles.view === 'browse') {
-    return <PuzzleBrowseView puzzles={puzzles} theme={theme} variant="desktop" />;
+    return (
+      <Suspense fallback={null}>
+        <PuzzleBrowseView puzzles={puzzles} theme={theme} variant="desktop" />
+      </Suspense>
+    );
   }
   if (puzzles.view === 'themes') {
-    return <PuzzleThemesView puzzles={puzzles} theme={theme} variant="desktop" />;
+    return (
+      <Suspense fallback={null}>
+        <PuzzleThemesView puzzles={puzzles} theme={theme} variant="desktop" />
+      </Suspense>
+    );
   }
   if (puzzles.view === 'history') {
-    return <PuzzleHistoryView puzzles={puzzles} theme={theme} variant="desktop" />;
+    return (
+      <Suspense fallback={null}>
+        <PuzzleHistoryView puzzles={puzzles} theme={theme} variant="desktop" />
+      </Suspense>
+    );
   }
   return (
-    <PuzzlePathView
-      puzzles={puzzles}
-      theme={theme}
-      variant="desktop"
-      onBack={onBack}
-    />
+    <Suspense fallback={null}>
+      <PuzzlePathView
+        puzzles={puzzles}
+        theme={theme}
+        variant="desktop"
+        onBack={onBack}
+      />
+    </Suspense>
   );
 }
 
@@ -209,20 +255,29 @@ export function DesktopPlayHubView({
 }
 
 export function DesktopOpeningsView({
-  openings,
+  openings: externalOpenings,
   boardSounds,
   reviewTitleRef,
+  onRegisterFlip,
   onBack,
   onOpenSettings,
   onExploreLine,
 }: {
-  openings: OpeningsExplorerState;
+  openings?: OpeningsExplorerState;
   boardSounds?: BoardSoundsControl;
   reviewTitleRef: RefObject<HTMLHeadingElement | null>;
+  onRegisterFlip?: (flip: (() => void) | null) => void;
   onBack: () => void;
   onOpenSettings: () => void;
   onExploreLine: (pgn: string, ply: number) => void;
 }) {
+  const localOpenings = useOpeningsExplorer();
+  const openings = externalOpenings ?? localOpenings;
+  useEffect(() => {
+    if (!onRegisterFlip) return;
+    onRegisterFlip(() => openings.setFlipped(!openings.flipped));
+    return () => onRegisterFlip(null);
+  }, [onRegisterFlip, openings]);
   return (
     <main className="desktop-workspace">
       <section className="board-column" aria-label="Chess board">
@@ -280,11 +335,13 @@ export function DesktopOpeningsView({
           </button>
         </header>
         <div className="desktop-play-card-body desktop-openings-card-body">
-          <OpeningsPanel
-            state={openings}
-            variant="desktop"
-            onExploreLine={onExploreLine}
-          />
+          <Suspense fallback={null}>
+            <OpeningsPanel
+              state={openings}
+              variant="desktop"
+              onExploreLine={onExploreLine}
+            />
+          </Suspense>
         </div>
       </section>
     </main>

@@ -73,7 +73,7 @@ module.exports = async function recentGames(browser, base, mobile) {
     await rows.first().click();
     if (mobile) {
       await button('Start review').click();
-      await page.locator('[data-flipped=true]').waitFor();
+      await page.locator('.guided[data-flipped=true]').waitFor();
       await page.goBack();
       await button('Start review').waitFor();
       await page.goBack();
