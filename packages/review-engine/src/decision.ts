@@ -3,7 +3,7 @@ import type { CandidateEvidence, LineScore } from '@openchess/engine-uci';
 import type { ReviewNode, ReviewReport } from './index';
 import type { Phase } from './phases';
 import { replayLine } from './coaching';
-import { winPercent } from './grading';
+import { missedConversion, winPercent } from './grading';
 import { PIECE_VALUES } from './pieces';
 
 function inspect(fen: string, side: Color, line: LineScore, depth: number) {
@@ -85,7 +85,10 @@ export function decisionEvidence(
   )
     return;
   const best = inspect(before.fen, mover, data.best, depth);
-  const played = inspect(before.fen, mover, data.played, depth);
+  const played =
+    data.played === data.best
+      ? best
+      : inspect(before.fen, mover, data.played, depth);
   const runnerUp =
     data.runnerUp && inspect(before.fen, mover, data.runnerUp, depth);
   if (
@@ -134,59 +137,125 @@ export function decisionEvidence(
   };
 }
 
-// The loss ranking alone never selects a successful save. Reserve up to two
-// extra roots for good moves facing a concrete threat or a possible sacrifice.
-// These are search priorities only, never classification criteria.
+// Filter geometrical threats through legal captures and recaptures. A
+// pinned defender cannot turn a real offer into an ordinary exchange.
+function offerCost(move: Move, reply: Move, parent: Chess) {
+  if (!reply.captured || reply.captured === 'p' || reply.promotion) return 0;
+  if (reply.to !== move.to && parent.isAttacked(reply.to, reply.color))
+    return 0;
+  const cost =
+    PIECE_VALUES[reply.captured] -
+    (move.captured ? PIECE_VALUES[move.captured] : 0);
+  if (cost < 2) return 0;
+  const accepted = new Chess(reply.after);
+  if (
+    accepted.isAttacked(reply.to, move.color) &&
+    accepted
+      .moves({ verbose: true })
+      .some(
+        (m) =>
+          m.to === reply.to &&
+          m.captured &&
+          cost -
+            PIECE_VALUES[m.captured] -
+            (m.promotion ? PIECE_VALUES[m.promotion] - 1 : 0) <
+            2,
+      )
+  )
+    return 0;
+  return cost;
+}
+
+// Spend the extra search on real offers, including quiet moves whose
+// compensation is beyond the sweep horizon. This is not a grading rule.
+export function refinementPlan(
+  nodes: readonly ReviewNode[],
+  report: ReviewReport,
+) {
+  const offers: { root: number; priority: number }[] = [];
+  const evasions: number[] = [];
+  const swings: { root: number; priority: number }[] = [];
+  for (let i = 1; i < nodes.length; i++) {
+    const node = nodes[i],
+      grade = report.moves[node.id];
+    if (
+      !node.uci ||
+      !grade ||
+      grade.label === 'book' ||
+      grade.forced ||
+      grade.loss == null
+    )
+      continue;
+    const root = i - 1;
+    const next = report.moves[nodes[i + 1]?.id];
+    const previous = report.moves[nodes[root].id];
+    if (grade.loss >= 7) {
+      // An error immediately handed back needs both parent searches.
+      const adjacent = Math.max(previous?.loss ?? 0, next?.loss ?? 0);
+      swings.push({ root, priority: grade.loss + Math.min(20, adjacent) });
+    }
+    if (
+      (grade.loss > 15 && !node.san?.endsWith('+')) ||
+      node.san?.endsWith('#')
+    )
+      continue;
+    if (grade.label === 'best' && nodes[root].san?.endsWith('+'))
+      evasions.push(root);
+    const board = new Chess(node.fen);
+    const target = node.uci.slice(2, 4) as Square;
+    const exposed = board
+      .board()
+      .some((row) =>
+        row.some(
+          (piece) =>
+            piece &&
+            piece.color !== board.turn() &&
+            PIECE_VALUES[piece.type] >= (piece.square === target ? 3 : 5) &&
+            board.isAttacked(piece.square, board.turn()),
+        ),
+      );
+    if (!exposed || board.isGameOver()) continue;
+    const parent = new Chess(nodes[root].fen);
+    const move = parent
+      .moves({ square: node.uci.slice(0, 2) as Square, verbose: true })
+      .find((m) => m.lan === node.uci && m.after === node.fen);
+    if (!move || move.promotion) continue;
+    const costs = board
+      .moves({ verbose: true })
+      .map((reply) => offerCost(move, reply, parent))
+      .filter(Boolean);
+    if (costs.length)
+      offers.push({
+        root,
+        priority: Math.max(...costs) + costs.length + (board.inCheck() ? 2 : 0),
+      });
+  }
+  const sacrifices = new Set(
+    offers
+      .sort((a, b) => b.priority - a.priority)
+      .slice(0, 2)
+      .map((o) => o.root),
+  );
+  const roots = new Set(sacrifices);
+  const ranked = swings.sort((a, b) => b.priority - a.priority);
+  for (const { root } of ranked.slice(0, 8)) roots.add(root);
+  for (const { root } of ranked.slice(0, 4)) {
+    if (
+      roots.size < 10 &&
+      root + 2 < nodes.length &&
+      !report.moves[nodes[root + 2].id]?.forced
+    )
+      roots.add(root + 1);
+  }
+  for (const root of evasions.slice(0, 2)) if (roots.size < 10) roots.add(root);
+  return { roots, sacrifices };
+}
+
 export function refinementRoots(
   nodes: readonly ReviewNode[],
   report: ReviewReport,
 ) {
-  const roots = new Set<number>();
-  for (const id of report.turningPoints.slice(0, 4)) {
-    const i = nodes.findIndex((node) => node.id === id);
-    if (i > 0) {
-      roots.add(i - 1);
-      roots.add(i);
-    }
-  }
-  const checkingOffers: number[] = [],
-    offers: number[] = [],
-    evasions: number[] = [];
-  for (let i = 1; i < nodes.length; i++) {
-    const move = nodes[i];
-    if (
-      roots.has(i - 1) ||
-      report.moves[move.id]?.label !== 'best' ||
-      !move.uci
-    )
-      continue;
-    const board = new Chess(move.fen);
-    if (board.isGameOver()) continue;
-    const target = move.uci.slice(2, 4) as Square;
-    const piece = board.get(target);
-    const highValueExposed = board
-      .board()
-      .some((row) =>
-        row.some(
-          (p) =>
-            p &&
-            p.color !== board.turn() &&
-            PIECE_VALUES[p.type] >= 5 &&
-            board.isAttacked(p.square, board.turn()),
-        ),
-      );
-    if (
-      highValueExposed ||
-      (piece &&
-        PIECE_VALUES[piece.type] >= 3 &&
-        board.isAttacked(target, board.turn()))
-    )
-      (board.isCheck() ? checkingOffers : offers).push(i - 1);
-    else if (nodes[i - 1].san?.endsWith('+')) evasions.push(i - 1);
-  }
-  for (const root of [...checkingOffers, ...offers, ...evasions].slice(0, 2))
-    roots.add(root);
-  return roots;
+  return refinementPlan(nodes, report).roots;
 }
 
 // Scores are oriented to the decision maker. These are conservative OpenChess
@@ -222,7 +291,7 @@ export function specialGrade(
   if (!prev || !second || d.book || d.legalMoves < 2) return;
   const side = d.mover,
     played = d.played.line.pv[0];
-  for (const line of [prev.best, prev.played, prev.runnerUp])
+  for (const line of new Set([prev.best, prev.played, prev.runnerUp]))
     if (!inspect(d.parentFen, side, line, depth - 1)) return;
   if (prev.played.pv[0] !== played || prev.best.pv[0] === prev.runnerUp.pv[0])
     return;
@@ -283,52 +352,83 @@ export function specialGrade(
     )
   )
     return { label: 'best' };
-  if (prev.best.pv[0] !== d.best.line.pv[0]) return;
-  // A previous error must have *created* the chance. Convert the earlier
-  // White score at the call site, before comparing the same player's odds.
   const opportunity =
     (opponentLoss ?? 0) >= 10 &&
-    passes.every(
-      (p) =>
-        beforeOpponent == null ||
-        (value(p.best, side) >= 180
-          ? beforeOpponent < winPercent(180)
-          : beforeOpponent <= winPercent(-180)),
-    );
-
-  if (played !== d.best.line.pv[0]) {
-    if (
-      opportunity &&
-      passes.every(
-        (p) =>
-          (value(p.best, side) >= 180 &&
-            value(p.played, side) <= 50 &&
-            value(p.played, side) > -180) ||
-          (value(p.best, side) >= -50 &&
-            value(p.best, side) <= 50 &&
-            value(p.played, side) <= -180),
-      )
-    )
-      return { label: 'miss' };
-    return;
-  }
+    (beforeOpponent == null || beforeOpponent < winPercent(180));
+  // The specific winning move may change between depths. What matters
+  // for a Miss is that both searches find a win and neither sees the
+  // played move losing. Also recognize a decisive win reduced to equality.
   if (
-    !passes.every(
-      (p) =>
-        value(p.best, side) === value(p.played, side) &&
-        value(p.best, side) >= -50 &&
-        value(p.runnerUp, side) < value(p.best, side),
-    )
+    played !== d.best.line.pv[0] &&
+    (depth >= 9 || prev.best.pv[0] === d.best.line.pv[0]) &&
+    passes.every((p) => {
+      const best = value(p.best, side),
+        actual = value(p.played, side);
+      return missedConversion(
+        winPercent(best),
+        winPercent(actual),
+        opponentLoss,
+        beforeOpponent,
+      );
+    })
   )
-    return;
-  if (d.best.line.mate !== null && data.alternativeMate !== null) return;
+    return { label: 'miss' };
+
+  const parent = new Chess(d.parentFen);
   const board = new Chess(d.parentFen);
   const move = board.move(played);
   if (move.san.endsWith('#') || move.promotion || board.isGameOver()) return;
-  // Second place bounds every other move, including every safe alternative.
-  // If even this bound is winning we abstain from awarding a sacrifice.
+
+  // Two deep searches that both accept a real offer test compensation
+  // directly against the strongest reply. A four-ply material audit can
+  // easily stop in the middle of a king hunt or a pawn race.
+  if (
+    data.backend === 'stockfish' &&
+    depth >= 9 &&
+    passes.every(
+      (p) =>
+        p.best.pv[0] === played &&
+        value(p.played, side) >= 75 &&
+        value(p.runnerUp, side) < Math.max(180, value(p.played, side) - 30) &&
+        p.played.pv[1] === d.played.reply,
+    ) &&
+    (d.played.line.mate === null || data.alternativeMate === null)
+  ) {
+    const take = board
+      .moves({ verbose: true })
+      .find((m) => m.lan === d.played.reply);
+    if (
+      take &&
+      offerCost(move, take, parent) &&
+      (d.played.line.mate !== null ||
+        (d.played.line.pv.length >= 5 && !d.played.material.recovered))
+    )
+      return { label: 'brilliant', acceptance: d.played.line };
+  }
+
+  const stableLeader = passes.every(
+    (p) =>
+      p.best.pv[0] === played &&
+      value(p.best, side) >= -50 &&
+      value(p.runnerUp, side) < value(p.best, side),
+  );
+  if (d.played.line.mate !== null && data.alternativeMate !== null) return;
+  const clearChoice =
+    stableLeader && passes.every((p) => value(p.runnerUp, side) < 180);
+  // Already winning alternatives require stronger tactical evidence:
+  // multiple distinct ways of accepting the offer that lead to mate.
+  const nearBestWin =
+    data.backend === 'stockfish' &&
+    depth >= 9 &&
+    passes.every(
+      (p) =>
+        value(p.played, side) >= 300 &&
+        winPercent(value(p.best, side)) - winPercent(value(p.played, side)) <=
+          3,
+    );
   const audit = data.defenses;
-  if (audit && passes.every((p) => value(p.runnerUp, side) < 180)) {
+  if (audit && (clearChoice || nearBestWin)) {
+    const mates: LineScore[] = [];
     const replies = board.moves({ verbose: true });
     if (audit.count !== replies.length) return;
     const missing = new Set(replies.map(defenseGroup));
@@ -351,34 +451,8 @@ export function specialGrade(
         (!decline || value(line, side) < value(decline, side))
       )
         decline = line;
-      if (!reply.captured || reply.captured === 'p' || reply.promotion)
-        continue;
-      if (
-        reply.to !== move.to &&
-        new Chess(d.parentFen).isAttacked(reply.to, board.turn())
-      )
-        continue;
-      const cost =
-        PIECE_VALUES[reply.captured] -
-        (move.captured ? PIECE_VALUES[move.captured] : 0);
-      // A PV may choose a stronger continuation instead of taking a
-      // piece straight back. Check the legal recaptures independently.
-      if (cost < 2) continue;
-      const accepted = new Chess(reply.after);
-      if (
-        accepted
-          .moves({ verbose: true })
-          .some(
-            (m) =>
-              m.to === reply.to &&
-              m.captured &&
-              cost -
-                PIECE_VALUES[m.captured] -
-                (m.promotion ? PIECE_VALUES[m.promotion] - 1 : 0) <
-                2,
-          )
-      )
-        continue;
+      if (!offerCost(move, reply, parent)) continue;
+      if (line.mate !== null) mates.push(line);
       // Require a sustained deficit or a forced mate, never a simple trade.
       if (
         line.mate !== null ||
@@ -392,10 +466,16 @@ export function specialGrade(
           acceptance = line;
       }
     }
-    if (acceptance && missing.size === 0)
+    if (missing.size) return;
+    if (nearBestWin && mates.length >= 2) {
+      const shortest = mates.sort((a, b) => a.pv.length - b.pv.length)[0];
+      return { label: 'brilliant', acceptance: shortest };
+    }
+    if (clearChoice && acceptance)
       return { label: 'brilliant', acceptance, decline };
   }
   if (
+    !stableLeader ||
     move.captured ||
     // A queen retreat compared only to leaving the queen en prise is
     // weak evidence of a difficult save.

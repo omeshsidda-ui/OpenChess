@@ -2,7 +2,7 @@ import { readReviewStrength, reviewBudgets } from '@/shared/lib/reviewStrength';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { MoveNode } from '@openchess/core';
 import { createEngine, type PositionEval } from '@openchess/engine-uci';
-import { reviewGame, refinementRoots } from '@openchess/review-engine';
+import { reviewGame, refinementPlan } from '@openchess/review-engine';
 import { fetchCloudEvaluation } from '@/shared/data/cloud-eval';
 import {
   isOnlineGameActive,
@@ -36,7 +36,21 @@ export function mergeEvaluation(
 ): PositionEval {
   if (!previous || (previous.cp === null && previous.mate === null))
     return result;
-  if (local && (previous.depth <= result.depth || !previous.pv.length))
+  // MultiPV completes fewer plies than a single-PV sweep. Prefer a
+  // substantial, complete local pair over a marginally deeper estimate.
+  // Never downgrade a mate to cp or replace a provider's score this way.
+  const verified =
+    result.candidates?.backend === 'stockfish' &&
+    result.candidates.previous &&
+    result.depth >= 9 &&
+    result.depth + 3 >= previous.depth &&
+    (previous.mate === null ||
+      (result.mate !== null &&
+        Math.sign(result.mate) === Math.sign(previous.mate)));
+  if (
+    local &&
+    (verified || previous.depth <= result.depth || !previous.pv.length)
+  )
     return result;
   const supplement = !previous.pv.length && result.pv.length;
   const candidates = result.candidates;
@@ -182,7 +196,12 @@ export function createAnalysisController(
         (a, b) => Math.abs(a.position - index) - Math.abs(b.position - index),
       );
 
-    async function evaluate(position: number, refine = false) {
+    async function evaluate(
+      position: number,
+      refine = false,
+      budgetMs: number = budget.sweep,
+    ) {
+      if (signal.aborted || isLocked()) return;
       const node = nodes[position];
       const existing = results[node.id];
       const compareMove = refine
@@ -202,8 +221,8 @@ export function createAnalysisController(
       engine ??= makeEngine();
       const result = await engine.evaluate(node.fen, {
         signal,
-        depth: 18,
-        budgetMs: refine ? budget.refine : budget.sweep,
+        depth: 20,
+        budgetMs,
         compareMove,
         startFen: nodes[0].fen,
         moves,
@@ -259,7 +278,7 @@ export function createAnalysisController(
         }
       }
       const report = reviewGame(nodes, results, book);
-      const critical = refinementRoots(nodes, report);
+      const { roots: critical, sacrifices } = refinementPlan(nodes, report);
       if (critical.size) {
         emit({
           evaluations: { ...results },
@@ -269,7 +288,14 @@ export function createAnalysisController(
       }
       let refined = 0;
       for (const position of critical) {
-        await evaluate(position, true);
+        // Search the opponent's strongest defense first. Stockfish reuses
+        // the hash table when it subsequently ranks the parent moves.
+        if (sacrifices.has(position)) {
+          const defenseMs = Math.floor(budget.offer * 0.45);
+          await evaluate(position + 1, false, defenseMs);
+          if (signal.aborted) return;
+          await evaluate(position, true, budget.offer - defenseMs);
+        } else await evaluate(position, true, budget.refine);
         if (signal.aborted) return;
         emit({ progress: 0.8 + (0.2 * ++refined) / critical.size });
       }

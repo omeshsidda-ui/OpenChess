@@ -110,15 +110,26 @@ export class Stockfish {
       this.worker.postMessage('setoption name Skill Level value ' + targetSkill);
       this.skill = targetSkill;
     }
-    const search = async (count: number, ms: number, restrict?: string[]) => {
+    const search = async (
+      count: number,
+      ms: number,
+      restrict?: string[],
+      limit = depth,
+    ) => {
       this.worker.postMessage('setoption name MultiPV value ' + count);
       this.worker.postMessage(position);
       const iterations = new Map<number, LineScore[]>();
       let first: LineScore | undefined;
       let bestMove: string | undefined;
       const filter = restrict ? ' searchmoves ' + restrict.join(' ') : '';
+      // Bound work as well as latency for full-strength analysis. Fast
+      // devices finish early and are less sensitive to scheduling jitter.
+      const nodes =
+        depth === 20 && !useLimit && targetSkill === 20 && !recommendation
+          ? ' nodes ' + Math.floor(ms * 500)
+          : '';
       await this.command(
-        'go depth ' + depth + ' movetime ' + ms + filter,
+        'go depth ' + limit + ' movetime ' + ms + nodes + filter,
         (text) => {
           if (text.startsWith('bestmove ')) {
             const token = text.split(/\s+/)[1];
@@ -151,7 +162,7 @@ export class Stockfish {
       played ? Math.ceil(budget * 0.65) : budget,
     );
     const main = mainResult.iterations;
-    const depths = [...main.keys()].reverse();
+    const depths = [...main.keys()].sort((a, b) => b - a);
     const best = main.get(depths[0])?.[0];
     const strengthLimited = useLimit || targetSkill < 20;
     if (!best && (!strengthLimited || !mainResult.bestMove))
@@ -180,6 +191,9 @@ export class Stockfish {
           missing.length,
           Math.max(1, Math.floor(budget * 0.35)),
           missing,
+          // No score beyond the deepest unrestricted iteration can be
+          // paired. Return that time to the caller or the defense audit.
+          depths[0],
         )
       : undefined;
     const extra = extraResult?.iterations;

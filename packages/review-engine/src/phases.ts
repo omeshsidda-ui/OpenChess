@@ -5,7 +5,58 @@ export type Phase = 'Opening' | 'Middlegame' | 'Endgame';
 export type PhaseScore = { phase: Phase; white: number[]; black: number[] };
 
 export function moveAccuracy(loss: number) {
-  return 100 * Math.exp(-loss / 20);
+  if (loss <= 0) return 100;
+  return Math.max(0, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669);
+}
+
+// Public methodology: https://lichess.org/page/accuracy. Use the same
+// rolling White win probabilities for both sides. Book and forced plies
+// supply context but do not earn accuracy. Reset the window across gaps.
+export function gameAccuracy(
+  nodes: readonly ReviewNode[],
+  moves: Record<string, MoveReview>,
+  scores: readonly (number | null)[],
+) {
+  const width = Math.max(2, Math.min(8, Math.round((nodes.length - 1) / 10)));
+  function sideAccuracy(turn: string) {
+    let weighted = 0,
+      weights = 0,
+      reciprocal = 0,
+      count = 0;
+    let start = 0;
+    for (let i = 1; i < nodes.length; i++) {
+      if (scores[i - 1] === null) start = i;
+      const move = moves[nodes[i].id];
+      if (
+        move.loss === null ||
+        move.label === 'book' ||
+        move.forced ||
+        nodes[i - 1].fen.split(' ')[1] !== turn
+      )
+        continue;
+      const window = scores
+        .slice(Math.max(start, i + 1 - width), i + 1)
+        .filter((x) => x !== null);
+      const mean =
+        window.reduce((sum, x) => sum + x, 0) / Math.max(1, window.length);
+      const variance =
+        window.reduce((sum, x) => sum + (x - mean) ** 2, 0) /
+        Math.max(1, window.length);
+      // Give quiet moves nonzero weight and bound the effect of a single swing.
+      const weight = Math.max(0.5, Math.min(12, Math.sqrt(variance)));
+      const accuracy = moveAccuracy(move.loss);
+      weights += weight;
+      weighted += accuracy * weight;
+      // Regularize the reciprocal by one percentage point. Near zero,
+      // tiny search differences would otherwise dominate an entire game.
+      reciprocal += 1 / (accuracy + 1);
+      count++;
+    }
+    return count
+      ? average([weighted / weights, Math.max(0, count / reciprocal - 1)])
+      : null;
+  }
+  return { white: sideAccuracy('w'), black: sideAccuracy('b') };
 }
 
 export function average(values: readonly number[]) {

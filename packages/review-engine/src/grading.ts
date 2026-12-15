@@ -21,9 +21,38 @@ export function decisionGrade(
   remaining: number | null,
 ) {
   const grade = ordinaryGrade(loss, best);
+  // Near the boundary distinguish conceding a small edge with an
+  // equal game from crossing into a clearly lost position.
+  if (grade === 'mistake' && remaining !== null) {
+    if (
+      loss >= 12 &&
+      remaining <= winPercent(-180) &&
+      (loss >= 15 || loss + remaining >= winPercent(-100))
+    )
+      return 'blunder';
+    if (loss < 12 && remaining >= winPercent(-50)) return 'inaccuracy';
+  }
   return grade === 'blunder' &&
     remaining !== null &&
     remaining >= winPercent(180)
     ? 'mistake'
     : grade;
+}
+
+// A missed conversion leaves the mover in the game. Require an error
+// that created the edge, or a decisive win given back to equality.
+export function missedConversion(
+  best: number,
+  played: number,
+  opponentLoss: number | null | undefined,
+  earlier: number | null | undefined,
+) {
+  const opportunity =
+    (opponentLoss ?? 0) >= 10 && (earlier == null || earlier < winPercent(180));
+  return (
+    played > winPercent(-180) &&
+    played <= winPercent(50) &&
+    ((opportunity && best >= winPercent(130)) ||
+      (best >= winPercent(300) && played >= winPercent(-50)))
+  );
 }

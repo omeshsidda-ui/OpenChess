@@ -113,3 +113,24 @@ it('rejects malformed loss samples', () => {
   for (const invalid of [NaN, Infinity, -1, 101])
     expect(gameRating(tags, { w: [...low, invalid], b: high })).toBeUndefined();
 });
+
+it('weighs a large swing more heavily than quiet moves and bounds extreme losses', () => {
+  const nodes = fixture('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6');
+  const report = reviewGame(nodes, {
+    0: score(0),
+    1: score(0),
+    2: score(0),
+    3: score(0),
+    4: score(0),
+    5: score(-500),
+    6: score(-500),
+  });
+  expect(report.accuracy.black).toBe(100);
+  expect(report.accuracy.white).toBeLessThan(report.phases[0].white.accuracy!);
+  expect(report.accuracy.white).toBeGreaterThan(0);
+  const extreme = reviewGame(nodes.slice(0, 2), {
+    0: score(10000),
+    1: score(-10000),
+  });
+  expect(extreme.accuracy).toEqual({ white: 0, black: null });
+});

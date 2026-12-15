@@ -713,3 +713,60 @@ it('rejects a supposed sacrifice if the PV ignores a legal equal recapture', () 
   );
   expect(gradeDirect(position, main[0], data, 0)).toBeUndefined();
 });
+
+it('distinguishes a new winning chance from an actual reversal for Black', () => {
+  const nodes = buildNodes(new Chess().fen(), ['e2e4', 'e7e5']);
+  const best = line(['c7c5', 'g1f3'], -160, 12);
+  function grade(cp: number) {
+    const played = line(['e7e5', 'g1f3'], cp, 12);
+    const candidates = makeEvidence(
+      nodes[1].fen,
+      best,
+      played,
+      line(['e7e6', 'g1f3'], -20, 12),
+      {
+        best: { ...best, depth: 11 },
+        played: { ...played, depth: 11 },
+        runnerUp: line(['e7e6', 'g1f3'], -20, 11),
+      },
+    );
+    return reviewGame(
+      nodes,
+      {
+        0: line(['d2d4'], 30, 12),
+        1: { ...best, candidates },
+        2: line(['g1f3'], cp, 12),
+      },
+      new Set(),
+      {},
+    ).moves['2'];
+  }
+  expect(grade(40)).toMatchObject({
+    label: 'miss',
+    coach: expect.stringContaining('After e4, c5'),
+  });
+  expect(grade(270).label).toBe('blunder');
+});
+
+it('trusts a fully replayed mating sacrifice over a shallow material deficit', () => {
+  const fen = 'rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9';
+  const pv = ['d3d8', 'e8d8', 'd2g5', 'd8e8', 'd1d8'];
+  const best = line(pv, null, 12, 3);
+  const data = makeEvidence(
+    fen,
+    best,
+    best,
+    line(['d2f4'], -250, 12),
+    {
+      best: { ...best, depth: 11 },
+      played: { ...best, depth: 11 },
+      runnerUp: line(['d2f4'], -270, 11),
+    },
+    { count: 1, lines: [line(pv.slice(0, 4), -600, 4)] },
+  );
+  data.backend = 'stockfish';
+  data.alternativeMate = null;
+  expect(gradeDirect(fen, pv[0], data)).toBe('brilliant');
+  data.alternativeMate = 'd2f4';
+  expect(gradeDirect(fen, pv[0], data)).toBeUndefined();
+});

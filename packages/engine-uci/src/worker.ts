@@ -329,12 +329,14 @@ self.onmessage = async (
         if (
           kernel &&
           played &&
-          evidence?.best.pv[0] === played &&
+          evidence &&
+          (evidence.best.pv[0] === played ||
+            evidence.runnerUp?.pv[0] === played) &&
           evidence.runnerUp &&
           performance.now() < deadline
         ) {
           kernel.prepare(chess.fen(), prior);
-          if (evidence.best.mate !== null && evidence.best.pv.length > 1)
+          if (evidence.played.mate !== null && evidence.played.pv.length > 1)
             evidence.alternativeMate = kernel.otherMate(played);
           if (!evidence.alternativeMate && performance.now() < deadline) {
             const audit = auditReplies(

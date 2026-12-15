@@ -142,6 +142,7 @@ export function tacticalSkills(line: LineReplay): SkillEvidence[] {
       .moves({ verbose: true })
       .some(
         (reply) =>
+          reply.san.endsWith('#') ||
           (reply.captured && reply.to === move.to) ||
           material(reply) >= move.capturedValue,
       )
@@ -175,6 +176,7 @@ export function reviewedSkills(
     nodes[0]?.fen.split(' ').slice(0, 4).join(' ') === originalPosition;
   const touched = new Set<Square>();
   const moments: SkillMoment[] = [];
+  const credited = new Set<string>();
   for (let i = 1; i < nodes.length; i++) {
     const node = nodes[i],
       parent = nodes[i - 1];
@@ -229,11 +231,29 @@ export function reviewedSkills(
         });
       }
     }
+    const decision = `${fen.slice(0, 4).join(' ')} ${node.uci}`;
     for (const item of evidence) {
+      // Taking back a piece in an equal (or losing) exchange is not
+      // spotting a hanging piece. Check what was just taken on that square.
+      if (
+        item.skill === 'hanging' &&
+        i >= 2 &&
+        parent.uci?.slice(2, 4) === move.to
+      ) {
+        const lost = new Chess(nodes[i - 2].fen).get(move.to);
+        if (
+          lost?.color === mover &&
+          PIECE_VALUES[lost.type] >= move.capturedValue
+        )
+          continue;
+      }
+      const key = decision + ' ' + item.skill;
+      if (credited.has(key)) continue;
+      credited.add(key);
       moments.push({
         ...item,
         nodeId: node.id,
-        decision: `${fen.slice(0, 4).join(' ')} ${node.uci}`,
+        decision,
         notation: `${fen[5]}${mover === 'w' ? '.' : '…'} ${move.san}`,
         side: mover,
       });

@@ -167,3 +167,13 @@ it('applies Skill Level and UCI_LimitStrength options and honors weakened bestmo
   expect(commands).toContain('setoption name Skill Level value 20');
   expect(full.pv[0]).toBe('e2e4');
 });
+
+it('bounds full-strength analysis and stops the comparison at the last shared depth', async () => {
+  const { commands, run } = await setup();
+  const result = await run({ depth: 20, compareMove: 'a2a3' });
+  expect(commands.filter((text) => text.startsWith('go '))).toEqual([
+    'go depth 20 movetime 65 nodes 32500',
+    'go depth 5 movetime 35 nodes 17500 searchmoves a2a3',
+  ]);
+  expect(result.comparison?.depth).toBe(result.depth);
+});

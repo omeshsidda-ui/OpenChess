@@ -196,6 +196,7 @@ function describeReplyCheck(
  * relying strictly on verified legal PV replays and board state.
  */
 export function buildLossCoaching(params: {
+  missedAfter?: string;
   phase?: Phase;
   beforeFen: string;
   afterFen: string;
@@ -247,6 +248,16 @@ export function buildLossCoaching(params: {
     return line.events[0].checkmate
       ? `${line.events[0].san} was checkmate in one.`
       : `Look for ${line.events[0].san}. In this line, ${line.events.at(-1)!.san} delivers checkmate.`;
+  }
+
+  if (params.missedAfter && line) {
+    const [first, answer, follow] = line.events;
+    const idea = tacticalIdea(line);
+    const opening = `After ${params.missedAfter}, ${first.san} was the chance to press the advantage.`;
+    if (idea) return `${opening} ${idea.split('. ')[0].replace(/\.$/, '')}.`;
+    if (answer && follow)
+      return `${opening} If ${answer.san}, follow up with ${follow.san}.`;
+    return opening;
   }
 
   // 2. A tactic in the recommended line, without assuming a forced gain.
