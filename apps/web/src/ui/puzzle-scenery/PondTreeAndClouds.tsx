@@ -1,12 +1,12 @@
 import type { PuzzleTier } from '../../puzzles';
 
-export const ISO_STEP_X = 45;
-export const ISO_STEP_Y = 39;
-export const ISO_TILE_W = ISO_STEP_X * 2; // 90
-export const ISO_TILE_H = ISO_STEP_Y * 2; // 78
-export const CANVAS_HEIGHT = 1600;
-export const PATH_ORIGIN_Y = 1430;
-export const SVG_WIDTH = 900;
+export const ISO_STEP_X = 52;
+export const ISO_STEP_Y = 46;
+export const ISO_TILE_W = ISO_STEP_X * 2; // 104
+export const ISO_TILE_H = ISO_STEP_Y * 2; // 92
+export const CANVAS_HEIGHT = 1835;
+export const PATH_ORIGIN_Y = 1720;
+export const SVG_WIDTH = 960;
 
 export interface PathCoord {
   lvl: number;
@@ -190,7 +190,7 @@ export function getGroundPalette(
 // Tier boundary line parallel to Lv 17..20 along the diamond grid edge
 function borderYAt(x: number): number {
   const xLv20 = -1 * ISO_STEP_X;
-  const yLv20 = PATH_ORIGIN_Y - 19 * ISO_STEP_Y; // 689
+  const yLv20 = PATH_ORIGIN_Y - 19 * ISO_STEP_Y; // 846
   return yLv20 - ISO_TILE_H + ((x - xLv20) * ISO_STEP_Y) / ISO_STEP_X;
 }
 
@@ -218,6 +218,7 @@ export function IsometricGroundSvg({
       viewBox={`${-halfW} 0 ${SVG_WIDTH} ${CANVAS_HEIGHT}`}
       width={SVG_WIDTH}
       height={CANVAS_HEIGHT}
+      style={{ width: SVG_WIDTH, height: CANVAS_HEIGHT }}
       aria-hidden="true"
     >
       <defs>
@@ -923,10 +924,11 @@ export function PuzzlePathCloudsSvg() {
       viewBox={`${-halfW} 0 ${SVG_WIDTH} ${CANVAS_HEIGHT}`}
       width={SVG_WIDTH}
       height={CANVAS_HEIGHT}
+      style={{ width: SVG_WIDTH, height: CANVAS_HEIGHT }}
       aria-hidden="true"
     >
       <defs>
-        {/* Soft atmospheric horizon mist gradient across the top Stone preview zone (y = 0..680) */}
+        {/* Soft atmospheric horizon mist gradient across the top Stone preview zone (y = 0..800) */}
         <linearGradient
           id="oc-clouds-horizon-mist"
           x1="0"
@@ -954,45 +956,45 @@ export function PuzzlePathCloudsSvg() {
         </linearGradient>
       </defs>
 
-      {/* Atmospheric horizon mist across the top Stone preview zone (y = 0..680) */}
+      {/* Atmospheric horizon mist across the top Stone preview zone (y = 0..800) */}
       <rect
         x={-halfW}
         y={0}
         width={SVG_WIDTH}
-        height={680}
+        height={800}
         fill="url(#oc-clouds-horizon-mist)"
       />
       <rect
         x={-halfW}
         y={0}
-        width={260}
-        height={640}
+        width={280}
+        height={760}
         fill="url(#oc-clouds-side-mist-l)"
       />
       <rect
-        x={halfW - 260}
+        x={halfW - 280}
         y={0}
-        width={260}
-        height={640}
+        width={280}
+        height={760}
         fill="url(#oc-clouds-side-mist-r)"
       />
 
       {/* Upper sky billowing cloud banks above locked Stone tiles 10..12 */}
-      <CloudBank x={-138} y={96} scaleX={1.24} scaleY={1.08} opacity={0.97} />
-      <CloudBank x={144} y={102} scaleX={1.24} scaleY={1.06} flip opacity={0.97} />
-      <CloudBank x={-6} y={42} scaleX={1.1} scaleY={0.86} opacity={0.92} />
+      <CloudBank x={-148} y={136} scaleX={1.24} scaleY={1.08} opacity={0.97} />
+      <CloudBank x={152} y={142} scaleX={1.24} scaleY={1.06} flip opacity={0.97} />
+      <CloudBank x={-6} y={64} scaleX={1.12} scaleY={0.88} opacity={0.92} />
 
       {/* Left-edge billowing cloud banks framing the central corridor */}
-      <CloudBank x={-168} y={248} scaleX={1.22} scaleY={1.12} opacity={0.96} />
-      <CloudBank x={-152} y={386} scaleX={1.08} scaleY={0.96} flip opacity={0.94} />
-      <CloudBank x={-174} y={518} scaleX={1.14} scaleY={1.0} opacity={0.95} />
-      <CloudBank x={-136} y={608} scaleX={0.88} scaleY={0.78} flip opacity={0.88} />
+      <CloudBank x={-180} y={292} scaleX={1.22} scaleY={1.12} opacity={0.96} />
+      <CloudBank x={-162} y={448} scaleX={1.08} scaleY={0.96} flip opacity={0.94} />
+      <CloudBank x={-190} y={598} scaleX={1.14} scaleY={1.0} opacity={0.95} />
+      <CloudBank x={-155} y={718} scaleX={0.88} scaleY={0.78} flip opacity={0.88} />
 
       {/* Right-edge billowing cloud banks framing the central corridor */}
-      <CloudBank x={172} y={232} scaleX={1.2} scaleY={1.1} flip opacity={0.96} />
-      <CloudBank x={156} y={394} scaleX={1.12} scaleY={0.98} opacity={0.94} />
-      <CloudBank x={174} y={536} scaleX={1.12} scaleY={1.0} flip opacity={0.94} />
-      <CloudBank x={142} y={634} scaleX={0.84} scaleY={0.74} opacity={0.84} />
+      <CloudBank x={182} y={274} scaleX={1.2} scaleY={1.1} flip opacity={0.96} />
+      <CloudBank x={188} y={422} scaleX={1.12} scaleY={0.98} opacity={0.94} />
+      <CloudBank x={165} y={564} scaleX={1.12} scaleY={1.0} flip opacity={0.94} />
+      <CloudBank x={176} y={692} scaleX={0.84} scaleY={0.74} opacity={0.84} />
     </svg>
   );
 }

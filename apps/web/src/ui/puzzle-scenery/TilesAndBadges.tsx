@@ -99,13 +99,13 @@ export const TILE_ACCENTS: Record<PuzzleTier['id'], TileAccentPalette> = {
 };
 
 const TILE_TOP_PATH =
-  'M 36.8 9.2 Q 40 7.2 43.2 9.2 L 72.2 26.2 Q 75.2 28 72.2 29.8 L 43.2 46.8 Q 40 48.8 36.8 46.8 L 7.8 29.8 Q 4.8 28 7.8 26.2 Z';
+  'M 26.0 10.8 Q 40 2.4 54.0 10.8 L 67.2 18.6 Q 81.2 27.0 67.2 35.4 L 54.0 43.2 Q 40 51.6 26.0 43.2 L 12.8 35.4 Q -1.2 27.0 12.8 18.6 Z';
 
 const TILE_GLOW_PATH =
-  'M 36.4 7.3 Q 40 5.1 43.6 7.3 L 74.2 25.3 Q 77.6 27.6 74.2 30.2 L 43.6 48.4 Q 40 50.6 36.4 48.4 L 5.8 30.2 Q 2.4 27.6 5.8 25.3 Z';
+  'M 24.9 9.1 Q 40 -0.1 55.1 9.1 L 69.4 17.8 Q 84.5 27.0 69.4 36.2 L 55.1 44.9 Q 40 54.1 24.9 44.9 L 10.6 36.2 Q -4.5 27.0 10.6 17.8 Z';
 
 const TILE_SHADOW_PATH =
-  'M 36.4 21.8 Q 40 19.6 43.6 21.8 L 74.4 39.8 Q 77.6 41.8 74.4 43.8 L 43.6 62.2 Q 40 64.4 36.4 62.2 L 5.6 43.8 Q 2.4 41.8 5.6 39.8 Z';
+  'M 25.0 23.1 Q 40 14.0 55.0 23.1 L 69.2 31.7 Q 84.2 40.8 69.2 49.9 L 55.0 58.5 Q 40 67.6 25.0 58.5 L 10.8 49.9 Q -4.2 40.8 10.8 31.7 Z';
 
 // Isometric diamond wood-slice stump (or carved stone block for Stone/Silver)
 export function IsometricTileSvg({
@@ -139,8 +139,8 @@ export function IsometricTileSvg({
     <svg
       className="puzzle-stone-svg"
       viewBox="0 0 80 68"
-      width="74"
-      height="63"
+      width="88"
+      height="76"
       aria-hidden="true"
     >
       <defs>
@@ -174,27 +174,35 @@ export function IsometricTileSvg({
             d={TILE_GLOW_PATH}
             fill="none"
             stroke="#d9ff7a"
-            strokeWidth="5.6"
-            opacity="0.3"
+            strokeWidth="4.6"
+            opacity="0.32"
           />
           <path
             d={TILE_GLOW_PATH}
             fill="none"
             stroke="#d9ff7a"
-            strokeWidth="2.5"
+            strokeWidth="2.4"
             opacity="0.95"
           />
         </g>
       )}
 
-      {/* 3D extruded bark / stone side skirt */}
+      {/* 3D extruded bark / stone side skirt (12px chunky drop) */}
       <path
-        d="M 5.8 28.2 L 5.8 38.8 Q 5.8 40.4 7.8 41.6 L 36.8 58.6 Q 38.4 59.6 40 59.7 L 40 48.3 L 7.8 29.8 Q 6.1 28.9 5.8 28.2 Z"
+        d="M 5.8 27.0 L 5.8 39.0 Q 5.8 43.2 12.8 47.4 L 26.0 55.2 Q 33.0 59.4 40.15 59.4 L 40.15 47.1 Q 33.0 47.4 26.0 43.2 L 12.8 35.4 Q 5.8 31.2 5.8 27.0 Z"
         fill={`url(#${uid}-barkL)`}
       />
       <path
-        d="M 40 48.3 L 72.2 29.8 Q 73.9 28.9 74.2 28.2 L 74.2 38.8 Q 74.2 40.4 72.2 41.6 L 43.2 58.6 Q 41.6 59.6 40 59.7 Z"
+        d="M 40.0 47.1 Q 47.0 47.4 54.0 43.2 L 67.2 35.4 Q 74.2 31.2 74.2 27.0 L 74.2 39.0 Q 74.2 43.2 67.2 47.4 L 54.0 55.2 Q 47.0 59.4 40.0 59.4 Z"
         fill={`url(#${uid}-barkR)`}
+      />
+      <path
+        d="M 5.8 39.0 Q 5.8 43.2 12.8 47.4 L 26.0 55.2 Q 33.0 59.4 40.0 59.4 Q 47.0 59.4 54.0 55.2 L 67.2 47.4 Q 74.2 43.2 74.2 39.0"
+        fill="none"
+        stroke={pal.barkDark}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.85"
       />
 
       {/* Skirt texture: organic curved bark grooves OR crisp stone bevel notches */}
@@ -202,62 +210,79 @@ export function IsometricTileSvg({
         <g fill="none" strokeLinecap="round">
           {/* Upper collar highlight where cut wood overhangs bark */}
           <path
-            d="M 7.2 30.8 L 38.5 49.2"
+            d="M 7.8 30.4 Q 9.8 33.0 12.6 34.7 L 28.4 44.1 Q 33.8 47.2 38.6 47.5"
             stroke="rgba(255, 224, 172, 0.24)"
             strokeWidth="1.2"
           />
           <path
-            d="M 41.5 49.2 L 72.6 30.8"
+            d="M 41.4 47.5 Q 46.2 47.2 51.6 44.1 L 67.4 34.7 Q 70.2 33.0 72.2 30.4"
             stroke="rgba(255, 210, 150, 0.1)"
             strokeWidth="1.1"
           />
           {/* Organic curved bark grooves on sunlit left face */}
           <path
-            d="M 11.4 33.4 Q 10.6 37.8 11.6 41.8"
+            d="M 9.2 33.0 Q 8.4 37.6 9.4 42.2"
             stroke={pal.barkDark}
-            strokeWidth="1.5"
-            opacity="0.72"
-          />
-          <path
-            d="M 18.8 37.6 Q 19.6 42.2 18.4 46.2"
-            stroke={pal.barkDark}
-            strokeWidth="1.6"
-            opacity="0.76"
-          />
-          <path
-            d="M 20.4 38.6 Q 21.1 42.4 20.2 45.8"
-            stroke="rgba(255, 216, 166, 0.16)"
-            strokeWidth="1"
-          />
-          <path
-            d="M 27.2 42.6 Q 26.4 47.0 27.6 51.2"
-            stroke={pal.barkDark}
-            strokeWidth="1.5"
+            strokeWidth="1.7"
             opacity="0.74"
           />
           <path
-            d="M 34.4 46.8 Q 35.1 51.4 34.0 55.4"
+            d="M 15.6 37.4 Q 16.5 42.2 15.3 47.0"
             stroke={pal.barkDark}
-            strokeWidth="1.5"
+            strokeWidth="1.8"
+            opacity="0.78"
+          />
+          <path
+            d="M 17.4 38.4 Q 18.1 42.4 17.1 46.4"
+            stroke="rgba(255, 216, 166, 0.18)"
+            strokeWidth="1.1"
+          />
+          <path
+            d="M 22.8 41.8 Q 21.9 46.6 23.1 51.4"
+            stroke={pal.barkDark}
+            strokeWidth="1.75"
+            opacity="0.76"
+          />
+          <path
+            d="M 30.2 46.0 Q 31.1 50.8 29.8 55.4"
+            stroke={pal.barkDark}
+            strokeWidth="1.75"
+            opacity="0.76"
+          />
+          <path
+            d="M 32.0 46.8 Q 32.7 51.0 31.8 55.0"
+            stroke="rgba(255, 216, 166, 0.15)"
+            strokeWidth="1.05"
+          />
+          <path
+            d="M 36.4 48.1 Q 35.6 52.8 36.6 57.5"
+            stroke={pal.barkDark}
+            strokeWidth="1.65"
             opacity="0.72"
           />
           {/* Deep bark fissures on shaded right face */}
           <path
-            d="M 47.6 45.8 Q 48.4 50.2 47.2 54.4"
+            d="M 45.4 47.8 Q 46.3 52.5 45.1 57.2"
             stroke="#1f0e04"
-            strokeWidth="1.5"
-            opacity="0.72"
-          />
-          <path
-            d="M 55.8 40.8 Q 54.9 45.2 56.0 49.2"
-            stroke="#1f0e04"
-            strokeWidth="1.5"
+            strokeWidth="1.75"
             opacity="0.74"
           />
           <path
-            d="M 64.6 35.6 Q 65.4 39.8 64.2 44.0"
+            d="M 53.6 44.0 Q 52.7 48.7 53.9 53.4"
             stroke="#1f0e04"
-            strokeWidth="1.4"
+            strokeWidth="1.75"
+            opacity="0.76"
+          />
+          <path
+            d="M 61.6 39.2 Q 62.5 43.9 61.3 48.6"
+            stroke="#1f0e04"
+            strokeWidth="1.7"
+            opacity="0.74"
+          />
+          <path
+            d="M 69.2 34.2 Q 68.4 38.7 69.4 43.2"
+            stroke="#1f0e04"
+            strokeWidth="1.6"
             opacity="0.7"
           />
         </g>
@@ -265,32 +290,32 @@ export function IsometricTileSvg({
         <g fill="none" strokeLinecap="round">
           {/* Crisp stone corner chamfers & chiseled skirt facets */}
           <path
-            d="M 7.2 30.8 L 38.8 49.2"
+            d="M 7.8 30.4 Q 9.8 33.0 12.6 34.7 L 28.4 44.1 Q 33.8 47.2 38.6 47.5"
             stroke="rgba(255, 255, 255, 0.28)"
             strokeWidth="1.2"
           />
           <path
-            d="M 41.2 49.2 L 72.8 30.8"
+            d="M 41.4 47.5 Q 46.2 47.2 51.6 44.1 L 67.4 34.7 Q 70.2 33.0 72.2 30.4"
             stroke="rgba(0, 0, 0, 0.22)"
             strokeWidth="1.2"
           />
           <path
-            d="M 18.2 37.4 L 18.2 45.4"
+            d="M 16.4 37.8 L 16.4 47.2"
             stroke="rgba(255, 255, 255, 0.16)"
             strokeWidth="1.2"
           />
           <path
-            d="M 29.4 44.0 L 29.4 51.8"
+            d="M 28.8 45.2 L 28.8 54.6"
             stroke="rgba(0, 0, 0, 0.2)"
             strokeWidth="1.2"
           />
           <path
-            d="M 52.6 42.8 L 52.6 50.6"
+            d="M 52.6 44.4 L 52.6 53.8"
             stroke="rgba(0, 0, 0, 0.34)"
             strokeWidth="1.3"
           />
           <path
-            d="M 63.2 36.6 L 63.2 44.0"
+            d="M 64.2 37.4 L 64.2 46.6"
             stroke="rgba(255, 255, 255, 0.12)"
             strokeWidth="1.1"
           />
@@ -307,7 +332,7 @@ export function IsometricTileSvg({
 
       {/* Top-edge specular highlight & subtle lower bevel */}
       <path
-        d="M 9.6 26.8 L 37.2 10.6 Q 40 8.9 42.8 10.6 L 70.4 26.8"
+        d="M 10.0 23.6 Q 11.2 21.6 13.0 20.6 L 28.6 11.3 Q 40 4.6 51.4 11.3 L 67.0 20.6 Q 68.8 21.6 70.0 23.6"
         fill="none"
         stroke={
           pal.isStoneLike
@@ -320,7 +345,7 @@ export function IsometricTileSvg({
         strokeLinecap="round"
       />
       <path
-        d="M 10.4 29.4 L 37.2 45.2 Q 40 46.8 42.8 45.2 L 69.6 29.4"
+        d="M 10.4 30.6 Q 11.6 32.4 13.2 33.4 L 28.8 42.7 Q 40 49.2 51.2 42.7 L 66.8 33.4 Q 68.4 32.4 69.6 30.6"
         fill="none"
         stroke="rgba(30, 14, 4, 0.14)"
         strokeWidth="1.1"
@@ -332,54 +357,54 @@ export function IsometricTileSvg({
         <g fill="none" stroke={ringColor} strokeLinecap="round">
           {/* Outer organic ring */}
           <path
-            d="M 40 12.2 C 50.5 12.4 64.2 20.2 65.4 27.6 C 66.5 34.4 51.8 43.2 40.4 43.6 C 29.2 43.9 14.8 35.6 14.4 28.2 C 14.0 21.0 28.6 12.0 40 12.2 Z"
-            strokeWidth="1.35"
-            opacity="0.72"
+            d="M 29.5 14.8 Q 40 8.4 50.6 14.9 L 60.5 20.8 Q 71.0 27.0 60.4 33.3 L 50.5 39.2 Q 40 45.6 29.4 39.1 L 19.6 33.2 Q 9.1 26.9 19.7 20.6 Z"
+            strokeWidth="1.75"
+            opacity={isDarkChecker ? 0.88 : 0.84}
           />
           {/* Middle organic ring */}
           <path
-            d="M 40.3 17.4 C 48.2 17.6 56.6 22.8 57.1 27.9 C 57.6 32.8 48.6 38.4 39.8 38.6 C 31.2 38.8 22.8 33.4 22.6 28.1 C 22.4 22.8 31.8 17.2 40.3 17.4 Z"
-            strokeWidth="1.2"
-            opacity="0.7"
+            d="M 32.6 18.7 Q 40 14.3 47.5 18.8 L 53.9 22.6 Q 61.2 27.0 53.8 31.4 L 47.4 35.3 Q 40 39.7 32.5 35.2 L 26.2 31.3 Q 18.8 27.0 26.3 22.5 Z"
+            strokeWidth="1.55"
+            opacity={isDarkChecker ? 0.84 : 0.8}
           />
           {/* Inner heartwood ring */}
           <path
-            d="M 40.2 22.3 C 44.8 22.4 49.4 25.0 49.6 28.0 C 49.8 30.8 44.9 33.6 40.0 33.7 C 35.2 33.8 30.6 31.0 30.5 28.0 C 30.4 25.1 35.4 22.2 40.2 22.3 Z"
-            strokeWidth="1.15"
-            opacity="0.68"
+            d="M 35.6 22.3 Q 40 19.7 44.4 22.3 L 47.8 24.4 Q 52.2 27.0 47.8 29.6 L 44.4 31.7 Q 40 34.3 35.6 31.7 L 32.2 29.6 Q 27.8 27.0 32.2 24.4 Z"
+            strokeWidth="1.4"
+            opacity={isDarkChecker ? 0.8 : 0.76}
           />
           {/* Pith core fleck */}
           <ellipse
-            cx="40.1"
-            cy="28"
-            rx="3.4"
-            ry="2.1"
-            strokeWidth="1"
-            opacity="0.52"
+            cx="40.0"
+            cy="27.0"
+            rx="3.8"
+            ry="2.3"
+            strokeWidth="1.25"
+            opacity={isDarkChecker ? 0.7 : 0.65}
           />
           {/* Tiny wood-grain checks & rim notch */}
           <path
-            d="M 58.6 35.4 Q 54.4 33.8 50.8 32.8"
-            strokeWidth="1.15"
+            d="M 59.8 36.2 Q 55.2 33.8 50.8 32.2"
+            strokeWidth="1.25"
             opacity="0.72"
           />
           <path
-            d="M 22.8 21.6 Q 26.4 23.0 29.0 24.3"
-            strokeWidth="1"
-            opacity="0.58"
+            d="M 21.8 19.6 Q 25.8 21.5 29.2 23.2"
+            strokeWidth="1.15"
+            opacity="0.62"
           />
           <path
-            d="M 60.2 36.2 Q 58.6 35.0 57.2 35.6"
+            d="M 61.6 36.9 Q 59.8 35.6 58.2 36.2"
             stroke={pal.barkDark}
-            strokeWidth="1.25"
-            opacity="0.65"
+            strokeWidth="1.35"
+            opacity="0.72"
           />
         </g>
       ) : (
         <g>
           {/* Bevelled inner stone slab border with subtle corner notches */}
           <path
-            d="M 37.6 12.6 L 42.4 12.6 L 65.2 26.2 L 65.2 29.8 L 42.4 43.4 L 37.6 43.4 L 14.8 29.8 L 14.8 26.2 Z"
+            d="M 29.6 12.6 Q 40 6.5 50.4 12.6 L 65.4 21.6 Q 74.0 27 65.4 32.4 L 50.4 41.4 Q 40 47.5 29.6 41.4 L 14.6 32.4 Q 6.0 27 14.6 21.6 Z"
             fill="none"
             stroke={ringColor}
             strokeWidth="1.05"
@@ -388,9 +413,9 @@ export function IsometricTileSvg({
           {/* Carved diagonal tile seams (dark groove + light bevel edge) */}
           <line
             x1="22.8"
-            y1="17.8"
+            y1="16.8"
             x2="57.2"
-            y2="38.2"
+            y2="37.2"
             stroke={ringColor}
             strokeWidth="1.3"
             strokeLinecap="round"
@@ -398,18 +423,18 @@ export function IsometricTileSvg({
           />
           <line
             x1="23.4"
-            y1="17.2"
+            y1="16.2"
             x2="57.8"
-            y2="37.6"
+            y2="36.6"
             stroke="rgba(255, 255, 255, 0.28)"
             strokeWidth="0.9"
             strokeLinecap="round"
           />
           <line
             x1="57.2"
-            y1="17.8"
+            y1="16.8"
             x2="22.8"
-            y2="38.2"
+            y2="37.2"
             stroke={ringColor}
             strokeWidth="1.3"
             strokeLinecap="round"
@@ -417,23 +442,23 @@ export function IsometricTileSvg({
           />
           <line
             x1="57.8"
-            y1="18.4"
+            y1="17.4"
             x2="23.4"
-            y2="38.8"
+            y2="37.8"
             stroke="rgba(255, 255, 255, 0.24)"
             strokeWidth="0.9"
             strokeLinecap="round"
           />
           {/* Subtle corner chip notches */}
           <path
-            d="M 38.6 10.6 L 40 12.2 L 41.4 10.6"
+            d="M 38.6 9.8 L 40 11.4 L 41.4 9.8"
             fill="none"
             stroke={ringColor}
             strokeWidth="1"
             opacity="0.6"
           />
           <path
-            d="M 11.4 26.4 L 13.6 28.0 L 11.4 29.6"
+            d="M 10.8 25.4 L 13.0 27.0 L 10.8 28.6"
             fill="none"
             stroke={ringColor}
             strokeWidth="1"
@@ -445,20 +470,20 @@ export function IsometricTileSvg({
             <g>
               {/* Lower-left moss cluster */}
               <g opacity="0.9">
-                <circle cx="19.6" cy="35.6" r="2.7" fill="#3d782b" />
-                <circle cx="22.8" cy="37.2" r="2.3" fill="#3d782b" />
-                <circle cx="25.6" cy="38.0" r="1.8" fill="#4b8c35" />
-                <circle cx="19.8" cy="35.0" r="2.0" fill="#5ca340" />
-                <circle cx="22.9" cy="36.6" r="1.7" fill="#6fb84e" />
-                <circle cx="20.2" cy="34.4" r="1.1" fill="#89cf61" />
+                <circle cx="19.6" cy="34.8" r="2.7" fill="#3d782b" />
+                <circle cx="22.8" cy="36.4" r="2.3" fill="#3d782b" />
+                <circle cx="25.6" cy="37.2" r="1.8" fill="#4b8c35" />
+                <circle cx="19.8" cy="34.2" r="2.0" fill="#5ca340" />
+                <circle cx="22.9" cy="35.8" r="1.7" fill="#6fb84e" />
+                <circle cx="20.2" cy="33.6" r="1.1" fill="#89cf61" />
               </g>
               {/* Upper-right moss cluster */}
               <g opacity="0.88">
-                <circle cx="56.8" cy="20.4" r="2.4" fill="#3d782b" />
-                <circle cx="59.4" cy="21.9" r="2.0" fill="#4b8c35" />
-                <circle cx="54.2" cy="19.4" r="1.6" fill="#5ca340" />
-                <circle cx="57.0" cy="19.8" r="1.6" fill="#6fb84e" />
-                <circle cx="59.2" cy="21.3" r="1.1" fill="#89cf61" />
+                <circle cx="56.8" cy="19.6" r="2.4" fill="#3d782b" />
+                <circle cx="59.4" cy="21.1" r="2.0" fill="#4b8c35" />
+                <circle cx="54.2" cy="18.6" r="1.6" fill="#5ca340" />
+                <circle cx="57.0" cy="19.0" r="1.6" fill="#6fb84e" />
+                <circle cx="59.2" cy="20.5" r="1.1" fill="#89cf61" />
               </g>
             </g>
           )}
@@ -480,7 +505,7 @@ export function TierBadge({
   level?: number;
   size?: 'sm' | 'md' | 'lg';
 }) {
-  const dim = size === 'sm' ? 28 : size === 'lg' ? 42 : 34;
+  const dim = size === 'sm' ? 32 : size === 'lg' ? 46 : 36;
   const uid = `oc-badge-${tier.id}`;
 
   return (

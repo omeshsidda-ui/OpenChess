@@ -75,7 +75,7 @@ export function PuzzlePathView({
     const nodeBottom = nodeTop + active.offsetHeight;
     const viewTop = scroller.scrollTop;
     const viewBottom = viewTop + scroller.clientHeight;
-    const offscreen = nodeTop < viewTop + 72 || nodeBottom > viewBottom - 88;
+    const offscreen = nodeBottom < viewTop + 68 || nodeTop > viewBottom - 62;
     setShowReturnBtn(offscreen);
   }, []);
 
@@ -83,8 +83,9 @@ export function PuzzlePathView({
     const node = activeNodeRef.current;
     const scroller = scrollRef.current;
     if (node && scroller) {
+      const focusRatio = variant === 'desktop' ? 0.72 : 0.78;
       const targetTop =
-        node.offsetTop - scroller.clientHeight * 0.62 + node.offsetHeight / 2;
+        node.offsetTop - scroller.clientHeight * focusRatio + node.offsetHeight / 2;
       scroller.scrollTop = Math.max(0, targetTop);
     } else if (node && typeof node.scrollIntoView === 'function') {
       node.scrollIntoView({
@@ -94,7 +95,7 @@ export function PuzzlePathView({
     }
     const id = requestAnimationFrame(updateReturnButton);
     return () => cancelAnimationFrame(id);
-  }, [level, tier.id, updateReturnButton]);
+  }, [level, tier.id, variant, updateReturnButton]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -109,8 +110,9 @@ export function PuzzlePathView({
     const node = activeNodeRef.current;
     const scroller = scrollRef.current;
     if (node && scroller) {
+      const focusRatio = variant === 'desktop' ? 0.72 : 0.78;
       const targetTop =
-        node.offsetTop - scroller.clientHeight * 0.62 + node.offsetHeight / 2;
+        node.offsetTop - scroller.clientHeight * focusRatio + node.offsetHeight / 2;
       scroller.scrollTo({
         top: Math.max(0, targetTop),
         behavior: 'smooth',
@@ -312,7 +314,7 @@ export function PuzzlePathView({
                         {isCurrent ? (
                           <span className="puzzle-stone-knight" aria-hidden="true">
                             <KnightIcon
-                              size={36}
+                              size={46}
                               className="puzzle-knight-img"
                             />
                           </span>

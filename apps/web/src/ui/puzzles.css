@@ -190,16 +190,16 @@
 }
 
 .puzzle-path-coach .coach-avatar {
-  width: 56px;
-  height: 64px;
+  width: 64px;
+  height: 72px;
   max-height: none;
   flex: none;
   filter: drop-shadow(0 3px 6px #0004);
 }
 
 .puzzle-path-coach:has(.coach-avatar):after {
-  bottom: 33px;
-  left: 63px;
+  bottom: 36px;
+  left: 71px;
   width: 13px;
   height: 16px;
   clip-path: polygon(100% 0, 100% 100%, 0 63%);
@@ -207,16 +207,21 @@
 }
 
 .puzzle-path-bubble {
-  flex: 0 1 auto;
-  max-width: min(360px, calc(100% - 68px));
+  flex: 1;
+  max-width: calc(100% - 76px);
   min-width: 0;
   align-self: center;
   border-radius: 14px;
   background: #ffffff;
   color: var(--puzzle-bubble-ink);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
-  padding: 10px 14px;
+  padding: 12px 15px;
   pointer-events: auto;
+}
+
+.puzzle-path-desktop .puzzle-path-bubble {
+  flex: 0 1 auto;
+  max-width: min(440px, calc(100% - 78px));
 }
 
 .puzzle-path-bubble p {
@@ -254,8 +259,6 @@
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 900px;
-  height: 1600px;
   pointer-events: none;
 }
 
@@ -268,8 +271,8 @@
   position: absolute;
   z-index: 3;
   transform: translate(-50%, -50%);
-  width: 74px;
-  height: 63px;
+  width: 88px;
+  height: 76px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -312,7 +315,7 @@
 }
 
 .puzzle-stone-num {
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 950;
   line-height: 1;
   color: #ffffff;
@@ -349,14 +352,14 @@
   display: grid;
   place-items: center;
   pointer-events: none;
-  transform: translateY(-9px);
-  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+  transform: translateY(-13px);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.58));
 }
 
 .puzzle-knight-img {
   display: block;
-  width: 34px;
-  height: 38px;
+  width: 46px;
+  height: 50px;
   object-fit: contain;
 }
 
@@ -365,8 +368,8 @@
   position: absolute;
   z-index: 2;
   transform: translate(-50%, -50%);
-  width: 74px;
-  height: 63px;
+  width: 88px;
+  height: 76px;
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -376,8 +379,8 @@
 .puzzle-next-stone-num {
   position: relative;
   z-index: 1;
-  transform: translateY(-4px);
-  font-size: 15px;
+  transform: translateY(-5px);
+  font-size: 17px;
   font-weight: 900;
   line-height: 1;
   color: rgba(44, 52, 58, 0.72);
