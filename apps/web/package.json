@@ -14,7 +14,7 @@
     "chess.js": "1.4.0",
     "dexie": "^4.2.1",
     "dexie-react-hooks": "^4.2.0",
-    "lucide-react": "^0.577.0",
+    "lucide-react": "^1.91.0",
     "react": "^19.2.0",
     "react-chessboard": "5.12.4",
     "react-dom": "^19.2.0"
