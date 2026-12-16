@@ -1,0 +1,113 @@
+.about-openchess {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.about-openchess p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.about-openchess h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.about-openchess-card {
+  border: 1px solid var(--line);
+  border-radius: var(--space-3);
+  background: var(--surface);
+}
+
+.about-openchess-creator {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--row-divider);
+}
+
+.about-openchess-creator strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 850;
+}
+
+.about-openchess .about-openchess-link,
+.desktop-about-openchess > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--control-radius);
+  color: var(--ink);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.about-openchess-link svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.about-openchess-link:hover,
+.desktop-about-openchess > summary:hover {
+  background: var(--tint);
+}
+
+.about-openchess-link:focus-visible,
+.desktop-about-openchess > summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.about-openchess .about-openchess-project > a + a {
+  border-top: 1px solid var(--row-divider);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.about-openchess .about-openchess-note {
+  font-size: 13px;
+}
+
+.desktop-about-openchess {
+  border: 1px solid var(--line);
+  border-radius: var(--space-3);
+  background: var(--surface);
+}
+
+.desktop-about-openchess > summary {
+  cursor: pointer;
+}
+
+.desktop-about-openchess > summary::-webkit-details-marker {
+  display: none;
+}
+
+.desktop-about-openchess[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.desktop-about-openchess .about-openchess {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.desktop-about-openchess .about-openchess-project {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.desktop-about-openchess .about-openchess-project > a:nth-child(2) {
+  border-top: 0;
+  border-radius: var(--control-radius);
+}
+
+.desktop-about-openchess .about-openchess-project > a:nth-child(even) {
+  border-left: 1px solid var(--row-divider);
+}

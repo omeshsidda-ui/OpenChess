@@ -73,7 +73,12 @@ if (output) {
     );
   }
   mkdirSync(output, { recursive: true });
-  for (const file of ['LICENSE', 'LICENSE-MIT', 'SOURCE.txt'])
+  for (const file of [
+    'LICENSE',
+    'LICENSE-MIT',
+    'SOURCE.txt',
+    'THIRD_PARTY_NOTICES.md',
+  ])
     writeFileSync(join(output, file), readFileSync(file));
 
   // Include exactly the project inputs for this build, even in a checkout
