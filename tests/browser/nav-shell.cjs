@@ -47,6 +47,20 @@ async function checkNavDesktop(browser, base) {
 
     await page.screenshot({ path: `${out}/desktop-home-1280x720.png` });
 
+    // Open directly so styles prefetched by Play cannot mask a clipped footer.
+    await page.getByRole('button', { name: /Browse Openings/ }).click();
+    const explore = button('Explore with Engine');
+    await explore.waitFor();
+    assert.ok(
+      await explore.evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      }),
+      'Openings keeps Explore with Engine visible above the fold',
+    );
+    await button('Back').click();
+    await page.getByRole('heading', { name: 'Home', exact: true }).waitFor();
+
     // Hover Play -> submenu opens with Play Bots, Play Online, Pass & Play, Game History
     await button('Play').hover();
     const playMenu = page.getByRole('menu', { name: 'Play menu' });
@@ -61,12 +75,16 @@ async function checkNavDesktop(browser, base) {
     await page.getByRole('heading', { name: 'Play Chess', exact: true }).waitFor();
     await page.getByRole('button', { name: /Play Bots/ }).waitFor();
     await page.getByRole('button', { name: /Play Online/ }).waitFor();
-    await page.getByRole('button', { name: /Pass & Play.*Coming Soon/ }).waitFor();
+    await page.getByRole('button', { name: /Pass & Play/ }).waitFor();
     await page.screenshot({ path: `${out}/desktop-play-hub-1280x720.png` });
+
+    await page.getByRole('button', { name: /Pass & Play/ }).click();
+    await button('Start Game').waitFor();
+    await button('Back').click();
 
     // Click Play Online -> live Play Online setup (signed-out Connect Lichess CTA)
     await page.getByRole('button', { name: /Play Online/ }).click();
-    await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Connect Lichess', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Connect Lichess', exact: true }).waitFor();
     await page.screenshot({ path: `${out}/desktop-play-online-signed-out-1280x720.png` });
 
@@ -133,12 +151,16 @@ async function checkNavMobile(browser, base) {
     await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
     await page.getByRole('button', { name: /Play Bots/ }).waitFor();
     await page.getByRole('button', { name: /Play Online/ }).waitFor();
-    await page.getByRole('button', { name: /Pass & Play.*Coming Soon/ }).waitFor();
+    await page.getByRole('button', { name: /Pass & Play/ }).waitFor();
     await page.screenshot({ path: `${out}/mobile-play-hub-390x844.png` });
+
+    await page.getByRole('button', { name: /Pass & Play/ }).tap();
+    await button('Start Game').waitFor();
+    await button('Go back').tap();
 
     // Tapping Play Online while signed out shows inline Connect Lichess gate with 5-tab bar
     await page.getByRole('button', { name: /Play Online/ }).tap();
-    await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Connect Lichess', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Connect Lichess', exact: true }).waitFor();
 
     // Puzzles tab -> Puzzle Path landing, then Solve Puzzles -> live fixed-board Puzzles screen

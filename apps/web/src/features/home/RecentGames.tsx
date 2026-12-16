@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ChevronRight, RefreshCw, Timer, Zap } from 'lucide-react';
+import { RefreshCw, Timer, Zap } from 'lucide-react';
 import type { ImportedGame, Provider } from '@/shared/data';
+import { pgnHeader } from '@/shared/data/imports';
 import { playerColor, type RecentGames } from './useRecentGames';
 import './recent-games.css';
 
@@ -76,7 +77,7 @@ export function RecentList({
             <button aria-expanded={manage} onClick={() => setManage(!manage)}>
               {manage ? 'Done' : 'Manage'}
             </button>
-            <button aria-label="Refresh games" onClick={recent.refresh}>
+            <button aria-label="Refresh games" onClick={() => recent.refresh()}>
               <RefreshCw size={18} />
             </button>
           </>
@@ -136,7 +137,7 @@ export function RecentList({
           {feeds.map(
             (feed) =>
               messages[feed.source] && (
-                <p role="status" key={feed.source}>
+                <p className={messages[feed.source] === 'Refreshing…' ? 'recent-refreshing' : undefined} role="status" key={feed.source}>
                   {names[feed.source]} · {messages[feed.source]}
                 </p>
               ),
@@ -155,13 +156,14 @@ export function RecentList({
             {entries.map(({ game, username, source }) => {
               const color = playerColor(game, username);
               const opponent = color === 'white' ? game.black : game.white;
-              const result = !color
-                ? game.result
-                : game.result === '1/2-1/2'
-                  ? 'Draw'
-                  : (game.result === '1-0') === (color === 'white')
-                    ? 'Win'
-                    : 'Loss';
+              const whiteRating = pgnHeader(game.pgn, 'WhiteElo');
+              const blackRating = pgnHeader(game.pgn, 'BlackElo');
+              const opponentRating = color === 'white' ? blackRating : whiteRating;
+              const result = game.result === '1/2-1/2'
+                ? 'Draw'
+                : color && (game.result === '1-0' || game.result === '0-1')
+                  ? (game.result === '1-0') === (color === 'white') ? 'Win' : 'Loss'
+                  : game.result === '*' ? '—' : game.result;
               const stored = saved.find((item) => item.id === game.id);
               const accuracy = color && stored?.accuracy?.[color];
               const TcIcon = isFastTimeControl(game.timeControl) ? Zap : Timer;
@@ -191,7 +193,6 @@ export function RecentList({
                         <TcIcon size={15} aria-hidden="true" />
                         <span>{tcLabel || names[source]}</span>
                       </span>
-                      <b data-result={result}>{result}</b>
                       <span className="recent-players">
                         <span
                           className={`recent-player-line${color === 'white' ? ' is-self' : ''}`}
@@ -200,7 +201,7 @@ export function RecentList({
                             className="recent-sq is-white"
                             aria-hidden="true"
                           />
-                          <strong>{game.white}</strong>
+                          <strong>{game.white}{whiteRating && ` (${whiteRating})`}</strong>
                         </span>
                         <span
                           className={`recent-player-line${color === 'black' ? ' is-self' : ''}`}
@@ -209,9 +210,10 @@ export function RecentList({
                             className="recent-sq is-black"
                             aria-hidden="true"
                           />
-                          <strong>{game.black}</strong>
+                          <strong>{game.black}{blackRating && ` (${blackRating})`}</strong>
                         </span>
                       </span>
+                      <b data-result={result}>{result}</b>
                       <span className="recent-acc-col">
                         {accuracy != null ? (
                           <strong className="recent-acc">
@@ -230,11 +232,11 @@ export function RecentList({
                     </>
                   ) : (
                     <>
-                      <b data-result={result}>{result}</b>
+                      <b className="recent-outcome" data-result={result}>{result}</b>
                       <span>
                         <strong>
                           {color
-                            ? 'vs ' + opponent
+                            ? 'vs ' + opponent + (opponentRating ? ` (${opponentRating})` : '')
                             : game.white + ' vs ' + game.black}
                         </strong>
                         <small>
@@ -259,7 +261,7 @@ export function RecentList({
                       {accuracy != null && (
                         <small>{accuracy.toFixed(1)}%</small>
                       )}
-                      <ChevronRight size={16} />
+                      <span className="recent-review-action">Review</span>
                     </>
                   )}
                 </button>

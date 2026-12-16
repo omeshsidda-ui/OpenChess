@@ -1,3 +1,7 @@
+import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
+import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
+import type { StatsPerf } from '@/features/play-online/lichessStats';
+import { onlineEntry } from '@/features/play-online/onlineEntry';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -5,7 +9,6 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronRight,
-  Clock,
   Compass,
   Copy,
   Crown,
@@ -21,7 +24,6 @@ import {
   Search,
   Settings,
   Share2,
-  Star,
   Sun,
   Timer,
   Trash2,
@@ -49,6 +51,7 @@ import {
   KnightIcon,
   MOBILE_TABS,
   PLAY_HUB_MODES,
+  PlayModeLabel,
   type ComingSoonFeatureId,
 } from '@/app/navConfig';
 import {
@@ -61,7 +64,9 @@ import { ComingSoonCard } from '@/app/ComingSoonCard';
 import type { BotGameControl, PlayBotsStep } from '@/shared/board/playBoardShared';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import './mobile-games.css';
+import '@/features/review/mobile-sheet.css';
 
+const PassAndPlaySetup = lazy(() => import('@/features/pass-and-play/PassAndPlaySetup').then((m) => ({ default: m.PassAndPlaySetup })));
 const MobilePlayOnlineSetup = lazy(() =>
   import('@/features/play-online/MobilePlayOnline').then((m) => ({
     default: m.MobilePlayOnlineSetup,
@@ -93,8 +98,13 @@ type Props = {
   boardSounds: BoardSoundsControl;
   recent: RecentGames;
   page: LibraryPage;
+  progress: TrainingProgress;
+  onStats: (perf?: StatsPerf) => void;
+  statsView?: React.ReactNode;
   comingSoon?: ComingSoonFeatureId;
   botGame: BotGameControl;
+  passAndPlay: PassAndPlayControl;
+  onEnterPassAndPlay(): void;
   onStartBotGame(): void;
   lichessAccount: LichessAccountControl;
   lichessGame: LichessGameControl;
@@ -131,7 +141,8 @@ const titles: Partial<Record<LibraryPage, string>> = {
   review: 'Review',
   play: 'Play',
   'play-bots': 'Play Bots',
-  'play-online': 'Play Online',
+  'pass-and-play': 'Pass & Play',
+  stats: 'Profile & Stats',
   history: 'Games',
   openings: 'Openings',
   settings: 'Settings',
@@ -303,7 +314,7 @@ function GameOptions({
           <strong>
             {game.white} vs {game.black}
           </strong>
-          <button aria-label="Close options" onClick={onClose}>
+          <button className="mobile-sheet-close" aria-label="Close options" onClick={onClose}>
             <X />
           </button>
         </div>
@@ -378,19 +389,33 @@ export function MobileGames(p: Props) {
     }
   }, [page, p.botGame.status]);
 
+  const online = onlineEntry(p.lichessAccount.status, !!p.lichessAccount.profile);
+  const choosingFriend =
+    page === 'play-online' && !online.gate && p.onlineSeekConfig.subView === 'friend';
+
+  function goBack() {
+    if (choosingFriend) {
+      p.onOnlineSeekConfigChange({ ...p.onlineSeekConfig, subView: 'seek' });
+    } else {
+      p.onBack();
+    }
+  }
+
   const pageTitle =
     page === 'coming-soon'
-      ? COMING_SOON_FEATURES[p.comingSoon ?? 'pass-and-play'].title
-      : titles[page];
+      ? COMING_SOON_FEATURES[p.comingSoon ?? 'endgames'].title
+      : page === 'play-online'
+        ? online.heading
+        : titles[page];
 
   const isTabCurrent = (target: LibraryPage) => {
     if (target === page) return true;
     if (
       target === 'games' &&
-      (page === 'play' ||
+      (page === 'stats' || page === 'play' ||
         page === 'play-bots' ||
         page === 'play-online' ||
-        (page === 'coming-soon' && p.comingSoon === 'pass-and-play'))
+        page === 'pass-and-play')
     )
       return true;
     if (
@@ -412,12 +437,12 @@ export function MobileGames(p: Props) {
   };
 
   return (
-    <main className="library">
+    <main className={page === 'pass-and-play' ? 'library pass-library' : 'library'}>
       <header className="library-header">
         {isTopTab ? (
           <span />
         ) : (
-          <button aria-label="Go back" onClick={p.onBack}>
+          <button aria-label="Go back" onClick={goBack}>
             <ArrowLeft />
           </button>
         )}
@@ -448,6 +473,7 @@ export function MobileGames(p: Props) {
         <>
           <MobileLichessHomeHeader
             account={p.lichessAccount}
+            onStats={p.onStats}
             onResumeGame={p.onResumeOnlineGame}
           />
           {(!connected || resume) && (
@@ -458,6 +484,7 @@ export function MobileGames(p: Props) {
               onDemo={p.onDemo}
             />
           )}
+          <TrainingSummary progress={p.progress} onStats={() => p.onStats()} />
           <RecentList {...p} />
           <h2>Import Game</h2>
           <div className="sources">
@@ -493,6 +520,7 @@ export function MobileGames(p: Props) {
           >
             <option value="all">All games</option>
             <option value="bot">vs Bots</option>
+            <option value="pass-and-play">Pass &amp; Play</option>
             <option value="paste">PGN / FEN</option>
             <option value="chess.com">Chess.com</option>
             <option value="lichess">Lichess</option>
@@ -523,8 +551,8 @@ export function MobileGames(p: Props) {
               <span className="score" data-result={g.result}>
                 {g.result === '*' ? '—' : g.result}
               </span>
-              <span className="review-star">
-                <Star size={20} fill="currentColor" />
+              <span className="game-chevron">
+                <ChevronRight size={18} aria-hidden="true" />
               </span>
             </button>
             {history && (
@@ -542,12 +570,12 @@ export function MobileGames(p: Props) {
       )}
       {history && !games.length && (!connected || search) && (
         <div className="no-games">
-          <BookOpen size={44} />
+          <KnightIcon size={52} />
           <h2>{saved.length ? 'No matching games' : 'No games yet'}</h2>
           <p>
             {saved.length
               ? 'Try another player or source.'
-              : 'Your imported games will appear here.'}
+              : 'Import a game or play a bot to start your history.'}
           </p>
           {saved.length > 0 && (
             <button
@@ -562,56 +590,34 @@ export function MobileGames(p: Props) {
           )}
         </div>
       )}
+      {page === 'stats' && p.statsView}
       {page === 'play' && (
         <div className="mobile-play-hub">
           <div className="mobile-mode-list">
-            {PLAY_HUB_MODES.map((mode) => {
-              const Icon = mode.Icon;
-              const isLive =
-                mode.id === 'play-bots' || mode.id === 'play-online';
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  className={`mobile-mode-card${isLive ? ' is-live' : ''}`}
-                  onPointerDown={() => {
-                    if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
-                    else if (mode.id === 'play-online')
-                      void import('@/features/play-online/MobilePlayOnline');
-                  }}
-                  onFocus={() => {
-                    if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
-                    else if (mode.id === 'play-online')
-                      void import('@/features/play-online/MobilePlayOnline');
-                  }}
-                  onClick={() => {
-                    if (mode.id === 'play-bots') onPage('play-bots');
-                    else if (mode.id === 'play-online') onPage('play-online');
-                    else p.onComingSoon(mode.id);
-                  }}
-                >
-                  <span
-                    className={`desktop-play-mode-icon mode-${mode.id}`}
-                    aria-hidden="true"
-                  >
-                    <Icon size={22} />
-                  </span>
-                  <span className="mobile-mode-copy">
-                    <span className="desktop-play-mode-row">
-                      <strong>{mode.title}</strong>
-                      {!isLive && mode.badge && (
-                        <span className="oc-soon-pill">
-                          <Clock size={11} aria-hidden="true" />
-                          {mode.badge}
-                        </span>
-                      )}
-                    </span>
-                    <small>{mode.subtitle}</small>
-                  </span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-              );
-            })}
+            {PLAY_HUB_MODES.map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                className={mode.id === 'play-online' ? 'play-mode is-primary' : 'play-mode'}
+                onPointerDown={() => {
+                  if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
+                  else if (mode.id === 'play-online')
+                    void import('@/features/play-online/MobilePlayOnline');
+                }}
+                onFocus={() => {
+                  if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
+                  else if (mode.id === 'play-online')
+                    void import('@/features/play-online/MobilePlayOnline');
+                }}
+                onClick={() => {
+                  if (mode.id === 'play-bots') onPage('play-bots');
+                  else if (mode.id === 'play-online') onPage('play-online');
+                  else onPage('pass-and-play');
+                }}
+              >
+                <PlayModeLabel mode={mode} />
+              </button>
+            ))}
           </div>
           <div className="ios-group">
             <button className="pref" onClick={() => onPage('history')}>
@@ -621,6 +627,11 @@ export function MobileGames(p: Props) {
             </button>
           </div>
         </div>
+      )}
+      {page === 'pass-and-play' && (
+        <Suspense fallback={null}>
+          <PassAndPlaySetup game={p.passAndPlay} variant="mobile" onEnter={p.onEnterPassAndPlay} />
+        </Suspense>
       )}
       {page === 'play-bots' && (
         <div className="mobile-play-setup-wrap">
@@ -645,13 +656,13 @@ export function MobileGames(p: Props) {
             onConfigChange={p.onOnlineSeekConfigChange}
             theme={p.theme}
             onEnterLive={p.onEnterOnlineLive}
-            onPlayBots={() => onPage('play-bots')}
+            onPlayBots={() => onPage(online.fallback ?? 'play-bots')}
           />
         </Suspense>
       )}
       {page === 'coming-soon' && (
         <ComingSoonCard
-          featureId={p.comingSoon ?? 'pass-and-play'}
+          featureId={p.comingSoon ?? 'endgames'}
           variant="mobile"
           onPlayBots={() => onPage('play-bots')}
           onGameReview={() => onPage('review')}
@@ -840,7 +851,7 @@ export function MobileGames(p: Props) {
       <footer className="library-footer">
         {home && (
           <button
-            className="review-game"
+            className="review-game mobile-home-play"
             onPointerDown={() => {
               void import('@/features/bots/PlayBotsSetup');
               void import('@/features/play-online/MobilePlayOnline');

@@ -6,8 +6,6 @@
   --mg-spotlight-bg: color-mix(in srgb, var(--board-outline) 65%, var(--well));
   --mg-spotlight-scrim: color-mix(in srgb, var(--board-outline) 78%, transparent);
   --mg-spotlight-sub: color-mix(in srgb, var(--on-action) 92%, var(--board-light));
-  --mg-star-bg: color-mix(in srgb, var(--action) 24%, var(--surface));
-  --mg-star-ink: var(--accent-ink);
   --mg-switch-off: var(--ink-muted);
   --mg-matchup-b: var(--ink);
   --mg-import-globe-fill: var(--grade-great);
@@ -19,8 +17,6 @@
   --mg-shadow-strong: color-mix(in srgb, var(--well) 68%, transparent);
   --mg-spotlight-bg: color-mix(in srgb, var(--board-outline) 78%, var(--well));
   --mg-spotlight-scrim: color-mix(in srgb, var(--well) 68%, transparent);
-  --mg-star-bg: color-mix(in srgb, var(--action) 34%, var(--well));
-  --mg-star-ink: var(--active-tab);
   --mg-matchup-b: var(--well);
 }
 
@@ -51,6 +47,7 @@
   filter: brightness(0.88);
 }
 .library-header {
+  margin-inline: -10px;
   grid-template-columns: 44px 1fr 44px;
   align-items: center;
   justify-content: space-between;
@@ -101,6 +98,7 @@
   color: var(--accent-ink);
 }
 .spotlight {
+  margin-bottom: 14px;
   background: var(--mg-spotlight-bg) url('../../shared/assets/review-scene.svg') center/cover;
   width: 100%;
   min-height: 130px;
@@ -136,8 +134,7 @@
   font-weight: 680;
 }
 .spotlight b,
-.review-game,
-.review-star {
+.review-game {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -263,24 +260,6 @@
   width: 100%;
   height: 100%;
 }
-.review-star {
-  margin: 0;
-  background: var(--mg-star-bg);
-  color: var(--mg-star-ink);
-  border-radius: 11px;
-  width: 34px;
-  height: 34px;
-  box-shadow: inset 0 1px 0 var(--line);
-}
-.review-star svg {
-  border-radius: 50%;
-  padding: 3px;
-  color: inherit;
-  filter: none;
-  background: none;
-  width: 24px;
-  height: 24px;
-}
 .library-footer {
   position: fixed;
   bottom: 0;
@@ -358,7 +337,7 @@
   color: var(--ink-muted);
   width: 20px;
 }
-.pref :last-child {
+.pref > :last-child {
   margin-left: auto;
 }
 .pref input {
@@ -449,9 +428,7 @@
 .board-sample img {
   width: 95%;
 }
-.library .mobile-sheet-header button {
-  width: 44px;
-}
+
 .game-accuracy {
   display: grid;
   font-size: 13px;
@@ -468,6 +445,7 @@
   font-weight: 750;
 }
 .library .mobile-sheet-header button {
+  width: 44px;
   flex: none;
 }
 
@@ -621,20 +599,20 @@ h2 + .pref {
   gap: 5px;
   padding-right: 4px;
 }
-.game-line:has(button + button) .review-star {
+.game-line:has(button + button) .game-chevron {
   display: none;
 }
 .game-line:has(+ .game-line) .matchup {
   min-width: 0;
 }
-.game-line:has(.review-star) .score {
+.game-line:has(.game-chevron) .score {
   text-align: center;
   min-width: 35px;
 }
 
 /* Native iOS grouped lists, More screen & Mobile Play hub */
 .ios-group {
-  border-radius: 16px;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--surface);
   box-shadow:
@@ -672,32 +650,14 @@ h2 + .pref {
   margin-top: 8px;
 }
 .mobile-play-hub {
+  margin-inline: -2px;
   display: grid;
   gap: 14px;
   padding-top: 4px;
 }
 .mobile-mode-list {
   display: grid;
-  gap: 10px;
-}
-.mobile-mode-card {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  width: 100%;
-  min-height: 68px;
-  padding: 13px 14px;
-  border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow:
-    inset 0 1px 0 var(--line),
-    0 2px 6px var(--mg-shadow);
-  color: var(--ink);
-  text-align: left;
-}
-.mobile-mode-card.is-live {
-  border-color: color-mix(in srgb, var(--action) 45%, var(--line));
+  gap: 8px;
 }
 .mobile-mode-card > svg:last-child {
   color: var(--ink-muted);

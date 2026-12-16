@@ -1,3 +1,4 @@
+import type { StatsPerf } from './lichessStats';
 import {
   ChevronRight,
   Crown,
@@ -73,7 +74,7 @@ function LichessResumeBanner({
   );
 }
 
-function LichessWdlRecord({
+export function LichessWdlRecord({
   stats,
   showTotal,
 }: {
@@ -243,8 +244,10 @@ export function LichessSettingsPanel({
 export function LichessHomeHeader({
   account,
   onResumeGame,
+  onStats,
 }: {
   account: LichessAccountControl;
+  onStats: (perf?: StatsPerf) => void;
   onResumeGame: (game: LichessNowPlayingGame | null) => void;
 }) {
   if (account.status !== 'signed_in' || !account.profile) return null;
@@ -272,7 +275,7 @@ export function LichessHomeHeader({
             {profile.title && (
               <span className="lichess-title-tag">{profile.title}</span>
             )}
-            <strong className="lichess-username">@{profile.username}</strong>
+            <button type="button" className="lichess-username lichess-profile-link" onClick={() => onStats()}>@{profile.username}</button>
           </div>
           {stats && <LichessWdlRecord stats={stats} showTotal />}
         </div>
@@ -282,7 +285,9 @@ export function LichessHomeHeader({
             const perf = ratings?.[key];
             const prog = formatProg(perf?.prog);
             return (
-              <div
+              <button
+                type="button"
+                onClick={() => onStats(key)}
                 className="lichess-home-rating-card"
                 data-perf={key}
                 key={key}
@@ -291,15 +296,15 @@ export function LichessHomeHeader({
                   <Icon size={13} aria-hidden="true" />
                   <span>{label}</span>
                 </span>
-                <div className="lichess-home-rating-value">
+                <span className="lichess-home-rating-value">
                   <strong>{formatRating(perf)}</strong>
                   {prog && (
                     <span className={`lichess-prog ${prog.tone}`}>
                       {prog.text}
                     </span>
                   )}
-                </div>
-              </div>
+                </span>
+              </button>
             );
           })}
         </div>
@@ -311,8 +316,10 @@ export function LichessHomeHeader({
 export function MobileLichessHomeHeader({
   account,
   onResumeGame,
+  onStats,
 }: {
   account: LichessAccountControl;
+  onStats: (perf?: StatsPerf) => void;
   onResumeGame: (game: LichessNowPlayingGame | null) => void;
 }) {
   if (account.status !== 'signed_in' || !account.profile) return null;
@@ -342,7 +349,7 @@ export function MobileLichessHomeHeader({
                 {profile.title && (
                   <span className="lichess-title-tag">{profile.title}</span>
                 )}
-                <strong className="lichess-username">@{profile.username}</strong>
+                <button type="button" className="lichess-username lichess-profile-link" onClick={() => onStats()}>@{profile.username}</button>
               </div>
               {stats && <LichessWdlRecord stats={stats} />}
             </div>
@@ -358,7 +365,9 @@ export function MobileLichessHomeHeader({
             const perf = ratings?.[key];
             const prog = formatProg(perf?.prog);
             return (
-              <div
+              <button
+                type="button"
+                onClick={() => onStats(key)}
                 className="mobile-lichess-rating-card"
                 data-perf={key}
                 key={key}
@@ -366,14 +375,14 @@ export function MobileLichessHomeHeader({
                 <span className="mobile-lichess-rating-icon" aria-hidden="true">
                   <Icon size={18} />
                 </span>
-                <div className="mobile-lichess-rating-num">
+                <span className="mobile-lichess-rating-num">
                   <strong>{formatRating(perf)}</strong>
                   {prog && (
                     <em className={`lichess-prog ${prog.tone}`}>{prog.text}</em>
                   )}
-                </div>
+                </span>
                 <span className="mobile-lichess-rating-label">{label}</span>
-              </div>
+              </button>
             );
           })}
         </div>

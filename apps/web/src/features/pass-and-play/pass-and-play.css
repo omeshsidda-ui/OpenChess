@@ -1,0 +1,518 @@
+.review-board[data-rotate-color='w'] .piece.w,
+.review-board[data-rotate-color='b'] .piece.b {
+  rotate: 180deg;
+}
+
+.desktop-workspace.play-workspace.pass-desktop {
+  --player-row: 40px;
+  --eval-width: 0px;
+  --board-size: min(
+    528px,
+    calc(100dvh - 2 * var(--stage-inset) - 100px),
+    calc(100vw - var(--sidebar-width) - 3 * var(--desktop-gap) - 300px)
+  );
+  --stage-height: calc(100dvh - 2 * var(--stage-inset));
+  grid-template-columns: var(--board-size) minmax(285px, 350px);
+}
+
+.pass-desktop .board-column {
+  display: grid;
+  grid-template-rows: 40px var(--board-size) 40px;
+  gap: 10px;
+}
+
+.pass-desktop .desktop-review-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pass-setup {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px;
+  gap: 12px;
+}
+
+.pass-fields {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+}
+
+.pass-setup-desktop .pass-fields {
+  overflow-y: auto;
+}
+
+.pass-fields label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.pass-fields :is(select, input:not([type='checkbox']), .pass-select) {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+}
+
+.pass-fields option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.pass-fields .pass-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  text-align: left;
+}
+
+.pass-select strong {
+  margin-inline-start: auto;
+}
+.pass-fields small {
+  color: var(--warning-ink);
+}
+
+.pass-names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pass-fields .pass-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+.pass-switch input {
+  appearance: none;
+  position: relative;
+  width: 48px;
+  height: 26px;
+  margin: 0;
+  border-radius: 40px;
+  background: var(--line);
+  cursor: pointer;
+}
+
+.pass-switch input::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.pass-switch input:checked {
+  background: var(--action);
+}
+.pass-switch input:checked::before {
+  left: 25px;
+  background: var(--on-action);
+}
+
+.pass-start,
+.pass-dialog-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.pass-start {
+  margin-top: auto;
+}
+
+.pass-primary,
+.pass-secondary,
+.guided .pass-primary,
+.guided .pass-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--control-radius);
+  min-height: 44px;
+  padding: 8px;
+  font-weight: 800;
+}
+
+.pass-primary,
+.guided .pass-primary {
+  min-height: 54px;
+  background: var(--primary);
+  color: var(--on-action);
+  box-shadow: inset 0 -4px var(--action-edge);
+  font-size: 18px;
+}
+
+.pass-secondary,
+.guided .pass-secondary {
+  background: var(--raised);
+  color: var(--ink);
+}
+.pass-primary:disabled {
+  opacity: 0.48;
+}
+.pass-setup :focus-visible,
+.pass-dialog :focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+
+.pass-player {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  height: 40px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.pass-player strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pass-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: var(--surface);
+  border-radius: 5px;
+}
+
+.pass-avatar .piece {
+  width: 82%;
+  height: 82%;
+}
+
+.pass-turn {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+}
+
+.pass-clock {
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  min-width: 124px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: var(--line);
+  color: var(--ink-muted);
+  font: 750 23px var(--font-notation);
+}
+
+.pass-player[data-active='true'][data-side='w'] .pass-clock {
+  background: var(--board-light);
+  color: var(--action-edge);
+}
+.pass-player[data-active='true'][data-side='b'] .pass-clock {
+  background: var(--well);
+  color: var(--ink);
+}
+
+.pass-board {
+  position: relative;
+  overflow: clip;
+}
+.pass-desktop :is(.guided-rank, .guided-file) {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font: 900 11px/1 var(--font-ui);
+  color: var(--board-dark);
+}
+.pass-desktop .guided-rank {
+  top: 3px;
+  left: 3px;
+}
+.pass-desktop .guided-file {
+  bottom: 3px;
+  right: 3px;
+}
+.pass-desktop .square-dark :is(.guided-rank, .guided-file) {
+  color: var(--board-light);
+}
+.pass-desktop .pass-actions {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.pass-desktop .pass-actions button {
+  min-height: 40px;
+  border-radius: 7px;
+}
+.pass-inline-confirm {
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  padding: 12px;
+}
+.pass-inline-confirm h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.pass-inline-confirm p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.pass-board > .review-board {
+  width: 100%;
+  height: 100%;
+}
+.pass-actions button svg {
+  flex: none;
+}
+
+.pass-desktop .desktop-play-moves > span {
+  display: block;
+  padding: 12px;
+  color: var(--ink-muted);
+}
+.pass-desktop .desktop-play-moves .move-pair {
+  min-height: 30px;
+  align-items: center;
+  padding-inline: 12px;
+}
+.pass-desktop .desktop-play-moves .move-pair:nth-child(even) {
+  background: var(--line);
+}
+.pass-desktop .desktop-play-moves {
+  padding: 0;
+  border-radius: 5px;
+}
+
+@media (min-width: 1150px) {
+  .desktop-workspace.play-workspace.pass-desktop {
+    justify-content: start;
+    grid-template-columns: calc(var(--board-size) + 46px) 350px;
+  }
+  .pass-desktop .board-column {
+    padding-left: 38px;
+    padding-right: 8px;
+  }
+}
+
+.pass-dialog {
+  position: fixed;
+  overflow: auto;
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(
+    100svh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 16px;
+}
+
+.pass-dialog::backdrop {
+  background: color-mix(in srgb, black 52%, transparent);
+}
+.pass-dialog h2 {
+  margin: 0 0 12px;
+  padding-inline: 12px;
+  text-align: center;
+  font-size: 24px;
+}
+.pass-dialog p {
+  margin: 0 0 12px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+.pass-dialog .pass-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.pass-dialog-actions > div {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+}
+.pass-time h3 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+.pass-time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.pass-time section:first-of-type button {
+  grid-column: 1 / -1;
+}
+.pass-time-grid button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--action);
+}
+.pass-mini {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: min(160px, 45vw);
+  margin: 0 auto 12px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.pass-mini span {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--board-light);
+}
+.pass-mini span[data-dark='true'] {
+  background: var(--board-dark);
+}
+.pass-mini .piece {
+  width: 94%;
+  height: 94%;
+}
+.pass-outcome h2 {
+  font-size: 28px;
+}
+
+@media (max-width: 680px) {
+  .pass-setup-mobile {
+    padding-inline: 0;
+  }
+  .pass-setup-mobile .pass-fields :is(input:not([type='checkbox']), select) {
+    font-size: 16px;
+  }
+  .pass-setup-mobile .pass-start {
+    position: fixed;
+    z-index: 2;
+    inset-inline: 12px;
+    bottom: calc(69px + env(safe-area-inset-bottom));
+    background: var(--canvas);
+    border-radius: var(--control-radius);
+  }
+  .pass-setup-mobile {
+    padding-bottom: 112px;
+  }
+  .pass-time-grid button {
+    min-height: 52px;
+  }
+  .mobile-pass-play-live .guided-header strong {
+    margin-inline: 0;
+    transform: translateX(22px);
+  }
+  .mobile-pass-play-live .pass-meta {
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 13px;
+    align-self: center;
+  }
+  .mobile-pass-play-live .pass-players {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 44px));
+    align-content: end;
+    align-items: end;
+    padding: 0 12px 4px;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .mobile-pass-play-live .pass-player {
+    height: min(44px, 100%);
+  }
+  .mobile-pass-play-live .pass-avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .mobile-pass-play-live .pass-clock {
+    min-width: 100px;
+    height: min(44px, 100%);
+    font-size: 20px;
+  }
+  .mobile-pass-play-live .pass-move-strip {
+    grid-row: 5;
+    justify-content: safe center;
+    gap: 12px;
+    padding: 0 12px;
+    mask-image: none;
+  }
+  .mobile-pass-play-live .pass-move-strip::before,
+  .mobile-pass-play-live .pass-move-strip::after {
+    content: none;
+  }
+  .pass-move-strip .move-pair,
+  .pass-move-strip > span {
+    flex: none;
+    white-space: nowrap;
+  }
+  .pass-move-strip .move-pair {
+    display: flex;
+    gap: 6px;
+    font: 700 14px var(--font-notation);
+  }
+  .mobile-pass-play-live .pass-actions {
+    background: var(--surface);
+    padding: 0 6px;
+  }
+  .mobile-pass-play-live .pass-actions button {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    font-size: 13px;
+  }
+  .pass-options {
+    margin: auto 12px calc(68px + env(safe-area-inset-bottom)) auto;
+    width: min(242px, calc(100vw - 24px));
+  }
+  .pass-options .pass-dialog-actions {
+    gap: 0;
+  }
+  .pass-options .pass-secondary {
+    justify-content: flex-start;
+    padding-inline: 12px;
+    border-radius: 0;
+    background: transparent;
+    border-top: 1px solid var(--line);
+  }
+  .pass-options {
+    backdrop-filter: blur(16px);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+  }
+  .pass-dialog.pass-outcome {
+    margin: auto auto calc(12px + env(safe-area-inset-bottom));
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 540px) and (max-width: 680px) {
+  .mobile-pass-play-live .pass-meta,
+  .mobile-pass-play-live .pass-move-strip {
+    grid-column: 2;
+  }
+  .mobile-pass-play-live .pass-move-strip {
+    grid-row: 4;
+  }
+}

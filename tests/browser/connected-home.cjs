@@ -1,0 +1,316 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const out =
+  process.env.CONNECTED_HOME_SCREENSHOTS ||
+  '/tmp/openchess-qa/screenshots/connected-home';
+const pgn =
+  '[Site "https://lichess.org/synced1"]\n[White "Alice"]\n[Black "Carlos"]\n[BlackElo "1724"]\n[TimeControl "600+5"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
+const profile = {
+  id: 'alice',
+  username: 'Alice',
+  perfs: {
+    rapid: { rating: 1755, games: 55, prog: 22 },
+    blitz: { rating: 1680, games: 80, prog: -4 },
+    classical: { rating: 1810, games: 20, prog: 11 },
+    puzzle: { rating: 1945, games: 120, prog: 15 },
+  },
+  count: { all: 155, win: 80, loss: 60, draw: 15, playing: 0 },
+};
+
+async function mockLichess(page, base) {
+  let authorized = false;
+  await page.route('https://lichess.org/oauth?**', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    assert.equal(params.get('code_challenge_method'), 'S256');
+    assert.ok(params.get('code_challenge'));
+    assert.equal(params.get('redirect_uri'), new URL(base).href);
+    authorized = true;
+    return route.fulfill({
+      status: 302,
+      headers: {
+        location: base + '?code=connected-home&state=' + params.get('state'),
+      },
+    });
+  });
+  const headers = { 'access-control-allow-origin': '*' };
+  const today = new Date();
+  const points = [120, 20, 7, 1].map((days, index) => {
+    const date = new Date(today.getTime() - days * 86_400_000);
+    return [
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate(),
+      [1690, 1705, 1701, 1755][index],
+    ];
+  });
+  await page.route('https://lichess.org/api/**', (route) => {
+    const pathname = new URL(route.request().url()).pathname;
+    const json = (body) => route.fulfill({ headers, json: body });
+    if (pathname === '/api/token') {
+      const params = new URLSearchParams(route.request().postData());
+      assert.ok(authorized);
+      assert.equal(params.get('code'), 'connected-home');
+      assert.ok(params.get('code_verifier'));
+      return json({
+        access_token: 'lip_mock',
+        token_type: 'Bearer',
+        expires_in: 3600,
+      });
+    }
+    if (pathname === '/api/account') return json(profile);
+    if (pathname === '/api/account/playing') return json({ nowPlaying: [] });
+    if (pathname === '/api/stream/event')
+      return route.fulfill({ headers, body: '\n' });
+    if (pathname.toLowerCase() === '/api/games/user/alice') {
+      return route.fulfill({
+        headers,
+        body: JSON.stringify({
+          id: 'synced1',
+          pgn,
+          status: 'mate',
+          lastMoveAt: Date.now(),
+        }),
+      });
+    }
+    if (pathname === '/api/user/alice/rating-history') {
+      return json(
+        Object.keys(profile.perfs).map((perf) => ({ name: perf, points })),
+      );
+    }
+    if (pathname.startsWith('/api/user/alice/perf/')) {
+      const perf = profile.perfs[pathname.split('/').at(-1)];
+      return json({
+        perf: { glicko: { rating: perf.rating }, nb: perf.games },
+        stat: {
+          highest: { int: 1900 },
+          count: { all: perf.games, win: 20, draw: 5, loss: 10 },
+        },
+      });
+    }
+    throw new Error('Unexpected API call to ' + pathname);
+  });
+}
+
+async function capture(page, name, primary) {
+  await page.evaluate(() => document.fonts.ready);
+  const primaryBox = await primary.boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(
+    primaryBox &&
+      primaryBox.y >= 0 &&
+      primaryBox.y + primaryBox.height <= viewport.height,
+    name + ' primary action is fully visible',
+  );
+  const layout = await page.evaluate(() => {
+    const selectors = [
+      '.desktop-sidebar',
+      '.library-header',
+      '.library-footer',
+      '.desktop-home-hero',
+      '.desktop-home-play-cta',
+      '.mobile-lichess-rating-card',
+      '.play-online-signed-out',
+      '.profile-identity',
+      '.profile-history',
+      '.profile-breakdown',
+      '.training-summary',
+      '.recent-rows',
+      '.desktop-review-card',
+      '.mobile-play-online-setup',
+    ];
+    const regions = Object.fromEntries(
+      selectors.flatMap((selector) => {
+        const element = document.querySelector(selector);
+        if (!element) return [];
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return [
+          [
+            selector,
+            {
+              x,
+              y,
+              width,
+              height,
+              background: style.backgroundColor,
+              radius: style.borderRadius,
+            },
+          ],
+        ];
+      }),
+    );
+    const clipped = [
+      ...document.querySelectorAll('main button, main select'),
+    ].flatMap((el) => {
+      const rect = el.getBoundingClientRect();
+      if (
+        !rect.width ||
+        !rect.height ||
+        getComputedStyle(el).visibility === 'hidden'
+      )
+        return [];
+      return rect.x < -1 ||
+        rect.right > innerWidth + 1 ||
+        el.scrollWidth > el.clientWidth + 1 ||
+        el.scrollHeight > el.clientHeight + 1
+        ? [
+            (
+              el.innerText ||
+              el.getAttribute('aria-label') ||
+              el.className
+            ).trim(),
+          ]
+        : [];
+    });
+    return {
+      overflow: document.documentElement.scrollWidth > innerWidth,
+      clipped,
+      regions,
+    };
+  });
+  assert.equal(layout.overflow, false, name + ' page fits the viewport');
+  assert.deepEqual(layout.clipped, [], name + ' controls fit');
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(
+    `${out}/${name}.json`,
+    JSON.stringify(layout.regions, null, 2),
+  );
+  await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' });
+}
+
+module.exports = async function connectedHome(browser, base, mobile) {
+  for (const theme of ['dark', 'light']) {
+    const context = await browser.newContext({
+      viewport: mobile
+        ? { width: 390, height: 844 }
+        : { width: 1280, height: 720 },
+      hasTouch: mobile,
+    });
+    try {
+      await context.addInitScript(
+        (value) => localStorage.setItem('openchess-theme', value),
+        theme,
+      );
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      await mockLichess(page, new URL(base).href);
+      const button = (name) => page.getByRole('button', { name, exact: true });
+      const heading = (name) =>
+        page.getByRole('heading', { name, exact: true });
+      const homeButton = button(mobile ? 'Home' : 'OpenChess home');
+      const screenshots = (screen) =>
+        `${mobile ? 'mobile' : 'desktop'}-${screen}-${theme}`;
+      const openPlay = async () => {
+        if (mobile) {
+          await button('Play').click();
+          const modes = page.locator('.mobile-mode-list button');
+          assert.match(await modes.first().innerText(), /^Play Online/);
+          await modes.first().click();
+        } else {
+          await page.locator('.desktop-home-play-cta').click();
+        }
+      };
+
+      await page.goto(base);
+      await heading(mobile ? 'OpenChess' : 'Home').waitFor();
+      await button('Profile & Stats').click();
+      await heading('Profile & Stats').waitFor();
+      await page
+        .getByText('Connect Lichess to sync live ratings and game history.')
+        .waitFor();
+      await page.getByText('0 reviewed', { exact: true }).waitFor();
+      await homeButton.click();
+      await openPlay();
+      await heading('Connect Lichess').waitFor();
+      await capture(
+        page,
+        screenshots('connect-lichess'),
+        button('Connect Lichess'),
+      );
+      await button('Play Bots Offline Instead').click();
+      await heading('Play Bots').waitFor();
+      await page.goBack();
+      await heading('Connect Lichess').waitFor();
+      await button('Connect Lichess').click();
+
+      await heading('Play Online').waitFor();
+      await button('Start Game').waitFor();
+      assert.equal(
+        new URL(page.url()).search,
+        '',
+        'OAuth callback query cleared',
+      );
+      if (!mobile) {
+        const board = await page.locator('.chessboard').boundingBox();
+        assert.ok(
+          board.width >= 500 && board.width === board.height,
+          'desktop setup renders a full-size board',
+        );
+      }
+      await capture(
+        page,
+        screenshots('play-online-setup'),
+        button('Start Game'),
+      );
+      await homeButton.click();
+      const row = page.locator('.recent-rows button').first();
+      await row.getByText('Win', { exact: true }).waitFor();
+      assert.match(await row.innerText(), /Carlos \(1724\)/);
+      assert.match(await row.innerText(), /10\+5|10 min \+ 5s/);
+      await row.getByText('Review', { exact: true }).waitFor();
+      const homeCta = mobile
+        ? button('Play')
+        : page.locator('.desktop-home-play-cta');
+      if (!mobile) {
+        const hero = await page.locator('.desktop-home-hero').boundingBox();
+        assert.ok(
+          hero.height >= 230 && hero.height < 450,
+          'desktop Home shows all preview boards',
+        );
+        const recent = await row.boundingBox();
+        assert.ok(
+          recent.y + recent.height <= 720,
+          'first recent game fits above the fold',
+        );
+      }
+      await capture(page, screenshots('home'), homeCta);
+
+      await button('@Alice').click();
+      await heading('Profile & Stats').waitFor();
+      await page.getByRole('img', { name: 'Rapid rating history' }).waitFor();
+      await page.getByText('20W · 5D · 10L').first().waitFor();
+      const timeframe = page.getByRole('combobox', {
+        name: 'Rating history timeframe',
+      });
+      await timeframe.selectOption('30');
+      const slider = page.getByRole('slider', {
+        name: 'Inspect rating by date',
+      });
+      assert.equal(await slider.getAttribute('max'), '2');
+      await slider.press('Home');
+      assert.match(await slider.getAttribute('aria-valuetext'), /^1705 on/);
+      await slider.blur();
+      await capture(page, screenshots('profile-stats'), timeframe);
+      await page.goBack();
+      await page
+        .locator('[data-perf="blitz"]')
+        .filter({ visible: true })
+        .first()
+        .click();
+      await page.getByRole('img', { name: 'Blitz rating history' }).waitFor();
+      assert.equal(await button('Blitz').getAttribute('aria-pressed'), 'true');
+      assert.deepEqual(
+        errors,
+        [],
+        screenshots('flow') + ' has no console or page errors',
+      );
+    } finally {
+      await context.close();
+    }
+  }
+};

@@ -46,10 +46,6 @@
 .ms-toggle:active {
   background: var(--surface);
 }
-.ms-header svg {
-  width: 22px;
-  stroke-width: 2.6;
-}
 .ms-header h1 {
   flex: 1;
   margin: 0 0 0 44px;

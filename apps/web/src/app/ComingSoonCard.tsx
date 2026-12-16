@@ -1,4 +1,3 @@
-import { Bot, ChartNoAxesCombined, Clock } from 'lucide-react';
 import {
   COMING_SOON_FEATURES,
   type ComingSoonFeatureId,
@@ -16,7 +15,6 @@ export function ComingSoonCard({
   onGameReview: () => void;
 }) {
   const feature = COMING_SOON_FEATURES[featureId];
-  const Icon = feature.Icon;
   const primaryIsBots = feature.primaryCta === 'play-bots';
 
   return (
@@ -24,15 +22,7 @@ export function ComingSoonCard({
       className={`oc-coming-soon oc-coming-soon-${variant}`}
       aria-labelledby="coming-soon-title"
     >
-      <div className="oc-coming-soon-top">
-        <span className="oc-coming-soon-icon" aria-hidden="true">
-          <Icon size={26} />
-        </span>
-        <span className="oc-coming-soon-badge">
-          <Clock size={13} aria-hidden="true" />
-          Coming Soon
-        </span>
-      </div>
+      <span className="oc-coming-soon-badge">Coming Soon</span>
 
       <h2 id="coming-soon-title">{feature.title}</h2>
       <p className="oc-coming-soon-subtitle">{feature.subtitle}</p>
@@ -53,11 +43,6 @@ export function ComingSoonCard({
           }
           onClick={primaryIsBots ? onPlayBots : onGameReview}
         >
-          {primaryIsBots ? (
-            <Bot size={18} aria-hidden="true" />
-          ) : (
-            <ChartNoAxesCombined size={18} aria-hidden="true" />
-          )}
           {primaryIsBots ? 'Play Bots' : 'Game Review'}
         </button>
         <button
@@ -69,11 +54,6 @@ export function ComingSoonCard({
           }
           onClick={primaryIsBots ? onGameReview : onPlayBots}
         >
-          {primaryIsBots ? (
-            <ChartNoAxesCombined size={17} aria-hidden="true" />
-          ) : (
-            <Bot size={17} aria-hidden="true" />
-          )}
           {primaryIsBots ? 'Game Review' : 'Play Bots'}
         </button>
       </div>

@@ -64,7 +64,8 @@ module.exports = async function recentGames(browser, base, mobile) {
     assert.equal(requests, 1);
     const rows = page.locator('.recent-rows button');
     assert.equal(await rows.count(), mobile ? 5 : 10);
-    assert.match(await rows.first().innerText(), /Win.*Knight0/s);
+    await rows.first().getByText('Win', { exact: true }).waitFor();
+    await rows.first().getByText(/Knight0/).waitFor();
     if (mobile && process.env.CAPTURE_RECENT)
       await page.screenshot({ path: 'docs/design/screens/recent.png' });
     await page.locator('.recent-tabs').getByText('Chess.com').click();

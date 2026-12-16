@@ -4,6 +4,7 @@ import {
   Bot,
   ChartNoAxesCombined,
   CircleStar,
+  ChevronRight,
   Compass,
   Crown,
   FileText,
@@ -59,7 +60,7 @@ export function ChessComPawnIcon({ size }: { size?: number }) {
   );
 }
 
-export type ComingSoonFeatureId = 'pass-and-play' | 'endgames';
+export type ComingSoonFeatureId = 'endgames';
 
 export type ComingSoonFeature = {
   id: ComingSoonFeatureId;
@@ -68,23 +69,12 @@ export type ComingSoonFeature = {
   description: string;
   sourceLabel: string;
   primaryCta: 'play-bots' | 'game-review';
-  Icon: typeof Zap;
 };
 
 export const COMING_SOON_FEATURES: Record<
   ComingSoonFeatureId,
   ComingSoonFeature
 > = {
-  'pass-and-play': {
-    id: 'pass-and-play',
-    title: 'Pass & Play',
-    subtitle: 'Local over-the-board two-player chess',
-    description:
-      'Play face-to-face on one screen with optional increment clocks, auto-flipping turns, and one-tap handoff to Game Review.',
-    sourceLabel: 'Local Pass & Play',
-    primaryCta: 'play-bots',
-    Icon: Users,
-  },
   endgames: {
     id: 'endgames',
     title: 'Endgames',
@@ -93,7 +83,6 @@ export const COMING_SOON_FEATURES: Record<
       'Interactive endgame drills powered by Stockfish 19 Lite so you can master Lucena, Philidor, opposition, and mating patterns.',
     sourceLabel: 'Stockfish 19 Lite Endgame Drills',
     primaryCta: 'game-review',
-    Icon: Crown,
   },
 };
 
@@ -102,30 +91,40 @@ export type PlayHubMode = {
   title: string;
   subtitle: string;
   badge?: string;
-  Icon: typeof Bot;
 };
 
 export const PLAY_HUB_MODES: readonly PlayHubMode[] = [
   {
-    id: 'play-bots',
-    title: 'Play Bots',
-    subtitle: 'Challenge a bot from Easy to Master',
-    Icon: Bot,
-  },
-  {
     id: 'play-online',
     title: 'Play Online',
-    subtitle: 'Play vs a person of similar skill',
-    Icon: Zap,
+    subtitle: 'Find an opponent on Lichess',
+  },
+  {
+    id: 'play-bots',
+    title: 'Play Bots',
+    subtitle: 'Practice offline, from beginner to master',
   },
   {
     id: 'pass-and-play',
     title: 'Pass & Play',
     subtitle: 'Two-player chess on one device',
-    badge: 'Coming Soon',
-    Icon: Users,
   },
 ];
+
+export function PlayModeLabel({ mode }: { mode: PlayHubMode }) {
+  return (
+    <>
+      <span className="play-mode-copy">
+        <span className="play-mode-title">
+          <strong>{mode.title}</strong>
+          {mode.badge && <small>{mode.badge}</small>}
+        </span>
+        <small>{mode.subtitle}</small>
+      </span>
+      <ChevronRight size={18} aria-hidden="true" />
+    </>
+  );
+}
 
 export const MOBILE_TABS: readonly [
   LibraryPage,
@@ -160,16 +159,15 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
     label: 'Play',
     Icon: Swords,
     items: [
-      { id: 'play-bots', label: 'Play Bots', Icon: Bot },
       {
         id: 'play-online',
         label: 'Play Online',
         Icon: Zap,
       },
+      { id: 'play-bots', label: 'Play Bots', Icon: Bot },
       {
         id: 'pass-and-play',
         label: 'Pass & Play',
-        badge: 'Soon',
         Icon: Users,
       },
       {

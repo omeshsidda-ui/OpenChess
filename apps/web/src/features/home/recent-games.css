@@ -109,3 +109,24 @@
 .recent-rows svg {
   color: var(--ink-muted);
 }
+
+.recent-rows .recent-outcome {
+  background: var(--well);
+  border-radius: 5px;
+  padding: 4px;
+}
+.recent-rows .recent-review-action {
+  flex: none;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--action);
+  color: white;
+  font-size: 12px;
+}
+.recent-list .recent-refreshing {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}

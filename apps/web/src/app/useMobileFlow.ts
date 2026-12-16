@@ -1,3 +1,4 @@
+import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ComingSoonFeatureId } from './navConfig';
 
@@ -9,6 +10,8 @@ export type LibraryPage =
   | 'more'
   | 'play'
   | 'play-bots'
+  | 'pass-and-play'
+  | 'stats'
   | 'play-online'
   | 'openings'
   | 'settings'
@@ -21,6 +24,7 @@ type Screen =
   | LibraryPage
   | 'play-live'
   | 'play-online-live'
+  | 'pass-and-play-live'
   | 'summary'
   | 'guided';
 type Overlay =
@@ -35,6 +39,7 @@ type Overlay =
 interface Route {
   screen: Screen;
   overlay?: Overlay;
+  statsPerf?: StatsPerf;
   gameId?: string;
   source?: 'paste' | 'lichess' | 'chess.com';
   comingSoon?: ComingSoonFeatureId;

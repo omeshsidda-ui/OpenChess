@@ -29,7 +29,9 @@ const pgn =
   const start = () => button('Start review').click();
   const current = () => page.locator('.current-move').innerText();
   try {
+    await require('./pass-and-play.cjs').checkPassDesktop(browser, base);
     await require('./nav-shell.cjs').checkNavDesktop(browser, base);
+    await require('./connected-home.cjs')(browser, base, false);
     await require('./puzzles.cjs').checkPuzzlesDesktop(browser, base);
     await require('./recent.cjs')(browser, base, false);
     await require('./board-sounds.cjs')(browser, base, false);

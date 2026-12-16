@@ -1,3 +1,4 @@
+import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { BoardSoundsButton } from '@/shared/board/BoardSoundsButton';
@@ -39,6 +40,7 @@ const DesktopPlayBots = lazy(() =>
     default: m.DesktopPlayBots,
   })),
 );
+const DesktopPassAndPlay = lazy(() => import('@/features/pass-and-play/DesktopPassAndPlay'));
 const DesktopComingSoonView = lazy(() =>
   import('./DesktopHubViews').then((m) => ({
     default: m.DesktopComingSoonView,
@@ -107,7 +109,10 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   importOpen?: boolean;
   home: React.ReactNode;
   historyView: React.ReactNode;
+  statsView: React.ReactNode;
   botGame: BotGameControl;
+  passAndPlay: PassAndPlayControl;
+  onPassAndPlay: () => void;
   lichessAccount?: LichessAccountControl;
   lichessGame?: LichessGameControl;
   puzzles: PuzzlesControl;
@@ -136,8 +141,10 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
 export function DesktopShell(p: DesktopShellProps) {
   const home = p.screen === 'home';
   const historyScreen = p.screen === 'history';
+  const statsScreen = p.screen === 'stats';
   const comingSoonScreen = p.screen === 'coming-soon';
   const playHub = p.screen === 'play';
+  const passAndPlay = p.screen === 'pass-and-play';
   const playBots = p.screen === 'play-bots';
   const playOnline = p.screen === 'play-online';
   const puzzlesScreen = p.screen === 'puzzles';
@@ -177,7 +184,8 @@ export function DesktopShell(p: DesktopShellProps) {
         playBots ||
         playOnline ||
         historyScreen ||
-        (comingSoonScreen && p.comingSoon === 'pass-and-play')
+        statsScreen ||
+        passAndPlay
       );
     }
     if (groupId === 'puzzles') {
@@ -228,7 +236,7 @@ export function DesktopShell(p: DesktopShellProps) {
     setOpenMenu(null);
     if (itemId === 'play-bots') p.onPlayBots();
     else if (itemId === 'play-online') p.onPlayOnline?.();
-    else if (itemId === 'pass-and-play') p.onComingSoon('pass-and-play');
+    else if (itemId === 'pass-and-play') p.onPassAndPlay();
     else if (itemId === 'history') p.onHistory();
     else if (itemId === 'puzzles') p.onPuzzles({ view: 'path' });
     else if (itemId === 'daily-puzzle')
@@ -246,7 +254,7 @@ export function DesktopShell(p: DesktopShellProps) {
     : undefined;
 
   const activeComingSoonId: ComingSoonFeatureId =
-    p.comingSoon ?? 'pass-and-play';
+    p.comingSoon ?? 'endgames';
 
   return (
     <div
@@ -383,7 +391,7 @@ export function DesktopShell(p: DesktopShellProps) {
             <button onClick={dismissSettings}>Done</button>
           </header>
           <div className="desktop-settings-options">
-            {!home && !historyScreen && !comingSoonScreen && (
+            {!home && !historyScreen && !statsScreen && !comingSoonScreen && (
               <button
                 onClick={() => {
                   if (openingsScreen) openingsFlipRef.current?.();
@@ -420,6 +428,8 @@ export function DesktopShell(p: DesktopShellProps) {
           {p.notice && <p role="status">{p.notice}</p>}
           {p.home}
         </main>
+      ) : statsScreen ? (
+        <main className="desktop-library">{p.statsView}</main>
       ) : historyScreen ? (
         <main className="desktop-library">{p.historyView}</main>
       ) : comingSoonScreen ? (
@@ -452,7 +462,7 @@ export function DesktopShell(p: DesktopShellProps) {
             onOpenSettings={openSettings}
             onPlayBots={p.onPlayBots}
             onPlayOnline={() => p.onPlayOnline?.()}
-            onComingSoon={p.onComingSoon}
+            onPassAndPlay={p.onPassAndPlay}
             onHistory={p.onHistory}
           />
         </Suspense>
@@ -467,6 +477,11 @@ export function DesktopShell(p: DesktopShellProps) {
             onOpenSettings={openSettings}
             onPlayBots={p.onPlayBots}
           />
+        </Suspense>
+      ) : passAndPlay ? (
+        <Suspense fallback={null}>
+          <DesktopPassAndPlay game={p.passAndPlay} boardSounds={p.boardSounds}
+            reviewTitleRef={reviewTitle} onBack={p.onBack} onOpenSettings={openSettings} />
         </Suspense>
       ) : playBots ? (
         <Suspense fallback={null}>

@@ -20,7 +20,9 @@ fs.mkdirSync(out, { recursive: true });
     args: ['--no-sandbox'],
   });
   try {
+    await require('./pass-and-play.cjs').checkPassMobile(browser, base);
     await require('./nav-shell.cjs').checkNavMobile(browser, base);
+    await require('./connected-home.cjs')(browser, base, true);
     await require('./puzzles.cjs').checkPuzzlesMobile(browser, base);
     await require('./recent.cjs')(browser, base, true);
     await require('./board-sounds.cjs')(browser, base, true);
@@ -78,15 +80,14 @@ fs.mkdirSync(out, { recursive: true });
         await noOverflow('games');
         await page.evaluate(() => document.fonts.ready);
         assert.deepEqual(stockfish, [], 'Home does not load Stockfish');
-        const lastSample = await page
-          .locator('.game-line')
-          .last()
-          .boundingBox();
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const lastSample = await page.locator('.game-line').last().boundingBox();
         const footer = await page.locator('.library-footer').boundingBox();
         assert.ok(
           lastSample.y + lastSample.height <= footer.y,
-          'The last sample game should fit above the fixed footer',
+          'The last sample game should scroll above the fixed footer',
         );
+        await page.evaluate(() => window.scrollTo(0, 0));
         await checkLibrary(page, pgn);
         assert.equal(await page.evaluate(() => crossOriginIsolated), false);
         assert.ok(stockfish.some((url) => url.includes('.wasm')), 'review loads WASM');

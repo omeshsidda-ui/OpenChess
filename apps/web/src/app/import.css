@@ -51,8 +51,8 @@
 
 .import-header h2 {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 19px;
+  font-weight: 850;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -61,8 +61,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -640,7 +640,7 @@
 
   .import-shell {
     padding-inline: 16px;
-    gap: 18px;
+    gap: 12px;
   }
 
   .import-header {
@@ -695,14 +695,14 @@
 
   .import-field textarea {
     background: var(--surface);
-    border-radius: 14px;
-    padding-block: 15px;
+    border-radius: 10px;
+    padding-block: 13px;
   }
 
   .import-field input[type='search'] {
     background: var(--surface);
-    border-radius: 14px;
-    padding-block: 15px;
+    border-radius: 10px;
+    padding-block: 13px;
   }
 
   .import-games {

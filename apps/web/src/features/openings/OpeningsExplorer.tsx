@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import {
-  BookOpen,
   ChevronRight,
-  Compass,
   RefreshCw,
   RotateCcw,
   Search,
@@ -188,7 +186,7 @@ export function OpeningsPanel({
 
   const lineText = state.steps.length
     ? formatMovesLine(state.steps.map((s) => s.san))
-    : 'Starting position';
+    : 'Choose a book move or move a piece.';
 
   const trimmed = query.trim().toLowerCase();
   const filteredOpenings = useMemo(
@@ -208,10 +206,9 @@ export function OpeningsPanel({
   const statusAndToolbar = (
     <>
       <div className="oc-openings-status">
-        <span className="oc-openings-badge">
-          <BookOpen size={14} aria-hidden="true" />
-          {state.opening ? state.opening.eco : 'ECO'}
-        </span>
+        {state.opening && (
+          <span className="oc-openings-code">{state.opening.eco}</span>
+        )}
         <div className="oc-openings-title">
           <strong>
             {state.opening ? state.opening.name : 'Starting Position'}
@@ -232,10 +229,11 @@ export function OpeningsPanel({
         <button
           type="button"
           disabled={!state.steps.length}
+          aria-label="Undo move"
           onClick={state.stepBack}
         >
           <Undo2 size={15} aria-hidden="true" />
-          Back
+          Undo
         </button>
         <button
           type="button"
@@ -380,7 +378,6 @@ export function OpeningsPanel({
           className={variant === 'desktop' ? 'desktop-primary' : 'review-game'}
           onClick={() => onExploreLine(state.toPgn(), state.steps.length)}
         >
-          <Compass size={17} aria-hidden="true" />
           Explore with Engine
         </button>
       </div>
