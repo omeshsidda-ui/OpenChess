@@ -4,15 +4,15 @@ Use this guide for the approved **Classic Refined + Modern Native** interface. S
 
 ## Current mobile interface
 
-At **680 CSS px and below**, the app uses separate library, summary and guided screens. Wider windows use the [desktop workspace](../../apps/web/src/ui/ReviewWorkspace.tsx). Keep both layouts on the same game, review and selected move.
+At **680 CSS px and below**, the app uses separate library, summary and guided screens. Wider windows use the [desktop workspace](../../apps/web/src/features/review/ReviewWorkspace.tsx). Keep both layouts on the same game, review and selected move.
 
 | Home | Summary | Guided review |
 | --- | --- | --- |
-| ![Home with a sample game and imports](screens/home.png) | ![Coach, chart and player comparison](screens/summary.png) | ![Guided blunder with board and retry controls](screens/guided.png) |
+| ![Connected Home with ratings and the Play action](screens/home.png) | ![Coach, chart and player comparison](screens/summary.png) | ![Guided blunder with board and retry controls](screens/guided.png) |
 
 | State | OpenChess captures | What to preserve |
 | --- | --- | --- |
-| S1 · Home | [First visit](screens/home.png) · [Resume](screens/resume.png) · [Recent](screens/recent.png) | Centered wordmark, illustrated review action, three import shortcuts, then samples or recent games. Continue Review restores the last mainline ply. Keep the final row clear of the fixed Review a Game button and tabs. |
+| S1 · Home | [Connected Home](screens/home.png) · [Historical resume](screens/resume.png) · [Historical recent games](screens/recent.png) | Keep Play and the tabs visible. Connected Home shows Lichess ratings, local training progress, and recent games. Continue Review restores the last mainline ply. |
 | S1 · My Games | [Game History](screens/history.png) · [Options](screens/options.png) | Searchable paired player rows, per-side accuracy when available, result and overflow actions. Confirm deletion. |
 | S1 · Import | [PGN / FEN](screens/import.png) · [Provider selection](screens/select.png) | Keep the chosen source, editable input, upload and paste actions, errors and game selection together. Preserve the screen beneath the dialog. |
 | S1 · Settings | [Settings](screens/settings.png) · [Coach settings](screens/coach-settings.png) · [Board](screens/board.png) | Group preferences. Preview board colors and honor board sounds, coordinates, animation, last-move and legal-move preferences. |
@@ -21,7 +21,7 @@ At **680 CSS px and below**, the app uses separate library, summary and guided s
 | S4–S5 · Practice and exploration | [Retry](screens/guided-retry.png) · [Moves](screens/moves.png) · [Explore](screens/explore.png) · [Practice](screens/practice.png) | Replace the controls in place through both hints and Reveal. Preserve the originating move across temporary lines, retry and dismissing a sheet. Selecting another move intentionally changes the position. |
 | S6 · Return | [Continue Review](screens/resume.png) | Distinguish leaving a review in progress from finishing it. Temporary branches must never replace the saved mainline position. |
 
-Captures show the dark web app at 390 × 844 CSS px, except the book move at 390 × 799. History and provider examples use fictional data. The sample is Scholar’s Mate. These are OpenChess renders. Use the [evidence ledger](../game-review/parity/sources.md) and [screen comparisons](../game-review/parity/screens.md) for what the reference establishes.
+The [v1 screenshot gallery](../../README.md#screenshots) shows current desktop and mobile layouts. Auxiliary views here include earlier captures of navigation and controls. Mobile captures use a 390 × 844 CSS px viewport, except the book move at 390 × 799. History and provider examples use fictional data. The sample is Scholar’s Mate. These are OpenChess renders. Use the [evidence ledger](../game-review/parity/sources.md) and [screen comparisons](../game-review/parity/screens.md) for what the reference establishes.
 
 ## Desktop workspace
 
@@ -31,7 +31,7 @@ Desktop Home and Game Review share the same sidebar. The evaluation bar and play
 
 **Summary** answers “What happened?” Show the highest-loss available turning point, analysis progress or errors, and the White-perspective evaluation. A graph marker and its key-moment row must open the same ply. Start review begins with the first key move in game order when available. Preserve gaps in evaluation data and use an em dash when accuracy is unavailable.
 
-The compact comparison shows Best, Mistake, Miss and Blunder. All move types adds Book, Excellent, Good and Inaccuracy. Game stats reports moves, captures and checks. Keep Game Rating, Brilliant, Great and phase grades out of the results until supported by analysis and validation.
+The summary can show all ten move grades, with phase accuracy and experimental game ratings where analysis supports them. Game stats reports moves, captures and checks.
 
 **Guided review** answers “What should I look at here?” Use a matching grade symbol in the coach and on the destination square. Keep both notation arrows available for individual moves. Next advances to the next key moment. Retry takes priority on a qualifying mistake. Skills currently opens move details, player names and opening information. Show and Best replay the played and better lines when available. Keep unavailable actions visibly disabled. The options sheet includes Flip board and Board sounds. On desktop, the sound control sits in the header.
 

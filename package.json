@@ -2,6 +2,14 @@
   "name": "openchess",
   "private": true,
   "license": "GPL-3.0-only",
+  "homepage": "https://open-chess-blue.vercel.app",
+  "bugs": {
+    "url": "https://github.com/omeshsidda-ui/OpenChess/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omeshsidda-ui/OpenChess.git"
+  },
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=24",
