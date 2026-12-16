@@ -4,6 +4,8 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Done
 
+- **Creator attribution** on `feat/creator-about` adds shared About content to Desktop Settings and Mobile, with a README credit and links to GitHub, feedback, and bundled licenses.
+
 - **Pass & Play** on `feat/pass-and-play` adds local two-player chess with optional clocks and hints, four flip modes, one-ply takebacks, and saved games that open in Game Review. Mobile live play reuses the fixed board grid.
 
 - **Desktop and mobile polish** unifies Play, Connect Lichess, Bots, Home, Profile, Settings, Games, Openings and review controls. Direct visits load the required panel and sheet styles. Puzzles and the guided board tracks are unchanged.

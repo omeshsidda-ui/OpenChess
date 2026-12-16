@@ -1,9 +1,5 @@
 /* Lichess Account Settings, Home Rating Strip, Resume Banner, and Play Online UI */
 
-.desktop-settings {
-  overflow: auto;
-}
-
 .lichess-settings-panel {
   margin-top: 12px;
   padding: 12px;

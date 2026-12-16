@@ -152,6 +152,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup details and [AGENTS.md](AGENTS.
 
 ---
 
+## Creator &amp; Maintainer
+
+**Omesh Sidda**
+
+18-year-old Computer Science &amp; Engineering (CSE) student creating and maintaining OpenChess.
+
+[GitHub profile](https://github.com/omeshsidda-ui) · [Source code](https://github.com/omeshsidda-ui/OpenChess) · [Report an issue](https://github.com/omeshsidda-ui/OpenChess/issues)
+
 ## License &amp; Credits
 
 OpenChess is distributed under [**GPL-3.0-only**](LICENSE); earlier pre-Stockfish contributions retain their [**MIT notice**](LICENSE-MIT). Production builds bundle a source archive and upstream build instructions ([SOURCE.txt](SOURCE.txt)).

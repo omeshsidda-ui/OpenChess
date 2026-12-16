@@ -1,6 +1,7 @@
 import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { ChevronDown, Moon, Sun } from 'lucide-react';
+import { AboutOpenChess } from '@/shared/components/AboutOpenChess';
 import { BoardSoundsButton } from '@/shared/board/BoardSoundsButton';
 import type { BotGameControl } from '@/shared/board/playBoardShared';
 import { CoachSettings } from '@/shared/coach/Coach';
@@ -411,6 +412,13 @@ export function DesktopShell(p: DesktopShellProps) {
             {p.visuals && <LayerOptions visuals={p.visuals} />}
           </div>
           {p.settings(dismissSettings)}
+          <details className="desktop-about-openchess">
+            <summary>
+              About OpenChess
+              <ChevronDown size={16} aria-hidden="true" />
+            </summary>
+            <AboutOpenChess />
+          </details>
         </div>
       </dialog>
       {showSkills && (

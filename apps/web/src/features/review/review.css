@@ -1655,12 +1655,14 @@
 
 /* Desktop Settings Modal */
 .desktop-settings {
+  --settings-max-height: min(calc(100dvh - 28px), 740px);
+  --settings-border-width: 1px;
   width: min(calc(100% - 32px), 620px);
-  max-height: min(calc(100dvh - 28px), 740px);
+  max-height: var(--settings-max-height);
   padding: 0;
   background: #f4f3ef;
   color: var(--ink);
-  border: 1px solid #deddd9;
+  border: var(--settings-border-width) solid #deddd9;
   border-radius: 10px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
   overflow: hidden;
@@ -1668,13 +1670,13 @@
 :root[data-theme='dark'] .desktop-settings {
   background: #312e2b;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: var(--settings-border-width) solid rgba(255, 255, 255, 0.1);
 }
 .desktop-settings::backdrop {
   background: rgba(0, 0, 0, 0.72);
 }
 .desktop-settings-body {
-  max-height: min(calc(100dvh - 28px), 740px);
+  max-height: calc(var(--settings-max-height) - 2 * var(--settings-border-width));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 20px 16px;

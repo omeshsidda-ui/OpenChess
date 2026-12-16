@@ -28,6 +28,9 @@
   background: var(--screen-background);
   color: var(--ink);
 }
+.library:has(.about-openchess) {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
 .library :where(button, a) {
   background: none;
   border: 0;
@@ -392,19 +395,16 @@
   flex: 1;
   font-size: 16px;
 }
-.no-games,
-.about {
+.no-games {
   text-align: center;
   margin: 60px auto 32px;
   max-width: 360px;
 }
-.no-games h2,
-.about h2 {
+.no-games h2 {
   justify-content: center;
   font-size: 22px;
 }
-.no-games p,
-.about p {
+.no-games p {
   color: var(--ink-muted);
   font-weight: 600;
 }
@@ -571,9 +571,6 @@ h2 + .pref {
   border-radius: 16px 16px 0 0;
 }
 .board-sample + .pref {
-  border-radius: 16px 16px 0 0;
-}
-.about + .pref {
   border-radius: 16px 16px 0 0;
 }
 .pref:has(+ h2) {

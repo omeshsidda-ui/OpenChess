@@ -13,8 +13,6 @@ import {
   Copy,
   Crown,
   Ellipsis,
-  ExternalLink,
-  FileText,
   Gauge,
   Grid2X2,
   History,
@@ -62,6 +60,7 @@ import {
 } from './gameLibraryShared';
 import { ComingSoonCard } from '@/app/ComingSoonCard';
 import type { BotGameControl, PlayBotsStep } from '@/shared/board/playBoardShared';
+import { AboutLink, AboutOpenChess } from '@/shared/components/AboutOpenChess';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import './mobile-games.css';
 import '@/features/review/mobile-sheet.css';
@@ -130,13 +129,6 @@ type Props = {
   onResume(entry: ImportedGame | undefined, ply: number): void;
 };
 
-const project = 'https://github.com/omeshsidda-ui/OpenChess';
-const source = import.meta.env.DEV
-  ? project
-  : import.meta.env.BASE_URL + 'source.html';
-const licenses = import.meta.env.DEV
-  ? project + '/blob/main/THIRD_PARTY_NOTICES.md'
-  : import.meta.env.BASE_URL + 'THIRD_PARTY_LICENSES.txt';
 const titles: Partial<Record<LibraryPage, string>> = {
   review: 'Review',
   play: 'Play',
@@ -191,16 +183,8 @@ function OpenChessLinksGroup({ onAbout }: { onAbout: () => void }) {
           About OpenChess
           <ChevronRight />
         </button>
-        <a className="pref" href={source}>
-          <ExternalLink />
-          Source code
-          <ChevronRight />
-        </a>
-        <a className="pref" href={licenses}>
-          <FileText />
-          Third-party licenses
-          <ChevronRight />
-        </a>
+        <AboutLink link="source" shortcut />
+        <AboutLink link="notices" shortcut />
       </div>
     </>
   );
@@ -819,35 +803,7 @@ export function MobileGames(p: Props) {
         </div>
       )}
       {page === 'board' && <BoardPreferences boardSounds={boardSounds} />}
-      {page === 'about' && (
-        <>
-          <div className="about">
-            <KnightIcon />
-            <h2>OpenChess</h2>
-            <p>
-              Free, open-source chess review. Games and analysis stay in this
-              browser. Username imports contact the selected provider. Lichess
-              games may also use cloud evaluations. OpenChess is independent and
-              unaffiliated with Chess.com or Lichess.
-            </p>
-          </div>
-          <a className="pref" href={source}>
-            Source code
-            <ExternalLink />
-          </a>
-          <a
-            className="pref"
-            href={
-              import.meta.env.DEV
-                ? 'https://www.gnu.org/licenses/gpl-3.0.html'
-                : import.meta.env.BASE_URL + 'LICENSE'
-            }
-          >
-            GPLv3 license
-            <ExternalLink />
-          </a>
-        </>
-      )}
+      {page === 'about' && <AboutOpenChess />}
       <footer className="library-footer">
         {home && (
           <button

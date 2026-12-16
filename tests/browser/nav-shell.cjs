@@ -3,6 +3,56 @@ const fs = require('node:fs');
 
 const out = '/tmp/openchess-qa/screenshots/nav-shell';
 
+async function checkAboutContent(page, base, { mobile = false } = {}) {
+  const about = page.locator('.about-openchess');
+  await about.getByText('Omesh Sidda', { exact: true }).waitFor();
+  await about.getByText('18-year-old Computer Science & Engineering (CSE) student creating and maintaining OpenChess.', { exact: true }).waitFor();
+
+  const project = 'https://github.com/omeshsidda-ui/OpenChess';
+  const dev = (await page.locator('script[src$="/@vite/client"]').count()) > 0;
+  for (const [name, href] of [
+    ['GitHub profile', 'https://github.com/omeshsidda-ui'],
+    ['Source Code', project],
+    ['Report an Issue', project + '/issues'],
+  ]) {
+    const link = about.getByRole('link', { name, exact: true });
+    assert.equal(await link.getAttribute('href'), href);
+    assert.equal(await link.getAttribute('target'), '_blank');
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+  }
+
+  for (const [name, file] of [
+    ['Third-Party Licenses', 'THIRD_PARTY_NOTICES.md'],
+    ['GPLv3 License', 'LICENSE'],
+  ]) {
+    const link = about.getByRole('link', { name, exact: true });
+    const expected = dev ? project + '/blob/main/' + file : new URL(file, base.replace(/\/?$/, '/')).href;
+    assert.equal(await link.evaluate((el) => el.href), expected);
+    if (dev) {
+      assert.equal(await link.getAttribute('target'), '_blank');
+      assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+    } else {
+      const response = await page.request.get(expected);
+      assert.ok(response.ok(), file + ' is served');
+      assert.ok(!response.headers()['content-type'].includes('text/html'), file + ' is not the SPA fallback');
+    }
+  }
+
+  if (mobile) {
+    assert.ok(await about.getByRole('link').evaluateAll((links) => links.every((link) => {
+      const { left, right, height } = link.getBoundingClientRect();
+      return left >= 0 && right <= innerWidth && height >= 44;
+    })), 'mobile About links fit the viewport and have 44px tap targets');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'mobile About has no horizontal overflow');
+    const lastLink = about.getByRole('link').last();
+    await lastLink.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    assert.ok(await lastLink.evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }), 'the last About link is reachable above the tab bar');
+  }
+}
+
 async function checkNavDesktop(browser, base) {
   fs.mkdirSync(out, { recursive: true });
   const context = await browser.newContext({
@@ -46,6 +96,31 @@ async function checkNavDesktop(browser, base) {
     }
 
     await page.screenshot({ path: `${out}/desktop-home-1280x720.png` });
+
+    for (const theme of ['dark', 'light']) {
+      if (theme === 'light') await button('Switch to light theme').click();
+      await page.locator(`html[data-theme="${theme}"]`).waitFor();
+      await button('Settings').click();
+      const dialog = page.getByRole('dialog', { name: 'Settings' });
+      await dialog.getByText('About OpenChess', { exact: true }).click();
+      await checkAboutContent(page, base);
+      assert.ok(await dialog.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= innerHeight &&
+          rect.left >= 0 && rect.right <= innerWidth &&
+          el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight;
+      }), 'desktop Settings fits the viewport with no outer overflow');
+      const finalLink = dialog.locator('.about-openchess').getByRole('link').last();
+      await finalLink.scrollIntoViewIfNeeded();
+      assert.ok(await finalLink.evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      }), 'the last About link is reachable inside Settings');
+      await page.screenshot({ path: `${out}/desktop-about-${theme}-1280x720.png` });
+      await dialog.getByText('About OpenChess', { exact: true }).click();
+      await dialog.getByRole('button', { name: 'Done' }).click();
+    }
+
 
     // Open directly so styles prefetched by Play cannot mask a clipped footer.
     await page.getByRole('button', { name: /Browse Openings/ }).click();
@@ -194,6 +269,29 @@ async function checkNavMobile(browser, base) {
     await button('Settings').waitFor();
     await button('About OpenChess').waitFor();
     await page.screenshot({ path: `${out}/mobile-more-390x844.png` });
+
+    for (const { width, height } of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
+      await page.setViewportSize({ width, height });
+      for (const theme of ['dark', 'light']) {
+        if ((await page.locator('html').getAttribute('data-theme')) !== theme) {
+          await page.getByRole('switch', { name: 'Dark mode' }).tap();
+        }
+        await page.locator(`html[data-theme="${theme}"]`).waitFor();
+        for (const tab of ['More', 'Home']) {
+          await button(tab).tap();
+          await button('About OpenChess').tap();
+          await page.getByRole('heading', { name: 'About OpenChess', exact: true }).waitFor();
+          await checkAboutContent(page, base, { mobile: true });
+          if (tab === 'More') {
+            await page.evaluate(() => window.scrollTo(0, 0));
+            await page.screenshot({ path: `${out}/mobile-about-${theme}-${width}x${height}.png` });
+          }
+          await button('Go back').tap();
+          await page.locator('.library-footer nav button[aria-current="page"]').filter({ hasText: tab }).waitFor();
+        }
+        await button('More').tap();
+      }
+    }
 
     assert.deepEqual(errors, [], 'mobile nav-shell page errors');
   } finally {
