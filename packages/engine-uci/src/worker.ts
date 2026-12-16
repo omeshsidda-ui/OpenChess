@@ -323,6 +323,7 @@ self.onmessage = async (
           skillLevel,
           elo,
         });
+        result.backend = 'stockfish';
         const evidence = result.candidates;
         // Retain independent tactical checks for special labels. They never
         // contribute scores to Stockfish's ranking.

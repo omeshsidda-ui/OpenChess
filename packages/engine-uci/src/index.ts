@@ -24,9 +24,13 @@ export type CandidateEvidence = {
   };
   /** UCI of another proven mate, null for a completed probe without a hit. */
   alternativeMate?: string | null;
+  /** Independent Stockfish lines from the played position and after a
+   * specific legal acceptance. Both retain their own depth and mate origin. */
+  verification?: { defense: LineScore; reply: string; accepted: LineScore };
   defenses?: { count: number; lines: LineScore[] };
 };
 export type PositionEval = LineScore & {
+  backend?: CandidateEvidence['backend'];
   /** Score of the played move at the same completed root depth. */
   comparison?: LineScore;
   candidates?: CandidateEvidence;

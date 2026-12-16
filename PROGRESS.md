@@ -4,6 +4,8 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Done
 
+- **Sacrifice verification** compares best defense with a separate acceptance search. Quick improved from 20/32 to 31/32 and Deep scored 31/32. Both retained 20/20 original checks. Stockfish preferred 18.Re1 (+3.87) to 18.Bd6 (0.00). The single blind run improved from 7/14 to 11/14 (4/5 new sacrifices). Quick medians were 4.49 s on calibration and 3.81 s blind, with mean absolute Lichess accuracy errors of 3.41 and 1.70 points. Mobile Chromium emulation took 5.19 s median for three 56–63 ply games and 7.83 s for 87 plies.
+
 - **Brilliant Sacrifice Benchmark Expansion** on `feat/game-review-calibration`: Added 12 `chess.js`-verified, source-documented Brilliant sacrifice games across all sacrifice types (8 to `calibration-games.json` → 16 games; 4 to `heldout-games.json` → 8 games; updated `calibration-fixtures.test.ts` and `fixtures/README.md`) without modifying engine/UI source files, and recorded honest Quick baselines (`20/32` calibration, `7/14` held-out; `0/17` on the 12 new sacrifice games).
 
 - **Game Review calibration** on `feat/game-review-calibration` improved Quick from 10/20 to 20/20, with mean absolute accuracy error against Lichess down from 10.36 to 3.38 percentage points. The single blind run scored 7/9 (1.42 points). Stockfish now rechecks likely sacrifices and swings. Grading distinguishes missed wins from losses, coaching replays the tactic, and Skills ignores equal recaptures and duplicate decisions.
@@ -39,5 +41,5 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Next tasks
 
-1. Validate Quick on physical phones and fresh games, especially borderline tactical swings.
+1. Check Quick on physical phones and fresh games, especially time-sensitive evaluations, exchange sacrifices and missed wins.
 2. Pass & Play local two-player mode

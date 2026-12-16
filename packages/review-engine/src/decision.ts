@@ -6,8 +6,14 @@ import { replayLine } from './coaching';
 import { missedConversion, winPercent } from './grading';
 import { PIECE_VALUES } from './pieces';
 
-function inspect(fen: string, side: Color, line: LineScore, depth: number) {
-  if (line.depth !== depth || !line.pv.length) return;
+function validatedLine(
+  fen: string,
+  side: Color,
+  line: LineScore,
+  depth: number,
+) {
+  if (!Number.isInteger(depth) || line.depth !== depth || !line.pv.length)
+    return;
   const replay = replayLine(fen, line.pv, side);
   if (!replay || replay.events.length !== line.pv.length) return;
   const { finalBoard, events } = replay;
@@ -21,6 +27,13 @@ function inspect(fen: string, side: Color, line: LineScore, depth: number) {
       return;
   } else if (!Number.isFinite(line.cp) || finalBoard.isCheckmate()) return;
 
+  return replay;
+}
+
+function inspect(fen: string, side: Color, line: LineScore, depth: number) {
+  const replay = validatedLine(fen, side, line, depth);
+  if (!replay) return;
+  const { events } = replay;
   let delta = 0,
     trough = 0;
   let recovered = false;
@@ -137,33 +150,53 @@ export function decisionEvidence(
   };
 }
 
-// Filter geometrical threats through legal captures and recaptures. A
-// pinned defender cannot turn a real offer into an ordinary exchange.
-function offerCost(move: Move, reply: Move, parent: Chess) {
-  if (!reply.captured || reply.captured === 'p' || reply.promotion) return 0;
-  if (reply.to !== move.to && parent.isAttacked(reply.to, reply.color))
-    return 0;
+// Measure the commitment at the point of acceptance. Include the material
+// already won and the best legal recapture (a pinned defender cannot take).
+function offer(move: Move, reply: Move) {
+  if (!reply.captured || reply.captured === 'p' || reply.promotion) return;
   const cost =
     PIECE_VALUES[reply.captured] -
     (move.captured ? PIECE_VALUES[move.captured] : 0);
-  if (cost < 2) return 0;
+  if (cost < 2) return;
+  const direct = move.to === reply.to;
+  if (!direct && PIECE_VALUES[reply.captured] < 5) return;
   const accepted = new Chess(reply.after);
+  const responses = accepted.isAttacked(reply.to, move.color)
+    ? accepted.moves({ verbose: true })
+    : [];
+  const refund = Math.max(
+    0,
+    ...responses.map((m) =>
+      m.to === reply.to && m.captured
+        ? PIECE_VALUES[m.captured] +
+          (m.promotion ? PIECE_VALUES[m.promotion] - 1 : 0)
+        : 0,
+    ),
+  );
+  const net = cost - refund;
+  // Some deflections look like equal trades. Only probe them if there is
+  // a check elsewhere. Grading will require mate instead of the recapture.
   if (
-    accepted.isAttacked(reply.to, move.color) &&
-    accepted
-      .moves({ verbose: true })
-      .some(
-        (m) =>
-          m.to === reply.to &&
-          m.captured &&
-          cost -
-            PIECE_VALUES[m.captured] -
-            (m.promotion ? PIECE_VALUES[m.promotion] - 1 : 0) <
-            2,
-      )
+    net < 2 &&
+    !(
+      net === 0 &&
+      direct &&
+      !move.captured &&
+      responses.some((m) => m.to !== reply.to && /[+#]/.test(m.san))
+    )
   )
-    return 0;
-  return cost;
+    return;
+  return { direct, net };
+}
+
+// The fallback audit cannot prove compensation for a piece that was
+// already hanging or a nominal exchange with a recapture available.
+function offerCost(move: Move, reply: Move, parent: Chess) {
+  const candidate = offer(move, reply);
+  return candidate &&
+    (candidate.direct || !parent.isAttacked(reply.to, reply.color))
+    ? candidate.net
+    : 0;
 }
 
 // Spend the extra search on real offers, including quiet moves whose
@@ -172,7 +205,7 @@ export function refinementPlan(
   nodes: readonly ReviewNode[],
   report: ReviewReport,
 ) {
-  const offers: { root: number; priority: number }[] = [];
+  const offers: { root: number; priority: number; reply: Move }[] = [];
   const evasions: number[] = [];
   const swings: { root: number; priority: number }[] = [];
   for (let i = 1; i < nodes.length; i++) {
@@ -194,11 +227,7 @@ export function refinementPlan(
       const adjacent = Math.max(previous?.loss ?? 0, next?.loss ?? 0);
       swings.push({ root, priority: grade.loss + Math.min(20, adjacent) });
     }
-    if (
-      (grade.loss > 15 && !node.san?.endsWith('+')) ||
-      node.san?.endsWith('#')
-    )
-      continue;
+    if (node.san?.endsWith('#')) continue;
     if (grade.label === 'best' && nodes[root].san?.endsWith('+'))
       evasions.push(root);
     const board = new Chess(node.fen);
@@ -220,25 +249,45 @@ export function refinementPlan(
       .moves({ square: node.uci.slice(0, 2) as Square, verbose: true })
       .find((m) => m.lan === node.uci && m.after === node.fen);
     if (!move || move.promotion) continue;
-    const costs = board
+    const loss = grade.loss;
+    const captures = board
       .moves({ verbose: true })
-      .map((reply) => offerCost(move, reply, parent))
-      .filter(Boolean);
-    if (costs.length)
-      offers.push({
-        root,
-        priority: Math.max(...costs) + costs.length + (board.inCheck() ? 2 : 0),
-      });
+      .filter((m) => m.captured && m.captured !== 'p');
+    const candidates = captures.flatMap((reply) => {
+      const candidate = offer(move, reply);
+      if (!candidate) return [];
+      const { net, direct } = candidate;
+      // A short sweep may miss the point of a direct offer entirely.
+      // Only prune speculative trades and unrelated hanging pieces.
+      if (loss > 15 && !board.inCheck() && (!direct || !net)) return [];
+      // Prefer commitments on the moved square and captures seen in play.
+      // A queen left hanging can be the point of an interposition.
+      const priority =
+        Math.min(net, 6) +
+        (direct ? 4 : 0) +
+        (reply.lan === nodes[i + 1]?.uci ? 3 : 0) +
+        (board.inCheck() ? 3 : 0) +
+        (reply.piece === 'k' ? 3 : 0) +
+        (net === 0 ? 1 : 0) -
+        Math.min(loss, 8) / 4;
+      return [{ root, priority, reply }];
+    });
+    const choice = candidates.sort((a, b) => b.priority - a.priority)[0];
+    if (choice) offers.push(choice);
   }
-  const sacrifices = new Set(
+  const sacrifices = new Map(
     offers
       .sort((a, b) => b.priority - a.priority)
-      .slice(0, 2)
-      .map((o) => o.root),
+      .slice(0, 4)
+      // Search adjacent offers in order so the child search cannot
+      // overwrite the completed ranking at the next root.
+      .sort((a, b) => a.root - b.root)
+      .map((o) => [o.root, o.reply] as const),
   );
-  const roots = new Set(sacrifices);
+  const roots = new Set(sacrifices.keys());
   const ranked = swings.sort((a, b) => b.priority - a.priority);
-  for (const { root } of ranked.slice(0, 8)) roots.add(root);
+  for (const { root } of ranked.slice(0, 8))
+    if (roots.size < 10) roots.add(root);
   for (const { root } of ranked.slice(0, 4)) {
     if (
       roots.size < 10 &&
@@ -269,7 +318,12 @@ function value(line: LineScore, side: Color) {
 export type Decision = NonNullable<ReturnType<typeof decisionEvidence>>;
 export type Judgment =
   | { label: 'great' | 'best' | 'miss' }
-  | { label: 'brilliant'; acceptance: LineScore; decline?: LineScore };
+  | {
+      label: 'brilliant';
+      acceptance: LineScore;
+      decline?: LineScore;
+      defensive?: boolean;
+    };
 
 // Each piece acceptance needs its own line. Other replies are searched
 // together by type, keeping the strongest reply within each group.
@@ -277,6 +331,129 @@ export function defenseGroup(move: Move) {
   if (move.captured && move.captured !== 'p') return move.lan;
   if (/[+#]/.test(move.san)) return 'check';
   return move.captured || move.promotion ? 'forcing' : 'quiet';
+}
+
+// An offer and its soundness are different questions. Check the unrestricted
+// defense against the parent evaluations before considering the illustrative
+// line where the opponent accepts (often a much weaker move).
+function verifiedOffer(
+  d: Decision,
+  data: CandidateEvidence,
+): Judgment | undefined {
+  if (
+    data.backend !== 'stockfish' ||
+    !data.verification ||
+    !data.previous ||
+    !data.runnerUp ||
+    data.best.depth < 9
+  )
+    return;
+  const { defense, reply, accepted } = data.verification;
+  const side = d.mover;
+  const played = data.played.pv[0];
+  // Defensive compensation is often positional. Allow a sub-pawn gap
+  // only if already worse, the same direct offer is accepted by the best
+  // defense, and all searches keep the mover in contention.
+  const defensive =
+    defense.pv[0] === reply &&
+    reply.slice(2, 4) === played.slice(2, 4) &&
+    [data.best, data.previous.best].every((line) => value(line, side) < 0) &&
+    [data.played, data.previous.played, defense, accepted].every(
+      (line) => value(data.best, side) - value(line, side) < 100,
+    );
+  for (const pass of [data.previous, data]) {
+    const top = value(pass.best, side),
+      actual = value(pass.played, side);
+    if (
+      actual <= -180 ||
+      (defensive
+        ? top - actual >= 100
+        : winPercent(top) - winPercent(actual) >= 5) ||
+      (pass.best.mate !== null && pass.played.mate !== pass.best.mate)
+    )
+      return;
+  }
+  if (
+    defense.depth < 9 ||
+    accepted.depth < 8 ||
+    !validatedLine(d.played.after, side, defense, defense.depth) ||
+    [defense, accepted].some(
+      (line) =>
+        value(line, side) <= -180 ||
+        (!defensive &&
+          winPercent(value(data.best, side)) - winPercent(value(line, side)) >=
+            8),
+    )
+  )
+    return;
+
+  const board = new Chess(d.parentFen);
+  const move = board.move(played);
+  const take = board.moves({ verbose: true }).find((m) => m.lan === reply);
+  if (!take || move.promotion || board.isGameOver()) return;
+  const candidate = offer(move, take);
+  if (!candidate) return;
+  // Both plies have been added, so the mate origin shifts by one full
+  // move. Never use this line as a root score or change its White sign.
+  const acceptance: LineScore = {
+    depth: accepted.depth + 2,
+    pv: [played, reply, ...accepted.pv],
+    cp: accepted.cp,
+    mate:
+      accepted.mate === null ? null : accepted.mate + Math.sign(accepted.mate),
+  };
+  const branch = validatedLine(d.parentFen, side, acceptance, acceptance.depth);
+  if (!branch) return;
+  const [first, capture, follow] = branch.events;
+  if (!follow) return;
+  if (accepted.mate !== null) {
+    // A recapturable piece counts only when declining the recapture
+    // immediately forces mate. A routine exchange never qualifies.
+    if (!candidate.net && (!follow.check || follow.to === take.to)) return;
+  } else {
+    if (!candidate.net || accepted.pv.length < 3) return;
+    const recovered =
+      first.capturedValue +
+      follow.capturedValue +
+      (follow.promotion ? PIECE_VALUES[follow.promotion] - 1 : 0);
+    const checks = branch.events.filter(
+      (e) => e.side === side && e.check,
+    ).length;
+    // Ignore immediate material swaps, including captures elsewhere.
+    // A king drawn out into another check can start a longer attack.
+    if (
+      capture.capturedValue - recovered < 2 &&
+      !(take.piece === 'k' && first.check && follow.check && checks >= 3)
+    )
+      return;
+    // A hanging piece elsewhere may have nothing to do with this move.
+    if (
+      !candidate.direct &&
+      (!follow.check ||
+        checks < 2 ||
+        data.best.pv[0] !== played ||
+        data.previous.best.pv[0] !== played)
+    )
+      return;
+    // Evaluate the exchange locally. Recovering material several moves
+    // later can be the compensation, and depends on where the PV stops.
+    const [, , , counter, next] = branch.events;
+    const deficit =
+      capture.capturedValue +
+      counter.capturedValue -
+      recovered -
+      next.capturedValue;
+    if (!checks && deficit <= 0) return;
+    // A quiet positional offer needs a lasting commitment, even when
+    // the strongest defense delays or declines the capture.
+    if (
+      !follow.check &&
+      deficit < 2 &&
+      (defensive || (d.played.reply !== reply && defense.pv[0] !== reply))
+    )
+      return;
+  }
+  return { label: 'brilliant', acceptance, defensive };
 }
 
 export function specialGrade(
@@ -292,7 +469,7 @@ export function specialGrade(
   const side = d.mover,
     played = d.played.line.pv[0];
   for (const line of new Set([prev.best, prev.played, prev.runnerUp]))
-    if (!inspect(d.parentFen, side, line, depth - 1)) return;
+    if (!validatedLine(d.parentFen, side, line, depth - 1)) return;
   if (prev.played.pv[0] !== played || prev.best.pv[0] === prev.runnerUp.pv[0])
     return;
   const passes = [
@@ -313,21 +490,9 @@ export function specialGrade(
     )
   )
     return;
-  // A ranked alternative may be the played move, but cannot have
-  // two different scores. A separately searched move may narrowly
-  // outrank the runner-up due to search noise, never the top choice.
+  // Scores from the same ranking must agree at each completed depth.
   for (const p of passes) {
-    const first = value(p.best, side),
-      next = value(p.runnerUp, side),
-      actual = value(p.played, side);
-    if (
-      next > first ||
-      actual > first ||
-      (played !== p.best.pv[0] &&
-        actual > next &&
-        (actual >= first || actual - next > 5))
-    )
-      return;
+    if (value(p.runnerUp, side) > value(p.best, side)) return;
     for (const candidate of [p.best, p.runnerUp]) {
       if (
         candidate.pv[0] === played &&
@@ -335,6 +500,22 @@ export function specialGrade(
       )
         return;
     }
+  }
+  const sacrifice = verifiedOffer(d, data);
+  if (sacrifice) return sacrifice;
+  // Great and Miss depend on rank order. A separately searched move may
+  // narrowly outrank the runner-up due to search noise, never the leader.
+  for (const p of passes) {
+    const first = value(p.best, side),
+      next = value(p.runnerUp, side),
+      actual = value(p.played, side);
+    if (
+      actual > first ||
+      (played !== p.best.pv[0] &&
+        actual > next &&
+        (actual >= first || actual - next > 5))
+    )
+      return;
   }
   if (
     d.tied &&
@@ -383,6 +564,7 @@ export function specialGrade(
   // directly against the strongest reply. A four-ply material audit can
   // easily stop in the middle of a king hunt or a pawn race.
   if (
+    !data.verification &&
     data.backend === 'stockfish' &&
     depth >= 9 &&
     passes.every(
@@ -427,7 +609,7 @@ export function specialGrade(
           3,
     );
   const audit = data.defenses;
-  if (audit && (clearChoice || nearBestWin)) {
+  if (!data.verification && audit && (clearChoice || nearBestWin)) {
     const mates: LineScore[] = [];
     const replies = board.moves({ verbose: true });
     if (audit.count !== replies.length) return;

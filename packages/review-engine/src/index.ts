@@ -346,6 +346,10 @@ export function reviewGame(
         verifiedMateAgainst(current, after.fen, mover)
       )
         return 'blunder';
+      // A verified defensive sacrifice can be slightly below the top
+      // choice. Keep its measured loss for accuracy and the graph.
+      if (judgment?.label === 'brilliant' && judgment.defensive && loss < 10)
+        return judgment.label;
       if (special && special !== 'miss' && loss < 5) return special;
       if (
         missedMate ||

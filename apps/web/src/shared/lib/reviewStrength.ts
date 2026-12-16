@@ -46,7 +46,7 @@ export function writeReviewStrength(strength: ReviewStrength): void {
 
 // Per-position soft limits. Capture the setting once for the entire review.
 export const reviewBudgets = {
-  quick: { sweep: 36, refine: 240, offer: 900 },
-  deep: { sweep: 60, refine: 320, offer: 1200 },
-  maximum: { sweep: 105, refine: 440, offer: 1600 },
+  quick: { sweep: 36, refine: 240, offer: 900, offerPool: 3000 },
+  deep: { sweep: 60, refine: 400, offer: 1600, offerPool: 4800 },
+  maximum: { sweep: 105, refine: 440, offer: 2000, offerPool: 6400 },
 } as const;

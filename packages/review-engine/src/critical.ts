@@ -35,7 +35,18 @@ function continuation(line: LineReplay) {
     return `${follow.san} starts a mating line ending in ${tail.at(-1)!.san}`;
   if (follow.piece === 'k' && tail[2]?.piece === 'k' && !follow.captured)
     return `${follow.san} brings the king into play. After ${tail[1].san}, it can continue to ${tail[2].to}`;
+  if (follow.check && tail[2]?.check)
+    return `${follow.san} keeps the king under attack. After ${tail[1].san}, ${tail[2].san} gives another check`;
+  if (follow.check && tail[2]?.captured)
+    return `${follow.san} gains time. After ${tail[1].san}, ${tail[2].san} takes the ${PIECE_NAMES[tail[2].captured]}`;
   if (follow.check) return `${follow.san} gives check`;
+  if (
+    line.events[1].captured === 'r' &&
+    follow.to === line.events[1].to &&
+    (follow.captured === 'b' || follow.captured === 'n') &&
+    tail[2]
+  )
+    return `${follow.san} trades the rook for a ${PIECE_NAMES[follow.captured]}. After ${tail[1].san}, try ${tail[2].san}`;
   if (follow.captured)
     return `${follow.san} takes the ${PIECE_NAMES[follow.captured]} on ${follow.capturedSquare}`;
   return `the engine suggests ${follow.san}`;
