@@ -1,3 +1,6 @@
+import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
+import type { StatsPerf } from '@/features/play-online/lichessStats';
+import { onlineEntry } from '@/features/play-online/onlineEntry';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -93,6 +96,9 @@ type Props = {
   boardSounds: BoardSoundsControl;
   recent: RecentGames;
   page: LibraryPage;
+  progress: TrainingProgress;
+  onStats: (perf?: StatsPerf) => void;
+  statsView?: React.ReactNode;
   comingSoon?: ComingSoonFeatureId;
   botGame: BotGameControl;
   onStartBotGame(): void;
@@ -131,7 +137,7 @@ const titles: Partial<Record<LibraryPage, string>> = {
   review: 'Review',
   play: 'Play',
   'play-bots': 'Play Bots',
-  'play-online': 'Play Online',
+  stats: 'Profile & Stats',
   history: 'Games',
   openings: 'Openings',
   settings: 'Settings',
@@ -378,16 +384,19 @@ export function MobileGames(p: Props) {
     }
   }, [page, p.botGame.status]);
 
+  const online = onlineEntry(p.lichessAccount.status, !!p.lichessAccount.profile);
   const pageTitle =
     page === 'coming-soon'
       ? COMING_SOON_FEATURES[p.comingSoon ?? 'pass-and-play'].title
-      : titles[page];
+      : page === 'play-online'
+        ? online.heading
+        : titles[page];
 
   const isTabCurrent = (target: LibraryPage) => {
     if (target === page) return true;
     if (
       target === 'games' &&
-      (page === 'play' ||
+      (page === 'stats' || page === 'play' ||
         page === 'play-bots' ||
         page === 'play-online' ||
         (page === 'coming-soon' && p.comingSoon === 'pass-and-play'))
@@ -448,6 +457,7 @@ export function MobileGames(p: Props) {
         <>
           <MobileLichessHomeHeader
             account={p.lichessAccount}
+            onStats={p.onStats}
             onResumeGame={p.onResumeOnlineGame}
           />
           {(!connected || resume) && (
@@ -458,6 +468,7 @@ export function MobileGames(p: Props) {
               onDemo={p.onDemo}
             />
           )}
+          <TrainingSummary progress={p.progress} onStats={() => p.onStats()} />
           <RecentList {...p} />
           <h2>Import Game</h2>
           <div className="sources">
@@ -562,6 +573,7 @@ export function MobileGames(p: Props) {
           )}
         </div>
       )}
+      {page === 'stats' && p.statsView}
       {page === 'play' && (
         <div className="mobile-play-hub">
           <div className="mobile-mode-list">
@@ -573,7 +585,7 @@ export function MobileGames(p: Props) {
                 <button
                   key={mode.id}
                   type="button"
-                  className={`mobile-mode-card${isLive ? ' is-live' : ''}`}
+                  className={`mobile-mode-card${isLive ? ' is-live' : ''}${mode.id === 'play-online' ? ' is-primary' : ''}`}
                   onPointerDown={() => {
                     if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
                     else if (mode.id === 'play-online')
@@ -645,7 +657,7 @@ export function MobileGames(p: Props) {
             onConfigChange={p.onOnlineSeekConfigChange}
             theme={p.theme}
             onEnterLive={p.onEnterOnlineLive}
-            onPlayBots={() => onPage('play-bots')}
+            onPlayBots={() => onPage(online.fallback ?? 'play-bots')}
           />
         </Suspense>
       )}
@@ -840,7 +852,7 @@ export function MobileGames(p: Props) {
       <footer className="library-footer">
         {home && (
           <button
-            className="review-game"
+            className="review-game mobile-home-play"
             onPointerDown={() => {
               void import('@/features/bots/PlayBotsSetup');
               void import('@/features/play-online/MobilePlayOnline');

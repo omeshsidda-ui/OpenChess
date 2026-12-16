@@ -70,7 +70,7 @@ function throwIfAborted(signal?: AbortSignal): void {
   throw new DOMException('The operation was aborted.', 'AbortError');
 }
 
-function header(pgn: string, name: string): string {
+export function pgnHeader(pgn: string, name: string): string {
   const match = pgn.match(
     new RegExp(`^\\[${name}\\s+"((?:\\\\.|[^"\\\\])*)"\\]`, 'm'),
   );
@@ -87,7 +87,7 @@ function isStandardVariant(pgn: string, providerVariant?: string): boolean {
   if (providerVariant && !STANDARD_VARIANT_RE.test(providerVariant)) {
     return false;
   }
-  const pgnVariant = header(pgn, 'Variant');
+  const pgnVariant = pgnHeader(pgn, 'Variant');
   if (pgnVariant && !STANDARD_VARIANT_RE.test(pgnVariant)) {
     return false;
   }
@@ -95,7 +95,7 @@ function isStandardVariant(pgn: string, providerVariant?: string): boolean {
 }
 
 function isFinishedResult(pgn: string): boolean {
-  return FINISHED_RESULTS.has(header(pgn, 'Result').trim());
+  return FINISHED_RESULTS.has(pgnHeader(pgn, 'Result').trim());
 }
 
 function parsePlayableChess(pgn: string): Chess | null {
@@ -112,7 +112,7 @@ function playedAtMs(game: ImportedGame, pgn: string): number {
   if (game.playedAt) {
     if (/^\d{4}\.\d{2}\.\d{2}$/.test(game.playedAt)) {
       const datePart = game.playedAt.replace(/\./g, '-');
-      const utcTime = header(pgn, 'UTCTime');
+      const utcTime = pgnHeader(pgn, 'UTCTime');
       const ms = Date.parse(utcTime ? `${datePart}T${utcTime}Z` : datePart);
       if (Number.isFinite(ms)) return ms;
     } else {
@@ -120,10 +120,10 @@ function playedAtMs(game: ImportedGame, pgn: string): number {
       if (Number.isFinite(ms)) return ms;
     }
   }
-  const rawDate = header(pgn, 'UTCDate') || header(pgn, 'Date');
+  const rawDate = pgnHeader(pgn, 'UTCDate') || pgnHeader(pgn, 'Date');
   if (rawDate && !rawDate.includes('?')) {
     const datePart = rawDate.replace(/\./g, '-');
-    const utcTime = header(pgn, 'UTCTime');
+    const utcTime = pgnHeader(pgn, 'UTCTime');
     const ms = Date.parse(utcTime ? `${datePart}T${utcTime}Z` : datePart);
     if (Number.isFinite(ms)) return ms;
   }
@@ -135,16 +135,16 @@ function fromPgn(
   source: GameSource,
   fallbackId: string,
 ): ImportedGame {
-  const url = header(pgn, 'Site');
+  const url = pgnHeader(pgn, 'Site');
   return {
     id: `${source}:${url || fallbackId}`,
     source,
     pgn: pgn.trim(),
-    white: header(pgn, 'White') || 'Unknown',
-    black: header(pgn, 'Black') || 'Unknown',
-    result: header(pgn, 'Result') || '*',
-    playedAt: header(pgn, 'UTCDate') || header(pgn, 'Date') || undefined,
-    timeControl: normalizeTimeControl(header(pgn, 'TimeControl')),
+    white: pgnHeader(pgn, 'White') || 'Unknown',
+    black: pgnHeader(pgn, 'Black') || 'Unknown',
+    result: pgnHeader(pgn, 'Result') || '*',
+    playedAt: pgnHeader(pgn, 'UTCDate') || pgnHeader(pgn, 'Date') || undefined,
+    timeControl: normalizeTimeControl(pgnHeader(pgn, 'TimeControl')),
     url: /^https?:\/\//.test(url) ? url : undefined,
   };
 }

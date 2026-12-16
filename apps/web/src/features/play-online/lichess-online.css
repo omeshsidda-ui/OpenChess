@@ -1421,8 +1421,10 @@
   color: #ffffff;
 }
 
-.library:has(.mobile-lichess-home-wrap) .library-footer > .review-game {
-  height: 54px;
+.library .library-footer > .mobile-home-play {
+  width: calc(100% + 12px);
+  margin-inline: -6px;
+  height: 57px;
   border-radius: 10px;
   background: linear-gradient(180deg, #81b64c 0%, #6aa243 100%);
   box-shadow:
@@ -1430,6 +1432,12 @@
     0 3px #4b782e;
   font-size: 18px;
   font-weight: 850;
+}
+
+@media (max-height: 720px) {
+  .library .library-footer > .mobile-home-play {
+    height: 50px;
+  }
 }
 
 .mobile-lichess-home-wrap {
@@ -1540,7 +1548,7 @@
   justify-items: center;
   align-content: center;
   gap: 3px;
-  min-height: 78px;
+  min-height: 84px;
   padding: 8px 4px;
   border-radius: 10px;
   background: var(--canvas);

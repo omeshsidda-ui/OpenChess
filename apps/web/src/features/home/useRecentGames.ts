@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   db,
@@ -212,12 +212,18 @@ export function useRecentGames() {
     };
   }, [manager]);
 
+  const refresh = useCallback((excluded?: Provider) => {
+    feedsRef.current.forEach((feed) => {
+      if (feed.source !== excluded) void manager.update(feed, true);
+    });
+  }, [manager]);
+
   return {
     feeds,
     messages,
     remember: manager.remember,
     remove: manager.remove,
-    refresh: () => feeds.forEach((feed) => void manager.update(feed, true)),
+    refresh,
   };
 }
 export type RecentGames = ReturnType<typeof useRecentGames>;

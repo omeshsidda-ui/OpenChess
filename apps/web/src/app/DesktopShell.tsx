@@ -107,6 +107,7 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   importOpen?: boolean;
   home: React.ReactNode;
   historyView: React.ReactNode;
+  statsView: React.ReactNode;
   botGame: BotGameControl;
   lichessAccount?: LichessAccountControl;
   lichessGame?: LichessGameControl;
@@ -136,6 +137,7 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
 export function DesktopShell(p: DesktopShellProps) {
   const home = p.screen === 'home';
   const historyScreen = p.screen === 'history';
+  const statsScreen = p.screen === 'stats';
   const comingSoonScreen = p.screen === 'coming-soon';
   const playHub = p.screen === 'play';
   const playBots = p.screen === 'play-bots';
@@ -177,6 +179,7 @@ export function DesktopShell(p: DesktopShellProps) {
         playBots ||
         playOnline ||
         historyScreen ||
+        statsScreen ||
         (comingSoonScreen && p.comingSoon === 'pass-and-play')
       );
     }
@@ -383,7 +386,7 @@ export function DesktopShell(p: DesktopShellProps) {
             <button onClick={dismissSettings}>Done</button>
           </header>
           <div className="desktop-settings-options">
-            {!home && !historyScreen && !comingSoonScreen && (
+            {!home && !historyScreen && !statsScreen && !comingSoonScreen && (
               <button
                 onClick={() => {
                   if (openingsScreen) openingsFlipRef.current?.();
@@ -420,6 +423,8 @@ export function DesktopShell(p: DesktopShellProps) {
           {p.notice && <p role="status">{p.notice}</p>}
           {p.home}
         </main>
+      ) : statsScreen ? (
+        <main className="desktop-library">{p.statsView}</main>
       ) : historyScreen ? (
         <main className="desktop-library">{p.historyView}</main>
       ) : comingSoonScreen ? (

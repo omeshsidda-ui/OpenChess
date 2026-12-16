@@ -1,14 +1,16 @@
+import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
+import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { useState } from 'react';
 import {
   ArrowLeft,
   Bot,
   ChartNoAxesCombined,
   ChevronRight,
-  History,
   Search,
   Star,
   Timer,
   Upload,
+  Zap,
 } from 'lucide-react';
 import type { ImportedGame, Provider } from '@/shared/data';
 import type { LichessNowPlayingGame } from '@/features/play-online/lichess';
@@ -57,7 +59,10 @@ export function DesktopHome({
   resume,
   lichessAccount,
   onResumeOnlineGame,
-  onPlay,
+  progress,
+  onStats,
+  onPlayOnline,
+  onPlayBots,
   onOpenings,
   onPuzzles,
   onHistory,
@@ -72,7 +77,10 @@ export function DesktopHome({
   resume: { id: string; ply: number } | null;
   lichessAccount?: LichessAccountControl;
   onResumeOnlineGame?: (game: LichessNowPlayingGame | null) => void;
-  onPlay: () => void;
+  progress: TrainingProgress;
+  onStats: (perf?: StatsPerf) => void;
+  onPlayOnline: () => void;
+  onPlayBots: () => void;
   onOpenings: () => void;
   onPuzzles: () => void;
   onHistory: () => void;
@@ -88,12 +96,12 @@ export function DesktopHome({
     <div className="desktop-home">
       <div className="desktop-home-top">
         <h1>Home</h1>
-        <span className="desktop-home-pill">Local · Free · Unlimited</span>
       </div>
 
       {lichessAccount && (
         <LichessHomeHeader
           account={lichessAccount}
+          onStats={onStats}
           onResumeGame={(game) => onResumeOnlineGame?.(game)}
         />
       )}
@@ -103,8 +111,12 @@ export function DesktopHome({
           <button
             type="button"
             className="desktop-primary desktop-home-play-cta"
-            onClick={onPlay}
+            onClick={onPlayOnline}
           >
+            <Zap size={18} aria-hidden="true" />
+            Play Online
+          </button>
+          <button type="button" className="desktop-home-action" onClick={onPlayBots}>
             <Bot size={18} aria-hidden="true" />
             Play Bots
           </button>
@@ -117,14 +129,6 @@ export function DesktopHome({
           >
             <ChartNoAxesCombined size={18} aria-hidden="true" />
             <span>{canResume ? 'Continue Review' : 'Game Review'}</span>
-          </button>
-          <button
-            type="button"
-            className="desktop-home-action"
-            onClick={onHistory}
-          >
-            <History size={18} aria-hidden="true" />
-            <span>Game History</span>
           </button>
           <button
             type="button"
@@ -229,6 +233,73 @@ export function DesktopHome({
         </div>
       </div>
 
+      <div className="desktop-home-overview">
+        <div className="desktop-library-list">
+          <RecentList
+            recent={recent}
+            saved={saved}
+            all
+            reviewPill
+            onImport={onProvider}
+            onOpen={onOpen}
+          />
+
+          <section
+            className="desktop-section"
+            aria-labelledby="desktop-saved-title"
+          >
+            <div className="desktop-section-heading">
+              <h2 id="desktop-saved-title">Game History</h2>
+              {saved.length > 0 && <small>{saved.length}</small>}
+              {saved.length > 0 && (
+                <button
+                  type="button"
+                  className="desktop-section-link"
+                  onClick={onHistory}
+                >
+                  View All
+                </button>
+              )}
+            </div>
+            {homeSaved.length ? (
+              <DesktopSavedGamesTable games={homeSaved} onOpen={onOpen} />
+            ) : (
+              <p className="desktop-empty-note">
+                Your imported and bot games will appear here.
+              </p>
+            )}
+          </section>
+
+          <section
+            className="desktop-section"
+            aria-labelledby="desktop-example-title"
+          >
+            <h2 id="desktop-example-title">Sample Games</h2>
+            <div className="oc-game-group">
+              <div className="game-line">
+                <button aria-label="Scholar’s Mate" onClick={onDemo}>
+                  <span className="sample-piece">
+                    <Piece type="k" color="w" />
+                  </span>
+                  <span className="players">
+                    <strong>Scholar’s Mate</strong>
+                    <small aria-hidden="true">4 moves</small>
+                  </span>
+                  <span className="review-star" aria-hidden="true">
+                    <Star size={20} fill="currentColor" />
+                  </span>
+                </button>
+              </div>
+              <SampleGamesItems
+                onOpen={onOpen}
+                ariaLabelOnButton
+                hideCountFromAssistive
+              />
+            </div>
+          </section>
+        </div>
+        <TrainingSummary progress={progress} onStats={() => onStats()} />
+      </div>
       <section aria-labelledby="desktop-import-title">
         <h2 id="desktop-import-title">Import Sources</h2>
         <div className="oc-sources oc-sources-compact">
@@ -243,71 +314,6 @@ export function DesktopHome({
           ))}
         </div>
       </section>
-
-      <div className="desktop-library-list">
-        <RecentList
-          recent={recent}
-          saved={saved}
-          all
-          reviewPill
-          onImport={onProvider}
-          onOpen={onOpen}
-        />
-
-        <section
-          className="desktop-section"
-          aria-labelledby="desktop-saved-title"
-        >
-          <div className="desktop-section-heading">
-            <h2 id="desktop-saved-title">Game History</h2>
-            {saved.length > 0 && <small>{saved.length}</small>}
-            {saved.length > 0 && (
-              <button
-                type="button"
-                className="desktop-section-link"
-                onClick={onHistory}
-              >
-                View All
-              </button>
-            )}
-          </div>
-          {homeSaved.length ? (
-            <DesktopSavedGamesTable games={homeSaved} onOpen={onOpen} />
-          ) : (
-            <p className="desktop-empty-note">
-              Your imported and bot games will appear here.
-            </p>
-          )}
-        </section>
-
-        <section
-          className="desktop-section"
-          aria-labelledby="desktop-example-title"
-        >
-          <h2 id="desktop-example-title">Sample Games</h2>
-          <div className="oc-game-group">
-            <div className="game-line">
-              <button aria-label="Scholar’s Mate" onClick={onDemo}>
-                <span className="sample-piece">
-                  <Piece type="k" color="w" />
-                </span>
-                <span className="players">
-                  <strong>Scholar’s Mate</strong>
-                  <small aria-hidden="true">4 moves</small>
-                </span>
-                <span className="review-star" aria-hidden="true">
-                  <Star size={20} fill="currentColor" />
-                </span>
-              </button>
-            </div>
-            <SampleGamesItems
-              onOpen={onOpen}
-              ariaLabelOnButton
-              hideCountFromAssistive
-            />
-          </div>
-        </section>
-      </div>
     </div>
   );
 }

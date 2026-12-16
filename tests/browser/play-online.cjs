@@ -22,6 +22,7 @@ async function playOnlineDesktop(browser, base) {
     let seekDelayMs = 450;
 
     let tokenExchangeCount = 0;
+    const gameFinished = () => gameStatus !== 'started';
     let abortedLiveGame = false;
 
     const headers = {
@@ -63,12 +64,12 @@ async function playOnlineDesktop(browser, base) {
             username: 'Alice',
             title: 'WIM',
             perfs: {
-              rapid: { rating: 1755, games: 55, prog: 22 },
+              rapid: { rating: gameFinished() ? 1748 : 1755, games: gameFinished() ? 56 : 55, prog: 22 },
               blitz: { rating: 1680, games: 80, prog: -4 },
               classical: { rating: 1810, games: 20, prog: 11 },
               puzzle: { rating: 1945, games: 120, prog: 15 },
             },
-            count: { all: 155, win: 80, loss: 60, draw: 15, playing: 1 },
+            count: { all: 155, win: 80, loss: 60, draw: 15, playing: gameFinished() ? 0 : 1 },
           },
         });
       }
@@ -78,7 +79,7 @@ async function playOnlineDesktop(browser, base) {
           status: 200,
           headers,
           json: {
-            nowPlaying: [
+            nowPlaying: gameFinished() ? [] : [
               {
                 fullId: 'live999full',
                 gameId: 'live999',
@@ -106,6 +107,12 @@ async function playOnlineDesktop(browser, base) {
             'content-type': 'application/x-ndjson',
           },
           body: [
+            ...(gameFinished() ? [JSON.stringify({
+              id: 'finished-online',
+              lastMoveAt: Date.UTC(2026, 11, 15),
+              status: 'resign',
+              pgn: '[Site "https://lichess.org/finished-online"]\n[White "Alice"]\n[Black "Recent Opponent"]\n[TimeControl "600+0"]\n[Result "0-1"]\n\n1. e4 e5 0-1',
+            })] : []),
             JSON.stringify({
               id: 'synced1',
               lastMoveAt: Date.UTC(2026, 11, 14, 18, 0),
@@ -394,6 +401,10 @@ async function playOnlineDesktop(browser, base) {
     await button('Review Game').click();
     await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
     await page.locator('.player').getByText('Bob').waitFor();
+    await button('OpenChess home').click();
+    await page.locator('.lichess-home-strip').getByText('1748', { exact: true }).waitFor();
+    await page.locator('.recent-rows button').first().getByText('Recent Opponent', { exact: true }).waitFor();
+    assert.equal(await page.locator('.lichess-resume-banner').count(), 0, 'finished game clears resume banner');
 
     // 4b. Verify Abort before ply 2 cleanly finishes an unplayed game
     gameStarted = false;

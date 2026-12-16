@@ -97,8 +97,6 @@ export function MobilePlayOnlineSetup({
           account={account}
           cardClass="mobile-online-card"
           ctaClass="review-game mobile-online-cta"
-          description="Connect your free Lichess account with OAuth PKCE to seek Rapid or Classical games, challenge friends by link, and auto-review finished games locally."
-          playBotsLabel="Play Bots Offline"
           onPlayBots={onPlayBots}
         />
       </div>

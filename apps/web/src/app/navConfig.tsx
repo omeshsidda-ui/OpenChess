@@ -107,16 +107,16 @@ export type PlayHubMode = {
 
 export const PLAY_HUB_MODES: readonly PlayHubMode[] = [
   {
-    id: 'play-bots',
-    title: 'Play Bots',
-    subtitle: 'Challenge a bot from Easy to Master',
-    Icon: Bot,
-  },
-  {
     id: 'play-online',
     title: 'Play Online',
     subtitle: 'Play vs a person of similar skill',
     Icon: Zap,
+  },
+  {
+    id: 'play-bots',
+    title: 'Play Bots',
+    subtitle: 'Challenge a bot from Easy to Master',
+    Icon: Bot,
   },
   {
     id: 'pass-and-play',
@@ -160,12 +160,12 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
     label: 'Play',
     Icon: Swords,
     items: [
-      { id: 'play-bots', label: 'Play Bots', Icon: Bot },
       {
         id: 'play-online',
         label: 'Play Online',
         Icon: Zap,
       },
+      { id: 'play-bots', label: 'Play Bots', Icon: Bot },
       {
         id: 'pass-and-play',
         label: 'Pass & Play',

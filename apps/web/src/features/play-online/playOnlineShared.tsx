@@ -1,3 +1,4 @@
+import { navigateToLichess } from './onlineEntry';
 import { useEffect, useState } from 'react';
 import { Chess } from 'chess.js';
 import { ArrowLeft, Clock, Link2, Search, Users, Zap } from 'lucide-react';
@@ -200,18 +201,25 @@ export function OnlineSignedOutCard({
   account,
   cardClass,
   ctaClass,
-  description,
-  playBotsLabel,
   onPlayBots,
 }: {
   account: LichessAccountControl;
   cardClass?: string;
   ctaClass: string;
-  description: string;
-  playBotsLabel: string;
   onPlayBots?: () => void;
 }) {
-  const authenticating = account.status === 'authenticating';
+  const [loginFailed, setLoginFailed] = useState(false);
+  const [startingLogin, setStartingLogin] = useState(false);
+  const authenticating = startingLogin || account.status === 'authenticating';
+
+  function connect() {
+    setLoginFailed(false);
+    setStartingLogin(true);
+    void account
+      .login({ navigate: navigateToLichess })
+      .catch(() => setLoginFailed(true))
+      .finally(() => setStartingLogin(false));
+  }
   return (
     <div
       className={
@@ -225,20 +233,23 @@ export function OnlineSignedOutCard({
           <Zap size={22} />
         </span>
         <div>
-          <h2>Play Online on Lichess</h2>
+          <h2>Your Lichess account</h2>
         </div>
       </div>
-      <p>{description}</p>
-      {account.error && (
+      <p>
+        Connect your free Lichess account to play rated games, play a friend by
+        link, and sync your ratings and game history.
+      </p>
+      {(account.error || loginFailed) && (
         <p className="lichess-inline-error" role="alert">
-          {account.error}
+          {account.error ?? 'Could not start Lichess sign-in. Try again.'}
         </p>
       )}
       <button
         type="button"
         className={ctaClass}
         disabled={authenticating}
-        onClick={() => void account.login()}
+        onClick={connect}
       >
         {authenticating ? 'Connecting to Lichess…' : 'Connect Lichess'}
       </button>
@@ -248,7 +259,7 @@ export function OnlineSignedOutCard({
           className="play-online-secondary-btn"
           onClick={onPlayBots}
         >
-          {playBotsLabel}
+          Play Bots Offline Instead
         </button>
       )}
     </div>

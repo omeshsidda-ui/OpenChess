@@ -30,6 +30,7 @@ const pgn =
   const current = () => page.locator('.current-move').innerText();
   try {
     await require('./nav-shell.cjs').checkNavDesktop(browser, base);
+    await require('./connected-home.cjs')(browser, base, false);
     await require('./puzzles.cjs').checkPuzzlesDesktop(browser, base);
     await require('./recent.cjs')(browser, base, false);
     await require('./board-sounds.cjs')(browser, base, false);

@@ -121,7 +121,7 @@ export function DesktopPlayHubView({
                 <button
                   key={mode.id}
                   type="button"
-                  className={`desktop-play-mode-card${isLive ? ' is-live' : ''}`}
+                  className={`desktop-play-mode-card${isLive ? ' is-live' : ''}${mode.id === 'play-online' ? ' is-primary' : ''}`}
                   onClick={() => {
                     if (mode.id === 'play-bots') onPlayBots();
                     else if (mode.id === 'play-online') onPlayOnline();

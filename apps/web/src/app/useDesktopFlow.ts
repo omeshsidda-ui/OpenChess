@@ -1,3 +1,4 @@
+import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { useEffect, useRef, useState } from 'react';
 import type { ComingSoonFeatureId } from './navConfig';
 import type { PuzzleMode, PuzzleView } from '@/features/puzzles/usePuzzles';
@@ -6,6 +7,7 @@ export type DesktopScreen =
   | 'home'
   | 'play'
   | 'play-bots'
+  | 'stats'
   | 'play-online'
   | 'puzzles'
   | 'history'
@@ -20,6 +22,7 @@ type DesktopRoute = {
   puzzleMode?: PuzzleMode;
   puzzleView?: PuzzleView;
   previous?: DesktopScreen;
+  statsPerf?: StatsPerf;
 };
 
 const home: DesktopRoute = { screen: 'home' };
@@ -48,6 +51,7 @@ export function useDesktopFlow(mobile: boolean) {
           comingSoon?: ComingSoonFeatureId;
           puzzleMode?: PuzzleMode;
           puzzleView?: PuzzleView;
+          statsPerf?: StatsPerf;
         } = false,
   ) {
     const options =
@@ -63,7 +67,8 @@ export function useDesktopFlow(mobile: boolean) {
       screen === current.screen &&
       comingSoon === current.comingSoon &&
       puzzleMode === current.puzzleMode &&
-      puzzleView === current.puzzleView
+      puzzleView === current.puzzleView &&
+      options.statsPerf === current.statsPerf
     ) {
       setRoute(current);
       return;
@@ -73,6 +78,7 @@ export function useDesktopFlow(mobile: boolean) {
       comingSoon,
       puzzleMode,
       puzzleView,
+      statsPerf: options.statsPerf,
       previous: replace ? current.previous : current.screen,
     };
     const state = { ...history.state, openChessDesktop: next };
@@ -81,13 +87,14 @@ export function useDesktopFlow(mobile: boolean) {
     setRoute(next);
   }
 
-  function back(fallback: DesktopScreen) {
-    if (route.previous === fallback) history.back();
+  function back(fallback: DesktopScreen, from?: readonly DesktopScreen[]) {
+    if (route.previous === fallback || (route.previous && from?.includes(route.previous))) history.back();
     else visit(fallback, true);
   }
 
   return {
     screen: route.screen,
+    statsPerf: route.statsPerf,
     comingSoon: route.comingSoon,
     puzzleMode: route.puzzleMode,
     puzzleView: route.puzzleView,

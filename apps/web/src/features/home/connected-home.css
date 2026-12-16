@@ -1,0 +1,370 @@
+.training-summary,
+.profile-identity,
+.profile-history,
+.profile-breakdown {
+  background: var(--cc-card-bg, var(--surface));
+  border: 1px solid var(--cc-card-border, var(--line));
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.training-summary {
+  color: var(--ink);
+  padding: 0 12px 10px;
+}
+
+.training-summary-head,
+.profile-heading,
+.profile-identity,
+.profile-chart-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.training-summary-head,
+.profile-chart-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.training-summary-head h2,
+.profile-stats h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.training-summary-head button,
+.profile-retry button,
+.lichess-profile-link {
+  color: var(--accent-ink);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.training-summary-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 13px;
+}
+
+.training-summary dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.training-summary dl > div {
+  background: var(--cc-sub-bg, var(--well));
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.training-summary dt {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.training-summary dt svg {
+  color: var(--accent-ink);
+  flex: none;
+}
+
+.training-summary dd {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.training-summary small {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.lichess-profile-link {
+  color: var(--ink);
+  text-align: left;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.lichess-profile-link:hover,
+.training-summary-head button:hover {
+  text-decoration: underline;
+}
+
+.lichess-home-rating-card,
+.mobile-lichess-rating-card {
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+
+.lichess-home-rating-card:hover,
+.mobile-lichess-rating-card:hover {
+  filter: brightness(1.12);
+}
+
+.desktop-play-hub-list .is-primary,
+.library .mobile-mode-list .is-primary {
+  border-color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent-ink) 12%, var(--surface));
+}
+
+.profile-stats {
+  display: grid;
+  gap: 12px;
+  color: var(--ink);
+  text-align: left;
+}
+
+.profile-heading h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.profile-identity {
+  flex-wrap: wrap;
+  padding: 14px;
+}
+
+.profile-identity > div {
+  min-width: 0;
+}
+
+.profile-identity h2 {
+  overflow-wrap: anywhere;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: 6px;
+  background: var(--well);
+  color: var(--ink-muted);
+}
+
+.profile-identity p,
+.profile-perf-card p,
+.profile-retry p {
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.profile-identity .desktop-primary {
+  margin-left: auto;
+}
+
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(210px, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.profile-history,
+.profile-breakdown {
+  padding: 12px;
+}
+
+.profile-chart-heading select,
+.profile-perf-switcher button,
+.profile-retry button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 8px;
+  background: var(--well);
+  color: var(--ink);
+  font: 700 14px var(--font-ui);
+}
+
+.profile-perf-switcher {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0;
+}
+
+.profile-perf-switcher button {
+  cursor: pointer;
+}
+
+.profile-perf-switcher button[aria-pressed='true'] {
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+
+.rating-chart-current {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin: 8px 0 2px;
+}
+
+.rating-chart-current strong {
+  font-size: 24px;
+  color: var(--ink);
+}
+
+.rating-chart svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.rating-chart text {
+  fill: var(--ink-muted);
+  font-size: 15px;
+}
+
+.rating-chart line {
+  stroke: var(--line);
+}
+
+.rating-chart polyline {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.rating-chart circle {
+  fill: var(--accent-ink);
+}
+
+.rating-chart input {
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  font-size: 16px;
+  accent-color: var(--accent-ink);
+}
+
+.profile-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.profile-perf-card {
+  background: var(--well);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.profile-perf-card h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 14px;
+  margin: 0;
+}
+
+.profile-perf-card h3 strong {
+  color: var(--accent-ink);
+}
+
+.profile-empty {
+  min-height: 72px;
+  margin: 16px 0 0;
+  color: var(--ink-muted);
+}
+
+.profile-retry {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: 680px) {
+  .library .training-summary h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .training-summary-head button {
+    min-height: 44px;
+  }
+
+  .library .profile-stats h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .profile-stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-chart-heading select,
+  .profile-perf-switcher button {
+    min-height: 44px;
+    font-size: 16px;
+    padding-inline: 3px;
+  }
+
+  .profile-identity .desktop-primary {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .profile-breakdown {
+    padding: 8px;
+  }
+}
+
+.desktop-home-overview {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+.desktop-home-overview .training-summary {
+  grid-row: 1;
+}
+
+@media (min-width: 1100px) {
+  .desktop-library:has(> .desktop-home) {
+    width: min(100%, 1092px);
+  }
+  .desktop-library > .desktop-home {
+    width: 100%;
+  }
+  .desktop-home .desktop-home-hero {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+  .desktop-home-overview {
+    grid-template-columns: minmax(0, 1fr) 286px;
+  }
+  .desktop-home-overview .training-summary {
+    grid-column: 2;
+  }
+  .desktop-home-overview .training-summary dl {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .desktop-home-overview .training-summary dl > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    align-items: center;
+  }
+  .desktop-home-overview .training-summary dd {
+    margin: 0;
+  }
+}

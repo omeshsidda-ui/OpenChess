@@ -1,3 +1,6 @@
+import { useTrainingProgress } from '@/features/home/TrainingProgress';
+import type { StatsPerf } from '@/features/play-online/lichessStats';
+import { clearOnlineReturn, onlineCallbackRoute, profileStatsRoute } from '@/features/play-online/onlineEntry';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useBoardSounds } from '@/shared/board/boardSounds';
@@ -29,6 +32,7 @@ import {
 import { useDesktopFlow } from './useDesktopFlow';
 import { useMobileFlow } from './useMobileFlow';
 
+const ProfileStats = lazy(() => import('@/features/home/ProfileStats').then((m) => ({ default: m.ProfileStats })));
 const DesktopShell = lazy(() =>
   import('./DesktopShell').then((m) => ({ default: m.DesktopShell })),
 );
@@ -126,6 +130,17 @@ export default function App() {
     onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
   });
   const puzzles = usePuzzles({ sounds });
+  const progress = useTrainingProgress(puzzles, saved.length);
+  const [onlineReturn] = useState(() => onlineCallbackRoute(location.search));
+  const handledOnlineReturn = useRef(false);
+
+  useEffect(() => {
+    if (!onlineReturn || handledOnlineReturn.current) return;
+    handledOnlineReturn.current = true;
+    clearOnlineReturn();
+    if (flow.mobile) flow.visit({ screen: onlineReturn });
+    else desktop.visit(onlineReturn);
+  }, [onlineReturn, flow.mobile, flow.visit, desktop.visit]);
 
   const review = useReviewController({
     flow,
@@ -154,7 +169,11 @@ export default function App() {
       prevLichessStatus.current !== 'gameover' &&
       lichessGame.status === 'gameover'
     ) {
-      void lichessAccount.refresh();
+      const autoSync = lichessAccount.autoSync;
+      void lichessAccount.refresh().then((refreshed) => {
+        // The account sync already updates its own Lichess feed.
+        recent.refresh(refreshed && autoSync ? 'lichess' : undefined);
+      });
     }
     prevLichessStatus.current = lichessGame.status;
     if (
@@ -165,7 +184,7 @@ export default function App() {
         prev.subView === 'seek' ? prev : { ...prev, subView: 'seek' },
       );
     }
-  }, [lichessGame.status, lichessAccount.refresh]);
+  }, [lichessGame.status, lichessAccount.refresh, lichessAccount.autoSync, recent.refresh]);
 
   useEffect(() => {
     if (lichessAccount.status !== 'signed_in' || !lichessAccount.token) {
@@ -301,6 +320,22 @@ export default function App() {
     }
   };
 
+  const openStats = (statsPerf?: StatsPerf) => {
+    const route = profileStatsRoute(statsPerf);
+    if (flow.mobile) flow.visit(route);
+    else desktop.visit(route.screen, route);
+  };
+  const statsView = (initialPerf?: StatsPerf) => (
+    <ProfileStats
+      key={initialPerf ?? 'default'}
+      account={lichessAccount}
+      progress={progress}
+      initialPerf={initialPerf}
+      onConnect={() => flow.mobile ? flow.visit({ screen: 'play-online' }) : desktop.visit('play-online')}
+      onBack={flow.mobile ? undefined : () => desktop.back('home')}
+    />
+  );
+
   return (
     <CoachProvider game={review.gameId} paused={review.pausedForCoach}>
       <Suspense fallback={null}>
@@ -336,14 +371,15 @@ export default function App() {
               if (desktop.screen === 'play-bots') {
                 if (botGame.status === 'playing') botGame.pausePlay();
                 else if (botGame.status === 'gameover') botGame.leavePlay();
-                else desktop.back('play');
+                else desktop.back('play', ['home', 'play-online']);
               } else if (desktop.screen === 'play-online') {
                 if (lichessGame.status === 'gameover') lichessGame.leaveGame();
-                desktop.back('play');
+                desktop.back('play', ['home', 'stats']);
               } else if (
                 desktop.screen === 'play' ||
                 desktop.screen === 'puzzles' ||
                 desktop.screen === 'history' ||
+                desktop.screen === 'stats' ||
                 desktop.screen === 'openings' ||
                 desktop.screen === 'coming-soon'
               ) {
@@ -373,7 +409,10 @@ export default function App() {
                 resume={review.resume}
                 lichessAccount={lichessAccount}
                 onResumeOnlineGame={(active) => resumeOnlineGame(active, false)}
-                onPlay={() => desktop.visit('play-bots')}
+                progress={progress}
+                onStats={openStats}
+                onPlayOnline={() => desktop.visit('play-online')}
+                onPlayBots={() => desktop.visit('play-bots')}
                 onOpenings={() => desktop.visit('openings')}
                 onPuzzles={() => openDesktopPuzzles({ view: 'path' })}
                 onHistory={() => desktop.visit('history')}
@@ -386,6 +425,7 @@ export default function App() {
                 onProvider={review.openProvider}
               />
             }
+            statsView={statsView(desktop.statsPerf)}
             historyView={
               <DesktopHistory
                 recent={recent}
@@ -465,6 +505,9 @@ export default function App() {
             boardSounds={sounds}
             recent={recent}
             page={flow.route.screen}
+            progress={progress}
+            onStats={openStats}
+            statsView={statsView(flow.route.statsPerf)}
             comingSoon={flow.route.comingSoon}
             botGame={botGame}
             onStartBotGame={() => flow.visit({ screen: 'play-live' })}

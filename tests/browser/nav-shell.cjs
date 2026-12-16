@@ -66,7 +66,7 @@ async function checkNavDesktop(browser, base) {
 
     // Click Play Online -> live Play Online setup (signed-out Connect Lichess CTA)
     await page.getByRole('button', { name: /Play Online/ }).click();
-    await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Connect Lichess', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Connect Lichess', exact: true }).waitFor();
     await page.screenshot({ path: `${out}/desktop-play-online-signed-out-1280x720.png` });
 
@@ -138,7 +138,7 @@ async function checkNavMobile(browser, base) {
 
     // Tapping Play Online while signed out shows inline Connect Lichess gate with 5-tab bar
     await page.getByRole('button', { name: /Play Online/ }).tap();
-    await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Connect Lichess', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Connect Lichess', exact: true }).waitFor();
 
     // Puzzles tab -> Puzzle Path landing, then Solve Puzzles -> live fixed-board Puzzles screen

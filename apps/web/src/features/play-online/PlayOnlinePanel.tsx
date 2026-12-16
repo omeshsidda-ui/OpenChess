@@ -1,3 +1,4 @@
+import { onlineEntry } from './onlineEntry';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -107,14 +108,12 @@ function PlayOnlineSetup({
   const [rated, setRated] = useState(true);
   const { copiedUrl, copyLink } = useCopyLink(game.status === 'challenging');
 
-  if (account.status !== 'signed_in' || !account.profile) {
+  if (onlineEntry(account.status, !!account.profile).gate) {
     return (
       <div className="desktop-play-card-body">
         <OnlineSignedOutCard
           account={account}
           ctaClass="desktop-primary play-online-connect-cta"
-          description="Connect your free Lichess account with OAuth PKCE to seek Rapid or Classical matches, challenge friends by link, and auto-review finished games locally."
-          playBotsLabel="Play Bots Offline Instead"
           onPlayBots={onPlayBots}
         />
       </div>
@@ -830,7 +829,7 @@ export function DesktopPlayOnlineView({
             <ArrowLeft size={19} />
           </button>
           <h1 id="desktop-play-online-title" tabIndex={-1} ref={reviewTitleRef}>
-            Play Online
+            {onlineEntry(account.status, !!account.profile).heading}
           </h1>
           {boardSounds && <BoardSoundsButton sounds={boardSounds} />}
           <button aria-label="Play settings" onClick={onOpenSettings}>
