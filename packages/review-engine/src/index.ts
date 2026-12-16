@@ -2,16 +2,16 @@ import { positionalIdea } from './position';
 import { intermediateCheck } from './combinations';
 import { criticalLesson } from './critical';
 import { gameRating } from './performance';
-import { decisionGrade, winPercent } from './grading';
+import { decisionGrade, missedConversion, winPercent } from './grading';
 import { Chess, type Color } from 'chess.js';
 import type { CandidateEvidence } from '@openchess/engine-uci';
 import { decisionEvidence, specialGrade } from './decision';
-import { average, moveAccuracy, phaseScores, decisionPhases } from './phases';
+import { gameAccuracy, phaseScores, decisionPhases } from './phases';
 import { tacticalIdea } from './tactics';
 import { buildLossCoaching, moveIdea, replayLine } from './coaching';
 import { drawingDefense } from './drawing-defense';
 
-export { refinementRoots } from './decision';
+export { refinementPlan, refinementRoots } from './decision';
 export { retryHints } from './retry';
 export { drawingDefense, gradeRetry } from './drawing-defense';
 
@@ -171,6 +171,7 @@ export function reviewGame(
   const turning: { id: string; loss: number; index: number }[] = [];
   const mateDecision = decisionBeforeMate(nodes);
   const phases = decisionPhases(nodes);
+  const scores = nodes.map((node) => score(evaluations[node.id], node.fen));
   for (let i = 1; i < nodes.length; i++) {
     const before = nodes[i - 1],
       after = nodes[i];
@@ -187,11 +188,21 @@ export function reviewGame(
       candidate.pv[0] === after.uci &&
       current &&
       current.depth > 0 &&
+      // A deeper search from the resulting position can uncover a
+      // different defense or tactic beyond the comparison horizon.
+      current.depth < candidate.depth + 2 &&
+      !(
+        current.candidates?.previous &&
+        current.depth >= candidate.depth - 1 &&
+        current.pv[0] === current.candidates.best.pv[0] &&
+        current.pv[0] === current.candidates.previous.best.pv[0] &&
+        current.pv[0] !== candidate.pv[1]
+      ) &&
       current.mate === null &&
       candidate.mate === null &&
       candidate.cp !== null &&
       Number.isFinite(candidate.cp);
-    const beforeScore = score(prior, before.fen),
+    const beforeScore = scores[i - 1],
       afterScore =
         after.id === mateDecision
           ? mover === 'w'
@@ -230,16 +241,14 @@ export function reviewGame(
     const previousMove = moves[before.id];
     const opponentLoss =
       previousMove?.label === 'book' ? null : previousMove?.loss;
-    const childScore = score(current, after.fen);
+    const childScore = scores[i];
     const disagrees =
       current &&
       childScore !== null &&
       evidence &&
-      after.uci === bestMove &&
       (current.mate !== null || current.depth >= evidence.best.line.depth) &&
       (mover === 'w' ? childScore : 100 - childScore) < 35;
-    const previous = nodes[i - 2];
-    const earlier = previous && score(evaluations[previous.id], previous.fen);
+    const earlier = scores[i - 2] ?? null;
     const moverScore = (white: number | null) =>
       white == null || mover === 'w' ? white : 100 - white;
     const judgment =
@@ -301,21 +310,59 @@ export function reviewGame(
       legal.board.isCheckmate() &&
       !reply?.board.isCheckmate() &&
       current?.mate == null;
-    const label =
-      bookIds?.has(after.id) && after.id !== mateDecision
-        ? 'book'
-        : loss === null
-          ? 'unscored'
-          : special &&
-              (special !== 'miss' ||
-                (loss >= 7 &&
-                  after.id !== mateDecision &&
-                  remaining !== null &&
-                  remaining < winPercent(180)))
-            ? special
-            : missedMate
-              ? 'miss'
-              : decisionGrade(loss, isBest, remaining);
+    // A sweep can also verify a missed chance when a MultiPV ranking
+    // was unavailable or its runner-up changed. Require complete legal
+    // continuations and agreement with the independent child search.
+    const available = moverScore(beforeScore);
+    const actual = moverScore(childScore);
+    const missedWin =
+      teachable &&
+      loss >= 10 &&
+      !defense &&
+      !disagrees &&
+      prior &&
+      current &&
+      prior.depth >= 9 &&
+      current.depth >= 9 &&
+      legal &&
+      legal.moves.length >= 2 &&
+      legal.moves.length === prior.pv.length &&
+      reply &&
+      reply.moves.length >= 2 &&
+      reply.moves.length === replyMoves.length &&
+      available !== null &&
+      actual !== null &&
+      remaining !== null &&
+      [actual, remaining].every((result) =>
+        missedConversion(available, result, opponentLoss, moverScore(earlier)),
+      );
+    const label = ((): MoveLabel => {
+      if (bookIds?.has(after.id) && after.id !== mateDecision) return 'book';
+      if (loss === null) return 'unscored';
+      if (
+        teachable &&
+        loss >= 10 &&
+        current &&
+        verifiedMateAgainst(current, after.fen, mover)
+      )
+        return 'blunder';
+      // A verified defensive sacrifice can be slightly below the top
+      // choice. Keep its measured loss for accuracy and the graph.
+      if (judgment?.label === 'brilliant' && judgment.defensive && loss < 10)
+        return judgment.label;
+      if (special && special !== 'miss' && loss < 5) return special;
+      if (
+        missedMate ||
+        missedWin ||
+        (special === 'miss' &&
+          loss >= 7 &&
+          remaining !== null &&
+          remaining > winPercent(-180) &&
+          remaining < winPercent(180))
+      )
+        return 'miss';
+      return decisionGrade(loss, isBest, remaining);
+    })();
     if (loss !== null && label !== 'book' && !forced) {
       losses[mover].push(loss);
       if (label === 'brilliant' || label === 'great')
@@ -325,7 +372,7 @@ export function reviewGame(
     const lesson = (() => {
       if (forced || defense || after.id === mateDecision) return;
       if (evidence && judgment && (label === 'great' || label === 'brilliant'))
-        return criticalLesson(evidence, judgment, nodes[i + 1]?.fen);
+        return criticalLesson(evidence, judgment, nodes[i + 1]?.fen, current);
       // Only use a continuation rooted at the played move, never the
       // recommendation's reply grafted onto a different position.
       if (!tags || !after.uci || !['best', 'good', 'excellent'].includes(label))
@@ -390,6 +437,8 @@ export function reviewGame(
             return 'This move keeps the position close to the engine’s evaluation.';
           default:
             return buildLossCoaching({
+              missedAfter:
+                label === 'miss' ? (before.san ?? undefined) : undefined,
               phase: tags ? phases.get(after.id) : undefined,
               beforeFen: before.fen,
               afterFen: after.fen,
@@ -453,10 +502,7 @@ export function reviewGame(
     turningPoints: turning
       .sort((a, b) => b.loss - a.loss || a.index - b.index)
       .map((x) => x.id),
-    accuracy: {
-      white: average(losses.w.map(moveAccuracy)),
-      black: average(losses.b.map(moveAccuracy)),
-    },
+    accuracy: gameAccuracy(nodes, moves, scores),
     rating:
       tags && !Object.values(moves).some((m) => m.label === 'unscored')
         ? gameRating(tags, losses)

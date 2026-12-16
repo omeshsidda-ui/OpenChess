@@ -127,3 +127,41 @@ it('recognizes first development, actual castling and exact indexed moves by sid
     ),
   ).toBe(false);
 });
+
+it('does not reward an equal recapture as a hanging piece or count repeated decisions twice', () => {
+  const board = new Chess();
+  const nodes: ReviewNode[] = [
+    { id: '0', fen: board.fen(), uci: null, san: null },
+  ];
+  for (const san of [
+    'Nf3',
+    'Nf6',
+    'Ng1',
+    'Ng8',
+    'Nf3',
+    'Nc6',
+    'e4',
+    'e5',
+    'Bb5',
+    'a6',
+    'Bxc6',
+    'dxc6',
+  ]) {
+    const move = board.move(san);
+    nodes.push({
+      id: String(nodes.length),
+      fen: move.after,
+      san,
+      uci: move.lan,
+    });
+  }
+  const book = new Set(['1', '5']);
+  const scores = Object.fromEntries(
+    nodes.map((n) => [n.id, { cp: 0, mate: null, pv: [], depth: 10 }]),
+  );
+  const skills = reviewedSkills(nodes, reviewGame(nodes, scores, book), book);
+  expect(
+    skills.filter((m) => m.skill === 'opening').map((m) => m.nodeId),
+  ).toEqual(['1']);
+  expect(skills.filter((m) => m.skill === 'hanging')).toEqual([]);
+});

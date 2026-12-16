@@ -713,3 +713,233 @@ it('rejects a supposed sacrifice if the PV ignores a legal equal recapture', () 
   );
   expect(gradeDirect(position, main[0], data, 0)).toBeUndefined();
 });
+
+it('distinguishes a new winning chance from an actual reversal for Black', () => {
+  const nodes = buildNodes(new Chess().fen(), ['e2e4', 'e7e5']);
+  const best = line(['c7c5', 'g1f3'], -160, 12);
+  function grade(cp: number) {
+    const played = line(['e7e5', 'g1f3'], cp, 12);
+    const candidates = makeEvidence(
+      nodes[1].fen,
+      best,
+      played,
+      line(['e7e6', 'g1f3'], -20, 12),
+      {
+        best: { ...best, depth: 11 },
+        played: { ...played, depth: 11 },
+        runnerUp: line(['e7e6', 'g1f3'], -20, 11),
+      },
+    );
+    return reviewGame(
+      nodes,
+      {
+        0: line(['d2d4'], 30, 12),
+        1: { ...best, candidates },
+        2: line(['g1f3'], cp, 12),
+      },
+      new Set(),
+      {},
+    ).moves['2'];
+  }
+  expect(grade(40)).toMatchObject({
+    label: 'miss',
+    coach: expect.stringContaining('After e4, c5'),
+  });
+  expect(grade(270).label).toBe('blunder');
+});
+
+it('trusts a fully replayed mating sacrifice over a shallow material deficit', () => {
+  const fen = 'rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9';
+  const pv = ['d3d8', 'e8d8', 'd2g5', 'd8e8', 'd1d8'];
+  const best = line(pv, null, 12, 3);
+  const data = makeEvidence(
+    fen,
+    best,
+    best,
+    line(['d2f4'], -250, 12),
+    {
+      best: { ...best, depth: 11 },
+      played: { ...best, depth: 11 },
+      runnerUp: line(['d2f4'], -270, 11),
+    },
+    { count: 1, lines: [line(pv.slice(0, 4), -600, 4)] },
+  );
+  data.backend = 'stockfish';
+  data.alternativeMate = null;
+  expect(gradeDirect(fen, pv[0], data)).toBe('brilliant');
+  data.alternativeMate = 'd2f4';
+  expect(gradeDirect(fen, pv[0], data)).toBeUndefined();
+});
+
+describe('independent Stockfish acceptance search', () => {
+  function searches(
+    fen: string,
+    main: string[],
+    alternative: string,
+    reply: string,
+    accepted: LineScore,
+    cp: number,
+  ) {
+    const best = line(main, cp, 13);
+    const other = line([alternative], cp, 13);
+    const previous = { ...best, depth: 12 };
+    const data = makeEvidence(fen, best, best, other, {
+      best: previous,
+      played: previous,
+      runnerUp: { ...other, depth: 12 },
+    });
+    data.backend = 'stockfish';
+    data.verification = {
+      reply,
+      defense: line(main.slice(1), cp, 15),
+      accepted,
+    };
+    return data;
+  }
+
+  it('tests a declined offer separately and vetoes a refutation on either branch', () => {
+    const fen = 'b2r3r/k4p1p/p2q1np1/NppP4/3p1Q2/P4PPB/1PP4P/1K1RR3 w - - 1 24';
+    const data = searches(
+      fen,
+      ['d1d4', 'a7b6', 'b2b4', 'd6f4', 'd4f4'],
+      'a5c6',
+      'c5d4',
+      line(['e1e7', 'a7b6', 'f4d4', 'b6a5', 'b2b4'], 20, 12),
+      -30,
+    );
+    const grade = () => gradeDirect(fen, 'd1d4', data);
+    expect(grade()).toBe('brilliant');
+    const probe = data.verification!;
+    probe.defense.cp = -310;
+    expect(grade()).not.toBe('brilliant');
+    probe.defense.cp = -30;
+    probe.accepted.cp = -310;
+    expect(grade()).not.toBe('brilliant');
+    probe.accepted.cp = 20;
+    probe.accepted.pv.push('a1a8');
+    expect(grade()).not.toBe('brilliant');
+  });
+
+  it('allows a defensive exchange sacrifice that stays near the best alternative', () => {
+    const fen =
+      '3rq1k1/4rppp/2n3b1/pp2P3/2pP1QB1/P1P1R3/1B4PP/4R1K1 b - - 3 25';
+    const data = searches(
+      fen,
+      ['e7e6', 'g4e6', 'f7e6', 'e3g3', 'c6e7'],
+      'e7a7',
+      'g4e6',
+      line(['f7e6', 'e3g3', 'c6e7', 'e1f1', 'e7d5'], 106, 14),
+      109,
+    );
+    data.runnerUp = data.played;
+    data.best = line(['e7a7'], 85, 13);
+    expect(gradeDirect(fen, 'e7e6', data)).toBe('brilliant');
+    // Even in a difficult defense, keep the measured accuracy cost.
+    data.best.cp = 35;
+    const grade = reviewGame(
+      buildNodes(fen, ['e7e6']),
+      {
+        '0': { ...data.best, candidates: data },
+        '1': data.verification!.defense,
+      },
+      new Set(),
+      {},
+    ).moves['1'];
+    expect(grade.label).toBe('brilliant');
+    expect(grade.loss).toBeGreaterThan(5);
+    data.best.cp = 5;
+    expect(gradeDirect(fen, 'e7e6', data)).not.toBe('brilliant');
+    data.best.cp = -210;
+    expect(gradeDirect(fen, 'e7e6', data)).not.toBe('brilliant');
+  });
+
+  it('requires a replayed mate to count a deflection with an equal recapture available', () => {
+    const fen = '2r3k1/pb4p1/4p3/1p3p1q/3b1Pn1/P1NQ3P/1P4P1/R1B2R1K b - - 3 23';
+    const data = searches(
+      fen,
+      ['d4e3', 'c3d5', 'b7d5', 'd3d5', 'e6d5'],
+      'h5h4',
+      'c1e3',
+      line(['h5h3', 'h1g1', 'h3g2'], null, 15, -2),
+      -730,
+    );
+    const nodes = buildNodes(fen, ['d4e3', 'c3d5']);
+    const decision = decisionEvidence(nodes, 1, data, 'Middlegame', false, {})!;
+    expect(specialGrade(decision, data, null)).toMatchObject({
+      label: 'brilliant',
+      acceptance: { mate: -3, pv: ['d4e3', 'c1e3', 'h5h3', 'h1g1', 'h3g2'] },
+    });
+    data.verification!.accepted.mate = 2;
+    expect(gradeDirect(fen, 'd4e3', data)).not.toBe('brilliant');
+    data.verification!.accepted = line(['g4e3', 'c3d5', 'b7d5'], -700, 15);
+    expect(gradeDirect(fen, 'd4e3', data)).not.toBe('brilliant');
+  });
+
+  it('names the exposed queen even when another piece moves and best defense declines', () => {
+    const fen =
+      'r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17';
+    const data = searches(
+      fen,
+      ['g4e6', 'a3c3', 'b6c5', 'd4c5', 'g7c3'],
+      'c3b5',
+      'c5b6',
+      line(['e6c4', 'f1g1', 'c3e2', 'g1f1', 'e2d4'], -500, 14),
+      -250,
+    );
+    const nodes = buildNodes(fen, ['g4e6', 'a3c3']);
+    const report = reviewGame(
+      nodes,
+      {
+        '0': { ...data.best, candidates: data },
+        '1': data.verification!.defense,
+      },
+      new Set(),
+      {},
+    );
+    expect(report.moves['1']).toMatchObject({ label: 'brilliant', loss: 0 });
+    expect(report.moves['1'].coach).toContain('queen on b6');
+    expect(report.moves['1'].coach).toContain('Bxc4+');
+    expect(report.moves['1'].coach).toContain('game continued with Qxc3');
+  });
+
+  it('allows material won back with check in a continuing king hunt', () => {
+    const fen =
+      'r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 15';
+    const data = searches(
+      fen,
+      ['d3h7', 'g8h7', 'e2h5', 'h7g8', 'e5g7'],
+      'e2h5',
+      'g8h7',
+      line(['e2h5', 'h7g8', 'e5g7', 'g8g7', 'h5g4', 'g7h7'], 530, 15),
+      540,
+    );
+    expect(gradeDirect(fen, 'd3h7', data)).toBe('brilliant');
+    data.verification!.accepted.pv.length = 3;
+    expect(gradeDirect(fen, 'd3h7', data)).not.toBe('brilliant');
+  });
+
+  it('rejects a trade and an immediate win of material on another square', () => {
+    const trade =
+      'b2r3r/k3qp1p/pn3np1/Npp5/3pPQ2/P1N2PPB/1PP4P/1K1RR3 w - - 0 22';
+    const swap = searches(
+      trade,
+      ['c3d5', 'b6d5', 'e4d5'],
+      'c3a2',
+      'b6d5',
+      line(['e4d5', 'e7d6', 'd1d4'], -30, 11),
+      -50,
+    );
+    expect(gradeDirect(trade, 'c3d5', swap)).not.toBe('brilliant');
+    const pin =
+      'rnbqkb1r/pppp2pp/4pn2/6B1/3Pp3/2N5/PPP2PPP/R2QKBNR w KQkq - 0 5';
+    const win = searches(
+      pin,
+      ['c3e4', 'f8e7', 'g5f6'],
+      'f2f3',
+      'f6e4',
+      line(['g5d8', 'f8b4', 'e1e2'], 414, 15),
+      83,
+    );
+    expect(gradeDirect(pin, 'c3e4', win)).not.toBe('brilliant');
+  });
+});

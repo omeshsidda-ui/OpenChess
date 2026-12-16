@@ -1,8 +1,12 @@
 import { readReviewStrength, reviewBudgets } from '@/shared/lib/reviewStrength';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { MoveNode } from '@openchess/core';
-import { createEngine, type PositionEval } from '@openchess/engine-uci';
-import { reviewGame, refinementRoots } from '@openchess/review-engine';
+import {
+  createEngine,
+  type PositionEval,
+  type CandidateEvidence,
+} from '@openchess/engine-uci';
+import { reviewGame, refinementPlan } from '@openchess/review-engine';
 import { fetchCloudEvaluation } from '@/shared/data/cloud-eval';
 import {
   isOnlineGameActive,
@@ -36,7 +40,23 @@ export function mergeEvaluation(
 ): PositionEval {
   if (!previous || (previous.cp === null && previous.mate === null))
     return result;
-  if (local && (previous.depth <= result.depth || !previous.pv.length))
+  // MultiPV completes fewer plies than a single-PV sweep. Prefer a
+  // substantial, complete local pair over a marginally deeper estimate.
+  // Never downgrade a mate to cp or replace a provider's score this way.
+  const verified =
+    result.candidates?.backend === 'stockfish' &&
+    result.candidates.previous &&
+    result.depth >= 9 &&
+    (result.depth + 3 >= previous.depth ||
+      (result.candidates.verification &&
+        result.candidates.verification.defense.depth >= previous.depth)) &&
+    (previous.mate === null ||
+      (result.mate !== null &&
+        Math.sign(result.mate) === Math.sign(previous.mate)));
+  if (
+    local &&
+    (verified || previous.depth <= result.depth || !previous.pv.length)
+  )
     return result;
   const supplement = !previous.pv.length && result.pv.length;
   const candidates = result.candidates;
@@ -182,7 +202,18 @@ export function createAnalysisController(
         (a, b) => Math.abs(a.position - index) - Math.abs(b.position - index),
       );
 
-    async function evaluate(position: number, refine = false) {
+    const history = (position: number) =>
+      nodes
+        .slice(1, position + 1)
+        .flatMap((step) => (step.uci ? [step.uci] : []));
+
+    async function evaluate(
+      position: number,
+      refine = false,
+      budgetMs: number = budget.sweep,
+      verification?: CandidateEvidence['verification'],
+    ) {
+      if (signal.aborted || isLocked()) return;
       const node = nodes[position];
       const existing = results[node.id];
       const compareMove = refine
@@ -196,25 +227,24 @@ export function createAnalysisController(
         (existing.cp !== null || existing.mate !== null)
       )
         return;
-      const moves = nodes
-        .slice(1, position + 1)
-        .flatMap((step) => (step.uci ? [step.uci] : []));
       engine ??= makeEngine();
       const result = await engine.evaluate(node.fen, {
         signal,
-        depth: 18,
-        budgetMs: refine ? budget.refine : budget.sweep,
+        depth: 20,
+        budgetMs,
         compareMove,
         startFen: nodes[0].fen,
-        moves,
+        moves: history(position),
       });
       if (signal.aborted) return;
+      if (verification && result.candidates?.backend === 'stockfish')
+        result.candidates.verification = verification;
       // The optional cloud request can finish while the worker is searching.
       const previous = results[node.id];
       const merged = mergeEvaluation(previous, result, local.has(node.id));
-      if (merged === previous) return;
       if (merged === result) local.add(node.id);
       results[node.id] = merged;
+      return result;
     }
 
     const cloud = new AbortController();
@@ -259,7 +289,7 @@ export function createAnalysisController(
         }
       }
       const report = reviewGame(nodes, results, book);
-      const critical = refinementRoots(nodes, report);
+      const { roots: critical, sacrifices } = refinementPlan(nodes, report);
       if (critical.size) {
         emit({
           evaluations: { ...results },
@@ -268,8 +298,60 @@ export function createAnalysisController(
         });
       }
       let refined = 0;
+      let rechecked = false;
       for (const position of critical) {
-        await evaluate(position, true);
+        // Never use the score of a cooperative capture to grade the move.
+        // Search unrestricted defense and the acceptance separately, then
+        // let the parent ranking reuse both entries in the worker hash.
+        const take = sacrifices.get(position);
+        if (take) {
+          const total = Math.min(
+            budget.offer,
+            Math.floor(budget.offerPool / sacrifices.size),
+          );
+          const acceptanceMs = Math.floor(total * 0.12);
+          const defenseMs = Math.floor(total * 0.38);
+          const defense = await evaluate(position + 1, false, defenseMs);
+          if (signal.aborted || isLocked()) return;
+          let verification: CandidateEvidence['verification'];
+          if (defense?.backend === 'stockfish' && engine) {
+            const accepted = await engine.evaluate(take.after, {
+              signal,
+              depth: 20,
+              budgetMs: acceptanceMs,
+              startFen: nodes[0].fen,
+              moves: [...history(position + 1), take.lan],
+            });
+            if (signal.aborted || isLocked()) return;
+            if (accepted.backend === 'stockfish')
+              verification = { defense, reply: take.lan, accepted };
+          }
+          const ranking = await evaluate(
+            position,
+            true,
+            total - defenseMs - acceptanceMs,
+            verification,
+          );
+          // A forcing line can move sharply at the horizon. Use the warm
+          // hash for one unrestricted tie-break per game, never the
+          // illustrative capture. Keep only an equally deep or deeper line.
+          const played = ranking?.candidates?.played;
+          if (
+            !rechecked &&
+            verification &&
+            played?.cp != null &&
+            verification.defense.cp !== null &&
+            Math.abs(played.cp - verification.defense.cp) >= 75
+          ) {
+            rechecked = true;
+            const check = await evaluate(position + 1, false, defenseMs);
+            if (
+              check?.backend === 'stockfish' &&
+              check.depth >= verification.defense.depth
+            )
+              verification.defense = check;
+          }
+        } else await evaluate(position, true, budget.refine);
         if (signal.aborted) return;
         emit({ progress: 0.8 + (0.2 * ++refined) / critical.size });
       }
