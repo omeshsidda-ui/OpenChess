@@ -1,6 +1,6 @@
 import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
 import {
-  X,
+  ArrowLeft,
   ChevronRight,
   Settings,
   ChartNoAxesCombined,
@@ -70,7 +70,7 @@ export function MobileSummary(p: MobileSummaryProps) {
     <div className={`mobile-summary ${p.theme}`}>
       <header className="ms-header">
         <button type="button" onClick={p.onBack} aria-label="Go back">
-          <X />
+          <ArrowLeft />
         </button>
         <h1>Game Review</h1>
         <button

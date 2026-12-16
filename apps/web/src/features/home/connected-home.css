@@ -11,6 +11,7 @@
 .training-summary {
   color: var(--ink);
   padding: 0 12px 10px;
+  font-variant-numeric: tabular-nums;
 }
 
 .training-summary-head,
@@ -56,14 +57,13 @@
 .training-summary dl {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
   margin: 0;
 }
 
 .training-summary dl > div {
-  background: var(--cc-sub-bg, var(--well));
-  border-radius: 6px;
-  padding: 8px;
+  min-width: 0;
+  padding: 4px 0;
 }
 
 .training-summary dt {
@@ -72,6 +72,11 @@
   align-items: center;
   font-size: 12px;
   font-weight: 750;
+}
+
+.training-summary dl > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
 }
 
 .training-summary dt svg {
@@ -114,12 +119,6 @@
   filter: brightness(1.12);
 }
 
-.desktop-play-hub-list .is-primary,
-.library .mobile-mode-list .is-primary {
-  border-color: var(--accent-ink);
-  background: color-mix(in srgb, var(--accent-ink) 12%, var(--surface));
-}
-
 .profile-stats {
   display: grid;
   gap: 12px;
@@ -138,22 +137,12 @@
 }
 
 .profile-identity > div {
+  flex: 1 1 180px;
   min-width: 0;
 }
 
 .profile-identity h2 {
   overflow-wrap: anywhere;
-}
-
-.profile-avatar {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  flex: none;
-  border-radius: 6px;
-  background: var(--well);
-  color: var(--ink-muted);
 }
 
 .profile-identity p,
@@ -263,9 +252,10 @@
 }
 
 .profile-perf-card {
-  background: var(--well);
+  background: var(--canvas);
   border-radius: 6px;
-  padding: 8px;
+  padding: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .profile-perf-card h3 {
@@ -294,6 +284,10 @@
 }
 
 @media (max-width: 680px) {
+  .library .training-summary dt svg {
+    display: none;
+  }
+
   .library .training-summary h2 {
     margin: 0;
     font-size: 16px;
@@ -320,6 +314,12 @@
   }
 
   .profile-identity .desktop-primary {
+    border-radius: 10px;
+    background: var(--primary);
+    color: var(--on-action);
+    box-shadow: 0 3px var(--action-edge);
+    font-size: 16px;
+    font-weight: 850;
     width: 100%;
     min-height: 44px;
   }
@@ -363,6 +363,11 @@
     grid-template-columns: 1fr 1fr;
     gap: 4px;
     align-items: center;
+  }
+  .desktop-home-overview .training-summary dl > div + div {
+    border-left: 0;
+    padding: 8px 0 4px;
+    border-top: 1px solid var(--line);
   }
   .desktop-home-overview .training-summary dd {
     margin: 0;

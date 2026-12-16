@@ -1,6 +1,6 @@
 import { useMemo, type RefObject } from 'react';
 import { Chess } from 'chess.js';
-import { ArrowLeft, Clock, History, Settings } from 'lucide-react';
+import { ArrowLeft, History, Settings } from 'lucide-react';
 import {
   BoardSoundsButton,
   type BoardSoundsControl,
@@ -8,7 +8,7 @@ import {
 import { Piece } from '@/shared/board/Piece';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { ComingSoonCard } from './ComingSoonCard';
-import { PLAY_HUB_MODES, type ComingSoonFeatureId } from './navConfig';
+import { PLAY_HUB_MODES, PlayModeLabel, type ComingSoonFeatureId } from './navConfig';
 import '@/shared/styles/library-shared.css';
 import '@/features/bots/play-bots.css';
 import '@/features/play-online/lichess-online.css';
@@ -63,7 +63,7 @@ export function DesktopPlayHubView({
 }) {
   const hubChess = useMemo(() => new Chess(), []);
   return (
-    <main className="desktop-workspace play-hub-workspace">
+    <main className="desktop-workspace play-workspace play-hub-workspace">
       <section className="board-column" aria-label="Chess board">
         <div className="player play-player">
           <span className="desktop-player-icon side-b" aria-hidden="true">
@@ -113,42 +113,20 @@ export function DesktopPlayHubView({
         </header>
         <div className="desktop-play-hub">
           <div className="desktop-play-hub-list">
-            {PLAY_HUB_MODES.map((mode) => {
-              const Icon = mode.Icon;
-              const isLive =
-                mode.id === 'play-bots' || mode.id === 'play-online';
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  className={`desktop-play-mode-card${isLive ? ' is-live' : ''}${mode.id === 'play-online' ? ' is-primary' : ''}`}
-                  onClick={() => {
-                    if (mode.id === 'play-bots') onPlayBots();
-                    else if (mode.id === 'play-online') onPlayOnline();
-                    else onComingSoon(mode.id);
-                  }}
-                >
-                  <span
-                    className={`desktop-play-mode-icon mode-${mode.id}`}
-                    aria-hidden="true"
-                  >
-                    <Icon size={22} />
-                  </span>
-                  <span className="desktop-play-mode-copy">
-                    <span className="desktop-play-mode-row">
-                      <strong>{mode.title}</strong>
-                      {!isLive && mode.badge && (
-                        <span className="oc-soon-pill">
-                          <Clock size={11} aria-hidden="true" />
-                          {mode.badge}
-                        </span>
-                      )}
-                    </span>
-                    <small>{mode.subtitle}</small>
-                  </span>
-                </button>
-              );
-            })}
+            {PLAY_HUB_MODES.map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                className={mode.id === 'play-online' ? 'play-mode is-primary' : 'play-mode'}
+                onClick={() => {
+                  if (mode.id === 'play-bots') onPlayBots();
+                  else if (mode.id === 'play-online') onPlayOnline();
+                  else onComingSoon(mode.id);
+                }}
+              >
+                <PlayModeLabel mode={mode} />
+              </button>
+            ))}
           </div>
           <div className="desktop-play-hub-footer">
             <button type="button" onClick={onHistory}>

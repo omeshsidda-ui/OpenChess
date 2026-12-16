@@ -95,7 +95,7 @@ export function DesktopPlayBots({
       : undefined;
 
   return (
-    <main className="desktop-workspace">
+    <main className="desktop-workspace play-workspace">
       <section className="board-column" aria-label="Chess board">
         <div className="player play-player">
           <span

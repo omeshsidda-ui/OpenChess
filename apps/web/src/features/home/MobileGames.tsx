@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronRight,
-  Clock,
   Compass,
   Copy,
   Crown,
@@ -24,7 +23,6 @@ import {
   Search,
   Settings,
   Share2,
-  Star,
   Sun,
   Timer,
   Trash2,
@@ -52,6 +50,7 @@ import {
   KnightIcon,
   MOBILE_TABS,
   PLAY_HUB_MODES,
+  PlayModeLabel,
   type ComingSoonFeatureId,
 } from '@/app/navConfig';
 import {
@@ -64,6 +63,7 @@ import { ComingSoonCard } from '@/app/ComingSoonCard';
 import type { BotGameControl, PlayBotsStep } from '@/shared/board/playBoardShared';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import './mobile-games.css';
+import '@/features/review/mobile-sheet.css';
 
 const MobilePlayOnlineSetup = lazy(() =>
   import('@/features/play-online/MobilePlayOnline').then((m) => ({
@@ -309,7 +309,7 @@ function GameOptions({
           <strong>
             {game.white} vs {game.black}
           </strong>
-          <button aria-label="Close options" onClick={onClose}>
+          <button className="mobile-sheet-close" aria-label="Close options" onClick={onClose}>
             <X />
           </button>
         </div>
@@ -385,6 +385,17 @@ export function MobileGames(p: Props) {
   }, [page, p.botGame.status]);
 
   const online = onlineEntry(p.lichessAccount.status, !!p.lichessAccount.profile);
+  const choosingFriend =
+    page === 'play-online' && !online.gate && p.onlineSeekConfig.subView === 'friend';
+
+  function goBack() {
+    if (choosingFriend) {
+      p.onOnlineSeekConfigChange({ ...p.onlineSeekConfig, subView: 'seek' });
+    } else {
+      p.onBack();
+    }
+  }
+
   const pageTitle =
     page === 'coming-soon'
       ? COMING_SOON_FEATURES[p.comingSoon ?? 'pass-and-play'].title
@@ -426,7 +437,7 @@ export function MobileGames(p: Props) {
         {isTopTab ? (
           <span />
         ) : (
-          <button aria-label="Go back" onClick={p.onBack}>
+          <button aria-label="Go back" onClick={goBack}>
             <ArrowLeft />
           </button>
         )}
@@ -534,8 +545,8 @@ export function MobileGames(p: Props) {
               <span className="score" data-result={g.result}>
                 {g.result === '*' ? '—' : g.result}
               </span>
-              <span className="review-star">
-                <Star size={20} fill="currentColor" />
+              <span className="game-chevron">
+                <ChevronRight size={18} aria-hidden="true" />
               </span>
             </button>
             {history && (
@@ -553,12 +564,12 @@ export function MobileGames(p: Props) {
       )}
       {history && !games.length && (!connected || search) && (
         <div className="no-games">
-          <BookOpen size={44} />
+          <KnightIcon size={52} />
           <h2>{saved.length ? 'No matching games' : 'No games yet'}</h2>
           <p>
             {saved.length
               ? 'Try another player or source.'
-              : 'Your imported games will appear here.'}
+              : 'Import a game or play a bot to start your history.'}
           </p>
           {saved.length > 0 && (
             <button
@@ -577,53 +588,30 @@ export function MobileGames(p: Props) {
       {page === 'play' && (
         <div className="mobile-play-hub">
           <div className="mobile-mode-list">
-            {PLAY_HUB_MODES.map((mode) => {
-              const Icon = mode.Icon;
-              const isLive =
-                mode.id === 'play-bots' || mode.id === 'play-online';
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  className={`mobile-mode-card${isLive ? ' is-live' : ''}${mode.id === 'play-online' ? ' is-primary' : ''}`}
-                  onPointerDown={() => {
-                    if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
-                    else if (mode.id === 'play-online')
-                      void import('@/features/play-online/MobilePlayOnline');
-                  }}
-                  onFocus={() => {
-                    if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
-                    else if (mode.id === 'play-online')
-                      void import('@/features/play-online/MobilePlayOnline');
-                  }}
-                  onClick={() => {
-                    if (mode.id === 'play-bots') onPage('play-bots');
-                    else if (mode.id === 'play-online') onPage('play-online');
-                    else p.onComingSoon(mode.id);
-                  }}
-                >
-                  <span
-                    className={`desktop-play-mode-icon mode-${mode.id}`}
-                    aria-hidden="true"
-                  >
-                    <Icon size={22} />
-                  </span>
-                  <span className="mobile-mode-copy">
-                    <span className="desktop-play-mode-row">
-                      <strong>{mode.title}</strong>
-                      {!isLive && mode.badge && (
-                        <span className="oc-soon-pill">
-                          <Clock size={11} aria-hidden="true" />
-                          {mode.badge}
-                        </span>
-                      )}
-                    </span>
-                    <small>{mode.subtitle}</small>
-                  </span>
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-              );
-            })}
+            {PLAY_HUB_MODES.map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                className={mode.id === 'play-online' ? 'play-mode is-primary' : 'play-mode'}
+                onPointerDown={() => {
+                  if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
+                  else if (mode.id === 'play-online')
+                    void import('@/features/play-online/MobilePlayOnline');
+                }}
+                onFocus={() => {
+                  if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
+                  else if (mode.id === 'play-online')
+                    void import('@/features/play-online/MobilePlayOnline');
+                }}
+                onClick={() => {
+                  if (mode.id === 'play-bots') onPage('play-bots');
+                  else if (mode.id === 'play-online') onPage('play-online');
+                  else p.onComingSoon(mode.id);
+                }}
+              >
+                <PlayModeLabel mode={mode} />
+              </button>
+            ))}
           </div>
           <div className="ios-group">
             <button className="pref" onClick={() => onPage('history')}>

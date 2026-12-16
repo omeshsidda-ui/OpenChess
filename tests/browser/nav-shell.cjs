@@ -47,6 +47,20 @@ async function checkNavDesktop(browser, base) {
 
     await page.screenshot({ path: `${out}/desktop-home-1280x720.png` });
 
+    // Open directly so styles prefetched by Play cannot mask a clipped footer.
+    await page.getByRole('button', { name: /Browse Openings/ }).click();
+    const explore = button('Explore with Engine');
+    await explore.waitFor();
+    assert.ok(
+      await explore.evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      }),
+      'Openings keeps Explore with Engine visible above the fold',
+    );
+    await button('Back').click();
+    await page.getByRole('heading', { name: 'Home', exact: true }).waitFor();
+
     // Hover Play -> submenu opens with Play Bots, Play Online, Pass & Play, Game History
     await button('Play').hover();
     const playMenu = page.getByRole('menu', { name: 'Play menu' });

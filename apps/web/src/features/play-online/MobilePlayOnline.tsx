@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import {
   ArrowLeft,
-  Bot,
   Check,
   ChevronDown,
   ChevronRight,
@@ -14,9 +13,6 @@ import {
   Handshake,
   MoreHorizontal,
   RefreshCw,
-  Swords,
-  Trophy,
-  Users,
   Volume2,
   VolumeX,
   X,
@@ -38,6 +34,7 @@ import {
   OnlineIncomingBanners,
   OnlineOutcomePlayers,
   OnlineSignedOutCard,
+  OnlinePoolNote,
   RAPID_POOLS,
   SETUP_INITIAL_CHESS,
   formatOutcomeHeadline,
@@ -48,6 +45,7 @@ import {
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import '@/features/review/mobile-guided.css';
+import '@/features/bots/play-bots.css';
 import './lichess-online.css';
 
 export interface OnlineSeekConfig {
@@ -127,9 +125,7 @@ export function MobilePlayOnlineSetup({
       {subView === 'seek' ? (
         <div className="play-online-setup mobile-online-seek">
           <div className="mobile-online-hero" aria-hidden="true">
-            <span className="mobile-online-hero-badge">
-              <Piece color="w" type="n" />
-            </span>
+            <Piece color="w" type="n" />
           </div>
 
           <button
@@ -181,7 +177,6 @@ export function MobilePlayOnlineSetup({
               onEnterLive();
             }}
           >
-            <Swords size={19} aria-hidden="true" />
             <span>Start Game</span>
           </button>
 
@@ -190,12 +185,6 @@ export function MobilePlayOnlineSetup({
             className="mobile-mode-card mobile-online-friend-btn"
             onClick={() => setSubView('friend')}
           >
-            <span
-              className="desktop-play-mode-icon mode-play-online"
-              aria-hidden="true"
-            >
-              <Users size={21} />
-            </span>
             <span className="mobile-mode-copy">
               <strong>Play a Friend</strong>
               <small>Create a Blitz or Rapid challenge link</small>
@@ -208,23 +197,14 @@ export function MobilePlayOnlineSetup({
             className="mobile-mode-card mobile-online-friend-btn mobile-online-bots-shortcut"
             onClick={onPlayBots}
           >
-            <span
-              className="desktop-play-mode-icon mode-play-bots"
-              aria-hidden="true"
-            >
-              <Bot size={21} />
-            </span>
             <span className="mobile-mode-copy">
               <strong>Play Bots</strong>
-              <small>Practice offline against Stockfish personalities</small>
+              <small>Practice offline at your own pace</small>
             </span>
             <ChevronRight size={18} aria-hidden="true" />
           </button>
 
-          <p className="play-mode-note">
-            Lichess Board API public seeks support Rapid &amp; Classical. Blitz
-            is available in Play a Friend.
-          </p>
+          <OnlinePoolNote />
         </div>
       ) : (
         <OnlineFriendSetup
@@ -621,15 +601,9 @@ export function MobilePlayOnlineLive({
           {game.status === 'seeking' ? (
             <div className="mobile-online-searching-stage">
               <strong>Searching…</strong>
-              <span className="mobile-online-searching-badge" aria-hidden="true">
-                <Clock size={26} />
-              </span>
             </div>
           ) : (
             <div className="mobile-online-waiting-pill">
-              <span className="mobile-online-waiting-badge" aria-hidden="true">
-                <Users size={22} />
-              </span>
               <strong>
                 {game.status === 'challenging'
                   ? game.openChallenge?.url
@@ -770,9 +744,6 @@ export function MobilePlayOnlineLive({
           ) : vm.incomingDrawOffer ? (
             <>
               <div className="mobile-online-draw-copy">
-                <span className="mobile-online-draw-icon" aria-hidden="true">
-                  <Check size={16} />
-                </span>
                 <div>
                   <strong>Opponent offered a draw</strong>
                   <small>Agree to end the game ½–½?</small>
@@ -979,18 +950,6 @@ export function MobilePlayOnlineLive({
               <X size={18} />
             </button>
             <div className="mobile-online-modal-head">
-              <div
-                className={`play-online-outcome-icon${
-                  game.outcome.winner === game.playerColor
-                    ? ' is-win'
-                    : game.outcome.winner
-                      ? ' is-loss'
-                      : ''
-                }`}
-                aria-hidden="true"
-              >
-                <Trophy size={22} />
-              </div>
               <h2 id="mobile-online-gameover-title">
                 {formatOutcomeHeadline(game.outcome, game.playerColor)}
               </h2>

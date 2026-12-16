@@ -10,6 +10,7 @@ import {
   useOpeningsExplorer,
   type OpeningsExplorerState,
 } from './OpeningsExplorer';
+import '@/features/bots/play-bots.css';
 import '@/shared/styles/library-shared.css';
 
 const OpeningsPanel = lazy(() =>
@@ -41,7 +42,7 @@ export function DesktopOpeningsView({
     return () => onRegisterFlip(null);
   }, [onRegisterFlip, openings]);
   return (
-    <main className="desktop-workspace">
+    <main className="desktop-workspace play-workspace">
       <section className="board-column" aria-label="Chess board">
         <div className="player play-player">
           <span

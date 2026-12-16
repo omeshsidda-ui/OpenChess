@@ -749,10 +749,18 @@ async function playOnlineMobile(browser, base) {
       if (viewport.width === 390) {
         await page.screenshot({ path: `${out}/mobile-play-online-setup-dark.png` });
         await page.locator('.mobile-online-tc-btn').tap();
-        await page.locator('.mobile-online-time-sheet[open]').waitFor();
+        const sheet = page.locator('.mobile-online-time-sheet[open]');
+        await sheet.waitFor();
+        const box = await sheet.boundingBox();
+        assert.equal(box.width, viewport.width, 'time picker spans the phone');
+        assert.ok(Math.abs(box.y + box.height - viewport.height) < 1, 'time picker anchors to bottom');
         await page.screenshot({ path: `${out}/mobile-play-online-time-dark.png` });
         await button('Done').tap();
       }
+
+      await page.getByRole('button', { name: /Play a Friend/ }).tap();
+      await button('Go back').tap();
+      await button('Start Game').waitFor();
 
       // Play a Friend: check >= 16px input & challenge link flow
       await page.getByRole('button', { name: /Play a Friend/ }).tap();

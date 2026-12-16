@@ -136,9 +136,6 @@
 }
 
 .play-hero-badge {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--tint);
   color: var(--accent-ink);
   font-size: 11px;
   font-weight: 850;
@@ -169,10 +166,8 @@
 .play-tier-section {
   display: grid;
   gap: 8px;
-  padding: 10px 11px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--surface) 78%, var(--canvas));
-  border: 1px solid var(--line);
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--line);
 }
 
 .play-tier-header {
@@ -227,15 +222,15 @@
 }
 
 .play-bot-tile-frame {
-  width: 100%;
+  width: min(100%, 80px);
   aspect-ratio: 1;
   border-radius: 12px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   overflow: hidden;
-  background: var(--surface);
-  border: 1.5px solid var(--line);
+  background: transparent;
+  border: 2px solid transparent;
   transition:
     border-color 120ms ease,
     background 120ms ease,
@@ -248,9 +243,8 @@
 }
 
 .play-bot-tiers .play-bot-tile.selected .play-bot-tile-frame {
-  border: 2.5px solid var(--action-top);
+  border-color: var(--action-top);
   background: var(--tint);
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--action) 22%, transparent);
 }
 
 .play-bot-tile-img {
@@ -716,75 +710,6 @@
   gap: 10px;
 }
 
-.desktop-play-mode-card {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  width: 100%;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--ink);
-  text-align: left;
-  box-shadow: 0 2px 6px var(--pb-shadow);
-}
-
-.desktop-play-mode-card:hover {
-  background: var(--tint);
-  border-color: var(--accent-ink);
-}
-
-.desktop-play-mode-card.is-live {
-  border-color: color-mix(in srgb, var(--action) 45%, var(--line));
-}
-
-.desktop-play-mode-icon {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: var(--tint);
-  color: var(--accent-ink);
-}
-
-.desktop-play-mode-icon.mode-play-online {
-  background: color-mix(in srgb, var(--board-arrow) 16%, var(--surface));
-  color: var(--board-arrow);
-}
-
-.desktop-play-mode-icon.mode-pass-and-play {
-  background: color-mix(in srgb, var(--grade-great) 18%, var(--surface));
-  color: var(--grade-great);
-}
-
-.desktop-play-mode-copy {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-  flex: 1;
-}
-
-.desktop-play-mode-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.desktop-play-mode-row strong {
-  font-size: 16px;
-  font-weight: 880;
-}
-
-.desktop-play-mode-copy small {
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--ink-muted);
-}
-
 .desktop-play-hub-footer {
   margin-top: auto;
   padding-top: 10px;
@@ -928,16 +853,16 @@
 }
 
 .mobile-play-live .guided-controls {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
 .mobile-play-live .guided-controls button {
-  background: var(--surface);
-  box-shadow:
-    inset 0 1px 0 var(--line),
-    0 2px var(--pb-shadow);
+  background: transparent;
+  box-shadow: none;
   color: var(--ink);
 }
 
@@ -986,7 +911,9 @@
 }
 
 .mobile-play-modal-actions .review-game {
-  margin-bottom: 0;
+  background: var(--primary);
+  color: var(--on-action);
+  margin-bottom: 4px;
   font-size: 17px;
   height: 48px;
 }

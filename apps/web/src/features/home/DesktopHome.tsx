@@ -3,14 +3,10 @@ import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { useState } from 'react';
 import {
   ArrowLeft,
-  Bot,
-  ChartNoAxesCombined,
   ChevronRight,
   Search,
-  Star,
   Timer,
   Upload,
-  Zap,
 } from 'lucide-react';
 import type { ImportedGame, Provider } from '@/shared/data';
 import type { LichessNowPlayingGame } from '@/features/play-online/lichess';
@@ -108,16 +104,15 @@ export function DesktopHome({
 
       <div className="desktop-home-hero">
         <div className="desktop-home-actions-col" aria-label="Quick start">
+          <strong>Quick start</strong>
           <button
             type="button"
             className="desktop-primary desktop-home-play-cta"
             onClick={onPlayOnline}
           >
-            <Zap size={18} aria-hidden="true" />
             Play Online
           </button>
           <button type="button" className="desktop-home-action" onClick={onPlayBots}>
-            <Bot size={18} aria-hidden="true" />
             Play Bots
           </button>
           <button
@@ -127,7 +122,6 @@ export function DesktopHome({
               canResume && resume ? onResume(resumable, resume.ply) : onDemo()
             }
           >
-            <ChartNoAxesCombined size={18} aria-hidden="true" />
             <span>{canResume ? 'Continue Review' : 'Game Review'}</span>
           </button>
           <button
@@ -135,8 +129,10 @@ export function DesktopHome({
             className="desktop-home-action"
             onClick={onImport}
           >
-            <Upload size={18} aria-hidden="true" />
             Import Game
+          </button>
+          <button type="button" className="desktop-home-action" onClick={onHistory}>
+            Game History
           </button>
         </div>
 
@@ -163,7 +159,7 @@ export function DesktopHome({
               <strong>Puzzles</strong>
               <span>Lichess CC0 tactics</span>
             </div>
-            <span className="desktop-preview-card-cta primary">
+            <span className="desktop-preview-card-cta">
               Solve Puzzles
               <ChevronRight size={15} aria-hidden="true" />
             </span>
@@ -285,8 +281,8 @@ export function DesktopHome({
                     <strong>Scholar’s Mate</strong>
                     <small aria-hidden="true">4 moves</small>
                   </span>
-                  <span className="review-star" aria-hidden="true">
-                    <Star size={20} fill="currentColor" />
+                  <span className="game-chevron" aria-hidden="true">
+                    <ChevronRight size={18} aria-hidden="true" />
                   </span>
                 </button>
               </div>

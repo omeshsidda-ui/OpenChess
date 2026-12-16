@@ -11,13 +11,8 @@ import {
   ExternalLink,
   Flag,
   Handshake,
-  Link2,
   RefreshCw,
   Settings,
-  Star,
-  Swords,
-  Trophy,
-  Users,
   X,
 } from 'lucide-react';
 import {
@@ -37,6 +32,7 @@ import {
   OnlineIncomingBanners,
   OnlineOutcomePlayers,
   OnlineSignedOutCard,
+  OnlinePoolNote,
   RAPID_POOLS,
   SETUP_INITIAL_CHESS,
   formatOutcomeHeadline,
@@ -46,6 +42,7 @@ import {
 } from './playOnlineShared';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import '@/features/bots/play-bots.css';
 import './lichess-online.css';
 
 export type { LichessGameControl } from './playOnlineShared';
@@ -124,9 +121,6 @@ function PlayOnlineSetup({
     return (
       <div className="desktop-play-card-body">
         <div className="play-online-waiting-card" role="status">
-          <div className="play-online-waiting-badge" aria-hidden="true">
-            <Swords size={22} />
-          </div>
           <h2>Searching for opponent…</h2>
           <p>
             {selectedPool.label} · {rated ? 'Rated' : 'Casual'} ·{' '}
@@ -153,9 +147,6 @@ function PlayOnlineSetup({
     return (
       <div className="desktop-play-card-body">
         <div className="play-online-waiting-card" role="status">
-          <div className="play-online-waiting-badge" aria-hidden="true">
-            {challengeUrl ? <Link2 size={22} /> : <Users size={22} />}
-          </div>
           <h2>
             {challengeUrl
               ? 'Challenge Link Ready'
@@ -369,7 +360,6 @@ function PlayOnlineSetup({
               })
             }
           >
-            <Swords size={18} aria-hidden="true" />
             <span>Start Game</span>
           </button>
 
@@ -378,14 +368,10 @@ function PlayOnlineSetup({
             className="play-online-secondary-btn"
             onClick={() => onSubViewChange('friend')}
           >
-            <Users size={17} aria-hidden="true" />
             <span>Play a Friend</span>
           </button>
 
-          <p className="play-mode-note">
-            Lichess Board API public seeks support Rapid &amp; Classical. Blitz
-            is available in Play a Friend.
-          </p>
+          <OnlinePoolNote />
         </div>
       ) : (
         <OnlineFriendSetup
@@ -655,7 +641,7 @@ export function DesktopPlayOnlineView({
   });
 
   return (
-    <main className="desktop-workspace play-online-workspace">
+    <main className="desktop-workspace play-workspace play-online-workspace">
       <section className="board-column" aria-label="Chess board">
         <div className="player play-player">
           <span
@@ -715,18 +701,6 @@ export function DesktopPlayOnlineView({
                 >
                   <X size={18} />
                 </button>
-                <div
-                  className={`play-online-outcome-icon${
-                    game.outcome.winner === game.playerColor
-                      ? ' is-win'
-                      : game.outcome.winner
-                        ? ' is-loss'
-                        : ''
-                  }`}
-                  aria-hidden="true"
-                >
-                  <Trophy size={24} />
-                </div>
                 <h2
                   id="play-online-outcome-title"
                   className="play-online-modal-title"
@@ -749,7 +723,6 @@ export function DesktopPlayOnlineView({
                       className="desktop-primary"
                       onClick={game.reviewFinishedGame}
                     >
-                      <Star size={17} fill="currentColor" aria-hidden="true" />
                       <span>Review Game</span>
                     </button>
                   )}

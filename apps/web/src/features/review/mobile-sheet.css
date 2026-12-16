@@ -40,7 +40,8 @@
   font: inherit;
   cursor: pointer;
 }
-.mobile-sheet-close {
+.mobile-sheet .mobile-sheet-close {
+  color: var(--ink-muted);
   display: grid;
   place-items: center;
   width: 44px;
@@ -51,8 +52,9 @@
 }
 .mobile-sheet-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-.mobile-sheet-actions button,
+.mobile-sheet-actions > button,
 .mobile-sheet-start,
 .mobile-sheet-move {
   display: flex;
@@ -66,7 +68,7 @@
   background: transparent;
   text-align: left;
 }
-.mobile-sheet-actions button:hover,
+.mobile-sheet-actions > button:hover,
 .mobile-sheet-start:hover,
 .mobile-sheet-move:hover {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -103,7 +105,7 @@
 .mobile-sheet-variation {
   margin-left: auto;
 }
-.mobile-sheet-actions button {
+.mobile-sheet-actions > button {
   border-top: 1px solid var(--line);
   border-radius: 0;
 }
@@ -149,4 +151,11 @@
 }
 .mobile-sheet-move .mobile-sheet-grade + .mobile-sheet-variation {
   margin-left: 4px;
+}
+
+.mobile-sheet-actions > button svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--ink-muted);
 }

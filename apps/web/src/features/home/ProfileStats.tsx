@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, UserRound } from 'lucide-react';
+import { KnightIcon } from '@/app/navConfig';
+import { ArrowLeft } from 'lucide-react';
 import {
   LichessWdlRecord,
   type LichessAccountControl,
@@ -201,9 +202,7 @@ export function ProfileStats({
         </div>
       )}
       <section className="profile-identity" aria-label="Player profile">
-        <span className="profile-avatar">
-          <UserRound size={30} aria-hidden="true" />
-        </span>
+        <KnightIcon size={48} />
         <div>
           <h2>{username ? '@' + username : 'Your profile'}</h2>
           {username && account.stats && (

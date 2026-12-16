@@ -188,22 +188,10 @@
   width: 100%;
   height: 100%;
 }
-.oc-game-group .review-star {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  background: #414d33;
-  color: #afdd74;
-  border-radius: 11px;
-  width: 34px;
-  height: 34px;
-  box-shadow: inset 0 1px 0 #ffffff08;
+.game-chevron {
+  display: inline-flex;
+  color: var(--ink-muted);
   flex: none;
-}
-.oc-game-group .review-star svg {
-  width: 20px;
-  height: 20px;
 }
 .oc-game-group .game-accuracy {
   display: grid;
@@ -265,31 +253,9 @@
   max-width: 560px;
   margin: 0 auto;
 }
-.oc-coming-soon-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.oc-coming-soon-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  background: var(--tint);
-  color: var(--accent-ink);
-  border: 1px solid var(--line);
-}
 .oc-coming-soon-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: var(--tint);
   color: var(--accent-ink);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 850;
 }
 .oc-coming-soon h2 {
@@ -443,13 +409,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
 }
-.oc-openings-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: var(--tint);
+.oc-openings-code {
   color: var(--accent-ink);
   font: 850 12px/1.2 var(--font-notation);
   flex: none;
@@ -698,4 +658,78 @@
 .oc-sources.oc-sources-compact :is(svg, img) {
   height: 24px;
   width: 24px;
+}
+
+/* Keep the Play choices identical in the side panel and the phone list. */
+button.play-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 16px;
+  text-align: left;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--raised);
+  box-shadow: inset 0 1px var(--line), 0 2px #0002;
+}
+.play-mode-copy {
+  display: grid;
+  gap: 3px;
+}
+.play-mode-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.play-mode-title strong {
+  font-size: 17px;
+  font-weight: 850;
+}
+.play-mode small {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-muted);
+}
+.play-mode-title small {
+  font-size: 12px;
+}
+.play-mode > svg {
+  flex: none;
+}
+.play-mode.is-primary {
+  color: var(--on-action);
+  background: linear-gradient(var(--action), var(--action-edge));
+  box-shadow: inset 0 1px #fff4, 0 3px var(--action-edge);
+  margin-bottom: 2px;
+}
+.play-mode.is-primary small {
+  color: inherit;
+}
+@media (hover: hover) {
+  .play-mode:hover {
+    filter: brightness(1.08);
+  }
+}
+
+.oc-openings-mobile :is(.oc-openings-toolbar button, .oc-openings-move-row, .oc-openings-search, .oc-openings-families button) {
+  min-height: var(--touch-target);
+}
+.oc-openings-mobile .oc-openings-families {
+  flex-wrap: wrap;
+}
+
+.guided:not(.mobile-puzzles) :is(.guided-header, .guided-scrubber) svg,
+.library .library-header svg,
+.mobile-summary .ms-header svg,
+.mobile-sheet .mobile-sheet-close svg,
+.import-dialog .import-icon svg,
+.play-online-modal-close svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2;
 }

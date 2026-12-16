@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { ImportedGame } from '@/shared/data';
 import { SAMPLE_GAMES } from '@/app/navConfig';
 import { Piece } from '@/shared/board/Piece';
@@ -75,10 +75,10 @@ export function SampleGamesItems({
               </small>
             </span>
             <span
-              className="review-star"
+              className="game-chevron"
               aria-hidden={hideCountFromAssistive || undefined}
             >
-              <Star size={20} fill="currentColor" />
+              <ChevronRight size={18} aria-hidden="true" />
             </span>
           </button>
         </div>

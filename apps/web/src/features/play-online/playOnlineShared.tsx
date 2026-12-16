@@ -1,7 +1,7 @@
 import { navigateToLichess } from './onlineEntry';
 import { useEffect, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ArrowLeft, Clock, Link2, Search, Users, Zap } from 'lucide-react';
+import { ArrowLeft, Clock, Link2, Search, Zap } from 'lucide-react';
 import {
   LICHESS_SEEK_POOLS,
   type LichessColorPreference,
@@ -197,6 +197,14 @@ export function useOnlinePlayViewModel({
   };
 }
 
+export function OnlinePoolNote() {
+  return (
+    <p className="play-mode-note">
+      Choose Rapid or Classical for a public game. For Blitz, choose Play a Friend.
+    </p>
+  );
+}
+
 export function OnlineSignedOutCard({
   account,
   cardClass,
@@ -228,17 +236,10 @@ export function OnlineSignedOutCard({
           : 'play-online-signed-out'
       }
     >
-      <div className="play-online-signed-out-head">
-        <span className="play-online-signed-out-icon" aria-hidden="true">
-          <Zap size={22} />
-        </span>
-        <div>
-          <h2>Your Lichess account</h2>
-        </div>
-      </div>
+      <h2>Play on Lichess</h2>
       <p>
-        Connect your free Lichess account to play rated games, play a friend by
-        link, and sync your ratings and game history.
+        Connect your free account to find a match, challenge a friend and
+        sync your ratings and games.
       </p>
       {(account.error || loginFailed) && (
         <p className="lichess-inline-error" role="alert">
@@ -387,13 +388,10 @@ export function OnlineFriendSetup({
           className="play-online-subview-back"
           onClick={onBackToSeek}
         >
-          <ArrowLeft size={isMobile ? 14 : 13} aria-hidden="true" />
+          <ArrowLeft size={18} aria-hidden="true" />
           <span>Public Seeks</span>
         </button>
-        <span className="play-online-subview-title">
-          <Users size={17} aria-hidden="true" />
-          <h2>Play a Friend</h2>
-        </span>
+        <h2>Play a Friend</h2>
       </div>
 
       <div className="play-online-pool-group">

@@ -4,6 +4,8 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Done
 
+- **Desktop and mobile polish** unifies Play, Connect Lichess, Bots, Home, Profile, Settings, Games, Openings and review controls. Direct visits load the required panel and sheet styles. Puzzles and the guided board tracks are unchanged.
+
 - **Connected Online Home** on `feat/connected-online-home` makes Play Online the first action, restores its Connect Lichess flow after OAuth, and adds shared Profile & Stats with Lichess rating history, performance records and local training progress. Finished online games refresh ratings and recent games.
 
 - **Sacrifice verification** compares best defense with a separate acceptance search. Quick improved from 20/32 to 31/32 and Deep scored 31/32. Both retained 20/20 original checks. Stockfish preferred 18.Re1 (+3.87) to 18.Bd6 (0.00). The single blind run improved from 7/14 to 11/14 (4/5 new sacrifices). Quick medians were 4.49 s on calibration and 3.81 s blind, with mean absolute Lichess accuracy errors of 3.41 and 1.70 points. Mobile Chromium emulation took 5.19 s median for three 56–63 ply games and 7.83 s for 87 plies.
@@ -44,4 +46,5 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 ## Next tasks
 
 1. Check Quick on physical phones and fresh games, especially time-sensitive evaluations, exchange sacrifices and missed wins.
-2. Pass & Play local two-player mode
+2. Check the polished Play and import sheets on a physical iPhone in both themes.
+3. Pass & Play local two-player mode
