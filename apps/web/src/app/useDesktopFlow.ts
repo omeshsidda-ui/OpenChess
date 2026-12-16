@@ -7,6 +7,7 @@ export type DesktopScreen =
   | 'home'
   | 'play'
   | 'play-bots'
+  | 'pass-and-play'
   | 'stats'
   | 'play-online'
   | 'puzzles'

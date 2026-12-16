@@ -1,3 +1,4 @@
+import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { BoardSoundsButton } from '@/shared/board/BoardSoundsButton';
@@ -39,6 +40,7 @@ const DesktopPlayBots = lazy(() =>
     default: m.DesktopPlayBots,
   })),
 );
+const DesktopPassAndPlay = lazy(() => import('@/features/pass-and-play/DesktopPassAndPlay'));
 const DesktopComingSoonView = lazy(() =>
   import('./DesktopHubViews').then((m) => ({
     default: m.DesktopComingSoonView,
@@ -109,6 +111,8 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   historyView: React.ReactNode;
   statsView: React.ReactNode;
   botGame: BotGameControl;
+  passAndPlay: PassAndPlayControl;
+  onPassAndPlay: () => void;
   lichessAccount?: LichessAccountControl;
   lichessGame?: LichessGameControl;
   puzzles: PuzzlesControl;
@@ -140,6 +144,7 @@ export function DesktopShell(p: DesktopShellProps) {
   const statsScreen = p.screen === 'stats';
   const comingSoonScreen = p.screen === 'coming-soon';
   const playHub = p.screen === 'play';
+  const passAndPlay = p.screen === 'pass-and-play';
   const playBots = p.screen === 'play-bots';
   const playOnline = p.screen === 'play-online';
   const puzzlesScreen = p.screen === 'puzzles';
@@ -180,7 +185,7 @@ export function DesktopShell(p: DesktopShellProps) {
         playOnline ||
         historyScreen ||
         statsScreen ||
-        (comingSoonScreen && p.comingSoon === 'pass-and-play')
+        passAndPlay
       );
     }
     if (groupId === 'puzzles') {
@@ -231,7 +236,7 @@ export function DesktopShell(p: DesktopShellProps) {
     setOpenMenu(null);
     if (itemId === 'play-bots') p.onPlayBots();
     else if (itemId === 'play-online') p.onPlayOnline?.();
-    else if (itemId === 'pass-and-play') p.onComingSoon('pass-and-play');
+    else if (itemId === 'pass-and-play') p.onPassAndPlay();
     else if (itemId === 'history') p.onHistory();
     else if (itemId === 'puzzles') p.onPuzzles({ view: 'path' });
     else if (itemId === 'daily-puzzle')
@@ -249,7 +254,7 @@ export function DesktopShell(p: DesktopShellProps) {
     : undefined;
 
   const activeComingSoonId: ComingSoonFeatureId =
-    p.comingSoon ?? 'pass-and-play';
+    p.comingSoon ?? 'endgames';
 
   return (
     <div
@@ -457,7 +462,7 @@ export function DesktopShell(p: DesktopShellProps) {
             onOpenSettings={openSettings}
             onPlayBots={p.onPlayBots}
             onPlayOnline={() => p.onPlayOnline?.()}
-            onComingSoon={p.onComingSoon}
+            onPassAndPlay={p.onPassAndPlay}
             onHistory={p.onHistory}
           />
         </Suspense>
@@ -472,6 +477,11 @@ export function DesktopShell(p: DesktopShellProps) {
             onOpenSettings={openSettings}
             onPlayBots={p.onPlayBots}
           />
+        </Suspense>
+      ) : passAndPlay ? (
+        <Suspense fallback={null}>
+          <DesktopPassAndPlay game={p.passAndPlay} boardSounds={p.boardSounds}
+            reviewTitleRef={reviewTitle} onBack={p.onBack} onOpenSettings={openSettings} />
         </Suspense>
       ) : playBots ? (
         <Suspense fallback={null}>

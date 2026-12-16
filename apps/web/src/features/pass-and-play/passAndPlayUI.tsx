@@ -1,0 +1,387 @@
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { Chess, type Color } from 'chess.js';
+import { Flag, Handshake, Lightbulb, RefreshCw, Undo2 } from 'lucide-react';
+import { Piece } from '@/shared/board/Piece';
+import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
+import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
+import { formatClockMs } from '@/features/bots/useBotGame';
+import { useOnlineGameActive } from '@/features/play-online/lichess/onlineGameLock';
+import type { PassAndPlayControl } from './usePassAndPlay';
+
+export function PassDialog({
+  title,
+  className = '',
+  onClose,
+  children,
+}: {
+  title: string;
+  className?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={`pass-dialog ${className}`}
+      aria-label={title}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      <h2>{title}</h2>
+      {children}
+    </dialog>
+  );
+}
+
+export function playerName(game: PassAndPlayControl, side: Color) {
+  return side === 'w' ? game.settings.white : game.settings.black;
+}
+
+export function PassPlayer({
+  game,
+  side,
+}: {
+  game: PassAndPlayControl;
+  side: Color;
+}) {
+  const active = game.status === 'playing' && game.turn === side;
+  const ms = game.clocks?.[side];
+  return (
+    <div className="pass-player" data-side={side} data-active={active}>
+      <span className="pass-avatar">
+        <Piece color={side} type="p" />
+      </span>
+      <strong>{playerName(game, side)}</strong>
+      {active && <span className="pass-turn" aria-label="To move" />}
+      {ms !== undefined && (
+        <span
+          className="pass-clock"
+          aria-label={`${side === 'w' ? 'White' : 'Black'} clock`}
+        >
+          {formatClockMs(ms)}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function PassBoard({
+  game,
+  mobile,
+}: {
+  game: PassAndPlayControl;
+  mobile?: boolean;
+}) {
+  const online = useOnlineGameActive();
+  const frame = useRef<HTMLDivElement>(null);
+  const previousFlip = useRef(game.flipped);
+  useLayoutEffect(() => {
+    const changed = previousFlip.current !== game.flipped;
+    previousFlip.current = game.flipped;
+    if (
+      !changed ||
+      game.status !== 'playing' ||
+      game.settings.flipMode !== 'auto-animated' ||
+      document.documentElement.dataset.motion === 'off' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const board = frame.current?.querySelector('.review-board');
+    const turn = game.flipped ? -1 : 1;
+    const animation = board?.animate(
+      [
+        { transform: `rotate(${turn * 8}deg)`, opacity: 0.72 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 180, easing: 'ease-out' },
+    );
+    return () => animation?.cancel();
+  }, [game.flipped, game.settings.flipMode, game.status]);
+
+  const locked = game.status !== 'playing';
+  const board = usePlayBoardInteraction(game.fen, locked, game.playMove);
+  return (
+    <div
+      className={mobile ? 'guided-board pass-board' : 'board-area pass-board'}
+      ref={frame}
+    >
+      <ReviewBoard
+        className="chessboard"
+        chess={board.chess}
+        showRanks
+        flipped={game.flipped}
+        rotateTopPieces={game.settings.flipMode === 'rotate-top'}
+        move={game.moves.at(-1)?.uci ?? null}
+        parentFen={
+          game.moves.length > 1 ? game.moves.at(-2)?.fen : game.settings.fen
+        }
+        arrow={online ? undefined : game.hint}
+        badge={null}
+        locked={locked || Boolean(board.promotion)}
+        selected={board.selected}
+        destinations={board.destinations}
+        onSquare={board.clickSquare}
+        onDrop={board.attemptMove}
+      />
+      {!locked && (
+        <PromotionOverlay
+          promotion={board.promotion}
+          turnColor={game.turn}
+          onChoose={board.choosePromotion}
+          onCancel={board.cancelPromotion}
+        />
+      )}
+    </div>
+  );
+}
+
+export type PassConfirmation = 'draw' | 'resign' | 'new';
+
+export function PassActions({
+  game,
+  onConfirm,
+  mobile,
+}: {
+  game: PassAndPlayControl;
+  onConfirm: (action: PassConfirmation) => void;
+  mobile?: boolean;
+}) {
+  const online = useOnlineGameActive();
+  return (
+    <>
+      <button type="button" onClick={game.flipBoard}>
+        <RefreshCw size={17} /> Flip
+      </button>
+      <button
+        type="button"
+        disabled={!game.moves.length || game.status !== 'playing'}
+        onClick={game.takeback}
+      >
+        <Undo2 size={17} /> Takeback
+      </button>
+      {(!mobile || game.settings.hints) && (
+        <button
+          type="button"
+          disabled={
+            online ||
+            !game.settings.hints ||
+            game.hintLoading ||
+            game.status !== 'playing'
+          }
+          onClick={() => void game.requestHint()}
+        >
+          <Lightbulb size={17} /> {game.hintLoading ? 'Hint…' : 'Hint'}
+        </button>
+      )}
+      {(!mobile || !game.settings.hints) && (
+        <button type="button" onClick={() => onConfirm('draw')}>
+          <Handshake size={17} /> Draw
+        </button>
+      )}
+      {!mobile && (
+        <button type="button" onClick={() => onConfirm('resign')}>
+          <Flag size={17} /> Resign
+        </button>
+      )}
+    </>
+  );
+}
+
+export function PassConfirm({
+  game,
+  action,
+  onClose,
+  onNew,
+  inline,
+}: {
+  game: PassAndPlayControl;
+  action: PassConfirmation;
+  onClose: () => void;
+  onNew: () => void;
+  inline?: boolean;
+}) {
+  const white = playerName(game, 'w');
+  const black = playerName(game, 'b');
+  const title =
+    action === 'draw'
+      ? 'Agree to Draw?'
+      : action === 'resign'
+        ? 'Resign?'
+        : 'Start a New Game?';
+  const content = (
+    <>
+      {action === 'draw' && (
+        <p>
+          {white} and {black} agree to end in a draw.
+        </p>
+      )}
+      {action === 'new' && <p>The current game will be ended.</p>}
+      <div className="pass-dialog-actions">
+        {action === 'resign' ? (
+          ([game.turn, game.turn === 'w' ? 'b' : 'w'] as const).map((side) => (
+            <button
+              key={side}
+              type="button"
+              className="pass-secondary"
+              onClick={() => {
+                onClose();
+                game.resign(side);
+              }}
+            >
+              Resign as {side === 'w' ? 'White' : 'Black'}
+            </button>
+          ))
+        ) : (
+          <button
+            type="button"
+            className="pass-primary"
+            onClick={() => {
+              onClose();
+              if (action === 'draw') game.agreeDraw();
+              else onNew();
+            }}
+          >
+            {action === 'draw' ? 'Confirm Draw' : 'New Setup'}
+          </button>
+        )}
+        <button type="button" className="pass-secondary" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </>
+  );
+  return inline ? (
+    <section className="pass-inline-confirm" role="dialog" aria-label={title}>
+      <h2>{title}</h2>
+      {content}
+    </section>
+  ) : (
+    <PassDialog title={title} onClose={onClose}>
+      {content}
+    </PassDialog>
+  );
+}
+
+export function PassOutcome({
+  game,
+  onNew,
+  mobile,
+}: {
+  game: PassAndPlayControl;
+  onNew: () => void;
+  mobile?: boolean;
+}) {
+  const outcome = game.outcome;
+  if (!outcome) return null;
+  return (
+    <PassDialog
+      title={outcome.message}
+      className={mobile ? 'pass-outcome mobile-play-modal' : 'pass-outcome'}
+      onClose={onNew}
+    >
+      <p>
+        by {outcome.termination} · {outcome.result}
+      </p>
+      {mobile && (
+        <div className="pass-mini" aria-hidden="true">
+          {new Chess(game.fen)
+            .board()
+            .flat()
+            .map((piece, index) => (
+              <span
+                key={index}
+                data-dark={(Math.floor(index / 8) + (index % 8)) % 2 === 1}
+              >
+                {piece && <Piece color={piece.color} type={piece.type} />}
+              </span>
+            ))}
+        </div>
+      )}
+      <p>
+        {game.settings.white} · {game.settings.black}
+      </p>
+      {game.saveError && (
+        <p role="status">Could not save this game to history.</p>
+      )}
+      <div className="pass-dialog-actions">
+        <button
+          type="button"
+          className="pass-primary"
+          disabled={!game.entry}
+          onClick={game.reviewFinishedGame}
+        >
+          Review Game
+        </button>
+        <div>
+          <button
+            type="button"
+            className="pass-secondary"
+            onClick={() => game.rematch()}
+          >
+            Rematch
+          </button>
+          <button
+            type="button"
+            className="pass-secondary"
+            onClick={() => game.rematch(true)}
+          >
+            Swap &amp; Rematch
+          </button>
+        </div>
+        <button type="button" className="pass-secondary" onClick={onNew}>
+          New Setup
+        </button>
+      </div>
+    </PassDialog>
+  );
+}
+
+export function PassMoves({
+  game,
+  mobile,
+}: {
+  game: PassAndPlayControl;
+  mobile?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const positionFields = game.settings.fen.split(/\s+/);
+  const startNumber = Number(positionFields[5] || 1);
+  const blackFirst = positionFields[1] === 'b';
+  const plies = blackFirst ? [undefined, ...game.moves] : game.moves;
+  useEffect(() => {
+    const el = ref.current;
+    if (el) {
+      if (mobile) el.scrollLeft = el.scrollWidth;
+      else el.scrollTop = el.scrollHeight;
+    }
+  }, [game.moves.length, mobile]);
+  return (
+    <div
+      ref={ref}
+      className={mobile ? 'guided-strip pass-move-strip' : 'desktop-play-moves'}
+      aria-label="Game moves"
+    >
+      {game.moves.length ? (
+        plies.map(
+          (white, i) =>
+            i % 2 === 0 && (
+              <div className="move-pair" key={i}>
+                <span className="move-number">{startNumber + i / 2}.</span>
+                <span>{white?.san ?? '…'}</span>
+                <span>{plies[i + 1]?.san}</span>
+              </div>
+            ),
+        )
+      ) : (
+        <span>{playerName(game, game.turn)} to move</span>
+      )}
+    </div>
+  );
+}

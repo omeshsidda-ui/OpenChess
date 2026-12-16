@@ -49,7 +49,7 @@ export function DesktopPlayHubView({
   onOpenSettings,
   onPlayBots,
   onPlayOnline,
-  onComingSoon,
+  onPassAndPlay,
   onHistory,
 }: {
   boardSounds?: BoardSoundsControl;
@@ -58,7 +58,7 @@ export function DesktopPlayHubView({
   onOpenSettings: () => void;
   onPlayBots: () => void;
   onPlayOnline: () => void;
-  onComingSoon: (id: ComingSoonFeatureId) => void;
+  onPassAndPlay: () => void;
   onHistory: () => void;
 }) {
   const hubChess = useMemo(() => new Chess(), []);
@@ -121,7 +121,7 @@ export function DesktopPlayHubView({
                 onClick={() => {
                   if (mode.id === 'play-bots') onPlayBots();
                   else if (mode.id === 'play-online') onPlayOnline();
-                  else onComingSoon(mode.id);
+                  else onPassAndPlay();
                 }}
               >
                 <PlayModeLabel mode={mode} />

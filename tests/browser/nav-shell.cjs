@@ -75,8 +75,12 @@ async function checkNavDesktop(browser, base) {
     await page.getByRole('heading', { name: 'Play Chess', exact: true }).waitFor();
     await page.getByRole('button', { name: /Play Bots/ }).waitFor();
     await page.getByRole('button', { name: /Play Online/ }).waitFor();
-    await page.getByRole('button', { name: /Pass & Play.*Coming Soon/ }).waitFor();
+    await page.getByRole('button', { name: /Pass & Play/ }).waitFor();
     await page.screenshot({ path: `${out}/desktop-play-hub-1280x720.png` });
+
+    await page.getByRole('button', { name: /Pass & Play/ }).click();
+    await button('Start Game').waitFor();
+    await button('Back').click();
 
     // Click Play Online -> live Play Online setup (signed-out Connect Lichess CTA)
     await page.getByRole('button', { name: /Play Online/ }).click();
@@ -147,8 +151,12 @@ async function checkNavMobile(browser, base) {
     await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
     await page.getByRole('button', { name: /Play Bots/ }).waitFor();
     await page.getByRole('button', { name: /Play Online/ }).waitFor();
-    await page.getByRole('button', { name: /Pass & Play.*Coming Soon/ }).waitFor();
+    await page.getByRole('button', { name: /Pass & Play/ }).waitFor();
     await page.screenshot({ path: `${out}/mobile-play-hub-390x844.png` });
+
+    await page.getByRole('button', { name: /Pass & Play/ }).tap();
+    await button('Start Game').waitFor();
+    await button('Go back').tap();
 
     // Tapping Play Online while signed out shows inline Connect Lichess gate with 5-tab bar
     await page.getByRole('button', { name: /Play Online/ }).tap();

@@ -1,4 +1,5 @@
 import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
+import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { onlineEntry } from '@/features/play-online/onlineEntry';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
@@ -65,6 +66,7 @@ import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import './mobile-games.css';
 import '@/features/review/mobile-sheet.css';
 
+const PassAndPlaySetup = lazy(() => import('@/features/pass-and-play/PassAndPlaySetup').then((m) => ({ default: m.PassAndPlaySetup })));
 const MobilePlayOnlineSetup = lazy(() =>
   import('@/features/play-online/MobilePlayOnline').then((m) => ({
     default: m.MobilePlayOnlineSetup,
@@ -101,6 +103,8 @@ type Props = {
   statsView?: React.ReactNode;
   comingSoon?: ComingSoonFeatureId;
   botGame: BotGameControl;
+  passAndPlay: PassAndPlayControl;
+  onEnterPassAndPlay(): void;
   onStartBotGame(): void;
   lichessAccount: LichessAccountControl;
   lichessGame: LichessGameControl;
@@ -137,6 +141,7 @@ const titles: Partial<Record<LibraryPage, string>> = {
   review: 'Review',
   play: 'Play',
   'play-bots': 'Play Bots',
+  'pass-and-play': 'Pass & Play',
   stats: 'Profile & Stats',
   history: 'Games',
   openings: 'Openings',
@@ -398,7 +403,7 @@ export function MobileGames(p: Props) {
 
   const pageTitle =
     page === 'coming-soon'
-      ? COMING_SOON_FEATURES[p.comingSoon ?? 'pass-and-play'].title
+      ? COMING_SOON_FEATURES[p.comingSoon ?? 'endgames'].title
       : page === 'play-online'
         ? online.heading
         : titles[page];
@@ -410,7 +415,7 @@ export function MobileGames(p: Props) {
       (page === 'stats' || page === 'play' ||
         page === 'play-bots' ||
         page === 'play-online' ||
-        (page === 'coming-soon' && p.comingSoon === 'pass-and-play'))
+        page === 'pass-and-play')
     )
       return true;
     if (
@@ -432,7 +437,7 @@ export function MobileGames(p: Props) {
   };
 
   return (
-    <main className="library">
+    <main className={page === 'pass-and-play' ? 'library pass-library' : 'library'}>
       <header className="library-header">
         {isTopTab ? (
           <span />
@@ -515,6 +520,7 @@ export function MobileGames(p: Props) {
           >
             <option value="all">All games</option>
             <option value="bot">vs Bots</option>
+            <option value="pass-and-play">Pass &amp; Play</option>
             <option value="paste">PGN / FEN</option>
             <option value="chess.com">Chess.com</option>
             <option value="lichess">Lichess</option>
@@ -606,7 +612,7 @@ export function MobileGames(p: Props) {
                 onClick={() => {
                   if (mode.id === 'play-bots') onPage('play-bots');
                   else if (mode.id === 'play-online') onPage('play-online');
-                  else p.onComingSoon(mode.id);
+                  else onPage('pass-and-play');
                 }}
               >
                 <PlayModeLabel mode={mode} />
@@ -621,6 +627,11 @@ export function MobileGames(p: Props) {
             </button>
           </div>
         </div>
+      )}
+      {page === 'pass-and-play' && (
+        <Suspense fallback={null}>
+          <PassAndPlaySetup game={p.passAndPlay} variant="mobile" onEnter={p.onEnterPassAndPlay} />
+        </Suspense>
       )}
       {page === 'play-bots' && (
         <div className="mobile-play-setup-wrap">
@@ -651,7 +662,7 @@ export function MobileGames(p: Props) {
       )}
       {page === 'coming-soon' && (
         <ComingSoonCard
-          featureId={p.comingSoon ?? 'pass-and-play'}
+          featureId={p.comingSoon ?? 'endgames'}
           variant="mobile"
           onPlayBots={() => onPage('play-bots')}
           onGameReview={() => onPage('review')}

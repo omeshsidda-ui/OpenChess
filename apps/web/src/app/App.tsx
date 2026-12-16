@@ -1,4 +1,5 @@
 import { useTrainingProgress } from '@/features/home/TrainingProgress';
+import { usePassAndPlay } from '@/features/pass-and-play/usePassAndPlay';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { clearOnlineReturn, onlineCallbackRoute, profileStatsRoute } from '@/features/play-online/onlineEntry';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -46,6 +47,7 @@ const MobilePlayLive = lazy(() =>
     default: m.MobilePlayLive,
   })),
 );
+const MobilePassAndPlay = lazy(() => import('@/features/pass-and-play/MobilePassAndPlay'));
 const MobilePlayOnlineLive = lazy(() =>
   import('@/features/play-online/MobilePlayOnline').then((m) => ({
     default: m.MobilePlayOnlineLive,
@@ -115,6 +117,10 @@ export default function App() {
   const openRef = useRef<
     ((pgn: string, entry?: ImportedGame) => void) | undefined
   >(undefined);
+  const passAndPlay = usePassAndPlay({
+    sounds,
+    onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
+  });
   const botGame = useBotGame({
     sounds,
     onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
@@ -130,6 +136,19 @@ export default function App() {
     onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
   });
   const puzzles = usePuzzles({ sounds });
+  const passLive = flow.mobile
+    ? flow.route.screen === 'pass-and-play-live'
+    : desktop.screen === 'pass-and-play';
+  const {
+    status: passStatus,
+    pausePlay: pausePass,
+    leavePlay: leavePass,
+  } = passAndPlay;
+  useEffect(() => {
+    if (passLive) return;
+    if (passStatus === 'playing') pausePass();
+    else if (passStatus === 'gameover') leavePass();
+  }, [passLive, passStatus, pausePass, leavePass]);
   const progress = useTrainingProgress(puzzles, saved.length);
   const [onlineReturn] = useState(() => onlineCallbackRoute(location.search));
   const handledOnlineReturn = useRef(false);
@@ -348,11 +367,13 @@ export default function App() {
             gameId={review.gameId}
             importOpen={review.isImportOpen}
             botGame={botGame}
+            passAndPlay={passAndPlay}
             lichessAccount={lichessAccount}
             lichessGame={lichessGame}
             puzzles={puzzles}
             onHome={() => desktop.visit('home')}
             onPlayHub={() => desktop.visit('play')}
+            onPassAndPlay={() => desktop.visit('pass-and-play')}
             onPlayBots={() => desktop.visit('play-bots')}
             onPlayOnline={() => desktop.visit('play-online')}
             onPuzzles={openDesktopPuzzles}
@@ -368,7 +389,11 @@ export default function App() {
             }
             onReview={() => desktop.visit('summary')}
             onBack={() => {
-              if (desktop.screen === 'play-bots') {
+              if (desktop.screen === 'pass-and-play') {
+                if (passStatus === 'playing') pausePass();
+                else if (passStatus === 'gameover') leavePass();
+                else desktop.back('play', ['home', 'play-bots', 'play-online']);
+              } else if (desktop.screen === 'play-bots') {
                 if (botGame.status === 'playing') botGame.pausePlay();
                 else if (botGame.status === 'gameover') botGame.leavePlay();
                 else desktop.back('play', ['home', 'play-online']);
@@ -398,7 +423,8 @@ export default function App() {
             hasNextKey={review.hasNextKey}
             showTakeaways={review.showTakeaways}
             onFlip={() => {
-              if (desktop.screen === 'play-bots') botGame.flipBoard();
+              if (desktop.screen === 'pass-and-play') passAndPlay.flipBoard();
+              else if (desktop.screen === 'play-bots') botGame.flipBoard();
               else if (desktop.screen === 'play-online') lichessGame.flipBoard();
               else review.toggleFlip();
             }}
@@ -460,6 +486,20 @@ export default function App() {
               </>
             )}
           />
+        ) : flow.route.screen === 'pass-and-play-live' && passStatus !== 'setup' ? (
+          <MobilePassAndPlay
+            game={passAndPlay}
+            boardSounds={sounds}
+            onBack={() => {
+              if (passStatus === 'playing') pausePass();
+              else leavePass();
+              flow.back('pass-and-play');
+            }}
+            onNew={() => {
+              leavePass();
+              flow.back('pass-and-play');
+            }}
+          />
         ) : flow.route.screen === 'play-live' ? (
           <MobilePlayLive
             botGame={botGame}
@@ -504,12 +544,16 @@ export default function App() {
           <MobileGames
             boardSounds={sounds}
             recent={recent}
-            page={flow.route.screen}
+            page={flow.route.screen === 'pass-and-play-live' ? 'pass-and-play' : flow.route.screen}
             progress={progress}
             onStats={openStats}
             statsView={statsView(flow.route.statsPerf)}
             comingSoon={flow.route.comingSoon}
             botGame={botGame}
+            passAndPlay={passAndPlay}
+            onEnterPassAndPlay={() =>
+              flow.visit({ screen: 'pass-and-play-live' }, flow.route.screen === 'pass-and-play-live')
+            }
             onStartBotGame={() => flow.visit({ screen: 'play-live' })}
             lichessAccount={lichessAccount}
             lichessGame={lichessGame}

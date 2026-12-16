@@ -4,6 +4,8 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 ## Done
 
+- **Pass & Play** on `feat/pass-and-play` adds local two-player chess with optional clocks and hints, four flip modes, one-ply takebacks, and saved games that open in Game Review. Mobile live play reuses the fixed board grid.
+
 - **Desktop and mobile polish** unifies Play, Connect Lichess, Bots, Home, Profile, Settings, Games, Openings and review controls. Direct visits load the required panel and sheet styles. Puzzles and the guided board tracks are unchanged.
 
 - **Connected Online Home** on `feat/connected-online-home` makes Play Online the first action, restores its Connect Lichess flow after OAuth, and adds shared Profile & Stats with Lichess rating history, performance records and local training progress. Finished online games refresh ratings and recent games.
@@ -47,4 +49,3 @@ Start here after AGENTS.md. Use detailed docs only for the feature in hand.
 
 1. Check Quick on physical phones and fresh games, especially time-sensitive evaluations, exchange sacrifices and missed wins.
 2. Check the polished Play and import sheets on a physical iPhone in both themes.
-3. Pass & Play local two-player mode

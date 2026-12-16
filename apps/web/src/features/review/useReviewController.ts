@@ -244,8 +244,8 @@ export function useReviewController({
     setFlipped(
       options?.flipped ??
         shared?.flipped ??
-        (entry?.source === 'bot'
-          ? entry.black === 'You'
+        (entry?.source === 'bot' || entry?.source === 'pass-and-play'
+          ? entry.source === 'bot' && entry.black === 'You'
           : Boolean(
               entry && playerColor(entry, entryProfile?.username) === 'black',
             )),
@@ -284,6 +284,7 @@ export function useReviewController({
         clearHash &&
           (flow.route.screen === 'play-live' ||
             flow.route.screen === 'play-online-live' ||
+            flow.route.screen === 'pass-and-play-live' ||
             ['import', 'options'].includes(
               history.state?.openChessScreen?.overlay,
             )),
@@ -302,6 +303,9 @@ export function useReviewController({
       );
 
     if (id !== demoId && !options?.ephemeral) {
+      const autoAnalyze =
+        flow.mobile || entryProfile || entry?.source === 'bot' ||
+        entry?.source === 'pass-and-play';
       if (!entry) {
         void db.games
           .put({
@@ -332,19 +336,12 @@ export function useReviewController({
             if (decision > 0 && !cached[line[decision - 1].id]?.pv?.length)
               queueAnalysis(id);
             analysis.restore(cached);
-          } else if (
-            activeGame.current === id &&
-            (entryProfile || entry?.source === 'bot' || flow.mobile)
-          ) {
+          } else if (activeGame.current === id && autoAnalyze) {
             queueAnalysis(id);
           }
         })
         .catch(() => {
-          if (
-            activeGame.current === id &&
-            (entryProfile || entry?.source === 'bot' || flow.mobile)
-          )
-            queueAnalysis(id);
+          if (activeGame.current === id && autoAnalyze) queueAnalysis(id);
         });
     }
   }

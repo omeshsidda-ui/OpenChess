@@ -20,6 +20,7 @@ fs.mkdirSync(out, { recursive: true });
     args: ['--no-sandbox'],
   });
   try {
+    await require('./pass-and-play.cjs').checkPassMobile(browser, base);
     await require('./nav-shell.cjs').checkNavMobile(browser, base);
     await require('./connected-home.cjs')(browser, base, true);
     await require('./puzzles.cjs').checkPuzzlesMobile(browser, base);

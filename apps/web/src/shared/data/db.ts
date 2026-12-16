@@ -25,7 +25,7 @@ class OpenChessDatabase extends Dexie {
 }
 export const db = new OpenChessDatabase();
 
-export type Provider = Exclude<ImportedGame['source'], 'paste' | 'bot'>;
+export type Provider = Exclude<ImportedGame['source'], 'paste' | 'bot' | 'pass-and-play'>;
 export interface Feed {
   source: Provider;
   username: string;

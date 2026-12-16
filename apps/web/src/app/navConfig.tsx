@@ -60,7 +60,7 @@ export function ChessComPawnIcon({ size }: { size?: number }) {
   );
 }
 
-export type ComingSoonFeatureId = 'pass-and-play' | 'endgames';
+export type ComingSoonFeatureId = 'endgames';
 
 export type ComingSoonFeature = {
   id: ComingSoonFeatureId;
@@ -75,15 +75,6 @@ export const COMING_SOON_FEATURES: Record<
   ComingSoonFeatureId,
   ComingSoonFeature
 > = {
-  'pass-and-play': {
-    id: 'pass-and-play',
-    title: 'Pass & Play',
-    subtitle: 'Local over-the-board two-player chess',
-    description:
-      'Play face-to-face on one screen with optional increment clocks, auto-flipping turns, and one-tap handoff to Game Review.',
-    sourceLabel: 'Local Pass & Play',
-    primaryCta: 'play-bots',
-  },
   endgames: {
     id: 'endgames',
     title: 'Endgames',
@@ -117,7 +108,6 @@ export const PLAY_HUB_MODES: readonly PlayHubMode[] = [
     id: 'pass-and-play',
     title: 'Pass & Play',
     subtitle: 'Two-player chess on one device',
-    badge: 'Coming Soon',
   },
 ];
 
@@ -178,7 +168,6 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
       {
         id: 'pass-and-play',
         label: 'Pass & Play',
-        badge: 'Soon',
         Icon: Users,
       },
       {

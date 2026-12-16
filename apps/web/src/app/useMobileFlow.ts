@@ -10,6 +10,7 @@ export type LibraryPage =
   | 'more'
   | 'play'
   | 'play-bots'
+  | 'pass-and-play'
   | 'stats'
   | 'play-online'
   | 'openings'
@@ -23,6 +24,7 @@ type Screen =
   | LibraryPage
   | 'play-live'
   | 'play-online-live'
+  | 'pass-and-play-live'
   | 'summary'
   | 'guided';
 type Overlay =

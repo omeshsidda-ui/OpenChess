@@ -411,6 +411,7 @@ export function DesktopHistory({
         >
           <option value="all">All games</option>
           <option value="bot">vs Bots</option>
+          <option value="pass-and-play">Pass &amp; Play</option>
           <option value="paste">PGN / FEN</option>
           <option value="chess.com">Chess.com</option>
           <option value="lichess">Lichess</option>

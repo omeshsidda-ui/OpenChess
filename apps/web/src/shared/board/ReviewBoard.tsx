@@ -24,6 +24,7 @@ type Props = {
   badge: React.ReactNode;
   flipped?: boolean;
   showRanks?: boolean;
+  rotateTopPieces?: boolean;
   locked?: boolean;
   selected: string | null;
   destinations: readonly Square[];
@@ -63,6 +64,7 @@ export function ReviewBoard({
   badge,
   flipped = false,
   showRanks,
+  rotateTopPieces,
   locked,
   selected,
   destinations,
@@ -100,7 +102,7 @@ export function ReviewBoard({
   }
 
   return (
-    <div className={`${className} review-board`}>
+    <div className={`${className} review-board`} data-rotate-color={rotateTopPieces ? (flipped ? 'w' : 'b') : undefined}>
       <Chessboard options={{
         id,
         pieces,
