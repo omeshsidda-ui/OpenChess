@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "node ./hooks/session-context.mjs",
+        "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/session-context.mjs\"",
         "timeout": 5
       }
     ]

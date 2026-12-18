@@ -562,10 +562,32 @@ async function checkPuzzlesMobile(browser, base) {
     await page.screenshot({ path: `${out}/mobile-puzzles-light-390x844.png` });
     await toggleMobileTheme(page, 'dark');
 
-    // 1-tap Explore Position after solving
-    await page.getByRole('button', { name: 'Explore Position', exact: true }).tap();
-    await page.getByText('Explore position').first().waitFor();
+    const solver = page.locator('.mobile-puzzles');
+    const solvedId = await solver.getAttribute('data-puzzle-id');
+    const resume = () => page.evaluate(() => localStorage.getItem('review-position'));
+    const before = await resume();
+    for (const exit of ['Return', 'Back']) {
+      await page.getByRole('button', { name: 'Explore Position', exact: true }).tap();
+      await page.getByText('Explore position').first().waitFor();
+      if (exit === 'Return') await page.getByRole('button', { name: 'Return to puzzle' }).tap();
+      else await page.goBack();
+      await page.getByText(/Puzzle solved!/).waitFor();
+      assert.equal(await solver.getAttribute('data-puzzle-id'), solvedId);
+      assert.equal(await resume(), before);
+      await checkBoard('mobile puzzle after ' + exit);
+    }
+    await page.getByRole('button', { name: 'Next Puzzle', exact: true }).tap();
+    await page.locator('.mobile-puzzles[data-status="playing"]').waitFor();
 
+    await page.getByRole('button', { name: 'Solution', exact: true }).tap();
+    const solution = page.locator('.puzzle-mobile-bubble[data-status="solution"]');
+    await solution.waitFor();
+    const text = await solution.innerText();
+    await page.getByRole('button', { name: 'Explore Position', exact: true }).tap();
+    await page.getByRole('button', { name: 'Return to puzzle' }).tap();
+    await solution.waitFor();
+    assert.equal(await solution.innerText(), text);
+    await checkBoard('mobile puzzle solution after exploration');
     assert.deepEqual(errors, [], 'mobile puzzles page errors');
   } finally {
     await context.close();

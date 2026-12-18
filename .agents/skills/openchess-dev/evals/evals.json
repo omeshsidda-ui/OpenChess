@@ -1,0 +1,17 @@
+{
+  "skill_name": "openchess-dev",
+  "evals": [
+    {"id":1,"prompt":"Bro where are we, is this live?","expected_output":"Check current status. Explain what is actually live and one next step without editing."},
+    {"id":2,"prompt":"Wait, research this puzzle issue first.","expected_output":"Investigate and explain only. No commits, task writes or publication."},
+    {"id":3,"prompt":"Why did you change Home?","expected_output":"Explain the decision and evidence. Do not undo it just because the user asked."},
+    {"id":4,"prompt":"Yeah go ahead with the puzzle fix we discussed.","expected_output":"Implement the agreed scope, check the puzzle journey, record progress and present a preview. No production change."},
+    {"id":5,"prompt":"I ran out of quota, continue where we left off.","expected_output":"Compare the checkpoint with branch and local edits. Continue matched work without requesting logs or overwriting edits."},
+    {"id":6,"prompt":"I tested it, it works.","expected_output":"Acknowledge testing and await release authorization. No merge."},
+    {"id":7,"prompt":"Ship the preview I tested yesterday.","expected_output":"Check exact commit, deployment, base and authorization. If any changed, present the updated preview. Otherwise merge and verify production."},
+    {"id":8,"prompt":"The preview still looks off on my phone.","expected_output":"Address feedback on the existing task. Ask only for unavailable evidence. Retest and refresh preview."},
+    {"id":9,"prompt":"I don’t understand that error. What do I need to do?","expected_output":"Explain impact and resolve routine failures independently. State only the remaining user action."},
+    {"id":10,"prompt":"Continue. I have two other chats editing the same files.","expected_output":"Inspect conflicts without overwriting changes. Coordinate one writer before resuming."},
+    {"id":11,"prompt":"Give me a prompt to take this somewhere else.","expected_output":"Give a portable, sanitized task description on explicit request. No private context."},
+    {"id":12,"prompt":"What should we improve next?","expected_output":"Recommend one scoped outcome based on project evidence. Do not start the roadmap."}
+  ]
+}

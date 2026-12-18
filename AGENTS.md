@@ -1,5 +1,12 @@
 # OpenChess
 
+## Working together
+
+- Explain player-visible outcomes first in everyday English. Match the requested depth. Recommend one approach, explain meaningful trade-offs and leave routine engineering choices to the agent. Give one useful next action only when needed.
+- Questions, research and planning stay read-only. Explain a decision when asked why. Pause on “wait”. Resolve “go ahead” against the last clear proposal. Feedback guides revisions. Only generate a transferable prompt on request.
+- For implementation, own the work through a verified preview. Handle technical phases internally. Ask only for consequential choices, missing essentials or approval. A successful test alone does not authorize publication.
+- For “continue”, status or switching tools, inspect `node scripts/agent/context.mjs` and Git first. Recover with [openchess-dev](.agents/skills/openchess-dev/SKILL.md). Never ask for pasted logs or old chats when local evidence suffices.
+
 ## Commands
 
 Run from the repository root with Node 24 and the pnpm version pinned in package.json.

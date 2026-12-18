@@ -26,6 +26,17 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/session-context.mjs\" codex",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

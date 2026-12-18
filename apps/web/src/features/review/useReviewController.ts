@@ -269,7 +269,10 @@ export function useReviewController({
         };
     }
     queueAnalysis(undefined);
-    if (flow.mobile) {
+    if (flow.mobile && exploreStart && options?.ephemeral && flow.route.screen === 'puzzles') {
+      // Keep the solver route and its active puzzle. Back dismisses only the line.
+      flow.visit({ screen: 'puzzles', overlay: 'line' });
+    } else if (flow.mobile) {
       if (!clearHash) {
         // Consume the deep link once. Internal Back entries must not reimport it.
         history.replaceState(
@@ -965,6 +968,7 @@ export function useReviewController({
       title: practice ? 'Practice vs engine' : lineReplay.title,
       explore: exploring
         ? {
+            fromPuzzle: flow.mobile && flow.route.screen === 'puzzles',
             message:
               notice ||
               (practice && !terminal
