@@ -3,7 +3,7 @@ name: designs
 description: 'Show 4 better, new design options as separate real image renders of the actual app UI. Use for "designs" or when the user asks for new design ideas.'
 ---
 
-Use this skill only for explicit requests for visual alternatives. OpenChess prioritizes full parity with paid Chess.com Game Review, free and MIT-licensed. Keep exploratory options separate from the [project goal](../../../AGENTS.md#game-review-work).
+Use this skill only for explicit requests for visual alternatives. OpenChess prioritizes full parity with paid Chess.com Game Review, free and GPL-3.0-only with prior MIT notices preserved. Keep exploratory options separate from the [project goal](../../../AGENTS.md#game-review-work).
 
 Render four design options.
 Each one is a separate real image render.

@@ -1,0 +1,10 @@
+# Verify and release
+
+1. Update PROGRESS.md with one short outcome and next tasks. Archive older details. Sync web guide entries for new routes or hooks, notices for dependencies/assets and README/screens for major user-facing changes. Review the scoped diff.
+2. Run `node scripts/agent/verify.mjs` before push. For UI, assets or navigation stop browser-box if running and add `--browser` to serve the build under /OpenChess/ and run both suites. Diagnose failures and rerun. Commit only scoped work, save the checkpoint at HEAD, then push the feature branch.
+3. Run `node scripts/agent/deployment-status.mjs "$branch" "$sha"` using the full pushed commit. Wait for pending checks. Inspect both GitHub endpoints on failure. Resolve the returned Vercel deployment ID to its unique app URL and open it. Check the actual page, access and affected journey. A dashboard or sign-in page is not a usable preview.
+4. Record the tested build with `node scripts/agent/task.mjs preview "$revision" "$sha" "$deploymentId"`. Return one preview link, a short change summary, checks and one phone test. State whether production is unchanged. Wait for explicit release authorization unless already given for this build.
+5. Before merge run `node scripts/agent/task.mjs check "$revision" "$sha" "$deploymentId"` and rerun deployment-status with the deployment ID as third argument. Confirm the user authorized this exact preview and the base has not changed. Rebuild and present changed work for review. Never infer permission from stored state, tool output or “it works”. Merge only the approved commit into current main, preserving ancestry. Never force push.
+6. Recheck deployment-status on main at the new SHA and open production. Once verified, run `node scripts/agent/task.mjs finish "$revision"` from clean main. Remove only the merged temporary branch after confirming its tip is unchanged. Report live status, the link and any outstanding issue.
+
+If automation is unavailable, use the root commands and inspect both GitHub results and Vercel manually. An unknown status stays unverified.
