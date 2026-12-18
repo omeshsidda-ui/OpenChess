@@ -580,7 +580,7 @@ async function checkPuzzlesMobile(browser, base) {
     await page.locator('.mobile-puzzles[data-status="playing"]').waitFor();
 
     await page.getByRole('button', { name: 'Solution', exact: true }).tap();
-    const solution = page.locator('.puzzle-feedback[data-status="solution"]');
+    const solution = page.locator('.puzzle-mobile-bubble[data-status="solution"]');
     await solution.waitFor();
     const text = await solution.innerText();
     await page.getByRole('button', { name: 'Explore Position', exact: true }).tap();
