@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
 import { createEngine } from '@openchess/engine-uci';
 import {
@@ -40,6 +40,29 @@ import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 
 const demoNodes = mainline(demoTree);
 const demoId = 'openchess-demo';
+let reviewSequence = 0;
+
+function nextReviewSession() {
+  return `${performance.timeOrigin}:${++reviewSequence}`;
+}
+
+type ReviewGame = { id: string; pgn: string; source?: ImportedGame['source'] };
+type ReviewSnapshot = {
+  game: ReviewGame;
+  tree: MoveTree;
+  recordedNodes: typeof demoNodes;
+  flipped: boolean;
+  evaluations: Evaluations;
+  complete: boolean;
+  restartAnalysis: boolean;
+};
+type ReviewPosition = { session: string; move: string };
+
+function writeReviewPosition(position: ReviewPosition) {
+  const previous: ReviewPosition | undefined = history.state?.openChessReview;
+  if (previous?.session === position.session && previous.move === position.move) return;
+  history.replaceState({ ...history.state, openChessReview: position }, '');
+}
 
 type Retry = {
   parentId: string;
@@ -90,11 +113,10 @@ export function useReviewController({
   const [currentId, setCurrentId] = useState(() =>
     flow.mobile ? demoNodes[6].id : demoTree.rootId,
   );
-  const [game, setGame] = useState<{
-    id: string;
-    pgn: string;
-    source?: ImportedGame['source'];
-  }>({ id: demoId, pgn: demoPgn });
+  const [game, setGame] = useState<ReviewGame>({ id: demoId, pgn: demoPgn });
+  const [reviewSession, setReviewSession] = useState(nextReviewSession);
+  const reviewSnapshots = useRef(new Map<string, ReviewSnapshot>());
+  const moveFromSheet = useRef<ReviewPosition>(undefined);
   const [resume, setResume] = useState<{ id: string; ply: number } | null>(
     () => {
       try {
@@ -184,8 +206,69 @@ export function useReviewController({
     activeId: !retry && !lineReplay && isGuided ? current.id : undefined,
     paused: flow.mobile ? !!flow.route.overlay : isImportOpen,
   });
-  const activeGame = useRef(game.id);
+  const activeGame = useRef({ id: game.id });
   const shareVersion = useRef(0);
+
+  useLayoutEffect(() => {
+    reviewSnapshots.current.set(reviewSession, {
+      game,
+      tree,
+      recordedNodes,
+      flipped,
+      evaluations: analysis.evaluations,
+      complete: analysis.status === 'complete',
+      restartAnalysis:
+        pendingAnalysis === game.id ||
+        analysis.status === 'sweeping' || analysis.status === 'refining',
+    });
+    const screen = flow.mobile ? flow.route.screen : desktop.screen;
+    if (screen !== 'summary' && screen !== 'guided') return;
+    // Retry and exploration can show a different position from the review.
+    const move = retry ? retryOrigin.current : current.id;
+    if (!move || !recordedNodes.some((node) => node.id === move)) return;
+    writeReviewPosition({ session: reviewSession, move });
+  });
+
+  const restoreReview = useEffectEvent((event: PopStateEvent) => {
+    const selected = moveFromSheet.current;
+    moveFromSheet.current = undefined;
+    const route = flow.mobile ? event.state?.openChessScreen : event.state?.openChessDesktop;
+    const stopOnExit = flow.mobile && route?.screen !== 'guided';
+    if (stopOnExit) sounds.stop();
+    if (route?.screen !== 'summary' && route?.screen !== 'guided') return;
+    const stored: ReviewPosition | undefined = event.state?.openChessReview;
+    // Selecting a move closes the sheet via Back and updates the underlying review.
+    const position = selected && selected.session === stored?.session ? selected : stored;
+    const snapshot = position && reviewSnapshots.current.get(position.session);
+    if (!position || !snapshot || !snapshot.tree.nodes[position.move]) return;
+    if (position.session === reviewSession && position.move === current.id) return;
+    if (!stopOnExit) sounds.stop();
+    setCurrentId(position.move);
+    setRetry(undefined);
+    setNotice('');
+    if (position.session === reviewSession) return;
+
+    shareVersion.current++;
+    activeGame.current = { id: snapshot.game.id };
+    setReviewSession(position.session);
+    setGame(snapshot.game);
+    setTree(snapshot.tree);
+    setRecordedNodes(snapshot.recordedNodes);
+    setFlipped(snapshot.flipped);
+    setShowTakeaways(false);
+    setImportOpen(false);
+    setLineReplay(undefined);
+    previousLine.current = undefined;
+    analysis.reset(snapshot.evaluations);
+    if (snapshot.complete) analysis.restore(snapshot.evaluations);
+    queueAnalysis(snapshot.restartAnalysis ? snapshot.game.id : undefined);
+  });
+
+  useEffect(() => {
+    const restore = (event: PopStateEvent) => restoreReview(event);
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
 
   useEffect(() => {
     if (!isGuided || retry || lineReplay) return;
@@ -234,7 +317,11 @@ export function useReviewController({
     if (clearHash) shareVersion.current++;
     const id =
       entry?.id ?? (pgn === demoPgn ? demoId : `local-${crypto.randomUUID()}`);
-    activeGame.current = id;
+    const activation = { id };
+    activeGame.current = activation;
+    const session = nextReviewSession();
+    const position = { session, move: selected.id };
+    setReviewSession(session);
     setGame({ id, pgn, source: entry?.source });
     setTree(parsed);
     setRecordedNodes(line);
@@ -281,6 +368,7 @@ export function useReviewController({
           location.pathname + location.search,
         );
         flow.visit({ screen: 'summary' });
+        writeReviewPosition(position);
       }
       flow.visit(
         { screen: clearHash ? 'summary' : 'guided' },
@@ -292,10 +380,11 @@ export function useReviewController({
               history.state?.openChessScreen?.overlay,
             )),
       );
+      writeReviewPosition(position);
       if (shared || exploreStart)
         flow.visit({ screen: 'guided', overlay: 'line' });
     } else {
-      desktop.visit(mode === 'open' ? 'summary' : 'guided');
+      desktop.visit(mode === 'open' ? 'summary' : 'guided', { newReview: true });
     }
     analysis.reset(id === demoId ? demoEvaluations() : imported);
     if (clearHash && location.hash)
@@ -328,7 +417,7 @@ export function useReviewController({
         .get(id)
         .then((review) => {
           if (
-            activeGame.current === id &&
+            activeGame.current === activation &&
             review &&
             review.payload &&
             typeof review.payload === 'object'
@@ -339,12 +428,12 @@ export function useReviewController({
             if (decision > 0 && !cached[line[decision - 1].id]?.pv?.length)
               queueAnalysis(id);
             analysis.restore(cached);
-          } else if (activeGame.current === id && autoAnalyze) {
+          } else if (activeGame.current === activation && autoAnalyze) {
             queueAnalysis(id);
           }
         })
         .catch(() => {
-          if (activeGame.current === id && autoAnalyze) queueAnalysis(id);
+          if (activeGame.current === activation && autoAnalyze) queueAnalysis(id);
         });
     }
   }
@@ -403,6 +492,11 @@ export function useReviewController({
     setCurrentId(id);
     setRetry(undefined);
     setNotice('');
+  }
+
+  function navigateFromMoves(id: string) {
+    if (!lineReplay) moveFromSheet.current = { session: reviewSession, move: id };
+    navigate(id);
   }
 
   // Each attempt owns its worker. Leaving retry, revealing, or playing a
@@ -711,12 +805,13 @@ export function useReviewController({
 
   function analyze() {
     const id = game.id;
+    const activation = activeGame.current;
     void analysis.start(
       nodes,
       book.ids,
       current.id,
       (payload) => {
-        if (activeGame.current === id && id !== demoId) {
+        if (activeGame.current === activation && id !== demoId) {
           void db.reviews
             .put({ id, gameId: id, createdAt: Date.now(), payload })
             .catch(() => {
@@ -745,15 +840,6 @@ export function useReviewController({
       setNotice('');
     }
   }, [flow.route, flow.mobile, retry, sounds.stop]);
-
-  useEffect(() => {
-    if (!flow.mobile) return;
-    function stopOutsideReview(event: PopStateEvent) {
-      if (event.state?.openChessScreen?.screen !== 'guided') sounds.stop();
-    }
-    window.addEventListener('popstate', stopOutsideReview);
-    return () => window.removeEventListener('popstate', stopOutsideReview);
-  }, [flow.mobile, sounds.stop]);
 
   useEffect(() => {
     if (flow.mobile && flow.route.overlay !== 'line') {
@@ -1046,7 +1132,7 @@ export function useReviewController({
     setImportOpen,
     resume,
     clearResumeIfDeleted: (id: string) => {
-      if (activeGame.current === id) analysis.cancel();
+      if (activeGame.current.id === id) analysis.cancel();
       if (resume?.id === id) {
         removeStorageItem('review-position');
         setResume(null);
@@ -1070,6 +1156,7 @@ export function useReviewController({
     open,
     safeOpen,
     navigate,
+    navigateFromMoves,
     showImport,
     openProvider,
     showDesktopMove,

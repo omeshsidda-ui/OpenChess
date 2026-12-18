@@ -649,7 +649,7 @@ export default function App() {
               onFlip={
                 flow.route.screen === 'guided' ? review.toggleFlip : undefined
               }
-              onNavigate={review.navigate}
+              onNavigate={review.navigateFromMoves}
               onClose={() => flow.back(flow.route.screen)}
             />
           </Suspense>

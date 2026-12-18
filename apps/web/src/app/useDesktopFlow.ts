@@ -49,6 +49,7 @@ export function useDesktopFlow(mobile: boolean) {
       | boolean
       | {
           replace?: boolean;
+          newReview?: boolean;
           comingSoon?: ComingSoonFeatureId;
           puzzleMode?: PuzzleMode;
           puzzleView?: PuzzleView;
@@ -65,6 +66,7 @@ export function useDesktopFlow(mobile: boolean) {
     const puzzleView = options.puzzleView;
     const current: DesktopRoute = history.state?.openChessDesktop ?? home;
     if (
+      !options.newReview &&
       screen === current.screen &&
       comingSoon === current.comingSoon &&
       puzzleMode === current.puzzleMode &&
