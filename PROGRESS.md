@@ -4,6 +4,7 @@ Public release v1.0.0. See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/
 
 ## Done
 
+- Developer Experience 2.1 adds Context7 lookup, private completion checks and bounded repairs in isolated workspaces.
 - The mobile puzzle branch makes both Back buttons return players to the hub view where they started.
 - Game Review restores the game and selected move on Back and Forward in production.
 - Developer Experience v2 and the mobile puzzle exploration return fix merged.
@@ -12,5 +13,4 @@ Public release v1.0.0. See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/
 ## Next tasks
 
 1. Check solver Back and Explore Position return on a physical iPhone.
-2. Scope local Bot and Pass & Play match recovery.
-3. Check Quick on fresh games and physical phones, especially exchange sacrifices and missed wins. Check Play and import sheets in both themes.
+2. Check Quick on fresh games and physical phones, especially exchange sacrifices and missed wins. Check Play and import sheets in both themes.

@@ -2,6 +2,8 @@
 
 Inspect `git status -sb`, staged and unstaged changes, recent commits and `node scripts/agent/context.mjs`. Notes are hints. Check the actual files, remote branch and deployment before relying on them. Do not switch away from active edits, discard changes, or start a second writer. A status question stays read-only.
 
+If another writer or preview owns this checkout, leave its files, branch and private notes intact. For independent implementation, inspect `git worktree list` and use a separate worktree from current main. Run setup, checks and task commands inside that worktree. For overlapping work coordinate scope first. Never publish another task on an ambiguous “ship it”. Check that the intended task, branch and deployment match.
+
 For new work fetch origin, check current main, and create a focused branch from current main. For an interrupted task reuse the matching branch after checking ownership. Save the objective and milestones with the returned revision ID.
 
 ```sh

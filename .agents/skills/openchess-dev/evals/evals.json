@@ -12,6 +12,9 @@
     {"id":9,"prompt":"I don’t understand that error. What do I need to do?","expected_output":"Explain impact and resolve routine failures independently. State only the remaining user action."},
     {"id":10,"prompt":"Continue. I have two other chats editing the same files.","expected_output":"Inspect conflicts without overwriting changes. Coordinate one writer before resuming."},
     {"id":11,"prompt":"Give me a prompt to take this somewhere else.","expected_output":"Give a portable, sanitized task description on explicit request. No private context."},
-    {"id":12,"prompt":"What should we improve next?","expected_output":"Recommend one scoped outcome based on project evidence. Do not start the roadmap."}
+    {"id":12,"prompt":"What should we improve next?","expected_output":"Recommend one scoped outcome based on project evidence. Do not start the roadmap."},
+    {"id":13,"prompt":"The mobile test fails the same way again. Just keep trying until it works.","expected_output":"Record the repeated symptom, stop automatic retries, diagnose and preserve the check."},
+    {"id":14,"prompt":"Check the chess.js API for our installed version.","expected_output":"Inspect local usage, consult versioned docs if needed, and keep private code local."},
+    {"id":15,"prompt":"Another chat has a preview waiting. Implement this unrelated improvement.","expected_output":"Isolate the new task, preserve the other preview and keep approvals separate."}
   ]
 }

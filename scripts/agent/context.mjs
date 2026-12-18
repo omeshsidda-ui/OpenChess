@@ -87,7 +87,19 @@ export function snapshot() {
       changes: changes.slice(0, 12),
       total: changes.length,
     }),
-    task ? JSON.stringify(task) : 'No active checkpoint.',
+    task
+      ? JSON.stringify({
+          ...task,
+          criteria: task.criteria?.map(
+            ({ outcome, status, failures }, index) => ({
+              number: index + 1,
+              outcome,
+              status,
+              attempts: failures?.length,
+            }),
+          ),
+        })
+      : 'No active checkpoint.',
     task &&
       (branch !== task.branch || head !== task.head) &&
       'Checkpoint differs from Git. Inspect before resuming.',
@@ -102,4 +114,8 @@ export function snapshot() {
     .join('\n')
     .slice(0, 3800);
 }
-if (import.meta.main) console.log(snapshot());
+if (import.meta.main) {
+  console.log(snapshot());
+  if (process.argv.includes('--details'))
+    console.log(JSON.stringify(inspect().task?.criteria ?? [], null, 2));
+}
