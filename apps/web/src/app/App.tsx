@@ -1,3 +1,4 @@
+import { recoverLocalResults } from '@/shared/board/localMatchRecovery';
 import { useTrainingProgress } from '@/features/home/TrainingProgress';
 import { usePassAndPlay } from '@/features/pass-and-play/usePassAndPlay';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
@@ -118,10 +119,12 @@ export default function App() {
     ((pgn: string, entry?: ImportedGame) => void) | undefined
   >(undefined);
   const passAndPlay = usePassAndPlay({
+    recoverMatches: true,
     sounds,
     onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
   });
   const botGame = useBotGame({
+    recoverMatches: true,
     sounds,
     onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
   });
@@ -137,19 +140,41 @@ export default function App() {
   });
   const puzzles = usePuzzles({ sounds });
   const mobilePuzzles = useMobilePuzzles(flow, puzzles);
-  const passLive = flow.mobile
-    ? flow.route.screen === 'pass-and-play-live'
-    : desktop.screen === 'pass-and-play';
-  const {
-    status: passStatus,
-    pausePlay: pausePass,
-    leavePlay: leavePass,
-  } = passAndPlay;
+  const mobileBot = flow.route.screen === 'play-live';
+  const mobilePass = flow.route.screen === 'pass-and-play-live';
+  const botLive = flow.mobile ? mobileBot : desktop.screen === 'play-bots';
+  const passLive = flow.mobile ? mobilePass : desktop.screen === 'pass-and-play';
+  const { status: passStatus, pausePlay: pausePass } = passAndPlay;
+  const { status: botStatus, pausePlay: pauseBot } = botGame;
+
   useEffect(() => {
-    if (passLive) return;
-    if (passStatus === 'playing') pausePass();
-    else if (passStatus === 'gameover') leavePass();
-  }, [passLive, passStatus, pausePass, leavePass]);
+    if (!passLive && passStatus === 'playing') pausePass();
+    if (!botLive && botStatus === 'playing') pauseBot();
+  }, [passLive, passStatus, pausePass, botLive, botStatus, pauseBot]);
+
+  useEffect(() => {
+    void recoverLocalResults();
+  }, []);
+
+  const routeMatch = botLive ? botGame : passLive ? passAndPlay : null;
+  const routeMatchId = flow.mobile ? flow.route.matchId : desktop.matchId;
+  const showMobileMatch = routeMatch && routeMatch.status !== 'setup' &&
+    routeMatchId === routeMatch.matchId;
+
+  useEffect(() => {
+    if (!routeMatch) return;
+    if (routeMatchId && routeMatchId === routeMatch.matchId) {
+      // Browser Forward re-enters a match that was paused when leaving its board.
+      if (routeMatch.canContinue) routeMatch.resumePlay();
+    } else if (routeMatch.status === 'playing' && routeMatch.matchId) {
+      // Desktop setup opens the board in place. A rematch also keeps its entry.
+      const matchId = routeMatch.matchId;
+      if (flow.mobile) flow.visit({ ...flow.route, matchId }, true);
+      else desktop.visit(desktop.screen, {
+        replace: true, matchId, resumedFromHome: desktop.resumedFromHome,
+      });
+    }
+  });
   const progress = useTrainingProgress(puzzles, saved.length);
   const [onlineReturn] = useState(() => onlineCallbackRoute(location.search));
   const handledOnlineReturn = useRef(false);
@@ -236,23 +261,6 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    const inLivePlay = flow.mobile
-      ? flow.route.screen === 'play-live'
-      : desktop.screen === 'play-bots';
-    if (!inLivePlay) {
-      if (botGame.status === 'playing') botGame.pausePlay();
-      else if (botGame.status === 'gameover') botGame.leavePlay();
-    }
-  }, [
-    flow.mobile,
-    flow.route.screen,
-    desktop.screen,
-    botGame.status,
-    botGame.pausePlay,
-    botGame.leavePlay,
-  ]);
-
-  useEffect(() => {
     const inPlayOnlineLive = flow.mobile
       ? flow.route.screen === 'play-online-live'
       : desktop.screen === 'play-online';
@@ -335,6 +343,51 @@ export default function App() {
     }
   };
 
+  const openLocalSetup = (game: 'play-bots' | 'pass-and-play') => {
+    const match = game === 'play-bots' ? botGame : passAndPlay;
+    if (match.status === 'gameover') match.leavePlay();
+    else if (desktop.screen === game) return;
+    desktop.visit(game, desktop.screen === game);
+  };
+  const localMatches = [
+    {
+      label: 'Resume Bot Game',
+      detail: `vs ${botGame.activeBot.name}`,
+      match: botGame,
+      desktopScreen: 'play-bots',
+      mobileScreen: 'play-live',
+    },
+    {
+      label: 'Resume Pass & Play',
+      detail: `${passAndPlay.settings.white} vs ${passAndPlay.settings.black}`,
+      match: passAndPlay,
+      desktopScreen: 'pass-and-play',
+      mobileScreen: 'pass-and-play-live',
+    },
+  ] as const;
+  const localResume = localMatches
+    .filter(({ match }) => match.canContinue)
+    .map(({ label, detail, match, desktopScreen, mobileScreen }) => ({
+      label,
+      detail,
+      onResume: () => {
+        if (!match.matchId || !match.resumePlay()) return;
+        if (flow.mobile) {
+          flow.visit({ screen: mobileScreen, matchId: match.matchId, resumedFromHome: true });
+        } else desktop.visit(desktopScreen, { matchId: match.matchId, resumedFromHome: true });
+      },
+    }));
+  const openFinishedHistory = (entry: ImportedGame) => {
+    if (flow.mobile) flow.visit({ screen: 'history', historyGameId: entry.id });
+    else desktop.visit('history', { historyGameId: entry.id });
+  };
+  const newMobileMatch = (mode: 'play-bots' | 'pass-and-play') => {
+    const match = mode === 'play-bots' ? botGame : passAndPlay;
+    match.leavePlay();
+    if (flow.route.resumedFromHome) flow.visit({ screen: mode }, true);
+    else flow.back(mode);
+  };
+
   const openStats = (statsPerf?: StatsPerf) => {
     const route = profileStatsRoute(statsPerf);
     if (flow.mobile) flow.visit(route);
@@ -369,12 +422,13 @@ export default function App() {
             puzzles={puzzles}
             onHome={() => desktop.visit('home')}
             onPlayHub={() => desktop.visit('play')}
-            onPassAndPlay={() => desktop.visit('pass-and-play')}
-            onPlayBots={() => desktop.visit('play-bots')}
+            onPassAndPlay={() => openLocalSetup('pass-and-play')}
+            onPlayBots={() => openLocalSetup('play-bots')}
             onPlayOnline={() => desktop.visit('play-online')}
             onPuzzles={openDesktopPuzzles}
             onExplorePuzzlePosition={explorePuzzlePosition}
             onHistory={() => desktop.visit('history')}
+            onFinishedHistory={openFinishedHistory}
             onOpenings={() => desktop.visit('openings')}
             onExploreMode={() => review.startExplore(false)}
             onExploreOpeningLine={(pgn, ply) =>
@@ -385,17 +439,17 @@ export default function App() {
             }
             onReview={() => desktop.visit('summary')}
             onBack={() => {
-              if (desktop.screen === 'pass-and-play') {
-                if (passStatus === 'playing') pausePass();
-                else if (passStatus === 'gameover') leavePass();
-                else desktop.back('play', ['home', 'play-bots', 'play-online']);
-              } else if (desktop.screen === 'play-bots') {
-                if (botGame.status === 'playing') botGame.pausePlay();
-                else if (botGame.status === 'gameover') botGame.leavePlay();
-                else desktop.back('play', ['home', 'play-online']);
+              if (desktop.screen === 'pass-and-play' || desktop.screen === 'play-bots') {
+                const match = desktop.screen === 'pass-and-play' ? passAndPlay : botGame;
+                if (desktop.resumedFromHome || match.status === 'setup') desktop.back('play');
+                else {
+                  if (match.status === 'playing') match.pausePlay();
+                  else match.leavePlay();
+                  desktop.visit(desktop.screen, true);
+                }
               } else if (desktop.screen === 'play-online') {
                 if (lichessGame.status === 'gameover') lichessGame.leaveGame();
-                desktop.back('play', ['home', 'stats']);
+                desktop.back('play');
               } else if (
                 desktop.screen === 'play' ||
                 desktop.screen === 'puzzles' ||
@@ -426,6 +480,7 @@ export default function App() {
             }}
             home={
               <DesktopHome
+                localResume={localResume}
                 recent={recent}
                 saved={saved}
                 resume={review.resume}
@@ -434,7 +489,7 @@ export default function App() {
                 progress={progress}
                 onStats={openStats}
                 onPlayOnline={() => desktop.visit('play-online')}
-                onPlayBots={() => desktop.visit('play-bots')}
+                onPlayBots={() => openLocalSetup('play-bots')}
                 onOpenings={() => desktop.visit('openings')}
                 onPuzzles={() => openDesktopPuzzles({ view: 'path' })}
                 onHistory={() => desktop.visit('history')}
@@ -450,6 +505,7 @@ export default function App() {
             statsView={statsView(desktop.statsPerf)}
             historyView={
               <DesktopHistory
+                focusedGameId={desktop.historyGameId}
                 recent={recent}
                 saved={saved}
                 onBack={() => desktop.back('home')}
@@ -482,30 +538,22 @@ export default function App() {
               </>
             )}
           />
-        ) : flow.route.screen === 'pass-and-play-live' && passStatus !== 'setup' ? (
+        ) : mobilePass && showMobileMatch ? (
           <MobilePassAndPlay
             game={passAndPlay}
             boardSounds={sounds}
-            onBack={() => {
-              if (passStatus === 'playing') pausePass();
-              else leavePass();
-              flow.back('pass-and-play');
-            }}
-            onNew={() => {
-              leavePass();
-              flow.back('pass-and-play');
-            }}
+            onBack={() => flow.back('pass-and-play')}
+            onNew={() => newMobileMatch('pass-and-play')}
+            onFinishedHistory={openFinishedHistory}
           />
-        ) : flow.route.screen === 'play-live' ? (
+        ) : mobileBot && showMobileMatch ? (
           <MobilePlayLive
             botGame={botGame}
             boardSounds={sounds}
             theme={theme}
-            onBack={() => {
-              if (botGame.status === 'playing') botGame.pausePlay();
-              else botGame.leavePlay();
-              flow.back('play-bots');
-            }}
+            onBack={() => flow.back('play-bots')}
+            onNew={() => newMobileMatch('play-bots')}
+            onFinishedHistory={openFinishedHistory}
           />
         ) : flow.route.screen === 'play-online-live' ? (
           <MobilePlayOnlineLive
@@ -537,7 +585,10 @@ export default function App() {
           <MobileGames
             boardSounds={sounds}
             recent={recent}
-            page={flow.route.screen === 'pass-and-play-live' ? 'pass-and-play' : flow.route.screen}
+            page={flow.route.screen === 'pass-and-play-live' ? 'pass-and-play' :
+              flow.route.screen === 'play-live' ? 'play-bots' : flow.route.screen}
+            localResume={localResume}
+            focusedGameId={flow.route.historyGameId}
             progress={progress}
             onStats={openStats}
             statsView={statsView(flow.route.statsPerf)}
@@ -545,9 +596,9 @@ export default function App() {
             botGame={botGame}
             passAndPlay={passAndPlay}
             onEnterPassAndPlay={() =>
-              flow.visit({ screen: 'pass-and-play-live' }, flow.route.screen === 'pass-and-play-live')
+              flow.visit({ screen: 'pass-and-play-live', matchId: passAndPlay.getState().matchId ?? undefined }, mobilePass)
             }
-            onStartBotGame={() => flow.visit({ screen: 'play-live' })}
+            onStartBotGame={() => flow.visit({ screen: 'play-live', matchId: botGame.getState().matchId ?? undefined }, mobileBot)}
             lichessAccount={lichessAccount}
             lichessGame={lichessGame}
             onlineSeekConfig={onlineSeekConfig}

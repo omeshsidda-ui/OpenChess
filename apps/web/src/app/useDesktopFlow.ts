@@ -24,6 +24,9 @@ type DesktopRoute = {
   puzzleView?: PuzzleView;
   previous?: DesktopScreen;
   statsPerf?: StatsPerf;
+  matchId?: string;
+  resumedFromHome?: boolean;
+  historyGameId?: string;
 };
 
 const home: DesktopRoute = { screen: 'home' };
@@ -54,6 +57,9 @@ export function useDesktopFlow(mobile: boolean) {
           puzzleMode?: PuzzleMode;
           puzzleView?: PuzzleView;
           statsPerf?: StatsPerf;
+          matchId?: string;
+          resumedFromHome?: boolean;
+          historyGameId?: string;
         } = false,
   ) {
     const options =
@@ -71,6 +77,9 @@ export function useDesktopFlow(mobile: boolean) {
       comingSoon === current.comingSoon &&
       puzzleMode === current.puzzleMode &&
       puzzleView === current.puzzleView &&
+      options.matchId === current.matchId &&
+      options.resumedFromHome === current.resumedFromHome &&
+      options.historyGameId === current.historyGameId &&
       options.statsPerf === current.statsPerf
     ) {
       setRoute(current);
@@ -82,6 +91,9 @@ export function useDesktopFlow(mobile: boolean) {
       puzzleMode,
       puzzleView,
       statsPerf: options.statsPerf,
+      matchId: options.matchId,
+      resumedFromHome: options.resumedFromHome,
+      historyGameId: options.historyGameId,
       previous: replace ? current.previous : current.screen,
     };
     const state = { ...history.state, openChessDesktop: next };
@@ -90,13 +102,16 @@ export function useDesktopFlow(mobile: boolean) {
     setRoute(next);
   }
 
-  function back(fallback: DesktopScreen, from?: readonly DesktopScreen[]) {
-    if (route.previous === fallback || (route.previous && from?.includes(route.previous))) history.back();
+  function back(fallback: DesktopScreen) {
+    if (route.previous) history.back();
     else visit(fallback, true);
   }
 
   return {
     screen: route.screen,
+    matchId: route.matchId,
+    resumedFromHome: route.resumedFromHome,
+    historyGameId: route.historyGameId,
     statsPerf: route.statsPerf,
     comingSoon: route.comingSoon,
     puzzleMode: route.puzzleMode,

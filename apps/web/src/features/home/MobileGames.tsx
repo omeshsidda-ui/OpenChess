@@ -1,3 +1,4 @@
+import { LocalMatchResume, type LocalResumeAction } from './LocalMatchResume';
 import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
 import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
@@ -95,6 +96,8 @@ function prefetchMobileTab(target: LibraryPage) {
 
 type Props = {
   boardSounds: BoardSoundsControl;
+  localResume: LocalResumeAction[];
+  focusedGameId?: string;
   recent: RecentGames;
   page: LibraryPage;
   progress: TrainingProgress;
@@ -364,8 +367,8 @@ export function MobileGames(p: Props) {
       ? filterSavedGames(saved, query, filter)
       : saved;
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [page, p.comingSoon]);
+    if (!p.focusedGameId) window.scrollTo(0, 0);
+  }, [page, p.comingSoon, p.focusedGameId]);
 
   useEffect(() => {
     if (page !== 'play-bots' || p.botGame.status !== 'setup') {
@@ -423,7 +426,7 @@ export function MobileGames(p: Props) {
   return (
     <main className={page === 'pass-and-play' ? 'library pass-library' : 'library'}>
       <header className="library-header">
-        {isTopTab ? (
+        {isTopTab && !p.focusedGameId ? (
           <span />
         ) : (
           <button aria-label="Go back" onClick={goBack}>
@@ -460,6 +463,7 @@ export function MobileGames(p: Props) {
             onStats={p.onStats}
             onResumeGame={p.onResumeOnlineGame}
           />
+          <LocalMatchResume actions={p.localResume} />
           {(!connected || resume) && (
             <MobileSpotlightCard
               resume={resume}
@@ -525,7 +529,7 @@ export function MobileGames(p: Props) {
       {(home || history) &&
         games.map((g) => (
           <div className="game-line" key={g.id}>
-            <button onClick={() => p.onOpen(g)}>
+            <button autoFocus={g.id === p.focusedGameId} onClick={() => p.onOpen(g)}>
               <Timer />
               <span className="players matchup">
                 <strong>{g.white}</strong>
@@ -559,7 +563,7 @@ export function MobileGames(p: Props) {
           <p>
             {saved.length
               ? 'Try another player or source.'
-              : 'Import a game or play a bot to start your history.'}
+              : 'Play or import a game to start your history.'}
           </p>
           {saved.length > 0 && (
             <button

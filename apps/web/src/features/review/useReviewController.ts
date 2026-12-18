@@ -373,9 +373,7 @@ export function useReviewController({
       flow.visit(
         { screen: clearHash ? 'summary' : 'guided' },
         clearHash &&
-          (flow.route.screen === 'play-live' ||
-            flow.route.screen === 'play-online-live' ||
-            flow.route.screen === 'pass-and-play-live' ||
+          (flow.route.screen === 'play-online-live' ||
             ['import', 'options'].includes(
               history.state?.openChessScreen?.overlay,
             )),

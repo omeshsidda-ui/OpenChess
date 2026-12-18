@@ -1,3 +1,4 @@
+import type { ImportedGame } from '@/shared/data';
 import { useState } from 'react';
 import { ArrowLeft, Ellipsis, Settings } from 'lucide-react';
 import {
@@ -23,11 +24,13 @@ export default function MobilePassAndPlay({
   game,
   boardSounds,
   onBack,
+  onFinishedHistory,
   onNew,
 }: {
   game: PassAndPlayControl;
   boardSounds: BoardSoundsControl;
   onBack: () => void;
+  onFinishedHistory: (entry: ImportedGame) => void;
   onNew: () => void;
 }) {
   const [options, setOptions] = useState(false);
@@ -138,7 +141,7 @@ export default function MobilePassAndPlay({
           onNew={onNew}
         />
       )}
-      <PassOutcome game={game} onNew={onNew} mobile />
+      <PassOutcome game={game} onFinishedHistory={onFinishedHistory} onNew={onNew} mobile />
     </main>
   );
 }

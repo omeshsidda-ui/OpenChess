@@ -9,8 +9,12 @@ Public release v1.0.0. See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/
 - Developer Experience v2 and the mobile puzzle exploration return fix merged.
 - v1 launched with connected Home, online play, Profile & Stats, Pass & Play, bots, puzzles and local Game Review.
 
+## v1.1 preview
+
+- Resume an unfinished Bot or Pass & Play game from Home with its position, move history, board orientation and remaining time. One match per mode is kept on this device.
+- Finished local matches open directly in Review or Games. Back from either returns to the result.
+
 ## Next tasks
 
 1. Check solver Back and Explore Position return on a physical iPhone.
-2. Scope local Bot and Pass & Play match recovery.
-3. Check Quick on fresh games and physical phones, especially exchange sacrifices and missed wins. Check Play and import sheets in both themes.
+2. Check Quick on fresh games and physical phones, especially exchange sacrifices and missed wins. Check Play and import sheets in both themes.

@@ -1,3 +1,4 @@
+import type { ImportedGame } from '@/shared/data';
 import { useEffect, useRef } from 'react';
 import {
   ArrowLeft,
@@ -24,12 +25,17 @@ export function MobilePlayLive({
   boardSounds,
   theme,
   onBack,
+  onNew,
+  onFinishedHistory,
 }: {
   botGame: BotGameControl;
   boardSounds: BoardSoundsControl;
   theme: 'dark' | 'light';
   onBack: () => void;
+  onNew: () => void;
+  onFinishedHistory: (entry: ImportedGame) => void;
 }) {
+  const entry = botGame.savedGame;
   const stripRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
 
@@ -231,8 +237,7 @@ export function MobilePlayLive({
         aria-labelledby="mobile-play-gameover-title"
         onCancel={(event) => {
           event.preventDefault();
-          botGame.leavePlay();
-          onBack();
+          onNew();
         }}
       >
         {botGame.outcome && (
@@ -256,16 +261,21 @@ export function MobilePlayLive({
               >
                 Review Game
               </button>
+              {botGame.saveError && (
+                <p role="status">Could not save this game to history.</p>
+              )}
+              {entry && (
+                <button type="button" className="mobile-play-history" onClick={() => onFinishedHistory(entry)}>
+                  View in Games
+                </button>
+              )}
               <div className="mobile-play-modal-secondary">
                 <button type="button" onClick={botGame.rematch}>
                   Rematch
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    botGame.leavePlay();
-                    onBack();
-                  }}
+                  onClick={onNew}
                 >
                   Change Bot
                 </button>

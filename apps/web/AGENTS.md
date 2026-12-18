@@ -28,6 +28,8 @@ Paths below are relative to `apps/web/src`. Update the affected surface and pres
 | Openings | `features/openings/openings.ts`, `features/openings/OpeningsExplorer.tsx`, `features/openings/DesktopOpeningsView.tsx`, `features/openings/openingHistory.ts`, `features/openings/compile-opening-positions.mjs` | Lazy-load `public/openings/positions.json` on demand. Preserve CC0 opening book lookup and off-thread opening history narrative. |
 | Desktop | `app/DesktopShell.tsx`, `app/DesktopHubViews.tsx`, `features/review/ReviewWorkspace.tsx`, `features/review/review.css` | Keep the board, analysis and review usable together. Exercise desktop after shared component changes. |
 
+Local match recovery uses `shared/board/localMatchRecovery.ts` to replay the move log and restore remaining times. Home can resume one Bot game and one Pass & Play game per browser. Completed local games use the same IndexedDB library as imports.
+
 On mobile, `app/useMobilePuzzles.ts` keeps the hub view in browser history and opens each solver session in a separate entry. Explore Position keeps the solver entry underneath its overlay.
 
 ## Fixed reviewer board

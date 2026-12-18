@@ -1,3 +1,4 @@
+import type { ImportedGame } from '@/shared/data';
 import { useState, type RefObject } from 'react';
 import { ArrowLeft, Settings } from 'lucide-react';
 import {
@@ -23,12 +24,14 @@ export default function DesktopPassAndPlay({
   boardSounds,
   reviewTitleRef,
   onBack,
+  onFinishedHistory,
   onOpenSettings,
 }: {
   game: PassAndPlayControl;
   boardSounds?: BoardSoundsControl;
   reviewTitleRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
+  onFinishedHistory: (entry: ImportedGame) => void;
   onOpenSettings: () => void;
 }) {
   const [confirm, setConfirm] = useState<PassConfirmation>();
@@ -81,7 +84,7 @@ export default function DesktopPassAndPlay({
           </div>
         )}
       </section>
-      <PassOutcome game={game} onNew={game.leavePlay} />
+      <PassOutcome game={game} onFinishedHistory={onFinishedHistory} onNew={game.leavePlay} />
     </main>
   );
 }

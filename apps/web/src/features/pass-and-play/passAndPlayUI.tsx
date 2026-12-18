@@ -1,3 +1,4 @@
+import type { ImportedGame } from '@/shared/data';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Chess, type Color } from 'chess.js';
 import { Flag, Handshake, Lightbulb, RefreshCw, Undo2 } from 'lucide-react';
@@ -272,13 +273,16 @@ export function PassConfirm({
 export function PassOutcome({
   game,
   onNew,
+  onFinishedHistory,
   mobile,
 }: {
   game: PassAndPlayControl;
   onNew: () => void;
+  onFinishedHistory: (entry: ImportedGame) => void;
   mobile?: boolean;
 }) {
   const outcome = game.outcome;
+  const entry = game.entry;
   if (!outcome) return null;
   return (
     <PassDialog
@@ -319,6 +323,11 @@ export function PassOutcome({
         >
           Review Game
         </button>
+        {entry && (
+          <button type="button" className="pass-secondary" onClick={() => onFinishedHistory(entry)}>
+            View in Games
+          </button>
+        )}
         <div>
           <button
             type="button"

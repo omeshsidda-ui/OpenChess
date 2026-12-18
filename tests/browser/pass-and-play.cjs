@@ -100,6 +100,18 @@ async function checkPassDesktop(browser, base) {
         await button('Back').click();
         await button('Continue Game').click();
         await page.locator('.pass-board [aria-label="f3 white p"]').waitFor();
+        const seconds = (clock) => clock.split(':').reduce((total, part) => total * 60 + Number(part), 0);
+        const activeClock = seconds(await page.getByLabel('Black clock').textContent());
+        await page.reload();
+        await button('Resume Pass & Play').waitFor();
+        await page.waitForTimeout(2100);
+        await button('Resume Pass & Play').click();
+        const restoredClock = seconds(await page.getByLabel('Black clock').textContent());
+        assert.ok(
+          Math.abs(restoredClock - activeClock) <= 1,
+          `Expected the clock to stay paused on Home, got ${restoredClock}`,
+        );
+        await page.locator('.pass-board [aria-label="f3 white p"]').waitFor();
         await move('e7', 'e5');
         await capture('live');
         await move('g2', 'g4');
@@ -239,6 +251,11 @@ async function checkPassMobile(browser, base) {
           await fixed('move with rotated top pieces');
           await button('Takeback').tap();
           await fixed('rotated takeback');
+          await page.reload();
+          await button('Resume Pass & Play').tap();
+          await page.locator('.pass-board [aria-label="e4 white p"]').waitFor();
+          await fixed('after reloading and resuming from Home');
+          assert.equal(await transform('w'), rotation);
           await capture('live');
           await button('Draw').tap();
           await button('Confirm Draw').tap();
@@ -269,9 +286,10 @@ async function checkPassMobile(browser, base) {
             .waitFor();
           await engine;
           await page.goBack();
-          await button('Start Game').waitFor();
-          await button('Go back').tap();
-          await button('Game History').tap();
+          await page.getByText('by Insufficient material · 1/2-1/2').waitFor();
+          await button('View in Games').tap();
+          await page.getByRole('heading', { name: 'Games', exact: true }).waitFor();
+          assert.equal(await page.locator('.game-line button:focus').count(), 1);
           await button('Search games').tap();
           await page.getByLabel('Game source').selectOption('pass-and-play');
           assert.equal(await page.locator('.game-line').count(), 2);

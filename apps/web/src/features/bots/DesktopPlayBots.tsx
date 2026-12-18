@@ -1,3 +1,4 @@
+import type { ImportedGame } from '@/shared/data';
 import {
   lazy,
   Suspense,
@@ -43,6 +44,7 @@ export type DesktopPlayBotsProps = {
   boardSounds?: BoardSoundsControl;
   reviewTitleRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
+  onFinishedHistory: (entry: ImportedGame) => void;
   onOpenSettings: () => void;
 };
 
@@ -51,6 +53,7 @@ export function DesktopPlayBots({
   boardSounds,
   reviewTitleRef,
   onBack,
+  onFinishedHistory,
   onOpenSettings,
 }: DesktopPlayBotsProps) {
   const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
@@ -94,6 +97,7 @@ export function DesktopPlayBots({
       ? botGame.moves[botGame.moves.length - 2].fen
       : undefined;
 
+  const entry = botGame.savedGame;
   return (
     <main className="desktop-workspace play-workspace">
       <section className="board-column" aria-label="Chess board">
@@ -236,6 +240,12 @@ export function DesktopPlayBots({
                   >
                     Review Game
                   </button>
+                  {botGame.saveError && <p role="status">Could not save this game to history.</p>}
+                  {entry && (
+                    <button type="button" className="desktop-secondary" onClick={() => onFinishedHistory(entry)}>
+                      View in Games
+                    </button>
+                  )}
                   <div className="play-outcome-row">
                     <button
                       type="button"

@@ -1,3 +1,4 @@
+import type { ImportedGame } from '@/shared/data';
 import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Moon, Sun } from 'lucide-react';
@@ -124,6 +125,7 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   onPuzzles: (options?: { view?: PuzzleView; mode?: PuzzleMode }) => void;
   onExplorePuzzlePosition: () => void;
   onHistory: () => void;
+  onFinishedHistory: (entry: ImportedGame) => void;
   onOpenings: () => void;
   onExploreMode: () => void;
   onExploreOpeningLine: (pgn: string, ply: number) => void;
@@ -489,7 +491,8 @@ export function DesktopShell(p: DesktopShellProps) {
       ) : passAndPlay ? (
         <Suspense fallback={null}>
           <DesktopPassAndPlay game={p.passAndPlay} boardSounds={p.boardSounds}
-            reviewTitleRef={reviewTitle} onBack={p.onBack} onOpenSettings={openSettings} />
+            reviewTitleRef={reviewTitle} onBack={p.onBack} onOpenSettings={openSettings}
+            onFinishedHistory={p.onFinishedHistory} />
         </Suspense>
       ) : playBots ? (
         <Suspense fallback={null}>
@@ -498,6 +501,7 @@ export function DesktopShell(p: DesktopShellProps) {
             boardSounds={p.boardSounds}
             reviewTitleRef={reviewTitle}
             onBack={p.onBack}
+            onFinishedHistory={p.onFinishedHistory}
             onOpenSettings={openSettings}
           />
         </Suspense>
