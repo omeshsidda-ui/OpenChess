@@ -297,6 +297,7 @@ export default function App() {
     }
   }, [flow.mobile, flow.route.screen, desktop.screen, puzzles.stopStormClock]);
 
+  const puzzleLine = flow.route.screen === 'puzzles' && flow.route.overlay === 'line';
   const more = () =>
     flow.visit({ screen: flow.route.screen, overlay: 'more' });
   const openDesktopPuzzles = (options?: {
@@ -520,7 +521,7 @@ export default function App() {
             theme={theme}
             onBack={() => flow.back('play-online')}
           />
-        ) : flow.route.screen === 'puzzles' ? (
+        ) : flow.route.screen === 'puzzles' && !(puzzleLine && review.hasLineReplay) ? (
           puzzles.view === 'solve' ? (
             <MobilePuzzles
               puzzles={puzzles}
@@ -540,7 +541,7 @@ export default function App() {
             />
           )
         ) : flow.route.screen !== 'summary' &&
-          flow.route.screen !== 'guided' ? (
+          flow.route.screen !== 'guided' && !puzzleLine ? (
           <MobileGames
             boardSounds={sounds}
             recent={recent}

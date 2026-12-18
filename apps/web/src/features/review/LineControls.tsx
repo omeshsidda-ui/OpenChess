@@ -12,6 +12,7 @@ import './line-controls.css';
 export type ReplayControls = {
   title: string;
   explore?: {
+    fromPuzzle?: boolean;
     practicing: boolean;
     togglePractice: () => void;
     message: string;
@@ -120,7 +121,7 @@ export function LineControls({
         <button
           type="button"
           className={mobile ? 'guided-secondary' : 'retry-secondary'}
-          aria-label={line.explore ? 'Return to review' : 'Hide line'}
+          aria-label={line.explore?.fromPuzzle ? 'Return to puzzle' : line.explore ? 'Return to review' : 'Hide line'}
           onClick={line.onClose}
         >
           {line.explore ? 'Return' : 'Hide'}
