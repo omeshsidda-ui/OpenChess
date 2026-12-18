@@ -161,3 +161,71 @@ test('remote verification requires matching SHA, CI and successful Vercel deploy
   checks.check_runs[0].conclusion = 'failure';
   assert.throws(() => deployment(checks, statuses, sha));
 });
+
+test('outcomes survive handoff, repeated symptoms stall and evidence is commit-specific', (t) => {
+  const { task, git, hook, cwd } = fixture(t);
+  const start = task('start', 'new', 'Puzzle return');
+  let id = task('plan', start, 'Same puzzle', 'Review preserved');
+  assert.throws(() => task('plan', id, 'Reset'));
+  id = task('fail', id, '1', 'Wrong route');
+  id = task('save', id, 'Investigated', 'Inspect overlay');
+  id = task('fail', id, '1', 'wrong  ROUTE');
+  assert.ok(hook('codex').includes('stalled'));
+  assert.equal(hook('codex'), hook('antigravity'));
+  assert.throws(() => task('fail', id, '1', 'again'));
+  id = task(
+    'save',
+    id,
+    'History entry reproduced',
+    'Inspect route transitions',
+  );
+  assert.ok(hook('antigravity').includes('stalled'));
+  git('commit', '--allow-empty', '-m', 'Fix');
+  const sha = git('rev-parse', 'HEAD');
+  id = task('pass', id, '2', 'Verified saved move');
+  assert.throws(() => task('preview', id, sha, 'deploy1'));
+  writeFileSync(join(cwd, 'new'), 'change');
+  assert.throws(() => task('pass', id, '1', 'Verified'));
+  rmSync(join(cwd, 'new'));
+  id = task('pass', id, '1', 'Mobile test verifies ID');
+  git('commit', '--allow-empty', '-m', 'New change');
+  id = task('save', id, 'Updated', 'Recheck');
+  assert.ok(hook('codex').includes('recheck'));
+  const head = git('rev-parse', 'HEAD');
+  assert.throws(() => task('preview', id, head, 'deploy2'));
+  id = task('pass', id, '1', 'Checked ID');
+  id = task('pass', id, '2', 'Checked saved move');
+  id = task('preview', id, head, 'deploy2');
+  task('check', id, head, 'deploy2');
+}, 15000);
+
+test('three distinct failed repairs stop without allowing a stale session to reset the count', (t) => {
+  const { task, hook } = fixture(t);
+  const start = task('start', 'new', 'Check recovery');
+  const first = task('plan', start, 'Restores game');
+  let id = first;
+  for (const error of ['Clock', 'Pieces', 'History'])
+    id = task('fail', id, '1', error);
+  assert.throws(() => task('pass', first, '1', 'Old check'));
+  assert.ok(hook('antigravity').includes('stalled'));
+  assert.throws(() => task('fail', id, '1', 'Fourth'));
+}, 10000);
+
+test('linked worktrees keep independent tasks and preview approvals', (t) => {
+  const { task, git, cwd, hook } = fixture(t);
+  const start = task('start', 'new', 'First task');
+  git('commit', '--allow-empty', '-m', 'First');
+  const sha = git('rev-parse', 'HEAD');
+  const ready = task('save', start, 'Verified', 'Preview');
+  const id = task('preview', ready, sha, 'firstDeploy');
+  const sibling = mkdtempSync(join(tmpdir(), 'oc-sibling-'));
+  t.onTestFinished(() => rmSync(sibling, { recursive: true, force: true }));
+  git('worktree', 'add', '-b', 'test/other', sibling, 'main');
+  execFileSync(
+    process.execPath,
+    [join(sibling, 'scripts/agent/task.mjs'), 'start', 'new', 'Other task'],
+    { cwd },
+  );
+  task('check', id, sha, 'firstDeploy');
+  assert.ok(!hook('codex').includes('Other task'));
+});

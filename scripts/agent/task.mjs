@@ -1,6 +1,7 @@
 import { inspect, update, git } from './context.mjs';
 
-const [action, revision, goal, detail] = process.argv.slice(2);
+const [action, revision, ...args] = process.argv.slice(2);
+const [goal, detail] = args;
 function note(value) {
   if (!value?.trim() || value.length > 400 || /[\r\n]|https?:\/\//i.test(value))
     throw new Error(
@@ -8,6 +9,46 @@ function note(value) {
     );
   return value;
 }
+// This records actual observations from the working agent. Never execute saved text.
+function short(value) {
+  if (note(value).length > 120)
+    throw new Error('Summarize in 120 characters or fewer.');
+  return value.trim().replace(/\s+/g, ' ');
+}
+
+function record(task, head, changes) {
+  if (action === 'plan') {
+    if (task.criteria || !args.length || args.length > 5)
+      throw new Error('Choose one to five outcomes once per task.');
+    return args.map((value) => ({ outcome: short(value), status: 'pending' }));
+  }
+  const criteria = task.criteria;
+  const item = criteria?.[Number(goal) - 1];
+  if (!item || args.length !== 2)
+    throw new Error('Supply an existing outcome number and evidence.');
+  const evidence = short(detail);
+  if (action === 'pass') {
+    if (changes.length)
+      throw new Error('Commit the tested changes before recording a pass.');
+    Object.assign(item, { status: 'passed', evidence, verified: head });
+  } else {
+    if (item.status === 'stalled')
+      throw new Error(
+        'Stop retrying. Diagnose from new evidence or report the blocker.',
+      );
+    const signature = evidence.toLowerCase();
+    const failures = [...(item.failures ?? []), signature];
+    const stalled =
+      failures.length >= 3 || failures.slice(0, -1).includes(signature);
+    Object.assign(item, {
+      status: stalled ? 'stalled' : 'retry',
+      failures,
+      evidence,
+    });
+  }
+  return criteria;
+}
+
 function apply({ task, branch, head, changes }) {
   if (!branch || branch === 'main') throw new Error('Use a feature branch.');
   if (action === 'start' && !task)
@@ -18,14 +59,27 @@ function apply({ task, branch, head, changes }) {
     };
   if (!task || task.branch !== branch)
     throw new Error('Check current task and branch.');
-  if (action === 'save') {
+  if (['save', 'plan', 'pass', 'fail'].includes(action)) {
     git('merge-base', '--is-ancestor', task.head, head);
+    const criteria =
+      action === 'save' ? task.criteria : record(task, head, changes);
+    for (const item of criteria ?? []) {
+      if (
+        item.status === 'passed' &&
+        (item.verified !== head || changes.length)
+      ) {
+        item.status = 'recheck';
+      }
+    }
+    const stalled = criteria?.some((item) => item.status === 'stalled');
+    const retry = criteria?.some((item) => item.status === 'retry');
     return {
       goal: task.goal,
       base: git('merge-base', 'main', head),
-      phase: 'working',
-      done: note(goal),
-      next: note(detail),
+      phase: stalled ? 'stalled' : retry ? 'repair' : 'working',
+      done: action === 'save' ? note(goal) : task.done,
+      next: action === 'save' ? note(detail) : undefined,
+      criteria,
     };
   }
   if (changes.length || head !== task.head)
@@ -34,6 +88,14 @@ function apply({ task, branch, head, changes }) {
     throw new Error('Base changed. Reconcile main and retest.');
   git('merge-base', '--is-ancestor', task.base, head);
   if (action === 'preview') {
+    if (
+      task.criteria?.some(
+        (item) => item.status !== 'passed' || item.verified !== head,
+      )
+    )
+      throw new Error(
+        'Verify all planned outcomes on this commit before preview.',
+      );
     if (
       goal !== head ||
       head === task.base ||
@@ -80,5 +142,9 @@ if (action === 'check') {
     }
     return apply(state);
   });
+  if (saved?.phase === 'stalled')
+    console.error(
+      'Stop repeated attempts. Investigate the cause and preserve the failing check.',
+    );
   console.log(saved?.id ?? 'Checkpoint cleared');
 }

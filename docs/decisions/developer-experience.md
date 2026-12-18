@@ -9,3 +9,9 @@ Antigravity and Codex need different startup responses. Both adapters read the s
 The agent runs existing pnpm checks, Vite and browser suites. GitHub checks and Vercel statuses come from separate endpoints. The helper checks both because a green build alone cannot establish deployment. Inspect the deployed experience too.
 
 To evaluate workflow changes, use [these sanitized scenarios](../../.agents/skills/openchess-dev/evals/evals.json) in separate disposable copies with fresh conversations on the baseline and candidate. Simulate releases with fixtures. Compare actual changes, user decisions, copied prompts and correct stopping points. Run `pnpm test scripts/agent` for deterministic checks.
+
+## 2.1 — Plans, retries and documentation
+
+The existing task file records one next action but cannot distinguish verified outcomes from repeated failed attempts. Keep Conductor-style completion criteria and Ralph-style repair limits in that same private checkpoint. A separate planner would duplicate the project history. A background model loop would spend quota and could compete with the current writer. The agent performs the work and reports each result. The helper tracks repeated failures and blocks unfinished previews. It never launches models or publishes changes.
+
+Use the Context7 service for public library questions. Codex can use its connected app. Antigravity uses the workspace MCP definition. No credentials, package install or runtime integration with the chess app are required. Project trust, connectivity and service limits may affect availability.
