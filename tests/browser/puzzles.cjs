@@ -458,6 +458,10 @@ async function checkPuzzlesMobile(browser, base) {
     await page.getByRole('button', { name: /Puzzle Storm/ }).tap();
     await page.locator('.mobile-puzzles').waitFor();
     await page.getByTestId('storm-clock').waitFor();
+    await page.goBack();
+    await page.locator('.puzzle-path-mobile').waitFor();
+    await page.goForward();
+    await page.getByTestId('storm-clock').waitFor();
     await page.waitForFunction(
       () =>
         document
@@ -472,6 +476,29 @@ async function checkPuzzlesMobile(browser, base) {
     await page.locator('.puzzle-browse-mobile').waitFor();
     await page.locator('.puzzle-mini-board .piece').first().waitFor();
     await page.screenshot({ path: `${out}/mobile-puzzle-browse-dark-390x844.png` });
+
+    // Both kinds of Back return a rated puzzle to Browse.
+    const rated = page.locator('.mobile-puzzles[data-mode="rated"][data-status="playing"]');
+    const browse = page.locator('.puzzle-browse-mobile');
+    await page.getByRole('button', { name: /Healthy Mix \(Rated\)/ }).tap();
+    await rated.waitFor();
+    const ratedFrame = await rated.locator('.guided-board').boundingBox();
+    await page.goBack();
+    await browse.waitFor();
+    await page.goForward();
+    await rated.waitFor();
+    assert.deepEqual(await rated.locator('.guided-board').boundingBox(), ratedFrame);
+    await rated.getByRole('button', { name: 'Back', exact: true }).tap();
+    await browse.waitFor();
+
+    await page.getByRole('button', { name: /Puzzle Themes/ }).tap();
+    const themes = page.getByRole('heading', { name: 'Puzzle Themes', exact: true });
+    await themes.waitFor();
+    await page.getByRole('button', { name: /^Mate\b/ }).first().tap();
+    await page.locator('.mobile-puzzles[data-mode="theme"][data-status="playing"]').waitFor();
+    await page.goBack();
+    await themes.waitFor();
+    await page.getByRole('button', { name: 'Back to Browse' }).tap();
 
     // Return to Path and tap Solve Puzzles
     await page.getByRole('button', { name: /Path/, exact: false }).first().tap();
@@ -588,6 +615,20 @@ async function checkPuzzlesMobile(browser, base) {
     await solution.waitFor();
     assert.equal(await solution.innerText(), text);
     await checkBoard('mobile puzzle solution after exploration');
+
+    await solver.getByRole('button', { name: 'Back', exact: true }).tap();
+    await page.locator('.puzzle-path-mobile').waitFor();
+    await page.getByRole('button', { name: 'Browse', exact: true }).tap();
+    await page.getByRole('button', { name: /Puzzle History/ }).tap();
+    const history = page.getByRole('heading', { name: 'Puzzle History', exact: true });
+    const replay = page.locator('.puzzle-history-row').first();
+    const replayLabel = await replay.locator('strong').innerText();
+    await replay.tap();
+    await page.locator('.mobile-puzzles[data-status="playing"]').waitFor();
+    const replayId = await solver.getAttribute('data-puzzle-id');
+    assert.ok(replayLabel.startsWith('#' + replayId + ' · '));
+    await page.goBack();
+    await history.waitFor();
     assert.deepEqual(errors, [], 'mobile puzzles page errors');
   } finally {
     await context.close();

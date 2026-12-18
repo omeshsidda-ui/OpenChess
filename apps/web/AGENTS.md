@@ -28,6 +28,8 @@ Paths below are relative to `apps/web/src`. Update the affected surface and pres
 | Openings | `features/openings/openings.ts`, `features/openings/OpeningsExplorer.tsx`, `features/openings/DesktopOpeningsView.tsx`, `features/openings/openingHistory.ts`, `features/openings/compile-opening-positions.mjs` | Lazy-load `public/openings/positions.json` on demand. Preserve CC0 opening book lookup and off-thread opening history narrative. |
 | Desktop | `app/DesktopShell.tsx`, `app/DesktopHubViews.tsx`, `features/review/ReviewWorkspace.tsx`, `features/review/review.css` | Keep the board, analysis and review usable together. Exercise desktop after shared component changes. |
 
+On mobile, `app/useMobilePuzzles.ts` keeps the hub view in browser history and opens each solver session in a separate entry. Explore Position keeps the solver entry underneath its overlay.
+
 ## Fixed reviewer board
 
 **Zero movement at the same viewport.** Compare the entire `.guided-board` rectangle before and after each transition. Reserve the board track even when the move strip disappears. Long feedback scrolls inside the bubble. Keep the full width at 375 × 667 and 390 × 844. Preserve the short landscape arrangement and safe areas. Flipping must update ranks, files, piece travel and arrows without changing score perspective.

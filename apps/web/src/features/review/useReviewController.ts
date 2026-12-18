@@ -358,7 +358,7 @@ export function useReviewController({
     queueAnalysis(undefined);
     if (flow.mobile && exploreStart && options?.ephemeral && flow.route.screen === 'puzzles') {
       // Keep the solver route and its active puzzle. Back dismisses only the line.
-      flow.visit({ screen: 'puzzles', overlay: 'line' });
+      flow.visit({ ...flow.route, overlay: 'line' });
     } else if (flow.mobile) {
       if (!clearHash) {
         // Consume the deep link once. Internal Back entries must not reimport it.

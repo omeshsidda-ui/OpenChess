@@ -1,4 +1,6 @@
 import type { StatsPerf } from '@/features/play-online/lichessStats';
+import type { PuzzleThemeFilter } from '@/features/puzzles/puzzles';
+import type { PuzzleMode, PuzzleView } from '@/features/puzzles/usePuzzles';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ComingSoonFeatureId } from './navConfig';
 
@@ -43,6 +45,10 @@ interface Route {
   gameId?: string;
   source?: 'paste' | 'lichess' | 'chess.com';
   comingSoon?: ComingSoonFeatureId;
+  puzzle?:
+    | { view: Exclude<PuzzleView, 'solve'> }
+    | { view: 'solve'; mode: PuzzleMode; theme?: PuzzleThemeFilter }
+    | { view: 'solve'; replayId: string };
 }
 
 const library: Route = { screen: 'games' };

@@ -21,7 +21,6 @@ import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import { useLichessAccount } from '@/features/play-online/useLichessAccount';
 import { useLichessGame } from '@/features/play-online/useLichessGame';
 import {
-  puzzleBackView,
   usePuzzles,
   type PuzzleMode,
   type PuzzleView,
@@ -32,6 +31,7 @@ import {
 } from '@/features/review/useReviewController';
 import { useDesktopFlow } from './useDesktopFlow';
 import { useMobileFlow } from './useMobileFlow';
+import { useMobilePuzzles } from './useMobilePuzzles';
 
 const ProfileStats = lazy(() => import('@/features/home/ProfileStats').then((m) => ({ default: m.ProfileStats })));
 const DesktopShell = lazy(() =>
@@ -136,6 +136,7 @@ export default function App() {
     onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
   });
   const puzzles = usePuzzles({ sounds });
+  const mobilePuzzles = useMobilePuzzles(flow, puzzles);
   const passLive = flow.mobile
     ? flow.route.screen === 'pass-and-play-live'
     : desktop.screen === 'pass-and-play';
@@ -281,12 +282,6 @@ export default function App() {
       );
     }
   }, [flow.mobile, desktop.screen, desktop.puzzleView, desktop.puzzleMode]);
-
-  useEffect(() => {
-    if (flow.mobile && flow.route.screen === 'puzzles') {
-      void puzzles.openPuzzles('path');
-    }
-  }, [flow.mobile, flow.route.screen]);
 
   useEffect(() => {
     const inPuzzles = flow.mobile
@@ -522,20 +517,17 @@ export default function App() {
             onBack={() => flow.back('play-online')}
           />
         ) : flow.route.screen === 'puzzles' && !(puzzleLine && review.hasLineReplay) ? (
-          puzzles.view === 'solve' ? (
+          mobilePuzzles.view === 'solve' ? (
             <MobilePuzzles
-              puzzles={puzzles}
+              puzzles={mobilePuzzles}
               boardSounds={sounds}
               theme={theme}
-              onBack={() => {
-                puzzles.stopStormClock();
-                puzzles.setView(puzzleBackView(puzzles.mode));
-              }}
+              onBack={() => flow.back('puzzles')}
               onExplorePosition={explorePuzzlePosition}
             />
           ) : (
             <MobilePuzzleHub
-              puzzles={puzzles}
+              puzzles={mobilePuzzles}
               theme={theme}
               onNavigateTab={(page) => flow.visit({ screen: page })}
             />
