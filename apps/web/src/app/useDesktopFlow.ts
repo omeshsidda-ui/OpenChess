@@ -2,6 +2,7 @@ import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { useEffect, useRef, useState } from 'react';
 import type { ComingSoonFeatureId } from './navConfig';
 import type { PuzzleMode, PuzzleView } from '@/features/puzzles/usePuzzles';
+import type { PuzzleThemeFilter } from '@/features/puzzles/puzzles';
 
 export type DesktopScreen =
   | 'home'
@@ -22,6 +23,8 @@ type DesktopRoute = {
   comingSoon?: ComingSoonFeatureId;
   puzzleMode?: PuzzleMode;
   puzzleView?: PuzzleView;
+  puzzleTheme?: PuzzleThemeFilter;
+  puzzleReplayId?: string;
   previous?: DesktopScreen;
   statsPerf?: StatsPerf;
   matchId?: string;
@@ -56,6 +59,8 @@ export function useDesktopFlow(mobile: boolean) {
           comingSoon?: ComingSoonFeatureId;
           puzzleMode?: PuzzleMode;
           puzzleView?: PuzzleView;
+          puzzleTheme?: PuzzleThemeFilter;
+          puzzleReplayId?: string;
           statsPerf?: StatsPerf;
           matchId?: string;
           resumedFromHome?: boolean;
@@ -70,6 +75,8 @@ export function useDesktopFlow(mobile: boolean) {
     const comingSoon = options.comingSoon;
     const puzzleMode = options.puzzleMode;
     const puzzleView = options.puzzleView;
+    const puzzleTheme = options.puzzleTheme;
+    const puzzleReplayId = options.puzzleReplayId;
     const current: DesktopRoute = history.state?.openChessDesktop ?? home;
     if (
       !options.newReview &&
@@ -77,6 +84,8 @@ export function useDesktopFlow(mobile: boolean) {
       comingSoon === current.comingSoon &&
       puzzleMode === current.puzzleMode &&
       puzzleView === current.puzzleView &&
+      puzzleTheme === current.puzzleTheme &&
+      puzzleReplayId === current.puzzleReplayId &&
       options.matchId === current.matchId &&
       options.resumedFromHome === current.resumedFromHome &&
       options.historyGameId === current.historyGameId &&
@@ -90,6 +99,8 @@ export function useDesktopFlow(mobile: boolean) {
       comingSoon,
       puzzleMode,
       puzzleView,
+      puzzleTheme,
+      puzzleReplayId,
       statsPerf: options.statsPerf,
       matchId: options.matchId,
       resumedFromHome: options.resumedFromHome,
@@ -116,6 +127,8 @@ export function useDesktopFlow(mobile: boolean) {
     comingSoon: route.comingSoon,
     puzzleMode: route.puzzleMode,
     puzzleView: route.puzzleView,
+    puzzleTheme: route.puzzleTheme,
+    puzzleReplayId: route.puzzleReplayId,
     visit,
     back,
   };

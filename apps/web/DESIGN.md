@@ -45,8 +45,8 @@ Colors: canvas #201f1d, surface #302f2c, ink #faf9f5, ink-muted #bcbab4, action 
 Fonts: Nunito Sans (title); IBM Plex Mono (notation)
 Spacing: small 8px, medium 12px, large 16px
 Radius: control 8px, action 13px, sheet 22px
-Map: src/ui/design-tokens.css
-Map: src/ui/mobile-guided.css
+Map: src/shared/styles/design-tokens.css
+Map: src/features/review/mobile-guided.css
 Full: .impeccable/design-full.md (read a section when you need its detail)
 
 [Read the full design guide](.impeccable/design-full.md).

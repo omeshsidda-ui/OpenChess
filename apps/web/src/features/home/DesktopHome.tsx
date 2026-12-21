@@ -1,7 +1,7 @@
 import { LocalMatchResume, type LocalResumeAction } from './LocalMatchResume';
 import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ChevronRight,
@@ -66,6 +66,7 @@ export function DesktopHome({
   onStats,
   onPlayOnline,
   onPlayBots,
+  onPassAndPlay,
   onOpenings,
   onPuzzles,
   onHistory,
@@ -85,6 +86,7 @@ export function DesktopHome({
   onStats: (perf?: StatsPerf) => void;
   onPlayOnline: () => void;
   onPlayBots: () => void;
+  onPassAndPlay?: () => void;
   onOpenings: () => void;
   onPuzzles: () => void;
   onHistory: () => void;
@@ -125,6 +127,15 @@ export function DesktopHome({
           <button type="button" className="desktop-home-action" onClick={onPlayBots}>
             Play Bots
           </button>
+          {onPassAndPlay && (
+            <button
+              type="button"
+              className="desktop-home-action"
+              onClick={onPassAndPlay}
+            >
+              Pass &amp; Play
+            </button>
+          )}
           <button
             type="button"
             className="desktop-home-action"
@@ -329,6 +340,17 @@ function DesktopSavedGamesTable({
   const [menuGame, setMenuGame] = useState<ImportedGame | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<ImportedGame | null>(null);
   const [statusNote, setStatusNote] = useState('');
+  const menuDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = menuDialogRef.current;
+    if (!dialog) return;
+    if (menuGame) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [menuGame]);
 
   async function copyValue(value: string, label: string) {
     try {
@@ -369,10 +391,10 @@ function DesktopSavedGamesTable({
               <strong>{entry.white}</strong>
               <strong>{entry.black}</strong>
             </span>
-            <SavedGameAccuracy accuracy={entry.accuracy} />
             <span className="score" data-result={entry.result}>
               {entry.result === '*' ? '—' : entry.result}
             </span>
+            <SavedGameAccuracy accuracy={entry.accuracy} />
             <span className="desktop-review-pill">Review</span>
           </button>
           {onDelete && (
@@ -390,22 +412,20 @@ function DesktopSavedGamesTable({
           )}
         </div>
       ))}
-      {menuGame && (
-        <div
-          className="desktop-history-menu-backdrop"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setMenuGame(null);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') setMenuGame(null);
-          }}
-        >
-          <div
-            className="desktop-history-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Game options"
-          >
+      <dialog
+        ref={menuDialogRef}
+        className="desktop-history-menu"
+        aria-label="Game options"
+        onCancel={(event) => {
+          event.preventDefault();
+          setMenuGame(null);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setMenuGame(null);
+        }}
+      >
+        {menuGame && (
+          <div className="desktop-history-menu-inner">
             <header>
               <strong>
                 {menuGame.white} vs {menuGame.black}
@@ -430,14 +450,16 @@ function DesktopSavedGamesTable({
             </button>
             <button
               type="button"
-              onClick={() => {
-                const encoded = encodeShare(menuGame.pgn);
-                const url = encoded
-                  ? `${window.location.origin}${window.location.pathname}#game=${encoded}`
-                  : '';
-                if (url) void copyValue(url, 'Game link');
-                else setStatusNote('Game is too large for a share link.');
+              onClick={async () => {
+                const target = menuGame;
                 setMenuGame(null);
+                try {
+                  const url = new URL(window.location.href);
+                  url.hash = await encodeShare(target.pgn);
+                  await copyValue(url.toString(), 'Game link');
+                } catch {
+                  setStatusNote('Game is too large for a share link.');
+                }
               }}
             >
               <Share2 size={16} aria-hidden="true" />
@@ -446,8 +468,9 @@ function DesktopSavedGamesTable({
             <button
               type="button"
               onClick={() => {
-                void copyValue(menuGame.pgn, 'PGN');
+                const target = menuGame;
                 setMenuGame(null);
+                void copyValue(target.pgn, 'PGN');
               }}
             >
               <Copy size={16} aria-hidden="true" />
@@ -467,8 +490,8 @@ function DesktopSavedGamesTable({
               </button>
             )}
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
       <ConfirmActionDialog
         open={Boolean(confirmDelete)}
         title="Delete game?"

@@ -307,6 +307,16 @@
   color: var(--ink);
 }
 
+@media (max-width: 680px) {
+  .import-input-wrap input {
+    min-height: var(--touch-target);
+  }
+  .import-input-clear {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+}
+
 .import-primary {
   display: inline-flex;
   align-items: center;
@@ -343,6 +353,18 @@
 
 .import-spin {
   animation: import-spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .import-spin,
+  .import-skeleton {
+    animation: none;
+  }
+}
+
+:root[data-motion='off'] .import-spin,
+:root[data-motion='off'] .import-skeleton {
+  animation: none;
 }
 
 @keyframes import-spin {

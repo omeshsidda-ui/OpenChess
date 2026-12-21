@@ -307,7 +307,10 @@ export function createPassAndPlayController(options: Options = {}) {
     });
     const outcome = detectPassAndPlayOutcome(chess, white, black);
     if (outcome) finish(outcome, clocks);
-    else startClock(clocks);
+    else {
+      callbacks.sounds?.play('start');
+      startClock(clocks);
+    }
     return true;
   }
 

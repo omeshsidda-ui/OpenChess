@@ -31,29 +31,29 @@
   --verdict: var(--grade-great);
 }
 .guided[data-verdict='book'] {
-  --verdict: #cea17c;
+  --verdict: var(--grade-book);
 }
 .guided[data-verdict='best'] {
-  --verdict: #87b551;
+  --verdict: var(--grade-best);
 }
 .guided[data-verdict='excellent'] {
-  --verdict: #76a867;
+  --verdict: var(--grade-excellent);
 }
 .guided[data-verdict='good'] {
-  --verdict: #7f9e77;
+  --verdict: var(--grade-good);
 }
 .guided[data-verdict='inaccuracy'] {
-  --verdict: #ecad39;
+  --verdict: var(--grade-inaccuracy);
   --verdict-ink: #45361f;
 }
 .guided[data-verdict='mistake'] {
-  --verdict: #f58f42;
+  --verdict: var(--grade-mistake);
 }
 .guided[data-verdict='miss'] {
-  --verdict: #f87368;
+  --verdict: var(--grade-miss);
 }
 .guided[data-verdict='blunder'] {
-  --verdict: #ed4840;
+  --verdict: var(--grade-blunder);
 }
 .guided button {
   font: 800 14px var(--font-ui);
@@ -164,6 +164,7 @@
   border-radius: 13px;
   background: white;
   color: #2b2926;
+  border: 1px solid var(--line);
   box-shadow: 0 3px 8px #0002;
   padding: 8px 11px;
   overflow-wrap: anywhere;
@@ -214,9 +215,6 @@
   height: var(--side);
   border-radius: 0;
   outline: 0;
-}
-:is(.guided-board.review-board, .guided-board .review-board) [data-piece] {
-  filter: saturate(0.35) contrast(0.72) brightness(1.14);
 }
 .guided-board .piece {
   width: 92%;
@@ -300,9 +298,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.guided-board [data-piece$='P'] .piece {
-  transform: scale(1.18);
 }
 .guided-strip small {
   color: var(--ink-muted);
@@ -476,7 +471,6 @@
   width: 44px;
   margin-block: -10px;
   background: transparent;
-  transform: rotate(-90deg);
 }
 .bubble-tools {
   display: flex;

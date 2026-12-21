@@ -6,13 +6,7 @@
 .desktop-workspace.play-workspace.pass-desktop {
   --player-row: 40px;
   --eval-width: 0px;
-  --board-size: min(
-    528px,
-    calc(100dvh - 2 * var(--stage-inset) - 100px),
-    calc(100vw - var(--sidebar-width) - 3 * var(--desktop-gap) - 300px)
-  );
   --stage-height: calc(100dvh - 2 * var(--stage-inset));
-  grid-template-columns: var(--board-size) minmax(285px, 350px);
 }
 
 .pass-desktop .board-column {
@@ -233,8 +227,9 @@
 }
 
 .pass-player[data-active='true'][data-side='w'] .pass-clock {
-  background: var(--board-light);
-  color: var(--action-edge);
+  background: #ffffff;
+  color: #201f1d;
+  border: 1px solid var(--line);
 }
 .pass-player[data-active='true'][data-side='b'] .pass-clock {
   background: #2f2e2b;
@@ -313,16 +308,14 @@
   padding: 0;
   border-radius: 5px;
 }
-
-@media (min-width: 1150px) {
-  .desktop-workspace.play-workspace.pass-desktop {
-    justify-content: start;
-    grid-template-columns: calc(var(--board-size) + 46px) 350px;
-  }
-  .pass-desktop .board-column {
-    padding-left: 38px;
-    padding-right: 8px;
-  }
+.pass-desktop .desktop-play-moves .is-last,
+.pass-move-strip .is-last {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--pill);
+  color: var(--ink);
+  font-weight: 850;
 }
 
 .pass-dialog {
@@ -357,8 +350,19 @@
   position: absolute;
   top: 8px;
   right: 8px;
+  display: grid;
+  place-items: center;
   min-width: 44px;
   min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.pass-dialog .pass-close:hover {
+  background: var(--raised);
+  color: var(--ink);
 }
 .pass-dialog-actions > div {
   display: grid;

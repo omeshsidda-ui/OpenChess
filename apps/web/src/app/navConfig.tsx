@@ -176,6 +176,11 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
         dividerBefore: true,
         Icon: History,
       },
+      {
+        id: 'stats',
+        label: 'Profile & Stats',
+        Icon: ChartNoAxesCombined,
+      },
     ],
   },
   {

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Piece } from './Piece';
 
 const PROMO_PIECES = [
@@ -18,18 +19,38 @@ export function PromotionOverlay({
   onChoose: (piece: string) => void;
   onCancel: () => void;
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (promotion) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [promotion]);
+
   if (!promotion) return null;
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className="promotion-overlay"
-      role="dialog"
       aria-label="Choose promotion piece"
+      onCancel={(event) => {
+        event.preventDefault();
+        onCancel();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
     >
       <div className="promotion-box">
         <strong>Promote pawn</strong>
         <div>
           {PROMO_PIECES.map(([piece, name]) => (
             <button
+              type="button"
               key={piece}
               aria-label={`Promote to ${name}`}
               onClick={() => onChoose(piece)}
@@ -38,8 +59,10 @@ export function PromotionOverlay({
             </button>
           ))}
         </div>
-        <button onClick={onCancel}>Cancel</button>
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
       </div>
-    </div>
+    </dialog>
   );
 }

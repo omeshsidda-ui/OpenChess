@@ -57,6 +57,21 @@
   display: grid;
   height: 58px;
 }
+.library-header:has(.library-header-tools) {
+  grid-template-columns: 88px 1fr 88px;
+}
+.library-header:has(.library-header-tools) > button:first-child {
+  justify-self: start;
+  width: 44px;
+}
+.library-header-tools {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+}
+.library-header-tools > button {
+  width: 44px;
+}
 .library-header button {
   height: 44px;
   display: grid;
@@ -95,7 +110,9 @@
 }
 .library h2 button {
   margin-left: auto;
-  padding: 10px 0;
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 10px 4px;
   margin-block: -10px;
   font-size: 14px;
   color: var(--accent-ink);
@@ -197,9 +214,8 @@
   color: var(--action-top);
 }
 .sources button:last-child svg {
-  stroke-width: 1.6;
-  fill: var(--mg-import-globe-fill);
-  color: var(--mg-import-globe-stroke);
+  stroke-width: 1.8;
+  color: var(--ink-muted);
 }
 .game-line,
 .game-line button {

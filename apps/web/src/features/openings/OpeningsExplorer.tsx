@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import {
+  ArrowUpDown,
   ChevronRight,
-  RefreshCw,
   RotateCcw,
   Search,
   Undo2,
@@ -40,6 +40,9 @@ function formatMovesLine(moves: readonly string[]) {
     .map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${san}` : san))
     .join(' ');
 }
+
+const START_FEN =
+  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 type OpeningStep = {
   san: string;
@@ -139,6 +142,8 @@ export function useOpeningsExplorer(
       });
     }
     setSteps(next);
+    const last = next.at(-1);
+    if (last) boardSounds?.playMove?.(last.san, last.fen, false);
   }
 
   function stepBack() {
@@ -155,7 +160,11 @@ export function useOpeningsExplorer(
       probe.move(step.san);
     }
     const title = opening ? `${opening.eco} ${opening.name}` : 'Opening Study';
-    return `[Event "${title}"]\n[White "White"]\n[Black "Black"]\n[Result "*"]\n\n${probe.pgn() || '*'}`;
+    probe.setHeader('Event', title);
+    probe.setHeader('White', 'White');
+    probe.setHeader('Black', 'Black');
+    probe.setHeader('Result', '*');
+    return probe.pgn();
   }
 
   return {
@@ -186,7 +195,7 @@ export function OpeningsPanel({
 }: {
   state: OpeningsExplorerState;
   variant?: 'desktop' | 'mobile';
-  onExploreLine: (pgn: string, ply: number) => void;
+  onExploreLine: (pgn: string, ply: number, flipped?: boolean) => void;
 }) {
   const [query, setQuery] = useState('');
   const [family, setFamily] = useState<'all' | OpeningDirectoryEntry['family']>('all');
@@ -230,7 +239,7 @@ export function OpeningsPanel({
           onClick={() => state.setFlipped(!state.flipped)}
           aria-label="Flip board"
         >
-          <RefreshCw size={15} aria-hidden="true" />
+          <ArrowUpDown size={15} aria-hidden="true" />
           Flip
         </button>
         <button
@@ -267,7 +276,9 @@ export function OpeningsPanel({
             parentFen={
               state.steps.length >= 2
                 ? state.steps[state.steps.length - 2].fen
-                : undefined
+                : state.steps.length === 1
+                  ? START_FEN
+                  : undefined
             }
             badge={null}
             selected={state.selected}
@@ -328,7 +339,7 @@ export function OpeningsPanel({
             <h3>Openings directory</h3>
             <span>{filteredOpenings.length}</span>
           </div>
-          <div className="oc-openings-search">
+          <label className="oc-openings-search">
             <Search size={15} aria-hidden="true" />
             <input
               type="search"
@@ -337,7 +348,7 @@ export function OpeningsPanel({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-          </div>
+          </label>
           <div className="oc-openings-families" role="group" aria-label="Opening family">
             {(['all', '1. e4', '1. d4', 'Flank'] as const).map((item) => (
               <button
@@ -383,7 +394,9 @@ export function OpeningsPanel({
         <button
           type="button"
           className={variant === 'desktop' ? 'desktop-primary' : 'review-game'}
-          onClick={() => onExploreLine(state.toPgn(), state.steps.length)}
+          onClick={() =>
+            onExploreLine(state.toPgn(), state.steps.length, state.flipped)
+          }
         >
           Explore with Engine
         </button>
@@ -396,7 +409,7 @@ export function MobileOpeningsView({
   onExploreLine,
   boardSounds,
 }: {
-  onExploreLine: (pgn: string, ply: number) => void;
+  onExploreLine: (pgn: string, ply: number, flipped?: boolean) => void;
   boardSounds?: BoardSoundsControl & {
     playMove?: (san: string, fen: string, finished?: boolean) => void;
   };

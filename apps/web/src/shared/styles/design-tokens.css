@@ -55,6 +55,9 @@
   --board-last: #ecef6955;
   --board-premove: #f42a3273;
   --board-outline: #355923;
+  --board-selected: color-mix(in srgb, var(--board-dark) 36%, transparent);
+  --board-dest: color-mix(in srgb, var(--board-outline) 52%, transparent);
+  --board-dest-ring: color-mix(in srgb, var(--board-outline) 65%, transparent);
   --board-arrow: #e8912a;
   --space-2: 8px;
   --space-3: 12px;
@@ -148,10 +151,12 @@
 :root[data-board='blue'] {
   --board-dark: #7596ae;
   --board-light: #dee8ec;
+  --board-outline: #3f5f78;
 }
 :root[data-board='wood'] {
   --board-dark: #ae7959;
   --board-light: #f0d6b0;
+  --board-outline: #6e4730;
 }
 :root[data-coordinates='off'] :is(.guided-rank, .guided-file) {
   display: none;

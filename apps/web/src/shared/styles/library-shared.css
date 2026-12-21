@@ -101,12 +101,11 @@
   filter: drop-shadow(0 2px #0002);
 }
 .oc-sources button:first-child svg {
-  color: #97c559;
+  color: var(--action-top);
 }
 .oc-sources button:last-child svg {
-  stroke-width: 1.6;
-  fill: #77b4ea;
-  color: #d4edff;
+  stroke-width: 1.8;
+  color: var(--ink-muted);
 }
 
 .oc-game-group {
@@ -147,23 +146,22 @@
   color: var(--accent-ink);
   border-bottom: 1px solid var(--row-divider);
 }
-.desktop-history-menu-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: #0008;
-  display: grid;
-  place-items: center;
-}
-.desktop-history-menu {
+dialog.desktop-history-menu {
+  margin: auto;
+  padding: 0;
   width: min(340px, calc(100vw - 32px));
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-  display: grid;
   box-shadow: 0 18px 44px #0006;
+}
+dialog.desktop-history-menu::backdrop {
+  background: #0008;
+}
+.desktop-history-menu-inner {
+  display: grid;
 }
 .desktop-history-menu header {
   display: flex;
@@ -186,7 +184,7 @@
   font-weight: 800;
   padding: 4px 8px;
 }
-.desktop-history-menu > button {
+.desktop-history-menu-inner > button {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -200,13 +198,13 @@
   font-weight: 700;
   text-align: left;
 }
-.desktop-history-menu > button:last-child {
+.desktop-history-menu-inner > button:last-child {
   border-bottom: 0;
 }
-.desktop-history-menu > button:hover {
+.desktop-history-menu-inner > button:hover {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
-.desktop-history-menu > button.is-danger {
+.desktop-history-menu-inner > button.is-danger {
   color: var(--warning-ink);
 }
 
@@ -649,6 +647,7 @@
   font-size: 14px;
 }
 .oc-openings-mobile .oc-openings-search input[type='search'] {
+  min-height: 42px;
   font-size: 16px;
 }
 .library .oc-openings-search input[type='search']:focus,
@@ -811,6 +810,9 @@ button.play-mode {
 
 .oc-openings-mobile :is(.oc-openings-toolbar button, .oc-openings-move-row, .oc-openings-search, .oc-openings-families button) {
   min-height: var(--touch-target);
+}
+.oc-openings-mobile .oc-openings-families button {
+  min-width: var(--touch-target);
 }
 .oc-openings-mobile .oc-openings-families {
   flex-wrap: wrap;

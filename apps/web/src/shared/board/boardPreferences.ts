@@ -91,6 +91,17 @@ const SERVER_SNAPSHOT: BoardPreferencesState = {
   hints: true,
 };
 
+export function getScrollBehavior(): ScrollBehavior {
+  if (typeof window === 'undefined') return 'auto';
+  if (
+    document.documentElement.dataset.motion === 'off' ||
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return 'instant';
+  }
+  return 'smooth';
+}
+
 export function useBoardPreferences() {
   const prefs = useSyncExternalStore(
     subscribe,

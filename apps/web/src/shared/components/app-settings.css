@@ -56,6 +56,13 @@
   font-weight: 700;
 }
 
+@media (max-width: 680px) {
+  .oc-settings-row select {
+    min-height: var(--touch-target);
+    font-size: 16px;
+  }
+}
+
 .oc-settings-row > svg {
   flex-shrink: 0;
   color: var(--ink-muted);
@@ -286,8 +293,8 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   display: grid;
   place-items: center;

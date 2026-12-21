@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
+  ArrowUpDown,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -9,7 +10,6 @@ import {
   Flame,
   Lightbulb,
   List,
-  RefreshCw,
   RotateCcw,
   Settings,
   SkipForward,
@@ -21,6 +21,7 @@ import {
 import { PUZZLE_THEME_FILTERS, type PuzzleMode } from './puzzles';
 import type { PuzzlesControl, PuzzleStatus, StormFlash } from './usePuzzles';
 import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import { Piece } from '@/shared/board/Piece';
@@ -483,11 +484,11 @@ function PuzzleActionFooter({
 
   const activeRunButtons = isStorm
     ? [
-        { label: 'Flip', icon: <RefreshCw size={isMobile ? 20 : 16} aria-hidden="true" />, disabled: false, onClick: puzzles.flipBoard, primary: false },
+        { label: 'Flip', icon: <ArrowUpDown size={isMobile ? 20 : 16} aria-hidden="true" />, disabled: false, onClick: puzzles.flipBoard, primary: false },
         { label: 'End Storm', icon: isMobile ? <X size={20} aria-hidden="true" /> : null, disabled: false, onClick: endStorm, primary: false },
       ]
     : [
-        { label: 'Flip', icon: <RefreshCw size={isMobile ? 20 : 16} aria-hidden="true" />, disabled: false, onClick: puzzles.flipBoard, primary: false },
+        { label: 'Flip', icon: <ArrowUpDown size={isMobile ? 20 : 16} aria-hidden="true" />, disabled: false, onClick: puzzles.flipBoard, primary: false },
         {
           label: isMobile ? `Skip (${puzzles.streakSkipsLeft})` : `Skip (${puzzles.streakSkipsLeft} left)`,
           icon: <SkipForward size={isMobile ? 20 : 17} aria-hidden="true" />,
@@ -545,6 +546,14 @@ function PuzzleActionFooter({
               <button
                 type="button"
                 className="guided-tool"
+                onClick={() => puzzles.setView('browse')}
+              >
+                <List size={20} aria-hidden="true" />
+                <span>Browse</span>
+              </button>
+              <button
+                type="button"
+                className="guided-tool"
                 disabled={!puzzles.puzzle || puzzles.status === 'solution'}
                 onClick={puzzles.showSolution}
               >
@@ -592,10 +601,24 @@ function PuzzleActionFooter({
         <div className="puzzle-next-row">{renderRunButtons()}</div>
       )}
 
+      {!isStorm && !isStreak && !showMovesReview && (
+        <div className="puzzle-next-row">
+          <button
+            type="button"
+            className="desktop-secondary puzzle-flip-btn"
+            aria-label="Flip board"
+            onClick={puzzles.flipBoard}
+          >
+            <ArrowUpDown size={16} aria-hidden="true" />
+            <span>Flip</span>
+          </button>
+        </div>
+      )}
+
       {showMovesReview && (
         <div className="puzzle-next-row">
           <button type="button" className="desktop-secondary puzzle-flip-btn" aria-label="Flip board" onClick={puzzles.flipBoard}>
-            <RefreshCw size={16} aria-hidden="true" />
+            <ArrowUpDown size={16} aria-hidden="true" />
             <span>Flip</span>
           </button>
           {isStreak && !solutionDisabled && (
@@ -795,7 +818,7 @@ export function MobilePuzzles({
     if (!strip || !active) return;
     strip.scrollTo({
       left: active.offsetLeft - (strip.clientWidth - active.clientWidth) / 2,
-      behavior: 'smooth',
+      behavior: getScrollBehavior(),
     });
   }, [puzzles.viewCursor, puzzles.steps.length]);
 
@@ -923,7 +946,7 @@ export function MobilePuzzles({
             }}
           >
             <span>Flip board</span>
-            <RefreshCw size={16} aria-hidden="true" />
+            <ArrowUpDown size={16} aria-hidden="true" />
           </button>
         }
       />

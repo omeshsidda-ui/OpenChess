@@ -8,6 +8,7 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  Pause,
   Play,
   RotateCcw,
   Settings,
@@ -225,7 +226,19 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
 
   React.useEffect(() => {
     if (!playing) return;
-    if (!guided || p.coachingReplay || p.isRetrying) {
+    const stopIfHidden = () => {
+      if (document.hidden || document.querySelector('dialog[open]')) {
+        setPlaying(false);
+      }
+    };
+    if (
+      !guided ||
+      p.coachingReplay ||
+      p.isRetrying ||
+      p.importOpen ||
+      document.hidden ||
+      document.querySelector('dialog[open]')
+    ) {
       setPlaying(false);
       return;
     }
@@ -233,9 +246,27 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
       setPlaying(false);
       return;
     }
-    const timer = setTimeout(() => navigate(index + 1), 900);
-    return () => clearTimeout(timer);
-  }, [playing, guided, index, p.mainline, p.coachingReplay, p.isRetrying]);
+    document.addEventListener('visibilitychange', stopIfHidden);
+    const timer = setTimeout(() => {
+      if (document.hidden || document.querySelector('dialog[open]')) {
+        setPlaying(false);
+        return;
+      }
+      navigate(index + 1);
+    }, 900);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', stopIfHidden);
+    };
+  }, [
+    playing,
+    guided,
+    index,
+    p.mainline,
+    p.coachingReplay,
+    p.isRetrying,
+    p.importOpen,
+  ]);
 
   const attemptMove = (from: string, to: string) => {
     if (p.isReplaying || promotion) return false;
@@ -710,9 +741,9 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                   onClick={() => setPlaying(!playing)}
                 >
                   {playing ? (
-                    <span aria-hidden="true">Ⅱ</span>
+                    <Pause size={16} aria-hidden="true" />
                   ) : (
-                    <Play fill="currentColor" size={16} />
+                    <Play fill="currentColor" size={16} aria-hidden="true" />
                   )}
                 </button>
                 <button

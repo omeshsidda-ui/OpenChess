@@ -10,9 +10,9 @@ import {
 } from 'react';
 import {
   ArrowLeft,
+  ArrowUpDown,
   Flag,
   Lightbulb,
-  RefreshCw,
   Settings,
   Undo2,
 } from 'lucide-react';
@@ -324,28 +324,35 @@ export function DesktopPlayBots({
               aria-label="Game moves"
             >
               {playPairs.length ? (
-                playPairs.map((pair) => (
-                  <div className="move-pair" key={pair.number}>
-                    <span className="move-number">{pair.number}.</span>
-                    {pair.white && (
-                      <span className="move-row move-w">
-                        <strong>{pair.white.san}</strong>
-                      </span>
-                    )}
-                    {pair.black && (
-                      <span className="move-row move-b">
-                        <strong>{pair.black.san}</strong>
-                      </span>
-                    )}
-                  </div>
-                ))
+                playPairs.map((pair) => {
+                  const lastPly = botGame.moves.at(-1)?.ply;
+                  return (
+                    <div className="move-pair" key={pair.number}>
+                      <span className="move-number">{pair.number}.</span>
+                      {pair.white && (
+                        <span
+                          className={`move-row move-w${pair.white.ply === lastPly ? ' is-last' : ''}`}
+                        >
+                          <strong>{pair.white.san}</strong>
+                        </span>
+                      )}
+                      {pair.black && (
+                        <span
+                          className={`move-row move-b${pair.black.ply === lastPly ? ' is-last' : ''}`}
+                        >
+                          <strong>{pair.black.san}</strong>
+                        </span>
+                      )}
+                    </div>
+                  );
+                })
               ) : (
                 <p className="empty">Make your move on the board.</p>
               )}
             </div>
             <div className="desktop-play-actions">
               <button type="button" onClick={botGame.flipBoard}>
-                <RefreshCw size={17} aria-hidden="true" />
+                <ArrowUpDown size={17} aria-hidden="true" />
                 <span>Flip</span>
               </button>
               <button

@@ -34,7 +34,7 @@ export function DesktopOpeningsView({
   onRegisterFlip?: (flip: (() => void) | null) => void;
   onBack: () => void;
   onOpenSettings: () => void;
-  onExploreLine: (pgn: string, ply: number) => void;
+  onExploreLine: (pgn: string, ply: number, flipped?: boolean) => void;
 }) {
   const localOpenings = useOpeningsExplorer(boardSounds);
   const openings = externalOpenings ?? localOpenings;
@@ -66,7 +66,9 @@ export function DesktopOpeningsView({
               parentFen={
                 openings.steps.length >= 2
                   ? openings.steps[openings.steps.length - 2].fen
-                  : undefined
+                  : openings.steps.length === 1
+                    ? 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+                    : undefined
               }
               badge={null}
               selected={openings.selected}

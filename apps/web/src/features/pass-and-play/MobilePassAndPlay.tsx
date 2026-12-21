@@ -1,5 +1,5 @@
 import type { ImportedGame } from '@/shared/data';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Ellipsis, Settings } from 'lucide-react';
 import {
   BoardSoundsButton,
@@ -41,10 +41,15 @@ export default function MobilePassAndPlay({
   const [options, setOptions] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirm, setConfirm] = useState<PassConfirmation>();
+  const [modalDismissed, setModalDismissed] = useState(false);
   const showOptions = options && game.status === 'playing';
   const activeConfirm = game.status === 'playing' ? confirm : undefined;
   const top = game.flipped ? 'w' : 'b';
   const time = timePresets.find(({ id }) => game.settings.timeId === id);
+
+  useEffect(() => {
+    setModalDismissed(false);
+  }, [game.round, game.status === 'gameover']);
   function confirmAction(action: PassConfirmation) {
     setOptions(false);
     setConfirm(action);
@@ -75,15 +80,44 @@ export default function MobilePassAndPlay({
       <PassBoard key={game.round} game={game} mobile />
       <PassMoves game={game} mobile />
       <div className="guided-controls pass-actions">
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          disabled={game.status !== 'playing'}
-          onClick={() => setOptions(true)}
-        >
-          <Ellipsis size={20} aria-hidden="true" /> Options
-        </button>
-        <PassActions game={game} onConfirm={confirmAction} mobile />
+        {game.status === 'gameover' && modalDismissed ? (
+          <>
+            <button
+              type="button"
+              className="guided-secondary"
+              onClick={() => setModalDismissed(false)}
+            >
+              Result
+            </button>
+            <button
+              type="button"
+              className="guided-secondary"
+              onClick={() => game.rematch()}
+            >
+              Rematch
+            </button>
+            <button
+              type="button"
+              className="guided-primary"
+              disabled={!game.entry}
+              onClick={game.reviewFinishedGame}
+            >
+              Review Game
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              disabled={game.status !== 'playing'}
+              onClick={() => setOptions(true)}
+            >
+              <Ellipsis size={20} aria-hidden="true" /> Options
+            </button>
+            <PassActions game={game} onConfirm={confirmAction} mobile />
+          </>
+        )}
       </div>
       {showOptions && (
         <PassDialog
@@ -153,7 +187,14 @@ export default function MobilePassAndPlay({
         theme={theme}
         onThemeChange={onThemeChange}
       />
-      <PassOutcome game={game} onFinishedHistory={onFinishedHistory} onNew={onNew} mobile />
+      <PassOutcome
+        game={game}
+        dismissed={modalDismissed}
+        onDismiss={() => setModalDismissed(true)}
+        onFinishedHistory={onFinishedHistory}
+        onNew={onNew}
+        mobile
+      />
     </main>
   );
 }

@@ -9,10 +9,12 @@ import {
   Flame,
   History,
   List,
+  SlidersHorizontal,
   Target,
   Wind,
   X,
 } from 'lucide-react';
+import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { PUZZLE_TIERS } from './puzzles';
 import './puzzles.css';
 import type { PuzzlesControl } from './usePuzzles';
@@ -126,7 +128,7 @@ export function PuzzlePathView({
     if (node && scroller) {
       scroller.scrollTo({
         top: computePathScrollTop(scroller, node, variant),
-        behavior: 'smooth',
+        behavior: getScrollBehavior(),
       });
     }
   };
@@ -187,7 +189,7 @@ export function PuzzlePathView({
       id: 'themes',
       label: 'Puzzle Themes',
       tone: 'tone-themes',
-      icon: <BookOpen size={19} aria-hidden="true" />,
+      icon: <SlidersHorizontal size={19} aria-hidden="true" />,
       onClick: () => {
         setDrawerOpen(false);
         puzzles.setView('themes');
@@ -304,12 +306,14 @@ export function PuzzlePathView({
                 {nodes.map((node) => {
                   const isCurrent = node.lvl === level;
                   const isCompleted = node.lvl < level;
+                  const isLocked = node.lvl > level;
                   return (
                     <button
                       key={node.lvl}
                       ref={isCurrent ? activeNodeRef : undefined}
                       type="button"
-                      className={`puzzle-stone tier-${tier.id}${isCurrent ? ' current' : ''}${isCompleted ? ' completed' : ''}`}
+                      disabled={isLocked}
+                      className={`puzzle-stone tier-${tier.id}${isCurrent ? ' current' : ''}${isCompleted ? ' completed' : ''}${isLocked ? ' locked' : ''}`}
                       style={{
                         left: `calc(50% + ${node.x}px)`,
                         top: `${node.y}px`,
@@ -317,10 +321,14 @@ export function PuzzlePathView({
                       aria-label={
                         isCurrent
                           ? `Current level ${node.lvl}, ${tier.name} tier — Solve puzzle`
-                          : `Level ${node.lvl}`
+                          : isCompleted
+                            ? `Level ${node.lvl} (Completed)`
+                            : `Level ${node.lvl} (Locked)`
                       }
                       aria-current={isCurrent ? 'step' : undefined}
-                      onClick={() => void puzzles.launchMode('path')}
+                      onClick={() => {
+                        if (!isLocked) void puzzles.launchMode('path');
+                      }}
                     >
                       <IsometricTileSvg
                         tierId={tier.id}

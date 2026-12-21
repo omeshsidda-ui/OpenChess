@@ -1,7 +1,10 @@
+import type { ImportedGame } from '@/shared/data';
 import { onlineEntry } from './onlineEntry';
+import type { OnlineSeekConfig } from './MobilePlayOnline';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowUpDown,
   Check,
   ChevronDown,
   ChevronUp,
@@ -11,14 +14,12 @@ import {
   ExternalLink,
   Flag,
   Handshake,
-  RefreshCw,
   Settings,
   X,
 } from 'lucide-react';
-import {
-  LICHESS_SEEK_POOLS,
-  type LichessColorPreference,
-  type LichessSeekPoolPreset,
+import type {
+  LichessColorPreference,
+  LichessSeekPoolPreset,
 } from './lichess';
 import type { LichessPlayerSummary } from './useLichessGame';
 import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
@@ -401,6 +402,7 @@ function PlayOnlineLive({
   incomingDrawOffer,
   sentDrawOffer,
   canClaimVictory,
+  onFinishedHistory,
   onRequestResign,
 }: {
   game: LichessGameControl;
@@ -409,6 +411,7 @@ function PlayOnlineLive({
   incomingDrawOffer: boolean;
   sentDrawOffer: boolean;
   canClaimVictory: boolean;
+  onFinishedHistory?: (entry: ImportedGame) => void;
   onRequestResign: () => void;
 }) {
   const movesRef = useRef<HTMLDivElement>(null);
@@ -450,6 +453,15 @@ function PlayOnlineLive({
                 onClick={game.reviewFinishedGame}
               >
                 Review Game
+              </button>
+            )}
+            {game.savedGame && onFinishedHistory && (
+              <button
+                type="button"
+                className="desktop-secondary"
+                onClick={() => onFinishedHistory(game.savedGame!)}
+              >
+                View in Games
               </button>
             )}
             <div className="play-outcome-row">
@@ -575,7 +587,7 @@ function PlayOnlineLive({
 
       <div className="desktop-play-actions">
         <button type="button" onClick={game.flipBoard}>
-          <RefreshCw size={17} aria-hidden="true" />
+          <ArrowUpDown size={17} aria-hidden="true" />
           <span>Flip</span>
         </button>
         <button
@@ -615,28 +627,38 @@ function PlayOnlineLive({
 export function DesktopPlayOnlineView({
   account,
   game,
+  seekConfig,
+  onSeekConfigChange,
   boardSounds,
   reviewTitleRef,
   onBack,
+  onFinishedHistory,
   onOpenSettings,
   onPlayBots,
 }: {
   account: LichessAccountControl;
   game: LichessGameControl;
+  seekConfig: OnlineSeekConfig;
+  onSeekConfigChange: (next: OnlineSeekConfig) => void;
   boardSounds?: BoardSoundsControl;
   reviewTitleRef: React.RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
+  onFinishedHistory?: (entry: ImportedGame) => void;
   onOpenSettings: () => void;
   onPlayBots: () => void;
 }) {
-  const [selectedPool, setSelectedPool] = useState<LichessSeekPoolPreset>(
-    LICHESS_SEEK_POOLS[0],
-  );
-  const [subView, setSubView] = useState<'seek' | 'friend'>('seek');
-  const [rated, setRated] = useState(true);
-  const [colorPref, setColorPref] = useState<LichessColorPreference>('random');
+  const { pool: selectedPool, subView, rated, colorPref } = seekConfig;
+  const setSelectedPool = (pool: LichessSeekPoolPreset) =>
+    onSeekConfigChange({ ...seekConfig, pool });
+  const setSubView = (nextSubView: 'seek' | 'friend') =>
+    onSeekConfigChange({ ...seekConfig, subView: nextSubView });
+  const setRated = (nextRated: boolean) =>
+    onSeekConfigChange({ ...seekConfig, rated: nextRated });
+  const setColorPref = (nextColorPref: LichessColorPreference) =>
+    onSeekConfigChange({ ...seekConfig, colorPref: nextColorPref });
   const [modalDismissed, setModalDismissed] = useState(false);
   const [confirmResign, setConfirmResign] = useState(false);
+  const outcomeModalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setModalDismissed(false);
@@ -644,13 +666,17 @@ export function DesktopPlayOnlineView({
 
   useEffect(() => {
     if (game.status !== 'playing') setConfirmResign(false);
-    if (game.status === 'playing' || game.status === 'gameover') {
-      setSubView('seek');
+    if (
+      (game.status === 'playing' || game.status === 'gameover') &&
+      seekConfig.subView !== 'seek'
+    ) {
+      onSeekConfigChange({ ...seekConfig, subView: 'seek' });
     }
-  }, [game.status]);
+  }, [game.status, seekConfig, onSeekConfigChange]);
 
   useEffect(() => {
     if (game.status !== 'gameover' || !game.outcome || modalDismissed) return;
+    outcomeModalRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setModalDismissed(true);
     };
@@ -731,6 +757,8 @@ export function DesktopPlayOnlineView({
               }}
             >
               <div
+                ref={outcomeModalRef}
+                tabIndex={-1}
                 className="play-online-outcome-modal"
                 role="dialog"
                 aria-modal="true"
@@ -767,6 +795,15 @@ export function DesktopPlayOnlineView({
                       onClick={game.reviewFinishedGame}
                     >
                       <span>Review Game</span>
+                    </button>
+                  )}
+                  {game.savedGame && onFinishedHistory && (
+                    <button
+                      type="button"
+                      className="desktop-secondary"
+                      onClick={() => onFinishedHistory(game.savedGame!)}
+                    >
+                      View in Games
                     </button>
                   )}
                   <div className="play-online-modal-secondary">
@@ -861,6 +898,7 @@ export function DesktopPlayOnlineView({
             incomingDrawOffer={Boolean(vm.incomingDrawOffer)}
             sentDrawOffer={Boolean(vm.sentDrawOffer)}
             canClaimVictory={Boolean(vm.canClaimVictory)}
+            onFinishedHistory={onFinishedHistory}
             onRequestResign={() => setConfirmResign(true)}
           />
         ) : (

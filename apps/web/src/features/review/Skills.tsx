@@ -84,6 +84,8 @@ export function SkillsPanel({ progress }: { progress: SkillsProgress }) {
         <span>Earn skill points</span>
         <input
           type="checkbox"
+          role="switch"
+          className="oc-switch"
           checked={progress.enabled}
           onChange={progress.toggle}
         />

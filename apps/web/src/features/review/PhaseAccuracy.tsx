@@ -53,7 +53,7 @@ export function PhaseAccuracy({
           </p>
         </details>
       )}
-      {!rating && desktop && (
+      {!rating && (
         <details className="phase-accuracy game-rating">
           <summary>Game rating</summary>
           <p>
@@ -109,7 +109,7 @@ export function PhaseAccuracy({
           </p>
         </details>
       )}
-      {!showPhases && desktop && (
+      {!showPhases && (
         <details className="phase-accuracy">
           <summary>Accuracy by phase</summary>
           <p>A phase needs at least three scored decisions for one player.</p>

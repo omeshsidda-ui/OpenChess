@@ -12,6 +12,7 @@ import type { BotGameControl } from '@/shared/board/playBoardShared';
 import knight from '@/shared/assets/openchess-knight.webp';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import type { LichessAccountControl } from '@/features/play-online/LichessAccountUI';
+import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
 import type {
   PuzzleMode,
@@ -118,6 +119,8 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   onPassAndPlay: () => void;
   lichessAccount?: LichessAccountControl;
   lichessGame?: LichessGameControl;
+  onlineSeekConfig: OnlineSeekConfig;
+  onOnlineSeekConfigChange: (next: OnlineSeekConfig) => void;
   puzzles: PuzzlesControl;
   onHome: () => void;
   onPlayHub: () => void;
@@ -126,10 +129,11 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   onPuzzles: (options?: { view?: PuzzleView; mode?: PuzzleMode }) => void;
   onExplorePuzzlePosition: () => void;
   onHistory: () => void;
+  onStats: () => void;
   onFinishedHistory: (entry: ImportedGame) => void;
   onOpenings: () => void;
   onExploreMode: () => void;
-  onExploreOpeningLine: (pgn: string, ply: number) => void;
+  onExploreOpeningLine: (pgn: string, ply: number, flipped?: boolean) => void;
   onComingSoon: (id: ComingSoonFeatureId) => void;
   onReview: () => void;
   onBack: () => void;
@@ -178,6 +182,15 @@ export function DesktopShell(p: DesktopShellProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!openMenu) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenu(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [openMenu]);
+
   const openSettings = () => settings.current?.showModal();
   const dismissSettings = () => settings.current?.close();
 
@@ -188,6 +201,7 @@ export function DesktopShell(p: DesktopShellProps) {
         playBots ||
         playOnline ||
         historyScreen ||
+        statsScreen ||
         passAndPlay
       );
     }
@@ -241,6 +255,7 @@ export function DesktopShell(p: DesktopShellProps) {
     else if (itemId === 'play-online') p.onPlayOnline?.();
     else if (itemId === 'pass-and-play') p.onPassAndPlay();
     else if (itemId === 'history') p.onHistory();
+    else if (itemId === 'stats') p.onStats();
     else if (itemId === 'puzzles') p.onPuzzles({ view: 'path' });
     else if (itemId === 'daily-puzzle')
       p.onPuzzles({ view: 'solve', mode: 'daily' });
@@ -488,9 +503,12 @@ export function DesktopShell(p: DesktopShellProps) {
           <DesktopPlayOnlineView
             account={p.lichessAccount}
             game={p.lichessGame}
+            seekConfig={p.onlineSeekConfig}
+            onSeekConfigChange={p.onOnlineSeekConfigChange}
             boardSounds={p.boardSounds}
             reviewTitleRef={reviewTitle}
             onBack={p.onBack}
+            onFinishedHistory={p.onFinishedHistory}
             onOpenSettings={openSettings}
             onPlayBots={p.onPlayBots}
           />
