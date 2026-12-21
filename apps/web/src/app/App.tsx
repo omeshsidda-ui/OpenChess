@@ -31,6 +31,7 @@ import {
   useReviewController,
 } from '@/features/review/useReviewController';
 import { useDesktopFlow } from './useDesktopFlow';
+import { useDesktopPuzzles } from './useDesktopPuzzles';
 import { useMobileFlow } from './useMobileFlow';
 import { useMobilePuzzles } from './useMobilePuzzles';
 
@@ -140,6 +141,7 @@ export default function App() {
   });
   const puzzles = usePuzzles({ sounds });
   const mobilePuzzles = useMobilePuzzles(flow, puzzles);
+  const desktopPuzzles = useDesktopPuzzles(flow.mobile, desktop, puzzles);
   const mobileBot = flow.route.screen === 'play-live';
   const mobilePass = flow.route.screen === 'pass-and-play-live';
   const botLive = flow.mobile ? mobileBot : desktop.screen === 'play-bots';
@@ -283,15 +285,6 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    if (!flow.mobile && desktop.screen === 'puzzles') {
-      void puzzles.openPuzzles(
-        desktop.puzzleView ?? 'path',
-        desktop.puzzleMode,
-      );
-    }
-  }, [flow.mobile, desktop.screen, desktop.puzzleView, desktop.puzzleMode]);
-
-  useEffect(() => {
     const inPuzzles = flow.mobile
       ? flow.route.screen === 'puzzles'
       : desktop.screen === 'puzzles';
@@ -324,6 +317,7 @@ export default function App() {
     review.open(input.pgn, undefined, input.ply, 'resume', undefined, true, {
       ephemeral: true,
       flipped: puzzles.flipped,
+      returnScreen: 'puzzles',
     });
   };
   const resumeOnlineGame = (
@@ -419,7 +413,7 @@ export default function App() {
             passAndPlay={passAndPlay}
             lichessAccount={lichessAccount}
             lichessGame={lichessGame}
-            puzzles={puzzles}
+            puzzles={desktopPuzzles}
             onHome={() => desktop.visit('home')}
             onPlayHub={() => desktop.visit('play')}
             onPassAndPlay={() => openLocalSetup('pass-and-play')}
@@ -428,11 +422,16 @@ export default function App() {
             onPuzzles={openDesktopPuzzles}
             onExplorePuzzlePosition={explorePuzzlePosition}
             onHistory={() => desktop.visit('history')}
+            onStats={() => openStats()}
             onFinishedHistory={openFinishedHistory}
             onOpenings={() => desktop.visit('openings')}
             onExploreMode={() => review.startExplore(false)}
-            onExploreOpeningLine={(pgn, ply) =>
-              review.safeOpen(pgn, undefined, ply, 'resume', undefined, true)
+            onExploreOpeningLine={(pgn, ply, flipped) =>
+              review.safeOpen(pgn, undefined, ply, 'resume', undefined, true, {
+                ephemeral: true,
+                flipped,
+                returnScreen: 'openings',
+              })
             }
             onComingSoon={(comingSoon) =>
               desktop.visit('coming-soon', { comingSoon })
@@ -490,6 +489,7 @@ export default function App() {
                 onStats={openStats}
                 onPlayOnline={() => desktop.visit('play-online')}
                 onPlayBots={() => openLocalSetup('play-bots')}
+                onPassAndPlay={() => openLocalSetup('pass-and-play')}
                 onOpenings={() => desktop.visit('openings')}
                 onPuzzles={() => openDesktopPuzzles({ view: 'path' })}
                 onHistory={() => desktop.visit('history')}
@@ -638,8 +638,12 @@ export default function App() {
               flow.visit({ screen: 'coming-soon', comingSoon })
             }
             onExploreMode={() => review.startExplore(true)}
-            onExploreOpeningLine={(pgn, ply) =>
-              review.safeOpen(pgn, undefined, ply, 'resume', undefined, true)
+            onExploreOpeningLine={(pgn, ply, flipped) =>
+              review.safeOpen(pgn, undefined, ply, 'resume', undefined, true, {
+                ephemeral: true,
+                flipped,
+                returnScreen: 'openings',
+              })
             }
             onBack={() => flow.back('games')}
             resume={review.resume}

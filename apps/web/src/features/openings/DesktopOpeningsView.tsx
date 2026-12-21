@@ -34,7 +34,7 @@ export function DesktopOpeningsView({
   onRegisterFlip?: (flip: (() => void) | null) => void;
   onBack: () => void;
   onOpenSettings: () => void;
-  onExploreLine: (pgn: string, ply: number) => void;
+  onExploreLine: (pgn: string, ply: number, flipped?: boolean) => void;
 }) {
   const localOpenings = useOpeningsExplorer(boardSounds);
   const openings = externalOpenings ?? localOpenings;

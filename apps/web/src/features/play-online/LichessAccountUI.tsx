@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { StatsPerf } from './lichessStats';
 import {
   ChevronRight,
@@ -9,6 +10,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { LichessNowPlayingGame, LichessPerf } from './lichess';
+import { navigateToLichess } from './onlineEntry';
 import type { useLichessAccount } from './useLichessAccount';
 import { Piece } from '@/shared/board/Piece';
 import './lichess-online.css';
@@ -119,8 +121,19 @@ export function LichessSettingsPanel({
   account: LichessAccountControl;
   onDisconnect?: () => void;
 }) {
+  const [loginFailed, setLoginFailed] = useState(false);
+  const [startingLogin, setStartingLogin] = useState(false);
   const signedIn = account.status === 'signed_in' && account.profile !== null;
-  const authenticating = account.status === 'authenticating';
+  const authenticating = startingLogin || account.status === 'authenticating';
+
+  function connect() {
+    setLoginFailed(false);
+    setStartingLogin(true);
+    void account
+      .login({ navigate: navigateToLichess })
+      .catch(() => setLoginFailed(true))
+      .finally(() => setStartingLogin(false));
+  }
 
   return (
     <section
@@ -144,9 +157,9 @@ export function LichessSettingsPanel({
         )}
       </div>
 
-      {account.error && (
+      {(account.error || loginFailed) && (
         <p className="lichess-inline-error" role="alert">
-          {account.error}
+          {account.error ?? 'Could not start Lichess sign-in. Try again.'}
         </p>
       )}
 
@@ -160,7 +173,7 @@ export function LichessSettingsPanel({
             type="button"
             className="lichess-connect-btn"
             disabled={authenticating}
-            onClick={() => void account.login()}
+            onClick={connect}
           >
             {authenticating ? 'Connecting to Lichess…' : 'Connect Lichess'}
           </button>
@@ -398,8 +411,19 @@ export function MobileLichessSettingsGroup({
   account: LichessAccountControl;
   onDisconnect?: () => void;
 }) {
+  const [loginFailed, setLoginFailed] = useState(false);
+  const [startingLogin, setStartingLogin] = useState(false);
   const signedIn = account.status === 'signed_in' && account.profile !== null;
-  const authenticating = account.status === 'authenticating';
+  const authenticating = startingLogin || account.status === 'authenticating';
+
+  function connect() {
+    setLoginFailed(false);
+    setStartingLogin(true);
+    void account
+      .login({ navigate: navigateToLichess })
+      .catch(() => setLoginFailed(true))
+      .finally(() => setStartingLogin(false));
+  }
 
   return (
     <>
@@ -409,9 +433,9 @@ export function MobileLichessSettingsGroup({
         role="region"
         aria-labelledby="mobile-lichess-settings-heading"
       >
-        {account.error && (
+        {(account.error || loginFailed) && (
           <p className="lichess-inline-error mobile-lichess-error" role="alert">
-            {account.error}
+            {account.error ?? 'Could not start Lichess sign-in. Try again.'}
           </p>
         )}
 
@@ -430,7 +454,7 @@ export function MobileLichessSettingsGroup({
               type="button"
               className="pref mobile-lichess-connect-row"
               disabled={authenticating}
-              onClick={() => void account.login()}
+              onClick={connect}
             >
               <span>
                 {authenticating ? 'Connecting to Lichess…' : 'Connect Lichess'}

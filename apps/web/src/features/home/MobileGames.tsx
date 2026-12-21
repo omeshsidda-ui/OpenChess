@@ -12,6 +12,7 @@ import {
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  BarChart3,
   BookOpen,
   ChevronRight,
   Compass,
@@ -121,7 +122,7 @@ type Props = {
   onPage(page: LibraryPage): void;
   onComingSoon(feature: ComingSoonFeatureId): void;
   onExploreMode(): void;
-  onExploreOpeningLine(pgn: string, ply: number): void;
+  onExploreOpeningLine(pgn: string, ply: number, flipped?: boolean): void;
   onBack(): void;
   onOpen(game: ImportedGame): void;
   onDemo(): void;
@@ -350,7 +351,7 @@ export function MobileGames(p: Props) {
     if (target === page) return true;
     if (
       target === 'games' &&
-      (page === 'stats' || page === 'play' ||
+      (page === 'play' ||
         page === 'play-bots' ||
         page === 'play-online' ||
         page === 'pass-and-play')
@@ -358,17 +359,17 @@ export function MobileGames(p: Props) {
       return true;
     if (
       target === 'review' &&
-      page === 'coming-soon' &&
-      p.comingSoon === 'endgames'
+      (page === 'openings' ||
+        (page === 'coming-soon' && p.comingSoon === 'endgames'))
     )
       return true;
     if (
       target === 'more' &&
-      (page === 'settings' ||
+      (page === 'stats' ||
+        page === 'settings' ||
         page === 'board' ||
         page === 'usernames' ||
-        page === 'about' ||
-        page === 'openings')
+        page === 'about')
     )
       return true;
     return false;
@@ -668,7 +669,7 @@ export function MobileGames(p: Props) {
           <h2>Account &amp; Appearance</h2>
           <div className="ios-group">
             <button type="button" className="pref" onClick={() => p.onStats()}>
-              <History aria-hidden="true" />
+              <BarChart3 aria-hidden="true" />
               <span>Profile &amp; Stats</span>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>

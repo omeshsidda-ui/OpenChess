@@ -155,7 +155,11 @@ export function useOpeningsExplorer(
       probe.move(step.san);
     }
     const title = opening ? `${opening.eco} ${opening.name}` : 'Opening Study';
-    return `[Event "${title}"]\n[White "White"]\n[Black "Black"]\n[Result "*"]\n\n${probe.pgn() || '*'}`;
+    probe.setHeader('Event', title);
+    probe.setHeader('White', 'White');
+    probe.setHeader('Black', 'Black');
+    probe.setHeader('Result', '*');
+    return probe.pgn();
   }
 
   return {
@@ -186,7 +190,7 @@ export function OpeningsPanel({
 }: {
   state: OpeningsExplorerState;
   variant?: 'desktop' | 'mobile';
-  onExploreLine: (pgn: string, ply: number) => void;
+  onExploreLine: (pgn: string, ply: number, flipped?: boolean) => void;
 }) {
   const [query, setQuery] = useState('');
   const [family, setFamily] = useState<'all' | OpeningDirectoryEntry['family']>('all');
@@ -383,7 +387,9 @@ export function OpeningsPanel({
         <button
           type="button"
           className={variant === 'desktop' ? 'desktop-primary' : 'review-game'}
-          onClick={() => onExploreLine(state.toPgn(), state.steps.length)}
+          onClick={() =>
+            onExploreLine(state.toPgn(), state.steps.length, state.flipped)
+          }
         >
           Explore with Engine
         </button>
@@ -396,7 +402,7 @@ export function MobileOpeningsView({
   onExploreLine,
   boardSounds,
 }: {
-  onExploreLine: (pgn: string, ply: number) => void;
+  onExploreLine: (pgn: string, ply: number, flipped?: boolean) => void;
   boardSounds?: BoardSoundsControl & {
     playMove?: (san: string, fen: string, finished?: boolean) => void;
   };

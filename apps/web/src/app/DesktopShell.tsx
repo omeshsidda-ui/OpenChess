@@ -126,10 +126,11 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   onPuzzles: (options?: { view?: PuzzleView; mode?: PuzzleMode }) => void;
   onExplorePuzzlePosition: () => void;
   onHistory: () => void;
+  onStats: () => void;
   onFinishedHistory: (entry: ImportedGame) => void;
   onOpenings: () => void;
   onExploreMode: () => void;
-  onExploreOpeningLine: (pgn: string, ply: number) => void;
+  onExploreOpeningLine: (pgn: string, ply: number, flipped?: boolean) => void;
   onComingSoon: (id: ComingSoonFeatureId) => void;
   onReview: () => void;
   onBack: () => void;
@@ -197,6 +198,7 @@ export function DesktopShell(p: DesktopShellProps) {
         playBots ||
         playOnline ||
         historyScreen ||
+        statsScreen ||
         passAndPlay
       );
     }
@@ -250,6 +252,7 @@ export function DesktopShell(p: DesktopShellProps) {
     else if (itemId === 'play-online') p.onPlayOnline?.();
     else if (itemId === 'pass-and-play') p.onPassAndPlay();
     else if (itemId === 'history') p.onHistory();
+    else if (itemId === 'stats') p.onStats();
     else if (itemId === 'puzzles') p.onPuzzles({ view: 'path' });
     else if (itemId === 'daily-puzzle')
       p.onPuzzles({ view: 'solve', mode: 'daily' });

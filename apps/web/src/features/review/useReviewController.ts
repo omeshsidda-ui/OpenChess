@@ -134,7 +134,11 @@ export function useReviewController({
   const [isImportOpen, setImportOpen] = useState(false);
   const [retry, setRetry] = useState<Retry>();
   const [lineReplay, setLineReplay] = useState<
-    (LinePlayback & { fromPuzzle?: boolean }) | undefined
+    | (LinePlayback & {
+        fromPuzzle?: boolean;
+        returnScreen?: 'puzzles' | 'openings' | 'standalone';
+      })
+    | undefined
   >();
   const previousLine = useRef<LinePlayback>(undefined);
   const [flipped, setFlipped] = useState(false);
@@ -296,7 +300,11 @@ export function useReviewController({
     mode: 'open' | 'link' | 'resume' = 'open',
     shared?: SharedLine,
     exploreStart = false,
-    options?: { ephemeral?: boolean; flipped?: boolean },
+    options?: {
+      ephemeral?: boolean;
+      flipped?: boolean;
+      returnScreen?: 'puzzles' | 'openings';
+    },
   ) {
     const parsed = parseGame(pgn);
     const clearHash = mode !== 'link';
@@ -339,15 +347,20 @@ export function useReviewController({
               entry && playerColor(entry, entryProfile?.username) === 'black',
             )),
     );
+    const resolvedReturn =
+      options?.returnScreen ??
+      (Boolean(options?.ephemeral) &&
+      (flow.mobile
+        ? flow.route.screen === 'puzzles'
+        : desktop.screen === 'puzzles')
+        ? 'puzzles'
+        : undefined);
     setLineReplay(
       exploration
         ? {
             ...exploration,
-            fromPuzzle:
-              Boolean(options?.ephemeral) &&
-              (flow.mobile
-                ? flow.route.screen === 'puzzles'
-                : desktop.screen === 'puzzles'),
+            fromPuzzle: resolvedReturn === 'puzzles',
+            returnScreen: resolvedReturn,
           }
         : undefined,
     );
@@ -369,9 +382,22 @@ export function useReviewController({
         };
     }
     queueAnalysis(undefined);
-    if (flow.mobile && exploreStart && options?.ephemeral && flow.route.screen === 'puzzles') {
+    if (
+      flow.mobile &&
+      exploreStart &&
+      options?.ephemeral &&
+      flow.route.screen === 'puzzles'
+    ) {
       // Keep the solver route and its active puzzle. Back dismisses only the line.
       flow.visit({ ...flow.route, overlay: 'line' });
+    } else if (
+      flow.mobile &&
+      exploreStart &&
+      options?.ephemeral &&
+      options?.returnScreen === 'openings'
+    ) {
+      // Push a single exploration entry above Openings so Return lands directly back in Openings.
+      flow.visit({ screen: 'guided', overlay: 'line' });
     } else if (flow.mobile) {
       if (!clearHash) {
         // Consume the deep link once. Internal Back entries must not reimport it.
@@ -777,12 +803,28 @@ export function useReviewController({
 
   function closeCoachingLine() {
     sounds.stop();
-    const returnToDesktopPuzzle =
-      !flow.mobile && Boolean(lineReplay?.fromPuzzle);
+    const returnScreen = lineReplay?.returnScreen;
+    const returnToDesktop =
+      !flow.mobile && desktop.screen === 'guided' && returnScreen;
     if (lineReplay?.exploring) setNotice('');
     setLineReplay(undefined);
-    if (flow.mobile && flow.route.overlay === 'line') flow.back('guided');
-    else if (returnToDesktopPuzzle) desktop.back('puzzles');
+    if (flow.mobile && flow.route.overlay === 'line') {
+      flow.back(
+        returnScreen === 'openings'
+          ? 'openings'
+          : returnScreen === 'standalone'
+            ? 'review'
+            : 'guided',
+      );
+    } else if (returnToDesktop) {
+      desktop.back(
+        returnScreen === 'openings'
+          ? 'openings'
+          : returnScreen === 'puzzles'
+            ? 'puzzles'
+            : 'home',
+      );
+    }
   }
 
   async function share() {
@@ -1028,12 +1070,14 @@ export function useReviewController({
 
   const startExplore = (mobile: boolean) => {
     if (mobile) {
-      flow.visit({ screen: 'guided' });
       flow.visit({ screen: 'guided', overlay: 'line' });
     } else {
       desktop.visit('guided');
     }
-    setLineReplay(startExploration(tree, current.id));
+    setLineReplay({
+      ...startExploration(tree, current.id),
+      returnScreen: 'standalone',
+    });
     setNotice('');
   };
 
