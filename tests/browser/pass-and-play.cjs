@@ -70,6 +70,60 @@ async function withGame(browser, base, viewport, theme, task) {
   }
 }
 
+async function checkPieceUpdates(board, move, takeback) {
+  const watch = await board.evaluateHandle((element) => {
+    const mismatches = new Set();
+    // Check intermediate DOM commits as well as the settled board.
+    const observer = new MutationObserver(() => {
+      for (const square of element.querySelectorAll('[data-square]')) {
+        const [name, color, type] = square.querySelector('.square').ariaLabel.split(' ');
+        const expected = color ? color[0] + type.toUpperCase() : undefined;
+        const img = square.querySelector('img.piece');
+        const artwork = img?.dataset.pieceCode;
+        const validSrc = !img || img.getAttribute('src')?.startsWith('data:image/svg+xml');
+        if (artwork !== expected || !validSrc) mismatches.add(name);
+      }
+    });
+    observer.observe(element, { attributes: true, childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      return [...mismatches];
+    };
+  });
+  await move('e2', 'e4');
+  await move('d7', 'd5');
+  await move('e4', 'd5');
+  await board.getByRole('button', { name: 'd5 white p' }).waitFor();
+  await takeback.click();
+  await board.getByRole('button', { name: 'd5 black p' }).waitFor();
+  await takeback.click();
+  await takeback.click();
+  await board.getByRole('button', { name: 'e2 white p' }).waitFor();
+  assert.deepEqual(await watch.evaluate((stop) => stop()), [], 'piece artwork follows every position update');
+  await watch.dispose();
+  await board.page().waitForTimeout(350);
+  const settled = await board.evaluate((element) => {
+    const stuckSlides = element.querySelectorAll('.review-piece.sliding').length;
+    const broken = [];
+    for (const square of element.querySelectorAll('[data-square]')) {
+      const [name, color] = square.querySelector('.square').ariaLabel.split(' ');
+      if (!color) continue;
+      const img = square.querySelector('img.piece');
+      if (!img) {
+        broken.push({ name, reason: 'missing' });
+        continue;
+      }
+      const rect = img.getBoundingClientRect();
+      const style = getComputedStyle(img);
+      if (!img.complete || img.naturalWidth === 0 || rect.width <= 10 || rect.height <= 10 || style.opacity === '0' || style.visibility !== 'visible') {
+        broken.push({ name, reason: 'hidden', complete: img.complete, naturalWidth: img.naturalWidth, width: rect.width, height: rect.height, opacity: style.opacity, visibility: style.visibility });
+      }
+    }
+    return { stuckSlides, broken };
+  });
+  assert.deepEqual(settled, { stuckSlides: 0, broken: [] }, 'all pieces remain visible and no slide stays stuck');
+}
+
 async function checkPassDesktop(browser, base) {
   for (const theme of ['dark', 'light']) {
     await withGame(
@@ -92,6 +146,7 @@ async function checkPassDesktop(browser, base) {
         const frame = await board.boundingBox();
         await button('Start Game').click();
         await page.getByLabel('White clock').waitFor();
+        await checkPieceUpdates(board, move, button('Takeback'));
         await move('f2', 'f3');
         await move('e7', 'e5');
         await button('Takeback').click();
@@ -223,6 +278,8 @@ async function checkPassMobile(browser, base) {
           await fixed('auto-animated move and flip');
           await button('Takeback').tap();
           await fixed('takeback');
+          await checkPieceUpdates(board, move, button('Takeback'));
+          await fixed('piece visibility sequence');
           await button('Back').tap();
           await flipMode.selectOption('rotate-top');
           await button('Start Game').tap();

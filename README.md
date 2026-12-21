@@ -126,6 +126,6 @@ OpenChess is [GPL-3.0-only](LICENSE). Earlier contributions retain their [MIT no
 
 - **Engine** · [Stockfish.js 19.0.2 Lite, single-threaded](https://github.com/nmrugg/stockfish.js/tree/6ab3d63f7fe06d609b113f1caff2eac039542843) (GPLv3).
 - **Chess data** · [Lichess openings](apps/web/public/openings/CC0.txt) and [puzzles](https://database.lichess.org/#puzzles) (CC0).
-- **Art and sound** · [Spatial pieces](apps/web/public/pieces/spatial/LICENSE) by Maurizio Monge (MIT) and [Chess Puzzle Blitz SFX](apps/web/public/sounds/ATTRIBUTION.txt) by el_boss (CC0).
+- **Art and sound** · [Spatial pieces](apps/web/src/shared/assets/pieces/spatial/LICENSE) by Maurizio Monge (MIT) and [Chess Puzzle Blitz SFX](apps/web/public/sounds/ATTRIBUTION.txt) by el_boss (CC0).
 
 See [Third-Party Notices](THIRD_PARTY_NOTICES.md) for the complete credits. OpenChess is independent of Chess.com and Lichess.
