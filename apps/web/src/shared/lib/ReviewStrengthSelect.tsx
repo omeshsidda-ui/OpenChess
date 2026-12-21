@@ -1,10 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import {
   REVIEW_STRENGTH_OPTIONS,
   normalizeReviewStrength,
   readReviewStrength,
+  subscribeReviewStrength,
   writeReviewStrength,
-  type ReviewStrength,
 } from './reviewStrength';
 
 type ReviewStrengthSelectProps = {
@@ -17,12 +17,14 @@ export function ReviewStrengthSelect({
   className,
   icon,
 }: ReviewStrengthSelectProps) {
-  const [strength, setStrength] = useState<ReviewStrength>(() =>
-    readReviewStrength(),
+  const strength = useSyncExternalStore(
+    subscribeReviewStrength,
+    readReviewStrength,
+    () => 'quick' as const,
   );
 
   useEffect(() => {
-    const sync = () => setStrength(readReviewStrength());
+    const sync = () => writeReviewStrength(readReviewStrength());
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, []);
@@ -36,7 +38,6 @@ export function ReviewStrengthSelect({
         onChange={(event) => {
           const next = normalizeReviewStrength(event.target.value);
           writeReviewStrength(next);
-          setStrength(next);
         }}
       >
         {REVIEW_STRENGTH_OPTIONS.map((option) => (

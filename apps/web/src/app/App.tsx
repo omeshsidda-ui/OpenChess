@@ -542,6 +542,8 @@ export default function App() {
           <MobilePassAndPlay
             game={passAndPlay}
             boardSounds={sounds}
+            theme={theme}
+            onThemeChange={review.workspaceProps.onThemeChange}
             onBack={() => flow.back('pass-and-play')}
             onNew={() => newMobileMatch('pass-and-play')}
             onFinishedHistory={openFinishedHistory}
@@ -551,6 +553,7 @@ export default function App() {
             botGame={botGame}
             boardSounds={sounds}
             theme={theme}
+            onThemeChange={review.workspaceProps.onThemeChange}
             onBack={() => flow.back('play-bots')}
             onNew={() => newMobileMatch('play-bots')}
             onFinishedHistory={openFinishedHistory}
@@ -562,6 +565,7 @@ export default function App() {
             config={onlineSeekConfig}
             boardSounds={sounds}
             theme={theme}
+            onThemeChange={review.workspaceProps.onThemeChange}
             onBack={() => flow.back('play-online')}
           />
         ) : flow.route.screen === 'puzzles' && !(puzzleLine && review.hasLineReplay) ? (
@@ -570,6 +574,7 @@ export default function App() {
               puzzles={mobilePuzzles}
               boardSounds={sounds}
               theme={theme}
+              onThemeChange={review.workspaceProps.onThemeChange}
               onBack={() => flow.back('puzzles')}
               onExplorePosition={explorePuzzlePosition}
             />

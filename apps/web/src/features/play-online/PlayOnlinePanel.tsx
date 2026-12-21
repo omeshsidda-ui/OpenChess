@@ -42,6 +42,7 @@ import {
 } from './playOnlineShared';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import '@/features/bots/play-bots.css';
 import './lichess-online.css';
 
@@ -87,6 +88,8 @@ function PlayOnlineSetup({
   onSubViewChange,
   selectedPool,
   onSelectPool,
+  rated,
+  onRatedChange,
   colorPref,
   onColorPref,
   onPlayBots,
@@ -97,13 +100,15 @@ function PlayOnlineSetup({
   onSubViewChange: (view: 'seek' | 'friend') => void;
   selectedPool: LichessSeekPoolPreset;
   onSelectPool: (pool: LichessSeekPoolPreset) => void;
+  rated: boolean;
+  onRatedChange: (next: boolean) => void;
   colorPref: LichessColorPreference;
   onColorPref: (color: LichessColorPreference) => void;
   onPlayBots?: () => void;
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [rated, setRated] = useState(true);
   const { copiedUrl, copyLink } = useCopyLink(game.status === 'challenging');
+  const effectiveSide = rated ? 'random' : colorPref;
 
   if (onlineEntry(account.status, !!account.profile).gate) {
     return (
@@ -124,9 +129,9 @@ function PlayOnlineSetup({
           <h2>Searching for opponent…</h2>
           <p>
             {selectedPool.label} · {rated ? 'Rated' : 'Casual'} ·{' '}
-            {colorPref === 'random'
+            {effectiveSide === 'random'
               ? 'Random side'
-              : colorPref === 'white'
+              : effectiveSide === 'white'
                 ? 'White'
                 : 'Black'}
           </p>
@@ -211,7 +216,9 @@ function PlayOnlineSetup({
             <span className="play-online-tc-trigger-spacer" aria-hidden="true" />
             <span className="play-online-tc-trigger-left">
               <Clock size={17} aria-hidden="true" />
-              <span>{selectedPool.label}</span>
+              <span>
+                {selectedPool.label} · {rated ? 'Rated' : 'Casual'}
+              </span>
             </span>
             <span className="play-online-tc-chevron" aria-hidden="true">
               {pickerOpen ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
@@ -295,7 +302,7 @@ function PlayOnlineSetup({
                     type="button"
                     className={`play-pill${rated ? ' selected' : ''}`}
                     aria-pressed={rated}
-                    onClick={() => setRated(true)}
+                    onClick={() => onRatedChange(true)}
                   >
                     Rated
                   </button>
@@ -303,7 +310,7 @@ function PlayOnlineSetup({
                     type="button"
                     className={`play-pill${!rated ? ' selected' : ''}`}
                     aria-pressed={!rated}
-                    onClick={() => setRated(false)}
+                    onClick={() => onRatedChange(false)}
                   >
                     Casual
                   </button>
@@ -311,7 +318,9 @@ function PlayOnlineSetup({
               </div>
 
               <div className="play-online-pool-group">
-                <span className="play-online-pool-label">Side</span>
+                <span className="play-online-pool-label">
+                  {rated ? 'Side (random for rated)' : 'Side'}
+                </span>
                 <div className="play-pill-grid play-side-grid">
                   {(
                     [
@@ -323,8 +332,9 @@ function PlayOnlineSetup({
                     <button
                       key={value}
                       type="button"
-                      className={`play-pill play-side-pill${colorPref === value ? ' selected' : ''}`}
-                      aria-pressed={colorPref === value}
+                      disabled={rated && value !== 'random'}
+                      className={`play-pill play-side-pill${effectiveSide === value ? ' selected' : ''}`}
+                      aria-pressed={effectiveSide === value}
                       onClick={() => onColorPref(value)}
                     >
                       {value === 'random' ? (
@@ -391,6 +401,7 @@ function PlayOnlineLive({
   incomingDrawOffer,
   sentDrawOffer,
   canClaimVictory,
+  onRequestResign,
 }: {
   game: LichessGameControl;
   modalDismissed: boolean;
@@ -398,6 +409,7 @@ function PlayOnlineLive({
   incomingDrawOffer: boolean;
   sentDrawOffer: boolean;
   canClaimVictory: boolean;
+  onRequestResign: () => void;
 }) {
   const movesRef = useRef<HTMLDivElement>(null);
 
@@ -570,6 +582,7 @@ function PlayOnlineLive({
           type="button"
           disabled={
             game.status !== 'playing' ||
+            !game.canResign ||
             game.drawOffer?.by === game.playerColor
           }
           onClick={() => void game.offerDraw()}
@@ -589,7 +602,7 @@ function PlayOnlineLive({
           type="button"
           className="danger"
           disabled={game.status !== 'playing' || !game.canResign}
-          onClick={() => void game.resign()}
+          onClick={onRequestResign}
         >
           <Flag size={17} aria-hidden="true" />
           <span>Resign</span>
@@ -620,24 +633,37 @@ export function DesktopPlayOnlineView({
     LICHESS_SEEK_POOLS[0],
   );
   const [subView, setSubView] = useState<'seek' | 'friend'>('seek');
+  const [rated, setRated] = useState(true);
   const [colorPref, setColorPref] = useState<LichessColorPreference>('random');
   const [modalDismissed, setModalDismissed] = useState(false);
+  const [confirmResign, setConfirmResign] = useState(false);
 
   useEffect(() => {
     setModalDismissed(false);
   }, [game.gameId, game.status === 'gameover']);
 
   useEffect(() => {
+    if (game.status !== 'playing') setConfirmResign(false);
     if (game.status === 'playing' || game.status === 'gameover') {
       setSubView('seek');
     }
   }, [game.status]);
+
+  useEffect(() => {
+    if (game.status !== 'gameover' || !game.outcome || modalDismissed) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setModalDismissed(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [game.outcome, game.status, modalDismissed]);
 
   const vm = useOnlinePlayViewModel({
     account,
     game,
     pool: selectedPool,
     colorPref,
+    rated,
   });
 
   return (
@@ -696,10 +722,18 @@ export function DesktopPlayOnlineView({
           </div>
 
           {game.status === 'gameover' && game.outcome && !modalDismissed && (
-            <div className="play-online-modal-backdrop">
+            <div
+              className="play-online-modal-backdrop"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                  setModalDismissed(true);
+                }
+              }}
+            >
               <div
                 className="play-online-outcome-modal"
                 role="dialog"
+                aria-modal="true"
                 aria-labelledby="play-online-outcome-title"
               >
                 <button
@@ -827,6 +861,7 @@ export function DesktopPlayOnlineView({
             incomingDrawOffer={Boolean(vm.incomingDrawOffer)}
             sentDrawOffer={Boolean(vm.sentDrawOffer)}
             canClaimVictory={Boolean(vm.canClaimVictory)}
+            onRequestResign={() => setConfirmResign(true)}
           />
         ) : (
           <PlayOnlineSetup
@@ -836,12 +871,26 @@ export function DesktopPlayOnlineView({
             onSubViewChange={setSubView}
             selectedPool={selectedPool}
             onSelectPool={setSelectedPool}
+            rated={rated}
+            onRatedChange={setRated}
             colorPref={colorPref}
             onColorPref={setColorPref}
             onPlayBots={onPlayBots}
           />
         )}
       </section>
+      <ConfirmActionDialog
+        open={confirmResign && game.status === 'playing'}
+        title="Resign game?"
+        message={`Resign your online match against ${vm.opponentName}?`}
+        confirmLabel="Confirm Resign"
+        danger
+        onConfirm={() => {
+          setConfirmResign(false);
+          void game.resign();
+        }}
+        onCancel={() => setConfirmResign(false)}
+      />
     </main>
   );
 }

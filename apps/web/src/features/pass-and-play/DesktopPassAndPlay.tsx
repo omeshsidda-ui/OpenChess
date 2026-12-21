@@ -1,10 +1,11 @@
 import type { ImportedGame } from '@/shared/data';
 import { useState, type RefObject } from 'react';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { ArrowLeft, Plus, Settings } from 'lucide-react';
 import {
   BoardSoundsButton,
   type BoardSoundsControl,
 } from '@/shared/board/BoardSoundsButton';
+import { flipModes, timePresets } from './passAndPlay';
 import { PassAndPlaySetup } from './PassAndPlaySetup';
 import {
   PassActions,
@@ -35,8 +36,9 @@ export default function DesktopPassAndPlay({
   onOpenSettings: () => void;
 }) {
   const [confirm, setConfirm] = useState<PassConfirmation>();
-  if (confirm && game.status !== 'playing') setConfirm(undefined);
+  const activeConfirm = game.status === 'playing' ? confirm : undefined;
   const top = game.flipped ? 'w' : 'b';
+  const time = timePresets.find(({ id }) => game.settings.timeId === id);
   return (
     <main className="desktop-workspace play-workspace pass-desktop">
       <section className="board-column" aria-label="Chess board">
@@ -51,26 +53,29 @@ export default function DesktopPassAndPlay({
         aria-labelledby="desktop-pass-title"
       >
         <header className="desktop-review-header">
-          <button aria-label="Back" onClick={onBack}>
-            <ArrowLeft size={19} />
+          <button type="button" aria-label="Back" onClick={onBack}>
+            <ArrowLeft size={19} aria-hidden="true" />
           </button>
           <h1 id="desktop-pass-title" tabIndex={-1} ref={reviewTitleRef}>
             Pass &amp; Play
           </h1>
           {boardSounds && <BoardSoundsButton sounds={boardSounds} />}
-          <button aria-label="Play settings" onClick={onOpenSettings}>
-            <Settings size={18} />
+          <button type="button" aria-label="Play settings" onClick={onOpenSettings}>
+            <Settings size={18} aria-hidden="true" />
           </button>
         </header>
         {game.status === 'setup' ? (
           <PassAndPlaySetup game={game} variant="desktop" />
         ) : (
           <div className="desktop-play-live">
+            <div className="pass-meta">
+              {time?.label} · {flipModes[game.settings.flipMode]}
+            </div>
             <PassMoves game={game} />
-            {confirm && game.status === 'playing' && (
+            {activeConfirm && (
               <PassConfirm
                 game={game}
-                action={confirm}
+                action={activeConfirm}
                 inline
                 onClose={() => setConfirm(undefined)}
                 onNew={game.leavePlay}
@@ -79,6 +84,9 @@ export default function DesktopPassAndPlay({
             {game.status === 'playing' && (
               <div className="desktop-play-actions pass-actions">
                 <PassActions game={game} onConfirm={setConfirm} />
+                <button type="button" onClick={() => setConfirm('new')}>
+                  <Plus size={17} aria-hidden="true" /> New
+                </button>
               </div>
             )}
           </div>

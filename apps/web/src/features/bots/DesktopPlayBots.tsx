@@ -23,6 +23,8 @@ import {
 import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
+import { START_FEN } from '@/shared/board/playGameShared';
 import {
   BotClock,
   pairBotMoves,
@@ -58,7 +60,12 @@ export function DesktopPlayBots({
   onOpenSettings,
 }: DesktopPlayBotsProps) {
   const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
+  const [confirmResign, setConfirmResign] = useState(false);
   const playMovesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (botGame.status !== 'playing') setConfirmResign(false);
+  }, [botGame.status]);
 
   useEffect(() => {
     if (botGame.status !== 'setup') {
@@ -72,8 +79,12 @@ export function DesktopPlayBots({
   }, [botGame.moves.length]);
 
   const premove = usePremovePreference();
+  const previewFen =
+    botGame.status === 'setup' && botGame.botId !== botGame.activeBot.id
+      ? START_FEN
+      : botGame.fen;
   const playBoard = usePlayBoardInteraction(
-    botGame.fen,
+    previewFen,
     botGame.status !== 'playing' || botGame.turn !== botGame.playerColor,
     botGame.playPlayerMove,
     {
@@ -108,7 +119,9 @@ export function DesktopPlayBots({
   const lastPlayParentFen =
     botGame.moves.length >= 2
       ? botGame.moves[botGame.moves.length - 2].fen
-      : undefined;
+      : botGame.moves.length === 1
+        ? START_FEN
+        : undefined;
 
   const entry = botGame.savedGame;
   return (
@@ -281,7 +294,7 @@ export function DesktopPlayBots({
                       className="desktop-secondary"
                       onClick={botGame.leavePlay}
                     >
-                      New Bot
+                      Change Bot
                     </button>
                   </div>
                 </div>
@@ -358,7 +371,7 @@ export function DesktopPlayBots({
                 type="button"
                 className="danger"
                 disabled={botGame.status !== 'playing'}
-                onClick={botGame.resign}
+                onClick={() => setConfirmResign(true)}
               >
                 <Flag size={17} aria-hidden="true" />
                 <span>Resign</span>
@@ -367,6 +380,18 @@ export function DesktopPlayBots({
           </div>
         )}
       </section>
+      <ConfirmActionDialog
+        open={confirmResign && botGame.status === 'playing'}
+        title="Resign game?"
+        message={`Resign your match against ${botGame.activeBot.name}?`}
+        confirmLabel="Confirm Resign"
+        danger
+        onConfirm={() => {
+          setConfirmResign(false);
+          botGame.resign();
+        }}
+        onCancel={() => setConfirmResign(false)}
+      />
     </main>
   );
 }

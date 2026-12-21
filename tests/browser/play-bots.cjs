@@ -152,6 +152,7 @@ async function playDesktop(browser, base) {
       { timeout: 15000 },
     );
     await button('Resign').click();
+    await button('Confirm Resign').click();
     await page.locator('.play-outcome-card').waitFor();
     await button('View in Games').click();
     await page.getByRole('heading', { name: 'Game History' }).waitFor();
@@ -302,6 +303,7 @@ async function playMobile(browser, base) {
       { timeout: 15000 },
     );
     await button('Resign').tap();
+    await button('Confirm Resign').tap();
     await page.locator('.mobile-play-modal[open]').waitFor();
     await checkFixed('game over modal open');
 

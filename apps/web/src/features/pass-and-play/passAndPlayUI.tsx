@@ -63,7 +63,7 @@ export function PassPlayer({
       {active && <span className="pass-turn" aria-label="To move" />}
       {ms !== undefined && (
         <span
-          className="pass-clock"
+          className={`pass-clock${ms <= 20_000 ? ' low' : ''}`}
           aria-label={`${side === 'w' ? 'White' : 'Black'} clock`}
         >
           {formatClockMs(ms)}
@@ -182,13 +182,22 @@ export function PassActions({
         </button>
       )}
       {(!mobile || !game.settings.hints) && (
-        <button type="button" onClick={() => onConfirm('draw')}>
-          <Handshake size={17} /> Draw
+        <button
+          type="button"
+          disabled={game.status !== 'playing'}
+          onClick={() => onConfirm('draw')}
+        >
+          <Handshake size={17} aria-hidden="true" /> Draw
         </button>
       )}
       {!mobile && (
-        <button type="button" onClick={() => onConfirm('resign')}>
-          <Flag size={17} /> Resign
+        <button
+          type="button"
+          className="danger"
+          disabled={game.status !== 'playing'}
+          onClick={() => onConfirm('resign')}
+        >
+          <Flag size={17} aria-hidden="true" /> Resign
         </button>
       )}
     </>
@@ -295,17 +304,24 @@ export function PassOutcome({
       </p>
       {mobile && (
         <div className="pass-mini" aria-hidden="true">
-          {new Chess(game.fen)
-            .board()
-            .flat()
-            .map((piece, index) => (
-              <span
-                key={index}
-                data-dark={(Math.floor(index / 8) + (index % 8)) % 2 === 1}
-              >
-                {piece && <Piece color={piece.color} type={piece.type} />}
-              </span>
-            ))}
+          {(() => {
+            try {
+              const rows = new Chess(game.fen).board();
+              const ordered = game.flipped
+                ? rows.slice().reverse().map((row) => row.slice().reverse())
+                : rows;
+              return ordered.flat().map((piece, index) => (
+                <span
+                  key={index}
+                  data-dark={(Math.floor(index / 8) + (index % 8)) % 2 === 1}
+                >
+                  {piece && <Piece color={piece.color} type={piece.type} />}
+                </span>
+              ));
+            } catch {
+              return null;
+            }
+          })()}
         </div>
       )}
       <p>

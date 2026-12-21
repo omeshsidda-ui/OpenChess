@@ -11,6 +11,7 @@ import type { LichessPlayerSummary, useLichessGame } from './useLichessGame';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
+import { START_FEN } from '@/shared/board/playGameShared';
 import { usePremovePreference } from '@/shared/board/premove';
 
 export type LichessGameControl = ReturnType<typeof useLichessGame>;
@@ -97,11 +98,13 @@ export function useOnlinePlayViewModel({
   game,
   pool,
   colorPref,
+  rated = true,
 }: {
   account: LichessAccountControl;
   game: LichessGameControl;
   pool: LichessSeekPoolPreset;
   colorPref: LichessColorPreference;
+  rated?: boolean;
 }) {
   const inMatch = game.status === 'playing' || game.status === 'gameover';
   const premove = usePremovePreference();
@@ -122,12 +125,12 @@ export function useOnlinePlayViewModel({
           game.status === 'playing' &&
           game.turn === game.playerColor &&
           !game.pendingMoveUci,
-        resetKey: `${game.gameId ?? 'none'}:${game.status}:${game.error ?? ''}`,
+        resetKey: `${game.gameId ?? 'none'}:${game.status}`,
       },
     },
   );
 
-  const flipped = inMatch ? game.flipped : colorPref === 'black';
+  const flipped = inMatch ? game.flipped : !rated && colorPref === 'black';
   const topColor: 'w' | 'b' = flipped ? 'w' : 'b';
   const bottomColor: 'w' | 'b' = flipped ? 'b' : 'w';
   const previewMs = pool.timeMinutes * 60_000;
@@ -209,7 +212,9 @@ export function useOnlinePlayViewModel({
     lastParentFen:
       game.moves.length >= 2
         ? game.moves[game.moves.length - 2].fen
-        : undefined,
+        : game.moves.length === 1
+          ? START_FEN
+          : undefined,
   };
 }
 
@@ -292,9 +297,16 @@ export function OnlineIncomingBanners({
   game: LichessGameControl;
   onEnterLive?: () => void;
 }) {
+  const localActive =
+    !account.activeGame && game.status === 'playing' && Boolean(game.gameId);
+  const localOpponent =
+    game.playerColor === 'w'
+      ? game.blackPlayer?.name ?? 'Opponent'
+      : game.whitePlayer?.name ?? 'Opponent';
+
   return (
     <>
-      {account.activeGame && (
+      {account.activeGame ? (
         <div className="play-online-incoming-card">
           <div className="play-online-incoming-copy">
             <strong>
@@ -320,6 +332,27 @@ export function OnlineIncomingBanners({
             </button>
           </div>
         </div>
+      ) : (
+        localActive && (
+          <div className="play-online-incoming-card">
+            <div className="play-online-incoming-copy">
+              <strong>Active game vs {localOpponent}</strong>
+              <small>
+                {game.turn === game.playerColor ? 'Your turn' : 'Opponent turn'}
+                {game.speed ? ` · ${game.speed}` : ''}
+              </small>
+            </div>
+            <div className="play-online-incoming-actions">
+              <button
+                type="button"
+                className="accept"
+                onClick={() => onEnterLive?.()}
+              >
+                Resume
+              </button>
+            </div>
+          </div>
+        )
       )}
 
       {game.incomingChallenges.length > 0 && (

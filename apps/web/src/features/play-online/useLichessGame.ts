@@ -400,6 +400,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
   let currentInitialFen = START_FEN;
   let hasClock = false;
   let playedStartSoundForGame: string | null = null;
+  let initializedOrientationForGame: string | null = null;
   let finalizedGameId: string | null = null;
   let preferredColorHint: 'w' | 'b' | null = null;
   let gameCreatedAtMs: number | null = null;
@@ -715,6 +716,15 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       }
     }
 
+    const shouldInitOrientation =
+      context.isFullEvent && initializedOrientationForGame !== context.gameId;
+    if (shouldInitOrientation) {
+      initializedOrientationForGame = context.gameId;
+    }
+    const nextFlipped = shouldInitOrientation
+      ? context.playerColor === 'b'
+      : state.flipped;
+
     if (outcome) {
       clockTicker.stop();
       clockAnchor = null;
@@ -775,7 +785,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         speed: context.speed,
         timeControl: context.timeControl,
         playerColor: context.playerColor,
-        flipped: context.isFullEvent ? context.playerColor === 'b' : state.flipped,
+        flipped: nextFlipped,
         whitePlayer: context.whitePlayer,
         blackPlayer: context.blackPlayer,
         fen: nextFen,
@@ -801,7 +811,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       speed: context.speed,
       timeControl: context.timeControl,
       playerColor: context.playerColor,
-      flipped: context.isFullEvent ? context.playerColor === 'b' : state.flipped,
+      flipped: nextFlipped,
       whitePlayer: context.whitePlayer,
       blackPlayer: context.blackPlayer,
       fen: pendingMove ? state.fen : nextFen,

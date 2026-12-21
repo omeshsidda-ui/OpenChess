@@ -19,6 +19,12 @@ export function normalizeReviewStrength(
 }
 
 let sessionOverride: ReviewStrength | undefined;
+const strengthListeners = new Set<() => void>();
+
+export function subscribeReviewStrength(listener: () => void): () => void {
+  strengthListeners.add(listener);
+  return () => strengthListeners.delete(listener);
+}
 
 /** Reads the persisted review strength from localStorage with graceful fallback to Quick. */
 export function readReviewStrength(): ReviewStrength {
@@ -32,16 +38,14 @@ export function readReviewStrength(): ReviewStrength {
 
 /** Persists the selected review strength to localStorage. */
 export function writeReviewStrength(strength: ReviewStrength): void {
+  const normalized = normalizeReviewStrength(strength);
   try {
-    localStorage.setItem(
-      REVIEW_STRENGTH_KEY,
-      normalizeReviewStrength(strength),
-    );
+    localStorage.setItem(REVIEW_STRENGTH_KEY, normalized);
+    sessionOverride = undefined;
   } catch {
-    sessionOverride = normalizeReviewStrength(strength);
-    return;
+    sessionOverride = normalized;
   }
-  sessionOverride = undefined;
+  for (const listener of strengthListeners) listener();
 }
 
 // Per-position soft limits. Capture the setting once for the entire review.

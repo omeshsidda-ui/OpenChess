@@ -4,8 +4,11 @@ import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { onlineEntry } from '@/features/play-online/onlineEntry';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
-import { usePremovePreference } from '@/shared/board/premove';
-import { CoachSettings } from '@/shared/coach/Coach';
+import {
+  BoardSettingsSection,
+  CoachReviewSettingsSection,
+  GameplaySettingsSection,
+} from '@/shared/components/AppSettings';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -15,7 +18,6 @@ import {
   Copy,
   Crown,
   Ellipsis,
-  Gauge,
   Grid2X2,
   History,
   Info,
@@ -31,7 +33,6 @@ import {
   X,
 } from 'lucide-react';
 import { encodeShare, type ImportedGame } from '@/shared/data';
-import { writeStorageItem } from '@/shared/lib/safeStorage';
 import type { LichessNowPlayingGame } from '@/features/play-online/lichess';
 import type { LibraryPage } from '@/app/useMobileFlow';
 import {
@@ -40,10 +41,8 @@ import {
   type LichessAccountControl,
 } from '@/features/play-online/LichessAccountUI';
 import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
-import { Piece } from '@/shared/board/Piece';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
 import { RecentList } from './RecentGames';
-import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
 import type { RecentGames } from './useRecentGames';
 import {
   COMING_SOON_FEATURES,
@@ -195,70 +194,11 @@ function OpenChessLinksGroup({ onAbout }: { onAbout: () => void }) {
 }
 
 function BoardPreferences({ boardSounds }: Pick<Props, 'boardSounds'>) {
-  const premove = usePremovePreference();
-  const [prefs, setPrefs] = useState(() => ({
-    ...document.documentElement.dataset,
-  }));
-  function set(key: string, value: string) {
-    document.documentElement.dataset[key] = value;
-    writeStorageItem('openchess-' + key, value);
-    setPrefs({ ...prefs, [key]: value });
-  }
   return (
-    <>
-      <div className="board-sample" aria-hidden="true">
-        {[...'rnbqkbnrpppppppp'].map((type, i) => (
-          <span key={i}>
-            <Piece color="b" type={type} />
-          </span>
-        ))}
-      </div>
-      <label className="pref">
-        Board color
-        <select
-          value={prefs.board ?? 'green'}
-          onChange={(e) => set('board', e.target.value)}
-        >
-          <option value="green">Green</option>
-          <option value="blue">Blue</option>
-          <option value="wood">Wood</option>
-        </select>
-      </label>
-      <label className="pref" data-board-sounds-toggle>
-        Board sounds
-        <input
-          type="checkbox"
-          role="switch"
-          checked={boardSounds.enabled}
-          onChange={boardSounds.toggle}
-        />
-      </label>
-      <label className="pref" data-premove-toggle>
-        Premoves
-        <input
-          type="checkbox"
-          role="switch"
-          checked={premove.enabled}
-          onChange={premove.toggle}
-        />
-      </label>
-      {Object.entries({
-        coordinates: 'Show coordinates',
-        motion: 'Move animation',
-        highlight: 'Highlight last move',
-        hints: 'Show legal moves',
-      }).map(([key, label]) => (
-        <label className="pref" key={key}>
-          {label}
-          <input
-            type="checkbox"
-            role="switch"
-            checked={prefs[key] !== 'off'}
-            onChange={(e) => set(key, e.target.checked ? 'on' : 'off')}
-          />
-        </label>
-      ))}
-    </>
+    <div className="mobile-settings-page">
+      <GameplaySettingsSection boardSounds={boardSounds} />
+      <BoardSettingsSection showPreview />
+    </div>
   );
 }
 
@@ -789,31 +729,13 @@ export function MobileGames(p: Props) {
           <div className="mobile-settings-recent-wrap">
             <RecentList {...p} manageOnly />
           </div>
-          <h2>Appearance</h2>
-          <div className="ios-group">
-            <label className="pref">
-              {p.theme === 'dark' ? <Moon /> : <Sun />}Dark mode
-              <input
-                type="checkbox"
-                role="switch"
-                checked={p.theme === 'dark'}
-                onChange={p.onThemeChange}
-              />
-            </label>
-            <button className="pref" onClick={() => onPage('board')}>
-              <Grid2X2 />
-              Board
-              <ChevronRight />
-            </button>
-          </div>
-          <h2>Analysis</h2>
-          <div className="ios-group">
-            <ReviewStrengthSelect
-              className="pref"
-              icon={<Gauge aria-hidden="true" />}
-            />
-            <CoachSettings />
-          </div>
+          <GameplaySettingsSection
+            boardSounds={boardSounds}
+            theme={p.theme}
+            onThemeChange={p.onThemeChange}
+          />
+          <BoardSettingsSection showPreview />
+          <CoachReviewSettingsSection />
           <OpenChessLinksGroup onAbout={() => onPage('about')} />
         </div>
       )}

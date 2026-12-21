@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { TeachingMark } from '@openchess/review-engine';
 import './visual-coaching.css';
 
 type Layer = 'coach' | 'best';
+type LayerState = { coach: boolean; best: boolean };
 const key = (layer: Layer) => 'openchess-layer-' + layer;
-function enabled(layer: Layer) {
+const layerListeners = new Set<() => void>();
+let cachedLayers: LayerState | null = null;
+
+function readLayer(layer: Layer) {
   try {
     return localStorage.getItem(key(layer)) !== 'off';
   } catch {
@@ -12,22 +16,48 @@ function enabled(layer: Layer) {
   }
 }
 
+export function getVisualLayerState(): LayerState {
+  if (!cachedLayers) {
+    cachedLayers = { coach: readLayer('coach'), best: readLayer('best') };
+  }
+  return cachedLayers;
+}
+
+export function toggleVisualLayer(layer: Layer): void {
+  const current = getVisualLayerState();
+  const on = !current[layer];
+  cachedLayers = { ...current, [layer]: on };
+  try {
+    localStorage.setItem(key(layer), on ? 'on' : 'off');
+  } catch {
+    /* session only */
+  }
+  for (const listener of layerListeners) listener();
+}
+
+function subscribeLayers(listener: () => void): () => void {
+  layerListeners.add(listener);
+  return () => layerListeners.delete(listener);
+}
+
+const DEFAULT_LAYERS: LayerState = { coach: true, best: true };
+
+export function useVisualLayers() {
+  const layers = useSyncExternalStore(
+    subscribeLayers,
+    getVisualLayerState,
+    () => DEFAULT_LAYERS,
+  );
+  return { layers, toggle: toggleVisualLayer };
+}
+
 export function useVisualCoaching(position: string) {
-  const [layers, setLayers] = useState(() => ({
-    coach: enabled('coach'),
-    best: enabled('best'),
-  }));
+  const { layers, toggle: toggleGlobal } = useVisualLayers();
   const [focus, setFocus] = useState<string>();
   useEffect(() => setFocus(undefined), [position]);
   function toggle(layer: Layer) {
-    const on = !layers[layer];
-    setLayers({ ...layers, [layer]: on });
+    toggleGlobal(layer);
     setFocus(undefined);
-    try {
-      localStorage.setItem(key(layer), on ? 'on' : 'off');
-    } catch {
-      /* session only */
-    }
   }
   return {
     layers,
@@ -42,7 +72,9 @@ export type Visuals = ReturnType<typeof useVisualCoaching> & {
   marks: TeachingMark[];
 };
 
-export function LayerOptions({ visuals }: { visuals: Visuals }) {
+export function LayerOptions({ visuals }: { visuals?: Pick<Visuals, 'layers' | 'toggle'> }) {
+  const fallback = useVisualLayers();
+  const active = visuals ?? fallback;
   return (
     <div className="layer-options">
       {(['coach', 'best'] as const).map((layer) => (
@@ -50,8 +82,8 @@ export function LayerOptions({ visuals }: { visuals: Visuals }) {
           <input
             type="checkbox"
             role="switch"
-            checked={visuals.layers[layer]}
-            onChange={() => visuals.toggle(layer)}
+            checked={active.layers[layer]}
+            onChange={() => active.toggle(layer)}
           />
           {layer === 'coach' ? 'Coach marks' : 'Best move arrow'}
         </label>

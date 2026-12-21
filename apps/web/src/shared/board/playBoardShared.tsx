@@ -151,6 +151,17 @@ export function usePlayBoardInteraction(
     setPromotion((prev) => (prev?.isPremove ? null : prev));
   }, []);
 
+  useEffect(() => {
+    if (premoveQueue.length === 0) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        clearPremoves();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [clearPremoves, premoveQueue.length]);
+
   const attemptMove = (from: string, to: string) => {
     if (promotion) return false;
     if (premoveActive && projected && premovePlayerColor) {
@@ -207,7 +218,7 @@ export function usePlayBoardInteraction(
         setSelected(selected === square ? null : square);
         return;
       }
-      if (!selected && premoveQueue.length > 0) {
+      if (premoveQueue.length > 0) {
         setPremoveQueue([]);
       }
       setSelected(null);
