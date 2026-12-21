@@ -101,12 +101,11 @@
   filter: drop-shadow(0 2px #0002);
 }
 .oc-sources button:first-child svg {
-  color: #97c559;
+  color: var(--action-top);
 }
 .oc-sources button:last-child svg {
-  stroke-width: 1.6;
-  fill: #77b4ea;
-  color: #d4edff;
+  stroke-width: 1.8;
+  color: var(--ink-muted);
 }
 
 .oc-game-group {

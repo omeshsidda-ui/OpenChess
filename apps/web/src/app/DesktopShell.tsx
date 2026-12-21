@@ -178,6 +178,15 @@ export function DesktopShell(p: DesktopShellProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!openMenu) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenu(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [openMenu]);
+
   const openSettings = () => settings.current?.showModal();
   const dismissSettings = () => settings.current?.close();
 

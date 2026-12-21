@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import {
+  ArrowUpDown,
   ChevronRight,
-  RefreshCw,
   RotateCcw,
   Search,
   Undo2,
@@ -230,7 +230,7 @@ export function OpeningsPanel({
           onClick={() => state.setFlipped(!state.flipped)}
           aria-label="Flip board"
         >
-          <RefreshCw size={15} aria-hidden="true" />
+          <ArrowUpDown size={15} aria-hidden="true" />
           Flip
         </button>
         <button

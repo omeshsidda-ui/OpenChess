@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { Chess, type Square } from 'chess.js';
 import {
   ArrowLeft,
-  BookOpen,
   Calendar,
   Check,
   ChevronRight,
@@ -154,7 +153,7 @@ export function PuzzleBrowseView({
       <div className="puzzle-browse-scroll">
         <div
           className="puzzle-browse-group"
-          role="list"
+          role="group"
           aria-label="Puzzle trainer modes"
         >
           <button
@@ -163,7 +162,7 @@ export function PuzzleBrowseView({
             onClick={() => puzzles.setView('themes')}
           >
             <span className="puzzle-browse-icon tone-themes" aria-hidden="true">
-              <BookOpen size={20} />
+              <SlidersHorizontal size={20} />
             </span>
             <span className="puzzle-browse-copy">
               <strong>Puzzle Themes</strong>

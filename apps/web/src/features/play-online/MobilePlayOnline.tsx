@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import {
   ArrowLeft,
+  ArrowUpDown,
   Check,
   ChevronDown,
   ChevronRight,
@@ -12,7 +13,6 @@ import {
   Flag,
   Handshake,
   MoreHorizontal,
-  RefreshCw,
   Settings,
   X,
 } from 'lucide-react';
@@ -22,6 +22,7 @@ import type {
 } from './lichess';
 import { formatClockMs } from '@/features/bots/useBotGame';
 import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
@@ -430,12 +431,21 @@ export function MobilePlayOnlineLive({
   }, [game.status]);
 
   useEffect(() => {
+    if (!optionsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOptionsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [optionsOpen]);
+
+  useEffect(() => {
     const strip = stripRef.current;
     const latest = strip?.querySelector<HTMLElement>('.active');
     if (!strip || !latest) return;
     strip.scrollTo({
       left: latest.offsetLeft - (strip.clientWidth - latest.clientWidth) / 2,
-      behavior: 'smooth',
+      behavior: getScrollBehavior(),
     });
   }, [game.moves.length]);
 
@@ -729,7 +739,7 @@ export function MobilePlayOnlineLive({
                 game.flipBoard();
               }}
             >
-              <RefreshCw size={18} aria-hidden="true" />
+              <ArrowUpDown size={18} aria-hidden="true" />
               <span>Flip Board</span>
             </button>
             <button
@@ -907,7 +917,7 @@ export function MobilePlayOnlineLive({
               className="guided-tool"
               onClick={game.flipBoard}
             >
-              <RefreshCw size={20} aria-hidden="true" />
+              <ArrowUpDown size={20} aria-hidden="true" />
               <span>Flip</span>
             </button>
             <button

@@ -345,6 +345,18 @@
   animation: import-spin 0.9s linear infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .import-spin,
+  .import-skeleton {
+    animation: none;
+  }
+}
+
+:root[data-motion='off'] .import-spin,
+:root[data-motion='off'] .import-skeleton {
+  animation: none;
+}
+
 @keyframes import-spin {
   to {
     transform: rotate(360deg);

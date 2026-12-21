@@ -9,10 +9,12 @@ import {
   Flame,
   History,
   List,
+  SlidersHorizontal,
   Target,
   Wind,
   X,
 } from 'lucide-react';
+import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { PUZZLE_TIERS } from './puzzles';
 import './puzzles.css';
 import type { PuzzlesControl } from './usePuzzles';
@@ -126,7 +128,7 @@ export function PuzzlePathView({
     if (node && scroller) {
       scroller.scrollTo({
         top: computePathScrollTop(scroller, node, variant),
-        behavior: 'smooth',
+        behavior: getScrollBehavior(),
       });
     }
   };
@@ -187,7 +189,7 @@ export function PuzzlePathView({
       id: 'themes',
       label: 'Puzzle Themes',
       tone: 'tone-themes',
-      icon: <BookOpen size={19} aria-hidden="true" />,
+      icon: <SlidersHorizontal size={19} aria-hidden="true" />,
       onClick: () => {
         setDrawerOpen(false);
         puzzles.setView('themes');

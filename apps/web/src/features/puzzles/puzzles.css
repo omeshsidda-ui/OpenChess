@@ -670,6 +670,9 @@
     animation: none;
   }
 }
+:root[data-motion='off'] .puzzle-smoke-puff {
+  animation: none;
+}
 
 .puzzle-path-list-btn:hover,
 .puzzle-path-list-btn.is-open {
@@ -1053,7 +1056,7 @@
 
 .puzzle-mini-sq.dark { background: var(--board-dark); }
 
-.puzzle-mini-sq.last::after {
+:root:not([data-highlight='off']) .puzzle-mini-sq.last::after {
   content: '';
   position: absolute;
   inset: 0;

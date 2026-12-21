@@ -10,9 +10,9 @@ import {
 } from 'react';
 import {
   ArrowLeft,
+  ArrowUpDown,
   Flag,
   Lightbulb,
-  RefreshCw,
   Settings,
   Undo2,
 } from 'lucide-react';
@@ -345,7 +345,7 @@ export function DesktopPlayBots({
             </div>
             <div className="desktop-play-actions">
               <button type="button" onClick={botGame.flipBoard}>
-                <RefreshCw size={17} aria-hidden="true" />
+                <ArrowUpDown size={17} aria-hidden="true" />
                 <span>Flip</span>
               </button>
               <button

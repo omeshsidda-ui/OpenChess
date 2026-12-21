@@ -2,6 +2,7 @@ import { onlineEntry } from './onlineEntry';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowUpDown,
   Check,
   ChevronDown,
   ChevronUp,
@@ -11,7 +12,6 @@ import {
   ExternalLink,
   Flag,
   Handshake,
-  RefreshCw,
   Settings,
   X,
 } from 'lucide-react';
@@ -575,7 +575,7 @@ function PlayOnlineLive({
 
       <div className="desktop-play-actions">
         <button type="button" onClick={game.flipBoard}>
-          <RefreshCw size={17} aria-hidden="true" />
+          <ArrowUpDown size={17} aria-hidden="true" />
           <span>Flip</span>
         </button>
         <button

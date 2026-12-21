@@ -2,14 +2,15 @@ import type { ImportedGame } from '@/shared/data';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowUpDown,
   Flag,
   Lightbulb,
-  RefreshCw,
   Settings,
   Undo2,
   X,
 } from 'lucide-react';
 import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import { START_FEN } from '@/shared/board/playGameShared';
@@ -79,7 +80,7 @@ export function MobilePlayLive({
     if (!strip || !latest) return;
     strip.scrollTo({
       left: latest.offsetLeft - (strip.clientWidth - latest.clientWidth) / 2,
-      behavior: 'smooth',
+      behavior: getScrollBehavior(),
     });
   }, [botGame.moves.length]);
 
@@ -251,7 +252,7 @@ export function MobilePlayLive({
               className="guided-tool"
               onClick={botGame.flipBoard}
             >
-              <RefreshCw size={20} aria-hidden="true" />
+              <ArrowUpDown size={20} aria-hidden="true" />
               <span>Flip</span>
             </button>
             <button

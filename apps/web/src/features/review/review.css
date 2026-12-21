@@ -431,7 +431,7 @@
   border-radius: 13px;
   background: #fff;
   color: #2b2926;
-  border: 0;
+  border: 1px solid var(--line);
   box-shadow: 0 3px 8px #0002;
 }
 .desktop-coach:has(.coach-avatar) .desktop-coach-bubble:before {
@@ -1049,6 +1049,9 @@
   .desktop-home .lichess-live-dot {
     animation: none;
   }
+}
+:root[data-motion='off'] .desktop-home .lichess-live-dot {
+  animation: none;
 }
 .desktop-home .lichess-resume-copy {
   display: flex;
@@ -2018,7 +2021,7 @@
   border-radius: 5px;
 }
 .desktop-settings .lichess-disconnect-btn {
-  color: #fa412d;
+  color: var(--warning-ink);
 }
 .desktop-settings .recent-list {
   margin: 0;

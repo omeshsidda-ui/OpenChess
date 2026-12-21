@@ -1,6 +1,6 @@
 # OpenChess interface guide
 
-Use this guide for the approved **Classic Refined + Modern Native** interface. Start with the screen you are changing. The [web design system](../../apps/web/DESIGN.md) describes the visual rules and [shared CSS tokens](../../apps/web/src/ui/design-tokens.css) supply runtime values. The [review engine design](../game-review/DESIGN.md) covers scoring and coaching logic.
+Use this guide for the approved **Classic Refined + Modern Native** interface. Start with the screen you are changing. The [web design system](../../apps/web/DESIGN.md) describes the visual rules and [shared CSS tokens](../../apps/web/src/shared/styles/design-tokens.css) supply runtime values. The [review engine design](../game-review/DESIGN.md) covers scoring and coaching logic.
 
 ## Current mobile interface
 

@@ -8,6 +8,7 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  Pause,
   Play,
   RotateCcw,
   Settings,
@@ -710,9 +711,9 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                   onClick={() => setPlaying(!playing)}
                 >
                   {playing ? (
-                    <span aria-hidden="true">Ⅱ</span>
+                    <Pause size={16} aria-hidden="true" />
                   ) : (
-                    <Play fill="currentColor" size={16} />
+                    <Play fill="currentColor" size={16} aria-hidden="true" />
                   )}
                 </button>
                 <button

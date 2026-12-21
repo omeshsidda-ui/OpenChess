@@ -1,7 +1,7 @@
 import type { ImportedGame } from '@/shared/data';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Chess, type Color } from 'chess.js';
-import { Flag, Handshake, Lightbulb, RefreshCw, Undo2 } from 'lucide-react';
+import { ArrowUpDown, Flag, Handshake, Lightbulb, Undo2 } from 'lucide-react';
 import { Piece } from '@/shared/board/Piece';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
@@ -158,7 +158,7 @@ export function PassActions({
   return (
     <>
       <button type="button" onClick={game.flipBoard}>
-        <RefreshCw size={17} /> Flip
+        <ArrowUpDown size={17} aria-hidden="true" /> Flip
       </button>
       <button
         type="button"

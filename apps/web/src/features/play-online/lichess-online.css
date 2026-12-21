@@ -1359,7 +1359,7 @@ button.play-online-secondary-btn {
 :root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .library-footer nav button[aria-current],
 :root[data-theme='dark'] .library:has(.mobile-settings-page) .library-footer nav button[aria-current],
 :root[data-theme='dark'] .library:has(.mobile-play-online-setup) .library-footer nav button[aria-current] {
-  color: #ffffff;
+  color: var(--active-nav);
 }
 
 .library .library-footer > .mobile-home-play {
@@ -2525,11 +2525,11 @@ button.play-online-secondary-btn {
 }
 
 .mobile-online-mini-board span.is-light {
-  background: #eeeed2;
+  background: var(--board-light);
 }
 
 .mobile-online-mini-board span.is-dark {
-  background: #769656;
+  background: var(--board-dark);
 }
 
 .mobile-online-mini-board .piece {
@@ -2557,6 +2557,7 @@ button.play-online-secondary-btn {
   border-radius: 11px;
   background: #ffffff;
   color: #292825;
+  border: 1px solid var(--line);
 }
 
 .mobile-online-modal-coach .coach-bubble p {

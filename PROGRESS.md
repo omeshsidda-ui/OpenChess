@@ -13,7 +13,12 @@ See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/archive/PROGRESS-v1.md)
 - Developer Experience v2 and the mobile puzzle exploration return fix merged.
 - v1 launched with connected Home, online play, Profile & Stats, Pass & Play, bots, puzzles and local Game Review.
 
+## v1.1.2 polish (in review)
+
+- Visual & theme polish: unified move-grade tokens across Mobile Guided, added Light-mode coach bubble borders, fixed Desktop Lichess disconnect contrast, matched `--board-outline` and online mini-board to Blue/Wood board themes, kept Lichess dark-mode active tab color consistent, and respected `data-motion='off'` & `data-highlight='off'` across scrolls and animations.
+- Icons, dialogs & accessibility: standardized Flip Board (`ArrowUpDown`), Pause (`Pause`), and Puzzle Themes (`SlidersHorizontal`), upgraded `PromotionOverlay` to native `<dialog>` with Escape/backdrop cancel, added Escape close to Desktop flyouts and Mobile Play Online options popover, fixed `PuzzleBrowse` list semantics, and synced design doc paths.
+
 ## Next tasks
 
-1. **v1.1.2 (Phase 4):** Visual system, Dark/Light contrast polish, unified icons, native dialogs, and accessibility cleanup.
+1. Independent UI/UX parity audit pass across Desktop and Mobile before cutting `v1.1.2` / sharing publicly.
 2. Physical iPhone spot-check of solver Back/Explore return and Quick review on fresh games.
