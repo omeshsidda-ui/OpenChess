@@ -512,6 +512,13 @@ export default function App() {
                 onImport={review.showImport}
                 onProvider={review.openProvider}
                 onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
+                onDelete={async (id) => {
+                  review.clearResumeIfDeleted(id);
+                  await db.transaction('rw', db.games, db.reviews, async () => {
+                    await db.games.delete(id);
+                    await db.reviews.delete(id);
+                  });
+                }}
               />
             }
             settings={(dismiss) => (
@@ -658,6 +665,7 @@ export default function App() {
               review.showMove(id);
             }}
             showTakeaways={review.showTakeaways}
+            onSkills={() => flow.visit({ screen: 'summary', overlay: 'skills' })}
             onMore={more}
             onBack={() => flow.back('games')}
             onStart={() => {

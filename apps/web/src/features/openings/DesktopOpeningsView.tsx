@@ -27,14 +27,16 @@ export function DesktopOpeningsView({
   onExploreLine,
 }: {
   openings?: OpeningsExplorerState;
-  boardSounds?: BoardSoundsControl;
+  boardSounds?: BoardSoundsControl & {
+    playMove?: (san: string, fen: string, finished?: boolean) => void;
+  };
   reviewTitleRef: RefObject<HTMLHeadingElement | null>;
   onRegisterFlip?: (flip: (() => void) | null) => void;
   onBack: () => void;
   onOpenSettings: () => void;
   onExploreLine: (pgn: string, ply: number) => void;
 }) {
-  const localOpenings = useOpeningsExplorer();
+  const localOpenings = useOpeningsExplorer(boardSounds);
   const openings = externalOpenings ?? localOpenings;
   useEffect(() => {
     if (!onRegisterFlip) return;

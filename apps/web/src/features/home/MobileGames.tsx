@@ -657,13 +657,21 @@ export function MobileGames(p: Props) {
       )}
       {page === 'openings' && (
         <Suspense fallback={null}>
-          <MobileOpeningsView onExploreLine={p.onExploreOpeningLine} />
+          <MobileOpeningsView
+            onExploreLine={p.onExploreOpeningLine}
+            boardSounds={boardSounds}
+          />
         </Suspense>
       )}
       {page === 'more' && (
         <div className="mobile-more-menu">
           <h2>Account &amp; Appearance</h2>
           <div className="ios-group">
+            <button type="button" className="pref" onClick={() => p.onStats()}>
+              <History aria-hidden="true" />
+              <span>Profile &amp; Stats</span>
+              <ChevronRight className="ios-chevron" aria-hidden="true" />
+            </button>
             <button className="pref" onClick={() => onPage('usernames')}>
               <UserRound />
               <span>Usernames / Profile</span>

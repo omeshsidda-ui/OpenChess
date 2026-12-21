@@ -89,6 +89,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
   let stats: PuzzleStats = readPuzzleStats();
   let view: PuzzleView = 'path';
   let mode: PuzzleMode = 'path';
+  let returnView: PuzzleView | null = null;
   let themeFilter: PuzzleThemeFilter = 'all';
 
   let puzzle: PuzzleEntry | null = null;
@@ -172,6 +173,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       pathProgress: getPuzzlePathProgress(stats.points),
       view,
       mode,
+      backView: returnView ?? puzzleBackView(mode),
       themeFilter,
       puzzle,
       themes: puzzle ? puzzleDisplayThemes(puzzle) : ([] as string[]),
@@ -434,6 +436,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     requestedMode: PuzzleMode,
     requestedTheme: PuzzleThemeFilter = themeFilter,
   ) {
+    returnView = null;
     clearTimers();
     clearStormTimer();
     activeRun += 1;
@@ -968,6 +971,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
 
   async function replayHistoryPuzzle(puzzleId: string) {
     const launchId = ++activeLaunch;
+    returnView = 'history';
     view = 'solve';
     emit();
     try {

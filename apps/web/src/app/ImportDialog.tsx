@@ -573,7 +573,7 @@ export function ImportDialog({
                             className="import-result-badge"
                             data-result={entry.result}
                           >
-                            {entry.result}
+                            {entry.result === '*' ? '—' : entry.result}
                           </span>
                           <ArrowRight size={14} aria-hidden="true" />
                         </span>

@@ -270,7 +270,9 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
       const target = event.target as HTMLElement | null;
       if (
         event.defaultPrevented ||
+        p.isRetrying ||
         p.coachingReplay ||
+        promotion ||
         target?.closest(
           'input, textarea, select, [contenteditable=true], [role=dialog]',
         ) ||
@@ -797,6 +799,78 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                   </div>
                 }
               />
+              {(() => {
+                const moments = p.review.turningPoints
+                  .filter((id) => p.mainline.includes(id))
+                  .slice(0, 3);
+                if (!moments.length) return null;
+                const notation = (id: string) => {
+                  const target = p.nodes[id];
+                  const parent = target?.parentId
+                    ? p.nodes[target.parentId]
+                    : undefined;
+                  const fenParts = parent?.fen.split(' ');
+                  return `${fenParts?.[5] ?? ''}${fenParts?.[1] === 'b' ? '...' : '.'} ${target?.san ?? ''}`;
+                };
+                return (
+                  <section className="desktop-key-moments" aria-label="Key moments">
+                    <h3>Key moments</h3>
+                    {moments.map((id) => {
+                      const meta = getMoveLabelMeta(p.review.moves[id]?.label);
+                      const key = meta?.key ?? p.review.moves[id]?.label.toLowerCase();
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className={`desktop-moment-row ${key ?? ''}`}
+                          onClick={() => changeScreen(() => p.onNavigate(id))}
+                        >
+                          <i aria-hidden="true">
+                            {meta ? renderMoveLabelIcon(meta.key, 14) : null}
+                          </i>
+                          <strong>{notation(id)}</strong>
+                          <span>{meta?.label ?? key}</span>
+                          <ChevronRight size={15} aria-hidden="true" />
+                        </button>
+                      );
+                    })}
+                  </section>
+                );
+              })()}
+              {(() => {
+                const playedMoves = p.mainline
+                  .slice(1)
+                  .map((id) => p.nodes[id])
+                  .filter(Boolean);
+                const sides = (['w', 'b'] as const).map((side) => ({
+                  side,
+                  played: playedMoves.filter(
+                    (entry) =>
+                      entry.parentId &&
+                      p.nodes[entry.parentId]?.fen.split(' ')[1] === side,
+                  ),
+                }));
+                const statRows = [
+                  { label: 'Moves', matches: () => true },
+                  { label: 'Captures', matches: (san: string) => san.includes('x') },
+                  { label: 'Checks', matches: (san: string) => /[+#]$/.test(san) },
+                ];
+                return (
+                  <section className="desktop-game-stats" aria-label="Game stats">
+                    <h3>Game stats</h3>
+                    {statRows.map((row) => (
+                      <div key={row.label} className="desktop-stat-row">
+                        <span>{row.label}</span>
+                        {sides.map(({ played, side }) => (
+                          <b key={side}>
+                            {played.filter((entry) => row.matches(entry.san ?? '')).length}
+                          </b>
+                        ))}
+                      </div>
+                    ))}
+                  </section>
+                );
+              })()}
               <div className="desktop-phase-stats">
                 <PhaseAccuracy
                   phases={p.review.phases}

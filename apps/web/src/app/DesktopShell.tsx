@@ -188,7 +188,6 @@ export function DesktopShell(p: DesktopShellProps) {
         playBots ||
         playOnline ||
         historyScreen ||
-        statsScreen ||
         passAndPlay
       );
     }

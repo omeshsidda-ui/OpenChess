@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import {
   ChevronRight,
   RefreshCw,
@@ -46,7 +47,11 @@ type OpeningStep = {
   fen: string;
 };
 
-export function useOpeningsExplorer() {
+export function useOpeningsExplorer(
+  boardSounds?: BoardSoundsControl & {
+    playMove?: (san: string, fen: string, finished?: boolean) => void;
+  },
+) {
   const [book, setBook] = useState<OpeningIndex | null>(null);
   const [steps, setSteps] = useState<OpeningStep[]>([]);
   const [flipped, setFlipped] = useState(false);
@@ -71,9 +76,11 @@ export function useOpeningsExplorer() {
         to: uci.slice(2, 4),
         promotion: uci[4] || 'q',
       });
+      const nextFen = probe.fen();
+      boardSounds?.playMove?.(move.san, nextFen, probe.isGameOver());
       setSteps((prev) => [
         ...prev,
-        { san: move.san, uci: move.from + move.to + (move.promotion ?? ''), fen: probe.fen() },
+        { san: move.san, uci: move.from + move.to + (move.promotion ?? ''), fen: nextFen },
       ]);
       return true;
     } catch {
@@ -387,10 +394,14 @@ export function OpeningsPanel({
 
 export function MobileOpeningsView({
   onExploreLine,
+  boardSounds,
 }: {
   onExploreLine: (pgn: string, ply: number) => void;
+  boardSounds?: BoardSoundsControl & {
+    playMove?: (san: string, fen: string, finished?: boolean) => void;
+  };
 }) {
-  const state = useOpeningsExplorer();
+  const state = useOpeningsExplorer(boardSounds);
   return (
     <OpeningsPanel
       state={state}
