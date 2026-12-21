@@ -1,5 +1,5 @@
 import type { Visuals } from '@/shared/coach/VisualCoaching';
-import { useId, useMemo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { BoardArrow } from './BoardArrow';
@@ -86,8 +86,10 @@ export function ReviewBoard({
   const direction = flipped ? -1 : 1;
   useLayoutEffect(() => { drop.current = null; }, [fen]);
   const current = { fen, move, parentFen };
-  const [frame, setFrame] = useState({ position: current, slides: [] as Slide[] });
-  if (frame.position.fen !== fen || frame.position.parentFen !== parentFen || frame.position.move !== move) {
+  const [frame, setFrame] = useState({ position: current, flipped, slides: [] as Slide[] });
+  if (frame.flipped !== flipped) {
+    setFrame({ position: current, flipped, slides: [] });
+  } else if (frame.position.fen !== fen || frame.position.parentFen !== parentFen || frame.position.move !== move) {
     const travel = moveTravel(frame.position, current, drop.current);
     const arrivals = travel?.flatMap((step) => {
       const piece = chess.get(step.to as Square);
@@ -98,8 +100,19 @@ export function ReviewBoard({
       return piece && piece.color + piece.type.toUpperCase() === slide.piece &&
         !travel.some((step) => step.to === slide.to);
     }) : [];
-    setFrame({ position: current, slides: [...continuing, ...arrivals] });
+    setFrame({ position: current, flipped, slides: [...continuing, ...arrivals] });
   }
+
+  useEffect(() => {
+    if (!frame.slides.length) return;
+    const slides = frame.slides;
+    const timer = window.setTimeout(() => {
+      setFrame((active) =>
+        active.slides === slides ? { ...active, slides: [] } : active,
+      );
+    }, 260);
+    return () => window.clearTimeout(timer);
+  }, [frame.slides]);
 
   return (
     <div className={`${className} review-board`} data-rotate-color={rotateTopPieces ? (flipped ? 'w' : 'b') : undefined}>
@@ -131,9 +144,14 @@ export function ReviewBoard({
           const rank = Number(square[1]);
           const last = move?.slice(2, 4) === square;
           const light = (file + rank) % 2 === 0;
-          const travel = displayedPiece?.pieceType === (piece ? piece.color + piece.type.toUpperCase() : null)
-            ? frame.slides.find(({ to }) => to === square)
-            : undefined;
+          const pieceType = piece ? piece.color + piece.type.toUpperCase() : undefined;
+          const travel = piece && frame.slides.find(({ to }) => to === square);
+          // react-chessboard updates its draggable pieces in an effect.
+          const artwork = pieceType === displayedPiece?.pieceType ? children : piece && (
+            <div data-piece={pieceType}>
+              <Piece type={piece.type} color={piece.color} />
+            </div>
+          );
           const motion = travel ? {
             '--piece-x': `${(travel.from.charCodeAt(0) - square.charCodeAt(0)) * direction * 100}%`,
             '--piece-y': `${(rank - Number(travel.from[1])) * direction * 100}%`,
@@ -177,7 +195,7 @@ export function ReviewBoard({
                   }));
                 } : undefined}
               >
-                {children}
+                {artwork}
               </div>
             </div>
           );

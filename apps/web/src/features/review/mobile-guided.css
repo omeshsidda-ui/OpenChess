@@ -215,8 +215,10 @@
   border-radius: 0;
   outline: 0;
 }
-.guided-board .piece {
+:is(.guided-board.review-board, .guided-board .review-board) [data-piece] {
   filter: saturate(0.35) contrast(0.72) brightness(1.14);
+}
+.guided-board .piece {
   width: 92%;
   height: 92%;
 }
