@@ -1,3 +1,4 @@
+import type { ImportedGame } from '@/shared/data';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import {
@@ -12,7 +13,6 @@ import {
   ExternalLink,
   Flag,
   Handshake,
-  MoreHorizontal,
   Settings,
   X,
 } from 'lucide-react';
@@ -402,6 +402,7 @@ export function MobilePlayOnlineLive({
   theme,
   onThemeChange,
   onBack,
+  onFinishedHistory,
 }: {
   account: LichessAccountControl;
   game: LichessGameControl;
@@ -410,11 +411,11 @@ export function MobilePlayOnlineLive({
   theme: 'dark' | 'light';
   onThemeChange?: () => void;
   onBack: () => void;
+  onFinishedHistory?: (entry: ImportedGame) => void;
 }) {
   const stripRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
   const [modalDismissed, setModalDismissed] = useState(false);
-  const [optionsOpen, setOptionsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmResign, setConfirmResign] = useState(false);
   const { copiedUrl, copyLink } = useCopyLink(game.status === 'challenging');
@@ -425,19 +426,9 @@ export function MobilePlayOnlineLive({
 
   useEffect(() => {
     if (game.status !== 'playing') {
-      setOptionsOpen(false);
       setConfirmResign(false);
     }
   }, [game.status]);
-
-  useEffect(() => {
-    if (!optionsOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOptionsOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [optionsOpen]);
 
   useEffect(() => {
     const strip = stripRef.current;
@@ -494,15 +485,6 @@ export function MobilePlayOnlineLive({
         <strong>Play Online</strong>
         <div className="mobile-online-header-tools">
           <BoardSoundsButton sounds={boardSounds} />
-          <button
-            type="button"
-            aria-label="Game options"
-            aria-expanded={optionsOpen}
-            disabled={game.status !== 'playing'}
-            onClick={() => setOptionsOpen((open) => !open)}
-          >
-            <MoreHorizontal size={19} aria-hidden="true" />
-          </button>
           <button
             type="button"
             aria-label="Settings"
@@ -682,82 +664,14 @@ export function MobilePlayOnlineLive({
         </div>
       )}
 
-      {optionsOpen && game.status === 'playing' && (
-        <div
-          className="mobile-online-options-backdrop"
-          onClick={() => setOptionsOpen(false)}
-        >
-          <div
-            className="mobile-online-options-popover"
-            role="menu"
-            aria-label="Game options"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              role="menuitem"
-              disabled={!game.canResign || game.drawOffer?.by === game.playerColor}
-              onClick={() => {
-                setOptionsOpen(false);
-                void game.offerDraw();
-              }}
-            >
-              <Handshake size={18} aria-hidden="true" />
-              <span>Offer Draw</span>
-            </button>
-            {game.canAbort && (
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setOptionsOpen(false);
-                  void game.abort();
-                }}
-              >
-                <X size={18} aria-hidden="true" />
-                <span>Abort Game</span>
-              </button>
-            )}
-            <button
-              type="button"
-              role="menuitem"
-              className="is-danger"
-              disabled={!game.canResign}
-              onClick={() => {
-                setOptionsOpen(false);
-                setConfirmResign(true);
-              }}
-            >
-              <Flag size={18} aria-hidden="true" />
-              <span>Resign</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOptionsOpen(false);
-                game.flipBoard();
-              }}
-            >
-              <ArrowUpDown size={18} aria-hidden="true" />
-              <span>Flip Board</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOptionsOpen(false);
-                setSettingsOpen(true);
-              }}
-            >
-              <Settings size={18} aria-hidden="true" />
-              <span>Settings</span>
-            </button>
-          </div>
+      {vm.inMatch && game.reconnecting && game.moves.length > 0 && (
+        <div className="mobile-online-reconnect-pill" role="status">
+          Reconnecting to Lichess…
         </div>
       )}
 
       {(vm.incomingDrawOffer ||
+        vm.sentDrawOffer ||
         vm.canClaimVictory ||
         (game.opponentGone?.gone &&
           game.status === 'playing' &&
@@ -803,8 +717,10 @@ export function MobilePlayOnlineLive({
                 </button>
               </div>
             </>
-          ) : (
+          ) : game.opponentGone?.gone && game.status === 'playing' ? (
             <span>Opponent disconnected</span>
+          ) : (
+            <span>Draw offer sent</span>
           )}
         </div>
       )}
@@ -890,6 +806,13 @@ export function MobilePlayOnlineLive({
           </button>
         ) : game.status === 'gameover' && modalDismissed ? (
           <div className="mobile-online-gameover-bar">
+            <button
+              type="button"
+              className="guided-secondary"
+              onClick={() => setModalDismissed(false)}
+            >
+              Result
+            </button>
             <button
               type="button"
               className={game.savedGame ? 'guided-secondary' : 'guided-primary'}
@@ -1058,6 +981,15 @@ export function MobilePlayOnlineLive({
                 >
                   Review Game
                 </button>
+                {onFinishedHistory && (
+                  <button
+                    type="button"
+                    className="mobile-play-modal-history-btn"
+                    onClick={() => onFinishedHistory(game.savedGame!)}
+                  >
+                    View in Games
+                  </button>
+                )}
               </div>
             )}
           </div>

@@ -2326,6 +2326,23 @@ button.play-online-secondary-btn {
   color: #e05246;
 }
 
+.mobile-online-reconnect-pill {
+  grid-row: 4;
+  grid-column: 1;
+  align-self: start;
+  justify-self: center;
+  z-index: 6;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(44, 41, 38, 0.92);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  font-weight: 760;
+  pointer-events: none;
+}
+
 .mobile-online-float-alert {
   grid-row: 4;
   grid-column: 1;
@@ -2351,6 +2368,17 @@ button.play-online-secondary-btn {
   background: rgba(44, 41, 38, 0.94);
   color: #ffffff;
   border-color: rgba(129, 182, 76, 0.55);
+}
+
+.mobile-play-modal-history-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 760;
 }
 
 .mobile-online-draw-copy {

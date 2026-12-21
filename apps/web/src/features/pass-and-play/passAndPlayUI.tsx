@@ -1,7 +1,7 @@
 import type { ImportedGame } from '@/shared/data';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Chess, type Color } from 'chess.js';
-import { ArrowUpDown, Flag, Handshake, Lightbulb, Undo2 } from 'lucide-react';
+import { ArrowUpDown, Flag, Handshake, Lightbulb, Undo2, X } from 'lucide-react';
 import { Piece } from '@/shared/board/Piece';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
@@ -33,6 +33,9 @@ export function PassDialog({
       onCancel={(event) => {
         event.preventDefault();
         onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       <h2>{title}</h2>
@@ -281,24 +284,37 @@ export function PassConfirm({
 
 export function PassOutcome({
   game,
+  dismissed,
+  onDismiss,
   onNew,
   onFinishedHistory,
   mobile,
 }: {
   game: PassAndPlayControl;
+  dismissed?: boolean;
+  onDismiss?: () => void;
   onNew: () => void;
   onFinishedHistory: (entry: ImportedGame) => void;
   mobile?: boolean;
 }) {
   const outcome = game.outcome;
   const entry = game.entry;
-  if (!outcome) return null;
+  if (!outcome || dismissed) return null;
+  const close = onDismiss ?? onNew;
   return (
     <PassDialog
       title={outcome.message}
       className={mobile ? 'pass-outcome mobile-play-modal' : 'pass-outcome'}
-      onClose={onNew}
+      onClose={close}
     >
+      <button
+        type="button"
+        className="pass-close"
+        aria-label="Close game result"
+        onClick={close}
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
       <p>
         by {outcome.termination} · {outcome.result}
       </p>
@@ -380,6 +396,7 @@ export function PassMoves({
   const startNumber = Number(positionFields[5] || 1);
   const blackFirst = positionFields[1] === 'b';
   const plies = blackFirst ? [undefined, ...game.moves] : game.moves;
+  const lastIndex = plies.length - 1;
   useEffect(() => {
     const el = ref.current;
     if (el) {
@@ -399,8 +416,16 @@ export function PassMoves({
             i % 2 === 0 && (
               <div className="move-pair" key={i}>
                 <span className="move-number">{startNumber + i / 2}.</span>
-                <span>{white?.san ?? '…'}</span>
-                <span>{plies[i + 1]?.san}</span>
+                <span className={white && i === lastIndex ? 'is-last' : undefined}>
+                  {white?.san ?? '…'}
+                </span>
+                <span
+                  className={
+                    plies[i + 1] && i + 1 === lastIndex ? 'is-last' : undefined
+                  }
+                >
+                  {plies[i + 1]?.san}
+                </span>
               </div>
             ),
         )

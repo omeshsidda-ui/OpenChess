@@ -12,6 +12,7 @@ import type { BotGameControl } from '@/shared/board/playBoardShared';
 import knight from '@/shared/assets/openchess-knight.webp';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import type { LichessAccountControl } from '@/features/play-online/LichessAccountUI';
+import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
 import type {
   PuzzleMode,
@@ -118,6 +119,8 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   onPassAndPlay: () => void;
   lichessAccount?: LichessAccountControl;
   lichessGame?: LichessGameControl;
+  onlineSeekConfig: OnlineSeekConfig;
+  onOnlineSeekConfigChange: (next: OnlineSeekConfig) => void;
   puzzles: PuzzlesControl;
   onHome: () => void;
   onPlayHub: () => void;
@@ -500,9 +503,12 @@ export function DesktopShell(p: DesktopShellProps) {
           <DesktopPlayOnlineView
             account={p.lichessAccount}
             game={p.lichessGame}
+            seekConfig={p.onlineSeekConfig}
+            onSeekConfigChange={p.onOnlineSeekConfigChange}
             boardSounds={p.boardSounds}
             reviewTitleRef={reviewTitle}
             onBack={p.onBack}
+            onFinishedHistory={p.onFinishedHistory}
             onOpenSettings={openSettings}
             onPlayBots={p.onPlayBots}
           />

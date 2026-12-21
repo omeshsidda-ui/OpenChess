@@ -1,5 +1,5 @@
 import type { ImportedGame } from '@/shared/data';
-import { useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { ArrowLeft, Plus, Settings } from 'lucide-react';
 import {
   BoardSoundsButton,
@@ -36,9 +36,14 @@ export default function DesktopPassAndPlay({
   onOpenSettings: () => void;
 }) {
   const [confirm, setConfirm] = useState<PassConfirmation>();
+  const [modalDismissed, setModalDismissed] = useState(false);
   const activeConfirm = game.status === 'playing' ? confirm : undefined;
   const top = game.flipped ? 'w' : 'b';
   const time = timePresets.find(({ id }) => game.settings.timeId === id);
+
+  useEffect(() => {
+    setModalDismissed(false);
+  }, [game.round, game.status === 'gameover']);
   return (
     <main className="desktop-workspace play-workspace pass-desktop">
       <section className="board-column" aria-label="Chess board">
@@ -71,6 +76,52 @@ export default function DesktopPassAndPlay({
             <div className="pass-meta">
               {time?.label} · {flipModes[game.settings.flipMode]}
             </div>
+            {game.status === 'gameover' && game.outcome && modalDismissed && (
+              <div className="play-outcome-card" role="status">
+                <div className="play-outcome-top">
+                  <strong>{game.outcome.termination}</strong>
+                  <span className="play-outcome-result">
+                    {game.outcome.result}
+                  </span>
+                </div>
+                <h2>{game.outcome.message}</h2>
+                <div className="play-outcome-actions">
+                  <button
+                    type="button"
+                    className="desktop-primary"
+                    disabled={!game.entry}
+                    onClick={game.reviewFinishedGame}
+                  >
+                    Review Game
+                  </button>
+                  {game.entry && (
+                    <button
+                      type="button"
+                      className="desktop-secondary"
+                      onClick={() => onFinishedHistory(game.entry!)}
+                    >
+                      View in Games
+                    </button>
+                  )}
+                  <div className="play-outcome-row">
+                    <button
+                      type="button"
+                      className="desktop-secondary"
+                      onClick={() => game.rematch()}
+                    >
+                      Rematch
+                    </button>
+                    <button
+                      type="button"
+                      className="desktop-secondary"
+                      onClick={game.leavePlay}
+                    >
+                      New Setup
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
             <PassMoves game={game} />
             {activeConfirm && (
               <PassConfirm
@@ -92,7 +143,13 @@ export default function DesktopPassAndPlay({
           </div>
         )}
       </section>
-      <PassOutcome game={game} onFinishedHistory={onFinishedHistory} onNew={game.leavePlay} />
+      <PassOutcome
+        game={game}
+        dismissed={modalDismissed}
+        onDismiss={() => setModalDismissed(true)}
+        onFinishedHistory={onFinishedHistory}
+        onNew={game.leavePlay}
+      />
     </main>
   );
 }

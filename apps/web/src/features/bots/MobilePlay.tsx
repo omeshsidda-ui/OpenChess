@@ -233,9 +233,16 @@ export function MobilePlayLive({
             <button
               type="button"
               className="guided-secondary"
-              onClick={onNew}
+              onClick={() => setModalDismissed(false)}
             >
-              Change Bot
+              Result
+            </button>
+            <button
+              type="button"
+              className="guided-secondary"
+              onClick={botGame.rematch}
+            >
+              Rematch
             </button>
             <button
               type="button"

@@ -413,6 +413,8 @@ export default function App() {
             passAndPlay={passAndPlay}
             lichessAccount={lichessAccount}
             lichessGame={lichessGame}
+            onlineSeekConfig={onlineSeekConfig}
+            onOnlineSeekConfigChange={setOnlineSeekConfig}
             puzzles={desktopPuzzles}
             onHome={() => desktop.visit('home')}
             onPlayHub={() => desktop.visit('play')}
@@ -574,6 +576,7 @@ export default function App() {
             theme={theme}
             onThemeChange={review.workspaceProps.onThemeChange}
             onBack={() => flow.back('play-online')}
+            onFinishedHistory={openFinishedHistory}
           />
         ) : flow.route.screen === 'puzzles' && !(puzzleLine && review.hasLineReplay) ? (
           mobilePuzzles.view === 'solve' ? (
