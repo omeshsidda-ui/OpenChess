@@ -12,6 +12,10 @@ colors:
   board-light: "#eeeed2"
   board-dark: "#769655"
   board-last: "#ecef6955"
+  board-outline: "#355923"
+  board-selected: "color-mix(in srgb, var(--board-dark) 36%, transparent)"
+  board-dest: "color-mix(in srgb, var(--board-outline) 52%, transparent)"
+  board-dest-ring: "color-mix(in srgb, var(--board-outline) 65%, transparent)"
 typography:
   title:
     fontFamily: "Nunito Sans, IBM Plex Sans, system-ui, sans-serif"
