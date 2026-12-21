@@ -14,6 +14,7 @@ import {
   Route,
 } from 'lucide-react';
 import { Piece } from '@/shared/board/Piece';
+import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
@@ -119,12 +120,16 @@ export function MobileGuided(p: Props) {
   const next = node.children[0];
   useEffect(() => {
     function step(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
       if (
         event.defaultPrevented ||
         p.isRetrying ||
         p.coachingReplay ||
         promotion ||
-        document.querySelector('dialog[open]')
+        target?.closest(
+          'input, textarea, select, [contenteditable=true], [role=dialog]',
+        ) ||
+        document.querySelector('dialog[open], [role=dialog]')
       )
         return;
       const targets: Record<string, string | undefined | null> = {
@@ -178,9 +183,9 @@ export function MobileGuided(p: Props) {
           <List />
         </button>
         <button
+          type="button"
           aria-label="More options"
           onClick={p.onMore}
-          disabled={temporary}
         >
           <Settings />
         </button>
@@ -292,7 +297,37 @@ export function MobileGuided(p: Props) {
                     (p.isRetrying ? (
                       'Select a piece, then choose a square.'
                     ) : lesson ? (
-                      <CoachText text={lesson} visuals={p.visuals} />
+                      <>
+                        <CoachText text={lesson} visuals={p.visuals} />
+                        {(() => {
+                          if (
+                            !review?.bestMove ||
+                            review.label === 'book' ||
+                            (review.loss ?? 0) < 5 ||
+                            !node.parentId
+                          )
+                            return null;
+                          const parentFen = p.nodes[node.parentId]?.fen;
+                          if (!parentFen) return null;
+                          try {
+                            const probe = new Chess(parentFen);
+                            const alt = probe.move({
+                              from: review.bestMove.slice(0, 2),
+                              to: review.bestMove.slice(2, 4),
+                              promotion: review.bestMove[4] || undefined,
+                            });
+                            if (!alt || alt.san === node.san) return null;
+                            return (
+                              <>
+                                {' '}
+                                Try <strong>{alt.san}</strong> instead.
+                              </>
+                            );
+                          } catch {
+                            return null;
+                          }
+                        })()}
+                      </>
                     ) : (
                       'Step through your game to discover the moments that mattered.'
                     ))}
@@ -460,32 +495,16 @@ export function MobileGuided(p: Props) {
           )}
         </nav>
       )}
-      {promotion && (
-        <div
-          className="promotion-overlay"
-          role="dialog"
-          aria-label="Choose promotion piece"
-        >
-          <div className="promotion-box">
-            <strong>Promote pawn</strong>
-            <div>
-              {['q', 'r', 'b', 'n'].map((piece) => (
-                <button
-                  key={piece}
-                  aria-label={`Promote to ${{ q: 'queen', r: 'rook', b: 'bishop', n: 'knight' }[piece]}`}
-                  onClick={() => {
-                    p.onMove(promotion.from + promotion.to + piece);
-                    setPromotion(null);
-                  }}
-                >
-                  <Piece type={piece} color={chess.turn()} />
-                </button>
-              ))}
-            </div>
-            <button onClick={() => setPromotion(null)}>Cancel</button>
-          </div>
-        </div>
-      )}
+      <PromotionOverlay
+        promotion={promotion}
+        turnColor={chess.turn()}
+        onChoose={(piece) => {
+          if (!promotion) return;
+          p.onMove(promotion.from + promotion.to + piece);
+          setPromotion(null);
+        }}
+        onCancel={() => setPromotion(null)}
+      />
     </div>
   );
 }

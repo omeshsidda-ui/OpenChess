@@ -12,8 +12,13 @@ See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/archive/PROGRESS-v1.md)
 - Developer Experience v2 and the mobile puzzle exploration return fix merged.
 - v1 launched with connected Home, online play, Profile & Stats, Pass & Play, bots, puzzles and local Game Review.
 
+## v1.1.1 parity (in review)
+
+- Desktop Game History gains Game Options (Open review, Copy game link, Copy PGN, Delete game with confirm) and a Clear filters reset button; ImportDialog formats `*` results as `—`.
+- Puzzles parity: fixed Desktop Explore Position → Return and History replay Back, added Desktop Streak-over Solution button, and brought Flip board, Browse All Modes, level-up banner, and full Storm stats to Mobile Puzzles.
+- Review, Openings & Navigation parity: added Desktop Summary Key Moments & Game Stats, Mobile Summary Skills, Mobile Guided `"Try X instead."` + shared `PromotionOverlay` + unlocked More options during retry/explore, symmetric keyboard guards, Openings board move sounds, and Profile & Stats in Mobile More.
+
 ## Next tasks
 
-1. **v1.1.1 (Phase 3):** Review, Puzzles, Openings, and History Desktop/Mobile parity (Desktop History delete/copy, Desktop Puzzles Explore→Return fix, Mobile Puzzles flip/summaries, Review parity).
-2. **v1.1.2 (Phase 4):** Visual system, Dark/Light contrast polish, unified icons, native dialogs, and accessibility cleanup.
-3. Physical iPhone spot-check of solver Back/Explore return and Quick review on fresh games.
+1. **v1.1.2 (Phase 4):** Visual system, Dark/Light contrast polish, unified icons, native dialogs, and accessibility cleanup.
+2. Physical iPhone spot-check of solver Back/Explore return and Quick review on fresh games.

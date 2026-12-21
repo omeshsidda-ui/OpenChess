@@ -598,6 +598,12 @@ function PuzzleActionFooter({
             <RefreshCw size={16} aria-hidden="true" />
             <span>Flip</span>
           </button>
+          {isStreak && !solutionDisabled && (
+            <button type="button" className="desktop-secondary puzzle-flip-btn" onClick={puzzles.showSolution}>
+              <Eye size={16} aria-hidden="true" />
+              <span>Solution</span>
+            </button>
+          )}
           <button type="button" className="desktop-secondary puzzle-next-btn" disabled={!puzzles.puzzle} onClick={onExplorePosition}>
             <Compass size={17} aria-hidden="true" />
             <span>Explore Position</span>
@@ -832,6 +838,11 @@ export function MobilePuzzles({
             )}
           </div>
           <p role="status" aria-live="polite">{puzzles.error || puzzles.feedback || 'Loading puzzles…'}</p>
+          {puzzles.levelUpBanner && (
+            <p className="puzzle-levelup-chip" role="status">
+              <Trophy size={13} aria-hidden="true" /> {puzzles.levelUpBanner}
+            </p>
+          )}
         </div>
       </section>
 
@@ -879,7 +890,9 @@ export function MobilePuzzles({
         >
           {puzzles.status === 'storm_over' && (
             <div className="puzzle-mobile-storm-summary">
-              <span>Final: <b>{puzzles.stormScore}</b> · Best: <b>{puzzles.stats.bestStormScore}</b></span>
+              <span>
+                Final: <b>{puzzles.stormScore}</b> · Combo: <b>{puzzles.stormBestCombo}</b> · Mistakes: <b>{puzzles.stormMistakes}</b> · Best: <b>{puzzles.stats.bestStormScore}</b>
+              </span>
             </div>
           )}
         </div>
@@ -899,6 +912,20 @@ export function MobilePuzzles({
         boardSounds={boardSounds}
         theme={theme}
         onThemeChange={onThemeChange}
+        extra={
+          <button
+            type="button"
+            className="oc-settings-row"
+            style={{ width: '100%', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12 }}
+            onClick={() => {
+              puzzles.flipBoard();
+              setSettingsOpen(false);
+            }}
+          >
+            <span>Flip board</span>
+            <RefreshCw size={16} aria-hidden="true" />
+          </button>
+        }
       />
     </div>
   );

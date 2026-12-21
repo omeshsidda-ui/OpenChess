@@ -1,6 +1,6 @@
 import { lazy, Suspense, type RefObject } from 'react';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
-import { puzzleBackView, type PuzzlesControl } from './usePuzzles';
+import type { PuzzlesControl } from './usePuzzles';
 
 const PuzzleBrowseView = lazy(() =>
   import('./PuzzleBrowse').then((m) => ({ default: m.PuzzleBrowseView })),
@@ -47,7 +47,7 @@ export function DesktopPuzzlesRouter({
           reviewTitleRef={reviewTitleRef}
           onBack={() => {
             puzzles.stopStormClock();
-            puzzles.setView(puzzleBackView(puzzles.mode));
+            puzzles.setView(puzzles.backView);
           }}
           onOpenSettings={onOpenSettings}
           onExplorePosition={onExplorePosition}

@@ -5,11 +5,16 @@ import { useState } from 'react';
 import {
   ArrowLeft,
   ChevronRight,
+  Copy,
+  Ellipsis,
   Search,
+  Share2,
   Timer,
+  Trash2,
   Upload,
 } from 'lucide-react';
-import type { ImportedGame, Provider } from '@/shared/data';
+import { encodeShare, type ImportedGame, type Provider } from '@/shared/data';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import type { LichessNowPlayingGame } from '@/features/play-online/lichess';
 import type { RecentGames } from './useRecentGames';
 import {
@@ -314,17 +319,37 @@ function DesktopSavedGamesTable({
   games,
   focusedGameId,
   onOpen,
+  onDelete,
 }: {
   games: readonly ImportedGame[];
   focusedGameId?: string;
   onOpen: (entry: ImportedGame) => void;
+  onDelete?: (id: string) => Promise<void>;
 }) {
+  const [menuGame, setMenuGame] = useState<ImportedGame | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<ImportedGame | null>(null);
+  const [statusNote, setStatusNote] = useState('');
+
+  async function copyValue(value: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatusNote(`${label} copied.`);
+    } catch {
+      setStatusNote(`Could not copy ${label.toLowerCase()}.`);
+    }
+  }
+
   return (
     <div
       className="oc-game-group desktop-history-group"
       role="region"
       aria-label="Saved games"
     >
+      {statusNote && (
+        <p className="desktop-history-status" role="status">
+          {statusNote}
+        </p>
+      )}
       <div className="desktop-table-head" aria-hidden="true">
         <span></span>
         <span>Players</span>
@@ -334,8 +359,12 @@ function DesktopSavedGamesTable({
       </div>
       {games.map((entry) => (
         <div className="game-line" key={entry.id}>
-          <button autoFocus={entry.id === focusedGameId} onClick={() => onOpen(entry)}>
-            <Timer />
+          <button
+            type="button"
+            autoFocus={entry.id === focusedGameId}
+            onClick={() => onOpen(entry)}
+          >
+            <Timer aria-hidden="true" />
             <span className="players matchup">
               <strong>{entry.white}</strong>
               <strong>{entry.black}</strong>
@@ -346,8 +375,117 @@ function DesktopSavedGamesTable({
             </span>
             <span className="desktop-review-pill">Review</span>
           </button>
+          {onDelete && (
+            <button
+              type="button"
+              className="desktop-row-options"
+              aria-label={`Game options for ${entry.white} vs ${entry.black}`}
+              onClick={() => {
+                setStatusNote('');
+                setMenuGame(entry);
+              }}
+            >
+              <Ellipsis size={17} aria-hidden="true" />
+            </button>
+          )}
         </div>
       ))}
+      {menuGame && (
+        <div
+          className="desktop-history-menu-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setMenuGame(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setMenuGame(null);
+          }}
+        >
+          <div
+            className="desktop-history-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Game options"
+          >
+            <header>
+              <strong>
+                {menuGame.white} vs {menuGame.black}
+              </strong>
+              <button
+                type="button"
+                aria-label="Close options"
+                onClick={() => setMenuGame(null)}
+              >
+                Done
+              </button>
+            </header>
+            <button
+              type="button"
+              onClick={() => {
+                const target = menuGame;
+                setMenuGame(null);
+                onOpen(target);
+              }}
+            >
+              Open review
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const encoded = encodeShare(menuGame.pgn);
+                const url = encoded
+                  ? `${window.location.origin}${window.location.pathname}#game=${encoded}`
+                  : '';
+                if (url) void copyValue(url, 'Game link');
+                else setStatusNote('Game is too large for a share link.');
+                setMenuGame(null);
+              }}
+            >
+              <Share2 size={16} aria-hidden="true" />
+              Copy game link
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void copyValue(menuGame.pgn, 'PGN');
+                setMenuGame(null);
+              }}
+            >
+              <Copy size={16} aria-hidden="true" />
+              Copy PGN
+            </button>
+            {onDelete && (
+              <button
+                type="button"
+                className="is-danger"
+                onClick={() => {
+                  setConfirmDelete(menuGame);
+                  setMenuGame(null);
+                }}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+                Delete game
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      <ConfirmActionDialog
+        open={Boolean(confirmDelete)}
+        title="Delete game?"
+        message={
+          confirmDelete
+            ? `Permanently delete ${confirmDelete.white} vs ${confirmDelete.black} from this device?`
+            : ''
+        }
+        confirmLabel="Delete game"
+        danger
+        onConfirm={() => {
+          const target = confirmDelete;
+          setConfirmDelete(null);
+          if (target && onDelete) void onDelete(target.id);
+        }}
+        onCancel={() => setConfirmDelete(null)}
+      />
     </div>
   );
 }
@@ -359,6 +497,7 @@ export function DesktopHistory({
   onImport,
   onProvider,
   onOpen,
+  onDelete,
 }: {
   focusedGameId?: string;
   recent: RecentGames;
@@ -367,6 +506,7 @@ export function DesktopHistory({
   onImport: () => void;
   onProvider: (source: Provider) => void;
   onOpen: (entry: ImportedGame) => void;
+  onDelete?: (id: string) => Promise<void>;
 }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
@@ -430,13 +570,32 @@ export function DesktopHistory({
       )}
 
       {filtered.length ? (
-        <DesktopSavedGamesTable games={filtered} focusedGameId={focusedGameId} onOpen={onOpen} />
+        <DesktopSavedGamesTable
+          games={filtered}
+          focusedGameId={focusedGameId}
+          onOpen={onOpen}
+          onDelete={onDelete}
+        />
       ) : (
-        <p className="desktop-empty-note">
-          {saved.length
-            ? 'No matching games found.'
-            : 'Your played and imported games will appear here.'}
-        </p>
+        <div className="desktop-empty-note">
+          <p>
+            {saved.length
+              ? 'No matching games found.'
+              : 'Your played and imported games will appear here.'}
+          </p>
+          {saved.length > 0 && (trimmed || filter !== 'all') && (
+            <button
+              type="button"
+              className="desktop-secondary"
+              onClick={() => {
+                setQuery('');
+                setFilter('all');
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

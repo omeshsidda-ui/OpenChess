@@ -133,7 +133,9 @@ export function useReviewController({
   );
   const [isImportOpen, setImportOpen] = useState(false);
   const [retry, setRetry] = useState<Retry>();
-  const [lineReplay, setLineReplay] = useState<LinePlayback>();
+  const [lineReplay, setLineReplay] = useState<
+    (LinePlayback & { fromPuzzle?: boolean }) | undefined
+  >();
   const previousLine = useRef<LinePlayback>(undefined);
   const [flipped, setFlipped] = useState(false);
   const [notice, setNotice] = useState('');
@@ -337,7 +339,18 @@ export function useReviewController({
               entry && playerColor(entry, entryProfile?.username) === 'black',
             )),
     );
-    setLineReplay(exploration);
+    setLineReplay(
+      exploration
+        ? {
+            ...exploration,
+            fromPuzzle:
+              Boolean(options?.ephemeral) &&
+              (flow.mobile
+                ? flow.route.screen === 'puzzles'
+                : desktop.screen === 'puzzles'),
+          }
+        : undefined,
+    );
     setCurrentId(selected.id);
     setRetry(undefined);
     setNotice('');
@@ -764,9 +777,12 @@ export function useReviewController({
 
   function closeCoachingLine() {
     sounds.stop();
+    const returnToDesktopPuzzle =
+      !flow.mobile && Boolean(lineReplay?.fromPuzzle);
     if (lineReplay?.exploring) setNotice('');
     setLineReplay(undefined);
     if (flow.mobile && flow.route.overlay === 'line') flow.back('guided');
+    else if (returnToDesktopPuzzle) desktop.back('puzzles');
   }
 
   async function share() {
@@ -1052,7 +1068,9 @@ export function useReviewController({
       title: practice ? 'Practice vs engine' : lineReplay.title,
       explore: exploring
         ? {
-            fromPuzzle: flow.mobile && flow.route.screen === 'puzzles',
+            fromPuzzle:
+              Boolean(lineReplay?.fromPuzzle) ||
+              (flow.mobile && flow.route.screen === 'puzzles'),
             message:
               notice ||
               (practice && !terminal

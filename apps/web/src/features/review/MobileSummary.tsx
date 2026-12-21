@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ChevronRight,
   Settings,
+  Star,
   ChartNoAxesCombined,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
@@ -20,6 +21,7 @@ type MobileSummaryProps = ReviewWorkspaceProps & {
   onBack: () => void;
   onStart: () => void;
   onMore: () => void;
+  onSkills?: () => void;
   showTakeaways?: boolean;
 };
 
@@ -113,6 +115,21 @@ export function MobileSummary(p: MobileSummaryProps) {
           white={p.white}
           black={p.black}
           variant="mobile"
+          skillsSlot={
+            p.onSkills ? (
+              <div className="desktop-skill-total">
+                <button type="button" onClick={p.onSkills}>
+                  <Star size={16} fill="currentColor" aria-hidden="true" /> Skills
+                  <span>
+                    {p.skills.ready
+                      ? new Set(p.skills.moments.map((moment) => moment.skill))
+                          .size
+                      : '—'}
+                  </span>
+                </button>
+              </div>
+            ) : undefined
+          }
         />
         {moments.length > 0 && (
           <section className="ms-moments">

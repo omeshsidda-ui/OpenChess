@@ -204,6 +204,16 @@ export function PuzzlePathView({
         puzzles.setView('history');
       },
     },
+    {
+      id: 'browse',
+      label: 'Browse All Modes',
+      tone: 'tone-themes',
+      icon: <List size={19} aria-hidden="true" />,
+      onClick: () => {
+        setDrawerOpen(false);
+        puzzles.setView('browse');
+      },
+    },
   ];
 
   return (
