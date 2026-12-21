@@ -12,6 +12,10 @@ colors:
   board-light: "#eeeed2"
   board-dark: "#769655"
   board-last: "#ecef6955"
+  board-outline: "#355923"
+  board-selected: "color-mix(in srgb, var(--board-dark) 36%, transparent)"
+  board-dest: "color-mix(in srgb, var(--board-outline) 52%, transparent)"
+  board-dest-ring: "color-mix(in srgb, var(--board-outline) 65%, transparent)"
 typography:
   title:
     fontFamily: "Nunito Sans, IBM Plex Sans, system-ui, sans-serif"
@@ -43,7 +47,7 @@ components:
 
 **Classic Refined + Modern Native** is the approved direction. Retain the familiar chess review sequence, warm charcoal surfaces, bright green actions and illustrated coach. Make the current decision easy to see. Give the board the largest uninterrupted space.
 
-Use the [screen guide](../../../docs/design/README.md) for approved examples and [product overview](../../../README.md) for scope. This file summarizes the shipped web app. When changing the visual system, update [design-tokens.css](../src/ui/design-tokens.css) and the affected documentation together.
+Use the [screen guide](../../../docs/design/README.md) for approved examples and [product overview](../../../README.md) for scope. This file summarizes the shipped web app. When changing the visual system, update [design-tokens.css](../src/shared/styles/design-tokens.css) and the affected documentation together.
 
 ## Colors
 
@@ -55,7 +59,7 @@ Use bundled Nunito Sans for mobile headings, labels and the move strip. The stri
 
 ## Layout
 
-Keep the library and summary scrollable above safe-area-aware footers. Use 16px side gutters for those screens. At 680px and below, [guided review](../src/ui/mobile-guided.css) reserves separate tracks for the header, evaluation, coach, board, notation and controls. **Never move or resize the board during a review at the same viewport.** See the [geometry checks](../../../docs/design/README.md#fixed-board-contract).
+Keep the library and summary scrollable above safe-area-aware footers. Use 16px side gutters for those screens. At 680px and below, [guided review](../src/features/review/mobile-guided.css) reserves separate tracks for the header, evaluation, coach, board, notation and controls. **Never move or resize the board during a review at the same viewport.** See the [geometry checks](../../../docs/design/README.md#fixed-board-contract).
 
 ## Elevation & Depth
 
@@ -75,6 +79,6 @@ Use square board corners, circular move badges, softly rounded controls and grou
 
 ## Do's and Don'ts
 
-Preserve visible focus, accessible names, 44px primary touch targets, reduced motion and local artwork licensing. Keep scores in White’s perspective even when the board flips. Avoid duplicate player panels above and below the guided board, floating dashboard cards around every section, fabricated ratings and subscription gates.
+Preserve visible focus, accessible names, 44px primary touch targets, 16px mobile inputs and selects (preventing iOS Safari auto-zoom), crisp un-desaturated piece rendering, reduced motion and local artwork licensing. Keep scores in White’s perspective even when the board flips. Avoid duplicate player panels above and below the guided board, floating dashboard cards around every section, fabricated ratings and subscription gates.
 
 The native Review strength selector shares the existing preference row on [mobile Settings](../../../docs/design/screens/settings.png). More options offers the same choice before a rerun. Desktop groups it with Analyze game. Keep all three strengths free. The active run retains its starting budget.

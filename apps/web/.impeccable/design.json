@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T02:58:48Z",
+  "generatedAt": "2026-12-21T19:32:00Z",
   "title": "OpenChess web design system",
   "extensions": {
     "breakpoints": [{"name":"mobile-max","value":"680px"}],
@@ -38,7 +38,7 @@
     "northStar":"Classic Refined + Modern Native",
     "overview":"Keep the current decision easy to see. Give the board the largest uninterrupted space.",
     "keyCharacteristics":["Warm charcoal surfaces","Raised green actions","Fixed square board","Illustrated coach"],
-    "dos":["Keep x, y, width and height constant during review at a fixed viewport."],
-    "donts":["Do not let coach text or controls push the board."]
+    "dos":["Keep x, y, width and height constant during review at a fixed viewport.", "Keep mobile inputs and selects at >= 16px and interactive touch targets at >= 44x44px.", "Derive board selection and destination highlights from active board theme tokens."],
+    "donts":["Do not let coach text or controls push the board.", "Do not apply desaturation filters to Mobile board pieces."]
   }
 }
