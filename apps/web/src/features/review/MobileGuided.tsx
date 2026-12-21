@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import {
   ArrowLeft,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   List,
@@ -68,7 +69,9 @@ export function MobileGuided(p: Props) {
     review.label !== 'book',
   );
   const arrowMove =
-    p.coachingReplay?.explore || (!temporary && canRetry)
+    !p.isRetrying &&
+    !selected &&
+    (!p.coachingReplay || p.coachingReplay.explore)
       ? p.evaluation?.pv?.[0]
       : undefined;
   const legal = selected
@@ -87,7 +90,7 @@ export function MobileGuided(p: Props) {
     p.evaluation?.mate != null
       ? `#${p.evaluation.mate}`
       : p.evaluation?.cp != null
-        ? `${value > 0 ? '+' : ''}${value.toFixed(2)}`
+        ? `${value > 0 ? '+' : ''}${value.toFixed(1)}`
         : '—';
   useEffect(() => {
     setTools(false);
@@ -281,7 +284,7 @@ export function MobileGuided(p: Props) {
                     aria-label="Show coach controls"
                     onClick={() => setTools(true)}
                   >
-                    <ChevronLeft size={16} />
+                    <ChevronDown size={16} />
                   </button>
                 )}
               </div>

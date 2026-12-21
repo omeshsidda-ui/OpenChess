@@ -546,6 +546,14 @@ function PuzzleActionFooter({
               <button
                 type="button"
                 className="guided-tool"
+                onClick={() => puzzles.setView('browse')}
+              >
+                <List size={20} aria-hidden="true" />
+                <span>Browse</span>
+              </button>
+              <button
+                type="button"
+                className="guided-tool"
                 disabled={!puzzles.puzzle || puzzles.status === 'solution'}
                 onClick={puzzles.showSolution}
               >
@@ -591,6 +599,20 @@ function PuzzleActionFooter({
 
       {((isStreak && !streakEnded) || (isStorm && puzzles.status !== 'storm_over')) && (
         <div className="puzzle-next-row">{renderRunButtons()}</div>
+      )}
+
+      {!isStorm && !isStreak && !showMovesReview && (
+        <div className="puzzle-next-row">
+          <button
+            type="button"
+            className="desktop-secondary puzzle-flip-btn"
+            aria-label="Flip board"
+            onClick={puzzles.flipBoard}
+          >
+            <ArrowUpDown size={16} aria-hidden="true" />
+            <span>Flip</span>
+          </button>
+        </div>
       )}
 
       {showMovesReview && (

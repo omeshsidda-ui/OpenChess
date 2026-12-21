@@ -94,10 +94,36 @@ export function MobileSummary(p: MobileSummaryProps) {
         {p.showTakeaways && <Takeaways {...p} />}
         {analyzing && (
           <div className="ms-progress" role="status">
-            Analyzing game · {Math.round((p.analysisProgress ?? 0) * 100)}%
+            <span>
+              Analyzing game · {Math.round((p.analysisProgress ?? 0) * 100)}%
+            </span>
             <progress max={1} value={p.analysisProgress ?? 0} />
+            {p.onCancel && (
+              <button
+                type="button"
+                className="ms-progress-action"
+                onClick={p.onCancel}
+              >
+                Cancel
+              </button>
+            )}
           </div>
         )}
+        {!analyzing &&
+          p.analysisStatus !== 'done' &&
+          moves.length > 0 &&
+          p.onAnalyze && (
+            <div className="ms-progress" role="status">
+              <span>Game not fully analyzed yet.</span>
+              <button
+                type="button"
+                className="ms-progress-action"
+                onClick={p.onAnalyze}
+              >
+                Analyze game
+              </button>
+            </div>
+          )}
         {p.analysisError && <p role="status">{p.analysisError}</p>}
         <EvalChart
           mainline={p.mainline}

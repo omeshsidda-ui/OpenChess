@@ -66,7 +66,9 @@ export function DesktopOpeningsView({
               parentFen={
                 openings.steps.length >= 2
                   ? openings.steps[openings.steps.length - 2].fen
-                  : undefined
+                  : openings.steps.length === 1
+                    ? 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+                    : undefined
               }
               badge={null}
               selected={openings.selected}

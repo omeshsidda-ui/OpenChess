@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Gauge, Moon, Sun, X } from 'lucide-react';
+import { Gauge, Moon, Star, Sun, X } from 'lucide-react';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { Piece } from '@/shared/board/Piece';
 import {
@@ -7,6 +7,7 @@ import {
   type BoardColorTheme,
 } from '@/shared/board/boardPreferences';
 import { usePremovePreference } from '@/shared/board/premove';
+import { useSkillEarningPreference } from '@/features/review/useSkills';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { LayerOptions, type Visuals } from '@/shared/coach/VisualCoaching';
 import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
@@ -137,12 +138,26 @@ export function CoachReviewSettingsSection({
   visuals?: Pick<Visuals, 'layers' | 'toggle'>;
   collapsible?: boolean;
 }) {
+  const skillEarning = useSkillEarningPreference();
   const content = (
     <div className="oc-settings-group oc-settings-coach-group">
       <ReviewStrengthSelect
         className="oc-settings-row"
         icon={<Gauge size={16} aria-hidden="true" />}
       />
+      <label className="oc-settings-row">
+        <span className="oc-settings-row-label">
+          <Star size={16} aria-hidden="true" />
+          Earn skill points
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="oc-switch"
+          checked={skillEarning.enabled}
+          onChange={skillEarning.toggle}
+        />
+      </label>
       <CoachSettings />
       <LayerOptions visuals={visuals} />
     </div>
@@ -229,7 +244,7 @@ export function MobileSettingsSheet({
           theme={theme}
           onThemeChange={onThemeChange}
         />
-        <BoardSettingsSection />
+        <BoardSettingsSection showPreview />
         <CoachReviewSettingsSection visuals={visuals} collapsible />
         {extra}
       </div>

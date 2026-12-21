@@ -41,6 +41,9 @@ function formatMovesLine(moves: readonly string[]) {
     .join(' ');
 }
 
+const START_FEN =
+  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
 type OpeningStep = {
   san: string;
   uci: string;
@@ -139,6 +142,8 @@ export function useOpeningsExplorer(
       });
     }
     setSteps(next);
+    const last = next.at(-1);
+    if (last) boardSounds?.playMove?.(last.san, last.fen, false);
   }
 
   function stepBack() {
@@ -271,7 +276,9 @@ export function OpeningsPanel({
             parentFen={
               state.steps.length >= 2
                 ? state.steps[state.steps.length - 2].fen
-                : undefined
+                : state.steps.length === 1
+                  ? START_FEN
+                  : undefined
             }
             badge={null}
             selected={state.selected}
@@ -332,7 +339,7 @@ export function OpeningsPanel({
             <h3>Openings directory</h3>
             <span>{filteredOpenings.length}</span>
           </div>
-          <div className="oc-openings-search">
+          <label className="oc-openings-search">
             <Search size={15} aria-hidden="true" />
             <input
               type="search"
@@ -341,7 +348,7 @@ export function OpeningsPanel({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-          </div>
+          </label>
           <div className="oc-openings-families" role="group" aria-label="Opening family">
             {(['all', '1. e4', '1. d4', 'Flank'] as const).map((item) => (
               <button

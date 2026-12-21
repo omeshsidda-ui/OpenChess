@@ -107,6 +107,16 @@
   width: 0;
   accent-color: var(--action);
 }
+.ms-progress-action {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 13px var(--font-ui);
+  cursor: pointer;
+}
 .ms-chart {
   position: relative;
   height: clamp(68px, 19vw, 86px);

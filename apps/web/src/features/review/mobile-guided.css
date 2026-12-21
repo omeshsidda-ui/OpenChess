@@ -477,7 +477,6 @@
   width: 44px;
   margin-block: -10px;
   background: transparent;
-  transform: rotate(-90deg);
 }
 .bubble-tools {
   display: flex;

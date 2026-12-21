@@ -16,6 +16,42 @@ import {
 import { readStorageItem, writeStorageItem } from '@/shared/lib/safeStorage';
 
 const preference = 'openchess-skill-earning';
+const skillPrefListeners = new Set<() => void>();
+let cachedSkillEarning: boolean | null = null;
+
+function readSkillEarning(): boolean {
+  const stored = readStorageItem(preference);
+  if (stored === 'off') return false;
+  if (stored === 'on') return true;
+  return cachedSkillEarning ?? true;
+}
+
+export function setSkillEarningEnabled(next: boolean): void {
+  cachedSkillEarning = next;
+  writeStorageItem(preference, next ? 'on' : 'off');
+  for (const listener of skillPrefListeners) listener();
+}
+
+export function useSkillEarningPreference() {
+  const [enabled, setEnabled] = useState(readSkillEarning);
+  useEffect(() => {
+    const sync = () => setEnabled(readSkillEarning());
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === preference) sync();
+    };
+    skillPrefListeners.add(sync);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      skillPrefListeners.delete(sync);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+  return {
+    enabled,
+    toggle: () => setSkillEarningEnabled(!readSkillEarning()),
+  };
+}
+
 const skills: readonly Skill[] = [
   'development',
   'castling',
@@ -42,23 +78,13 @@ export function useSkills({
   activeId?: string;
   paused: boolean;
 }) {
-  const [enabled, setEnabled] = useState(
-    () => readStorageItem(preference) !== 'off',
-  );
+  const { enabled, toggle } = useSkillEarningPreference();
   const [identity, setIdentity] = useState<{
     nodes: typeof nodes;
     game: string;
   }>();
   const [storageError, setStorageError] = useState(false);
   const game = identity?.nodes === nodes ? identity.game : undefined;
-
-  useEffect(() => {
-    const update = (event: StorageEvent) => {
-      if (event.key === preference) setEnabled(event.newValue !== 'off');
-    };
-    window.addEventListener('storage', update);
-    return () => window.removeEventListener('storage', update);
-  }, []);
 
   useEffect(() => {
     if (!finished || nodes.length < 2) return;
@@ -128,11 +154,7 @@ export function useSkills({
 
   return {
     enabled,
-    toggle() {
-      const next = !enabled;
-      setEnabled(next);
-      writeStorageItem(preference, next ? 'on' : 'off');
-    },
+    toggle,
     counts,
     storageError,
     byMove,

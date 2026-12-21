@@ -3,11 +3,15 @@ import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
 import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { onlineEntry } from '@/features/play-online/onlineEntry';
-import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import {
+  BoardSoundsButton,
+  type BoardSoundsControl,
+} from '@/shared/board/BoardSoundsButton';
 import {
   BoardSettingsSection,
   CoachReviewSettingsSection,
   GameplaySettingsSection,
+  MobileSettingsSheet,
 } from '@/shared/components/AppSettings';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
@@ -194,10 +198,18 @@ function OpenChessLinksGroup({ onAbout }: { onAbout: () => void }) {
   );
 }
 
-function BoardPreferences({ boardSounds }: Pick<Props, 'boardSounds'>) {
+function BoardPreferences({
+  boardSounds,
+  theme,
+  onThemeChange,
+}: Pick<Props, 'boardSounds' | 'theme' | 'onThemeChange'>) {
   return (
     <div className="mobile-settings-page">
-      <GameplaySettingsSection boardSounds={boardSounds} />
+      <GameplaySettingsSection
+        boardSounds={boardSounds}
+        theme={theme}
+        onThemeChange={onThemeChange}
+      />
       <BoardSettingsSection showPreview />
     </div>
   );
@@ -298,6 +310,7 @@ export function MobileGames(p: Props) {
   const [search, setSearch] = useState(false);
   const [filter, setFilter] = useState('all');
   const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
+  const [openingsSettingsOpen, setOpeningsSettingsOpen] = useState(false);
   const options = p.options;
   const connected = p.recent.feeds.length > 0;
   const home = page === 'games';
@@ -404,6 +417,17 @@ export function MobileGames(p: Props) {
           <button aria-label="About OpenChess" onClick={() => onPage('about')}>
             <Info size={21} />
           </button>
+        ) : page === 'openings' ? (
+          <div className="library-header-tools">
+            <BoardSoundsButton sounds={boardSounds} />
+            <button
+              type="button"
+              aria-label="Settings"
+              onClick={() => setOpeningsSettingsOpen(true)}
+            >
+              <Settings size={19} aria-hidden="true" />
+            </button>
+          </div>
         ) : (
           <span />
         )}
@@ -748,7 +772,13 @@ export function MobileGames(p: Props) {
           <OpenChessLinksGroup onAbout={() => onPage('about')} />
         </div>
       )}
-      {page === 'board' && <BoardPreferences boardSounds={boardSounds} />}
+      {page === 'board' && (
+        <BoardPreferences
+          boardSounds={boardSounds}
+          theme={p.theme}
+          onThemeChange={p.onThemeChange}
+        />
+      )}
       {page === 'about' && <AboutOpenChess />}
       <footer className="library-footer">
         {home && (
@@ -829,6 +859,15 @@ export function MobileGames(p: Props) {
             onStart={p.onStartBotGame}
           />
         </Suspense>
+      )}
+      {page === 'openings' && (
+        <MobileSettingsSheet
+          open={openingsSettingsOpen}
+          onClose={() => setOpeningsSettingsOpen(false)}
+          boardSounds={boardSounds}
+          theme={p.theme}
+          onThemeChange={p.onThemeChange}
+        />
       )}
       {options && (
         <GameOptions

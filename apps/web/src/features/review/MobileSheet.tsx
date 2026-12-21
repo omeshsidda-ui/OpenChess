@@ -1,4 +1,8 @@
 import { BoardSoundsButton } from '@/shared/board/BoardSoundsButton';
+import {
+  BoardSettingsSection,
+  GameplaySettingsSection,
+} from '@/shared/components/AppSettings';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { LayerOptions } from '@/shared/coach/VisualCoaching';
 import { useEffect, useRef } from 'react';
@@ -179,6 +183,10 @@ export function MobileSheet(p: MobileSheetProps) {
             <Upload size={19} /> Import game
           </button>
           {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} showLabel />}
+          <div className="mobile-sheet-settings">
+            <GameplaySettingsSection />
+            <BoardSettingsSection showPreview />
+          </div>
           <CoachSettings />
           {p.visuals && <LayerOptions visuals={p.visuals} />}
           {!running && p.onAnalyze && (

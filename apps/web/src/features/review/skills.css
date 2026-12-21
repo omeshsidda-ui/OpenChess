@@ -26,11 +26,6 @@
   justify-content: space-between;
   font-weight: 800;
 }
-.skills-preference input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--action);
-}
 .skills-current {
   margin: 12px 0;
   padding: 12px;

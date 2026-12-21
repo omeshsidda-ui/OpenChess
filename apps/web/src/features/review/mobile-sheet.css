@@ -109,6 +109,13 @@
   border-top: 1px solid var(--line);
   border-radius: 0;
 }
+.mobile-sheet-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
 .mobile-sheet .review-strength {
   display: flex;
   justify-content: space-between;
