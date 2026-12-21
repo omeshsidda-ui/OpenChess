@@ -64,7 +64,7 @@ if (output) {
     ['OpenChess source and Stockfish credits', '../SOURCE.txt'],
     ['OpenChess prior contributions', '../LICENSE-MIT'],
     ['Chess board sounds', '../apps/web/public/sounds/ATTRIBUTION.txt'],
-    ['Spatial chess pieces', '../apps/web/public/pieces/spatial/LICENSE'],
+    ['Spatial chess pieces', '../apps/web/src/shared/assets/pieces/spatial/LICENSE'],
     ['IBM Plex', '../apps/web/public/fonts/LICENSE.txt'],
     ['Nunito Sans', '../apps/web/public/fonts/NunitoSans-LICENSE.txt'],
   ]) {

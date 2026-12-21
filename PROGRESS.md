@@ -4,6 +4,7 @@ Public release v1.0.0. See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/
 
 ## Done
 
+- Keep board pieces visible and synced across moves, captures, takebacks and mobile Safari animations by inlining piece SVGs and fixing position lag.
 - Developer Experience 2.1 adds Context7 lookup, private completion checks and bounded repairs in isolated workspaces.
 - The mobile puzzle branch makes both Back buttons return players to the hub view where they started.
 - Game Review restores the game and selected move on Back and Forward in production.

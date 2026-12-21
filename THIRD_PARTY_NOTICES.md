@@ -5,7 +5,7 @@ This combined OpenChess release uses [GPL-3.0-only](LICENSE). Earlier contributi
 | Component | License | Source |
 | --- | --- | --- |
 | Stockfish.js 19.0.2, Lite single-threaded. Chess.com, LLC, Nathan Rugg and Stockfish contributors. Lite NNUE by Chris Bao | GPL-3.0 | [Source and build scripts](https://github.com/nmrugg/stockfish.js/tree/6ab3d63f7fe06d609b113f1caff2eac039542843) · [Network and build instructions](SOURCE.txt) |
-| Spatial chess pieces, Maurizio Monge | MIT | [Artwork revision](https://github.com/lichess-org/lila/tree/444375493f955e8863cc39b6780a456183a8d3a0/public/piece/spatial) · [Artist](https://github.com/maurimo/chess-art) · [Bundled license](apps/web/public/pieces/spatial/LICENSE) |
+| Spatial chess pieces, Maurizio Monge | MIT | [Artwork revision](https://github.com/lichess-org/lila/tree/444375493f955e8863cc39b6780a456183a8d3a0/public/piece/spatial) · [Artist](https://github.com/maurimo/chess-art) · [Bundled license](apps/web/src/shared/assets/pieces/spatial/LICENSE) |
 | IBM Plex Sans and IBM Plex Mono | SIL OFL-1.1 | [Font revision](https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b) · [Bundled license](apps/web/public/fonts/LICENSE.txt) |
 | React, React DOM, Scheduler | MIT | [React](https://github.com/facebook/react/blob/main/LICENSE) |
 | react-chessboard and dnd kit | MIT | [react-chessboard](https://github.com/Clariity/react-chessboard) · [dnd kit](https://github.com/clauderic/dnd-kit) |
