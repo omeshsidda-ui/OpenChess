@@ -14,6 +14,7 @@ See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/archive/PROGRESS-v1.md)
 
 - Resume an unfinished Bot or Pass & Play game from Home with its position, move history, board orientation and remaining time. One match per mode is kept on this device.
 - Finished local matches open directly in Review or Games. Back from either returns to the result.
+- Opt-in multi-premove queue (Chess.com-style) in Play Online and Play vs. Bots, with promotion choice on queue, coral-red square highlights, and right-click/Esc/tap-empty cancellation.
 
 ## Next tasks
 

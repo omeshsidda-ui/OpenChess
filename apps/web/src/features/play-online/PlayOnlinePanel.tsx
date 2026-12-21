@@ -675,9 +675,18 @@ export function DesktopPlayOnlineView({
               badge={null}
               locked={
                 game.status !== 'playing' ||
-                game.turn !== game.playerColor ||
                 Boolean(vm.board.promotion) ||
-                Boolean(game.pendingMoveUci)
+                (!vm.board.premoveActive &&
+                  (game.turn !== game.playerColor ||
+                    Boolean(game.pendingMoveUci)))
+              }
+              displayFen={vm.inMatch ? vm.board.displayFen : undefined}
+              draggableColor={vm.inMatch ? vm.board.draggableColor : undefined}
+              premoveSquares={vm.inMatch ? vm.board.premoveSquares : undefined}
+              onCancelPremove={
+                vm.inMatch && vm.board.premoveQueue.length > 0
+                  ? vm.board.clearPremoves
+                  : undefined
               }
               selected={vm.inMatch ? vm.board.selected : null}
               destinations={vm.inMatch ? vm.board.destinations : []}
@@ -774,7 +783,7 @@ export function DesktopPlayOnlineView({
 
         <PromotionOverlay
           promotion={vm.board.promotion}
-          turnColor={vm.board.chess.turn()}
+          turnColor={vm.board.promotionColor}
           onChoose={vm.board.choosePromotion}
           onCancel={vm.board.cancelPromotion}
         />

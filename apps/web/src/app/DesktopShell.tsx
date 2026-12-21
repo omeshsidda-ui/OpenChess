@@ -4,6 +4,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Moon, Sun } from 'lucide-react';
 import { AboutOpenChess } from '@/shared/components/AboutOpenChess';
 import { BoardSoundsButton } from '@/shared/board/BoardSoundsButton';
+import { usePremovePreference } from '@/shared/board/premove';
 import type { BotGameControl } from '@/shared/board/playBoardShared';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { LayerOptions } from '@/shared/coach/VisualCoaching';
@@ -160,6 +161,7 @@ export function DesktopShell(p: DesktopShellProps) {
   } | null>(null);
   const closeMenuTimer = useRef<number | undefined>(undefined);
   const settings = useRef<HTMLDialogElement>(null);
+  const premove = usePremovePreference();
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const openingsFlipRef = useRef<(() => void) | null>(null);
 
@@ -409,6 +411,14 @@ export function DesktopShell(p: DesktopShellProps) {
             {p.boardSounds && (
               <BoardSoundsButton sounds={p.boardSounds} showLabel />
             )}
+            <button
+              type="button"
+              data-premove-toggle
+              aria-pressed={premove.enabled}
+              onClick={premove.toggle}
+            >
+              Premoves: {premove.enabled ? 'On' : 'Off'}
+            </button>
             <ReviewStrengthSelect className="review-strength" />
             <CoachSettings />
             {p.visuals && <LayerOptions visuals={p.visuals} />}

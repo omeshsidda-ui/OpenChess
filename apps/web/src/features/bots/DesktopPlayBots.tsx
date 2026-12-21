@@ -30,6 +30,7 @@ import {
   type BotGameControl,
   type PlayBotsStep,
 } from '@/shared/board/playBoardShared';
+import { usePremovePreference } from '@/shared/board/premove';
 import './play-bots.css';
 
 const PlayBotsSetup = lazy(() =>
@@ -70,10 +71,22 @@ export function DesktopPlayBots({
     if (el) el.scrollTop = el.scrollHeight;
   }, [botGame.moves.length]);
 
+  const premove = usePremovePreference();
   const playBoard = usePlayBoardInteraction(
     botGame.fen,
     botGame.status !== 'playing' || botGame.turn !== botGame.playerColor,
     botGame.playPlayerMove,
+    {
+      premove: {
+        enabled: premove.enabled,
+        active:
+          botGame.status === 'playing' && botGame.turn !== botGame.playerColor,
+        playerColor: botGame.playerColor,
+        canExecute:
+          botGame.status === 'playing' && botGame.turn === botGame.playerColor,
+        resetKey: `${botGame.matchId ?? 'none'}:${botGame.status}`,
+      },
+    },
   );
   const playFlipped =
     botGame.status === 'setup'
@@ -142,8 +155,17 @@ export function DesktopPlayBots({
               arrow={botGame.hint?.uci}
               locked={
                 botGame.status !== 'playing' ||
-                botGame.turn !== botGame.playerColor ||
-                Boolean(playBoard.promotion)
+                Boolean(playBoard.promotion) ||
+                (!playBoard.premoveActive &&
+                  botGame.turn !== botGame.playerColor)
+              }
+              displayFen={playBoard.displayFen}
+              draggableColor={playBoard.draggableColor}
+              premoveSquares={playBoard.premoveSquares}
+              onCancelPremove={
+                playBoard.premoveQueue.length > 0
+                  ? playBoard.clearPremoves
+                  : undefined
               }
               selected={playBoard.selected}
               destinations={playBoard.destinations}
@@ -182,7 +204,7 @@ export function DesktopPlayBots({
         </div>
         <PromotionOverlay
           promotion={playBoard.promotion}
-          turnColor={playBoard.chess.turn()}
+          turnColor={playBoard.promotionColor}
           onChoose={playBoard.choosePromotion}
           onCancel={playBoard.cancelPromotion}
         />
@@ -324,7 +346,10 @@ export function DesktopPlayBots({
               <button
                 type="button"
                 disabled={!botGame.canTakeback}
-                onClick={botGame.takeback}
+                onClick={() => {
+                  playBoard.clearPremoves();
+                  botGame.takeback();
+                }}
               >
                 <Undo2 size={17} aria-hidden="true" />
                 <span>Takeback</span>

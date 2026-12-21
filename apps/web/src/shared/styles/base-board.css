@@ -56,8 +56,11 @@ footer span {
 .square-dark {
   background: var(--board-dark);
 }
-:root:not([data-highlight='off']) .square:not(.selected):is(.last-square, [data-origin]) {
+:root:not([data-highlight='off']) .square:not(.selected):not(.premove-square):is(.last-square, [data-origin]) {
   background-image: linear-gradient(var(--board-last), var(--board-last));
+}
+.square.premove-square {
+  background-image: linear-gradient(var(--board-premove), var(--board-premove));
 }
 .square.selected {
   background-image: linear-gradient(#48712c33, #48712c33);

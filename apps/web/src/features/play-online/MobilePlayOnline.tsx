@@ -16,6 +16,7 @@ import {
   Volume2,
   VolumeX,
   X,
+  Zap,
 } from 'lucide-react';
 import type {
   LichessColorPreference,
@@ -27,6 +28,7 @@ import { CoachAvatar } from '@/shared/coach/Coach';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
 import { BotClock } from '@/shared/board/playBoardShared';
+import { usePremovePreference } from '@/shared/board/premove';
 import {
   CLASSICAL_POOLS,
   FEATURED_POOLS,
@@ -408,6 +410,7 @@ export function MobilePlayOnlineLive({
   const [modalDismissed, setModalDismissed] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const { copiedUrl, copyLink } = useCopyLink(game.status === 'challenging');
+  const premove = usePremovePreference();
 
   useEffect(() => {
     setModalDismissed(false);
@@ -586,9 +589,17 @@ export function MobilePlayOnlineLive({
         badge={null}
         locked={
           game.status !== 'playing' ||
-          game.turn !== game.playerColor ||
           Boolean(vm.board.promotion) ||
-          Boolean(game.pendingMoveUci)
+          (!vm.board.premoveActive &&
+            (game.turn !== game.playerColor || Boolean(game.pendingMoveUci)))
+        }
+        displayFen={vm.inMatch ? vm.board.displayFen : undefined}
+        draggableColor={vm.inMatch ? vm.board.draggableColor : undefined}
+        premoveSquares={vm.inMatch ? vm.board.premoveSquares : undefined}
+        onCancelPremove={
+          vm.inMatch && vm.board.premoveQueue.length > 0
+            ? vm.board.clearPremoves
+            : undefined
         }
         selected={vm.inMatch ? vm.board.selected : null}
         destinations={vm.inMatch ? vm.board.destinations : []}
@@ -723,6 +734,19 @@ export function MobilePlayOnlineLive({
               )}
               <span>
                 {boardSounds.enabled ? 'Disable Sounds' : 'Enable Sounds'}
+              </span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                premove.toggle();
+                setOptionsOpen(false);
+              }}
+            >
+              <Zap size={18} aria-hidden="true" />
+              <span>
+                {premove.enabled ? 'Disable Premoves' : 'Enable Premoves'}
               </span>
             </button>
           </div>
@@ -925,7 +949,7 @@ export function MobilePlayOnlineLive({
 
       <PromotionOverlay
         promotion={vm.board.promotion}
-        turnColor={vm.board.chess.turn()}
+        turnColor={vm.board.promotionColor}
         onChoose={vm.board.choosePromotion}
         onCancel={vm.board.cancelPromotion}
       />

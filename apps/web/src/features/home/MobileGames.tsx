@@ -4,6 +4,7 @@ import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { onlineEntry } from '@/features/play-online/onlineEntry';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import { usePremovePreference } from '@/shared/board/premove';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
@@ -194,6 +195,7 @@ function OpenChessLinksGroup({ onAbout }: { onAbout: () => void }) {
 }
 
 function BoardPreferences({ boardSounds }: Pick<Props, 'boardSounds'>) {
+  const premove = usePremovePreference();
   const [prefs, setPrefs] = useState(() => ({
     ...document.documentElement.dataset,
   }));
@@ -229,6 +231,15 @@ function BoardPreferences({ boardSounds }: Pick<Props, 'boardSounds'>) {
           role="switch"
           checked={boardSounds.enabled}
           onChange={boardSounds.toggle}
+        />
+      </label>
+      <label className="pref" data-premove-toggle>
+        Premoves
+        <input
+          type="checkbox"
+          role="switch"
+          checked={premove.enabled}
+          onChange={premove.toggle}
         />
       </label>
       {Object.entries({

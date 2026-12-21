@@ -15,6 +15,7 @@ import {
   usePlayBoardInteraction,
   type BotGameControl,
 } from '@/shared/board/playBoardShared';
+import { usePremovePreference } from '@/shared/board/premove';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import './play-bots.css';
@@ -39,10 +40,22 @@ export function MobilePlayLive({
   const stripRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
 
+  const premove = usePremovePreference();
   const board = usePlayBoardInteraction(
     botGame.fen,
     botGame.status !== 'playing' || botGame.turn !== botGame.playerColor,
     botGame.playPlayerMove,
+    {
+      premove: {
+        enabled: premove.enabled,
+        active:
+          botGame.status === 'playing' && botGame.turn !== botGame.playerColor,
+        playerColor: botGame.playerColor,
+        canExecute:
+          botGame.status === 'playing' && botGame.turn === botGame.playerColor,
+        resetKey: `${botGame.matchId ?? 'none'}:${botGame.status}`,
+      },
+    },
   );
 
   useEffect(() => {
@@ -153,8 +166,14 @@ export function MobilePlayLive({
         arrow={botGame.hint?.uci}
         locked={
           botGame.status !== 'playing' ||
-          botGame.turn !== botGame.playerColor ||
-          Boolean(board.promotion)
+          Boolean(board.promotion) ||
+          (!board.premoveActive && botGame.turn !== botGame.playerColor)
+        }
+        displayFen={board.displayFen}
+        draggableColor={board.draggableColor}
+        premoveSquares={board.premoveSquares}
+        onCancelPremove={
+          board.premoveQueue.length > 0 ? board.clearPremoves : undefined
         }
         selected={board.selected}
         destinations={board.destinations}
@@ -208,7 +227,10 @@ export function MobilePlayLive({
           type="button"
           className="guided-tool"
           disabled={!botGame.canTakeback}
-          onClick={botGame.takeback}
+          onClick={() => {
+            board.clearPremoves();
+            botGame.takeback();
+          }}
         >
           <Undo2 size={20} aria-hidden="true" />
           <span>Takeback</span>
@@ -226,7 +248,7 @@ export function MobilePlayLive({
 
       <PromotionOverlay
         promotion={board.promotion}
-        turnColor={board.chess.turn()}
+        turnColor={board.promotionColor}
         onChoose={board.choosePromotion}
         onCancel={board.cancelPromotion}
       />

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { Clock } from 'lucide-react';
 import {
@@ -6,9 +6,25 @@ import {
   type BotMoveEntry,
   type useBotGame,
 } from '@/features/bots/useBotGame';
+import {
+  getPremoveDestinations,
+  isPremovePromotion,
+  projectPremoveBoard,
+  resolveLegalPremoveUci,
+  type PromotionPiece,
+  type QueuedPremove,
+} from './premove';
 
 export type BotGameControl = ReturnType<typeof useBotGame>;
 export type PlayBotsStep = 'pick' | 'options';
+
+export interface PremoveBoardOptions {
+  enabled: boolean;
+  active: boolean;
+  playerColor: 'w' | 'b';
+  canExecute: boolean;
+  resetKey?: string | number;
+}
 
 export function pairBotMoves(moves: readonly BotMoveEntry[]) {
   const pairs: {
@@ -30,13 +46,26 @@ export function usePlayBoardInteraction(
   fen: string,
   locked: boolean,
   onMove: (uci: string) => boolean,
-  options?: { autoPromoteQueen?: boolean },
+  options?: {
+    autoPromoteQueen?: boolean;
+    premove?: PremoveBoardOptions;
+  },
 ) {
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{
     from: string;
     to: string;
+    isPremove?: boolean;
   } | null>(null);
+  const [premoveQueue, setPremoveQueue] = useState<QueuedPremove[]>([]);
+  const executedPremoveRef = useRef<string | null>(null);
+
+  const premoveEnabled = Boolean(options?.premove?.enabled);
+  const premoveActive = premoveEnabled && Boolean(options?.premove?.active);
+  const premoveCanExecute =
+    premoveEnabled && Boolean(options?.premove?.canExecute);
+  const premovePlayerColor = options?.premove?.playerColor;
+  const premoveResetKey = options?.premove?.resetKey;
 
   const chess = useMemo(() => {
     try {
@@ -49,20 +78,109 @@ export function usePlayBoardInteraction(
   useEffect(() => {
     setSelected(null);
     setPromotion(null);
+    executedPremoveRef.current = null;
   }, [fen]);
 
-  const destinations = useMemo(
+  useEffect(() => {
+    if (!premoveEnabled) {
+      setPremoveQueue([]);
+      setPromotion((prev) => (prev?.isPremove ? null : prev));
+    }
+  }, [premoveEnabled]);
+
+  useEffect(() => {
+    setPremoveQueue([]);
+    setSelected(null);
+    setPromotion((prev) => (prev?.isPremove ? null : prev));
+  }, [premoveResetKey]);
+
+  const projected = useMemo(
     () =>
-      selected
-        ? chess
-            .moves({ square: selected as Square, verbose: true })
-            .map((m) => m.to)
-        : [],
-    [chess, selected],
+      premoveActive || premoveQueue.length > 0
+        ? projectPremoveBoard(fen, premoveQueue)
+        : null,
+    [fen, premoveActive, premoveQueue],
   );
 
+  const displayFen =
+    premoveQueue.length > 0 && projected ? projected.displayFen : undefined;
+
+  const premoveSquares = useMemo(() => {
+    const squares = new Set<string>();
+    for (const move of premoveQueue) {
+      squares.add(move.from);
+      squares.add(move.to);
+    }
+    return squares;
+  }, [premoveQueue]);
+
+  useEffect(() => {
+    if (!premoveCanExecute || premoveQueue.length === 0) return;
+    const [next, ...rest] = premoveQueue;
+    const key = `${fen}|${next.from}${next.to}${next.promotion ?? ''}`;
+    if (executedPremoveRef.current === key) return;
+    executedPremoveRef.current = key;
+
+    const uci = resolveLegalPremoveUci(chess, next);
+    if (!uci) {
+      setPremoveQueue([]);
+      return;
+    }
+    const accepted = onMove(uci);
+    setPremoveQueue(accepted ? rest : []);
+  }, [chess, fen, onMove, premoveCanExecute, premoveQueue]);
+
+  const destinations = useMemo(() => {
+    if (!selected) return [];
+    if (premoveActive && projected && premovePlayerColor) {
+      return getPremoveDestinations(
+        projected.pieces,
+        selected as Square,
+        premovePlayerColor,
+        projected.castling,
+      );
+    }
+    return chess
+      .moves({ square: selected as Square, verbose: true })
+      .map((m) => m.to);
+  }, [chess, premoveActive, premovePlayerColor, projected, selected]);
+
+  const clearPremoves = useCallback(() => {
+    setPremoveQueue([]);
+    setSelected(null);
+    setPromotion((prev) => (prev?.isPremove ? null : prev));
+  }, []);
+
   const attemptMove = (from: string, to: string) => {
-    if (locked || promotion) return false;
+    if (promotion) return false;
+    if (premoveActive && projected && premovePlayerColor) {
+      const dests = getPremoveDestinations(
+        projected.pieces,
+        from as Square,
+        premovePlayerColor,
+        projected.castling,
+      );
+      if (!dests.includes(to as Square)) return false;
+      setSelected(null);
+      if (
+        isPremovePromotion(
+          projected.pieces,
+          from as Square,
+          to as Square,
+          premovePlayerColor,
+        )
+      ) {
+        setPromotion({ from, to, isPremove: true });
+        return false;
+      }
+      setPremoveQueue((prev) => [
+        ...prev,
+        { from: from as Square, to: to as Square },
+      ]);
+      return true;
+    }
+
+    if (locked) return false;
     const legal = chess.moves({ square: from as Square, verbose: true });
     const match = legal.find((candidate) => candidate.to === to);
     if (!match) return false;
@@ -78,7 +196,25 @@ export function usePlayBoardInteraction(
   };
 
   const clickSquare = (square: string) => {
-    if (locked || promotion) return;
+    if (promotion) return;
+    if (premoveActive && projected && premovePlayerColor) {
+      if (selected && destinations.includes(square as Square)) {
+        attemptMove(selected, square);
+        return;
+      }
+      const piece = projected.pieces[square as Square];
+      if (piece?.color === premovePlayerColor) {
+        setSelected(selected === square ? null : square);
+        return;
+      }
+      if (!selected && premoveQueue.length > 0) {
+        setPremoveQueue([]);
+      }
+      setSelected(null);
+      return;
+    }
+
+    if (locked) return;
     if (selected && destinations.includes(square as Square)) {
       attemptMove(selected, square);
       return;
@@ -89,6 +225,18 @@ export function usePlayBoardInteraction(
 
   const choosePromotion = (piece: string) => {
     if (!promotion) return;
+    if (promotion.isPremove) {
+      setPremoveQueue((prev) => [
+        ...prev,
+        {
+          from: promotion.from as Square,
+          to: promotion.to as Square,
+          promotion: piece as PromotionPiece,
+        },
+      ]);
+      setPromotion(null);
+      return;
+    }
     onMove(promotion.from + promotion.to + piece);
     setPromotion(null);
   };
@@ -100,6 +248,17 @@ export function usePlayBoardInteraction(
     selected,
     destinations,
     promotion,
+    promotionColor:
+      promotion?.isPremove && premovePlayerColor
+        ? premovePlayerColor
+        : chess.turn(),
+    premoveActive,
+    premoveQueue,
+    premoveSquares,
+    displayFen,
+    draggableColor:
+      premoveActive && premovePlayerColor ? premovePlayerColor : chess.turn(),
+    clearPremoves,
     attemptMove,
     clickSquare,
     choosePromotion,

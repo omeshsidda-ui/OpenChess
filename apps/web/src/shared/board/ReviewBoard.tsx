@@ -4,6 +4,7 @@ import { Chess, type Square } from 'chess.js';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { BoardArrow } from './BoardArrow';
 import { Piece } from './Piece';
+import { parseFenPlacement } from './premove';
 
 const pieces: ChessboardOptions['pieces'] = Object.fromEntries(
   [...'wb'].flatMap((color) =>
@@ -26,6 +27,10 @@ type Props = {
   showRanks?: boolean;
   rotateTopPieces?: boolean;
   locked?: boolean;
+  displayFen?: string;
+  draggableColor?: 'w' | 'b';
+  premoveSquares?: ReadonlySet<string>;
+  onCancelPremove?: () => void;
   selected: string | null;
   destinations: readonly Square[];
   onSquare: (square: string) => void;
@@ -66,6 +71,10 @@ export function ReviewBoard({
   showRanks,
   rotateTopPieces,
   locked,
+  displayFen,
+  draggableColor,
+  premoveSquares,
+  onCancelPremove,
   selected,
   destinations,
   onSquare,
@@ -74,6 +83,12 @@ export function ReviewBoard({
   const id = 'review-board-' + useId().replace(/[^a-z0-9-]/gi, '');
   const drop = useRef<string | null>(null);
   const fen = chess.fen();
+  const activeFen = displayFen ?? fen;
+  const displayPieces = useMemo(
+    () => (displayFen ? parseFenPlacement(displayFen).pieces : null),
+    [displayFen],
+  );
+  const dragColor = draggableColor ?? chess.turn();
   const marks = !selected && visuals?.layers.coach ? visuals.marks : [];
   const legalArrow = useMemo(() => {
     if (!arrow || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(arrow) || chess.isGameOver()) return;
@@ -102,19 +117,42 @@ export function ReviewBoard({
   }
 
   return (
-    <div className={`${className} review-board`} data-rotate-color={rotateTopPieces ? (flipped ? 'w' : 'b') : undefined}>
+    <div
+      className={`${className} review-board`}
+      data-rotate-color={rotateTopPieces ? (flipped ? 'w' : 'b') : undefined}
+      onContextMenu={
+        onCancelPremove
+          ? (event) => {
+              event.preventDefault();
+              onCancelPremove();
+            }
+          : undefined
+      }
+      onKeyDown={
+        onCancelPremove
+          ? (event) => {
+              if (event.key === 'Escape') onCancelPremove();
+            }
+          : undefined
+      }
+    >
       <Chessboard options={{
         id,
         pieces,
-        position: fen,
+        position: activeFen,
         boardOrientation: flipped ? 'black' : 'white',
         showNotation: false,
         showAnimations: false,
         allowDragging: !locked,
         allowDrawingArrows: false,
         dragActivationDistance: 5,
-        canDragPiece: ({ square }) =>
-          !!square && chess.get(square as Square)?.color === chess.turn(),
+        canDragPiece: ({ square }) => {
+          if (!square) return false;
+          const piece = displayPieces
+            ? displayPieces[square as Square]
+            : chess.get(square as Square);
+          return piece?.color === dragColor;
+        },
         onPieceDrop: ({ sourceSquare, targetSquare }) => {
           if (locked || !targetSquare) return false;
           drop.current = null;
@@ -126,12 +164,15 @@ export function ReviewBoard({
           if (!locked) onSquare(square);
         },
         squareRenderer: ({ square, piece: displayedPiece, children }) => {
-          const piece = chess.get(square as Square);
+          const piece = displayPieces
+            ? displayPieces[square as Square]
+            : chess.get(square as Square);
           const file = square.charCodeAt(0) - 97;
           const rank = Number(square[1]);
           const last = move?.slice(2, 4) === square;
           const light = (file + rank) % 2 === 0;
-          const travel = displayedPiece?.pieceType === (piece ? piece.color + piece.type.toUpperCase() : null)
+          const isPremove = premoveSquares?.has(square) ?? false;
+          const travel = !displayFen && displayedPiece?.pieceType === (piece ? piece.color + piece.type.toUpperCase() : null)
             ? frame.slides.find(({ to }) => to === square)
             : undefined;
           const motion = travel ? {
@@ -146,7 +187,7 @@ export function ReviewBoard({
               aria-label={`${square}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
               data-origin={move?.slice(0, 2) === square || undefined}
               data-edge={file === (flipped ? 0 : 7) || undefined}
-              className={`square ${light ? 'square-light' : 'square-dark'}${selected === square ? ' selected' : ''}${last ? ' last-square' : ''}${piece ? ' occupied' : ''}`}
+              className={`square ${light ? 'square-light' : 'square-dark'}${selected === square ? ' selected' : ''}${isPremove ? ' premove-square' : ''}${last ? ' last-square' : ''}${piece ? ' occupied' : ''}`}
               onKeyDown={(event) => {
                 if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
                 event.preventDefault();

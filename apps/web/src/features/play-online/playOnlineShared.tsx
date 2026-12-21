@@ -11,6 +11,7 @@ import type { LichessPlayerSummary, useLichessGame } from './useLichessGame';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
+import { usePremovePreference } from '@/shared/board/premove';
 
 export type LichessGameControl = ReturnType<typeof useLichessGame>;
 
@@ -103,12 +104,27 @@ export function useOnlinePlayViewModel({
   colorPref: LichessColorPreference;
 }) {
   const inMatch = game.status === 'playing' || game.status === 'gameover';
+  const premove = usePremovePreference();
   const board = usePlayBoardInteraction(
     game.fen,
     game.status !== 'playing' ||
       game.turn !== game.playerColor ||
       Boolean(game.pendingMoveUci),
     game.playPlayerMove,
+    {
+      premove: {
+        enabled: premove.enabled,
+        active:
+          game.status === 'playing' &&
+          (game.turn !== game.playerColor || Boolean(game.pendingMoveUci)),
+        playerColor: game.playerColor,
+        canExecute:
+          game.status === 'playing' &&
+          game.turn === game.playerColor &&
+          !game.pendingMoveUci,
+        resetKey: `${game.gameId ?? 'none'}:${game.status}:${game.error ?? ''}`,
+      },
+    },
   );
 
   const flipped = inMatch ? game.flipped : colorPref === 'black';
