@@ -216,9 +216,6 @@
   border-radius: 0;
   outline: 0;
 }
-:is(.guided-board.review-board, .guided-board .review-board) [data-piece] {
-  filter: saturate(0.35) contrast(0.72) brightness(1.14);
-}
 .guided-board .piece {
   width: 92%;
   height: 92%;
@@ -301,9 +298,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.guided-board [data-piece$='P'] .piece {
-  transform: scale(1.18);
 }
 .guided-strip small {
   color: var(--ink-muted);

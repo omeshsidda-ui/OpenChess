@@ -1833,6 +1833,16 @@
     0 0 0 1px rgba(0, 0, 0, 0.06);
   transition: transform 150ms ease;
 }
+@media (prefers-reduced-motion: reduce) {
+  .desktop-settings input[type='checkbox'],
+  .desktop-settings input[type='checkbox']::before {
+    transition: none;
+  }
+}
+:root[data-motion='off'] .desktop-settings input[type='checkbox'],
+:root[data-motion='off'] .desktop-settings input[type='checkbox']::before {
+  transition: none;
+}
 .desktop-settings input[type='checkbox']:checked,
 :root[data-theme='dark'] .desktop-settings input[type='checkbox']:checked {
   background: #81b64c;

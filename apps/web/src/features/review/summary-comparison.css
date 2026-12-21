@@ -53,6 +53,7 @@
 }
 .ms-accuracy b {
   padding: 9px 0;
+  border: 1px solid var(--line);
   border-radius: 7px;
   background: white;
   color: #201f1d;
@@ -60,6 +61,7 @@
   box-shadow: 0 1px 3px #0001;
 }
 .ms-accuracy b:last-child {
+  border-color: transparent;
   background: #383735;
   color: white;
 }

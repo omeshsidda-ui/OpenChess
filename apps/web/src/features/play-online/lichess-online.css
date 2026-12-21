@@ -423,8 +423,8 @@
 
 :root[data-theme='dark'] .play-online-workspace .bot-clock {
   background: #262421;
-  color: rgba(255, 255, 255, 0.45);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
 .play-online-workspace .bot-clock.active {
@@ -1200,8 +1200,8 @@ button.play-online-secondary-btn {
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -1337,31 +1337,6 @@ button.play-online-secondary-btn {
 
 /* Mobile Home Lichess Stats, Settings Account Row & Play Online (iOS Parity) */
 
-:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap),
-:root[data-theme='dark'] .library:has(.mobile-settings-page),
-:root[data-theme='dark'] .library:has(.mobile-play-online-setup) {
-  background: #262521;
-}
-
-:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .library-footer,
-:root[data-theme='dark'] .library:has(.mobile-settings-page) .library-footer,
-:root[data-theme='dark'] .library:has(.mobile-play-online-setup) .library-footer {
-  background: rgba(52, 51, 49, 0.96);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .library-footer nav button,
-:root[data-theme='dark'] .library:has(.mobile-settings-page) .library-footer nav button,
-:root[data-theme='dark'] .library:has(.mobile-play-online-setup) .library-footer nav button {
-  color: #9e9d9b;
-}
-
-:root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .library-footer nav button[aria-current],
-:root[data-theme='dark'] .library:has(.mobile-settings-page) .library-footer nav button[aria-current],
-:root[data-theme='dark'] .library:has(.mobile-play-online-setup) .library-footer nav button[aria-current] {
-  color: var(--active-nav);
-}
-
 .library .library-footer > .mobile-home-play {
   width: calc(100% + 12px);
   margin-inline: -6px;
@@ -1405,7 +1380,7 @@ button.play-online-secondary-btn {
 .library .mobile-resume-online-btn {
   width: auto;
   flex: none;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
   background: linear-gradient(180deg, #81b64c 0%, #6aa243 100%);
@@ -1684,8 +1659,8 @@ button.play-online-secondary-btn {
 }
 
 .library .mobile-lichess-refresh-btn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   display: grid;
   place-items: center;
@@ -2167,8 +2142,8 @@ button.play-online-secondary-btn {
 
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online .bot-clock,
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online .mobile-play-preview-clock {
-  background: #929091;
-  color: #343331;
+  background: #3a3835;
+  color: #e2e0db;
 }
 
 .mobile-play-live.mobile-play-online .bot-clock:not(.active) svg {
@@ -2269,9 +2244,9 @@ button.play-online-secondary-btn {
 }
 
 .guided .mobile-online-link-box button {
-  min-height: 34px;
+  min-height: 44px;
   min-width: auto;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: 8px;
   background: var(--primary);
   color: var(--on-action);
@@ -2402,7 +2377,7 @@ button.play-online-secondary-btn {
 }
 
 .guided .mobile-online-float-alert .play-draw-offer-actions button {
-  min-height: 34px;
+  min-height: 44px;
   min-width: auto;
   padding: 0 12px;
   border-radius: 8px;

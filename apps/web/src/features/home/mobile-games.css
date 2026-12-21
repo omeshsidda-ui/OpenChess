@@ -110,7 +110,9 @@
 }
 .library h2 button {
   margin-left: auto;
-  padding: 10px 0;
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 10px 4px;
   margin-block: -10px;
   font-size: 14px;
   color: var(--accent-ink);

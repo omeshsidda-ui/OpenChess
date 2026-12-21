@@ -227,8 +227,9 @@
 }
 
 .pass-player[data-active='true'][data-side='w'] .pass-clock {
-  background: var(--board-light);
-  color: var(--action-edge);
+  background: #ffffff;
+  color: #201f1d;
+  border: 1px solid var(--line);
 }
 .pass-player[data-active='true'][data-side='b'] .pass-clock {
   background: #2f2e2b;

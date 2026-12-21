@@ -647,6 +647,7 @@ dialog.desktop-history-menu::backdrop {
   font-size: 14px;
 }
 .oc-openings-mobile .oc-openings-search input[type='search'] {
+  min-height: 42px;
   font-size: 16px;
 }
 .library .oc-openings-search input[type='search']:focus,
@@ -809,6 +810,9 @@ button.play-mode {
 
 .oc-openings-mobile :is(.oc-openings-toolbar button, .oc-openings-move-row, .oc-openings-search, .oc-openings-families button) {
   min-height: var(--touch-target);
+}
+.oc-openings-mobile .oc-openings-families button {
+  min-width: var(--touch-target);
 }
 .oc-openings-mobile .oc-openings-families {
   flex-wrap: wrap;
