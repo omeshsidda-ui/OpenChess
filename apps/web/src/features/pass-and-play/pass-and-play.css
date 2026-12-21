@@ -237,8 +237,12 @@
   color: var(--action-edge);
 }
 .pass-player[data-active='true'][data-side='b'] .pass-clock {
-  background: var(--well);
-  color: var(--ink);
+  background: #2f2e2b;
+  color: #ffffff;
+}
+.pass-clock.low {
+  background: #b54629;
+  color: #ffffff;
 }
 
 .pass-board {

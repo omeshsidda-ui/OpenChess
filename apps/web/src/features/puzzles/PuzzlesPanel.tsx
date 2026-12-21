@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -21,6 +21,7 @@ import {
 import { PUZZLE_THEME_FILTERS, type PuzzleMode } from './puzzles';
 import type { PuzzlesControl, PuzzleStatus, StormFlash } from './usePuzzles';
 import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import { Piece } from '@/shared/board/Piece';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
@@ -766,15 +767,18 @@ export function MobilePuzzles({
   puzzles,
   boardSounds,
   theme,
+  onThemeChange,
   onBack,
   onExplorePosition,
 }: {
   puzzles: PuzzlesControl;
   boardSounds: BoardSoundsControl;
   theme: 'dark' | 'light';
+  onThemeChange?: () => void;
   onBack: () => void;
   onExplorePosition: () => void;
 }) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const state = usePuzzleSolveState(puzzles);
   const { board, visuals, badge, verdictKey, isStorm, showMovesReview, stormLow, solutionSteps } = state;
   const stripRef = useRef<HTMLDivElement>(null);
@@ -808,6 +812,9 @@ export function MobilePuzzles({
           <List size={19} />
         </button>
         <BoardSoundsButton sounds={boardSounds} />
+        <button type="button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+          <Settings size={18} aria-hidden="true" />
+        </button>
       </header>
 
       <div className="guided-eval puzzle-mobile-stats">
@@ -886,6 +893,13 @@ export function MobilePuzzles({
       />
 
       <PuzzlePromotionOverlay board={board} />
+      <MobileSettingsSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        boardSounds={boardSounds}
+        theme={theme}
+        onThemeChange={onThemeChange}
+      />
     </div>
   );
 }

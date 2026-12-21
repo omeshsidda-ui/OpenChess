@@ -1679,10 +1679,14 @@
   max-height: calc(var(--settings-max-height) - 2 * var(--settings-border-width));
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-top: 64px;
   padding: 0 20px 16px;
-  display: grid;
-  gap: 10px;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.desktop-settings-body > * {
+  flex-shrink: 0;
 }
 .desktop-settings header {
   position: sticky;

@@ -1,3 +1,4 @@
+import { LocalMatchResume, type LocalResumeAction } from './LocalMatchResume';
 import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { useState } from 'react';
@@ -50,6 +51,7 @@ const MINI_PUZZLE_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
 ];
 
 export function DesktopHome({
+  localResume,
   recent,
   saved,
   resume,
@@ -68,6 +70,7 @@ export function DesktopHome({
   onOpen,
   onDemo,
 }: {
+  localResume: LocalResumeAction[];
   recent: RecentGames;
   saved: ImportedGame[];
   resume: { id: string; ply: number } | null;
@@ -102,6 +105,8 @@ export function DesktopHome({
         />
       )}
 
+      <LocalMatchResume actions={localResume} />
+
       <div className="desktop-home-hero">
         <div className="desktop-home-actions-col" aria-label="Quick start">
           <strong>Quick start</strong>
@@ -114,15 +119,6 @@ export function DesktopHome({
           </button>
           <button type="button" className="desktop-home-action" onClick={onPlayBots}>
             Play Bots
-          </button>
-          <button
-            type="button"
-            className="desktop-home-action"
-            onClick={() =>
-              canResume && resume ? onResume(resumable, resume.ply) : onDemo()
-            }
-          >
-            <span>{canResume ? 'Continue Review' : 'Game Review'}</span>
           </button>
           <button
             type="button"
@@ -261,7 +257,7 @@ export function DesktopHome({
               <DesktopSavedGamesTable games={homeSaved} onOpen={onOpen} />
             ) : (
               <p className="desktop-empty-note">
-                Your imported and bot games will appear here.
+                Your played and imported games will appear here.
               </p>
             )}
           </section>
@@ -316,9 +312,11 @@ export function DesktopHome({
 
 function DesktopSavedGamesTable({
   games,
+  focusedGameId,
   onOpen,
 }: {
   games: readonly ImportedGame[];
+  focusedGameId?: string;
   onOpen: (entry: ImportedGame) => void;
 }) {
   return (
@@ -336,7 +334,7 @@ function DesktopSavedGamesTable({
       </div>
       {games.map((entry) => (
         <div className="game-line" key={entry.id}>
-          <button onClick={() => onOpen(entry)}>
+          <button autoFocus={entry.id === focusedGameId} onClick={() => onOpen(entry)}>
             <Timer />
             <span className="players matchup">
               <strong>{entry.white}</strong>
@@ -354,6 +352,7 @@ function DesktopSavedGamesTable({
   );
 }
 export function DesktopHistory({
+  focusedGameId,
   recent,
   saved,
   onBack,
@@ -361,6 +360,7 @@ export function DesktopHistory({
   onProvider,
   onOpen,
 }: {
+  focusedGameId?: string;
   recent: RecentGames;
   saved: ImportedGame[];
   onBack: () => void;
@@ -430,12 +430,12 @@ export function DesktopHistory({
       )}
 
       {filtered.length ? (
-        <DesktopSavedGamesTable games={filtered} onOpen={onOpen} />
+        <DesktopSavedGamesTable games={filtered} focusedGameId={focusedGameId} onOpen={onOpen} />
       ) : (
         <p className="desktop-empty-note">
           {saved.length
             ? 'No matching games found.'
-            : 'Your imported and bot games will appear here.'}
+            : 'Your played and imported games will appear here.'}
         </p>
       )}
     </div>

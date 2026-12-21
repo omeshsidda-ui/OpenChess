@@ -1,9 +1,10 @@
 # OpenChess progress
 
-Public release v1.0.0. See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/archive/PROGRESS-v1.md). Check local work with `node scripts/agent/context.mjs`. A branch entry here does not establish production status.
+See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/archive/PROGRESS-v1.md). Check local work with `node scripts/agent/context.mjs`. A branch entry here does not establish production status.
 
 ## Done
 
+- **v1.1.0** shipped local match resume from Home, finished-game handoff to Review/Games, opt-in Chess.com-style multi-premove queue (Play Online & Bots), unified Settings & Board preferences across Desktop and Mobile, and Play mode consistency fixes (Resign confirmations, inspectable game-over modals, move-1 animation, honest Rated seeks).
 - Keep board pieces visible and synced across moves, captures, takebacks and mobile Safari animations by inlining piece SVGs and fixing position lag.
 - Developer Experience 2.1 adds Context7 lookup, private completion checks and bounded repairs in isolated workspaces.
 - The mobile puzzle branch makes both Back buttons return players to the hub view where they started.
@@ -13,5 +14,6 @@ Public release v1.0.0. See the [roadmap](docs/ROADMAP.md) and [v1 history](docs/
 
 ## Next tasks
 
-1. Check solver Back and Explore Position return on a physical iPhone.
-2. Check Quick on fresh games and physical phones, especially exchange sacrifices and missed wins. Check Play and import sheets in both themes.
+1. **v1.1.1 (Phase 3):** Review, Puzzles, Openings, and History Desktop/Mobile parity (Desktop History delete/copy, Desktop Puzzles Explore→Return fix, Mobile Puzzles flip/summaries, Review parity).
+2. **v1.1.2 (Phase 4):** Visual system, Dark/Light contrast polish, unified icons, native dialogs, and accessibility cleanup.
+3. Physical iPhone spot-check of solver Back/Explore return and Quick review on fresh games.

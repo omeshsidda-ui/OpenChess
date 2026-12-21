@@ -1,3 +1,4 @@
+import type { ImportedGame } from '@/shared/data';
 import {
   lazy,
   Suspense,
@@ -22,6 +23,8 @@ import {
 import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
+import { START_FEN } from '@/shared/board/playGameShared';
 import {
   BotClock,
   pairBotMoves,
@@ -29,6 +32,7 @@ import {
   type BotGameControl,
   type PlayBotsStep,
 } from '@/shared/board/playBoardShared';
+import { usePremovePreference } from '@/shared/board/premove';
 import './play-bots.css';
 
 const PlayBotsSetup = lazy(() =>
@@ -43,6 +47,7 @@ export type DesktopPlayBotsProps = {
   boardSounds?: BoardSoundsControl;
   reviewTitleRef: RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
+  onFinishedHistory: (entry: ImportedGame) => void;
   onOpenSettings: () => void;
 };
 
@@ -51,10 +56,16 @@ export function DesktopPlayBots({
   boardSounds,
   reviewTitleRef,
   onBack,
+  onFinishedHistory,
   onOpenSettings,
 }: DesktopPlayBotsProps) {
   const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
+  const [confirmResign, setConfirmResign] = useState(false);
   const playMovesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (botGame.status !== 'playing') setConfirmResign(false);
+  }, [botGame.status]);
 
   useEffect(() => {
     if (botGame.status !== 'setup') {
@@ -67,10 +78,26 @@ export function DesktopPlayBots({
     if (el) el.scrollTop = el.scrollHeight;
   }, [botGame.moves.length]);
 
+  const premove = usePremovePreference();
+  const previewFen =
+    botGame.status === 'setup' && botGame.botId !== botGame.activeBot.id
+      ? START_FEN
+      : botGame.fen;
   const playBoard = usePlayBoardInteraction(
-    botGame.fen,
+    previewFen,
     botGame.status !== 'playing' || botGame.turn !== botGame.playerColor,
     botGame.playPlayerMove,
+    {
+      premove: {
+        enabled: premove.enabled,
+        active:
+          botGame.status === 'playing' && botGame.turn !== botGame.playerColor,
+        playerColor: botGame.playerColor,
+        canExecute:
+          botGame.status === 'playing' && botGame.turn === botGame.playerColor,
+        resetKey: `${botGame.matchId ?? 'none'}:${botGame.status}`,
+      },
+    },
   );
   const playFlipped =
     botGame.status === 'setup'
@@ -92,8 +119,11 @@ export function DesktopPlayBots({
   const lastPlayParentFen =
     botGame.moves.length >= 2
       ? botGame.moves[botGame.moves.length - 2].fen
-      : undefined;
+      : botGame.moves.length === 1
+        ? START_FEN
+        : undefined;
 
+  const entry = botGame.savedGame;
   return (
     <main className="desktop-workspace play-workspace">
       <section className="board-column" aria-label="Chess board">
@@ -138,8 +168,17 @@ export function DesktopPlayBots({
               arrow={botGame.hint?.uci}
               locked={
                 botGame.status !== 'playing' ||
-                botGame.turn !== botGame.playerColor ||
-                Boolean(playBoard.promotion)
+                Boolean(playBoard.promotion) ||
+                (!playBoard.premoveActive &&
+                  botGame.turn !== botGame.playerColor)
+              }
+              displayFen={playBoard.displayFen}
+              draggableColor={playBoard.draggableColor}
+              premoveSquares={playBoard.premoveSquares}
+              onCancelPremove={
+                playBoard.premoveQueue.length > 0
+                  ? playBoard.clearPremoves
+                  : undefined
               }
               selected={playBoard.selected}
               destinations={playBoard.destinations}
@@ -178,7 +217,7 @@ export function DesktopPlayBots({
         </div>
         <PromotionOverlay
           promotion={playBoard.promotion}
-          turnColor={playBoard.chess.turn()}
+          turnColor={playBoard.promotionColor}
           onChoose={playBoard.choosePromotion}
           onCancel={playBoard.cancelPromotion}
         />
@@ -236,6 +275,12 @@ export function DesktopPlayBots({
                   >
                     Review Game
                   </button>
+                  {botGame.saveError && <p role="status">Could not save this game to history.</p>}
+                  {entry && (
+                    <button type="button" className="desktop-secondary" onClick={() => onFinishedHistory(entry)}>
+                      View in Games
+                    </button>
+                  )}
                   <div className="play-outcome-row">
                     <button
                       type="button"
@@ -249,7 +294,7 @@ export function DesktopPlayBots({
                       className="desktop-secondary"
                       onClick={botGame.leavePlay}
                     >
-                      New Bot
+                      Change Bot
                     </button>
                   </div>
                 </div>
@@ -314,7 +359,10 @@ export function DesktopPlayBots({
               <button
                 type="button"
                 disabled={!botGame.canTakeback}
-                onClick={botGame.takeback}
+                onClick={() => {
+                  playBoard.clearPremoves();
+                  botGame.takeback();
+                }}
               >
                 <Undo2 size={17} aria-hidden="true" />
                 <span>Takeback</span>
@@ -323,7 +371,7 @@ export function DesktopPlayBots({
                 type="button"
                 className="danger"
                 disabled={botGame.status !== 'playing'}
-                onClick={botGame.resign}
+                onClick={() => setConfirmResign(true)}
               >
                 <Flag size={17} aria-hidden="true" />
                 <span>Resign</span>
@@ -332,6 +380,18 @@ export function DesktopPlayBots({
           </div>
         )}
       </section>
+      <ConfirmActionDialog
+        open={confirmResign && botGame.status === 'playing'}
+        title="Resign game?"
+        message={`Resign your match against ${botGame.activeBot.name}?`}
+        confirmLabel="Confirm Resign"
+        danger
+        onConfirm={() => {
+          setConfirmResign(false);
+          botGame.resign();
+        }}
+        onCancel={() => setConfirmResign(false)}
+      />
     </main>
   );
 }

@@ -1,12 +1,18 @@
-import { useEffect, useRef } from 'react';
+import type { ImportedGame } from '@/shared/data';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Flag,
   Lightbulb,
   RefreshCw,
+  Settings,
   Undo2,
+  X,
 } from 'lucide-react';
 import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import { MobileSettingsSheet } from '@/shared/components/AppSettings';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
+import { START_FEN } from '@/shared/board/playGameShared';
 import { BotAvatar } from './avatars/BotAvatar';
 import { Piece } from '@/shared/board/Piece';
 import {
@@ -14,6 +20,7 @@ import {
   usePlayBoardInteraction,
   type BotGameControl,
 } from '@/shared/board/playBoardShared';
+import { usePremovePreference } from '@/shared/board/premove';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import './play-bots.css';
@@ -23,20 +30,47 @@ export function MobilePlayLive({
   botGame,
   boardSounds,
   theme,
+  onThemeChange,
   onBack,
+  onNew,
+  onFinishedHistory,
 }: {
   botGame: BotGameControl;
   boardSounds: BoardSoundsControl;
   theme: 'dark' | 'light';
+  onThemeChange?: () => void;
   onBack: () => void;
+  onNew: () => void;
+  onFinishedHistory: (entry: ImportedGame) => void;
 }) {
+  const entry = botGame.savedGame;
   const stripRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirmResign, setConfirmResign] = useState(false);
+  const [modalDismissed, setModalDismissed] = useState(false);
 
+  useEffect(() => {
+    if (botGame.status !== 'gameover') setModalDismissed(false);
+    if (botGame.status !== 'playing') setConfirmResign(false);
+  }, [botGame.status]);
+
+  const premove = usePremovePreference();
   const board = usePlayBoardInteraction(
     botGame.fen,
     botGame.status !== 'playing' || botGame.turn !== botGame.playerColor,
     botGame.playPlayerMove,
+    {
+      premove: {
+        enabled: premove.enabled,
+        active:
+          botGame.status === 'playing' && botGame.turn !== botGame.playerColor,
+        playerColor: botGame.playerColor,
+        canExecute:
+          botGame.status === 'playing' && botGame.turn === botGame.playerColor,
+        resetKey: `${botGame.matchId ?? 'none'}:${botGame.status}`,
+      },
+    },
   );
 
   useEffect(() => {
@@ -52,12 +86,12 @@ export function MobilePlayLive({
   useEffect(() => {
     const dialog = modalRef.current;
     if (!dialog) return;
-    if (botGame.status === 'gameover' && botGame.outcome) {
+    if (botGame.status === 'gameover' && botGame.outcome && !modalDismissed) {
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [botGame.status, botGame.outcome]);
+  }, [botGame.status, botGame.outcome, modalDismissed]);
 
   const botColor: 'w' | 'b' = botGame.playerColor === 'w' ? 'b' : 'w';
   const topIsPlayer = botGame.flipped
@@ -70,7 +104,9 @@ export function MobilePlayLive({
   const lastParentFen =
     botGame.moves.length >= 2
       ? botGame.moves[botGame.moves.length - 2].fen
-      : undefined;
+      : botGame.moves.length === 1
+        ? START_FEN
+        : undefined;
 
   const renderPlayerContent = (isPlayer: boolean, color: 'w' | 'b') => (
     <>
@@ -115,8 +151,12 @@ export function MobilePlayLive({
         </button>
         <strong>Play Bots</strong>
         <BoardSoundsButton sounds={boardSounds} />
-        <button aria-label="Flip board" onClick={botGame.flipBoard}>
-          <RefreshCw size={18} />
+        <button
+          type="button"
+          aria-label="Settings"
+          onClick={() => setSettingsOpen(true)}
+        >
+          <Settings size={18} aria-hidden="true" />
         </button>
       </header>
 
@@ -147,8 +187,14 @@ export function MobilePlayLive({
         arrow={botGame.hint?.uci}
         locked={
           botGame.status !== 'playing' ||
-          botGame.turn !== botGame.playerColor ||
-          Boolean(board.promotion)
+          Boolean(board.promotion) ||
+          (!board.premoveActive && botGame.turn !== botGame.playerColor)
+        }
+        displayFen={board.displayFen}
+        draggableColor={board.draggableColor}
+        premoveSquares={board.premoveSquares}
+        onCancelPremove={
+          board.premoveQueue.length > 0 ? board.clearPremoves : undefined
         }
         selected={board.selected}
         destinations={board.destinations}
@@ -174,55 +220,100 @@ export function MobilePlayLive({
         </div>
       ) : (
         <div className="guided-context">
-          {botColor === 'w' && botGame.botThinking
+          {botColor === 'w'
             ? `${botGame.activeBot.name} is thinking…`
             : 'Your move'}
         </div>
       )}
 
       <div className="guided-controls">
-        <button
-          type="button"
-          className="guided-tool"
-          onClick={botGame.flipBoard}
-        >
-          <RefreshCw size={20} aria-hidden="true" />
-          <span>Flip</span>
-        </button>
-        <button
-          type="button"
-          className="guided-tool"
-          disabled={!botGame.canHint || botGame.hintLoading}
-          onClick={botGame.requestHint}
-        >
-          <Lightbulb size={20} aria-hidden="true" />
-          <span>{botGame.hintLoading ? 'Hint…' : 'Hint'}</span>
-        </button>
-        <button
-          type="button"
-          className="guided-tool"
-          disabled={!botGame.canTakeback}
-          onClick={botGame.takeback}
-        >
-          <Undo2 size={20} aria-hidden="true" />
-          <span>Takeback</span>
-        </button>
-        <button
-          type="button"
-          className="guided-tool danger"
-          disabled={botGame.status !== 'playing'}
-          onClick={botGame.resign}
-        >
-          <Flag size={20} aria-hidden="true" />
-          <span>Resign</span>
-        </button>
+        {botGame.status === 'gameover' && modalDismissed ? (
+          <>
+            <button
+              type="button"
+              className="guided-secondary"
+              onClick={onNew}
+            >
+              Change Bot
+            </button>
+            <button
+              type="button"
+              className="guided-primary"
+              onClick={botGame.reviewFinishedGame}
+            >
+              Review Game
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="guided-tool"
+              onClick={botGame.flipBoard}
+            >
+              <RefreshCw size={20} aria-hidden="true" />
+              <span>Flip</span>
+            </button>
+            <button
+              type="button"
+              className="guided-tool"
+              disabled={!botGame.canHint || botGame.hintLoading}
+              onClick={botGame.requestHint}
+            >
+              <Lightbulb size={20} aria-hidden="true" />
+              <span>{botGame.hintLoading ? 'Hint…' : 'Hint'}</span>
+            </button>
+            <button
+              type="button"
+              className="guided-tool"
+              disabled={!botGame.canTakeback}
+              onClick={() => {
+                board.clearPremoves();
+                botGame.takeback();
+              }}
+            >
+              <Undo2 size={20} aria-hidden="true" />
+              <span>Takeback</span>
+            </button>
+            <button
+              type="button"
+              className="guided-tool danger"
+              disabled={botGame.status !== 'playing'}
+              onClick={() => setConfirmResign(true)}
+            >
+              <Flag size={20} aria-hidden="true" />
+              <span>Resign</span>
+            </button>
+          </>
+        )}
       </div>
 
       <PromotionOverlay
         promotion={board.promotion}
-        turnColor={board.chess.turn()}
+        turnColor={board.promotionColor}
         onChoose={board.choosePromotion}
         onCancel={board.cancelPromotion}
+      />
+
+      <MobileSettingsSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        boardSounds={boardSounds}
+        theme={theme}
+        onThemeChange={onThemeChange}
+      />
+
+      <ConfirmActionDialog
+        open={confirmResign && botGame.status === 'playing'}
+        title="Resign game?"
+        message={`Resign your match against ${botGame.activeBot.name}?`}
+        confirmLabel="Confirm Resign"
+        danger
+        onConfirm={() => {
+          setConfirmResign(false);
+          botGame.resign();
+        }}
+        onCancel={() => setConfirmResign(false)}
       />
 
       <dialog
@@ -231,12 +322,22 @@ export function MobilePlayLive({
         aria-labelledby="mobile-play-gameover-title"
         onCancel={(event) => {
           event.preventDefault();
-          botGame.leavePlay();
-          onBack();
+          setModalDismissed(true);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setModalDismissed(true);
         }}
       >
         {botGame.outcome && (
           <div className="mobile-play-modal-body">
+            <button
+              type="button"
+              className="play-online-modal-close"
+              aria-label="Close game result"
+              onClick={() => setModalDismissed(true)}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
             <div className="play-outcome-top">
               <strong>{botGame.outcome.termination}</strong>
               <span className="play-outcome-result">
@@ -246,7 +347,8 @@ export function MobilePlayLive({
             <h2 id="mobile-play-gameover-title">{botGame.outcome.message}</h2>
             <p>
               {botGame.activeBot.name} ({botGame.activeBot.elo}) ·{' '}
-              {botGame.moves.length} plies
+              {Math.ceil(botGame.moves.length / 2)}{' '}
+              {Math.ceil(botGame.moves.length / 2) === 1 ? 'move' : 'moves'}
             </p>
             <div className="mobile-play-modal-actions">
               <button
@@ -256,16 +358,21 @@ export function MobilePlayLive({
               >
                 Review Game
               </button>
+              {botGame.saveError && (
+                <p role="status">Could not save this game to history.</p>
+              )}
+              {entry && (
+                <button type="button" className="mobile-play-history" onClick={() => onFinishedHistory(entry)}>
+                  View in Games
+                </button>
+              )}
               <div className="mobile-play-modal-secondary">
                 <button type="button" onClick={botGame.rematch}>
                   Rematch
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    botGame.leavePlay();
-                    onBack();
-                  }}
+                  onClick={onNew}
                 >
                   Change Bot
                 </button>

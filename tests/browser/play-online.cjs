@@ -390,8 +390,9 @@ async function playOnlineDesktop(browser, base) {
     await page.screenshot({ path: `${out}/desktop-play-online-live-light.png` });
     await page.locator('.theme-btn').click();
 
-    // Resign -> Game Over modal -> 1-tap Review Game
+    // Resign -> confirm -> Game Over modal -> 1-tap Review Game
     await button('Resign').click();
+    await button('Confirm Resign').click();
     await page.locator('.play-online-outcome-modal').waitFor({ timeout: 10000 });
     await page.screenshot({ path: `${out}/desktop-play-online-gameover-dark.png` });
     await page.locator('.theme-btn').click();
@@ -845,8 +846,9 @@ async function playOnlineMobile(browser, base) {
       await page.locator('.guided[data-flipped="false"]').waitFor();
       await checkFixed('after unflip');
 
-      // Resign -> Game Over modal -> dismiss -> Review Game
+      // Resign -> confirm -> Game Over modal -> dismiss -> Review Game
       await button('Resign').tap();
+      await button('Confirm Resign').tap();
       await page.locator('.mobile-online-modal[open]').waitFor({ timeout: 10000 });
       await checkFixed('game over modal');
       if (viewport.width === 390) {
@@ -883,6 +885,7 @@ async function playOnlineMobile(browser, base) {
         );
         await page.screenshot({ path: `${out}/mobile-play-online-live-light.png` });
         await button('Resign').tap();
+        await button('Confirm Resign').tap();
         await page.locator('.mobile-online-modal[open]').waitFor({ timeout: 10000 });
         await page.screenshot({ path: `${out}/mobile-play-online-gameover-light.png` });
         await button('New Game').tap();

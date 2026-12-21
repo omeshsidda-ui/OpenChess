@@ -43,6 +43,9 @@ interface Route {
   overlay?: Overlay;
   statsPerf?: StatsPerf;
   gameId?: string;
+  matchId?: string;
+  resumedFromHome?: boolean;
+  historyGameId?: string;
   source?: 'paste' | 'lichess' | 'chess.com';
   comingSoon?: ComingSoonFeatureId;
   puzzle?:
@@ -72,6 +75,9 @@ export function useMobileFlow() {
   }, [mobile]);
 
   function visit(next: Route, replace = false) {
+    const current: Route | undefined = history.state?.openChessScreen;
+    if (!replace && current && Object.keys(next).length === 1 &&
+        Object.keys(current).length === 1 && next.screen === current.screen) return;
     const state = { ...history.state, openChessScreen: next };
     if (replace) history.replaceState(state, '');
     else history.pushState(state, '');

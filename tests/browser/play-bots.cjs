@@ -49,7 +49,7 @@ async function playDesktop(browser, base) {
     await button('Import Game').waitFor();
     await page
       .getByRole('region', { name: 'Saved games' })
-      .or(page.getByText(/Your imported and bot games/))
+      .or(page.getByText(/Your played and imported games/))
       .waitFor();
 
     await page.screenshot({ path: `${out}/desktop-home-dark.png` });
@@ -117,6 +117,19 @@ async function playDesktop(browser, base) {
       () => document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
     );
 
+    await page.goBack();
+    await page.getByRole('heading', { name: 'Home', exact: true }).waitFor();
+    await page.goForward();
+    await page.locator('.desktop-play-moves .move-row').nth(1).waitFor();
+    await page.reload();
+    await button('Resume Bot Game').click();
+    await page.locator('[aria-label="e4 white p"]').waitFor();
+    assert.equal(await page.locator('.desktop-play-moves .move-row').count(), 2);
+    await page.goBack();
+    await button('Resume Bot Game').waitFor();
+    await page.goForward();
+    await page.locator('.desktop-play-moves .move-row').nth(1).waitFor();
+
     await page.screenshot({ path: `${out}/desktop-play-dark.png` });
     await page.locator('.theme-btn').click();
     await page.screenshot({ path: `${out}/desktop-play-light.png` });
@@ -139,7 +152,14 @@ async function playDesktop(browser, base) {
       { timeout: 15000 },
     );
     await button('Resign').click();
+    await button('Confirm Resign').click();
     await page.locator('.play-outcome-card').waitFor();
+    await button('View in Games').click();
+    await page.getByRole('heading', { name: 'Game History' }).waitFor();
+    const saved = page.getByRole('button', { name: /You.*Pip.*Review/ });
+    await saved.waitFor();
+    assert.equal(await saved.evaluate((element) => element === document.activeElement), true);
+    await page.goBack();
     await button('Review Game').click();
     await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
     await page.locator('.player').getByText('Pip (800)').waitFor();
@@ -246,6 +266,16 @@ async function playMobile(browser, base) {
       () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
     );
 
+    await page.reload();
+    await button('Resume Bot Game').tap();
+    await page.locator('[aria-label="e4 white p"]').waitFor();
+    await checkFixed('after reloading and resuming from Home');
+    await page.locator('.guided-header').getByRole('button', { name: 'Back', exact: true }).tap();
+    await button('Resume Bot Game').waitFor();
+    await page.goForward();
+    await board.waitFor();
+    await checkFixed('after browser Forward');
+
     await page.screenshot({ path: `${out}/mobile-play-dark.png`, fullPage: true });
 
     // Flip, Hint, Takeback keep board fixed
@@ -273,6 +303,7 @@ async function playMobile(browser, base) {
       { timeout: 15000 },
     );
     await button('Resign').tap();
+    await button('Confirm Resign').tap();
     await page.locator('.mobile-play-modal[open]').waitFor();
     await checkFixed('game over modal open');
 
@@ -282,6 +313,8 @@ async function playMobile(browser, base) {
 
     // Light mode live play screenshot
     await button('Go back').tap();
+    await page.locator('.mobile-play-modal[open]').waitFor();
+    await button('Change Bot').tap();
     await button('More').tap();
     await page.getByRole('switch', { name: 'Dark mode' }).click();
     await page.goBack();

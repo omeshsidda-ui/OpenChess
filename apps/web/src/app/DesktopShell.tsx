@@ -1,12 +1,14 @@
+import type { ImportedGame } from '@/shared/data';
 import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Moon, Sun } from 'lucide-react';
 import { AboutOpenChess } from '@/shared/components/AboutOpenChess';
-import { BoardSoundsButton } from '@/shared/board/BoardSoundsButton';
+import {
+  BoardSettingsSection,
+  CoachReviewSettingsSection,
+  GameplaySettingsSection,
+} from '@/shared/components/AppSettings';
 import type { BotGameControl } from '@/shared/board/playBoardShared';
-import { CoachSettings } from '@/shared/coach/Coach';
-import { LayerOptions } from '@/shared/coach/VisualCoaching';
-import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
 import knight from '@/shared/assets/openchess-knight.webp';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import type { LichessAccountControl } from '@/features/play-online/LichessAccountUI';
@@ -124,6 +126,7 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   onPuzzles: (options?: { view?: PuzzleView; mode?: PuzzleMode }) => void;
   onExplorePuzzlePosition: () => void;
   onHistory: () => void;
+  onFinishedHistory: (entry: ImportedGame) => void;
   onOpenings: () => void;
   onExploreMode: () => void;
   onExploreOpeningLine: (pgn: string, ply: number) => void;
@@ -391,26 +394,33 @@ export function DesktopShell(p: DesktopShellProps) {
             <h2 id="desktop-settings-title">Settings</h2>
             <button onClick={dismissSettings}>Done</button>
           </header>
-          <div className="desktop-settings-options">
-            {!home && !historyScreen && !statsScreen && !comingSoonScreen && (
-              <button
-                onClick={() => {
-                  if (openingsScreen) openingsFlipRef.current?.();
-                  else if (puzzlesScreen) p.puzzles.flipBoard();
-                  else if (playOnline) p.lichessGame?.flipBoard();
-                  else p.onFlip();
-                }}
-              >
-                Flip board
-              </button>
+          {!home &&
+            !historyScreen &&
+            !statsScreen &&
+            !comingSoonScreen &&
+            !playHub &&
+            !(puzzlesScreen && p.puzzles.view !== 'solve') && (
+              <div className="desktop-settings-options">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (openingsScreen) openingsFlipRef.current?.();
+                    else if (puzzlesScreen) p.puzzles.flipBoard();
+                    else if (playOnline) p.lichessGame?.flipBoard();
+                    else p.onFlip();
+                  }}
+                >
+                  Flip board
+                </button>
+              </div>
             )}
-            {p.boardSounds && (
-              <BoardSoundsButton sounds={p.boardSounds} showLabel />
-            )}
-            <ReviewStrengthSelect className="review-strength" />
-            <CoachSettings />
-            {p.visuals && <LayerOptions visuals={p.visuals} />}
-          </div>
+          <GameplaySettingsSection
+            boardSounds={p.boardSounds}
+            theme={p.theme}
+            onThemeChange={p.onThemeChange}
+          />
+          <BoardSettingsSection showPreview />
+          <CoachReviewSettingsSection visuals={p.visuals} />
           {p.settings(dismissSettings)}
           <details className="desktop-about-openchess">
             <summary>
@@ -489,7 +499,8 @@ export function DesktopShell(p: DesktopShellProps) {
       ) : passAndPlay ? (
         <Suspense fallback={null}>
           <DesktopPassAndPlay game={p.passAndPlay} boardSounds={p.boardSounds}
-            reviewTitleRef={reviewTitle} onBack={p.onBack} onOpenSettings={openSettings} />
+            reviewTitleRef={reviewTitle} onBack={p.onBack} onOpenSettings={openSettings}
+            onFinishedHistory={p.onFinishedHistory} />
         </Suspense>
       ) : playBots ? (
         <Suspense fallback={null}>
@@ -498,6 +509,7 @@ export function DesktopShell(p: DesktopShellProps) {
             boardSounds={p.boardSounds}
             reviewTitleRef={reviewTitle}
             onBack={p.onBack}
+            onFinishedHistory={p.onFinishedHistory}
             onOpenSettings={openSettings}
           />
         </Suspense>

@@ -1,9 +1,14 @@
+import { LocalMatchResume, type LocalResumeAction } from './LocalMatchResume';
 import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
 import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { onlineEntry } from '@/features/play-online/onlineEntry';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
-import { CoachSettings } from '@/shared/coach/Coach';
+import {
+  BoardSettingsSection,
+  CoachReviewSettingsSection,
+  GameplaySettingsSection,
+} from '@/shared/components/AppSettings';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -13,7 +18,6 @@ import {
   Copy,
   Crown,
   Ellipsis,
-  Gauge,
   Grid2X2,
   History,
   Info,
@@ -29,7 +33,6 @@ import {
   X,
 } from 'lucide-react';
 import { encodeShare, type ImportedGame } from '@/shared/data';
-import { writeStorageItem } from '@/shared/lib/safeStorage';
 import type { LichessNowPlayingGame } from '@/features/play-online/lichess';
 import type { LibraryPage } from '@/app/useMobileFlow';
 import {
@@ -38,10 +41,8 @@ import {
   type LichessAccountControl,
 } from '@/features/play-online/LichessAccountUI';
 import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
-import { Piece } from '@/shared/board/Piece';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
 import { RecentList } from './RecentGames';
-import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
 import type { RecentGames } from './useRecentGames';
 import {
   COMING_SOON_FEATURES,
@@ -95,6 +96,8 @@ function prefetchMobileTab(target: LibraryPage) {
 
 type Props = {
   boardSounds: BoardSoundsControl;
+  localResume: LocalResumeAction[];
+  focusedGameId?: string;
   recent: RecentGames;
   page: LibraryPage;
   progress: TrainingProgress;
@@ -191,60 +194,11 @@ function OpenChessLinksGroup({ onAbout }: { onAbout: () => void }) {
 }
 
 function BoardPreferences({ boardSounds }: Pick<Props, 'boardSounds'>) {
-  const [prefs, setPrefs] = useState(() => ({
-    ...document.documentElement.dataset,
-  }));
-  function set(key: string, value: string) {
-    document.documentElement.dataset[key] = value;
-    writeStorageItem('openchess-' + key, value);
-    setPrefs({ ...prefs, [key]: value });
-  }
   return (
-    <>
-      <div className="board-sample" aria-hidden="true">
-        {[...'rnbqkbnrpppppppp'].map((type, i) => (
-          <span key={i}>
-            <Piece color="b" type={type} />
-          </span>
-        ))}
-      </div>
-      <label className="pref">
-        Board color
-        <select
-          value={prefs.board ?? 'green'}
-          onChange={(e) => set('board', e.target.value)}
-        >
-          <option value="green">Green</option>
-          <option value="blue">Blue</option>
-          <option value="wood">Wood</option>
-        </select>
-      </label>
-      <label className="pref" data-board-sounds-toggle>
-        Board sounds
-        <input
-          type="checkbox"
-          role="switch"
-          checked={boardSounds.enabled}
-          onChange={boardSounds.toggle}
-        />
-      </label>
-      {Object.entries({
-        coordinates: 'Show coordinates',
-        motion: 'Move animation',
-        highlight: 'Highlight last move',
-        hints: 'Show legal moves',
-      }).map(([key, label]) => (
-        <label className="pref" key={key}>
-          {label}
-          <input
-            type="checkbox"
-            role="switch"
-            checked={prefs[key] !== 'off'}
-            onChange={(e) => set(key, e.target.checked ? 'on' : 'off')}
-          />
-        </label>
-      ))}
-    </>
+    <div className="mobile-settings-page">
+      <GameplaySettingsSection boardSounds={boardSounds} />
+      <BoardSettingsSection showPreview />
+    </div>
   );
 }
 
@@ -364,8 +318,8 @@ export function MobileGames(p: Props) {
       ? filterSavedGames(saved, query, filter)
       : saved;
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [page, p.comingSoon]);
+    if (!p.focusedGameId) window.scrollTo(0, 0);
+  }, [page, p.comingSoon, p.focusedGameId]);
 
   useEffect(() => {
     if (page !== 'play-bots' || p.botGame.status !== 'setup') {
@@ -423,7 +377,7 @@ export function MobileGames(p: Props) {
   return (
     <main className={page === 'pass-and-play' ? 'library pass-library' : 'library'}>
       <header className="library-header">
-        {isTopTab ? (
+        {isTopTab && !p.focusedGameId ? (
           <span />
         ) : (
           <button aria-label="Go back" onClick={goBack}>
@@ -460,6 +414,7 @@ export function MobileGames(p: Props) {
             onStats={p.onStats}
             onResumeGame={p.onResumeOnlineGame}
           />
+          <LocalMatchResume actions={p.localResume} />
           {(!connected || resume) && (
             <MobileSpotlightCard
               resume={resume}
@@ -525,7 +480,7 @@ export function MobileGames(p: Props) {
       {(home || history) &&
         games.map((g) => (
           <div className="game-line" key={g.id}>
-            <button onClick={() => p.onOpen(g)}>
+            <button autoFocus={g.id === p.focusedGameId} onClick={() => p.onOpen(g)}>
               <Timer />
               <span className="players matchup">
                 <strong>{g.white}</strong>
@@ -559,7 +514,7 @@ export function MobileGames(p: Props) {
           <p>
             {saved.length
               ? 'Try another player or source.'
-              : 'Import a game or play a bot to start your history.'}
+              : 'Play or import a game to start your history.'}
           </p>
           {saved.length > 0 && (
             <button
@@ -774,31 +729,13 @@ export function MobileGames(p: Props) {
           <div className="mobile-settings-recent-wrap">
             <RecentList {...p} manageOnly />
           </div>
-          <h2>Appearance</h2>
-          <div className="ios-group">
-            <label className="pref">
-              {p.theme === 'dark' ? <Moon /> : <Sun />}Dark mode
-              <input
-                type="checkbox"
-                role="switch"
-                checked={p.theme === 'dark'}
-                onChange={p.onThemeChange}
-              />
-            </label>
-            <button className="pref" onClick={() => onPage('board')}>
-              <Grid2X2 />
-              Board
-              <ChevronRight />
-            </button>
-          </div>
-          <h2>Analysis</h2>
-          <div className="ios-group">
-            <ReviewStrengthSelect
-              className="pref"
-              icon={<Gauge aria-hidden="true" />}
-            />
-            <CoachSettings />
-          </div>
+          <GameplaySettingsSection
+            boardSounds={boardSounds}
+            theme={p.theme}
+            onThemeChange={p.onThemeChange}
+          />
+          <BoardSettingsSection showPreview />
+          <CoachReviewSettingsSection />
           <OpenChessLinksGroup onAbout={() => onPage('about')} />
         </div>
       )}

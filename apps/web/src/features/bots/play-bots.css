@@ -924,7 +924,8 @@
   gap: 8px;
 }
 
-.mobile-play-modal-secondary button {
+.mobile-play-modal-secondary button,
+.mobile-play-history {
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 12px;

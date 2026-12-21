@@ -13,8 +13,7 @@ import {
   Handshake,
   MoreHorizontal,
   RefreshCw,
-  Volume2,
-  VolumeX,
+  Settings,
   X,
 } from 'lucide-react';
 import type {
@@ -27,6 +26,8 @@ import { CoachAvatar } from '@/shared/coach/Coach';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
 import { BotClock } from '@/shared/board/playBoardShared';
+import { MobileSettingsSheet } from '@/shared/components/AppSettings';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import {
   CLASSICAL_POOLS,
   FEATURED_POOLS,
@@ -101,10 +102,11 @@ export function MobilePlayOnlineSetup({
     );
   }
 
+  const effectiveSide = config.rated ? 'random' : config.colorPref;
   const sideText =
-    config.colorPref === 'random'
+    effectiveSide === 'random'
       ? 'Random'
-      : config.colorPref === 'white'
+      : effectiveSide === 'white'
         ? 'White'
         : 'Black';
 
@@ -304,7 +306,9 @@ export function MobilePlayOnlineSetup({
           </div>
 
           <div className="play-online-pool-group">
-            <span className="play-online-pool-label">Side</span>
+            <span className="play-online-pool-label">
+              {config.rated ? 'Side (random for rated)' : 'Side'}
+            </span>
             <div className="play-pill-grid play-side-grid">
               {(
                 [
@@ -316,8 +320,9 @@ export function MobilePlayOnlineSetup({
                 <button
                   key={value}
                   type="button"
-                  className={`play-pill play-side-pill${config.colorPref === value ? ' selected' : ''}`}
-                  aria-pressed={config.colorPref === value}
+                  disabled={config.rated && value !== 'random'}
+                  className={`play-pill play-side-pill${effectiveSide === value ? ' selected' : ''}`}
+                  aria-pressed={effectiveSide === value}
                   onClick={() =>
                     onConfigChange({ ...config, colorPref: value })
                   }
@@ -394,6 +399,7 @@ export function MobilePlayOnlineLive({
   config,
   boardSounds,
   theme,
+  onThemeChange,
   onBack,
 }: {
   account: LichessAccountControl;
@@ -401,12 +407,15 @@ export function MobilePlayOnlineLive({
   config: OnlineSeekConfig;
   boardSounds: BoardSoundsControl;
   theme: 'dark' | 'light';
+  onThemeChange?: () => void;
   onBack: () => void;
 }) {
   const stripRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
   const [modalDismissed, setModalDismissed] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirmResign, setConfirmResign] = useState(false);
   const { copiedUrl, copyLink } = useCopyLink(game.status === 'challenging');
 
   useEffect(() => {
@@ -414,7 +423,10 @@ export function MobilePlayOnlineLive({
   }, [game.gameId, game.status === 'gameover']);
 
   useEffect(() => {
-    if (game.status !== 'playing') setOptionsOpen(false);
+    if (game.status !== 'playing') {
+      setOptionsOpen(false);
+      setConfirmResign(false);
+    }
   }, [game.status]);
 
   useEffect(() => {
@@ -442,6 +454,7 @@ export function MobilePlayOnlineLive({
     game,
     pool: config.pool,
     colorPref: config.colorPref,
+    rated: config.rated,
   });
 
   const handleBack = () => {
@@ -478,14 +491,14 @@ export function MobilePlayOnlineLive({
             disabled={game.status !== 'playing'}
             onClick={() => setOptionsOpen((open) => !open)}
           >
-            <MoreHorizontal size={19} />
+            <MoreHorizontal size={19} aria-hidden="true" />
           </button>
           <button
-            aria-label="Flip board"
-            disabled={!vm.inMatch}
-            onClick={game.flipBoard}
+            type="button"
+            aria-label="Settings"
+            onClick={() => setSettingsOpen(true)}
           >
-            <RefreshCw size={18} />
+            <Settings size={18} aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -549,6 +562,9 @@ export function MobilePlayOnlineLive({
             </span>
             <span className="mobile-play-name">
               <strong title={vm.topLabel}>
+                {vm.inMatch && vm.topPlayer?.title && (
+                  <span className="lichess-title-tag">{vm.topPlayer.title}</span>
+                )}{' '}
                 {vm.inMatch
                   ? vm.topPlayer?.name ?? (vm.topColor === 'w' ? 'White' : 'Black')
                   : vm.topLabel}
@@ -586,9 +602,17 @@ export function MobilePlayOnlineLive({
         badge={null}
         locked={
           game.status !== 'playing' ||
-          game.turn !== game.playerColor ||
           Boolean(vm.board.promotion) ||
-          Boolean(game.pendingMoveUci)
+          (!vm.board.premoveActive &&
+            (game.turn !== game.playerColor || Boolean(game.pendingMoveUci)))
+        }
+        displayFen={vm.inMatch ? vm.board.displayFen : undefined}
+        draggableColor={vm.inMatch ? vm.board.draggableColor : undefined}
+        premoveSquares={vm.inMatch ? vm.board.premoveSquares : undefined}
+        onCancelPremove={
+          vm.inMatch && vm.board.premoveQueue.length > 0
+            ? vm.board.clearPremoves
+            : undefined
         }
         selected={vm.inMatch ? vm.board.selected : null}
         destinations={vm.inMatch ? vm.board.destinations : []}
@@ -662,7 +686,7 @@ export function MobilePlayOnlineLive({
             <button
               type="button"
               role="menuitem"
-              disabled={game.drawOffer?.by === game.playerColor}
+              disabled={!game.canResign || game.drawOffer?.by === game.playerColor}
               onClick={() => {
                 setOptionsOpen(false);
                 void game.offerDraw();
@@ -691,7 +715,7 @@ export function MobilePlayOnlineLive({
               disabled={!game.canResign}
               onClick={() => {
                 setOptionsOpen(false);
-                void game.resign();
+                setConfirmResign(true);
               }}
             >
               <Flag size={18} aria-hidden="true" />
@@ -712,18 +736,12 @@ export function MobilePlayOnlineLive({
               type="button"
               role="menuitem"
               onClick={() => {
-                boardSounds.toggle();
                 setOptionsOpen(false);
+                setSettingsOpen(true);
               }}
             >
-              {boardSounds.enabled ? (
-                <VolumeX size={18} aria-hidden="true" />
-              ) : (
-                <Volume2 size={18} aria-hidden="true" />
-              )}
-              <span>
-                {boardSounds.enabled ? 'Disable Sounds' : 'Enable Sounds'}
-              </span>
+              <Settings size={18} aria-hidden="true" />
+              <span>Settings</span>
             </button>
           </div>
         </div>
@@ -794,6 +812,9 @@ export function MobilePlayOnlineLive({
           </span>
           <span className="mobile-play-name">
             <strong title={vm.bottomLabel}>
+              {vm.inMatch && vm.bottomPlayer?.title && (
+                <span className="lichess-title-tag">{vm.bottomPlayer.title}</span>
+              )}{' '}
               {vm.inMatch
                 ? vm.bottomPlayer?.name ??
                   (vm.bottomColor === 'w' ? 'White' : 'Black')
@@ -894,6 +915,7 @@ export function MobilePlayOnlineLive({
               className="guided-tool"
               disabled={
                 game.status !== 'playing' ||
+                !game.canResign ||
                 game.drawOffer?.by === game.playerColor
               }
               onClick={() => void game.offerDraw()}
@@ -914,7 +936,7 @@ export function MobilePlayOnlineLive({
               type="button"
               className="guided-tool danger"
               disabled={game.status !== 'playing' || !game.canResign}
-              onClick={() => void game.resign()}
+              onClick={() => setConfirmResign(true)}
             >
               <Flag size={20} aria-hidden="true" />
               <span>Resign</span>
@@ -925,9 +947,30 @@ export function MobilePlayOnlineLive({
 
       <PromotionOverlay
         promotion={vm.board.promotion}
-        turnColor={vm.board.chess.turn()}
+        turnColor={vm.board.promotionColor}
         onChoose={vm.board.choosePromotion}
         onCancel={vm.board.cancelPromotion}
+      />
+
+      <MobileSettingsSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        boardSounds={boardSounds}
+        theme={theme}
+        onThemeChange={onThemeChange}
+      />
+
+      <ConfirmActionDialog
+        open={confirmResign && game.status === 'playing'}
+        title="Resign game?"
+        message={`Resign your online match against ${vm.opponentName}?`}
+        confirmLabel="Confirm Resign"
+        danger
+        onConfirm={() => {
+          setConfirmResign(false);
+          void game.resign();
+        }}
+        onCancel={() => setConfirmResign(false)}
       />
 
       <dialog
@@ -937,6 +980,9 @@ export function MobilePlayOnlineLive({
         onCancel={(event) => {
           event.preventDefault();
           setModalDismissed(true);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setModalDismissed(true);
         }}
       >
         {game.outcome && (
