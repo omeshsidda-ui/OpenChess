@@ -267,6 +267,17 @@ async function checkNavMobile(browser, base) {
     await button('Openings').waitFor();
     await button('Analysis / Explore').waitFor();
     await page.getByRole('button', { name: /Endgames/ }).waitFor();
+    const spotlightStyle = await page.locator('.oc-spotlight').evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        bg: s.backgroundImage,
+        padLeft: parseFloat(s.paddingLeft),
+        padTop: parseFloat(s.paddingTop),
+      };
+    });
+    assert.notEqual(spotlightStyle.bg, 'none', 'Review spotlight renders background illustration');
+    assert.ok(spotlightStyle.padLeft >= 14 && spotlightStyle.padTop >= 10, 'Review spotlight preserves inner padding');
+    await page.screenshot({ path: `${out}/mobile-review-tab-390x844.png` });
     await page.locator('.oc-spotlight').tap();
     await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
     await page.screenshot({ path: `${out}/mobile-review-390x844.png` });

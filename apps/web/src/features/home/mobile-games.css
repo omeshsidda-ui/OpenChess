@@ -31,7 +31,7 @@
 .library:has(.library-footer-cta, .library-footer > button) {
   padding-bottom: calc(148px + env(safe-area-inset-bottom));
 }
-.library :where(button, a) {
+:where(.library) :where(button, a) {
   background: none;
   border: 0;
   color: inherit;
@@ -39,10 +39,10 @@
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
-.library :where(button, a):focus:not(:focus-visible) {
+:where(.library) :where(button, a):focus:not(:focus-visible) {
   outline: none;
 }
-.library :where(button, a):focus-visible {
+:where(.library) :where(button, a):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -529,14 +529,17 @@ h2 + .game-line {
   .library-header {
     height: 50px;
   }
+  .library button.oc-spotlight,
   .spotlight {
     aspect-ratio: 2.56;
     padding: 14px;
   }
-  .library h2 {
+  .library h2,
+  .library .oc-section-head {
     font-size: 16px;
     margin: 14px 0 8px;
   }
+  .oc-sources button,
   .sources button {
     height: 73px;
   }
@@ -558,13 +561,16 @@ h2 + .game-line {
   .library-header {
     height: 44px;
   }
+  .library button.oc-spotlight,
   .spotlight {
     min-height: 110px;
     padding: 10px 14px;
   }
-  .library h2 {
+  .library h2,
+  .library .oc-section-head {
     margin: 9px 0 5px;
   }
+  .oc-sources button,
   .sources button {
     height: 66px;
   }
