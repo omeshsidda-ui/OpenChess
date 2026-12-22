@@ -22,6 +22,7 @@ import {
   importLichessGames,
   type ImportedGame,
 } from '@/shared/data';
+import { SAMPLE_GAMES } from './navConfig';
 import type { RecentGames } from '@/features/home/useRecentGames';
 import './import.css';
 
@@ -589,6 +590,57 @@ export function ImportDialog({
             <p className="import-empty">
               Opened games appear here on this device.
             </p>
+          )}
+
+          {tab === 'saved' && (
+            <div className="import-results-wrap">
+              <div className="import-results-bar">
+                <span>Sample games</span>
+                <span className="import-count">{SAMPLE_GAMES.length + 1}</span>
+              </div>
+              <ul className="import-games">
+                <li>
+                  <button type="button" onClick={onDemo}>
+                    <span className="import-game-main">
+                      <span className="import-players">
+                        <strong>Scholar’s Mate</strong>
+                      </span>
+                      <span className="import-game-meta">4 moves</span>
+                    </span>
+                    <span className="import-result">
+                      <span className="import-result-badge" data-result="1-0">
+                        1-0
+                      </span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </span>
+                  </button>
+                </li>
+                {SAMPLE_GAMES.map(({ title, game, count }) => (
+                  <li key={game.id}>
+                    <button
+                      type="button"
+                      onClick={() => setError(onOpen(game.pgn, game))}
+                    >
+                      <span className="import-game-main">
+                        <span className="import-players">
+                          <strong>{title}</strong>
+                        </span>
+                        <span className="import-game-meta">{count} moves</span>
+                      </span>
+                      <span className="import-result">
+                        <span
+                          className="import-result-badge"
+                          data-result={game.result}
+                        >
+                          {game.result}
+                        </span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
 

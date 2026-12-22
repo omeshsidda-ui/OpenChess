@@ -10,15 +10,14 @@ export type LibraryPage =
   | 'review'
   | 'history'
   | 'more'
-  | 'play'
   | 'play-bots'
   | 'pass-and-play'
   | 'stats'
   | 'play-online'
   | 'openings'
-  | 'settings'
+  | 'accounts'
   | 'board'
-  | 'usernames'
+  | 'review-coach'
   | 'about'
   | 'coming-soon';
 
@@ -54,6 +53,15 @@ interface Route {
     | { view: 'solve'; replayId: string };
 }
 
+function normalizeRoute(raw: Route | undefined): Route {
+  if (!raw) return { screen: 'games' };
+  const legacyScreen = raw.screen as string;
+  if (legacyScreen === 'play') return { ...raw, screen: 'games' };
+  if (legacyScreen === 'settings') return { ...raw, screen: 'more' };
+  if (legacyScreen === 'usernames') return { ...raw, screen: 'accounts' };
+  return raw;
+}
+
 const library: Route = { screen: 'games' };
 const narrow = window.matchMedia('(max-width: 680px)');
 function subscribe(listener: () => void) {
@@ -69,19 +77,26 @@ export function useMobileFlow() {
     if (!mobile) return;
     history.replaceState({ ...history.state, openChessScreen: library }, '');
     setRoute(library);
-    const restore = () => setRoute(history.state?.openChessScreen ?? library);
+    const restore = () =>
+      setRoute(normalizeRoute(history.state?.openChessScreen));
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, [mobile]);
 
   function visit(next: Route, replace = false) {
-    const current: Route | undefined = history.state?.openChessScreen;
-    if (!replace && current && Object.keys(next).length === 1 &&
-        Object.keys(current).length === 1 && next.screen === current.screen) return;
-    const state = { ...history.state, openChessScreen: next };
+    const normalized = normalizeRoute(next);
+    const current = normalizeRoute(history.state?.openChessScreen);
+    if (
+      !replace &&
+      Object.keys(normalized).length === 1 &&
+      Object.keys(current).length === 1 &&
+      normalized.screen === current.screen
+    )
+      return;
+    const state = { ...history.state, openChessScreen: normalized };
     if (replace) history.replaceState(state, '');
     else history.pushState(state, '');
-    setRoute(next);
+    setRoute(normalized);
   }
 
   function back(fallback: Screen) {

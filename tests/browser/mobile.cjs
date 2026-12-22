@@ -81,6 +81,7 @@ fs.mkdirSync(out, { recursive: true });
         await noOverflow('games');
         await page.evaluate(() => document.fonts.ready);
         assert.deepEqual(stockfish, [], 'Home does not load Stockfish');
+        await button('Review').click();
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         const lastSample = await page.locator('.game-line').last().boundingBox();
         const footer = await page.locator('.library-footer').boundingBox();
@@ -89,6 +90,7 @@ fs.mkdirSync(out, { recursive: true });
           'The last sample game should scroll above the fixed footer',
         );
         await page.evaluate(() => window.scrollTo(0, 0));
+        await button('Home').click();
         await checkLibrary(page, pgn);
         assert.equal(await page.evaluate(() => crossOriginIsolated), false);
         assert.ok(stockfish.some((url) => url.includes('.wasm')), 'review loads WASM');
@@ -97,6 +99,7 @@ fs.mkdirSync(out, { recursive: true });
           path: `${out}/mobile-${viewport.width}-games.png`,
           fullPage: true,
         });
+        await button('Review').click();
         await page.getByRole('button', { name: /Scholar/ }).click();
         await page
           .getByRole('heading', { name: 'Game Review', exact: true })
@@ -314,6 +317,7 @@ fs.mkdirSync(out, { recursive: true });
         await page
           .getByRole('heading', { name: 'OpenChess', exact: true })
           .waitFor();
+        await button('Review').click();
         await button('PGN / FEN').click();
         await page.getByPlaceholder(/\[White/).fill(pgn);
         await button('Open game').click();
@@ -322,6 +326,7 @@ fs.mkdirSync(out, { recursive: true });
           .waitFor();
         await page.getByText('Mobile White', { exact: true }).waitFor();
         await page.getByRole('button', { name: 'Go back' }).click();
+        await button('Home').click();
         await page
           .getByRole('button', { name: /Mobile White.*Mobile Black/ })
           .waitFor();
@@ -329,6 +334,7 @@ fs.mkdirSync(out, { recursive: true });
           path: `${out}/mobile-${viewport.width}-imported.png`,
           fullPage: true,
         });
+        await button('Review').click();
         for (const lesson of [
           {
             moves: '1. f3 e5 2. g4 Qh4# 0-1',
@@ -379,8 +385,9 @@ fs.mkdirSync(out, { recursive: true });
         await noOverflow('drawing defense retry');
         await button('Back').click();
         await button('Go back').click();
+        await button('Home').click();
         await page
-          .locator('.game-line')
+          .locator('.oc-unified-mobile-row')
           .getByRole('button', {
             name: /Drawing Defense White.*Drawing Defense Black/,
           })

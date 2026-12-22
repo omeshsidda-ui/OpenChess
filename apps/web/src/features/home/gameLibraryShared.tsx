@@ -50,18 +50,46 @@ export function SavedGameAccuracy({
 
 export function SampleGamesItems({
   onOpen,
+  onDemo,
   ariaLabelOnButton,
   hideCountFromAssistive,
 }: {
   onOpen: (game: ImportedGame) => void;
+  onDemo?: () => void;
   ariaLabelOnButton?: boolean;
   hideCountFromAssistive?: boolean;
 }) {
   return (
     <>
+      {onDemo && (
+        <div className="game-line">
+          <button
+            type="button"
+            aria-label={ariaLabelOnButton ? 'Scholar’s Mate' : undefined}
+            onClick={onDemo}
+          >
+            <span className="sample-piece">
+              <Piece type="k" color="w" />
+            </span>
+            <span className="players">
+              <strong>Scholar’s Mate</strong>
+              <small aria-hidden={hideCountFromAssistive || undefined}>
+                4 moves
+              </small>
+            </span>
+            <span
+              className="game-chevron"
+              aria-hidden={hideCountFromAssistive || undefined}
+            >
+              <ChevronRight size={18} aria-hidden="true" />
+            </span>
+          </button>
+        </div>
+      )}
       {SAMPLE_GAMES.map(({ title, game, count, piece }) => (
         <div className="game-line" key={title}>
           <button
+            type="button"
             aria-label={ariaLabelOnButton ? title : undefined}
             onClick={() => onOpen(game)}
           >

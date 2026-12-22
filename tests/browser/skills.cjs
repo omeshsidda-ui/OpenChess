@@ -112,7 +112,7 @@ async function desktopSkills(page) {
 
   await page.reload();
   await page
-    .getByRole('region', { name: 'Saved games' })
+    .getByRole('region', { name: 'Recent Games', exact: true })
     .getByRole('button', { name: /Skills Test.*Opening/ })
     .click();
   await page

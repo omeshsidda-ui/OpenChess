@@ -13,27 +13,31 @@ import {
   GameplaySettingsSection,
   MobileSettingsSheet,
 } from '@/shared/components/AppSettings';
-import { lazy, Suspense, useEffect, useState } from 'react';
 import {
-  ArrowLeft,
+  GroupedCard,
+  SectionHeading,
+  TopHeader,
+} from '@/shared/components/LibraryPrimitives';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import {
   BarChart3,
   BookOpen,
+  ChartNoAxesCombined,
   ChevronRight,
   Compass,
   Copy,
   Crown,
-  Ellipsis,
   Grid2X2,
-  History,
   Info,
   Moon,
   Play,
+  RefreshCw,
   Search,
   Settings,
   Share2,
   Sun,
-  Timer,
   Trash2,
+  Upload,
   UserRound,
   X,
 } from 'lucide-react';
@@ -47,7 +51,7 @@ import {
 } from '@/features/play-online/LichessAccountUI';
 import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
-import { RecentList } from './RecentGames';
+import { PublicUsernamesManager } from './RecentGames';
 import type { RecentGames } from './useRecentGames';
 import {
   COMING_SOON_FEATURES,
@@ -60,18 +64,26 @@ import {
 } from '@/app/navConfig';
 import {
   SampleGamesItems,
-  SavedGameAccuracy,
-  filterSavedGames,
   resolveResumableGame,
 } from './gameLibraryShared';
+import { filterUnifiedGames, mergeUnifiedGames } from './unifiedGames';
+import { FeedFilterBar, UnifiedGameList } from './UnifiedGameList';
 import { ComingSoonCard } from '@/app/ComingSoonCard';
-import type { BotGameControl, PlayBotsStep } from '@/shared/board/playBoardShared';
-import { AboutLink, AboutOpenChess } from '@/shared/components/AboutOpenChess';
+import type {
+  BotGameControl,
+  PlayBotsStep,
+} from '@/shared/board/playBoardShared';
+import { AboutOpenChess } from '@/shared/components/AboutOpenChess';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import './mobile-games.css';
+import '@/shared/styles/library-shared.css';
 import '@/features/review/mobile-sheet.css';
 
-const PassAndPlaySetup = lazy(() => import('@/features/pass-and-play/PassAndPlaySetup').then((m) => ({ default: m.PassAndPlaySetup })));
+const PassAndPlaySetup = lazy(() =>
+  import('@/features/pass-and-play/PassAndPlaySetup').then((m) => ({
+    default: m.PassAndPlaySetup,
+  })),
+);
 const MobilePlayOnlineSetup = lazy(() =>
   import('@/features/play-online/MobilePlayOnline').then((m) => ({
     default: m.MobilePlayOnlineSetup,
@@ -83,10 +95,14 @@ const MobileOpeningsView = lazy(() =>
   })),
 );
 const PlayBotsSetup = lazy(() =>
-  import('@/features/bots/PlayBotsSetup').then((m) => ({ default: m.PlayBotsSetup })),
+  import('@/features/bots/PlayBotsSetup').then((m) => ({
+    default: m.PlayBotsSetup,
+  })),
 );
 const PlayBotsOptionsSheet = lazy(() =>
-  import('@/features/bots/PlayBotsSetup').then((m) => ({ default: m.PlayBotsOptionsSheet })),
+  import('@/features/bots/PlayBotsSetup').then((m) => ({
+    default: m.PlayBotsOptionsSheet,
+  })),
 );
 
 function prefetchMobileTab(target: LibraryPage) {
@@ -119,7 +135,7 @@ type Props = {
   onOnlineSeekConfigChange(next: OnlineSeekConfig): void;
   onEnterOnlineLive(): void;
   onResumeOnlineGame(game: LichessNowPlayingGame | null): void;
-  options?: ImportedGame;
+  optionsGameId?: string;
   onOptions(gameId: string): void;
   onDelete(gameId: string): Promise<void>;
   saved: ImportedGame[];
@@ -139,15 +155,15 @@ type Props = {
 
 const titles: Partial<Record<LibraryPage, string>> = {
   review: 'Review',
-  play: 'Play',
   'play-bots': 'Play Bots',
   'pass-and-play': 'Pass & Play',
   stats: 'Profile & Stats',
   history: 'Games',
   openings: 'Openings',
-  settings: 'Settings',
-  board: 'Board & Sounds',
-  usernames: 'Usernames',
+  more: 'More',
+  accounts: 'Accounts & Sync',
+  board: 'Board & Gameplay',
+  'review-coach': 'Review & Coach',
   about: 'About OpenChess',
 };
 
@@ -164,37 +180,50 @@ function MobileSpotlightCard({
 }) {
   return (
     <button
-      className="spotlight"
+      type="button"
+      className="oc-spotlight"
       onClick={() => (resume ? onResume(resumeGame, resume.ply) : onDemo())}
     >
       <strong>{resume ? 'Continue Review' : 'Game Review'}</strong>
       <span>
         {resumeGame
-          ? resumeGame.white + ' vs ' + resumeGame.black
+          ? `${resumeGame.white} vs ${resumeGame.black}`
           : 'Scholar’s Mate'}
       </span>
       <b>
         {resume ? 'Resume' : 'Try sample'}
-        <ChevronRight size={17} />
+        <ChevronRight size={17} aria-hidden="true" />
       </b>
     </button>
   );
 }
 
-function OpenChessLinksGroup({ onAbout }: { onAbout: () => void }) {
+function MobileResumeReviewBanner({
+  resumeGame,
+  onResume,
+}: {
+  resumeGame?: ImportedGame;
+  onResume: () => void;
+}) {
   return (
-    <>
-      <h2>OpenChess</h2>
-      <div className="ios-group">
-        <button className="pref" onClick={onAbout}>
-          <Info />
-          About OpenChess
-          <ChevronRight />
+    <section className="oc-game-group" aria-label="In-progress review">
+      <div className="game-line">
+        <button type="button" onClick={onResume}>
+          <Play size={18} aria-hidden="true" />
+          <span className="players">
+            <strong>Continue Review</strong>
+            <small>
+              {resumeGame
+                ? `${resumeGame.white} vs ${resumeGame.black}`
+                : 'Scholar’s Mate'}
+            </small>
+          </span>
+          <span className="game-chevron" aria-hidden="true">
+            <ChevronRight size={18} />
+          </span>
         </button>
-        <AboutLink link="source" shortcut />
-        <AboutLink link="notices" shortcut />
       </div>
-    </>
+    </section>
   );
 }
 
@@ -217,11 +246,13 @@ function BoardPreferences({
 
 function GameOptions({
   game,
+  canDelete,
   onClose,
   onOpen,
   onDelete,
 }: {
   game: ImportedGame;
+  canDelete: boolean;
   onClose(): void;
   onOpen(): void;
   onDelete: Props['onDelete'];
@@ -265,37 +296,46 @@ function GameOptions({
           <strong>
             {game.white} vs {game.black}
           </strong>
-          <button className="mobile-sheet-close" aria-label="Close options" onClick={onClose}>
+          <button
+            type="button"
+            className="mobile-sheet-close"
+            aria-label="Close options"
+            onClick={onClose}
+          >
             <X />
           </button>
         </div>
         {confirm ? (
           <>
             <p>Delete the game and its saved review from this browser?</p>
-            <button onClick={remove}>
+            <button type="button" onClick={() => void remove()}>
               <Trash2 />
               Delete permanently
             </button>
-            <button onClick={onClose}>Cancel</button>
+            <button type="button" onClick={onClose}>
+              Cancel
+            </button>
           </>
         ) : (
           <>
-            <button onClick={onOpen}>
+            <button type="button" onClick={onOpen}>
               <Play />
               Open review
             </button>
-            <button onClick={() => copy(true)}>
+            <button type="button" onClick={() => void copy(true)}>
               <Share2 />
               Copy game link
             </button>
-            <button onClick={() => copy(false)}>
+            <button type="button" onClick={() => void copy(false)}>
               <Copy />
               Copy PGN
             </button>
-            <button onClick={() => setConfirm(true)}>
-              <Trash2 />
-              Delete game
-            </button>
+            {canDelete && (
+              <button type="button" onClick={() => setConfirm(true)}>
+                <Trash2 />
+                Delete game
+              </button>
+            )}
           </>
         )}
         <span role="status">{status}</span>
@@ -309,10 +349,10 @@ export function MobileGames(p: Props) {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
   const [filter, setFilter] = useState('all');
+  const [homeFeedFilter, setHomeFeedFilter] = useState('all');
   const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
   const [openingsSettingsOpen, setOpeningsSettingsOpen] = useState(false);
-  const options = p.options;
-  const connected = p.recent.feeds.length > 0;
+
   const home = page === 'games';
   const history = page === 'history';
   const isTopTab =
@@ -326,11 +366,45 @@ export function MobileGames(p: Props) {
     p.resume,
   );
   const resume = canResume ? p.resume : null;
-  const games = home
-    ? saved.slice(0, 4)
-    : search
-      ? filterSavedGames(saved, query, filter)
-      : saved;
+
+  const lichessUsername =
+    p.lichessAccount.status === 'signed_in'
+      ? p.lichessAccount.profile?.username
+      : undefined;
+
+  const unifiedGames = useMemo(
+    () =>
+      mergeUnifiedGames({
+        saved,
+        recent: p.recent,
+        lichessUsername,
+      }),
+    [saved, p.recent, lichessUsername],
+  );
+
+  const homeFilteredGames = useMemo(
+    () =>
+      filterUnifiedGames(
+        unifiedGames,
+        '',
+        p.recent.feeds.length >= 2 ? homeFeedFilter : 'all',
+      ).slice(0, 4),
+    [unifiedGames, p.recent.feeds.length, homeFeedFilter],
+  );
+
+  const historyGames = useMemo(
+    () => filterUnifiedGames(unifiedGames, search ? query : '', filter),
+    [unifiedGames, search, query, filter],
+  );
+
+  const optionsTarget = useMemo(
+    () =>
+      p.optionsGameId
+        ? unifiedGames.find((item) => item.game.id === p.optionsGameId)
+        : undefined,
+    [p.optionsGameId, unifiedGames],
+  );
+
   useEffect(() => {
     if (!p.focusedGameId) window.scrollTo(0, 0);
   }, [page, p.comingSoon, p.focusedGameId]);
@@ -341,9 +415,14 @@ export function MobileGames(p: Props) {
     }
   }, [page, p.botGame.status]);
 
-  const online = onlineEntry(p.lichessAccount.status, !!p.lichessAccount.profile);
+  const online = onlineEntry(
+    p.lichessAccount.status,
+    !!p.lichessAccount.profile,
+  );
   const choosingFriend =
-    page === 'play-online' && !online.gate && p.onlineSeekConfig.subView === 'friend';
+    page === 'play-online' &&
+    !online.gate &&
+    p.onlineSeekConfig.subView === 'friend';
 
   function goBack() {
     if (choosingFriend) {
@@ -364,8 +443,7 @@ export function MobileGames(p: Props) {
     if (target === page) return true;
     if (
       target === 'games' &&
-      (page === 'play' ||
-        page === 'play-bots' ||
+      (page === 'play-bots' ||
         page === 'play-online' ||
         page === 'pass-and-play')
     )
@@ -379,224 +457,292 @@ export function MobileGames(p: Props) {
     if (
       target === 'more' &&
       (page === 'stats' ||
-        page === 'settings' ||
+        page === 'accounts' ||
         page === 'board' ||
-        page === 'usernames' ||
+        page === 'review-coach' ||
         page === 'about')
     )
       return true;
     return false;
   };
 
+  const linkedAccountSummary = useMemo(() => {
+    if (lichessUsername) {
+      const extraFeeds = p.recent.feeds.filter(
+        (f) => f.source !== 'lichess',
+      ).length;
+      return extraFeeds > 0
+        ? `@${lichessUsername} +${extraFeeds}`
+        : `@${lichessUsername}`;
+    }
+    return p.recent.feeds.length
+      ? `${p.recent.feeds.length} linked`
+      : 'Optional';
+  }, [lichessUsername, p.recent.feeds]);
+
+  const headerRight = history ? (
+    <>
+      {p.recent.feeds.length > 0 && (
+        <button
+          type="button"
+          aria-label="Refresh games"
+          onClick={() => p.recent.refresh()}
+        >
+          <RefreshCw size={19} aria-hidden="true" />
+        </button>
+      )}
+      <button
+        type="button"
+        aria-label="Import game"
+        onClick={() => onImport()}
+      >
+        <Upload size={19} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        aria-label={search ? 'Close search' : 'Search games'}
+        aria-expanded={search}
+        onClick={() => setSearch(!search)}
+      >
+        {search ? <X /> : <Search />}
+      </button>
+    </>
+  ) : page === 'openings' ? (
+    <>
+      <BoardSoundsButton sounds={boardSounds} />
+      <button
+        type="button"
+        aria-label="Settings"
+        onClick={() => setOpeningsSettingsOpen(true)}
+      >
+        <Settings size={19} aria-hidden="true" />
+      </button>
+    </>
+  ) : undefined;
+
   return (
-    <main className={page === 'pass-and-play' ? 'library pass-library' : 'library'}>
-      <header className="library-header">
-        {isTopTab && !p.focusedGameId ? (
-          <span />
-        ) : (
-          <button aria-label="Go back" onClick={goBack}>
-            <ArrowLeft />
-          </button>
-        )}
-        <h1>
-          {page === 'games' || page === 'more' ? (
+    <main
+      className={page === 'pass-and-play' ? 'library pass-library' : 'library'}
+    >
+      <TopHeader
+        onBack={isTopTab && !p.focusedGameId ? undefined : goBack}
+        title={
+          home ? (
             <img src={wordmark} width={134} height={40} alt="OpenChess" />
           ) : (
             pageTitle
-          )}
-        </h1>
-        {history ? (
-          <button
-            aria-label={search ? 'Close search' : 'Search games'}
-            aria-expanded={search}
-            onClick={() => setSearch(!search)}
-          >
-            {search ? <X /> : <Search />}
-          </button>
-        ) : home ? (
-          <button aria-label="About OpenChess" onClick={() => onPage('about')}>
-            <Info size={21} />
-          </button>
-        ) : page === 'openings' ? (
-          <div className="library-header-tools">
-            <BoardSoundsButton sounds={boardSounds} />
-            <button
-              type="button"
-              aria-label="Settings"
-              onClick={() => setOpeningsSettingsOpen(true)}
-            >
-              <Settings size={19} aria-hidden="true" />
-            </button>
-          </div>
-        ) : (
-          <span />
-        )}
-      </header>
+          )
+        }
+        right={headerRight}
+      />
+
       {home && (
-        <>
+        <div className="mobile-home-stack">
           <MobileLichessHomeHeader
             account={p.lichessAccount}
             onStats={p.onStats}
             onResumeGame={p.onResumeOnlineGame}
           />
           <LocalMatchResume actions={p.localResume} />
-          {(!connected || resume) && (
-            <MobileSpotlightCard
-              resume={resume}
+          {resume && (
+            <MobileResumeReviewBanner
               resumeGame={resumeGame}
-              onResume={p.onResume}
-              onDemo={p.onDemo}
+              onResume={() => p.onResume(resumeGame, resume.ply)}
             />
           )}
+
+          <section aria-label="Play modes" className="mobile-home-play-section">
+            <div className="mobile-mode-list">
+              {PLAY_HUB_MODES.map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  className={
+                    mode.id === 'play-online'
+                      ? 'play-mode is-primary'
+                      : 'play-mode'
+                  }
+                  onPointerDown={() => {
+                    if (mode.id === 'play-bots')
+                      void import('@/features/bots/PlayBotsSetup');
+                    else if (mode.id === 'play-online')
+                      void import('@/features/play-online/MobilePlayOnline');
+                  }}
+                  onFocus={() => {
+                    if (mode.id === 'play-bots')
+                      void import('@/features/bots/PlayBotsSetup');
+                    else if (mode.id === 'play-online')
+                      void import('@/features/play-online/MobilePlayOnline');
+                  }}
+                  onClick={() => {
+                    if (mode.id === 'play-bots') onPage('play-bots');
+                    else if (mode.id === 'play-online') onPage('play-online');
+                    else onPage('pass-and-play');
+                  }}
+                >
+                  <PlayModeLabel mode={mode} />
+                </button>
+              ))}
+            </div>
+          </section>
+
           <TrainingSummary progress={p.progress} onStats={() => p.onStats()} />
-          <RecentList {...p} />
-          <h2>Import Game</h2>
-          <div className="sources">
-            {IMPORT_SOURCES.map(({ id, label, renderIcon }) => (
-              <button key={id} onClick={() => onImport(id)}>
-                {renderIcon()}
-                {label}
-              </button>
-            ))}
-          </div>
+
+          <section aria-labelledby="mobile-recent-heading">
+            <SectionHeading
+              id="mobile-recent-heading"
+              title="Recent Games"
+              count={unifiedGames.length}
+              actions={
+                <>
+                  {p.recent.feeds.length > 0 && (
+                    <button
+                      type="button"
+                      aria-label="Refresh games"
+                      onClick={() => p.recent.refresh()}
+                    >
+                      <RefreshCw size={16} aria-hidden="true" />
+                    </button>
+                  )}
+                  {p.recent.feeds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onPage('accounts')}
+                    >
+                      Accounts
+                    </button>
+                  )}
+                  {unifiedGames.length > 0 && (
+                    <button type="button" onClick={() => onPage('history')}>
+                      View All
+                    </button>
+                  )}
+                </>
+              }
+            />
+            <FeedFilterBar
+              recent={p.recent}
+              activeFilter={homeFeedFilter}
+              onFilterChange={setHomeFeedFilter}
+            />
+            {homeFilteredGames.length > 0 ? (
+              <UnifiedGameList
+                items={homeFilteredGames}
+                variant="mobile"
+                onOpen={p.onOpen}
+              />
+            ) : (
+              <GroupedCard className="oc-empty-card">
+                <p>
+                  Your played and reviewed games appear here on this device.
+                </p>
+                <button
+                  type="button"
+                  className="oc-inline-link"
+                  onClick={() => onPage('review')}
+                >
+                  Import or try a sample in Review
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              </GroupedCard>
+            )}
+          </section>
+        </div>
+      )}
+
+      {history && (
+        <>
+          {(search || filter !== 'all') && (
+            <div className="game-search">
+              <input
+                autoFocus={search}
+                type="search"
+                id="library-player-search"
+                name="player-filter"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="Search players"
+                aria-label="Search players"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <select
+                aria-label="Game source"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                <option value="all">All games</option>
+                <option value="bot">vs Bots</option>
+                <option value="pass-and-play">Pass &amp; Play</option>
+                <option value="paste">PGN / FEN</option>
+                <option value="chess.com">Chess.com</option>
+                <option value="lichess">Lichess</option>
+              </select>
+            </div>
+          )}
+          <FeedFilterBar
+            recent={p.recent}
+            activeFilter={filter}
+            onFilterChange={setFilter}
+          />
+          {historyGames.length > 0 ? (
+            <UnifiedGameList
+              items={historyGames}
+              variant="mobile"
+              focusedGameId={p.focusedGameId}
+              showOptions
+              onOpen={p.onOpen}
+              onMobileOptions={(game) => p.onOptions(game.id)}
+            />
+          ) : (
+            <div className="no-games">
+              <KnightIcon size={52} />
+              <h2>
+                {unifiedGames.length ? 'No matching games' : 'No games yet'}
+              </h2>
+              <p>
+                {unifiedGames.length
+                  ? 'Try another player or source.'
+                  : 'Play a match or import a PGN to build your archive.'}
+              </p>
+              {unifiedGames.length > 0 ? (
+                <button
+                  type="button"
+                  className="reset-search"
+                  onClick={() => {
+                    setQuery('');
+                    setFilter('all');
+                  }}
+                >
+                  Clear filters
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="reset-search"
+                  onClick={() => onImport()}
+                >
+                  Import Game
+                </button>
+              )}
+            </div>
+          )}
         </>
       )}
-      {history && !search && <RecentList {...p} all />}
-      {history && search && (
-        <div className="game-search">
-          <input
-            autoFocus
-            type="search"
-            id="library-player-search"
-            name="player-filter"
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            placeholder="Search players"
-            aria-label="Search players"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <select
-            aria-label="Game source"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="all">All games</option>
-            <option value="bot">vs Bots</option>
-            <option value="pass-and-play">Pass &amp; Play</option>
-            <option value="paste">PGN / FEN</option>
-            <option value="chess.com">Chess.com</option>
-            <option value="lichess">Lichess</option>
-          </select>
-        </div>
-      )}
-      {home && (!connected || saved.length > 0) && (
-        <h2>
-          {saved.length ? 'Game History' : 'Sample Games'}
-          {saved.length > 0 && (
-            <>
-              <small>{saved.length}</small>
-              <button onClick={() => onPage('history')}>View All</button>
-            </>
-          )}
-        </h2>
-      )}
-      {(home || history) &&
-        games.map((g) => (
-          <div className="game-line" key={g.id}>
-            <button autoFocus={g.id === p.focusedGameId} onClick={() => p.onOpen(g)}>
-              <Timer />
-              <span className="players matchup">
-                <strong>{g.white}</strong>
-                <strong>{g.black}</strong>
-              </span>
-              <SavedGameAccuracy accuracy={g.accuracy} />
-              <span className="score" data-result={g.result}>
-                {g.result === '*' ? '—' : g.result}
-              </span>
-              <span className="game-chevron">
-                <ChevronRight size={18} aria-hidden="true" />
-              </span>
-            </button>
-            {history && (
-              <button
-                aria-label={'Options for ' + g.white + ' vs ' + g.black}
-                onClick={() => p.onOptions(g.id)}
-              >
-                <Ellipsis />
-              </button>
-            )}
-          </div>
-        ))}
-      {home && !connected && !saved.length && (
-        <SampleGamesItems onOpen={p.onOpen} />
-      )}
-      {history && !games.length && (!connected || search) && (
-        <div className="no-games">
-          <KnightIcon size={52} />
-          <h2>{saved.length ? 'No matching games' : 'No games yet'}</h2>
-          <p>
-            {saved.length
-              ? 'Try another player or source.'
-              : 'Play or import a game to start your history.'}
-          </p>
-          {saved.length > 0 && (
-            <button
-              className="reset-search"
-              onClick={() => {
-                setQuery('');
-                setFilter('all');
-              }}
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
-      )}
+
       {page === 'stats' && p.statsView}
-      {page === 'play' && (
-        <div className="mobile-play-hub">
-          <div className="mobile-mode-list">
-            {PLAY_HUB_MODES.map((mode) => (
-              <button
-                key={mode.id}
-                type="button"
-                className={mode.id === 'play-online' ? 'play-mode is-primary' : 'play-mode'}
-                onPointerDown={() => {
-                  if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
-                  else if (mode.id === 'play-online')
-                    void import('@/features/play-online/MobilePlayOnline');
-                }}
-                onFocus={() => {
-                  if (mode.id === 'play-bots') void import('@/features/bots/PlayBotsSetup');
-                  else if (mode.id === 'play-online')
-                    void import('@/features/play-online/MobilePlayOnline');
-                }}
-                onClick={() => {
-                  if (mode.id === 'play-bots') onPage('play-bots');
-                  else if (mode.id === 'play-online') onPage('play-online');
-                  else onPage('pass-and-play');
-                }}
-              >
-                <PlayModeLabel mode={mode} />
-              </button>
-            ))}
-          </div>
-          <div className="ios-group">
-            <button className="pref" onClick={() => onPage('history')}>
-              <History />
-              Game History
-              <ChevronRight />
-            </button>
-          </div>
-        </div>
-      )}
+
       {page === 'pass-and-play' && (
         <Suspense fallback={null}>
-          <PassAndPlaySetup game={p.passAndPlay} variant="mobile" onEnter={p.onEnterPassAndPlay} />
+          <PassAndPlaySetup
+            game={p.passAndPlay}
+            variant="mobile"
+            onEnter={p.onEnterPassAndPlay}
+          />
         </Suspense>
       )}
+
       {page === 'play-bots' && (
         <div className="mobile-play-setup-wrap">
           <Suspense fallback={null}>
@@ -611,6 +757,7 @@ export function MobileGames(p: Props) {
           </Suspense>
         </div>
       )}
+
       {page === 'play-online' && (
         <Suspense fallback={null}>
           <MobilePlayOnlineSetup
@@ -624,6 +771,7 @@ export function MobileGames(p: Props) {
           />
         </Suspense>
       )}
+
       {page === 'coming-soon' && (
         <ComingSoonCard
           featureId={p.comingSoon ?? 'endgames'}
@@ -632,6 +780,7 @@ export function MobileGames(p: Props) {
           onGameReview={() => onPage('review')}
         />
       )}
+
       {page === 'review' && (
         <>
           <MobileSpotlightCard
@@ -640,17 +789,31 @@ export function MobileGames(p: Props) {
             onResume={p.onResume}
             onDemo={p.onDemo}
           />
-          <h2>Learn &amp; Analyze</h2>
-          <div className="ios-group">
-            <button className="pref" onClick={p.onExploreMode}>
+          <SectionHeading title="Import Game" />
+          <div className="oc-sources">
+            {IMPORT_SOURCES.map(({ id, label, renderIcon }) => (
+              <button key={id} type="button" onClick={() => onImport(id)}>
+                {renderIcon()}
+                {label}
+              </button>
+            ))}
+          </div>
+          <SectionHeading title="Learn & Analyze" />
+          <GroupedCard className="ios-group">
+            <button type="button" className="pref" onClick={p.onExploreMode}>
               <Compass />
               Analysis / Explore
               <ChevronRight />
             </button>
             <button
+              type="button"
               className="pref"
-              onPointerDown={() => void import('@/features/openings/OpeningsExplorer')}
-              onFocus={() => void import('@/features/openings/OpeningsExplorer')}
+              onPointerDown={() =>
+                void import('@/features/openings/OpeningsExplorer')
+              }
+              onFocus={() =>
+                void import('@/features/openings/OpeningsExplorer')
+              }
               onClick={() => onPage('openings')}
             >
               <BookOpen />
@@ -658,6 +821,7 @@ export function MobileGames(p: Props) {
               <ChevronRight />
             </button>
             <button
+              type="button"
               className="pref"
               onClick={() => p.onComingSoon('endgames')}
             >
@@ -666,20 +830,14 @@ export function MobileGames(p: Props) {
               <span className="oc-soon-pill">Soon</span>
               <ChevronRight className="ios-chevron" />
             </button>
-          </div>
-          <h2>Import Game</h2>
-          <div className="sources">
-            {IMPORT_SOURCES.map(({ id, label, renderIcon }) => (
-              <button key={id} onClick={() => onImport(id)}>
-                {renderIcon()}
-                {label}
-              </button>
-            ))}
-          </div>
-          <h2>Sample Games</h2>
-          <SampleGamesItems onOpen={p.onOpen} />
+          </GroupedCard>
+          <SectionHeading title="Sample Games" />
+          <GroupedCard className="oc-game-group">
+            <SampleGamesItems onOpen={p.onOpen} />
+          </GroupedCard>
         </>
       )}
+
       {page === 'openings' && (
         <Suspense fallback={null}>
           <MobileOpeningsView
@@ -688,25 +846,30 @@ export function MobileGames(p: Props) {
           />
         </Suspense>
       )}
+
       {page === 'more' && (
         <div className="mobile-more-menu">
-          <h2>Account &amp; Appearance</h2>
-          <div className="ios-group">
+          <SectionHeading title="Profile & Accounts" />
+          <GroupedCard className="ios-group">
             <button type="button" className="pref" onClick={() => p.onStats()}>
               <BarChart3 aria-hidden="true" />
               <span>Profile &amp; Stats</span>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
-            <button className="pref" onClick={() => onPage('usernames')}>
-              <UserRound />
-              <span>Usernames / Profile</span>
-              <small className="ios-row-value">
-                {p.recent.feeds.length
-                  ? `${p.recent.feeds.length} linked`
-                  : 'Optional'}
-              </small>
-              <ChevronRight className="ios-chevron" />
+            <button
+              type="button"
+              className="pref"
+              onClick={() => onPage('accounts')}
+            >
+              <UserRound aria-hidden="true" />
+              <span>Accounts &amp; Sync</span>
+              <small className="ios-row-value">{linkedAccountSummary}</small>
+              <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
+          </GroupedCard>
+
+          <SectionHeading title="Preferences" />
+          <GroupedCard className="ios-group">
             <label className="pref">
               {p.theme === 'dark' ? <Moon /> : <Sun />}
               Dark mode
@@ -717,40 +880,42 @@ export function MobileGames(p: Props) {
                 onChange={p.onThemeChange}
               />
             </label>
-            <button className="pref" onClick={() => onPage('board')}>
-              <Grid2X2 />
-              Board &amp; Sounds
-              <ChevronRight />
-            </button>
-          </div>
-          <h2>Learn &amp; Tools</h2>
-          <div className="ios-group">
-            <button className="pref" onClick={p.onExploreMode}>
-              <Compass />
-              Analysis / Explore
-              <ChevronRight />
+            <button
+              type="button"
+              className="pref"
+              onClick={() => onPage('board')}
+            >
+              <Grid2X2 aria-hidden="true" />
+              <span>Board &amp; Gameplay</span>
+              <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
             <button
+              type="button"
               className="pref"
-              onPointerDown={() => void import('@/features/openings/OpeningsExplorer')}
-              onFocus={() => void import('@/features/openings/OpeningsExplorer')}
-              onClick={() => onPage('openings')}
+              onClick={() => onPage('review-coach')}
             >
-              <BookOpen />
-              Openings
-              <ChevronRight />
+              <ChartNoAxesCombined aria-hidden="true" />
+              <span>Review &amp; Coach</span>
+              <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
-            <button className="pref" onClick={() => onPage('settings')}>
-              <Settings />
-              Settings
-              <ChevronRight />
+          </GroupedCard>
+
+          <SectionHeading title="OpenChess" />
+          <GroupedCard className="ios-group">
+            <button
+              type="button"
+              className="pref"
+              onClick={() => onPage('about')}
+            >
+              <Info aria-hidden="true" />
+              <span>About OpenChess</span>
+              <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
-          </div>
-          <OpenChessLinksGroup onAbout={() => onPage('about')} />
+          </GroupedCard>
         </div>
       )}
-      {page === 'usernames' && <RecentList {...p} manageOnly />}
-      {page === 'settings' && (
+
+      {page === 'accounts' && (
         <div className="mobile-settings-page">
           <MobileLichessSettingsGroup
             account={p.lichessAccount}
@@ -760,18 +925,11 @@ export function MobileGames(p: Props) {
             }}
           />
           <div className="mobile-settings-recent-wrap">
-            <RecentList {...p} manageOnly />
+            <PublicUsernamesManager recent={p.recent} onImport={p.onImport} />
           </div>
-          <GameplaySettingsSection
-            boardSounds={boardSounds}
-            theme={p.theme}
-            onThemeChange={p.onThemeChange}
-          />
-          <BoardSettingsSection showPreview />
-          <CoachReviewSettingsSection />
-          <OpenChessLinksGroup onAbout={() => onPage('about')} />
         </div>
       )}
+
       {page === 'board' && (
         <BoardPreferences
           boardSounds={boardSounds}
@@ -779,24 +937,16 @@ export function MobileGames(p: Props) {
           onThemeChange={p.onThemeChange}
         />
       )}
+
+      {page === 'review-coach' && (
+        <div className="mobile-settings-page">
+          <CoachReviewSettingsSection />
+        </div>
+      )}
+
       {page === 'about' && <AboutOpenChess />}
+
       <footer className="library-footer">
-        {home && (
-          <button
-            className="review-game mobile-home-play"
-            onPointerDown={() => {
-              void import('@/features/bots/PlayBotsSetup');
-              void import('@/features/play-online/MobilePlayOnline');
-            }}
-            onFocus={() => {
-              void import('@/features/bots/PlayBotsSetup');
-              void import('@/features/play-online/MobilePlayOnline');
-            }}
-            onClick={() => onPage('play')}
-          >
-            Play
-          </button>
-        )}
         {page === 'play-bots' &&
           (p.botGame.canContinue ? (
             <div className="library-footer-cta">
@@ -826,15 +976,11 @@ export function MobileGames(p: Props) {
               Choose
             </button>
           ))}
-        {(history || page === 'review') && (
-          <button className="review-game" onClick={() => onImport()}>
-            Review a Game
-          </button>
-        )}
         <nav aria-label="Main">
           {MOBILE_TABS.map(([target, label, Icon]) => (
             <button
               key={target}
+              type="button"
               aria-current={isTabCurrent(target) ? 'page' : undefined}
               onPointerDown={() => prefetchMobileTab(target)}
               onFocus={() => prefetchMobileTab(target)}
@@ -849,6 +995,7 @@ export function MobileGames(p: Props) {
           ))}
         </nav>
       </footer>
+
       {page === 'play-bots' && (
         <Suspense fallback={null}>
           <PlayBotsOptionsSheet
@@ -869,12 +1016,13 @@ export function MobileGames(p: Props) {
           onThemeChange={p.onThemeChange}
         />
       )}
-      {options && (
+      {optionsTarget && (
         <GameOptions
-          game={options}
+          game={optionsTarget.game}
+          canDelete={optionsTarget.isSaved}
           onClose={p.onBack}
           onDelete={p.onDelete}
-          onOpen={() => p.onOpen(options)}
+          onOpen={() => p.onOpen(optionsTarget.game)}
         />
       )}
     </main>

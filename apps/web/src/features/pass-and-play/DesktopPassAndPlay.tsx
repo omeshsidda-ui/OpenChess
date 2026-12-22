@@ -1,5 +1,5 @@
 import type { ImportedGame } from '@/shared/data';
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { ArrowLeft, Plus, Settings } from 'lucide-react';
 import {
   BoardSoundsButton,
@@ -24,6 +24,7 @@ export default function DesktopPassAndPlay({
   game,
   boardSounds,
   reviewTitleRef,
+  playModeSwitcher,
   onBack,
   onFinishedHistory,
   onOpenSettings,
@@ -31,6 +32,7 @@ export default function DesktopPassAndPlay({
   game: PassAndPlayControl;
   boardSounds?: BoardSoundsControl;
   reviewTitleRef: RefObject<HTMLHeadingElement | null>;
+  playModeSwitcher?: ReactNode;
   onBack: () => void;
   onFinishedHistory: (entry: ImportedGame) => void;
   onOpenSettings: () => void;
@@ -65,10 +67,15 @@ export default function DesktopPassAndPlay({
             Pass &amp; Play
           </h1>
           {boardSounds && <BoardSoundsButton sounds={boardSounds} />}
-          <button type="button" aria-label="Play settings" onClick={onOpenSettings}>
+          <button
+            type="button"
+            aria-label="Play settings"
+            onClick={onOpenSettings}
+          >
             <Settings size={18} aria-hidden="true" />
           </button>
         </header>
+        {game.status === 'setup' && playModeSwitcher}
         {game.status === 'setup' ? (
           <PassAndPlaySetup game={game} variant="desktop" />
         ) : (

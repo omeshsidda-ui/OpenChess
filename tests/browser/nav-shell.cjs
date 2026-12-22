@@ -145,23 +145,29 @@ async function checkNavDesktop(browser, base) {
     await playMenu.getByRole('menuitem', { name: /Pass & Play/ }).waitFor();
     await playMenu.getByRole('menuitem', { name: /Game History/ }).waitFor();
 
-    // Click Play in sidebar -> opens Play Chess hub beside board
+    // Click Play in sidebar -> opens live Play setup with mode switcher beside stationary board
     await button('Play').click();
-    await page.getByRole('heading', { name: 'Play Chess', exact: true }).waitFor();
-    await page.getByRole('button', { name: /Play Bots/ }).waitFor();
-    await page.getByRole('button', { name: /Play Online/ }).waitFor();
-    await page.getByRole('button', { name: /Pass & Play/ }).waitFor();
-    await page.screenshot({ path: `${out}/desktop-play-hub-1280x720.png` });
+    await page.getByRole('heading', { name: 'Connect Lichess', exact: true }).waitFor();
+    const switcher = page.getByRole('tablist', { name: 'Play mode' });
+    await switcher.waitFor();
+    const playBoardFrame = await page.locator('.chessboard').boundingBox();
+    assert.ok(playBoardFrame && playBoardFrame.width >= 500, 'Play setup shows full board');
+    await page.screenshot({ path: `${out}/desktop-play-online-signed-out-1280x720.png` });
 
-    await page.getByRole('button', { name: /Pass & Play/ }).click();
+    await switcher.getByRole('tab', { name: 'Bots', exact: true }).click();
+    await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
+    assert.deepEqual(await page.locator('.chessboard').boundingBox(), playBoardFrame, 'Mode switch to Bots keeps board fixed');
+
+    await switcher.getByRole('tab', { name: 'Pass & Play', exact: true }).click();
+    await page.getByRole('heading', { name: 'Pass & Play', exact: true }).waitFor();
     await button('Start Game').waitFor();
-    await button('Back').click();
+    assert.deepEqual(await page.locator('.chessboard').boundingBox(), playBoardFrame, 'Mode switch to Pass & Play keeps board fixed');
 
-    // Click Play Online -> live Play Online setup (signed-out Connect Lichess CTA)
-    await page.getByRole('button', { name: /Play Online/ }).click();
+    await switcher.getByRole('tab', { name: 'Online', exact: true }).click();
     await page.getByRole('heading', { name: 'Connect Lichess', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Connect Lichess', exact: true }).waitFor();
-    await page.screenshot({ path: `${out}/desktop-play-online-signed-out-1280x720.png` });
+    await button('Back').click();
+    await page.getByRole('heading', { name: 'Home', exact: true }).waitFor();
 
     // Puzzles submenu -> Puzzles, Daily Puzzle & By Theme
     await button('Puzzles').hover();
@@ -219,16 +225,19 @@ async function checkNavMobile(browser, base) {
       tabs.map((t) => t.trim()),
       ['Home', 'Puzzles', 'Review', 'Games', 'More'],
     );
+    const homeFooterBox = await page.locator('.library-footer').boundingBox();
+    assert.ok(homeFooterBox, 'Home renders bottom tab bar');
+
+    // Home enforces single-owner declutter: no Import tiles, no Sample Games, no About (i) icon, no stacked footer CTA
+    assert.equal(await page.getByRole('heading', { name: 'Import Game', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('heading', { name: 'Sample Games', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'About OpenChess', exact: true }).count(), 0);
+    assert.equal(await page.locator('.library-footer > button').count(), 0);
     await page.screenshot({ path: `${out}/mobile-home-390x844.png` });
 
-    // Prominent green Play button pinned above bottom bar on Home -> native Play hub
-    await page.locator('.library-footer > button.review-game').tap();
-    await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
+    // Inline Quick Play modes launch directly from Home in 1 tap
     await page.getByRole('button', { name: /Play Bots/ }).waitFor();
     await page.getByRole('button', { name: /Play Online/ }).waitFor();
-    await page.getByRole('button', { name: /Pass & Play/ }).waitFor();
-    await page.screenshot({ path: `${out}/mobile-play-hub-390x844.png` });
-
     await page.getByRole('button', { name: /Pass & Play/ }).tap();
     await button('Start Game').waitFor();
     await button('Go back').tap();
@@ -248,25 +257,41 @@ async function checkNavMobile(browser, base) {
     await page.locator('.mobile-puzzles .guided-header').getByRole('button', { name: 'Back', exact: true }).tap();
     await page.locator('.mobile-puzzle-hub .puzzle-path-root').waitFor();
 
-    // Review tab -> Learn & Review hub
+    // Review tab -> Exclusive Study & Import hub with steady footer height
     await button('Review').tap();
     await page.getByRole('heading', { name: 'Review', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Import Game', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Sample Games', exact: true }).waitFor();
+    const reviewFooterBox = await page.locator('.library-footer').boundingBox();
+    assert.equal(reviewFooterBox.height, homeFooterBox.height, 'Review tab keeps steady footer height');
     await button('Openings').waitFor();
     await button('Analysis / Explore').waitFor();
     await page.getByRole('button', { name: /Endgames/ }).waitFor();
-    await page.locator('.spotlight').tap();
+    await page.locator('.oc-spotlight').tap();
     await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
     await page.screenshot({ path: `${out}/mobile-review-390x844.png` });
     await button('Go back').tap();
 
-    // More tab -> native iOS grouped list
+    // Games tab -> Steady footer height and header Import + Search tools
+    await button('Games').tap();
+    await page.getByRole('heading', { name: 'Games', exact: true }).waitFor();
+    await button('Import game').waitFor();
+    await button('Search games').waitFor();
+    const gamesFooterBox = await page.locator('.library-footer').boundingBox();
+    assert.equal(gamesFooterBox.height, homeFooterBox.height, 'Games tab keeps steady footer height');
+
+    // More tab -> Flattened native iOS grouped list titled "More" with zero duplicate study links
     await button('More').tap();
-    await page.getByRole('button', { name: /Usernames \/ Profile/ }).waitFor();
+    await page.getByRole('heading', { name: 'More', exact: true }).waitFor();
+    const moreFooterBox = await page.locator('.library-footer').boundingBox();
+    assert.equal(moreFooterBox.height, homeFooterBox.height, 'More tab keeps steady footer height');
+    assert.equal(await page.getByRole('button', { name: 'Openings', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Analysis / Explore', exact: true }).count(), 0);
+    await page.getByRole('button', { name: /Profile & Stats/ }).waitFor();
+    await page.getByRole('button', { name: /Accounts & Sync/ }).waitFor();
     await page.getByRole('switch', { name: 'Dark mode' }).waitFor();
-    await button('Board & Sounds').waitFor();
-    await button('Analysis / Explore').waitFor();
-    await button('Openings').waitFor();
-    await button('Settings').waitFor();
+    await button('Board & Gameplay').waitFor();
+    await button('Review & Coach').waitFor();
     await button('About OpenChess').waitFor();
     await page.screenshot({ path: `${out}/mobile-more-390x844.png` });
 
@@ -277,19 +302,13 @@ async function checkNavMobile(browser, base) {
           await page.getByRole('switch', { name: 'Dark mode' }).tap();
         }
         await page.locator(`html[data-theme="${theme}"]`).waitFor();
-        for (const tab of ['More', 'Home']) {
-          await button(tab).tap();
-          await button('About OpenChess').tap();
-          await page.getByRole('heading', { name: 'About OpenChess', exact: true }).waitFor();
-          await checkAboutContent(page, base, { mobile: true });
-          if (tab === 'More') {
-            await page.evaluate(() => window.scrollTo(0, 0));
-            await page.screenshot({ path: `${out}/mobile-about-${theme}-${width}x${height}.png` });
-          }
-          await button('Go back').tap();
-          await page.locator('.library-footer nav button[aria-current="page"]').filter({ hasText: tab }).waitFor();
-        }
-        await button('More').tap();
+        await button('About OpenChess').tap();
+        await page.getByRole('heading', { name: 'About OpenChess', exact: true }).waitFor();
+        await checkAboutContent(page, base, { mobile: true });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.screenshot({ path: `${out}/mobile-about-${theme}-${width}x${height}.png` });
+        await button('Go back').tap();
+        await page.locator('.library-footer nav button[aria-current="page"]').filter({ hasText: 'More' }).waitFor();
       }
     }
 

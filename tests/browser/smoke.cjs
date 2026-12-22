@@ -40,7 +40,7 @@ const pgn =
     await require('./play-online.cjs').playOnlineDesktop(browser, base);
     await page.goto(base);
     await page.getByRole('heading', { name: 'Home' }).waitFor();
-    await button('Scholar’s Mate').click();
+    await page.getByRole('button', { name: /Review Sample/ }).click();
     await page.getByRole('heading', { name: 'Game Review' }).first().waitFor();
     const pieces = page.locator('.chessboard img.piece');
     await pieces.first().waitFor();
@@ -338,19 +338,19 @@ const pgn =
       `mobile overflow: ${JSON.stringify(dimensions)}`,
     );
     await button('More').click();
-    await button('Settings').click();
+    await button('Review & Coach').click();
     assert.equal(await strength.inputValue(), 'deep');
     await strength.selectOption('maximum');
     await page.reload();
     await button('More').click();
-    await button('Settings').click();
+    await button('Review & Coach').click();
     assert.equal(await strength.inputValue(), 'maximum');
     await page.evaluate(() =>
       localStorage.setItem('openchess-review-strength', 'invalid'),
     );
     await page.reload();
     await button('More').click();
-    await button('Settings').click();
+    await button('Review & Coach').click();
     assert.equal(await strength.inputValue(), 'quick');
     await strength.selectOption('quick');
     assert.deepEqual(errors, [], 'uncaught page errors');

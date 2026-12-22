@@ -19,12 +19,12 @@ async function withGame(browser, base, viewport, theme, task) {
     });
     await page.goto(base);
     const button = (name) => page.getByRole('button', { name, exact: true });
-    await (
-      mobile
-        ? page.locator('.library-footer > button.review-game')
-        : button('Play')
-    ).click();
-    await page.getByRole('button', { name: /^Pass & Play/ }).click();
+    if (mobile) {
+      await page.getByRole('button', { name: /^Pass & Play/ }).tap();
+    } else {
+      await button('Play').click();
+      await page.getByRole('tab', { name: 'Pass & Play', exact: true }).click();
+    }
     await button('Start Game').waitFor();
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator('html').getAttribute('data-theme'), theme);

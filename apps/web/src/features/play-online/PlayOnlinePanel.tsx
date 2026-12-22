@@ -631,6 +631,7 @@ export function DesktopPlayOnlineView({
   onSeekConfigChange,
   boardSounds,
   reviewTitleRef,
+  playModeSwitcher,
   onBack,
   onFinishedHistory,
   onOpenSettings,
@@ -642,6 +643,7 @@ export function DesktopPlayOnlineView({
   onSeekConfigChange: (next: OnlineSeekConfig) => void;
   boardSounds?: BoardSoundsControl;
   reviewTitleRef: React.RefObject<HTMLHeadingElement | null>;
+  playModeSwitcher?: React.ReactNode;
   onBack: () => void;
   onFinishedHistory?: (entry: ImportedGame) => void;
   onOpenSettings: () => void;
@@ -889,6 +891,11 @@ export function DesktopPlayOnlineView({
             <Settings size={18} />
           </button>
         </header>
+
+        {!vm.inMatch &&
+          game.status !== 'seeking' &&
+          game.status !== 'challenging' &&
+          playModeSwitcher}
 
         {vm.inMatch ? (
           <PlayOnlineLive
