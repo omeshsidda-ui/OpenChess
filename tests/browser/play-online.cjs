@@ -299,7 +299,7 @@ async function playOnlineDesktop(browser, base) {
     await page.locator('.lichess-home-strip').getByText('+22', { exact: true }).waitFor();
     await page.locator('.lichess-home-strip').getByText('-4', { exact: true }).waitFor();
     await page.locator('.lichess-home-strip').getByText('80', { exact: true }).waitFor();
-    await page.locator('.recent-rows button').first().waitFor();
+    await page.locator('.oc-unified-desktop-row > button:first-child').first().waitFor();
 
     await page.screenshot({ path: `${out}/desktop-home-signed-in-dark.png` });
     await page.locator('.theme-btn').click();
@@ -404,7 +404,7 @@ async function playOnlineDesktop(browser, base) {
     await page.locator('.player').getByText('Bob').waitFor();
     await button('OpenChess home').click();
     await page.locator('.lichess-home-strip').getByText('1748', { exact: true }).waitFor();
-    await page.locator('.recent-rows button').first().getByText('Recent Opponent', { exact: true }).waitFor();
+    await page.locator('.oc-unified-desktop-list').getByText('Recent Opponent', { exact: true }).waitFor();
     assert.equal(await page.locator('.lichess-resume-banner').count(), 0, 'finished game clears resume banner');
 
     // 4b. Verify Abort before ply 2 cleanly finishes an unplayed game
@@ -696,9 +696,9 @@ async function playOnlineMobile(browser, base) {
       assert.equal(await page.locator('.mobile-lichess-home').count(), 0);
       assert.equal(await page.locator('.lichess-resume-banner').count(), 0);
 
-      // More -> Settings shows grouped Lichess Connect row when signed out
+      // More -> Accounts & Sync shows grouped Lichess Connect row when signed out
       await button('More').tap();
-      await button('Settings').tap();
+      await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
       await button('Connect Lichess').waitFor();
       await button('Go back').tap();
 
@@ -716,7 +716,7 @@ async function playOnlineMobile(browser, base) {
       await page.locator('.mobile-lichess-home').getByText('1945', { exact: true }).waitFor();
       await page.locator('.mobile-lichess-home').getByText('+22', { exact: true }).waitFor();
       await page.locator('.mobile-lichess-home').getByText('-4', { exact: true }).waitFor();
-      await page.locator('.recent-rows button').first().waitFor();
+      await page.locator('.oc-unified-mobile-row > button:first-child').first().waitFor();
 
       if (viewport.width === 390) {
         await page.screenshot({ path: `${out}/mobile-home-signed-in-dark.png` });
@@ -726,14 +726,14 @@ async function playOnlineMobile(browser, base) {
         await page.screenshot({ path: `${out}/mobile-home-signed-in-light.png` });
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
-        await button('Settings').tap();
+        await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
         await page.locator('.mobile-lichess-settings').getByText('@Alice').waitFor();
         await page.getByRole('switch', { name: 'Auto-sync recent games' }).waitFor();
         await button('Disconnect').waitFor();
         await page.screenshot({ path: `${out}/mobile-settings-lichess-dark.png` });
         await button('Go back').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
-        await button('Settings').tap();
+        await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
         await page.locator('.mobile-lichess-settings').getByText('@Alice').waitFor();
         await page.screenshot({ path: `${out}/mobile-settings-lichess-light.png` });
         await button('Go back').tap();
@@ -741,8 +741,7 @@ async function playOnlineMobile(browser, base) {
         await button('Home').tap();
       }
 
-      // 3. Play -> Play Online -> 5-tab bar + Choose Time + Play a Friend
-      await page.locator('.library-footer > button.review-game').tap();
+      // 3. Inline Play Online on Home -> 5-tab bar + Choose Time + Play a Friend
       await page.getByRole('button', { name: /Play Online/ }).tap();
       await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
       assert.equal(await page.locator('.library-footer nav button').count(), 5);
@@ -869,7 +868,6 @@ async function playOnlineMobile(browser, base) {
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
-        await page.locator('.library-footer > button.review-game').tap();
         await page.getByRole('button', { name: /Play Online/ }).tap();
         await page.screenshot({ path: `${out}/mobile-play-online-setup-light.png` });
 
@@ -896,7 +894,6 @@ async function playOnlineMobile(browser, base) {
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
-        await page.locator('.library-footer > button.review-game').tap();
         await page.getByRole('button', { name: /Play Online/ }).tap();
         await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
         await button('More').tap();
@@ -904,7 +901,7 @@ async function playOnlineMobile(browser, base) {
       }
 
       // Disconnect -> Home returns to clean signed-out state
-      await button('Settings').tap();
+      await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
       await button('Disconnect').tap();
       await button('Connect Lichess').waitFor();
       await button('Home').tap();

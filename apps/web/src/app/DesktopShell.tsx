@@ -26,6 +26,10 @@ import {
   type ComingSoonFeatureId,
   type DesktopNavGroup,
 } from './navConfig';
+import {
+  DesktopPlaySwitcher,
+  type DesktopPlayModeId,
+} from './DesktopPlaySwitcher';
 import type { DesktopScreen } from './useDesktopFlow';
 import '@/features/review/review.css';
 
@@ -50,11 +54,6 @@ const DesktopComingSoonView = lazy(() =>
     default: m.DesktopComingSoonView,
   })),
 );
-const DesktopPlayHubView = lazy(() =>
-  import('./DesktopHubViews').then((m) => ({
-    default: m.DesktopPlayHubView,
-  })),
-);
 const DesktopOpeningsView = lazy(() =>
   import('@/features/openings/DesktopOpeningsView').then((m) => ({
     default: m.DesktopOpeningsView,
@@ -73,10 +72,10 @@ const DesktopPlayOnlineView = lazy(() =>
 
 function prefetchDesktopGroup(groupId: DesktopNavGroup['id']) {
   if (groupId === 'play') {
-    void import('./DesktopHubViews');
     void import('@/features/bots/DesktopPlayBots');
     void import('@/features/bots/PlayBotsSetup');
     void import('@/features/play-online/PlayOnlinePanel');
+    void import('@/features/pass-and-play/DesktopPassAndPlay');
   } else if (groupId === 'puzzles') {
     void import('@/features/puzzles/DesktopPuzzlesRouter');
     void import('@/features/puzzles/PuzzlePath');
@@ -111,8 +110,8 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   comingSoon?: ComingSoonFeatureId;
   gameId: string;
   importOpen?: boolean;
-  home: React.ReactNode;
-  historyView: React.ReactNode;
+  home: (openSettings: () => void) => React.ReactNode;
+  historyView: (openSettings: () => void) => React.ReactNode;
   statsView: React.ReactNode;
   botGame: BotGameControl;
   passAndPlay: PassAndPlayControl;
@@ -123,7 +122,8 @@ export type DesktopShellProps = ReviewWorkspaceProps & {
   onOnlineSeekConfigChange: (next: OnlineSeekConfig) => void;
   puzzles: PuzzlesControl;
   onHome: () => void;
-  onPlayHub: () => void;
+  onPlayPrimary: () => void;
+  onSwitchPlayMode: (mode: DesktopPlayModeId) => void;
   onPlayBots: () => void;
   onPlayOnline?: () => void;
   onPuzzles: (options?: { view?: PuzzleView; mode?: PuzzleMode }) => void;
@@ -151,7 +151,6 @@ export function DesktopShell(p: DesktopShellProps) {
   const historyScreen = p.screen === 'history';
   const statsScreen = p.screen === 'stats';
   const comingSoonScreen = p.screen === 'coming-soon';
-  const playHub = p.screen === 'play';
   const passAndPlay = p.screen === 'pass-and-play';
   const playBots = p.screen === 'play-bots';
   const playOnline = p.screen === 'play-online';
@@ -197,7 +196,6 @@ export function DesktopShell(p: DesktopShellProps) {
   const isGroupActive = (groupId: DesktopNavGroup['id']) => {
     if (groupId === 'play') {
       return (
-        playHub ||
         playBots ||
         playOnline ||
         historyScreen ||
@@ -244,7 +242,7 @@ export function DesktopShell(p: DesktopShellProps) {
 
   const handleGroupPrimary = (groupId: DesktopNavGroup['id']) => {
     setOpenMenu(null);
-    if (groupId === 'play') p.onPlayHub();
+    if (groupId === 'play') p.onPlayPrimary();
     else if (groupId === 'puzzles') p.onPuzzles({ view: 'path' });
     else p.onReview();
   };
@@ -412,7 +410,6 @@ export function DesktopShell(p: DesktopShellProps) {
             !historyScreen &&
             !statsScreen &&
             !comingSoonScreen &&
-            !playHub &&
             !(puzzlesScreen && p.puzzles.view !== 'solve') && (
               <div className="desktop-settings-options">
                 <button
@@ -458,12 +455,12 @@ export function DesktopShell(p: DesktopShellProps) {
       {home ? (
         <main className="desktop-library">
           {p.notice && <p role="status">{p.notice}</p>}
-          {p.home}
+          {p.home(openSettings)}
         </main>
       ) : statsScreen ? (
         <main className="desktop-library">{p.statsView}</main>
       ) : historyScreen ? (
-        <main className="desktop-library">{p.historyView}</main>
+        <main className="desktop-library">{p.historyView(openSettings)}</main>
       ) : comingSoonScreen ? (
         <Suspense fallback={null}>
           <DesktopComingSoonView
@@ -485,19 +482,6 @@ export function DesktopShell(p: DesktopShellProps) {
             onExplorePosition={p.onExplorePuzzlePosition}
           />
         </Suspense>
-      ) : playHub ? (
-        <Suspense fallback={null}>
-          <DesktopPlayHubView
-            boardSounds={p.boardSounds}
-            reviewTitleRef={reviewTitle}
-            onBack={p.onBack}
-            onOpenSettings={openSettings}
-            onPlayBots={p.onPlayBots}
-            onPlayOnline={() => p.onPlayOnline?.()}
-            onPassAndPlay={p.onPassAndPlay}
-            onHistory={p.onHistory}
-          />
-        </Suspense>
       ) : playOnline && p.lichessAccount && p.lichessGame ? (
         <Suspense fallback={null}>
           <DesktopPlayOnlineView
@@ -507,6 +491,12 @@ export function DesktopShell(p: DesktopShellProps) {
             onSeekConfigChange={p.onOnlineSeekConfigChange}
             boardSounds={p.boardSounds}
             reviewTitleRef={reviewTitle}
+            playModeSwitcher={
+              <DesktopPlaySwitcher
+                active="play-online"
+                onSelect={p.onSwitchPlayMode}
+              />
+            }
             onBack={p.onBack}
             onFinishedHistory={p.onFinishedHistory}
             onOpenSettings={openSettings}
@@ -515,9 +505,20 @@ export function DesktopShell(p: DesktopShellProps) {
         </Suspense>
       ) : passAndPlay ? (
         <Suspense fallback={null}>
-          <DesktopPassAndPlay game={p.passAndPlay} boardSounds={p.boardSounds}
-            reviewTitleRef={reviewTitle} onBack={p.onBack} onOpenSettings={openSettings}
-            onFinishedHistory={p.onFinishedHistory} />
+          <DesktopPassAndPlay
+            game={p.passAndPlay}
+            boardSounds={p.boardSounds}
+            reviewTitleRef={reviewTitle}
+            playModeSwitcher={
+              <DesktopPlaySwitcher
+                active="pass-and-play"
+                onSelect={p.onSwitchPlayMode}
+              />
+            }
+            onBack={p.onBack}
+            onOpenSettings={openSettings}
+            onFinishedHistory={p.onFinishedHistory}
+          />
         </Suspense>
       ) : playBots ? (
         <Suspense fallback={null}>
@@ -525,6 +526,12 @@ export function DesktopShell(p: DesktopShellProps) {
             botGame={p.botGame}
             boardSounds={p.boardSounds}
             reviewTitleRef={reviewTitle}
+            playModeSwitcher={
+              <DesktopPlaySwitcher
+                active="play-bots"
+                onSelect={p.onSwitchPlayMode}
+              />
+            }
             onBack={p.onBack}
             onFinishedHistory={p.onFinishedHistory}
             onOpenSettings={openSettings}

@@ -1665,17 +1665,15 @@
 }
 .desktop-home .desktop-history-group .game-line button:first-child {
   display: grid;
-  grid-template-columns: 78px minmax(0, 1fr) 74px 86px 74px;
+  grid-template-columns: 74px minmax(0, 1fr) 68px 82px 76px 76px;
   align-items: center;
   gap: 10px;
   min-height: 54px;
   padding: 7px 14px;
 }
-.desktop-home .desktop-history-group .game-line button:first-child > svg {
+.desktop-home .desktop-history-group .oc-desktop-tc {
   grid-column: 1;
   grid-row: 1;
-  justify-self: center;
-  color: #81b64c;
 }
 .desktop-home .desktop-history-group .players.matchup {
   grid-column: 2;
@@ -1685,25 +1683,23 @@
 .desktop-home .desktop-history-group .players.matchup strong {
   font-size: 13.5px;
 }
-.desktop-home .desktop-history-group .score {
+.desktop-home .desktop-history-group .oc-outcome-pill {
   grid-column: 3;
   grid-row: 1;
   justify-self: center;
-  min-width: 52px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
-.desktop-home .desktop-history-group .game-accuracy {
+.desktop-home .desktop-history-group .oc-desktop-acc-cell {
   grid-column: 4;
   grid-row: 1;
   justify-self: end;
-  font-size: 12.5px;
-  font-weight: 800;
+}
+.desktop-home .desktop-history-group .oc-desktop-date-cell {
+  grid-column: 5;
+  grid-row: 1;
+  justify-self: end;
 }
 .desktop-home .desktop-history-group .desktop-review-pill {
-  grid-column: 5;
+  grid-column: 6;
   grid-row: 1;
   justify-self: end;
 }
@@ -1712,7 +1708,7 @@
   .desktop-home .desktop-table-head,
   .desktop-home .recent-list.is-desktop .recent-rows button,
   .desktop-home .desktop-history-group .game-line button:first-child {
-    grid-template-columns: 56px minmax(0, 1fr) 58px 66px 66px;
+    grid-template-columns: 56px minmax(0, 1fr) 56px 64px 62px 66px;
     gap: 6px;
     padding-inline: 10px;
   }

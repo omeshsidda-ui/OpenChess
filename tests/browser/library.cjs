@@ -6,12 +6,12 @@ module.exports = async function checkLibrary(page, pgn) {
   const dark = page.getByRole('switch', { name: 'Dark mode' });
   assert.equal(await dark.isChecked(), true);
   await dark.click();
-  await button('Board & Sounds').click();
+  await button('Board & Gameplay').click();
   await page.getByLabel('Board color').selectOption('blue');
   await page.getByRole('switch', { name: 'Show coordinates' }).click();
   await page.goBack();
   await dark.click();
-  await button('Home').click();
+  await button('Review').click();
   await button('Lichess').click();
   await page.route('https://lichess.org/api/games/user/**', (route) =>
     route.fulfill({
@@ -86,10 +86,10 @@ module.exports = async function checkLibrary(page, pgn) {
   await button('Delete game').click();
   await button('Delete permanently').click();
   await page.getByText('No games yet').waitFor();
-  await button('Home').click();
+  await button('Review').click();
   await page.getByText('Try sample').waitFor();
   await button('More').click();
-  await button('Board & Sounds').click();
+  await button('Board & Gameplay').click();
   await page.getByLabel('Board color').selectOption('green');
   await page.getByRole('switch', { name: 'Show coordinates' }).click();
   await button('Home').click();

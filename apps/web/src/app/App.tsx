@@ -12,7 +12,7 @@ import { demoPgn } from '@/shared/lib/demo';
 import { readStorageItem, writeStorageItem } from '@/shared/lib/safeStorage';
 import { useBotGame } from '@/features/bots/useBotGame';
 import { DesktopHistory, DesktopHome } from '@/features/home/DesktopHome';
-import { RecentList } from '@/features/home/RecentGames';
+import { PublicUsernamesManager } from '@/features/home/RecentGames';
 import { useRecentGames } from '@/features/home/useRecentGames';
 import {
   LICHESS_SEEK_POOLS,
@@ -337,11 +337,31 @@ export default function App() {
     }
   };
 
-  const openLocalSetup = (game: 'play-bots' | 'pass-and-play') => {
+  const openLocalSetup = (
+    game: 'play-bots' | 'pass-and-play',
+    replace = false,
+  ) => {
     const match = game === 'play-bots' ? botGame : passAndPlay;
     if (match.status === 'gameover') match.leavePlay();
     else if (desktop.screen === game) return;
-    desktop.visit(game, desktop.screen === game);
+    desktop.visit(game, replace || desktop.screen === game);
+  };
+  const openDesktopPlayPrimary = () => {
+    if (lichessGame.status === 'playing') desktop.visit('play-online');
+    else if (botGame.status === 'playing') desktop.visit('play-bots');
+    else if (passAndPlay.status === 'playing') desktop.visit('pass-and-play');
+    else desktop.visit('play-online');
+  };
+  const switchDesktopPlayMode = (
+    mode: 'play-online' | 'play-bots' | 'pass-and-play',
+  ) => {
+    if (mode === 'play-online') {
+      if (desktop.screen !== 'play-online') {
+        desktop.visit('play-online', { replace: true });
+      }
+    } else {
+      openLocalSetup(mode, true);
+    }
   };
   const localMatches = [
     {
@@ -417,7 +437,8 @@ export default function App() {
             onOnlineSeekConfigChange={setOnlineSeekConfig}
             puzzles={desktopPuzzles}
             onHome={() => desktop.visit('home')}
-            onPlayHub={() => desktop.visit('play')}
+            onPlayPrimary={openDesktopPlayPrimary}
+            onSwitchPlayMode={switchDesktopPlayMode}
             onPassAndPlay={() => openLocalSetup('pass-and-play')}
             onPlayBots={() => openLocalSetup('play-bots')}
             onPlayOnline={() => desktop.visit('play-online')}
@@ -442,7 +463,7 @@ export default function App() {
             onBack={() => {
               if (desktop.screen === 'pass-and-play' || desktop.screen === 'play-bots') {
                 const match = desktop.screen === 'pass-and-play' ? passAndPlay : botGame;
-                if (desktop.resumedFromHome || match.status === 'setup') desktop.back('play');
+                if (desktop.resumedFromHome || match.status === 'setup') desktop.back('home');
                 else {
                   if (match.status === 'playing') match.pausePlay();
                   else match.leavePlay();
@@ -450,9 +471,8 @@ export default function App() {
                 }
               } else if (desktop.screen === 'play-online') {
                 if (lichessGame.status === 'gameover') lichessGame.leaveGame();
-                desktop.back('play');
+                desktop.back('home');
               } else if (
-                desktop.screen === 'play' ||
                 desktop.screen === 'puzzles' ||
                 desktop.screen === 'history' ||
                 desktop.screen === 'stats' ||
@@ -479,7 +499,7 @@ export default function App() {
               else if (desktop.screen === 'play-online') lichessGame.flipBoard();
               else review.toggleFlip();
             }}
-            home={
+            home={(openSettings) => (
               <DesktopHome
                 localResume={localResume}
                 recent={recent}
@@ -501,18 +521,23 @@ export default function App() {
                 onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
                 onDemo={() => review.safeOpen(demoPgn)}
                 onImport={review.showImport}
-                onProvider={review.openProvider}
+                onOpenSettings={openSettings}
               />
-            }
+            )}
             statsView={statsView(desktop.statsPerf)}
-            historyView={
+            historyView={(openSettings) => (
               <DesktopHistory
                 focusedGameId={desktop.historyGameId}
                 recent={recent}
                 saved={saved}
+                lichessUsername={
+                  lichessAccount.status === 'signed_in'
+                    ? lichessAccount.profile?.username
+                    : undefined
+                }
                 onBack={() => desktop.back('home')}
                 onImport={review.showImport}
-                onProvider={review.openProvider}
+                onOpenSettings={openSettings}
                 onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
                 onDelete={async (id) => {
                   review.clearResumeIfDeleted(id);
@@ -522,7 +547,7 @@ export default function App() {
                   });
                 }}
               />
-            }
+            )}
             settings={(dismiss) => (
               <>
                 <Suspense fallback={null}>
@@ -534,11 +559,8 @@ export default function App() {
                     }}
                   />
                 </Suspense>
-                <RecentList
+                <PublicUsernamesManager
                   recent={recent}
-                  saved={saved}
-                  manageOnly
-                  onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
                   onImport={(source) => {
                     dismiss();
                     review.openProvider(source);
@@ -620,10 +642,8 @@ export default function App() {
             onOnlineSeekConfigChange={setOnlineSeekConfig}
             onEnterOnlineLive={() => flow.visit({ screen: 'play-online-live' })}
             onResumeOnlineGame={(active) => resumeOnlineGame(active, true)}
-            options={
-              flow.route.overlay === 'options'
-                ? saved.find((entry) => entry.id === flow.route.gameId)
-                : undefined
+            optionsGameId={
+              flow.route.overlay === 'options' ? flow.route.gameId : undefined
             }
             onOptions={(gameId) =>
               flow.visit({ screen: 'history', overlay: 'options', gameId })

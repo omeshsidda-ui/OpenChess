@@ -60,7 +60,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
 
     if (mobile) {
       await button('More').tap();
-      await button('Board & Sounds').tap();
+      await button('Board & Gameplay').tap();
       assert.equal(await boardSetting.isChecked(), false);
       assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
       if (process.env.BOARD_SOUNDS_SCREENSHOT) {
@@ -69,7 +69,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       }
       await boardSetting.tap();
       await loaded();
-      await button('Home').tap();
+      await button('Review').tap();
       await page.getByRole('button', { name: /Scholar/ }).tap();
       await expectPlayed('start');
       await button('Start review').tap();
@@ -101,7 +101,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await expectSilent(...steppedBack);
       await page.reload();
       await button('More').tap();
-      await button('Board & Sounds').tap();
+      await button('Board & Gameplay').tap();
       assert.equal(await boardSetting.isChecked(), false);
     } else {
       await button('Learn').click();

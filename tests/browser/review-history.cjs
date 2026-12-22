@@ -12,8 +12,12 @@ module.exports = async function checkReviewHistory(browser, base, mobile) {
     const board = page.locator(mobile ? '.guided-board' : '.chessboard');
     const move = page.locator(mobile ? '.guided-strip .active' : '.current-move');
     await page.goto(base);
-    if (mobile) await page.getByRole('button', { name: /Try sample/ }).click();
-    else await button('Scholar’s Mate').click();
+    if (mobile) {
+      await button('Review').click();
+      await page.getByRole('button', { name: /Try sample/ }).click();
+    } else {
+      await page.getByRole('button', { name: /Review Sample/ }).click();
+    }
     await button('Start review').click();
     await button('Next move').click();
     const firstMove = await move.innerText();

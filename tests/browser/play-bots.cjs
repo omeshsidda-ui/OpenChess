@@ -47,10 +47,7 @@ async function playDesktop(browser, base) {
     // Quick-action strip & preview cards on Desktop Home
     await button('Play Bots').waitFor();
     await button('Import Game').waitFor();
-    await page
-      .getByRole('region', { name: 'Saved games' })
-      .or(page.getByText(/Your played and imported games/))
-      .waitFor();
+    await page.getByRole('region', { name: 'Recent Games', exact: true }).waitFor();
 
     await page.screenshot({ path: `${out}/desktop-home-dark.png` });
     await page.locator('.theme-btn').click();
@@ -189,9 +186,7 @@ async function playMobile(browser, base) {
     await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
     await page.evaluate(() => document.fonts.ready);
 
-    // Tap Play CTA on Mobile Home -> Play hub -> Play Bots (Step 1)
-    await page.locator('.library-footer > button.review-game').tap();
-    await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
+    // Tap inline Play Bots card on Mobile Home -> Play Bots (Step 1)
     await page.getByRole('button', { name: /Play Bots/ }).tap();
     await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
 

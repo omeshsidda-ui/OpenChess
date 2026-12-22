@@ -115,7 +115,8 @@ async function capture(page, name, primary) {
       '.profile-history',
       '.profile-breakdown',
       '.training-summary',
-      '.recent-rows',
+      '.oc-unified-desktop-list',
+      '.oc-unified-mobile-list',
       '.desktop-review-card',
       '.mobile-play-online-setup',
     ];
@@ -207,7 +208,6 @@ module.exports = async function connectedHome(browser, base, mobile) {
         `${mobile ? 'mobile' : 'desktop'}-${screen}-${theme}`;
       const openPlay = async () => {
         if (mobile) {
-          await button('Play').click();
           const modes = page.locator('.mobile-mode-list button');
           assert.match(await modes.first().innerText(), /^Play Online/);
           await modes.first().click();
@@ -258,13 +258,21 @@ module.exports = async function connectedHome(browser, base, mobile) {
         button('Start Game'),
       );
       await homeButton.click();
-      const row = page.locator('.recent-rows button').first();
+      const row = page
+        .locator(
+          mobile
+            ? '.oc-unified-mobile-row > button:first-child'
+            : '.oc-unified-desktop-row > button:first-child',
+        )
+        .first();
       await row.getByText('Win', { exact: true }).waitFor();
       assert.match(await row.innerText(), /Carlos \(1724\)/);
       assert.match(await row.innerText(), /10\+5|10 min \+ 5s/);
-      await row.getByText('Review', { exact: true }).waitFor();
+      if (!mobile) {
+        await row.getByText('Review', { exact: true }).waitFor();
+      }
       const homeCta = mobile
-        ? button('Play')
+        ? page.locator('.play-mode.is-primary')
         : page.locator('.desktop-home-play-cta');
       if (!mobile) {
         const hero = await page.locator('.desktop-home-hero').boundingBox();

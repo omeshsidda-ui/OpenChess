@@ -23,15 +23,15 @@
 .library {
   min-height: 100dvh;
   padding: env(safe-area-inset-top) 16px
-    calc(148px + env(safe-area-inset-bottom));
+    calc(84px + env(safe-area-inset-bottom));
   font-weight: 700;
   background: var(--screen-background);
   color: var(--ink);
 }
-.library:has(.about-openchess) {
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+.library:has(.library-footer-cta, .library-footer > button) {
+  padding-bottom: calc(148px + env(safe-area-inset-bottom));
 }
-.library :where(button, a) {
+:where(.library) :where(button, a) {
   background: none;
   border: 0;
   color: inherit;
@@ -39,10 +39,10 @@
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
-.library :where(button, a):focus:not(:focus-visible) {
+:where(.library) :where(button, a):focus:not(:focus-visible) {
   outline: none;
 }
-.library :where(button, a):focus-visible {
+:where(.library) :where(button, a):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -58,7 +58,7 @@
   height: 58px;
 }
 .library-header:has(.library-header-tools) {
-  grid-template-columns: 88px 1fr 88px;
+  grid-template-columns: 44px 1fr auto;
 }
 .library-header:has(.library-header-tools) > button:first-child {
   justify-self: start;
@@ -68,8 +68,10 @@
   display: inline-flex;
   align-items: center;
   justify-self: end;
+  gap: 2px;
 }
 .library-header-tools > button {
+  min-width: 44px;
   width: 44px;
 }
 .library-header button {
@@ -527,14 +529,17 @@ h2 + .game-line {
   .library-header {
     height: 50px;
   }
+  .library button.oc-spotlight,
   .spotlight {
     aspect-ratio: 2.56;
     padding: 14px;
   }
-  .library h2 {
+  .library h2,
+  .library .oc-section-head {
     font-size: 16px;
     margin: 14px 0 8px;
   }
+  .oc-sources button,
   .sources button {
     height: 73px;
   }
@@ -556,13 +561,16 @@ h2 + .game-line {
   .library-header {
     height: 44px;
   }
+  .library button.oc-spotlight,
   .spotlight {
     min-height: 110px;
     padding: 10px 14px;
   }
-  .library h2 {
+  .library h2,
+  .library .oc-section-head {
     margin: 9px 0 5px;
   }
+  .oc-sources button,
   .sources button {
     height: 66px;
   }
@@ -648,8 +656,10 @@ h2 + .pref {
   font-weight: 650;
   color: var(--ink-muted);
 }
-.ios-group .pref .ios-chevron,
-.ios-group .pref .oc-soon-pill + svg {
+.ios-group .pref > .ios-chevron {
+  margin-left: auto;
+}
+.ios-group .pref > :is(.ios-row-value, .oc-soon-pill) + svg {
   margin-left: 6px;
 }
 .ios-group .pref .oc-soon-pill {
@@ -662,11 +672,15 @@ h2 + .pref {
 .mobile-more-menu h2:first-child {
   margin-top: 8px;
 }
-.mobile-play-hub {
-  margin-inline: -2px;
+.mobile-home-stack {
   display: grid;
   gap: 14px;
-  padding-top: 4px;
+}
+.mobile-home-stack .oc-section-head {
+  margin-top: 4px;
+}
+.mobile-home-play-section {
+  margin-top: 2px;
 }
 .mobile-mode-list {
   display: grid;

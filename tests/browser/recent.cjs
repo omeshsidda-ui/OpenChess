@@ -49,6 +49,7 @@ module.exports = async function recentGames(browser, base, mobile) {
   );
   try {
     await page.goto(base);
+    if (mobile) await button('Review').click();
     for (const source of ['Lichess', 'Chess.com']) {
       if (!mobile) await button('Import Game').click();
       await (mobile ? button(source) : page.locator('.import-dialog').getByRole('button', { name: source, exact: true })).click();
@@ -62,14 +63,18 @@ module.exports = async function recentGames(browser, base, mobile) {
     await page.reload();
     await button('All').waitFor();
     assert.equal(requests, 1);
-    const rows = page.locator('.recent-rows button');
-    assert.equal(await rows.count(), mobile ? 5 : 10);
+    const rows = page.locator(
+      mobile
+        ? '.oc-unified-mobile-row > button:first-child'
+        : '.oc-unified-desktop-row > button:first-child',
+    );
+    assert.equal(await rows.count(), mobile ? 4 : 5);
     await rows.first().getByText('Win', { exact: true }).waitFor();
     await rows.first().getByText(/Knight0/).waitFor();
     if (mobile && process.env.CAPTURE_RECENT)
       await page.screenshot({ path: 'docs/design/screens/recent.png' });
     await page.locator('.recent-tabs').getByText('Chess.com').click();
-    assert.equal(await rows.count(), 5);
+    assert.equal(await rows.count(), mobile ? 4 : 5);
     assert.match(await rows.first().innerText(), /Rook0/);
     await rows.first().click();
     if (mobile) {
@@ -79,6 +84,8 @@ module.exports = async function recentGames(browser, base, mobile) {
       await button('Start review').waitFor();
       await page.goBack();
       await page.locator('.recent-tabs').getByText('Chess.com').click();
+      // Opening Rook0 saved it locally, yet UnifiedGameList deduplicates it (still 4 preview rows, not duplicated)
+      assert.equal(await rows.count(), 4);
       await rows.nth(1).click();
       await button('Start review').click();
       await page.locator('.guided-strip button', { hasText: 'Qh4#' }).first().click();
@@ -95,12 +102,13 @@ module.exports = async function recentGames(browser, base, mobile) {
     );
     await button('Refresh games').click();
     await page.getByText(/limiting requests/).waitFor();
-    await button('Manage').click();
+    await button('Accounts').click();
     await button('Remove Chess.com').click();
     await button('Add Chess.com').waitFor();
     await page.reload();
     await rows.first().waitFor();
-    assert.equal(await rows.count(), 5);
+    // 5 Lichess feed games + saved Chess.com game(s) merged into one deduplicated preview
+    assert.equal(await rows.count(), mobile ? 4 : 5);
     assert.match(await rows.first().innerText(), /Knight0/);
     if (mobile) {
       await button('Games').click();

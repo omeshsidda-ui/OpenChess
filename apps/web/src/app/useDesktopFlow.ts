@@ -6,7 +6,6 @@ import type { PuzzleThemeFilter } from '@/features/puzzles/puzzles';
 
 export type DesktopScreen =
   | 'home'
-  | 'play'
   | 'play-bots'
   | 'pass-and-play'
   | 'stats'

@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
   type RefObject,
 } from 'react';
 import {
@@ -46,6 +47,7 @@ export type DesktopPlayBotsProps = {
   botGame: BotGameControl;
   boardSounds?: BoardSoundsControl;
   reviewTitleRef: RefObject<HTMLHeadingElement | null>;
+  playModeSwitcher?: ReactNode;
   onBack: () => void;
   onFinishedHistory: (entry: ImportedGame) => void;
   onOpenSettings: () => void;
@@ -55,6 +57,7 @@ export function DesktopPlayBots({
   botGame,
   boardSounds,
   reviewTitleRef,
+  playModeSwitcher,
   onBack,
   onFinishedHistory,
   onOpenSettings,
@@ -247,6 +250,7 @@ export function DesktopPlayBots({
             <Settings size={18} />
           </button>
         </header>
+        {botGame.status === 'setup' && playModeSwitcher}
         {botGame.status === 'setup' ? (
           <Suspense fallback={null}>
             <PlayBotsSetup
