@@ -71,9 +71,9 @@ Use square board corners, circular move badges, softly rounded controls and grou
 
 ## Components
 
-- **Library** uses Home, My Games and Settings. Keep the review action above the tabs and preserve sample and resume states. Distinguish the optional recent feed from saved games.
-- **Summary** uses a filled chart, aligned player columns, colored move counts and a fixed Start review action.
-  Keep phase accuracy aligned with its sample count.
+- **Mobile 5-Tab Shell (`<= 680px`)** uses `Home` (ratings, active resume banners, 1-tap inline Quick Play modes, and 4-row `UnifiedGameList` preview), `Puzzles` (isometric Puzzle Path & modes), `Review` (illustrated Game Review spotlight, Import sources, Learn & Analyze tools, and Sample Games), `Games` (header Refresh/Import/Search tools + full deduplicated `UnifiedGameList`), and `More` (flattened `Profile & Stats`, `Accounts & Sync`, `Dark mode`, `Board & Gameplay`, `Review & Coach`, and `About OpenChess`). Keep `.library-footer` height identical across top-level tabs without stacked sticky CTAs, and keep base resets inside `:where(.library) :where(button, a)` at `(0, 0, 0)` specificity so lazy-chunk component styles never lose padding or backgrounds.
+- **Desktop Workspace (`> 680px`)** pairs a persistent left sidebar with a `1280×720`-fitting `DesktopHome` (Hero + 6-column `UnifiedGameList` + `TrainingSummary`) and a live `[Online | Bots | Pass & Play]` `DesktopPlaySwitcher` beside a stationary `.chessboard`.
+- **Summary** uses a filled chart, aligned player columns, colored move counts and a fixed Start review action. Keep phase accuracy aligned with its sample count.
 - **Reviewer** keeps the evaluation above the coach. Show individual moves in the strip and learning actions below. Keep the board mounted and fixed through both hints, Reveal and replay.
 - **Sheets** use a clear title, close control and keyboard-accessible actions. Return to the underlying position on dismissal.
 
@@ -81,4 +81,4 @@ Use square board corners, circular move badges, softly rounded controls and grou
 
 Preserve visible focus, accessible names, 44px primary touch targets, 16px mobile inputs and selects (preventing iOS Safari auto-zoom), crisp un-desaturated piece rendering, reduced motion and local artwork licensing. Keep scores in White’s perspective even when the board flips. Avoid duplicate player panels above and below the guided board, floating dashboard cards around every section, fabricated ratings and subscription gates.
 
-The native Review strength selector shares the existing preference row on [mobile Settings](../../../docs/design/screens/settings.png). More options offers the same choice before a rerun. Desktop groups it with Analyze game. Keep all three strengths free. The active run retains its starting budget.
+The native Review strength selector lives under Mobile `More -> Review & Coach` and inside Guided/Summary `More options` before a rerun. Desktop groups it in `Settings` and alongside `Analyze game`. Keep all three strengths free. The active run retains its starting budget.

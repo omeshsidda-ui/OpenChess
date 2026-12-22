@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T19:32:00Z",
+  "generatedAt": "2026-12-22T14:00:00Z",
   "title": "OpenChess web design system",
   "extensions": {
     "breakpoints": [{"name":"mobile-max","value":"680px"}],
@@ -32,13 +32,28 @@
       "name":"Coach feedback","kind":"card",
       "html":"<section class='ds-coach'><strong>Nf6 is a blunder</strong><p>This allows checkmate in one. The game continued with Qxf7#.</p></section>",
       "css":".ds-coach{max-width:270px;border-radius:13px;padding:12px 14px;background:white;color:#2b2926;font:680 15px/1.28 var(--font-ui,system-ui);box-shadow:0 3px 8px #0002}.ds-coach strong{font-weight:900}.ds-coach p{margin:8px 0 0}"
+    },
+    {
+      "name":"Play mode switcher","kind":"tablist",
+      "html":"<div class='ds-switcher' role='tablist' aria-label='Play mode'><button role='tab' aria-selected='true'>Online</button><button role='tab' aria-selected='false'>Bots</button><button role='tab' aria-selected='false'>Pass &amp; Play</button></div>",
+      "css":".ds-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px 12px;border-bottom:1px solid var(--line,#ffffff12);background:var(--canvas,#201f1d)}.ds-switcher button{min-height:36px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink-muted,#bcbab4);font:840 13px var(--font-ui,system-ui)}.ds-switcher button[aria-selected='true']{background:var(--surface,#302f2c);border-color:var(--line,#ffffff12);color:var(--accent-ink,#a6d969)}"
     }
   ],
   "narrative": {
     "northStar":"Classic Refined + Modern Native",
     "overview":"Keep the current decision easy to see. Give the board the largest uninterrupted space.",
-    "keyCharacteristics":["Warm charcoal surfaces","Raised green actions","Fixed square board","Illustrated coach"],
-    "dos":["Keep x, y, width and height constant during review at a fixed viewport.", "Keep mobile inputs and selects at >= 16px and interactive touch targets at >= 44x44px.", "Derive board selection and destination highlights from active board theme tokens."],
-    "donts":["Do not let coach text or controls push the board.", "Do not apply desaturation filters to Mobile board pieces."]
+    "keyCharacteristics":["Warm charcoal surfaces","Raised green actions","Fixed square board","Illustrated coach","Single-owner 5-tab mobile shell"],
+    "dos":[
+      "Keep x, y, width and height constant during review at a fixed viewport.",
+      "Keep mobile inputs and selects at >= 16px and interactive touch targets at >= 44x44px.",
+      "Derive board selection and destination highlights from active board theme tokens.",
+      "Enforce single-owner screens across Mobile Home, Puzzles, Review, Games, and More with a steady 5-tab footer height.",
+      "Keep Mobile .library base button/link resets inside :where(.library) :where(button, a) at (0, 0, 0) specificity."
+    ],
+    "donts":[
+      "Do not let coach text or controls push the board.",
+      "Do not apply desaturation filters to Mobile board pieces.",
+      "Do not duplicate Import tiles, Sample Games, or stacked sticky footer CTAs across top-level Mobile tabs."
+    ]
   }
 }
