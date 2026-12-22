@@ -8,13 +8,13 @@ Align OpenChess UI/UX pixel-for-pixel with Chess.com's layout, palette, typograp
 ## 1. Dual Target Parity
 
 - **Mobile (`<= 680px`):** Match the native Chess.com iOS app:
-  - Keep the 5-tab bottom bar (`Home`, `Puzzles`, `Review`, `Games`, `More`) and iOS-style grouped lists.
+  - Keep the 5-tab bottom bar (`Home`, `Puzzles`, `Review`, `Games`, `More`) at a steady height across top-level tabs (without stacked sticky footer CTAs) and use single-owner iOS-style grouped lists.
   - Honor the [fixed board contract](../../../docs/design/README.md#fixed-board-contract): 0 px board frame movement or resize across moves, coach updates, retry, replay, overlays, flipping, and Back.
   - Use `>= 16px` font-size on inputs to prevent iOS Safari auto-zoom, and preserve safe-area spacing.
 - **Desktop (`> 680px`):** Match Chess.com's web layout:
   - Keep the OpenChess logo at the top of the left sidebar as Home.
   - Fit the 3-column board/panel stage cleanly inside `1280×720` with zero clipped controls.
-  - Reuse shared components (`apps/web/src/shared/`) and [design-tokens.css](../../../apps/web/src/shared/design-tokens.css) across viewports and themes.
+  - Reuse shared components (`apps/web/src/shared/`) and [design-tokens.css](../../../apps/web/src/shared/styles/design-tokens.css) across viewports and themes.
 
 ## 2. Branding & Scope Guardrails
 

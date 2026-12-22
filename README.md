@@ -58,7 +58,7 @@ Open a sample game or paste a PGN to try guided Game Review without an account. 
 <table align="center">
   <tr><th>Home</th><th>Play Online</th><th>Profile &amp; Stats</th><th>Play vs. Bots</th></tr>
   <tr>
-    <td><img src="docs/design/screens/home.png" alt="Connected mobile Home with Lichess ratings and the Play button" width="170" /></td>
+    <td><img src="docs/design/screens/home.png" alt="Connected mobile Home with Lichess ratings and 1-tap Play modes" width="170" /></td>
     <td><img src="docs/design/screens/mobile-play-online.png" alt="Mobile Lichess game with clocks and live game controls" width="170" /></td>
     <td><img src="docs/design/screens/mobile-profile-stats.png" alt="Mobile Profile and Stats with a Rapid rating chart and per-speed records" width="170" /></td>
     <td><img src="docs/design/screens/mobile-play-bots.png" alt="Mobile bot game with two clocks and move controls" width="170" /></td>
