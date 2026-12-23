@@ -23,3 +23,10 @@ The build downloads the embedded network. It can also be saved under src/
 as nn-61e7af4bb97d.nnue from
 https://tests.stockfishchess.org/api/nn/nn-61e7af4bb97d.nnue
 SHA-256 61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b
+
+Optional Local Neural Coach Voice · Apache-2.0 / MIT
+Pinned runtime: kokoro-js 1.2.1 (Apache-2.0), @huggingface/transformers (Apache-2.0),
+phonemizer (Apache-2.0), onnxruntime-web (MIT).
+No ONNX model weights are bundled in apps/web/public or OpenChess-source.tar.gz.
+When Coach Voice is enabled on a capable device, the browser fetches
+onnx-community/Kokoro-82M-v1.0-ONNX (Apache-2.0) on demand and caches it locally.

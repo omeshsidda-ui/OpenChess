@@ -33,7 +33,7 @@ async function checkCoachingLines(
     synth.dispatchEvent(new Event('voiceschanged'));
   });
   const settings = page.locator('.coach-settings summary');
-  const voice = page.getByRole('switch', { name: 'Coach voice (Experimental)', exact: true });
+  const voice = page.getByRole('switch', { name: 'Coach voice', exact: true });
   const avatar = page.getByRole('switch', { name: 'Show avatar' });
   if (browserBack) {
     const bubble = page.locator('.coach-bubble');
@@ -100,18 +100,40 @@ async function checkCoachingLines(
   const first = await page.evaluate(() => window.events[0]);
   assert.equal(first[0], 'Local');
   assert.match(first[1], /^Take your time/);
+  // Spoken text normalizes SAN while displayed coach text preserves raw SAN.
+  assert.doesNotMatch(first[1], /\b[KQRBN][a-h]?[1-8]?x?[a-h][1-8][+#]?\b/);
+  assert.match(first[1], /knight|queen|bishop|rook|king|checkmate|takes/i);
+  await page.getByText(/Qxf7#|Nf6/).first().waitFor();
+  await checkBoard?.('coach voice button');
   await page.evaluate(async () => {
     speechSynthesis.dispatchEvent(new Event('voiceschanged'));
     await new Promise(requestAnimationFrame);
   });
   assert.equal(await page.evaluate(() => window.events.length), 1);
+  // Verify Stop + Replay coach voice icon button in the title row.
+  await button('Stop coach voice').click();
+  await page.waitForFunction(() => window.events.at(-1) === 'cancel');
+  await button('Replay coach voice').click();
+  await page.waitForFunction(() => window.events.length >= 3);
+  assert.equal(await page.evaluate(() => window.events[2][0]), 'Local');
+  await checkBoard?.('coach voice replay');
   const stopped = async () => {
     await page.waitForFunction(() => window.events.at(-1) === 'cancel');
   };
   await button('Previous move').click();
-  await page.waitForFunction(() => window.events.length >= 3);
-  assert.equal(await page.evaluate(() => window.events[1]), 'cancel');
+  await page.waitForFunction(() => window.events.length >= 5);
+  assert.equal(await page.evaluate(() => window.events[3]), 'cancel');
+  // Rapid stepping faster than 220 ms debounce should not pile up intermediate audio.
+  const beforeRapid = await page.evaluate(() => window.events.length);
   await button('Next move').click();
+  await button('Previous move').click();
+  await button('Next move').click();
+  await page.waitForFunction((n) => window.events.length >= n + 2, beforeRapid);
+  const rapidSpoken = await page.evaluate(
+    (n) => window.events.slice(n).filter((e) => Array.isArray(e)),
+    beforeRapid,
+  );
+  assert.equal(rapidSpoken.length, 1);
   await button('Show consequence').click();
   await stopped();
   await button('Hide line').click();

@@ -17,8 +17,11 @@ This combined OpenChess release uses [GPL-3.0-only](LICENSE). Earlier contributi
 | Chess Puzzle Blitz SFX, el_boss | CC0-1.0 | [Freesound pack](https://freesound.org/people/el_boss/packs/30764/) · [Per-file credits](apps/web/public/sounds/ATTRIBUTION.txt) |
 | Lichess opening names and lines | CC0-1.0 | [Pinned source](https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074) · [CC0 text](apps/web/public/openings/CC0.txt) |
 | Lichess puzzle database extract | CC0-1.0 | [Lichess puzzles (2026-12-01 export)](https://database.lichess.org/#puzzles) · [Attribution](apps/web/public/puzzles/ATTRIBUTION.txt) · [CC0 text](apps/web/public/openings/CC0.txt) |
+| Kokoro.js 1.2.1 and Kokoro-82M-v1.0-ONNX weights (fetched on demand in browser) | Apache-2.0 | [kokoro-js](https://github.com/hexgrad/kokoro) · [ONNX model](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) |
+| Transformers.js (`@huggingface/transformers`), Phonemizer | Apache-2.0 | [Transformers.js](https://github.com/huggingface/transformers.js) · [phonemizer](https://github.com/xenova/phonemizer) |
+| ONNX Runtime Web (`onnxruntime-web`, `onnxruntime-common`) | MIT | [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) |
 
-The local evaluator loads unmodified Stockfish.js assets on demand and uses chess.js for move legality and history. Browser imports contact the selected external chess service.
+The local evaluator loads unmodified Stockfish.js assets on demand and uses chess.js for move legality and history. Optional Coach Voice neural synthesis fetches pinned Kokoro-82M ONNX weights directly into local browser cache without sending any game or text data to a remote TTS service. Browser imports contact the selected external chess service.
 
 ## Nunito Sans
 

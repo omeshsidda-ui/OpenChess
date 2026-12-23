@@ -1,5 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, join } from 'node:path';
 
 const allowed = new Set([
@@ -10,7 +16,19 @@ const allowed = new Set([
   'Apache-2.0',
   'CC0-1.0',
   '0BSD',
+  'BlueOak-1.0.0',
+  '(MIT OR CC0-1.0)',
 ]);
+
+// Reviewed packages whose npm tarballs omit a standalone LICENSE file.
+// Their upstream licenses are verified in package.json and THIRD_PARTY_NOTICES.md.
+const reviewedWithoutLicenseFile = new Map([
+  ['onnxruntime-web', 'MIT (Microsoft Corporation, https://github.com/microsoft/onnxruntime/blob/main/LICENSE)'],
+  ['onnxruntime-common', 'MIT (Microsoft Corporation, https://github.com/microsoft/onnxruntime/blob/main/LICENSE)'],
+  ['onnxruntime-node', 'MIT (Microsoft Corporation, https://github.com/microsoft/onnxruntime/blob/main/LICENSE; Node-only optional dep, not bundled in browser)'],
+  ['guid-typescript', 'ISC (https://github.com/snico100/guid-typescript)'],
+]);
+
 // Vercel can restore installed packages without pnpm's global store index.
 // Enumerate the complete production graph and read the installed manifests.
 const projects = JSON.parse(
@@ -39,20 +57,36 @@ projects.forEach(collect);
 const output = process.argv[2];
 const notices = [];
 for (const path of [...paths].sort()) {
+  const manifestPath = join(path, 'package.json');
+  // Platform-specific optionalDependencies not installed on this OS/arch.
+  if (!existsSync(manifestPath)) continue;
   const { name, version, license } = JSON.parse(
-    readFileSync(join(path, 'package.json'), 'utf8'),
+    readFileSync(manifestPath, 'utf8'),
   );
   const reviewedEngine =
     license === 'GPL-3.0' && name === 'stockfish' && version === '19.0.2';
-  if (!allowed.has(license) && !reviewedEngine)
+  const reviewedNodeSharpLibvips =
+    license === 'LGPL-3.0-or-later' && name.startsWith('@img/sharp-libvips-');
+  if (!allowed.has(license) && !reviewedEngine && !reviewedNodeSharpLibvips)
     throw new Error(
       `Unreviewed production license ${license}: ${name}@${version}`,
     );
   const files = readdirSync(path).filter((file) =>
     /^(licen[cs]e|notice|copying)(\.|$)/i.test(file),
   );
-  if (!files.length)
-    throw new Error(`Package ${name} has no bundled license file`);
+  if (!files.length) {
+    if (reviewedNodeSharpLibvips) {
+      notices.push(
+        `${name}@${version} · ${license} (Node-only optional dependency of sharp; not bundled in browser build)\n`,
+      );
+      continue;
+    }
+    const fallbackNotice = reviewedWithoutLicenseFile.get(name);
+    if (!fallbackNotice)
+      throw new Error(`Package ${name} has no bundled license file`);
+    notices.push(`${name}@${version} · ${fallbackNotice}\n`);
+    continue;
+  }
   for (const file of files)
     notices.push(
       `${name} · ${basename(file)}\n\n${readFileSync(join(path, file), 'utf8').trim()}\n`,

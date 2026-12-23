@@ -1,4 +1,8 @@
-import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
+import {
+  CoachAvatar,
+  CoachVoiceButton,
+  useLesson,
+} from '@/shared/coach/Coach';
 import { CoachText } from '@/shared/coach/VisualCoaching';
 import { LineText, LineControls } from './LineControls';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -53,10 +57,18 @@ export function MobileGuided(p: Props) {
   const temporary = Boolean(p.isRetrying || p.coachingReplay);
   const [tools, setTools] = useState(false);
   const startY = React.useRef<number | null>(null);
+  const nextMoveId =
+    index >= 0 && index + 1 < p.mainline.length
+      ? p.mainline[index + 1]
+      : undefined;
+  const nextCoachText = nextMoveId
+    ? p.review.moves[nextMoveId]?.coach
+    : undefined;
   const lesson = useLesson(
     review?.coach,
     p.currentId,
     temporary || !!p.notice || !!promotion || tools,
+    nextCoachText,
   );
   const show = p.coachingActions.find((action) => action.kind === 'played');
   const best = p.coachingActions.find(
@@ -278,6 +290,7 @@ export function MobileGuided(p: Props) {
                         : (node.san ?? 'Starting position'))}
                 </strong>
                 {valueLabel !== '—' && !temporary && <b>{valueLabel}</b>}
+                {!temporary && <CoachVoiceButton text={lesson} />}
                 {!temporary && (
                   <button
                     className="bubble-toggle"

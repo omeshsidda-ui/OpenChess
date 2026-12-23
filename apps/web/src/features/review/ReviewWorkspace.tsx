@@ -22,7 +22,11 @@ import {
 import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
-import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
+import {
+  CoachAvatar,
+  CoachVoiceButton,
+  useLesson,
+} from '@/shared/coach/Coach';
 import { CoachText, type Visuals } from '@/shared/coach/VisualCoaching';
 import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
 import { GUIDED_TOOL_ICONS } from '@/app/navConfig';
@@ -182,10 +186,16 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
   }, [node?.fen]);
   const index = Math.max(0, p.mainline.indexOf(p.currentId));
   const move = p.review.moves[p.currentId];
+  const nextMoveId =
+    index + 1 < p.mainline.length ? p.mainline[index + 1] : undefined;
+  const nextCoachText = nextMoveId
+    ? p.review.moves[nextMoveId]?.coach
+    : undefined;
   const lesson = useLesson(
     move?.coach || (index === 0 ? p.recap : undefined),
     p.currentId,
     !guided || playing || !!promotion,
+    nextCoachText,
   );
   const moveMeta = getMoveLabelMeta(move?.label);
   const alternative = useMemo(() => {
@@ -587,6 +597,9 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                     </h2>
                     {!p.coachingReplay && (
                       <strong className="desktop-eval-pill">{evalLabel}</strong>
+                    )}
+                    {!p.coachingReplay && !p.isRetrying && (
+                      <CoachVoiceButton text={lesson} />
                     )}
                   </div>
                   <p className="current-move">{currentNotation}</p>
