@@ -11,11 +11,14 @@ import {
   Copy,
   Crown,
   ExternalLink,
+  Flag,
   List,
   Search,
   Star,
   X,
 } from 'lucide-react';
+import wordmark from '@/shared/assets/openchess-wordmark.webp';
+import { parseFenPlacement } from '@/shared/board/premove';
 import type {
   LichessColorPreference,
   LichessSeekPoolPreset,
@@ -401,6 +404,29 @@ function MiniFinalBoard({
   );
 }
 
+function findKingSquare(fen: string, color: 'w' | 'b'): string | null {
+  try {
+    const { pieces } = parseFenPlacement(fen);
+    for (const [sq, piece] of Object.entries(pieces)) {
+      if (piece?.color === color && piece.type === 'k') return sq;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function squareBadgePosition(square: string, flipped: boolean): React.CSSProperties {
+  const file = square.charCodeAt(0) - 97;
+  const rank = Number(square[1]);
+  const col = flipped ? 7 - file : file;
+  const row = flipped ? rank - 1 : 8 - rank;
+  return {
+    left: `${(col + 1) * 12.5}%`,
+    top: `${row * 12.5}%`,
+  };
+}
+
 function renderSanWithFigurine(san: string, theme: 'dark' | 'light') {
   if (/^[KQRBN]/.test(san)) {
     return (
@@ -599,6 +625,9 @@ export function MobilePlayOnlineLive({
     : config.pool.label;
 
   const isGameOver = vm.inMatch && game.status === 'gameover';
+  const showEndBadges = isGameOver && browser.isLive && Boolean(game.outcome);
+  const whiteKingSq = showEndBadges ? findKingSquare(displayedFen, 'w') : null;
+  const blackKingSq = showEndBadges ? findKingSquare(displayedFen, 'b') : null;
 
   return (
     <div
@@ -607,9 +636,18 @@ export function MobilePlayOnlineLive({
     >
       <header className="guided-header">
         <button aria-label="Go back" onClick={handleBack}>
-          <ArrowLeft size={20} />
+          <ArrowLeft size={22} />
         </button>
-        <strong>Play Online</strong>
+        <div className="mobile-online-brand">
+          <img
+            className="mobile-online-wordmark"
+            src={wordmark}
+            width={126}
+            height={38}
+            alt="OpenChess"
+          />
+          <span className="sr-only">Play Online</span>
+        </div>
         <div className="mobile-online-header-tools">
           {game.status === 'gameover' && game.savedGame && (
             <button
@@ -617,7 +655,7 @@ export function MobilePlayOnlineLive({
               aria-label="Review Game"
               onClick={game.reviewFinishedGame}
             >
-              <Search size={19} aria-hidden="true" />
+              <Search size={20} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -784,6 +822,47 @@ export function MobilePlayOnlineLive({
           browser.isLive && vm.inMatch ? vm.board.attemptMove : () => false
         }
       />
+
+      {showEndBadges && game.outcome && (
+        <div className="mobile-online-end-badges" aria-hidden="true">
+          {(['w', 'b'] as const).map((side) => {
+            const sq = side === 'w' ? whiteKingSq : blackKingSq;
+            if (!sq || !game.outcome) return null;
+            if (game.outcome.reason === 'aborted' || game.outcome.reason === 'noStart') {
+              return null;
+            }
+            const winner = game.outcome.winner;
+            const kind =
+              winner === null ? 'draw' : winner === side ? 'winner' : 'loser';
+            const loserSymbol =
+              game.outcome.reason === 'mate' ? (
+                '#'
+              ) : game.outcome.reason === 'outoftime' || game.outcome.reason === 'timeout' ? (
+                <Clock size={12} strokeWidth={2.6} />
+              ) : (
+                <Flag size={11} strokeWidth={2.6} fill="currentColor" />
+              );
+            return (
+              <span
+                key={side}
+                className={`mobile-online-king-badge is-${kind}`}
+                data-edge={
+                  (vm.flipped ? sq[0] === 'a' : sq[0] === 'h') || undefined
+                }
+                style={squareBadgePosition(sq, vm.flipped)}
+              >
+                {kind === 'winner' ? (
+                  <Crown size={12} strokeWidth={2.6} fill="currentColor" />
+                ) : kind === 'loser' ? (
+                  loserSymbol
+                ) : (
+                  '½'
+                )}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       {!vm.inMatch && (
         <div className="mobile-online-board-overlay" role="status">
