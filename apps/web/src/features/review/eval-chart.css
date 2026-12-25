@@ -1,10 +1,10 @@
 .ms-chart {
   position: relative;
-  height: clamp(68px, 19vw, 86px);
-  border-radius: 9px;
+  height: clamp(74px, 20vw, 86px);
+  border-radius: 10px;
   overflow: hidden;
-  background: #393836;
-  margin-bottom: 15px;
+  background: #2f2e2b;
+  margin-bottom: 16px;
 }
 .ms-chart svg {
   width: 100%;

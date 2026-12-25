@@ -166,3 +166,139 @@
   flex: none;
   color: var(--ink-muted);
 }
+
+/* iOS-parity Game Review Settings bottom sheet */
+.mobile-sheet.mobile-sheet-review-settings {
+  height: min(91dvh, 780px);
+  max-height: 92dvh;
+  padding: 18px 20px max(24px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  font-family: var(--font-ui);
+}
+:root[data-theme='dark'] .mobile-sheet.mobile-sheet-review-settings,
+.mobile-sheet.mobile-sheet-review-settings.dark {
+  background: #252420;
+}
+.mobile-sheet-review-settings .mobile-sheet-header {
+  margin-bottom: 14px;
+}
+.mobile-sheet-review-settings .mobile-sheet-header h2 {
+  font: 800 18px/1.2 var(--font-ui);
+  letter-spacing: -0.2px;
+}
+.mobile-sheet-review-settings .mobile-sheet-close {
+  margin-right: -10px;
+  color: var(--ink-muted);
+}
+.review-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.review-settings-list {
+  display: flex;
+  flex-direction: column;
+}
+.review-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 50px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 680;
+  cursor: pointer;
+}
+:root[data-theme='dark'] .review-settings-row,
+.dark .review-settings-row {
+  color: #e4e2dd;
+}
+.review-settings-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.review-settings-hint {
+  margin: -6px 0 8px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mobile-sheet-review-settings .review-settings-switch {
+  width: 50px;
+  height: 30px;
+  background: color-mix(in srgb, var(--ink-muted) 32%, transparent);
+}
+.mobile-sheet-review-settings .review-settings-switch:checked {
+  background: #81b64c;
+}
+.mobile-sheet-review-settings .review-settings-switch::before {
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 26px;
+}
+.mobile-sheet-review-settings .review-settings-switch:checked::before {
+  transform: translateX(20px);
+}
+.review-settings-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--accent-ink);
+  flex-shrink: 0;
+  max-width: 68%;
+}
+:root[data-theme='dark'] .review-settings-select-wrap,
+.dark .review-settings-select-wrap {
+  color: #8cc256;
+}
+.review-settings-select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 700 16px/1.2 var(--font-ui);
+  text-align: right;
+  text-align-last: right;
+  padding: 10px 22px 10px 6px;
+  margin-right: -19px;
+  min-height: 44px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.review-settings-select-wrap select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+.review-settings-select-wrap select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.review-settings-select-wrap svg {
+  pointer-events: none;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+.review-settings-actions {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--row-divider);
+}
+.review-settings-actions > button {
+  min-height: 44px;
+  padding: 6px 2px;
+  border-top: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.review-settings-subrow {
+  min-height: 44px;
+  padding-inline: 2px;
+}

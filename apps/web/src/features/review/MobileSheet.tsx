@@ -1,23 +1,35 @@
 import { BoardSoundsButton } from '@/shared/board/BoardSoundsButton';
+import { useCoachPreferences } from '@/shared/coach/Coach';
 import {
-  BoardSettingsSection,
-  GameplaySettingsSection,
-} from '@/shared/components/AppSettings';
-import { CoachSettings } from '@/shared/coach/Coach';
-import { LayerOptions } from '@/shared/coach/VisualCoaching';
-import { useEffect, useRef } from 'react';
+  setVisualLayers,
+  useVisualLayers,
+} from '@/shared/coach/VisualCoaching';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import {
-  Compass,
   ArrowUpDown,
-  Moon,
+  ChevronsUpDown,
+  Compass,
   Play,
   Share2,
-  Sun,
   Upload,
   X,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
-import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
+import {
+  REVIEW_STRENGTH_OPTIONS,
+  normalizeReviewStrength,
+  readReviewStrength,
+  subscribeReviewStrength,
+  writeReviewStrength,
+} from '@/shared/lib/reviewStrength';
+import {
+  arrowsModeToLayers,
+  layersToArrowsMode,
+  useReviewPreferences,
+  type ArrowsMode,
+  type EvalBarLocation,
+  type ReviewSide,
+} from './reviewPreferences';
 import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import { SkillsPanel, SkillMarker } from './Skills';
 import './mobile-sheet.css';
@@ -29,8 +41,41 @@ export type MobileSheetProps = ReviewWorkspaceProps & {
   onClose: () => void;
 };
 
+const ARROWS_OPTIONS: readonly { value: ArrowsMode; label: string }[] = [
+  { value: 'both', label: "Coach's Arrows + Best Move" },
+  { value: 'best', label: 'Best Move Only' },
+  { value: 'coach', label: "Coach's Arrows Only" },
+  { value: 'off', label: 'Off' },
+];
+
+const REVIEW_SIDE_OPTIONS: readonly { value: ReviewSide; label: string }[] = [
+  { value: 'both', label: 'Both' },
+  { value: 'w', label: 'White' },
+  { value: 'b', label: 'Black' },
+];
+
+const EVAL_BAR_OPTIONS: readonly { value: EvalBarLocation; label: string }[] = [
+  { value: 'top', label: 'Top' },
+  { value: 'off', label: 'Off' },
+];
+
 export function MobileSheet(p: MobileSheetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { prefs: coachPrefs, change: changeCoach, voice } = useCoachPreferences();
+  const fallbackLayers = useVisualLayers();
+  const activeLayers = p.visuals?.layers ?? fallbackLayers.layers;
+  const arrowsMode = layersToArrowsMode(activeLayers);
+  const {
+    prefs: reviewPrefs,
+    setReviewSide,
+    setEvalBarLocation,
+  } = useReviewPreferences();
+  const strength = useSyncExternalStore(
+    subscribeReviewStrength,
+    readReviewStrength,
+    () => 'quick' as const,
+  );
+
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
@@ -105,10 +150,12 @@ export function MobileSheet(p: MobileSheetProps) {
     });
   };
 
+  const isSettings = p.kind === 'more';
+
   return (
     <dialog
       ref={dialog}
-      className={`mobile-sheet ${p.theme}${p.desktop ? ' desktop-skills' : ''}`}
+      className={`mobile-sheet ${p.theme}${p.desktop ? ' desktop-skills' : ''}${isSettings ? ' mobile-sheet-review-settings' : ''}`}
       aria-labelledby="mobile-sheet-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -118,14 +165,14 @@ export function MobileSheet(p: MobileSheetProps) {
         if (event.target === event.currentTarget) p.onClose();
       }}
     >
-      <div className="mobile-sheet-handle" aria-hidden="true" />
+      {!isSettings && <div className="mobile-sheet-handle" aria-hidden="true" />}
       <div className="mobile-sheet-header">
         <h2 id="mobile-sheet-title">
           {p.kind === 'moves'
             ? 'Moves'
             : p.kind === 'skills'
               ? 'Skills'
-              : 'More'}
+              : 'Settings'}
         </h2>
         <button
           type="button"
@@ -133,7 +180,7 @@ export function MobileSheet(p: MobileSheetProps) {
           aria-label="Close"
           onClick={p.onClose}
         >
-          <X size={20} />
+          <X size={22} strokeWidth={2.75} />
         </button>
       </div>
       {p.kind === 'moves' ? (
@@ -159,50 +206,212 @@ export function MobileSheet(p: MobileSheetProps) {
           <SkillsPanel progress={p.skills} />
         </div>
       ) : (
-        <div className="mobile-sheet-actions">
-          {p.onFlip && p.onExplore && (
-            <button type="button" onClick={p.onExplore}>
-              <Compass size={19} /> Explore position
-            </button>
-          )}
-          {p.onFlip && (
-            <button type="button" onClick={() => act(p.onFlip!)}>
-              <ArrowUpDown size={19} /> Flip board
-            </button>
-          )}
-          <button type="button" onClick={() => act(p.onShare)}>
-            <Share2 size={19} /> Share
-          </button>
-          <button type="button" onClick={() => act(p.onThemeChange)}>
-            {p.theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}{' '}
-            {p.theme === 'dark'
-              ? 'Switch to light theme'
-              : 'Switch to dark theme'}
-          </button>
-          <button type="button" onClick={p.onImport}>
-            <Upload size={19} /> Import game
-          </button>
-          {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} showLabel />}
-          <div className="mobile-sheet-settings">
-            <GameplaySettingsSection />
-            <BoardSettingsSection showPreview />
+        <div className="review-settings-body">
+          <div className="review-settings-list">
+            <label className="review-settings-row">
+              <span className="review-settings-label">Voice</span>
+              <input
+                type="checkbox"
+                role="switch"
+                className="oc-switch review-settings-switch"
+                checked={coachPrefs.voice}
+                onChange={(event) =>
+                  changeCoach({ voice: event.target.checked })
+                }
+              />
+            </label>
+            {coachPrefs.voice && (
+              <small className="review-settings-hint" role="status">
+                {voice
+                  ? `On-device voice · ${voice.name}`
+                  : 'No local English voice available. Text only.'}
+              </small>
+            )}
+            <label className="review-settings-row">
+              <span className="review-settings-label">Skills</span>
+              <input
+                type="checkbox"
+                role="switch"
+                className="oc-switch review-settings-switch"
+                checked={p.skills.enabled}
+                onChange={p.skills.toggle}
+              />
+            </label>
+            <label className="review-settings-row">
+              <span className="review-settings-label">Show Coach Avatar</span>
+              <input
+                type="checkbox"
+                role="switch"
+                className="oc-switch review-settings-switch"
+                checked={coachPrefs.avatar}
+                onChange={(event) =>
+                  changeCoach({ avatar: event.target.checked })
+                }
+              />
+            </label>
+            <label className="review-settings-row">
+              <span className="review-settings-label">Arrows</span>
+              <span className="review-settings-select-wrap">
+                <select
+                  aria-label="Arrows"
+                  value={arrowsMode}
+                  onChange={(event) =>
+                    setVisualLayers(
+                      arrowsModeToLayers(event.target.value as ArrowsMode),
+                    )
+                  }
+                >
+                  {ARROWS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronsUpDown size={15} aria-hidden="true" />
+              </span>
+            </label>
+            <label className="review-settings-row">
+              <span className="review-settings-label">Reviewing as</span>
+              <span className="review-settings-select-wrap">
+                <select
+                  aria-label="Reviewing as"
+                  value={reviewPrefs.reviewSide}
+                  onChange={(event) =>
+                    setReviewSide(event.target.value as ReviewSide)
+                  }
+                >
+                  {REVIEW_SIDE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronsUpDown size={15} aria-hidden="true" />
+              </span>
+            </label>
+            <label className="review-settings-row">
+              <span className="review-settings-label">Eval Bar Location</span>
+              <span className="review-settings-select-wrap">
+                <select
+                  aria-label="Eval Bar Location"
+                  value={reviewPrefs.evalBarLocation}
+                  onChange={(event) =>
+                    setEvalBarLocation(event.target.value as EvalBarLocation)
+                  }
+                >
+                  {EVAL_BAR_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronsUpDown size={15} aria-hidden="true" />
+              </span>
+            </label>
+            <label className="review-settings-row">
+              <span className="review-settings-label">Chess Engine</span>
+              <span className="review-settings-select-wrap">
+                <select aria-label="Chess Engine" value="stockfish-19-lite" onChange={() => {}}>
+                  <option value="stockfish-19-lite">Stockfish</option>
+                </select>
+                <ChevronsUpDown size={15} aria-hidden="true" />
+              </span>
+            </label>
+            <label className="review-settings-row">
+              <span className="review-settings-label">Strength</span>
+              <span className="review-settings-select-wrap">
+                <select
+                  aria-label="Review strength"
+                  value={strength}
+                  disabled={running}
+                  onChange={(event) =>
+                    writeReviewStrength(
+                      normalizeReviewStrength(event.target.value),
+                    )
+                  }
+                >
+                  {REVIEW_STRENGTH_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronsUpDown size={15} aria-hidden="true" />
+              </span>
+            </label>
           </div>
-          <CoachSettings />
-          {p.visuals && <LayerOptions visuals={p.visuals} />}
-          {!running && p.onAnalyze && (
-            <ReviewStrengthSelect className="review-strength" />
-          )}
-          {running && p.onCancel ? (
-            <button type="button" onClick={() => act(p.onCancel!)}>
-              <X size={19} /> Cancel analysis
-            </button>
-          ) : (
-            p.onAnalyze && (
-              <button type="button" onClick={() => act(p.onAnalyze!)}>
-                <Play size={19} /> Analyze game
+
+          <div className="review-settings-actions mobile-sheet-actions">
+            {p.onFlip && p.onExplore && (
+              <button type="button" onClick={p.onExplore}>
+                <Compass size={19} /> Explore position
               </button>
-            )
-          )}
+            )}
+            {p.onFlip && (
+              <button type="button" onClick={() => act(p.onFlip!)}>
+                <ArrowUpDown size={19} /> Flip board
+              </button>
+            )}
+            <button type="button" onClick={() => act(p.onShare)}>
+              <Share2 size={19} /> Share
+            </button>
+            <button type="button" onClick={p.onImport}>
+              <Upload size={19} /> Import game
+            </button>
+            {p.boardSounds && (
+              <BoardSoundsButton sounds={p.boardSounds} showLabel />
+            )}
+            <label className="review-settings-row review-settings-subrow">
+              <span className="review-settings-label">Coach</span>
+              <span className="review-settings-select-wrap">
+                <select
+                  aria-label="Coach"
+                  value={coachPrefs.name}
+                  onChange={(event) =>
+                    changeCoach({
+                      name: event.target.value === 'Pip' ? 'Pip' : 'Leo',
+                    })
+                  }
+                >
+                  <option value="Leo">Leo</option>
+                  <option value="Pip">Pip</option>
+                </select>
+                <ChevronsUpDown size={15} aria-hidden="true" />
+              </span>
+            </label>
+            <label className="review-settings-row review-settings-subrow">
+              <span className="review-settings-label">Tone</span>
+              <span className="review-settings-select-wrap">
+                <select
+                  aria-label="Tone"
+                  value={coachPrefs.tone}
+                  onChange={(event) =>
+                    changeCoach({
+                      tone:
+                        event.target.value === 'Encouraging'
+                          ? 'Encouraging'
+                          : 'Direct',
+                    })
+                  }
+                >
+                  <option value="Direct">Direct</option>
+                  <option value="Encouraging">Encouraging</option>
+                </select>
+                <ChevronsUpDown size={15} aria-hidden="true" />
+              </span>
+            </label>
+            {running && p.onCancel ? (
+              <button type="button" onClick={() => act(p.onCancel!)}>
+                <X size={19} /> Cancel analysis
+              </button>
+            ) : (
+              p.onAnalyze && (
+                <button type="button" onClick={() => act(p.onAnalyze!)}>
+                  <Play size={19} /> Analyze game
+                </button>
+              )
+            )}
+          </div>
         </div>
       )}
     </dialog>

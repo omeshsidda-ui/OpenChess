@@ -3,21 +3,26 @@
 }
 .ms-row {
   display: grid;
-  grid-template-columns: 36% 26% 12% 26%;
+  grid-template-columns: 34% 26% 14% 26%;
   align-items: center;
-  min-height: 40px;
+  min-height: 42px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .ms-row > :first-child {
   text-align: left;
+  font-size: 14px;
+  font-weight: 720;
 }
 .ms-row > :last-child {
   grid-column: 4;
 }
 .ms-row b {
   font-size: 19px;
-  font-weight: 950;
+  font-weight: 900;
+}
+.ms-players {
+  padding-top: 2px;
 }
 .ms-players strong {
   display: block;
@@ -25,45 +30,77 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
-  font-weight: 830;
-  margin: 0 -5px 6px;
+  font-weight: 780;
+  margin: 0 -4px 8px;
 }
 .ms-avatar {
-  width: min(100%, 72px);
+  width: min(100%, 74px);
   aspect-ratio: 1;
   margin: auto;
   display: grid;
   place-items: center;
-  background: linear-gradient(#e9e8e5, #cecdc9);
+  background: linear-gradient(#e4e3e0, #d3d2ce);
   border-radius: 9px;
-  border: 3px solid #faf9f5;
+  border: 3px solid #181715;
+}
+:root:not([data-theme='dark']) .ms-avatar:not(.ahead),
+.light .ms-avatar:not(.ahead) {
+  border-color: #d6d4cf;
 }
 .ms-avatar.ahead {
-  border-color: #90be57;
+  border-color: #81b64c;
 }
 .ms-avatar .piece {
-  width: 98%;
+  width: 92%;
   height: auto;
   z-index: auto;
 }
 .ms-accuracy {
   padding: 14px 0 16px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 10px;
+  border-bottom: 1px solid var(--row-divider);
+  margin-bottom: 4px;
 }
 .ms-accuracy b {
-  padding: 9px 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f1e1c;
+  font-size: 20px;
+  font-weight: 900;
+  box-shadow: 0 1px 3px #0002;
+}
+:root:not([data-theme='dark']) .ms-accuracy b,
+.light .ms-accuracy b {
   border: 1px solid var(--line);
-  border-radius: 7px;
-  background: white;
-  color: #201f1d;
-  font-size: 21px;
-  box-shadow: 0 1px 3px #0001;
 }
 .ms-accuracy b:last-child {
   border-color: transparent;
-  background: #383735;
-  color: white;
+  background: #31302d;
+  color: #ffffff;
+}
+.mobile-summary .ms-skills-row {
+  display: grid;
+  grid-template-columns: 34% 26% 14% 26%;
+  width: 100%;
+  min-height: 52px;
+  margin: 0 0 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--row-divider);
+  border-radius: 0;
+  text-align: center;
+  gap: 0;
+}
+.mobile-summary .ms-skills-row b {
+  color: #5c9ce6;
+  font-size: 18px;
+  font-weight: 850;
+}
+.mobile-summary .ms-skills-row i {
+  background: #4a8fe7;
+  color: #ffffff;
+  width: 24px;
+  height: 24px;
 }
 .oc-comparison .brilliant {
   --grade: var(--grade-brilliant);

@@ -109,6 +109,26 @@ fs.mkdirSync(out, { recursive: true });
           .getByText(/4\.Qxf7# ended the game in checkmate/)
           .waitFor();
         await noOverflow('summary');
+        await page.locator('.ms-skills-row').waitFor();
+        await button('More options').click();
+        await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
+        await page.getByRole('switch', { name: 'Voice', exact: true }).waitFor();
+        await page.getByRole('switch', { name: 'Skills', exact: true }).waitFor();
+        await page
+          .getByRole('switch', { name: 'Show Coach Avatar', exact: true })
+          .waitFor();
+        await page.getByRole('combobox', { name: 'Arrows', exact: true }).waitFor();
+        await page
+          .getByRole('combobox', { name: 'Reviewing as', exact: true })
+          .waitFor();
+        await page
+          .getByRole('combobox', { name: 'Eval Bar Location', exact: true })
+          .waitFor();
+        await page
+          .getByRole('combobox', { name: 'Chess Engine', exact: true })
+          .waitFor();
+        await page.getByLabel('Review strength').waitFor();
+        await page.goBack();
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-summary.png`,
           fullPage: true,
