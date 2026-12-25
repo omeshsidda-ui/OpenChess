@@ -823,7 +823,7 @@ async function playOnlineMobile(browser, base) {
         { timeout: 10000 },
       );
       await checkFixed('after moves');
-      await page.locator('.online-material-adv', { hasText: '+1' }).waitFor();
+      await page.locator('.captured-adv', { hasText: '+1' }).waitFor();
       await page.getByText('Opponent offered a draw').waitFor();
       await checkFixed('incoming draw offer');
 
@@ -845,7 +845,7 @@ async function playOnlineMobile(browser, base) {
       // Step Back -> captured piece updates (+2 at ply 5), board locked, 0 px shift
       await button('Back one move').tap();
       await page.locator('.mobile-online-live-pill').waitFor();
-      await page.locator('.online-material-adv', { hasText: '+2' }).waitFor();
+      await page.locator('.captured-adv', { hasText: '+2' }).waitFor();
       await checkFixed('stepped back');
       if (viewport.width === 390) {
         await page.waitForTimeout(260);
@@ -855,17 +855,17 @@ async function playOnlineMobile(browser, base) {
       const lockedSq = page.locator('.guided-board .square[aria-disabled="true"]').first();
       await lockedSq.waitFor();
       await button('Forward one move').tap();
-      await page.locator('.online-material-adv', { hasText: '+1' }).waitFor();
+      await page.locator('.captured-adv', { hasText: '+1' }).waitFor();
       assert.equal(await page.locator('.mobile-online-live-pill').count(), 0);
       await checkFixed('stepped forward to live');
 
       // Tap move strip chip (ply 2 = d5) -> material resets to 0 -> Return to live pill
       await page.locator('.mobile-play-live .guided-strip button').nth(1).tap();
       await page.locator('.mobile-online-live-pill').waitFor();
-      assert.equal(await page.locator('.online-material-adv').count(), 0);
+      assert.equal(await page.locator('.captured-adv').count(), 0);
       await checkFixed('jumped to ply 2');
       await page.locator('.mobile-online-live-pill').tap();
-      await page.locator('.online-material-adv', { hasText: '+1' }).waitFor();
+      await page.locator('.captured-adv', { hasText: '+1' }).waitFor();
       await checkFixed('returned to live');
 
       // Open Options popover -> verify all items & >= 44px touch targets -> Flip Board -> unflip

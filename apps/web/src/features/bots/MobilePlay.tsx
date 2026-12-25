@@ -1,21 +1,34 @@
 import type { ImportedGame } from '@/shared/data';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Chess } from 'chess.js';
 import {
   ArrowLeft,
-  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
   Flag,
   Lightbulb,
-  Settings,
+  Menu,
+  Plus,
+  Search,
+  Star,
   Undo2,
-  X,
 } from 'lucide-react';
-import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import wordmark from '@/shared/assets/openchess-wordmark.webp';
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
+import { computeCapturedPieces } from '@/shared/board/capturedPieces';
+import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
+import { EndGameKingBadges } from '@/shared/board/EndGameKingBadges';
+import { renderSanWithFigurine } from '@/shared/board/renderSanFigurine';
+import {
+  resolveDisplayedPosition,
+  useLiveMoveBrowser,
+} from '@/shared/board/useLiveMoveBrowser';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import { START_FEN } from '@/shared/board/playGameShared';
 import { BotAvatar } from './avatars/BotAvatar';
-import { Piece } from '@/shared/board/Piece';
+import { BotOptionsPopover } from './BotOptionsPopover';
 import {
   BotClock,
   usePlayBoardInteraction,
@@ -44,16 +57,23 @@ export function MobilePlayLive({
   onNew: () => void;
   onFinishedHistory: (entry: ImportedGame) => void;
 }) {
-  const entry = botGame.savedGame;
   const stripRef = useRef<HTMLDivElement>(null);
-  const modalRef = useRef<HTMLDialogElement>(null);
+  const optionsTriggerRef = useRef<HTMLButtonElement>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [confirmResign, setConfirmResign] = useState(false);
-  const [modalDismissed, setModalDismissed] = useState(false);
+  const [confirmRestart, setConfirmRestart] = useState(false);
+
+  const browser = useLiveMoveBrowser({
+    movesLength: botGame.moves.length,
+    resetKey: botGame.matchId,
+  });
 
   useEffect(() => {
-    if (botGame.status !== 'gameover') setModalDismissed(false);
-    if (botGame.status !== 'playing') setConfirmResign(false);
+    if (botGame.status !== 'playing') {
+      setConfirmResign(false);
+      setConfirmRestart(false);
+    }
   }, [botGame.status]);
 
   const premove = usePremovePreference();
@@ -76,30 +96,57 @@ export function MobilePlayLive({
 
   useEffect(() => {
     const strip = stripRef.current;
-    const latest = strip?.querySelector<HTMLElement>('.active');
-    if (!strip || !latest) return;
+    const active = strip?.querySelector<HTMLElement>('.active');
+    if (!strip || !active) return;
     strip.scrollTo({
-      left: latest.offsetLeft - (strip.clientWidth - latest.clientWidth) / 2,
+      left: active.offsetLeft - (strip.clientWidth - active.clientWidth) / 2,
       behavior: getScrollBehavior(),
     });
-  }, [botGame.moves.length]);
+  }, [botGame.moves.length, browser.displayedPly]);
 
   useEffect(() => {
-    const dialog = modalRef.current;
-    if (!dialog) return;
-    if (botGame.status === 'gameover' && botGame.outcome && !modalDismissed) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [botGame.status, botGame.outcome, modalDismissed]);
+    if (optionsOpen || settingsOpen || confirmResign || confirmRestart) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+          target.closest('[role="menu"], dialog[open]'))
+      ) {
+        return;
+      }
+      if (event.key === 'ArrowLeft' && browser.canGoBack) {
+        event.preventDefault();
+        browser.goBack();
+      } else if (event.key === 'ArrowRight' && browser.canGoForward) {
+        event.preventDefault();
+        browser.goForward();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [browser, confirmRestart, confirmResign, optionsOpen, settingsOpen]);
 
   const botColor: 'w' | 'b' = botGame.playerColor === 'w' ? 'b' : 'w';
-  const topIsPlayer = botGame.flipped
-    ? botGame.playerColor === 'w'
-    : botGame.playerColor === 'b';
-  const topColor: 'w' | 'b' = botGame.flipped ? 'w' : 'b';
-  const bottomColor: 'w' | 'b' = botGame.flipped ? 'b' : 'w';
+  const isGameOver = botGame.status === 'gameover';
+  const showEndBadges = isGameOver && browser.isLive && Boolean(botGame.outcome);
+
+  const historicalPos = useMemo(
+    () => resolveDisplayedPosition(botGame.moves, START_FEN, browser.displayedPly),
+    [botGame.moves, browser.displayedPly],
+  );
+
+  const displayedFen = browser.isLive ? botGame.fen : historicalPos.fen;
+
+  const historicalChess = useMemo(() => {
+    try {
+      return new Chess(historicalPos.fen);
+    } catch {
+      return new Chess();
+    }
+  }, [historicalPos.fen]);
 
   const lastMove = botGame.moves.at(-1);
   const lastParentFen =
@@ -109,71 +156,114 @@ export function MobilePlayLive({
         ? START_FEN
         : undefined;
 
-  const renderPlayerContent = (isPlayer: boolean, color: 'w' | 'b') => (
-    <>
-      <span
-        className={`mobile-play-avatar${isPlayer ? '' : ` is-bot side-${color}`}`}
-        aria-hidden="true"
-      >
-        {isPlayer ? (
-          <Piece color={color} type="p" />
-        ) : (
-          <BotAvatar botId={botGame.activeBot.id} />
-        )}
-      </span>
-      <span className="mobile-play-name">
-        <strong>
-          {isPlayer
-            ? 'You'
-            : `${botGame.activeBot.name} (${botGame.activeBot.elo})`}
-        </strong>
-        {!isPlayer && botGame.botThinking && <small>Thinking…</small>}
-        {isPlayer && botGame.hint && (
-          <small>Hint: {botGame.hint.san}</small>
-        )}
-      </span>
-      {botGame.clocks && (
-        <BotClock
-          ms={botGame.clocks[color]}
-          active={botGame.status === 'playing' && botGame.turn === color}
-        />
-      )}
-    </>
+  const capturedSummary = useMemo(
+    () => computeCapturedPieces(START_FEN, displayedFen),
+    [displayedFen],
   );
+
+  const capturesFor = (color: 'w' | 'b') =>
+    color === 'w'
+      ? {
+          groups: capturedSummary.byWhite,
+          advantage: capturedSummary.whiteAdvantage,
+          pieceColor: 'b' as const,
+        }
+      : {
+          groups: capturedSummary.byBlack,
+          advantage: capturedSummary.blackAdvantage,
+          pieceColor: 'w' as const,
+        };
+
+  const botCaptures = capturesFor(botColor);
+  const playerCaptures = capturesFor(botGame.playerColor);
+
+  const bubbleMessage =
+    isGameOver && botGame.outcome
+      ? botGame.outcome.message
+      : botGame.botThinking
+        ? `${botGame.activeBot.name} is thinking…`
+        : botGame.hint
+          ? `Hint: ${botGame.hint.san}`
+          : botGame.moves.length === 0
+            ? botGame.activeBot.greeting
+            : botGame.turn === botGame.playerColor
+              ? 'Your move'
+              : `${botGame.activeBot.name} to move`;
+
+  const handleRestartRequest = () => {
+    if (botGame.moves.length >= 2) {
+      setConfirmRestart(true);
+    } else {
+      board.clearPremoves();
+      botGame.rematch();
+    }
+  };
 
   return (
     <div
-      className={`guided mobile-play-live ${theme}`}
+      className={`guided mobile-play-live mobile-bot-screen ${theme}`}
       data-flipped={botGame.flipped}
     >
       <header className="guided-header">
-        <button aria-label="Back" onClick={onBack}>
-          <ArrowLeft size={20} />
+        <button type="button" aria-label="Go back" onClick={onBack}>
+          <ArrowLeft size={22} />
         </button>
-        <strong>Play Bots</strong>
-        <BoardSoundsButton sounds={boardSounds} />
-        <button
-          type="button"
-          aria-label="Settings"
-          onClick={() => setSettingsOpen(true)}
-        >
-          <Settings size={18} aria-hidden="true" />
-        </button>
+        <div className="bot-live-brand">
+          <img
+            className="bot-live-wordmark"
+            src={wordmark}
+            width={126}
+            height={38}
+            alt="OpenChess"
+          />
+          <span className="sr-only">Play Bots</span>
+        </div>
+        <div className="bot-live-header-tools">
+          {isGameOver && botGame.savedGame && (
+            <button
+              type="button"
+              aria-label="Review Game"
+              onClick={botGame.reviewFinishedGame}
+            >
+              <Search size={20} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </header>
 
-      <div className="guided-eval">
-        <span className="mobile-play-meta">
-          {botGame.activeMode === 'friendly' ? 'Friendly' : 'Challenge'} ·{' '}
-          {botGame.activeTimeControl.label}
-        </span>
-      </div>
-
-      <section className="guided-coach" aria-label="Players and clocks">
-        <div className="mobile-play-player-row">
-          {renderPlayerContent(topIsPlayer, topColor)}
+      <section className="bot-live-stage" aria-label="Opponent">
+        <div className="bot-live-avatar" aria-hidden="true">
+          <BotAvatar botId={botGame.activeBot.id} />
         </div>
-        <div className="mobile-play-player-row">
-          {renderPlayerContent(!topIsPlayer, bottomColor)}
+        <div className="bot-live-right">
+          <div className="bot-live-bubble">
+            <div className="bot-live-bubble-head">
+              <span className="bot-live-bubble-name">
+                <strong>{botGame.activeBot.name}</strong>
+                <small>({botGame.activeBot.elo})</small>
+              </span>
+              {botGame.clocks && (
+                <BotClock
+                  ms={botGame.clocks[botColor]}
+                  active={botGame.status === 'playing' && botGame.turn === botColor}
+                />
+              )}
+            </div>
+            <p role="status" aria-live="polite">
+              {bubbleMessage}
+            </p>
+            {isGameOver && botGame.saveError && (
+              <small className="bot-live-save-error">
+                Could not save this game to history.
+              </small>
+            )}
+          </div>
+          <CapturedPiecesRow
+            className="bot-live-captures"
+            groups={botCaptures.groups}
+            advantage={botCaptures.advantage}
+            pieceColor={botCaptures.pieceColor}
+          />
         </div>
       </section>
 
@@ -181,75 +271,171 @@ export function MobilePlayLive({
         flipped={botGame.flipped}
         showRanks
         className="guided-board"
-        chess={board.chess}
-        move={lastMove?.uci ?? null}
-        parentFen={lastParentFen}
+        chess={browser.isLive ? board.chess : historicalChess}
+        move={
+          browser.isLive
+            ? lastMove?.uci ?? null
+            : historicalPos.move?.uci ?? null
+        }
+        parentFen={browser.isLive ? lastParentFen : historicalPos.parentFen}
         badge={null}
-        arrow={botGame.hint?.uci}
+        arrow={browser.isLive ? botGame.hint?.uci : undefined}
         locked={
+          !browser.isLive ||
           botGame.status !== 'playing' ||
           Boolean(board.promotion) ||
           (!board.premoveActive && botGame.turn !== botGame.playerColor)
         }
-        displayFen={board.displayFen}
+        displayFen={browser.isLive ? board.displayFen : undefined}
         draggableColor={board.draggableColor}
-        premoveSquares={board.premoveSquares}
+        premoveSquares={browser.isLive ? board.premoveSquares : undefined}
         onCancelPremove={
-          board.premoveQueue.length > 0 ? board.clearPremoves : undefined
+          browser.isLive && board.premoveQueue.length > 0
+            ? board.clearPremoves
+            : undefined
         }
-        selected={board.selected}
-        destinations={board.destinations}
-        onSquare={board.clickSquare}
-        onDrop={board.attemptMove}
+        selected={browser.isLive ? board.selected : null}
+        destinations={browser.isLive ? board.destinations : []}
+        onSquare={browser.isLive ? board.clickSquare : () => {}}
+        onDrop={browser.isLive ? board.attemptMove : () => false}
       />
 
-      {botGame.moves.length ? (
-        <div className="guided-scrubber">
-          <div className="guided-strip" ref={stripRef} aria-label="Moves">
-            {botGame.moves.map((m, i) => (
-              <button
-                key={m.id}
-                type="button"
-                className={i === botGame.moves.length - 1 ? 'active' : undefined}
-                tabIndex={-1}
-              >
-                {m.ply % 2 === 1 && <small>{Math.ceil(m.ply / 2)}.</small>}
-                <span>{m.san}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="guided-context">
-          {botColor === 'w'
-            ? `${botGame.activeBot.name} is thinking…`
-            : 'Your move'}
-        </div>
+      {showEndBadges && botGame.outcome && (
+        <EndGameKingBadges
+          className="bot-live-end-badges"
+          fen={displayedFen}
+          flipped={botGame.flipped}
+          winner={botGame.outcome.winner}
+          reason={botGame.outcome.reason}
+        />
       )}
 
-      <div className="guided-controls">
-        {botGame.status === 'gameover' && modalDismissed ? (
+      <section className="bot-live-lower" aria-label="Your status and moves">
+        <div className="bot-live-player-strip">
+          <strong className="bot-live-you">You</strong>
+          <CapturedPiecesRow
+            groups={playerCaptures.groups}
+            advantage={playerCaptures.advantage}
+            pieceColor={playerCaptures.pieceColor}
+          />
+          {botGame.clocks ? (
+            <BotClock
+              ms={botGame.clocks[botGame.playerColor]}
+              active={
+                botGame.status === 'playing' &&
+                botGame.turn === botGame.playerColor
+              }
+            />
+          ) : botGame.moves.length > 0 ? (
+            <span className="bot-live-mode-tag">
+              {botGame.activeMode === 'friendly' ? 'Friendly' : 'Challenge'}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="bot-live-strip-slot">
+          {botGame.moves.length > 0 ? (
+            <div className="guided-scrubber bot-live-scrubber">
+              <div className="guided-strip" ref={stripRef} aria-label="Moves">
+                {botGame.moves.map((m) => {
+                  const active = m.ply === browser.displayedPly;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={active ? 'active' : undefined}
+                      aria-current={active ? 'step' : undefined}
+                      onClick={() => browser.jumpTo(m.ply)}
+                    >
+                      {m.ply % 2 === 1 && <small>{Math.ceil(m.ply / 2)}.</small>}
+                      {renderSanWithFigurine(m.san, theme)}
+                    </button>
+                  );
+                })}
+              </div>
+              {!browser.isLive && botGame.status === 'playing' && (
+                <button
+                  type="button"
+                  className="live-return-pill"
+                  onClick={browser.jumpToLive}
+                >
+                  Live
+                </button>
+              )}
+            </div>
+          ) : (
+            <span className="bot-live-empty-strip">
+              {botGame.activeMode === 'friendly' ? 'Friendly' : 'Challenge'} ·{' '}
+              {botGame.activeTimeControl.label}
+            </span>
+          )}
+        </div>
+      </section>
+
+      <div
+        className="guided-controls bot-live-bar"
+        data-mode={isGameOver ? 'gameover' : 'live'}
+      >
+        <button
+          ref={optionsTriggerRef}
+          type="button"
+          className={`guided-tool${optionsOpen ? ' is-open' : ''}`}
+          aria-haspopup="menu"
+          aria-expanded={optionsOpen}
+          onClick={() => setOptionsOpen((open) => !open)}
+        >
+          <Menu size={21} aria-hidden="true" />
+          <span>Options</span>
+        </button>
+
+        {isGameOver ? (
           <>
             <button
               type="button"
-              className="guided-secondary"
-              onClick={() => setModalDismissed(false)}
+              className="guided-tool"
+              onClick={onNew}
             >
-              Result
+              <Plus size={22} aria-hidden="true" />
+              <span>New</span>
             </button>
             <button
               type="button"
-              className="guided-secondary"
-              onClick={botGame.rematch}
+              className="live-review-pill"
+              aria-label={botGame.savedGame ? 'Review Game' : 'Rematch'}
+              onClick={
+                botGame.savedGame ? botGame.reviewFinishedGame : botGame.rematch
+              }
             >
-              Rematch
+              <span className="live-review-star" aria-hidden="true">
+                <Star size={16} fill="currentColor" strokeWidth={2} />
+              </span>
+              <span className="sr-only">
+                {botGame.savedGame ? 'Review Game' : 'Rematch'}
+              </span>
             </button>
             <button
               type="button"
-              className="guided-primary"
-              onClick={botGame.reviewFinishedGame}
+              className="guided-tool"
+              aria-label="Back one move"
+              disabled={!browser.canGoBack}
+              onClick={browser.goBack}
             >
-              Review Game
+              <ChevronLeft size={22} aria-hidden="true" />
+              <span>Back</span>
+            </button>
+            <button
+              type="button"
+              className={`guided-tool${browser.hasUnseenLiveMove ? ' has-unseen' : ''}`}
+              disabled={!browser.canGoForward}
+              aria-label={
+                browser.hasUnseenLiveMove
+                  ? 'Forward one move, new move available'
+                  : 'Forward one move'
+              }
+              onClick={browser.goForward}
+            >
+              <ChevronRight size={22} aria-hidden="true" />
+              <span>Forward</span>
             </button>
           </>
         ) : (
@@ -257,10 +443,11 @@ export function MobilePlayLive({
             <button
               type="button"
               className="guided-tool"
-              onClick={botGame.flipBoard}
+              disabled={botGame.status !== 'playing'}
+              onClick={() => setConfirmResign(true)}
             >
-              <ArrowUpDown size={20} aria-hidden="true" />
-              <span>Flip</span>
+              <Flag size={20} aria-hidden="true" />
+              <span>Resign</span>
             </button>
             <button
               type="button"
@@ -281,20 +468,23 @@ export function MobilePlayLive({
               }}
             >
               <Undo2 size={20} aria-hidden="true" />
-              <span>Takeback</span>
-            </button>
-            <button
-              type="button"
-              className="guided-tool danger"
-              disabled={botGame.status !== 'playing'}
-              onClick={() => setConfirmResign(true)}
-            >
-              <Flag size={20} aria-hidden="true" />
-              <span>Resign</span>
+              <span>Undo</span>
             </button>
           </>
         )}
       </div>
+
+      <BotOptionsPopover
+        open={optionsOpen}
+        botGame={botGame}
+        boardSounds={boardSounds}
+        triggerRef={optionsTriggerRef}
+        onClose={() => setOptionsOpen(false)}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onRequestRestart={handleRestartRequest}
+        onChangeBot={onNew}
+        onFinishedHistory={onFinishedHistory}
+      />
 
       <PromotionOverlay
         promotion={board.promotion}
@@ -324,71 +514,19 @@ export function MobilePlayLive({
         onCancel={() => setConfirmResign(false)}
       />
 
-      <dialog
-        ref={modalRef}
-        className="mobile-play-modal"
-        aria-labelledby="mobile-play-gameover-title"
-        onCancel={(event) => {
-          event.preventDefault();
-          setModalDismissed(true);
+      <ConfirmActionDialog
+        open={confirmRestart && botGame.status === 'playing'}
+        title="Restart game?"
+        message={`Start a fresh match against ${botGame.activeBot.name}?`}
+        confirmLabel="Restart"
+        danger
+        onConfirm={() => {
+          setConfirmRestart(false);
+          board.clearPremoves();
+          botGame.rematch();
         }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) setModalDismissed(true);
-        }}
-      >
-        {botGame.outcome && (
-          <div className="mobile-play-modal-body">
-            <button
-              type="button"
-              className="play-online-modal-close"
-              aria-label="Close game result"
-              onClick={() => setModalDismissed(true)}
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-            <div className="play-outcome-top">
-              <strong>{botGame.outcome.termination}</strong>
-              <span className="play-outcome-result">
-                {botGame.outcome.result}
-              </span>
-            </div>
-            <h2 id="mobile-play-gameover-title">{botGame.outcome.message}</h2>
-            <p>
-              {botGame.activeBot.name} ({botGame.activeBot.elo}) ·{' '}
-              {Math.ceil(botGame.moves.length / 2)}{' '}
-              {Math.ceil(botGame.moves.length / 2) === 1 ? 'move' : 'moves'}
-            </p>
-            <div className="mobile-play-modal-actions">
-              <button
-                type="button"
-                className="review-game"
-                onClick={botGame.reviewFinishedGame}
-              >
-                Review Game
-              </button>
-              {botGame.saveError && (
-                <p role="status">Could not save this game to history.</p>
-              )}
-              {entry && (
-                <button type="button" className="mobile-play-history" onClick={() => onFinishedHistory(entry)}>
-                  View in Games
-                </button>
-              )}
-              <div className="mobile-play-modal-secondary">
-                <button type="button" onClick={botGame.rematch}>
-                  Rematch
-                </button>
-                <button
-                  type="button"
-                  onClick={onNew}
-                >
-                  Change Bot
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </dialog>
+        onCancel={() => setConfirmRestart(false)}
+      />
     </div>
   );
 }

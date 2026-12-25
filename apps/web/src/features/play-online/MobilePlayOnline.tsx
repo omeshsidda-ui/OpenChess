@@ -11,14 +11,12 @@ import {
   Copy,
   Crown,
   ExternalLink,
-  Flag,
   List,
   Search,
   Star,
   X,
 } from 'lucide-react';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
-import { parseFenPlacement } from '@/shared/board/premove';
 import type {
   LichessColorPreference,
   LichessSeekPoolPreset,
@@ -27,18 +25,20 @@ import { formatClockMs } from '@/features/bots/useBotGame';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { computeCapturedPieces } from '@/shared/board/capturedPieces';
+import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
+import { EndGameKingBadges } from '@/shared/board/EndGameKingBadges';
+import { renderSanWithFigurine } from '@/shared/board/renderSanFigurine';
+import {
+  resolveDisplayedPosition,
+  useLiveMoveBrowser,
+} from '@/shared/board/useLiveMoveBrowser';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
 import { BotClock } from '@/shared/board/playBoardShared';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
-import { OnlineCapturedRow } from './OnlineCapturedRow';
 import { OnlineOptionsPopover } from './OnlineOptionsPopover';
-import {
-  resolveDisplayedPosition,
-  useLiveMoveBrowser,
-} from './useLiveMoveBrowser';
 import {
   CLASSICAL_POOLS,
   FEATURED_POOLS,
@@ -404,44 +404,6 @@ function MiniFinalBoard({
   );
 }
 
-function findKingSquare(fen: string, color: 'w' | 'b'): string | null {
-  try {
-    const { pieces } = parseFenPlacement(fen);
-    for (const [sq, piece] of Object.entries(pieces)) {
-      if (piece?.color === color && piece.type === 'k') return sq;
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-function squareBadgePosition(square: string, flipped: boolean): React.CSSProperties {
-  const file = square.charCodeAt(0) - 97;
-  const rank = Number(square[1]);
-  const col = flipped ? 7 - file : file;
-  const row = flipped ? rank - 1 : 8 - rank;
-  return {
-    left: `${(col + 1) * 12.5}%`,
-    top: `${row * 12.5}%`,
-  };
-}
-
-function renderSanWithFigurine(san: string, theme: 'dark' | 'light') {
-  if (/^[KQRBN]/.test(san)) {
-    return (
-      <span className="guided-san">
-        <span className="guided-figurine">
-          {san[0]}
-          <Piece type={san[0]} color={theme === 'dark' ? 'w' : 'b'} />
-        </span>
-        {san.slice(1)}
-      </span>
-    );
-  }
-  return san;
-}
-
 export function MobilePlayOnlineLive({
   account,
   game,
@@ -626,8 +588,6 @@ export function MobilePlayOnlineLive({
 
   const isGameOver = vm.inMatch && game.status === 'gameover';
   const showEndBadges = isGameOver && browser.isLive && Boolean(game.outcome);
-  const whiteKingSq = showEndBadges ? findKingSquare(displayedFen, 'w') : null;
-  const blackKingSq = showEndBadges ? findKingSquare(displayedFen, 'b') : null;
 
   return (
     <div
@@ -748,7 +708,7 @@ export function MobilePlayOnlineLive({
                   </small>
                 )}
               </span>
-              <OnlineCapturedRow
+              <CapturedPiecesRow
                 groups={vm.inMatch ? topCaptures.groups : []}
                 advantage={vm.inMatch ? topCaptures.advantage : 0}
                 pieceColor={topCaptures.pieceColor}
@@ -824,44 +784,13 @@ export function MobilePlayOnlineLive({
       />
 
       {showEndBadges && game.outcome && (
-        <div className="mobile-online-end-badges" aria-hidden="true">
-          {(['w', 'b'] as const).map((side) => {
-            const sq = side === 'w' ? whiteKingSq : blackKingSq;
-            if (!sq || !game.outcome) return null;
-            if (game.outcome.reason === 'aborted' || game.outcome.reason === 'noStart') {
-              return null;
-            }
-            const winner = game.outcome.winner;
-            const kind =
-              winner === null ? 'draw' : winner === side ? 'winner' : 'loser';
-            const loserSymbol =
-              game.outcome.reason === 'mate' ? (
-                '#'
-              ) : game.outcome.reason === 'outoftime' || game.outcome.reason === 'timeout' ? (
-                <Clock size={12} strokeWidth={2.6} />
-              ) : (
-                <Flag size={11} strokeWidth={2.6} fill="currentColor" />
-              );
-            return (
-              <span
-                key={side}
-                className={`mobile-online-king-badge is-${kind}`}
-                data-edge={
-                  (vm.flipped ? sq[0] === 'a' : sq[0] === 'h') || undefined
-                }
-                style={squareBadgePosition(sq, vm.flipped)}
-              >
-                {kind === 'winner' ? (
-                  <Crown size={12} strokeWidth={2.6} fill="currentColor" />
-                ) : kind === 'loser' ? (
-                  loserSymbol
-                ) : (
-                  '½'
-                )}
-              </span>
-            );
-          })}
-        </div>
+        <EndGameKingBadges
+          className="mobile-online-end-badges"
+          fen={displayedFen}
+          flipped={vm.flipped}
+          winner={game.outcome.winner}
+          reason={game.outcome.reason}
+        />
       )}
 
       {!vm.inMatch && (
@@ -1006,7 +935,7 @@ export function MobilePlayOnlineLive({
                 </small>
               )}
             </span>
-            <OnlineCapturedRow
+            <CapturedPiecesRow
               groups={vm.inMatch ? bottomCaptures.groups : []}
               advantage={vm.inMatch ? bottomCaptures.advantage : 0}
               pieceColor={bottomCaptures.pieceColor}

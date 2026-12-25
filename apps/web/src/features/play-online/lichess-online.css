@@ -2176,51 +2176,6 @@ button.play-online-secondary-btn {
   color: var(--board-arrow);
 }
 
-.online-captured-row {
-  min-height: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow: hidden;
-  min-width: 0;
-}
-
-.online-captured-group {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-}
-
-.online-captured-group .piece {
-  width: 18px;
-  height: 18px;
-  filter: none;
-}
-
-.online-captured-group .piece + .piece {
-  margin-left: -7px;
-}
-
-.online-captured-row[data-piece-color='w'] .piece {
-  filter: drop-shadow(0 0 0.8px rgba(0, 0, 0, 0.5));
-}
-
-:root[data-theme='dark'] .online-captured-row[data-piece-color='b'] .piece {
-  filter: brightness(1.38) contrast(1.05) drop-shadow(0 0 0.9px rgba(255, 255, 255, 0.85));
-}
-
-:root[data-theme='dark'] .online-captured-row[data-piece-color='w'] .piece {
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
-}
-
-.online-material-adv {
-  flex: none;
-  font: 700 12.5px/1 var(--font-ui);
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 .mobile-play-live.mobile-play-online .bot-clock,
 .mobile-play-live.mobile-play-online .mobile-play-preview-clock {
   margin-left: auto;
@@ -2279,43 +2234,6 @@ button.play-online-secondary-btn {
 .mobile-online-end-badges {
   grid-row: 4;
   grid-column: 1;
-  align-self: start;
-  justify-self: center;
-  width: var(--side);
-  height: var(--side);
-  position: relative;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.mobile-online-king-badge {
-  position: absolute;
-  width: 23px;
-  height: 23px;
-  border-radius: 50%;
-  transform: translate(-72%, -18%);
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-  font: 900 12px/1 var(--font-ui);
-  border: 2px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
-}
-
-.mobile-online-king-badge[data-edge='true'] {
-  transform: translate(-106%, -10%);
-}
-
-.mobile-online-king-badge.is-winner {
-  background: #76ad47;
-}
-
-.mobile-online-king-badge.is-loser {
-  background: #d9463e;
-}
-
-.mobile-online-king-badge.is-draw {
-  background: #6c6a65;
 }
 
 .mobile-online-board-overlay {
@@ -2393,72 +2311,6 @@ button.play-online-secondary-btn {
   color: var(--on-action);
   font-size: 12px;
   font-weight: 850;
-}
-
-.mobile-online-options-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 0 0 calc(clamp(60px, 8.2svh, 72px) + env(safe-area-inset-bottom) + 8px) max(10px, env(safe-area-inset-left));
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.mobile-online-options-popover {
-  width: min(244px, calc(100vw - 20px));
-  display: grid;
-  border-radius: 14px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3);
-}
-
-:root[data-theme='dark'] .mobile-online-options-popover {
-  background: rgba(52, 49, 46, 0.88);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
-}
-
-.guided .mobile-online-options-popover :is(button, a) {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font: 600 15px/1.2 var(--font-ui);
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1px solid var(--row-divider);
-}
-
-.guided .mobile-online-options-popover :is(button, a):last-child {
-  border-bottom: 0;
-}
-
-.guided .mobile-online-options-popover :is(button, a):hover:not(:disabled),
-.guided .mobile-online-options-popover :is(button, a):focus-visible {
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-
-.guided .mobile-online-options-popover button:disabled {
-  opacity: 0.42;
-}
-
-.guided .mobile-online-options-popover button.is-danger {
-  color: #b54629;
-}
-
-:root[data-theme='dark'] .guided .mobile-online-options-popover button.is-danger {
-  color: #ff6b61;
 }
 
 .guided .mobile-online-live-pill {

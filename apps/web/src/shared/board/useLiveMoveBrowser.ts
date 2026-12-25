@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { MoveLogEntry } from '@/shared/board/playGameShared';
+import type { MoveLogEntry } from './playGameShared';
 
 export interface MoveBrowserCursor {
   pinnedPly: number | null;

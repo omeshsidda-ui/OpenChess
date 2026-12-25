@@ -7,7 +7,7 @@ import {
   stepMoveBrowserBack,
   stepMoveBrowserForward,
 } from './useLiveMoveBrowser';
-import { START_FEN } from '@/shared/board/playGameShared';
+import { START_FEN } from './playGameShared';
 
 describe('useLiveMoveBrowser pure helpers', () => {
   it('steps back from live, through ply 0, and forward back to live', () => {

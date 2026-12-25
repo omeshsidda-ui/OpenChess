@@ -127,14 +127,14 @@ export function OnlineOptionsPopover({
 
   return (
     <div
-      className="mobile-online-options-backdrop"
+      className="live-options-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
         ref={menuRef}
-        className="mobile-online-options-popover"
+        className="live-options-popover"
         role="menu"
         aria-label="Game options"
       >

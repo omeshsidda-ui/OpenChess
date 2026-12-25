@@ -251,7 +251,7 @@ async function playMobile(browser, base) {
     await checkFixed('after bot reply');
 
     // Back -> Continue Game appears in footer -> resume keeps board fixed & moves intact
-    await page.locator('.guided-header').getByRole('button', { name: 'Back', exact: true }).tap();
+    await page.locator('.guided-header').getByRole('button', { name: 'Go back', exact: true }).tap();
     await button('Continue Game').waitFor();
     await page.screenshot({ path: `${out}/mobile-setup-continue-dark.png` });
     await button('Continue Game').tap();
@@ -265,7 +265,7 @@ async function playMobile(browser, base) {
     await button('Resume Bot Game').tap();
     await page.locator('[aria-label="e4 white p"]').waitFor();
     await checkFixed('after reloading and resuming from Home');
-    await page.locator('.guided-header').getByRole('button', { name: 'Back', exact: true }).tap();
+    await page.locator('.guided-header').getByRole('button', { name: 'Go back', exact: true }).tap();
     await button('Resume Bot Game').waitFor();
     await page.goForward();
     await board.waitFor();
@@ -273,23 +273,42 @@ async function playMobile(browser, base) {
 
     await page.screenshot({ path: `${out}/mobile-play-dark.png`, fullPage: true });
 
-    // Flip, Hint, Takeback keep board fixed
-    await page.locator('.guided-controls').getByRole('button', { name: 'Flip', exact: true }).tap();
+    // Options popover (bottom-left) -> Flip Board -> unflip with 0 px shift
+    await button('Options').tap();
+    const botMenu = page.getByRole('menu', { name: 'Game options' });
+    await botMenu.waitFor();
+    const menuBox = await botMenu.boundingBox();
+    const optBox = await button('Options').boundingBox();
+    assert.ok(menuBox && optBox, 'bot options popover and trigger present');
+    assert.ok(menuBox.y + menuBox.height <= optBox.y, 'bot options opens above bottom bar');
+    assert.ok(menuBox.x <= 20, 'bot options anchors bottom-left');
+    for (const label of ['Restart Game', 'Change Bot', 'Flip Board', 'Settings', 'Enable Sounds']) {
+      const item = botMenu.getByRole('menuitem', { name: label, exact: true });
+      await item.waitFor();
+      const itemBox = await item.boundingBox();
+      assert.ok(itemBox && itemBox.height >= 44, `${label} menu item >= 44px`);
+    }
+    await page.screenshot({ path: `${out}/mobile-play-options-dark.png` });
+    await botMenu.getByRole('menuitem', { name: 'Flip Board', exact: true }).tap();
+    await page.locator('.guided[data-flipped="true"]').waitFor();
     await checkFixed('after flip');
-    await page.locator('.guided-controls').getByRole('button', { name: 'Flip', exact: true }).tap();
+    await button('Options').tap();
+    await page.getByRole('menuitem', { name: 'Flip Board', exact: true }).tap();
+    await page.locator('.guided[data-flipped="false"]').waitFor();
     await checkFixed('after flip back');
 
+    // Hint & Undo keep board fixed
     await button('Hint').tap();
-    await page.locator('.mobile-play-name').getByText(/Hint:/).waitFor({ timeout: 10000 });
+    await page.locator('.bot-live-bubble').getByText(/Hint:/).waitFor({ timeout: 10000 });
     await checkFixed('after hint');
 
-    await button('Takeback').tap();
+    await button('Undo').tap();
     await page.waitForFunction(
       () => document.querySelectorAll('.mobile-play-live .guided-strip button').length === 0,
     );
-    await checkFixed('after takeback');
+    await checkFixed('after undo');
 
-    // Play again, resign -> Game Over modal -> Review Game
+    // Play again, test move strip stepping, resign -> modal-free king badges + 5-button bar -> Review Game
     await page.getByRole('button', { name: /^e2 white p/ }).click();
     await page.getByRole('button', { name: 'e4', exact: true }).click();
     await page.waitForFunction(
@@ -297,26 +316,47 @@ async function playMobile(browser, base) {
       undefined,
       { timeout: 15000 },
     );
+    await page.locator('.mobile-play-live .guided-strip button').first().tap();
+    await page.locator('.live-return-pill').waitFor();
+    await checkFixed('stepped back to move 1');
+    await page.locator('.live-return-pill').tap();
+    assert.equal(await page.locator('.live-return-pill').count(), 0);
+    await checkFixed('returned to live');
+
     await button('Resign').tap();
     await button('Confirm Resign').tap();
-    await page.locator('.mobile-play-modal[open]').waitFor();
-    await checkFixed('game over modal open');
+    await page.locator('.end-king-badge.is-winner').waitFor();
+    await page.locator('.end-king-badge.is-loser').waitFor();
+    await page.locator('.live-review-pill').waitFor();
+    await button('New').waitFor();
+    await button('Back one move').waitFor();
+    await button('Forward one move').waitFor();
+    await checkFixed('game over state');
+    await page.screenshot({ path: `${out}/mobile-play-gameover-dark.png` });
 
-    await button('Review Game').tap();
+    // Back one move hides king badges; Forward brings them back
+    await button('Back one move').tap();
+    assert.equal(await page.locator('.end-king-badge').count(), 0);
+    await button('Forward one move').tap();
+    await page.locator('.end-king-badge.is-winner').waitFor();
+
+    await page.locator('.live-review-pill').tap();
     await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
     await page.getByText('Pip (800)').waitFor();
 
-    // Light mode live play screenshot
+    // Back from Review -> lands on finished bot screen -> New -> light mode start & live
     await button('Go back').tap();
-    await page.locator('.mobile-play-modal[open]').waitFor();
-    await button('Change Bot').tap();
+    await page.locator('.live-review-pill').waitFor();
+    await button('New').tap();
     await button('More').tap();
     await page.getByRole('switch', { name: 'Dark mode' }).click();
     await page.goBack();
     await button('Choose').tap();
     await page.locator('.play-options-sheet[open]').waitFor();
+    await button('Untimed').tap();
     await button('Start Game').tap();
     await board.waitFor();
+    await page.locator('.bot-live-bubble').getByText("Hi, I'm Pip! Let's play!").waitFor();
     await page.screenshot({ path: `${out}/mobile-play-light.png`, fullPage: true });
 
     assert.deepEqual(errors, [], 'mobile play-bots page errors');
