@@ -3,17 +3,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import {
   ArrowLeft,
-  ArrowUpDown,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Copy,
   Crown,
   ExternalLink,
-  Flag,
-  Handshake,
-  Settings,
+  List,
+  Search,
+  Star,
   X,
 } from 'lucide-react';
 import type {
@@ -21,14 +21,21 @@ import type {
   LichessSeekPoolPreset,
 } from './lichess';
 import { formatClockMs } from '@/features/bots/useBotGame';
-import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
+import { computeCapturedPieces } from '@/shared/board/capturedPieces';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
 import { BotClock } from '@/shared/board/playBoardShared';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
+import { OnlineCapturedRow } from './OnlineCapturedRow';
+import { OnlineOptionsPopover } from './OnlineOptionsPopover';
+import {
+  resolveDisplayedPosition,
+  useLiveMoveBrowser,
+} from './useLiveMoveBrowser';
 import {
   CLASSICAL_POOLS,
   FEATURED_POOLS,
@@ -394,6 +401,21 @@ function MiniFinalBoard({
   );
 }
 
+function renderSanWithFigurine(san: string, theme: 'dark' | 'light') {
+  if (/^[KQRBN]/.test(san)) {
+    return (
+      <span className="guided-san">
+        <span className="guided-figurine">
+          {san[0]}
+          <Piece type={san[0]} color={theme === 'dark' ? 'w' : 'b'} />
+        </span>
+        {san.slice(1)}
+      </span>
+    );
+  }
+  return san;
+}
+
 export function MobilePlayOnlineLive({
   account,
   game,
@@ -415,10 +437,17 @@ export function MobilePlayOnlineLive({
 }) {
   const stripRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
+  const optionsTriggerRef = useRef<HTMLButtonElement>(null);
   const [modalDismissed, setModalDismissed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [confirmResign, setConfirmResign] = useState(false);
   const { copiedUrl, copyLink } = useCopyLink(game.status === 'challenging');
+
+  const browser = useLiveMoveBrowser({
+    movesLength: game.moves.length,
+    resetKey: game.gameId,
+  });
 
   useEffect(() => {
     setModalDismissed(false);
@@ -427,6 +456,9 @@ export function MobilePlayOnlineLive({
   useEffect(() => {
     if (game.status !== 'playing') {
       setConfirmResign(false);
+    }
+    if (game.status !== 'playing' && game.status !== 'gameover') {
+      setOptionsOpen(false);
     }
   }, [game.status]);
 
@@ -438,7 +470,7 @@ export function MobilePlayOnlineLive({
       left: latest.offsetLeft - (strip.clientWidth - latest.clientWidth) / 2,
       behavior: getScrollBehavior(),
     });
-  }, [game.moves.length]);
+  }, [game.moves.length, browser.displayedPly]);
 
   useEffect(() => {
     const dialog = modalRef.current;
@@ -458,6 +490,94 @@ export function MobilePlayOnlineLive({
     rated: config.rated,
   });
 
+  const modalOpen = game.status === 'gameover' && Boolean(game.outcome) && !modalDismissed;
+
+  useEffect(() => {
+    if (!vm.inMatch || optionsOpen || settingsOpen || confirmResign || modalOpen) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+          target.closest('[role="menu"], dialog[open]'))
+      ) {
+        return;
+      }
+      if (event.key === 'ArrowLeft' && browser.canGoBack) {
+        event.preventDefault();
+        browser.goBack();
+      } else if (event.key === 'ArrowRight' && browser.canGoForward) {
+        event.preventDefault();
+        browser.goForward();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    browser,
+    confirmResign,
+    modalOpen,
+    optionsOpen,
+    settingsOpen,
+    vm.inMatch,
+  ]);
+
+  const historicalPos = useMemo(
+    () =>
+      resolveDisplayedPosition(game.moves, game.initialFen, browser.displayedPly),
+    [browser.displayedPly, game.initialFen, game.moves],
+  );
+
+  const displayedFen =
+    !vm.inMatch
+      ? SETUP_INITIAL_CHESS.fen()
+      : browser.isLive
+        ? game.fen
+        : historicalPos.fen;
+
+  const historicalChess = useMemo(() => {
+    try {
+      return new Chess(historicalPos.fen);
+    } catch {
+      return new Chess();
+    }
+  }, [historicalPos.fen]);
+
+  const capturedSummary = useMemo(
+    () => computeCapturedPieces(game.initialFen, displayedFen),
+    [displayedFen, game.initialFen],
+  );
+
+  const topCaptures =
+    vm.topColor === 'w'
+      ? {
+          groups: capturedSummary.byWhite,
+          advantage: capturedSummary.whiteAdvantage,
+          pieceColor: 'b' as const,
+        }
+      : {
+          groups: capturedSummary.byBlack,
+          advantage: capturedSummary.blackAdvantage,
+          pieceColor: 'w' as const,
+        };
+
+  const bottomCaptures =
+    vm.bottomColor === 'w'
+      ? {
+          groups: capturedSummary.byWhite,
+          advantage: capturedSummary.whiteAdvantage,
+          pieceColor: 'b' as const,
+        }
+      : {
+          groups: capturedSummary.byBlack,
+          advantage: capturedSummary.blackAdvantage,
+          pieceColor: 'w' as const,
+        };
+
   const handleBack = () => {
     if (game.status === 'seeking') {
       game.cancelSeek();
@@ -469,9 +589,16 @@ export function MobilePlayOnlineLive({
     onBack();
   };
 
+  const handleNewGame = () => {
+    game.leaveGame();
+    onBack();
+  };
+
   const speedLabel = game.speed
     ? `${game.speed[0].toUpperCase()}${game.speed.slice(1)}`
     : config.pool.label;
+
+  const isGameOver = vm.inMatch && game.status === 'gameover';
 
   return (
     <div
@@ -479,37 +606,51 @@ export function MobilePlayOnlineLive({
       data-flipped={vm.flipped}
     >
       <header className="guided-header">
-        <button aria-label="Back" onClick={handleBack}>
+        <button aria-label="Go back" onClick={handleBack}>
           <ArrowLeft size={20} />
         </button>
         <strong>Play Online</strong>
         <div className="mobile-online-header-tools">
-          <BoardSoundsButton sounds={boardSounds} />
-          <button
-            type="button"
-            aria-label="Settings"
-            onClick={() => setSettingsOpen(true)}
-          >
-            <Settings size={18} aria-hidden="true" />
-          </button>
+          {game.status === 'gameover' && game.savedGame && (
+            <button
+              type="button"
+              aria-label="Review Game"
+              onClick={game.reviewFinishedGame}
+            >
+              <Search size={19} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </header>
 
       {vm.inMatch && game.moves.length ? (
         <div className="guided-scrubber">
           <div className="guided-strip" ref={stripRef} aria-label="Moves">
-            {game.moves.map((m, i) => (
-              <button
-                key={m.id}
-                type="button"
-                className={i === game.moves.length - 1 ? 'active' : undefined}
-                tabIndex={-1}
-              >
-                {m.ply % 2 === 1 && <small>{Math.ceil(m.ply / 2)}.</small>}
-                <span>{m.san}</span>
-              </button>
-            ))}
+            {game.moves.map((m) => {
+              const active = m.ply === browser.displayedPly;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={active ? 'active' : undefined}
+                  aria-current={active ? 'step' : undefined}
+                  onClick={() => browser.jumpTo(m.ply)}
+                >
+                  {m.ply % 2 === 1 && <small>{Math.ceil(m.ply / 2)}.</small>}
+                  {renderSanWithFigurine(m.san, theme)}
+                </button>
+              );
+            })}
           </div>
+          {!browser.isLive && game.status === 'playing' && (
+            <button
+              type="button"
+              className="mobile-online-live-pill"
+              onClick={browser.jumpToLive}
+            >
+              Live
+            </button>
+          )}
         </div>
       ) : (
         <div className="guided-eval">
@@ -552,22 +693,29 @@ export function MobilePlayOnlineLive({
             >
               <Piece color={vm.topColor} type="p" />
             </span>
-            <span className="mobile-play-name">
-              <strong title={vm.topLabel}>
-                {vm.inMatch && vm.topPlayer?.title && (
-                  <span className="lichess-title-tag">{vm.topPlayer.title}</span>
-                )}{' '}
-                {vm.inMatch
-                  ? vm.topPlayer?.name ?? (vm.topColor === 'w' ? 'White' : 'Black')
-                  : vm.topLabel}
-              </strong>
-              {vm.inMatch && typeof vm.topPlayer?.rating === 'number' && (
-                <small>
-                  ({vm.topPlayer.rating}
-                  {vm.topPlayer.provisional ? '?' : ''})
-                </small>
-              )}
-            </span>
+            <div className="mobile-play-identity">
+              <span className="mobile-play-name">
+                <strong title={vm.topLabel}>
+                  {vm.inMatch && vm.topPlayer?.title && (
+                    <span className="lichess-title-tag">{vm.topPlayer.title}</span>
+                  )}{' '}
+                  {vm.inMatch
+                    ? vm.topPlayer?.name ?? (vm.topColor === 'w' ? 'White' : 'Black')
+                    : vm.topLabel}
+                </strong>
+                {vm.inMatch && typeof vm.topPlayer?.rating === 'number' && (
+                  <small>
+                    ({vm.topPlayer.rating}
+                    {vm.topPlayer.provisional ? '?' : ''})
+                  </small>
+                )}
+              </span>
+              <OnlineCapturedRow
+                groups={vm.inMatch ? topCaptures.groups : []}
+                advantage={vm.inMatch ? topCaptures.advantage : 0}
+                pieceColor={topCaptures.pieceColor}
+              />
+            </div>
             {vm.inMatch && vm.topClockMs !== null ? (
               <BotClock
                 ms={vm.topClockMs}
@@ -588,28 +736,53 @@ export function MobilePlayOnlineLive({
         flipped={vm.flipped}
         showRanks
         className="guided-board"
-        chess={vm.inMatch ? vm.board.chess : SETUP_INITIAL_CHESS}
-        move={vm.inMatch ? vm.lastMove?.uci ?? null : null}
-        parentFen={vm.inMatch ? vm.lastParentFen : undefined}
+        chess={
+          !vm.inMatch
+            ? SETUP_INITIAL_CHESS
+            : browser.isLive
+              ? vm.board.chess
+              : historicalChess
+        }
+        move={
+          !vm.inMatch
+            ? null
+            : browser.isLive
+              ? vm.lastMove?.uci ?? null
+              : historicalPos.move?.uci ?? null
+        }
+        parentFen={
+          !vm.inMatch
+            ? undefined
+            : browser.isLive
+              ? vm.lastParentFen
+              : historicalPos.parentFen
+        }
         badge={null}
         locked={
+          !browser.isLive ||
           game.status !== 'playing' ||
           Boolean(vm.board.promotion) ||
           (!vm.board.premoveActive &&
             (game.turn !== game.playerColor || Boolean(game.pendingMoveUci)))
         }
-        displayFen={vm.inMatch ? vm.board.displayFen : undefined}
+        displayFen={browser.isLive && vm.inMatch ? vm.board.displayFen : undefined}
         draggableColor={vm.inMatch ? vm.board.draggableColor : undefined}
-        premoveSquares={vm.inMatch ? vm.board.premoveSquares : undefined}
+        premoveSquares={
+          browser.isLive && vm.inMatch ? vm.board.premoveSquares : undefined
+        }
         onCancelPremove={
-          vm.inMatch && vm.board.premoveQueue.length > 0
+          browser.isLive && vm.inMatch && vm.board.premoveQueue.length > 0
             ? vm.board.clearPremoves
             : undefined
         }
-        selected={vm.inMatch ? vm.board.selected : null}
-        destinations={vm.inMatch ? vm.board.destinations : []}
-        onSquare={vm.inMatch ? vm.board.clickSquare : () => {}}
-        onDrop={vm.inMatch ? vm.board.attemptMove : () => false}
+        selected={browser.isLive && vm.inMatch ? vm.board.selected : null}
+        destinations={browser.isLive && vm.inMatch ? vm.board.destinations : []}
+        onSquare={
+          browser.isLive && vm.inMatch ? vm.board.clickSquare : () => {}
+        }
+        onDrop={
+          browser.isLive && vm.inMatch ? vm.board.attemptMove : () => false
+        }
       />
 
       {!vm.inMatch && (
@@ -736,23 +909,30 @@ export function MobilePlayOnlineLive({
           >
             <Piece color={vm.bottomColor} type="p" />
           </span>
-          <span className="mobile-play-name">
-            <strong title={vm.bottomLabel}>
-              {vm.inMatch && vm.bottomPlayer?.title && (
-                <span className="lichess-title-tag">{vm.bottomPlayer.title}</span>
-              )}{' '}
-              {vm.inMatch
-                ? vm.bottomPlayer?.name ??
-                  (vm.bottomColor === 'w' ? 'White' : 'Black')
-                : vm.bottomLabel}
-            </strong>
-            {vm.inMatch && typeof vm.bottomPlayer?.rating === 'number' && (
-              <small>
-                ({vm.bottomPlayer.rating}
-                {vm.bottomPlayer.provisional ? '?' : ''})
-              </small>
-            )}
-          </span>
+          <div className="mobile-play-identity">
+            <span className="mobile-play-name">
+              <strong title={vm.bottomLabel}>
+                {vm.inMatch && vm.bottomPlayer?.title && (
+                  <span className="lichess-title-tag">{vm.bottomPlayer.title}</span>
+                )}{' '}
+                {vm.inMatch
+                  ? vm.bottomPlayer?.name ??
+                    (vm.bottomColor === 'w' ? 'White' : 'Black')
+                  : vm.bottomLabel}
+              </strong>
+              {vm.inMatch && typeof vm.bottomPlayer?.rating === 'number' && (
+                <small>
+                  ({vm.bottomPlayer.rating}
+                  {vm.bottomPlayer.provisional ? '?' : ''})
+                </small>
+              )}
+            </span>
+            <OnlineCapturedRow
+              groups={vm.inMatch ? bottomCaptures.groups : []}
+              advantage={vm.inMatch ? bottomCaptures.advantage : 0}
+              pieceColor={bottomCaptures.pieceColor}
+            />
+          </div>
           {vm.inMatch && vm.bottomClockMs !== null ? (
             <BotClock
               ms={vm.bottomClockMs}
@@ -770,7 +950,10 @@ export function MobilePlayOnlineLive({
         </div>
       </section>
 
-      <div className="guided-controls">
+      <div
+        className={`guided-controls${vm.inMatch ? ' mobile-online-bar' : ''}`}
+        data-mode={isGameOver ? 'gameover' : vm.inMatch ? 'live' : 'waiting'}
+      >
         {game.status === 'seeking' ? (
           <button
             type="button"
@@ -804,79 +987,74 @@ export function MobilePlayOnlineLive({
             <ArrowLeft size={18} aria-hidden="true" />
             <span>Back to Setup</span>
           </button>
-        ) : game.status === 'gameover' && modalDismissed ? (
-          <div className="mobile-online-gameover-bar">
-            <button
-              type="button"
-              className="guided-secondary"
-              onClick={() => setModalDismissed(false)}
-            >
-              Result
-            </button>
-            <button
-              type="button"
-              className={game.savedGame ? 'guided-secondary' : 'guided-primary'}
-              onClick={() => {
-                game.leaveGame();
-                onBack();
-              }}
-            >
-              New Game
-            </button>
-            {game.savedGame && (
-              <button
-                type="button"
-                className="guided-primary"
-                onClick={game.reviewFinishedGame}
-              >
-                Review Game
-              </button>
-            )}
-          </div>
         ) : (
           <>
             <button
+              ref={optionsTriggerRef}
               type="button"
-              className="guided-tool"
-              onClick={game.flipBoard}
+              className={`guided-tool${optionsOpen ? ' is-open' : ''}`}
+              aria-haspopup="menu"
+              aria-expanded={optionsOpen}
+              onClick={() => setOptionsOpen((open) => !open)}
             >
-              <ArrowUpDown size={20} aria-hidden="true" />
-              <span>Flip</span>
+              <List size={20} aria-hidden="true" />
+              <span>Options</span>
             </button>
+            {isGameOver && (
+              <button
+                type="button"
+                className="mobile-online-review-pill"
+                aria-label={game.savedGame ? 'Review Game' : 'New Game'}
+                onClick={
+                  game.savedGame ? game.reviewFinishedGame : handleNewGame
+                }
+              >
+                <span className="mobile-online-review-star" aria-hidden="true">
+                  <Star size={16} fill="currentColor" strokeWidth={2} />
+                </span>
+                <span className="sr-only">
+                  {game.savedGame ? 'Review Game' : 'New Game'}
+                </span>
+              </button>
+            )}
             <button
               type="button"
               className="guided-tool"
-              disabled={
-                game.status !== 'playing' ||
-                !game.canResign ||
-                game.drawOffer?.by === game.playerColor
+              aria-label="Back one move"
+              disabled={!browser.canGoBack}
+              onClick={browser.goBack}
+            >
+              <ChevronLeft size={22} aria-hidden="true" />
+              <span>Back</span>
+            </button>
+            <button
+              type="button"
+              className={`guided-tool${browser.hasUnseenLiveMove ? ' has-unseen' : ''}`}
+              disabled={!browser.canGoForward}
+              aria-label={
+                browser.hasUnseenLiveMove
+                  ? 'Forward one move, new move available'
+                  : 'Forward one move'
               }
-              onClick={() => void game.offerDraw()}
+              onClick={browser.goForward}
             >
-              <Handshake size={20} aria-hidden="true" />
-              <span>Draw</span>
-            </button>
-            <button
-              type="button"
-              className="guided-tool"
-              disabled={game.status !== 'playing' || !game.canAbort}
-              onClick={() => void game.abort()}
-            >
-              <X size={20} aria-hidden="true" />
-              <span>Abort</span>
-            </button>
-            <button
-              type="button"
-              className="guided-tool danger"
-              disabled={game.status !== 'playing' || !game.canResign}
-              onClick={() => setConfirmResign(true)}
-            >
-              <Flag size={20} aria-hidden="true" />
-              <span>Resign</span>
+              <ChevronRight size={22} aria-hidden="true" />
+              <span>Forward</span>
             </button>
           </>
         )}
       </div>
+
+      <OnlineOptionsPopover
+        open={optionsOpen && vm.inMatch}
+        game={game}
+        boardSounds={boardSounds}
+        triggerRef={optionsTriggerRef}
+        onClose={() => setOptionsOpen(false)}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onRequestResign={() => setConfirmResign(true)}
+        onNewGame={handleNewGame}
+      />
 
       <PromotionOverlay
         promotion={vm.board.promotion}
