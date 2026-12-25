@@ -1,6 +1,8 @@
+import { KITTEN_TOTAL_BYTES } from './kittenTts';
 import type { DowngradeTier, VoiceQualityMode } from './voicePreferences';
 
 export type VoiceTier = 'webgpu' | 'wasm' | 'local';
+export type TtsEngine = 'kokoro' | 'kitten';
 
 export interface DeviceSignals {
   userAgent: string;
@@ -27,6 +29,7 @@ export interface DeviceProfile {
 }
 
 export interface NeuralBackendConfig {
+  engine: TtsEngine;
   device: 'webgpu' | 'wasm';
   /**
    * CRITICAL: kokoro-js silently outputs static noise on WebGPU when quantized
@@ -128,14 +131,32 @@ export function evaluateDeviceProfile(signals: DeviceSignals): DeviceProfile {
   };
 }
 
+/**
+ * Tier 3 (desktop WebGPU) keeps the expressive Kokoro-82M. Everything else that
+ * can run a neural voice uses KittenTTS Nano: ~25 MB, single-threaded WASM.
+ */
 export function neuralConfigForTier(
   tier: Exclude<VoiceTier, 'local'>,
 ): NeuralBackendConfig {
   if (tier === 'webgpu') {
-    return { device: 'webgpu', dtype: 'fp32' };
+    return { engine: 'kokoro', device: 'webgpu', dtype: 'fp32' };
   }
-  return { device: 'wasm', dtype: 'q8', numThreads: 1 };
+  return { engine: 'kitten', device: 'wasm', dtype: 'q8', numThreads: 1 };
 }
+
+/** Approximate one-time download so the UI can be upfront about it. */
+export function neuralDownloadBytes(tier: Exclude<VoiceTier, 'local'>): number {
+  return tier === 'webgpu' ? 330 * 1024 * 1024 : KITTEN_TOTAL_BYTES;
+}
+
+export function formatMegabytes(bytes: number): string {
+  return `${Math.round(bytes / (1024 * 1024))} MB`;
+}
+
+export const ENGINE_LABEL: Record<TtsEngine, string> = {
+  kokoro: 'Studio GPU',
+  kitten: 'Fast Neural',
+};
 
 export function resolveEffectiveTier(
   quality: VoiceQualityMode,

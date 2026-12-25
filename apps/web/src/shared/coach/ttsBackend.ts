@@ -1,4 +1,4 @@
-import type { NeuralBackendConfig } from './deviceProfile';
+import type { NeuralBackendConfig, TtsEngine } from './deviceProfile';
 import type { KokoroVoiceId } from './voicePreferences';
 
 export const KOKORO_MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX';
@@ -9,11 +9,12 @@ export interface SynthesizedAudio {
 }
 
 /**
- * Pluggable on-device TTS backend interface.
- * Keeps the worker and UI decoupled from Kokoro so lighter CPU engines
- * (e.g., KittenTTS v0.8 Nano ~25 MB) can be swapped in without UI changes.
+ * Pluggable on-device TTS backend. The worker, client and UI only know this
+ * interface, so engines (Kokoro-82M, KittenTTS Nano, a future Piper) can be
+ * swapped without touching playback or Coach UI code.
  */
 export interface TtsBackend {
+  readonly engine: TtsEngine;
   readonly id: string;
   init(
     config: NeuralBackendConfig,
@@ -67,6 +68,7 @@ export type WorkerOutboundMessage =
       type: 'ready';
       requestId: number;
       backendId: string;
+      engine: TtsEngine;
       device: 'webgpu' | 'wasm';
       dtype: 'fp32' | 'q8';
     }
@@ -89,6 +91,7 @@ export type WorkerOutboundMessage =
   | {
       type: 'prefetch-chunk';
       requestId: number;
+      engine: TtsEngine;
       voice: KokoroVoiceId;
       chunkText: string;
       pcm: Float32Array;
@@ -104,3 +107,6 @@ export type WorkerOutboundMessage =
       token?: number;
       message: string;
     };
+
+/** Cache API names owned by the neural voice engines. */
+export const NEURAL_CACHE_NAME_PATTERN = /transformers|kokoro|onnx|kitten/i;

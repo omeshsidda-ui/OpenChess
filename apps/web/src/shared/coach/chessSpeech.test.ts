@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeChessSpeech, splitSpeechChunks } from './chessSpeech';
+import {
+  normalizeChessSpeech,
+  splitSpeechChunks,
+  streamingChunks,
+} from './chessSpeech';
 
 describe('normalizeChessSpeech', () => {
   it('converts piece moves, captures, checks, checkmates, and move numbers', () => {
@@ -62,5 +66,16 @@ describe('splitSpeechChunks', () => {
       expect(chunk.length).toBeLessThanOrEqual(90);
     }
     expect(chunks.join(' ')).toBe(text);
+  });
+});
+
+describe('streamingChunks', () => {
+  it('keeps the first chunk short for fast first audio', () => {
+    const text =
+      'White develops the knight toward the center and prepares to castle kingside quickly. Black should answer by challenging the center.';
+    const chunks = streamingChunks(text);
+    expect(chunks[0].length).toBeLessThanOrEqual(70);
+    expect(chunks.join(' ').replace(/\s+/g, ' ')).toBe(text);
+    expect(streamingChunks('Short line.')).toEqual(['Short line.']);
   });
 });

@@ -217,3 +217,18 @@ export function splitSpeechChunks(text: string, maxChars = 150): string[] {
 
   return chunks;
 }
+
+/**
+ * Chunks for neural streaming. The first chunk is kept short so audio starts
+ * quickly even on slow CPUs; later chunks can be longer because synthesis
+ * overlaps with playback of the earlier ones.
+ */
+export function streamingChunks(
+  text: string,
+  maxChars = 150,
+  firstMaxChars = 70,
+): string[] {
+  const chunks = splitSpeechChunks(text, maxChars);
+  if (chunks.length === 0 || chunks[0].length <= firstMaxChars) return chunks;
+  return [...splitSpeechChunks(chunks[0], firstMaxChars), ...chunks.slice(1)];
+}

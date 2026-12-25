@@ -6,26 +6,36 @@ import {
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Square, Volume2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Loader2, Square, Volume2, VolumeX } from 'lucide-react';
 import portrait from './coach.svg';
 import pip from './pip.svg';
 import './coach.css';
 import { makeAudioCacheKey, sharedAudioCache } from './audioCache';
-import { normalizeChessSpeech, splitSpeechChunks } from './chessSpeech';
+import { normalizeChessSpeech, streamingChunks } from './chessSpeech';
 import {
+  ENGINE_LABEL,
   detectDeviceProfile,
   evaluateDeviceProfile,
+  formatMegabytes,
+  neuralDownloadBytes,
   resolveEffectiveTier,
   type DeviceProfile,
   type VoiceTier,
 } from './deviceProfile';
-import { neuralVoiceClient, type NeuralStatus } from './neuralVoiceClient';
 import {
-  NEURAL_LATENCY_LIMIT_MS,
+  NeuralUnavailableError,
+  neuralVoiceClient,
+  type NeuralSnapshot,
+} from './neuralVoiceClient';
+import {
+  evaluateNeuralLatency,
   speechRuntime,
   validatePcm,
+  type PlaybackState,
 } from './speechRuntime';
 import {
   clearVoiceDowngradeQuirk,
@@ -66,15 +76,44 @@ function read(): Preferences {
 }
 
 function initialDeviceProfile(): DeviceProfile {
+  const nav = typeof navigator !== 'undefined' ? navigator : undefined;
   return evaluateDeviceProfile({
-    userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
-    platform: typeof navigator !== 'undefined' ? navigator.platform : '',
-    maxTouchPoints:
-      typeof navigator !== 'undefined' ? navigator.maxTouchPoints ?? 0 : 0,
+    userAgent: nav?.userAgent ?? '',
+    platform: nav?.platform ?? '',
+    maxTouchPoints: nav?.maxTouchPoints ?? 0,
     saveData: false,
-    onLine: typeof navigator !== 'undefined' ? navigator.onLine !== false : true,
+    onLine: nav ? nav.onLine !== false : true,
     hasWebGpu: false,
   });
+}
+
+function tonePrefix(prefs: Preferences): string {
+  if (prefs.tone !== 'Encouraging') return '';
+  return prefs.name === 'Pip' ? 'Take your time. ' : 'Let’s work through this together. ';
+}
+
+/** What the player reads. Never contains the spoken-only headline. */
+function formatLesson(
+  text: string | undefined,
+  prefs: Preferences,
+): string | undefined {
+  return text ? tonePrefix(prefs) + text : undefined;
+}
+
+/**
+ * What the coach says: the verdict headline (like a spoken move label) comes
+ * after the tone opener and before the explanation. Display text is untouched.
+ */
+function composeSpoken(
+  lesson: string,
+  headline: string | undefined,
+  prefs: Preferences,
+): string {
+  if (!headline) return lesson;
+  const prefix = tonePrefix(prefs);
+  const body = prefix && lesson.startsWith(prefix) ? lesson.slice(prefix.length) : lesson;
+  const lead = /[.!?]$/.test(headline) ? headline : headline + '.';
+  return `${prefix}${lead} ${body}`;
 }
 
 type CoachContextValue = {
@@ -85,9 +124,8 @@ type CoachContextValue = {
   setCoachVoiceId: (coach: CoachName, voiceId: KokoroVoiceId) => void;
   localVoice?: SpeechSynthesisVoice;
   effectiveTier: VoiceTier;
-  neuralStatus: NeuralStatus;
-  neuralProgress: number;
-  speaking: boolean;
+  neural: NeuralSnapshot;
+  playback: PlaybackState;
   paused: boolean;
   game: string;
   engineBusy: boolean;
@@ -95,7 +133,12 @@ type CoachContextValue = {
   stopSpeech: (cancelSynth?: boolean) => void;
   prefetchText: (text: string | undefined) => void;
   clearVoiceCache: () => Promise<void>;
+  /** Marks text the 1-tap button already spoke so auto-speech skips it once. */
+  markManualSpeech: (text: string) => void;
+  consumeManualSpeech: (text: string) => boolean;
 };
+
+const idleNeural: NeuralSnapshot = { status: 'idle', progress: 0, engine: null };
 
 const Context = createContext<CoachContextValue>({
   prefs: { name: 'Leo', tone: 'Direct', avatar: true, voice: false },
@@ -104,9 +147,8 @@ const Context = createContext<CoachContextValue>({
   changeVoicePrefs: () => {},
   setCoachVoiceId: () => {},
   effectiveTier: 'local',
-  neuralStatus: 'idle',
-  neuralProgress: 0,
-  speaking: false,
+  neural: idleNeural,
+  playback: 'idle',
   paused: true,
   game: '',
   engineBusy: false,
@@ -114,6 +156,8 @@ const Context = createContext<CoachContextValue>({
   stopSpeech: () => {},
   prefetchText: () => {},
   clearVoiceCache: async () => {},
+  markManualSpeech: () => {},
+  consumeManualSpeech: () => false,
 });
 
 export function CoachProvider({
@@ -133,9 +177,9 @@ export function CoachProvider({
   );
   const [localVoice, setLocalVoice] = useState<SpeechSynthesisVoice>();
   const [profile, setProfile] = useState<DeviceProfile>(initialDeviceProfile);
-  const [neuralStatus, setNeuralStatus] = useState<NeuralStatus>('idle');
-  const [neuralProgress, setNeuralProgress] = useState(0);
-  const [speaking, setSpeaking] = useState(false);
+  const [neural, setNeural] = useState<NeuralSnapshot>(idleNeural);
+  const [playback, setPlayback] = useState<PlaybackState>('idle');
+  const [retry, setRetry] = useState(0);
 
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
@@ -145,6 +189,7 @@ export function CoachProvider({
   localVoiceRef.current = localVoice;
   const engineBusyRef = useRef(engineBusy);
   engineBusyRef.current = engineBusy;
+  const manualRef = useRef<string | null>(null);
 
   const effectiveTier = useMemo(
     () =>
@@ -158,15 +203,31 @@ export function CoachProvider({
   const effectiveTierRef = useRef(effectiveTier);
   effectiveTierRef.current = effectiveTier;
 
-  useEffect(() => speechRuntime.subscribeSpeaking(setSpeaking), []);
+  useEffect(() => speechRuntime.subscribe(setPlayback), []);
+  useEffect(() => neuralVoiceClient.subscribe(setNeural), []);
 
   useEffect(() => {
     let active = true;
     void detectDeviceProfile(voicePrefs.downgradedTo).then((detected) => {
       if (active) setProfile(detected);
     });
+    const refresh = () => {
+      void detectDeviceProfile(voicePrefsRef.current.downgradedTo).then(
+        (detected) => {
+          if (active) setProfile(detected);
+        },
+      );
+    };
+    const onOnline = () => {
+      refresh();
+      setRetry((n) => n + 1);
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', refresh);
     return () => {
       active = false;
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', refresh);
     };
   }, [voicePrefs.downgradedTo]);
 
@@ -204,6 +265,7 @@ export function CoachProvider({
     [],
   );
 
+  /** Persists a device-capability finding so later sessions start on a faster tier. */
   const recordDowngrade = useCallback(
     (fromTier: Exclude<VoiceTier, 'local'>, reason: string) => {
       const target: DowngradeTier = fromTier === 'webgpu' ? 'wasm' : 'local';
@@ -249,53 +311,46 @@ export function CoachProvider({
     return () => synth.removeEventListener('voiceschanged', refresh);
   }, [prefs.name]);
 
-  // Background-initialize neural voice only when Coach Voice is ON and the
-  // resolved tier is neural (never auto-downloads on saveData or iOS Safari).
+  // Background-prepare the neural voice only while Coach Voice is ON and the
+  // resolved tier is neural (never auto-downloads on saveData / iOS Safari).
+  // Weights and the WASM heap are released as soon as it is no longer needed.
   useEffect(() => {
-    if (!prefs.voice || effectiveTier === 'local') return;
-    if (neuralVoiceClient.isReadyFor(effectiveTier)) {
-      setNeuralStatus('ready');
-      setNeuralProgress(1);
+    if (!prefs.voice || effectiveTier === 'local') {
+      neuralVoiceClient.dispose();
       return;
     }
-
+    if (neuralVoiceClient.isReadyFor(effectiveTier)) return;
     let cancelled = false;
-    setNeuralStatus('loading');
-    setNeuralProgress(0);
-
-    void neuralVoiceClient
-      .init(effectiveTier, (progress) => {
-        if (!cancelled) setNeuralProgress(progress);
-      })
-      .then(() => {
-        if (!cancelled) {
-          setNeuralStatus('ready');
-          setNeuralProgress(1);
-        }
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setNeuralStatus('error');
-        const msg = err instanceof Error ? err.message : 'Model init failed';
-        recordDowngrade(effectiveTier, msg);
-      });
-
+    neuralVoiceClient.init(effectiveTier).catch((err: unknown) => {
+      if (cancelled || err instanceof NeuralUnavailableError) return;
+      // A failed WebGPU start is a device capability finding (bad adapter or
+      // driver). Network and cache failures are not, and retry on `online`.
+      if (effectiveTier === 'webgpu' && navigator.onLine !== false) {
+        recordDowngrade(
+          'webgpu',
+          err instanceof Error ? err.message : 'WebGPU voice failed to start',
+        );
+      }
+    });
     return () => {
       cancelled = true;
     };
-  }, [prefs.voice, effectiveTier, recordDowngrade]);
+  }, [prefs.voice, effectiveTier, recordDowngrade, retry]);
 
-  // Pause neural worker immediately while Stockfish is active.
+  // Pause neural synthesis immediately while Stockfish is active.
   useEffect(() => {
-    if (engineBusy) {
-      neuralVoiceClient.cancel();
-    }
+    if (engineBusy) neuralVoiceClient.cancel();
   }, [engineBusy]);
 
   const stopSpeech = useCallback((cancelSynth = true) => {
     neuralVoiceClient.cancel();
     speechRuntime.cancel(cancelSynth);
   }, []);
+
+  useEffect(() => {
+    const stop = () => stopSpeech(true);
+    return () => stop();
+  }, [stopSpeech]);
 
   const speakNow = useCallback(
     (rawText: string, options?: { allowWhenDisabled?: boolean }) => {
@@ -306,9 +361,8 @@ export function CoachProvider({
       const spoken = normalizeChessSpeech(rawText);
       if (!spoken) return;
 
-      const currentVoicePrefs = voicePrefsRef.current;
       const tier = effectiveTierRef.current;
-      const voiceId = currentVoicePrefs.voices[currentPrefs.name];
+      const voiceId = voicePrefsRef.current.voices[currentPrefs.name];
       const rate = currentPrefs.name === 'Leo' ? 0.95 : 1.05;
       const neuralReady =
         tier !== 'local' &&
@@ -324,124 +378,76 @@ export function CoachProvider({
         return;
       }
 
-      const chunks = splitSpeechChunks(spoken, 150);
-      if (chunks.length === 0) return;
+      const engine = neuralVoiceClient.getEngine();
+      const chunks = streamingChunks(spoken);
+      if (!engine || chunks.length === 0) return;
 
       const token = speechRuntime.beginSpeech(false);
       neuralVoiceClient.cancel();
-      speechRuntime.markSpeaking(token, true);
+      speechRuntime.setGenerating(token, true);
 
-      // Play cached chunks first and synthesize uncached chunks in order.
-      const playSequence = async () => {
-        for (let i = 0; i < chunks.length; i += 1) {
-          if (speechRuntime.currentToken() !== token) return;
-          const chunkText = chunks[i];
-          const cacheKey = makeAudioCacheKey(voiceId, chunkText);
-          const cached = sharedAudioCache.get(cacheKey);
-          if (cached) {
-            const ok = await speechRuntime.playPcm(
-              cached.pcm,
-              cached.sampleRate,
-              token,
-            );
-            if (!ok) return;
-            continue;
-          }
+      // Chunks already rendered (replay / prefetch) start immediately.
+      let scheduled = 0;
+      while (scheduled < chunks.length) {
+        const hit = sharedAudioCache.get(
+          makeAudioCacheKey(engine, voiceId, chunks[scheduled]),
+        );
+        if (!hit) break;
+        speechRuntime.enqueuePcm(hit.pcm, hit.sampleRate, token);
+        scheduled += 1;
+      }
+      const remaining = chunks.slice(scheduled);
+      if (remaining.length === 0) {
+        speechRuntime.finishStream(token);
+        return;
+      }
 
-          // Synthesize remaining uncached chunks through the worker.
-          const remaining = chunks.slice(i);
-          const playbackQueue: Array<{
-            pcm: Float32Array;
-            sampleRate: number;
-          }> = [];
-          let streamDone = false;
-          let streamFailed = false;
-          let downgradeReason: string | null = null;
-          let wakePlayback: (() => void) | null = null;
-
-          const notifyPlayback = () => {
-            if (wakePlayback) {
-              const fn = wakePlayback;
-              wakePlayback = null;
-              fn();
-            }
-          };
-
-          neuralVoiceClient.speak(remaining, voiceId, rate, token, {
-            onChunk: (event) => {
-              if (speechRuntime.currentToken() !== token) return;
-              const check = validatePcm(event.pcm);
-              if (!check.ok) {
-                downgradeReason = check.reason ?? 'Invalid PCM output';
-                streamFailed = true;
-                neuralVoiceClient.cancel();
-                notifyPlayback();
-                return;
-              }
-              if (
-                event.chunkIndex === 0 &&
-                event.elapsedMs > NEURAL_LATENCY_LIMIT_MS
-              ) {
-                downgradeReason = `Slow neural synthesis (${Math.round(event.elapsedMs)} ms)`;
-                recordDowngrade(tier, downgradeReason);
-              }
-              sharedAudioCache.set(makeAudioCacheKey(voiceId, event.chunkText), {
-                pcm: event.pcm,
-                sampleRate: event.sampleRate,
-              });
-              playbackQueue.push({
-                pcm: event.pcm,
-                sampleRate: event.sampleRate,
-              });
-              notifyPlayback();
-            },
-            onDone: () => {
-              streamDone = true;
-              notifyPlayback();
-            },
-            onError: (message) => {
-              downgradeReason = message;
-              streamFailed = true;
-              notifyPlayback();
-            },
-          });
-
-          while (true) {
-            if (speechRuntime.currentToken() !== token) return;
-            const nextAudio = playbackQueue.shift();
-            if (nextAudio) {
-              const ok = await speechRuntime.playPcm(
-                nextAudio.pcm,
-                nextAudio.sampleRate,
-                token,
-              );
-              if (!ok) return;
-              continue;
-            }
-            if (streamFailed) {
-              if (downgradeReason) {
-                recordDowngrade(tier, downgradeReason);
-              }
-              // Smooth fallback to instant local voice for remaining text.
-              const fallbackText = remaining.join(' ');
-              const local = localVoiceRef.current;
-              if (local && speechRuntime.currentToken() === token) {
-                speechRuntime.speakLocal(fallbackText, local, rate, token);
-                return;
-              }
-              break;
-            }
-            if (streamDone) break;
-            await new Promise<void>((resolve) => {
-              wakePlayback = resolve;
-            });
-          }
-          break;
+      let received = 0;
+      let failed = false;
+      const fail = (reason: string, persist: boolean) => {
+        if (failed || speechRuntime.currentToken() !== token) return;
+        failed = true;
+        neuralVoiceClient.cancel();
+        if (persist) recordDowngrade(tier, reason);
+        speechRuntime.setGenerating(token, false);
+        // Finish what already streamed, then say the rest on the device voice.
+        const rest = remaining.slice(received).join(' ');
+        const local = localVoiceRef.current;
+        if (local && rest) {
+          speechRuntime.whenDrained(token, () =>
+            speechRuntime.speakLocal(rest, local, rate, token),
+          );
+        } else {
+          speechRuntime.finishStream(token);
         }
-        speechRuntime.markSpeaking(token, false);
       };
 
-      void playSequence();
+      neuralVoiceClient.speak(remaining, voiceId, rate, token, {
+        onChunk: (event) => {
+          if (failed || speechRuntime.currentToken() !== token) return;
+          const check = validatePcm(event.pcm);
+          if (!check.ok) {
+            fail(check.reason ?? 'Invalid PCM output', true);
+            return;
+          }
+          const slow = evaluateNeuralLatency({
+            elapsedMs: event.elapsedMs,
+            audioSeconds: event.pcm.length / event.sampleRate,
+            isFirstChunk: scheduled === 0 && event.chunkIndex === 0,
+          });
+          if (slow) recordDowngrade(tier, slow);
+          sharedAudioCache.set(
+            makeAudioCacheKey(engine, voiceId, event.chunkText),
+            { pcm: event.pcm, sampleRate: event.sampleRate },
+          );
+          received += 1;
+          speechRuntime.enqueuePcm(event.pcm, event.sampleRate, token);
+        },
+        onDone: () => {
+          if (!failed) speechRuntime.finishStream(token);
+        },
+        onError: (message) => fail(message, false),
+      });
     },
     [recordDowngrade],
   );
@@ -452,7 +458,7 @@ export function CoachProvider({
     if (tier === 'local' || !neuralVoiceClient.isReadyFor(tier)) return;
     const spoken = normalizeChessSpeech(rawText);
     if (!spoken) return;
-    const chunks = splitSpeechChunks(spoken, 150);
+    const chunks = streamingChunks(spoken);
     if (chunks.length === 0) return;
     const currentPrefs = prefsRef.current;
     const voiceId = voicePrefsRef.current.voices[currentPrefs.name];
@@ -463,10 +469,18 @@ export function CoachProvider({
   const clearVoiceCache = useCallback(async () => {
     stopSpeech(false);
     await neuralVoiceClient.deleteCache();
-    setNeuralStatus('idle');
-    setNeuralProgress(0);
     setVoicePrefs(clearVoiceDowngradeQuirk());
+    setRetry((n) => n + 1);
   }, [stopSpeech]);
+
+  const markManualSpeech = useCallback((text: string) => {
+    manualRef.current = text;
+  }, []);
+  const consumeManualSpeech = useCallback((text: string) => {
+    if (manualRef.current !== text) return false;
+    manualRef.current = null;
+    return true;
+  }, []);
 
   return (
     <Context.Provider
@@ -478,9 +492,8 @@ export function CoachProvider({
         setCoachVoiceId,
         localVoice,
         effectiveTier,
-        neuralStatus,
-        neuralProgress,
-        speaking,
+        neural,
+        playback,
         paused,
         game,
         engineBusy,
@@ -488,20 +501,12 @@ export function CoachProvider({
         stopSpeech,
         prefetchText,
         clearVoiceCache,
+        markManualSpeech,
+        consumeManualSpeech,
       }}
     >
       {children}
     </Context.Provider>
-  );
-}
-
-function formatLesson(text: string | undefined, prefs: Preferences): string | undefined {
-  if (!text) return undefined;
-  if (prefs.tone !== 'Encouraging') return text;
-  return (
-    (prefs.name === 'Pip'
-      ? 'Take your time. '
-      : 'Let’s work through this together. ') + text
   );
 }
 
@@ -510,64 +515,58 @@ export function useLesson(
   position: string,
   silent = false,
   nextLessonText?: string,
+  headline?: string,
 ) {
   const {
     prefs,
     localVoice,
     effectiveTier,
-    neuralStatus,
+    neural,
     paused,
     game,
     engineBusy,
     speakNow,
     stopSpeech,
     prefetchText,
+    consumeManualSpeech,
   } = useContext(Context);
   const lesson = formatLesson(text, prefs);
-  const nextFormatted = formatLesson(nextLessonText, prefs);
+  const spoken = lesson ? composeSpoken(lesson, headline, prefs) : undefined;
+  const nextSpoken = formatLesson(nextLessonText, prefs);
 
-  const canSpeakLocal = Boolean(localVoice);
-  const canSpeakNeural =
-    effectiveTier !== 'local' && neuralStatus === 'ready' && !engineBusy;
-  const canSpeak = canSpeakLocal || canSpeakNeural;
+  const canSpeak =
+    Boolean(localVoice) ||
+    (effectiveTier !== 'local' && neural.status === 'ready' && !engineBusy);
 
   useEffect(() => {
-    if (!prefs.voice || !canSpeak || !lesson || paused || silent || document.hidden) {
+    if (!prefs.voice || !canSpeak || !spoken || paused || silent || document.hidden) {
       return;
     }
 
-    let spoken = false;
+    let timer = 0;
     const cancelAll = () => {
       window.clearTimeout(timer);
-      if (spoken) {
-        stopSpeech(true);
-      }
+      stopSpeech(true);
     };
     const onVisibility = () => {
       if (document.hidden) cancelAll();
     };
 
-    const timer = window.setTimeout(() => {
+    timer = window.setTimeout(() => {
       if (document.hidden) return;
-      spoken = true;
-      speakNow(lesson);
-      if (nextFormatted) {
-        prefetchText(nextFormatted);
-      }
+      // The 1-tap button already spoke this exact line a moment ago.
+      if (!consumeManualSpeech(spoken)) speakNow(spoken);
     }, AUTO_SPEAK_DEBOUNCE_MS);
 
     window.addEventListener('pagehide', cancelAll);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      window.clearTimeout(timer);
       window.removeEventListener('pagehide', cancelAll);
       document.removeEventListener('visibilitychange', onVisibility);
-      if (spoken) {
-        stopSpeech(true);
-      }
+      cancelAll();
     };
   }, [
-    lesson,
+    spoken,
     position,
     game,
     paused,
@@ -578,54 +577,210 @@ export function useLesson(
     prefs.name,
     speakNow,
     stopSpeech,
-    prefetchText,
-    nextFormatted,
+    consumeManualSpeech,
   ]);
+
+  // Low-priority fill of the next move's audio once the current line settles.
+  // Kept separate so a late-arriving next lesson never interrupts speech.
+  useEffect(() => {
+    if (!prefs.voice || !nextSpoken || paused || silent) return;
+    const timer = window.setTimeout(() => prefetchText(nextSpoken), 800);
+    return () => window.clearTimeout(timer);
+  }, [prefs.voice, nextSpoken, position, paused, silent, prefetchText]);
 
   return lesson;
 }
 
-export function CoachVoiceButton({ text }: { text?: string }) {
-  const { prefs, localVoice, effectiveTier, neuralStatus, speaking, speakNow, stopSpeech } =
-    useContext(Context);
-  const hasVoice =
-    Boolean(localVoice) || (effectiveTier !== 'local' && neuralStatus === 'ready');
+/**
+ * Chess.com-style 1-tap coach voice control. Always present on the coach
+ * bubble: first tap turns the voice on and speaks the line, later taps replay
+ * or stop. Fixed 24px so it can never move the board.
+ */
+export function CoachVoiceButton({
+  text,
+  headline,
+}: {
+  text?: string;
+  headline?: string;
+}) {
+  const {
+    prefs,
+    change,
+    effectiveTier,
+    neural,
+    playback,
+    speakNow,
+    stopSpeech,
+    markManualSpeech,
+  } = useContext(Context);
+  const hasSynth = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  if (!text || (!hasSynth && effectiveTier === 'local')) return null;
 
-  if (!prefs.voice || !text || !hasVoice) return null;
+  const busy = playback !== 'idle';
+  const label = busy
+    ? 'Stop coach voice'
+    : prefs.voice
+      ? 'Replay coach voice'
+      : 'Enable coach voice';
+  const downloading =
+    prefs.voice && effectiveTier !== 'local' && neural.status === 'loading';
 
   return (
     <button
       type="button"
       className="coach-voice-btn"
-      aria-label={speaking ? 'Stop coach voice' : 'Replay coach voice'}
-      title={speaking ? 'Stop coach voice' : 'Replay coach voice'}
+      data-state={playback}
+      data-off={!prefs.voice}
+      data-downloading={downloading}
+      aria-label={label}
+      title={label}
       onClick={() => {
         speechRuntime.unlockAudioOnGesture();
-        if (speaking) {
+        if (busy) {
           stopSpeech(true);
-        } else {
-          speakNow(text, { allowWhenDisabled: true });
+          return;
         }
+        const spoken = composeSpoken(text, headline, prefs);
+        if (!prefs.voice) {
+          markManualSpeech(spoken);
+          change({ voice: true });
+        }
+        speakNow(spoken, { allowWhenDisabled: true });
       }}
     >
-      {speaking ? (
-        <Square size={12} fill="currentColor" aria-hidden="true" />
-      ) : (
+      {playback === 'generating' ? (
+        <Loader2 className="coach-voice-spin" size={14} aria-hidden="true" />
+      ) : playback === 'speaking' ? (
+        <>
+          <span className="coach-voice-bars" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <Square className="coach-voice-stop" size={10} fill="currentColor" aria-hidden="true" />
+        </>
+      ) : prefs.voice ? (
         <Volume2 size={14} aria-hidden="true" />
+      ) : (
+        <VolumeX size={14} aria-hidden="true" />
       )}
     </button>
   );
 }
 
-export function CoachAvatar() {
-  const { prefs } = useContext(Context);
-  return prefs.avatar ? (
-    <img
-      className="coach-avatar"
-      alt={prefs.name}
-      src={prefs.name === 'Leo' ? portrait : pip}
-    />
-  ) : null;
+function CoachQuickMenu({
+  anchor,
+  onClose,
+}: {
+  anchor: DOMRect;
+  onClose: () => void;
+}) {
+  const { prefs, change } = useContext(Context);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer, true);
+    window.addEventListener('resize', onClose);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer, true);
+      window.removeEventListener('resize', onClose);
+    };
+  }, [onClose]);
+
+  const width = 212;
+  const left = Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8));
+  const above = anchor.top > window.innerHeight / 2;
+  const style = above
+    ? { left, bottom: window.innerHeight - anchor.top + 8, width }
+    : { left, top: anchor.bottom + 8, width };
+
+  return createPortal(
+    <div
+      ref={ref}
+      className="coach-quick"
+      role="group"
+      aria-label="Coach quick settings"
+      style={style}
+    >
+      <div className="coach-quick-row" role="group" aria-label="Choose coach">
+        {(['Leo', 'Pip'] as const).map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="coach-quick-pill"
+            aria-pressed={prefs.name === name}
+            onClick={() => change({ name })}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <label className="coach-quick-row">
+        Auto-speak
+        <input
+          type="checkbox"
+          role="switch"
+          checked={prefs.voice}
+          onChange={(e) => {
+            speechRuntime.unlockAudioOnGesture();
+            change({ voice: e.target.checked });
+          }}
+        />
+      </label>
+    </div>,
+    document.body,
+  );
+}
+
+export function CoachAvatar({ interactive = false }: { interactive?: boolean }) {
+  const { prefs, playback } = useContext(Context);
+  const ref = useRef<HTMLImageElement>(null);
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const close = useCallback(() => setAnchor(null), []);
+  if (!prefs.avatar) return null;
+
+  const open = () => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (rect) setAnchor((current) => (current ? null : rect));
+  };
+  const props = interactive
+    ? {
+        role: 'button' as const,
+        tabIndex: 0,
+        'aria-haspopup': 'true' as const,
+        'aria-expanded': anchor !== null,
+        'data-interactive': 'true',
+        onClick: open,
+        onKeyDown: (event: ReactKeyboardEvent) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            open();
+          }
+        },
+      }
+    : {};
+
+  return (
+    <>
+      <img
+        ref={ref}
+        className="coach-avatar"
+        alt={prefs.name}
+        src={prefs.name === 'Leo' ? portrait : pip}
+        data-speaking={playback === 'speaking'}
+        {...props}
+      />
+      {anchor && <CoachQuickMenu anchor={anchor} onClose={close} />}
+    </>
+  );
 }
 
 export function CoachSettings() {
@@ -637,8 +792,7 @@ export function CoachSettings() {
     setCoachVoiceId,
     localVoice,
     effectiveTier,
-    neuralStatus,
-    neuralProgress,
+    neural,
     speakNow,
     clearVoiceCache,
   } = useContext(Context);
@@ -650,30 +804,22 @@ export function CoachSettings() {
     CURATED_KOKORO_VOICES[0];
 
   const statusText = useMemo(() => {
-    if (effectiveTier !== 'local') {
-      if (neuralStatus === 'ready') {
-        const engineLabel =
-          effectiveTier === 'webgpu' ? 'Studio GPU' : 'Local Neural';
-        return `${engineLabel} · ${selectedVoiceMeta.label}`;
-      }
-      if (neuralStatus === 'loading') {
-        const pct = Math.round(neuralProgress * 100);
-        return localVoice
-          ? `Using ${localVoice.name} while downloading (${pct}%)`
-          : `No local English voice · Downloading neural voice (${pct}%)`;
-      }
+    const device = localVoice
+      ? `On-device voice · ${localVoice.name}`
+      : 'No local English voice available. Text only.';
+    if (effectiveTier === 'local') return device;
+    const size = formatMegabytes(neuralDownloadBytes(effectiveTier));
+    if (neural.status === 'ready' && neural.engine) {
+      return `${ENGINE_LABEL[neural.engine]} · ${selectedVoiceMeta.label}`;
     }
-    if (localVoice) {
-      return `On-device voice · ${localVoice.name}`;
+    if (neural.status === 'loading') {
+      const pct = Math.round(neural.progress * 100);
+      return localVoice
+        ? `Using ${localVoice.name} while downloading ${size} voice (${pct}%)`
+        : `No local English voice · downloading ${size} voice (${pct}%)`;
     }
-    return 'No local English voice available. Text only.';
-  }, [
-    effectiveTier,
-    neuralStatus,
-    neuralProgress,
-    localVoice,
-    selectedVoiceMeta.label,
-  ]);
+    return device;
+  }, [effectiveTier, neural, localVoice, selectedVoiceMeta.label]);
 
   return (
     <details className="coach-settings">
@@ -749,10 +895,9 @@ export function CoachSettings() {
                 className="coach-preview-btn"
                 onClick={() => {
                   speechRuntime.unlockAudioOnGesture();
-                  speakNow(
-                    'Nf3 develops a piece and prepares O-O.',
-                    { allowWhenDisabled: true },
-                  );
+                  speakNow('Nf3 develops a piece and prepares O-O.', {
+                    allowWhenDisabled: true,
+                  });
                 }}
               >
                 Preview
@@ -767,8 +912,7 @@ export function CoachSettings() {
                 speechRuntime.unlockAudioOnGesture();
                 const val = e.target.value as VoiceQualityMode;
                 changeVoicePrefs({
-                  quality:
-                    val === 'local' || val === 'neural' ? val : 'auto',
+                  quality: val === 'local' || val === 'neural' ? val : 'auto',
                 });
               }}
             >

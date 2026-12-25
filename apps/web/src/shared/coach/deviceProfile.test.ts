@@ -5,7 +5,7 @@ import {
   resolveEffectiveTier,
   type DeviceSignals,
 } from './deviceProfile';
-import { validatePcm } from './speechRuntime';
+import { evaluateNeuralLatency, validatePcm } from './speechRuntime';
 import { rankLocalEnglishVoices } from './voicePreferences';
 
 const DESKTOP_CHROME: DeviceSignals = {
@@ -23,7 +23,9 @@ describe('evaluateDeviceProfile', () => {
   it('selects Tier 3 WebGPU fp32 on capable desktop with WebGPU', () => {
     const profile = evaluateDeviceProfile(DESKTOP_CHROME);
     expect(profile.tier).toBe('webgpu');
+    // Kokoro on WebGPU must stay fp32: quantized WebGPU output is static noise.
     expect(neuralConfigForTier('webgpu')).toEqual({
+      engine: 'kokoro',
       device: 'webgpu',
       dtype: 'fp32',
     });
@@ -36,7 +38,9 @@ describe('evaluateDeviceProfile', () => {
       deviceMemory: 4,
     });
     expect(profile.tier).toBe('wasm');
+    // Everything below desktop-GPU uses the ~25 MB KittenTTS Nano on WASM.
     expect(neuralConfigForTier('wasm')).toEqual({
+      engine: 'kitten',
       device: 'wasm',
       dtype: 'q8',
       numThreads: 1,
@@ -127,5 +131,23 @@ describe('validatePcm', () => {
 
     const staticNoise = new Float32Array(256).fill(1.0);
     expect(validatePcm(staticNoise).ok).toBe(false);
+  });
+});
+
+describe('evaluateNeuralLatency', () => {
+  it('flags slow first audio and sustained slower-than-real-time synthesis', () => {
+    expect(
+      evaluateNeuralLatency({ elapsedMs: 3500, audioSeconds: 6, isFirstChunk: true }),
+    ).toMatch(/Slow neural synthesis/);
+    // A long first sentence on a slow-but-steady CPU keeps ahead of playback.
+    expect(
+      evaluateNeuralLatency({ elapsedMs: 1800, audioSeconds: 3, isFirstChunk: true }),
+    ).toBeNull();
+    expect(
+      evaluateNeuralLatency({ elapsedMs: 5000, audioSeconds: 3, isFirstChunk: false }),
+    ).toMatch(/slower than real time/);
+    expect(
+      evaluateNeuralLatency({ elapsedMs: 5000, audioSeconds: 0.4, isFirstChunk: false }),
+    ).toBeNull();
   });
 });

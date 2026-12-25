@@ -78,8 +78,13 @@ export function createAudioCache(
 
 export const sharedAudioCache = createAudioCache();
 
-export function makeAudioCacheKey(voiceId: string, chunkText: string): string {
-  return `${voiceId}::${chunkText}`;
+/** Engines render the same voice slot differently, so the engine is part of the key. */
+export function makeAudioCacheKey(
+  engine: string,
+  voiceId: string,
+  chunkText: string,
+): string {
+  return `${engine}:${voiceId}::${chunkText}`;
 }
 
 export function clearAudioCache(): void {

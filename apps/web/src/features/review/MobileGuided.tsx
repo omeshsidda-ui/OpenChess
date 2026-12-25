@@ -64,11 +64,16 @@ export function MobileGuided(p: Props) {
   const nextCoachText = nextMoveId
     ? p.review.moves[nextMoveId]?.coach
     : undefined;
+  const spokenHeadline =
+    verdict && node.san && !temporary
+      ? `${node.san} is ${verdict.verdict}`
+      : undefined;
   const lesson = useLesson(
     review?.coach,
     p.currentId,
     temporary || !!p.notice || !!promotion || tools,
     nextCoachText,
+    spokenHeadline,
   );
   const show = p.coachingActions.find((action) => action.kind === 'played');
   const best = p.coachingActions.find(
@@ -221,7 +226,7 @@ export function MobileGuided(p: Props) {
         )}
       </div>
       <section className="guided-coach">
-        <CoachAvatar />
+        <CoachAvatar interactive />
         <div
           className="coach-bubble"
           ref={bubble}
@@ -290,7 +295,7 @@ export function MobileGuided(p: Props) {
                         : (node.san ?? 'Starting position'))}
                 </strong>
                 {valueLabel !== '—' && !temporary && <b>{valueLabel}</b>}
-                {!temporary && <CoachVoiceButton text={lesson} />}
+                {!temporary && <CoachVoiceButton text={lesson} headline={spokenHeadline} />}
                 {!temporary && (
                   <button
                     className="bubble-toggle"

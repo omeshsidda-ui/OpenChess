@@ -191,11 +191,17 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
   const nextCoachText = nextMoveId
     ? p.review.moves[nextMoveId]?.coach
     : undefined;
+  const headlineMeta = getMoveLabelMeta(move?.label);
+  const spokenHeadline =
+    move?.coach && headlineMeta && node.san && !p.coachingReplay && !p.isRetrying
+      ? `${node.san} is ${headlineMeta.verdict}`
+      : undefined;
   const lesson = useLesson(
     move?.coach || (index === 0 ? p.recap : undefined),
     p.currentId,
     !guided || playing || !!promotion,
     nextCoachText,
+    spokenHeadline,
   );
   const moveMeta = getMoveLabelMeta(move?.label);
   const alternative = useMemo(() => {
@@ -579,7 +585,7 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                 className="desktop-coach"
                 data-verdict={!p.coachingReplay ? moveMeta?.key : undefined}
               >
-                <CoachAvatar />
+                <CoachAvatar interactive />
                 <div className="desktop-coach-bubble">
                   <div className="desktop-coach-title">
                     {moveMeta && !p.coachingReplay && !p.isRetrying && (
@@ -599,7 +605,7 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                       <strong className="desktop-eval-pill">{evalLabel}</strong>
                     )}
                     {!p.coachingReplay && !p.isRetrying && (
-                      <CoachVoiceButton text={lesson} />
+                      <CoachVoiceButton text={lesson} headline={spokenHeadline} />
                     )}
                   </div>
                   <p className="current-move">{currentNotation}</p>
