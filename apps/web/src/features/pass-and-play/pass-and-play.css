@@ -410,117 +410,434 @@
 }
 
 @media (max-width: 680px) {
+  /* Mobile Pass & Play Config Screen (Chess.com iOS Play in Person rhythm, zero fake toggles) */
   .pass-setup-mobile {
-    padding-inline: 0;
+    padding: 8px 0 118px;
+    gap: 12px;
+  }
+  .pass-setup-mobile .pass-fields {
+    gap: 10px;
   }
   .pass-setup-mobile .pass-fields :is(input:not([type='checkbox']), select) {
     font-size: 16px;
+  }
+  .pass-setup-mobile .pass-select,
+  .pass-setup-mobile .pass-row-select {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 52px;
+    width: 100%;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15.5px;
+    font-weight: 700;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+    position: relative;
+  }
+  :root[data-theme='dark'] .pass-setup-mobile .pass-select,
+  :root[data-theme='dark'] .pass-setup-mobile .pass-row-select {
+    background: #383735;
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+  .pass-setup-mobile .pass-select > svg:first-child,
+  .pass-setup-mobile .pass-row-select > svg:first-child {
+    flex: none;
+    color: var(--ink-muted);
+  }
+  .pass-setup-mobile .pass-select > strong {
+    margin-inline-start: auto;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .pass-setup-mobile .pass-select > svg:last-child,
+  .pass-setup-mobile .pass-row-select > svg:last-child {
+    flex: none;
+    color: var(--ink-muted);
+  }
+  .pass-setup-mobile .pass-row-label {
+    flex: none;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .pass-setup-mobile .pass-row-select select {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 16px;
+    font-weight: 680;
+    text-align: right;
+    text-align-last: right;
+  }
+  .pass-setup-mobile .pass-fen-field {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .pass-setup-mobile .pass-player-cards {
+    display: grid;
+    gap: 8px;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--row-divider);
+  }
+  .pass-setup-mobile .pass-player-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 54px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  :root[data-theme='dark'] .pass-setup-mobile .pass-player-card {
+    background: #302f2c;
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+  .pass-setup-mobile .pass-card-avatar {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    border-radius: 6px;
+    background: #e4e3e1;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    display: grid;
+    place-items: center;
+  }
+  .pass-setup-mobile .pass-card-avatar .piece {
+    width: 30px;
+    height: 30px;
+    filter: none;
+  }
+  .pass-setup-mobile .pass-card-label {
+    font-size: 15px;
+    font-weight: 760;
+    color: var(--ink);
+    flex: none;
+  }
+  .pass-setup-mobile .pass-player-card input {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    text-align: right;
+    font-size: 16px;
+    font-weight: 650;
+  }
+  .pass-setup-mobile .pass-fields .pass-switch {
+    min-height: 52px;
+    padding: 0 14px;
+    margin-top: 2px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+  :root[data-theme='dark'] .pass-setup-mobile .pass-fields .pass-switch {
+    background: #302f2c;
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+  .pass-setup-mobile .pass-switch input {
+    width: 50px;
+    height: 30px;
+  }
+  .pass-setup-mobile .pass-switch input::before {
+    width: 24px;
+    height: 24px;
+    background: #ffffff;
+  }
+  .pass-setup-mobile .pass-switch input:checked {
+    background: #7eb44e;
+  }
+  .pass-setup-mobile .pass-switch input:checked::before {
+    left: 23px;
   }
   .pass-setup-mobile .pass-start {
     position: fixed;
     z-index: 2;
     inset-inline: 12px;
     bottom: calc(69px + env(safe-area-inset-bottom));
+    padding: 8px 0 12px;
     background: var(--canvas);
     border-radius: var(--control-radius);
   }
-  .pass-setup-mobile {
-    padding-bottom: 112px;
+  .pass-setup-mobile .pass-primary {
+    border-radius: 10px;
+    background: linear-gradient(180deg, #86b952 0%, #6d9f43 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 3px #4b782e;
+    font-size: 18px;
+    font-weight: 850;
   }
   .pass-time-grid button {
     min-height: 52px;
   }
-  .mobile-pass-play-live .guided-header strong {
-    margin-inline: 0;
-    transform: translateX(22px);
+
+  /* Mobile Pass & Play Live Screen (Chess.com iOS Play in Person rhythm) */
+  .guided.mobile-play-live.mobile-pass-play-live {
+    grid-template-rows:
+      clamp(48px, 6.4svh, 54px)
+      minmax(64px, 1fr)
+      var(--side)
+      minmax(94px, 1fr)
+      clamp(60px, 8.2svh, 72px);
   }
-  .mobile-pass-play-live .pass-meta {
-    text-align: center;
-    color: var(--ink-muted);
-    font-size: 13px;
-    align-self: center;
+  :root[data-theme='dark'] .guided.mobile-play-live.mobile-pass-play-live {
+    background: #242321;
   }
-  .mobile-pass-play-live .pass-players {
+  .mobile-pass-play-live > * {
+    grid-column: 1;
+  }
+  .mobile-pass-play-live .guided-header {
+    grid-row: 1;
     display: grid;
-    grid-template-rows: repeat(2, minmax(0, 44px));
-    align-content: end;
-    align-items: end;
-    padding: 0 12px 4px;
-    gap: 2px;
-    overflow: hidden;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 6px;
+    background: var(--surface);
+  }
+  :root[data-theme='dark'] .mobile-pass-play-live .guided-header {
+    background: #232220;
+  }
+  .mobile-pass-play-live .guided-header > button:first-child {
+    justify-self: start;
+  }
+  .pass-live-brand {
+    display: grid;
+    place-items: center;
+  }
+  .pass-live-wordmark {
+    display: block;
+    height: 30px;
+    width: auto;
+    object-fit: contain;
+  }
+  .pass-live-header-tools {
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+  }
+  .pass-slot-top {
+    grid-row: 2;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    padding: 4px 12px 0;
+  }
+  .pass-slot-bottom {
+    grid-row: 4;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 12px 4px;
   }
   .mobile-pass-play-live .pass-player {
-    height: min(44px, 100%);
+    width: 100%;
+    height: 48px;
+    gap: 10px;
   }
   .mobile-pass-play-live .pass-avatar {
-    width: 36px;
-    height: 36px;
+    width: 46px;
+    height: 46px;
+    border-radius: 5px;
+    background: #e4e3e1;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  :root[data-theme='dark'] .mobile-pass-play-live .pass-avatar {
+    background: #e4e3e1;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .mobile-pass-play-live .pass-avatar .piece {
+    width: 34px;
+    height: 34px;
+    filter: none;
+  }
+  .pass-player-identity {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .pass-player-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .pass-player-line strong {
+    font-size: 16px;
+    font-weight: 760;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .mobile-pass-play-live .pass-clock {
     min-width: 100px;
-    height: min(44px, 100%);
+    height: 46px;
     font-size: 20px;
+    border-radius: 7px;
   }
-  .mobile-pass-play-live .pass-move-strip {
-    grid-row: 5;
-    justify-content: safe center;
-    gap: 12px;
-    padding: 0 12px;
-    mask-image: none;
+  .guided.mobile-play-live.mobile-pass-play-live .guided-board {
+    grid-row: 3;
+    grid-column: 1;
   }
-  .mobile-pass-play-live .pass-move-strip::before,
-  .mobile-pass-play-live .pass-move-strip::after {
-    content: none;
+  .pass-board-end-badges {
+    position: absolute;
+    inset: 0;
   }
-  .pass-move-strip .move-pair,
-  .pass-move-strip > span {
-    flex: none;
-    white-space: nowrap;
-  }
-  .pass-move-strip .move-pair {
+  .pass-strip-slot {
+    height: 36px;
     display: flex;
-    gap: 6px;
-    font: 700 14px var(--font-notation);
+    align-items: center;
+    justify-content: center;
   }
-  .mobile-pass-play-live .pass-actions {
-    background: var(--surface);
-    padding: 0 6px;
-  }
-  .mobile-pass-play-live .pass-actions button {
-    flex: 1;
-    flex-direction: column;
-    gap: 4px;
+  .pass-live-scrubber {
+    width: 100%;
     height: 100%;
+    display: flex;
+    align-items: center;
+    background: color-mix(in srgb, var(--canvas) 92%, var(--line));
+    border-radius: 8px;
+    padding: 0 4px;
+  }
+  :root[data-theme='dark'] .pass-live-scrubber {
+    background: #1d1c1a;
+  }
+  .pass-live-scrubber .guided-strip {
+    mask-image: linear-gradient(to right, black 90%, transparent);
+  }
+  .pass-live-scrubber .guided-strip::before {
+    flex: 0 0 4px;
+  }
+  .pass-live-scrubber .guided-strip::after {
+    flex: 0 0 18px;
+  }
+  .pass-live-scrubber .guided-strip button {
+    min-height: 28px;
+    height: 28px;
+    padding: 0 7px;
+    gap: 3px;
+    font-size: 13.5px;
+    font-weight: 720;
+    border-radius: 5px;
+    border: 1px solid transparent;
+  }
+  .pass-live-scrubber .guided-strip button.active {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+    box-shadow: none;
+  }
+  :root[data-theme='dark'] .pass-live-scrubber .guided-strip button.active {
+    background: #3d3b38;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: none;
+  }
+  .pass-live-scrubber .guided-figurine {
+    width: 13px;
+    height: 15px;
+  }
+  .pass-outcome-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
     font-size: 13px;
+    color: var(--ink-muted);
   }
-  .pass-options {
-    margin: auto 12px calc(68px + env(safe-area-inset-bottom)) auto;
-    width: min(242px, calc(100vw - 24px));
+  .pass-outcome-strip strong {
+    color: var(--ink);
+    font-weight: 850;
   }
-  .pass-options .pass-dialog-actions {
-    gap: 0;
+  .pass-outcome-strip small {
+    color: var(--warning-ink);
   }
-  .pass-options .pass-secondary {
-    justify-content: flex-start;
-    padding-inline: 12px;
-    border-radius: 0;
-    background: transparent;
+  .guided.mobile-play-live.mobile-pass-play-live .guided-controls.pass-live-bar {
+    grid-row: 5;
+    margin: 0;
+    padding: 0 8px;
+    background: var(--surface);
     border-top: 1px solid var(--line);
+    align-items: center;
+    gap: 4px;
   }
-  .pass-options {
-    backdrop-filter: blur(16px);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
+  :root[data-theme='dark'] .guided.mobile-play-live.mobile-pass-play-live .guided-controls.pass-live-bar {
+    background: #302d2a;
+    border-top-color: rgba(255, 255, 255, 0.07);
+  }
+  .guided.mobile-play-live.mobile-pass-play-live .guided-controls.pass-live-bar[data-mode='live'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guided.mobile-play-live.mobile-pass-play-live .guided-controls.pass-live-bar[data-mode='live-hints'] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .guided.mobile-play-live.mobile-pass-play-live .guided-controls.pass-live-bar[data-mode='gameover'] {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr;
+  }
+  .mobile-pass-play-live .guided-controls button.guided-tool {
+    position: relative;
+    height: 52px;
+    font-size: 12px;
+    font-weight: 700;
+    gap: 3px;
+    color: #4b4843;
+  }
+  :root[data-theme='dark'] .mobile-pass-play-live .guided-controls button.guided-tool {
+    color: #b9b7b2;
+  }
+  .mobile-pass-play-live .guided-controls button.guided-tool.is-open {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
   }
   .pass-dialog.pass-outcome {
     margin: auto auto calc(12px + env(safe-area-inset-bottom));
   }
 }
 @media (orientation: landscape) and (max-height: 480px) and (min-width: 540px) and (max-width: 680px) {
-  .mobile-pass-play-live .pass-meta,
-  .mobile-pass-play-live .pass-move-strip {
+  .guided.mobile-play-live.mobile-pass-play-live {
+    --side: min(var(--room), calc(100vw - 295px));
+    grid-template-columns: var(--side) minmax(0, 1fr);
+    grid-template-rows: 46px minmax(64px, 1fr) minmax(92px, 1fr) 58px;
+  }
+  .guided.mobile-play-live.mobile-pass-play-live .guided-board {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+  .mobile-pass-play-live > :is(.guided-header, .pass-slot-top, .pass-slot-bottom, .guided-controls) {
     grid-column: 2;
   }
-  .mobile-pass-play-live .pass-move-strip {
+  .mobile-pass-play-live .pass-slot-top {
+    grid-row: 2;
+  }
+  .mobile-pass-play-live .pass-slot-bottom {
+    grid-row: 3;
+  }
+  .guided.mobile-play-live.mobile-pass-play-live .guided-controls.pass-live-bar {
     grid-row: 4;
   }
 }

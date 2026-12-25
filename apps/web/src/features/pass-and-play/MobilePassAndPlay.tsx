@@ -1,19 +1,34 @@
 import type { ImportedGame } from '@/shared/data';
-import { useEffect, useState } from 'react';
-import { ArrowLeft, Ellipsis, Settings } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BoardSoundsButton,
-  type BoardSoundsControl,
-} from '@/shared/board/BoardSoundsButton';
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Lightbulb,
+  Menu,
+  Plus,
+  Search,
+  Settings,
+  Star,
+  Undo2,
+} from 'lucide-react';
+import wordmark from '@/shared/assets/openchess-wordmark.webp';
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import { getScrollBehavior } from '@/shared/board/boardPreferences';
+import { computeCapturedPieces } from '@/shared/board/capturedPieces';
+import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
+import { EndGameKingBadges } from '@/shared/board/EndGameKingBadges';
+import { renderSanWithFigurine } from '@/shared/board/renderSanFigurine';
+import {
+  resolveDisplayedPosition,
+  useLiveMoveBrowser,
+} from '@/shared/board/useLiveMoveBrowser';
+import { useOnlineGameActive } from '@/features/play-online/lichess/onlineGameLock';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
-import { flipModes, timePresets } from './passAndPlay';
+import { PassOptionsPopover } from './PassOptionsPopover';
 import {
-  PassActions,
   PassBoard,
   PassConfirm,
-  PassDialog,
-  PassMoves,
-  PassOutcome,
   PassPlayer,
   type PassConfirmation,
 } from './passAndPlayUI';
@@ -24,7 +39,7 @@ import './pass-and-play.css';
 export default function MobilePassAndPlay({
   game,
   boardSounds,
-  theme,
+  theme = 'dark',
   onThemeChange,
   onBack,
   onFinishedHistory,
@@ -38,140 +53,316 @@ export default function MobilePassAndPlay({
   onFinishedHistory: (entry: ImportedGame) => void;
   onNew: () => void;
 }) {
-  const [options, setOptions] = useState(false);
+  const online = useOnlineGameActive();
+  const optionsTriggerRef = useRef<HTMLButtonElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirm, setConfirm] = useState<PassConfirmation>();
-  const [modalDismissed, setModalDismissed] = useState(false);
-  const showOptions = options && game.status === 'playing';
+
+  const browser = useLiveMoveBrowser({
+    movesLength: game.moves.length,
+    resetKey: `${game.matchId ?? 'none'}:${game.round}`,
+  });
+
   const activeConfirm = game.status === 'playing' ? confirm : undefined;
-  const top = game.flipped ? 'w' : 'b';
-  const time = timePresets.find(({ id }) => game.settings.timeId === id);
+  const top: 'w' | 'b' = game.flipped ? 'w' : 'b';
+  const bottom: 'w' | 'b' = top === 'w' ? 'b' : 'w';
+  const isGameOver = game.status === 'gameover';
+  const showEndBadges = isGameOver && browser.isLive && Boolean(game.outcome);
+
+  const historicalPos = useMemo(
+    () =>
+      resolveDisplayedPosition(game.moves, game.settings.fen, browser.displayedPly),
+    [browser.displayedPly, game.moves, game.settings.fen],
+  );
+  const displayedFen = browser.isLive ? game.fen : historicalPos.fen;
+
+  const capturedSummary = useMemo(
+    () => computeCapturedPieces(game.settings.fen, displayedFen),
+    [displayedFen, game.settings.fen],
+  );
+
+  const capturesFor = (side: 'w' | 'b') =>
+    side === 'w' ? (
+      <CapturedPiecesRow
+        groups={capturedSummary.byWhite}
+        advantage={capturedSummary.whiteAdvantage}
+        pieceColor="b"
+      />
+    ) : (
+      <CapturedPiecesRow
+        groups={capturedSummary.byBlack}
+        advantage={capturedSummary.blackAdvantage}
+        pieceColor="w"
+      />
+    );
 
   useEffect(() => {
-    setModalDismissed(false);
-  }, [game.round, game.status === 'gameover']);
-  function confirmAction(action: PassConfirmation) {
-    setOptions(false);
+    const strip = stripRef.current;
+    const active = strip?.querySelector<HTMLElement>('.active');
+    if (!strip || !active) return;
+    strip.scrollTo({
+      left: active.offsetLeft - (strip.clientWidth - active.clientWidth) / 2,
+      behavior: getScrollBehavior(),
+    });
+  }, [game.moves.length, browser.displayedPly]);
+
+  useEffect(() => {
+    if (optionsOpen || settingsOpen || activeConfirm) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+          target.closest('[role="menu"], dialog[open]'))
+      ) {
+        return;
+      }
+      if (event.key === 'ArrowLeft' && browser.canGoBack) {
+        event.preventDefault();
+        browser.goBack();
+      } else if (event.key === 'ArrowRight' && browser.canGoForward) {
+        event.preventDefault();
+        browser.goForward();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeConfirm, browser, optionsOpen, settingsOpen]);
+
+  const confirmAction = (action: PassConfirmation) => {
+    setOptionsOpen(false);
     setConfirm(action);
-  }
+  };
+
+  const positionFields = game.settings.fen.split(/\s+/);
+  const startNumber = Number(positionFields[5] || 1);
+  const blackFirst = positionFields[1] === 'b';
+
   return (
-    <main className={`guided mobile-pass-play-live ${theme ?? ''}`}>
+    <main className={`guided mobile-play-live mobile-pass-play-live ${theme}`}>
       <header className="guided-header">
-        <button type="button" aria-label="Back" onClick={onBack}>
-          <ArrowLeft size={20} aria-hidden="true" />
+        <button type="button" aria-label="Go back" onClick={onBack}>
+          <ArrowLeft size={22} aria-hidden="true" />
         </button>
-        <strong>Pass &amp; Play</strong>
-        <BoardSoundsButton sounds={boardSounds} />
-        <button
-          type="button"
-          aria-label="Settings"
-          onClick={() => setSettingsOpen(true)}
-        >
-          <Settings size={19} aria-hidden="true" />
-        </button>
-      </header>
-      <div className="pass-meta">
-        {time?.label} · {flipModes[game.settings.flipMode]}
-      </div>
-      <div className="pass-players guided-coach">
-        <PassPlayer game={game} side={top} />
-        <PassPlayer game={game} side={top === 'w' ? 'b' : 'w'} />
-      </div>
-      <PassBoard key={game.round} game={game} mobile />
-      <PassMoves game={game} mobile />
-      <div className="guided-controls pass-actions">
-        {game.status === 'gameover' && modalDismissed ? (
-          <>
+        <div className="pass-live-brand">
+          <img
+            className="pass-live-wordmark"
+            src={wordmark}
+            width={126}
+            height={38}
+            alt="OpenChess"
+          />
+          <span className="sr-only">Pass &amp; Play</span>
+        </div>
+        <div className="pass-live-header-tools">
+          {isGameOver && game.entry ? (
             <button
               type="button"
-              className="guided-secondary"
-              onClick={() => setModalDismissed(false)}
-            >
-              Result
-            </button>
-            <button
-              type="button"
-              className="guided-secondary"
-              onClick={() => game.rematch()}
-            >
-              Rematch
-            </button>
-            <button
-              type="button"
-              className="guided-primary"
-              disabled={!game.entry}
+              aria-label="Review Game"
               onClick={game.reviewFinishedGame}
             >
-              Review Game
+              <Search size={20} aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label="Settings"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <Settings size={20} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div className="pass-slot-top">
+        <PassPlayer game={game} side={top} captures={capturesFor(top)} />
+      </div>
+
+      <PassBoard
+        key={game.round}
+        game={game}
+        mobile
+        historicalFen={browser.isLive ? undefined : historicalPos.fen}
+        historicalMoveUci={
+          browser.isLive ? undefined : historicalPos.move?.uci ?? null
+        }
+        historicalParentFen={
+          browser.isLive ? undefined : historicalPos.parentFen
+        }
+        readOnly={!browser.isLive}
+        endBadges={
+          showEndBadges && game.outcome ? (
+            <EndGameKingBadges
+              className="pass-board-end-badges"
+              fen={displayedFen}
+              flipped={game.flipped}
+              winner={game.outcome.winner}
+              reason={game.outcome.reason}
+            />
+          ) : undefined
+        }
+      />
+
+      <div className="pass-slot-bottom">
+        <PassPlayer game={game} side={bottom} captures={capturesFor(bottom)} />
+        <div className="pass-strip-slot">
+          {isGameOver && game.outcome ? (
+            <div className="pass-outcome-strip" role="status">
+              <strong>{game.outcome.message}</strong>
+              <span>
+                by {game.outcome.termination} · {game.outcome.result}
+              </span>
+              {game.saveError && <small>Could not save to history.</small>}
+            </div>
+          ) : game.moves.length > 0 ? (
+            <div className="guided-scrubber pass-live-scrubber">
+              <div className="guided-strip" ref={stripRef} aria-label="Moves">
+                {game.moves.map((m, idx) => {
+                  const active = m.ply === browser.displayedPly;
+                  const moveNumber =
+                    startNumber + Math.floor((idx + (blackFirst ? 1 : 0)) / 2);
+                  const showNum =
+                    idx === 0 && blackFirst
+                      ? `${moveNumber}…`
+                      : (idx + (blackFirst ? 1 : 0)) % 2 === 0
+                        ? `${moveNumber}.`
+                        : null;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={active ? 'active' : undefined}
+                      aria-current={active ? 'step' : undefined}
+                      onClick={() => browser.jumpTo(m.ply)}
+                    >
+                      {showNum && <small>{showNum}</small>}
+                      {renderSanWithFigurine(m.san, theme)}
+                    </button>
+                  );
+                })}
+              </div>
+              {!browser.isLive && game.status === 'playing' && (
+                <button
+                  type="button"
+                  className="live-return-pill"
+                  onClick={browser.jumpToLive}
+                >
+                  Live
+                </button>
+              )}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <div
+        className="guided-controls pass-live-bar"
+        data-mode={
+          isGameOver
+            ? 'gameover'
+            : game.settings.hints
+              ? 'live-hints'
+              : 'live'
+        }
+      >
+        <button
+          ref={optionsTriggerRef}
+          type="button"
+          className={`guided-tool${optionsOpen ? ' is-open' : ''}`}
+          aria-haspopup="menu"
+          aria-expanded={optionsOpen}
+          onClick={() => setOptionsOpen((open) => !open)}
+        >
+          <Menu size={21} aria-hidden="true" />
+          <span>Options</span>
+        </button>
+
+        {isGameOver ? (
+          <>
+            <button type="button" className="guided-tool" onClick={onNew}>
+              <Plus size={22} aria-hidden="true" />
+              <span>New</span>
+            </button>
+            <button
+              type="button"
+              className="live-review-pill"
+              disabled={!game.entry}
+              aria-label="Review Game"
+              onClick={game.reviewFinishedGame}
+            >
+              <span className="live-review-star" aria-hidden="true">
+                <Star size={16} fill="currentColor" strokeWidth={2} />
+              </span>
+              <span className="sr-only">Review Game</span>
+            </button>
+            <button
+              type="button"
+              className="guided-tool"
+              aria-label="Back one move"
+              disabled={!browser.canGoBack}
+              onClick={browser.goBack}
+            >
+              <ChevronLeft size={22} aria-hidden="true" />
+              <span>Back</span>
+            </button>
+            <button
+              type="button"
+              className={`guided-tool${browser.hasUnseenLiveMove ? ' has-unseen' : ''}`}
+              disabled={!browser.canGoForward}
+              aria-label={
+                browser.hasUnseenLiveMove
+                  ? 'Forward one move, new move available'
+                  : 'Forward one move'
+              }
+              onClick={browser.goForward}
+            >
+              <ChevronRight size={22} aria-hidden="true" />
+              <span>Forward</span>
             </button>
           </>
         ) : (
           <>
+            {game.settings.hints && (
+              <button
+                type="button"
+                className="guided-tool"
+                disabled={online || game.hintLoading}
+                onClick={() => void game.requestHint()}
+              >
+                <Lightbulb size={21} aria-hidden="true" />
+                <span>{game.hintLoading ? 'Hint…' : 'Hint'}</span>
+              </button>
+            )}
             <button
               type="button"
-              aria-haspopup="dialog"
-              disabled={game.status !== 'playing'}
-              onClick={() => setOptions(true)}
+              className="guided-tool"
+              disabled={!game.moves.length}
+              onClick={game.takeback}
             >
-              <Ellipsis size={20} aria-hidden="true" /> Options
+              <Undo2 size={21} aria-hidden="true" />
+              <span>Undo</span>
             </button>
-            <PassActions game={game} onConfirm={confirmAction} mobile />
           </>
         )}
       </div>
-      {showOptions && (
-        <PassDialog
-          title="Options"
-          className="pass-options"
-          onClose={() => setOptions(false)}
-        >
-          <div className="pass-dialog-actions">
-            <button
-              type="button"
-              className="pass-secondary"
-              onClick={() => {
-                game.flipBoard();
-                setOptions(false);
-              }}
-            >
-              Flip Board
-            </button>
-            <BoardSoundsButton
-              sounds={boardSounds}
-              className="pass-secondary"
-              showLabel
-            />
-            <button
-              type="button"
-              className="pass-secondary"
-              onClick={() => confirmAction('draw')}
-            >
-              Offer Draw
-            </button>
-            <button
-              type="button"
-              className="pass-secondary"
-              onClick={() => confirmAction('resign')}
-            >
-              Resign
-            </button>
-            <button
-              type="button"
-              className="pass-secondary"
-              onClick={() => confirmAction('new')}
-            >
-              New Game
-            </button>
-            <button
-              type="button"
-              className="pass-secondary"
-              onClick={() => setOptions(false)}
-            >
-              Done
-            </button>
-          </div>
-        </PassDialog>
-      )}
+
+      <PassOptionsPopover
+        open={optionsOpen}
+        game={game}
+        boardSounds={boardSounds}
+        triggerRef={optionsTriggerRef}
+        onClose={() => setOptionsOpen(false)}
+        onConfirm={confirmAction}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onNew={onNew}
+        onFinishedHistory={onFinishedHistory}
+      />
+
       {activeConfirm && (
         <PassConfirm
           game={game}
@@ -180,20 +371,13 @@ export default function MobilePassAndPlay({
           onNew={onNew}
         />
       )}
+
       <MobileSettingsSheet
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         boardSounds={boardSounds}
         theme={theme}
         onThemeChange={onThemeChange}
-      />
-      <PassOutcome
-        game={game}
-        dismissed={modalDismissed}
-        onDismiss={() => setModalDismissed(true)}
-        onFinishedHistory={onFinishedHistory}
-        onNew={onNew}
-        mobile
       />
     </main>
   );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Chess } from 'chess.js';
-import { ChevronDown, Clock, X } from 'lucide-react';
+import { ChevronDown, Clock, LayoutGrid, RefreshCw, X } from 'lucide-react';
+import { Piece } from '@/shared/board/Piece';
 import { START_FEN } from '@/shared/board/playGameShared';
 import {
   flipModes,
@@ -52,22 +53,34 @@ export function PassAndPlaySetup({
           aria-haspopup="dialog"
           onClick={() => setPicker(true)}
         >
-          <Clock size={18} /> <span>Time Control</span>{' '}
+          <Clock size={19} aria-hidden="true" />
+          <span>Time Control</span>
           <strong>{time?.label}</strong>
-          <ChevronDown size={16} />
+          <ChevronDown size={17} aria-hidden="true" />
         </button>
-        <label>
-          Starting Position
+
+        <label className={variant === 'mobile' ? 'pass-row-select' : undefined}>
+          {variant === 'mobile' ? (
+            <>
+              <LayoutGrid size={19} aria-hidden="true" />
+              <span className="pass-row-label">Starting Position</span>
+            </>
+          ) : (
+            'Starting Position'
+          )}
           <select
+            aria-label="Starting Position"
             value={custom ? 'custom' : 'standard'}
             onChange={(event) => setCustom(event.target.value === 'custom')}
           >
             <option value="standard">Standard</option>
             <option value="custom">Custom FEN</option>
           </select>
+          {variant === 'mobile' && <ChevronDown size={17} aria-hidden="true" />}
         </label>
+
         {custom && (
-          <label>
+          <label className={variant === 'mobile' ? 'pass-fen-field' : undefined}>
             FEN
             <input
               value={settings.fen}
@@ -85,9 +98,18 @@ export function PassAndPlaySetup({
             )}
           </label>
         )}
-        <label>
-          Flip Mode
+
+        <label className={variant === 'mobile' ? 'pass-row-select' : undefined}>
+          {variant === 'mobile' ? (
+            <>
+              <RefreshCw size={19} aria-hidden="true" />
+              <span className="pass-row-label">Flip Mode</span>
+            </>
+          ) : (
+            'Flip Mode'
+          )}
           <select
+            aria-label="Flip Mode"
             value={settings.flipMode}
             onChange={(event) =>
               setSettings({
@@ -102,25 +124,54 @@ export function PassAndPlaySetup({
               </option>
             ))}
           </select>
+          {variant === 'mobile' && <ChevronDown size={17} aria-hidden="true" />}
         </label>
-        <div className="pass-names">
-          {(['white', 'black'] as const).map((side) => {
-            const label = side === 'white' ? 'White' : 'Black';
-            return (
-              <label key={side}>
-                {label}
-                <input
-                  maxLength={24}
-                  value={settings[side]}
-                  placeholder={label}
-                  onChange={(event) =>
-                    setSettings({ ...settings, [side]: event.target.value })
-                  }
-                />
-              </label>
-            );
-          })}
-        </div>
+
+        {variant === 'mobile' ? (
+          <div className="pass-player-cards">
+            {(['white', 'black'] as const).map((side) => {
+              const label = side === 'white' ? 'White' : 'Black';
+              const color = side === 'white' ? 'w' : 'b';
+              return (
+                <label className="pass-player-card" key={side}>
+                  <span className={`pass-card-avatar side-${color}`} aria-hidden="true">
+                    <Piece color={color} type="k" />
+                  </span>
+                  <span className="pass-card-label">{label}</span>
+                  <input
+                    aria-label={label}
+                    maxLength={24}
+                    value={settings[side]}
+                    placeholder={label}
+                    onChange={(event) =>
+                      setSettings({ ...settings, [side]: event.target.value })
+                    }
+                  />
+                </label>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="pass-names">
+            {(['white', 'black'] as const).map((side) => {
+              const label = side === 'white' ? 'White' : 'Black';
+              return (
+                <label key={side}>
+                  {label}
+                  <input
+                    maxLength={24}
+                    value={settings[side]}
+                    placeholder={label}
+                    onChange={(event) =>
+                      setSettings({ ...settings, [side]: event.target.value })
+                    }
+                  />
+                </label>
+              );
+            })}
+          </div>
+        )}
+
         <label className="pass-switch">
           Allow hints
           <input

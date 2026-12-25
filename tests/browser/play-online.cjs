@@ -608,7 +608,7 @@ async function setupLichessRoutes(page, state) {
     }
 
     if (url.includes('/api/board/game/live999/move/') && method === 'POST') {
-      state.gameMoves = 'e2e4 e7e5';
+      state.gameMoves = 'e2e4 d7d5 e4d5 c7c6 d5c6 b8c6';
       state.blackDrawOffer = true;
       return route.fulfill({ status: 200, headers, json: { ok: true } });
     }
@@ -804,23 +804,26 @@ async function playOnlineMobile(browser, base) {
         );
       };
 
-      // Match starts -> Live board with clocks, anti-cheat lock, Draw/Abort/Resign
+      // Match starts -> Live board with clocks, anti-cheat lock, Options/Back/Forward
       await page.locator('.bot-clock').first().waitFor({ timeout: 10000 });
       await checkFixed('match started');
       assert.equal(await page.locator('.eval-rail').count(), 0, 'eval bar locked out in online game');
-      await button('Draw').waitFor();
-      await button('Abort').waitFor();
-      await button('Resign').waitFor();
+      await button('Options').waitFor();
+      await button('Back one move').waitFor();
+      await button('Forward one move').waitFor();
+      assert.equal(await page.locator('.mobile-online-bar button', { hasText: 'Resign' }).count(), 0);
+      assert.equal(await page.locator('.mobile-online-bar button', { hasText: 'Abort' }).count(), 0);
 
-      // Play e2 -> e4 and verify e7e5 + incoming draw offer appear with 0 px shift
+      // Play e2 -> e4 and verify captured pieces + material badge (+1) + incoming draw offer with 0 px shift
       await page.getByRole('button', { name: /^e2 white p/ }).click();
       await page.getByRole('button', { name: 'e4', exact: true }).click();
       await page.waitForFunction(
-        () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
+        () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 6,
         undefined,
         { timeout: 10000 },
       );
       await checkFixed('after moves');
+      await page.locator('.captured-adv', { hasText: '+1' }).waitFor();
       await page.getByText('Opponent offered a draw').waitFor();
       await checkFixed('incoming draw offer');
 
@@ -828,7 +831,7 @@ async function playOnlineMobile(browser, base) {
         await page.screenshot({ path: `${out}/mobile-play-online-live-dark.png` });
       }
 
-      // Decline draw offer, flip board, verify 0 px shift
+      // Decline draw offer, verify clean live board with both players' captured pieces
       await button('Decline').tap();
       if (viewport.width === 390) {
         await page.waitForFunction(
@@ -838,15 +841,63 @@ async function playOnlineMobile(browser, base) {
         );
         await page.screenshot({ path: `${out}/mobile-play-online-live-clean-dark.png` });
       }
-      await button('Flip').tap();
+
+      // Step Back -> captured piece updates (+2 at ply 5), board locked, 0 px shift
+      await button('Back one move').tap();
+      await page.locator('.mobile-online-live-pill').waitFor();
+      await page.locator('.captured-adv', { hasText: '+2' }).waitFor();
+      await checkFixed('stepped back');
+      if (viewport.width === 390) {
+        await page.waitForTimeout(260);
+        await page.screenshot({ path: `${out}/mobile-play-online-history-dark.png` });
+      }
+      // Verify board input is locked while viewing past move
+      const lockedSq = page.locator('.guided-board .square[aria-disabled="true"]').first();
+      await lockedSq.waitFor();
+      await button('Forward one move').tap();
+      await page.locator('.captured-adv', { hasText: '+1' }).waitFor();
+      assert.equal(await page.locator('.mobile-online-live-pill').count(), 0);
+      await checkFixed('stepped forward to live');
+
+      // Tap move strip chip (ply 2 = d5) -> material resets to 0 -> Return to live pill
+      await page.locator('.mobile-play-live .guided-strip button').nth(1).tap();
+      await page.locator('.mobile-online-live-pill').waitFor();
+      assert.equal(await page.locator('.captured-adv').count(), 0);
+      await checkFixed('jumped to ply 2');
+      await page.locator('.mobile-online-live-pill').tap();
+      await page.locator('.captured-adv', { hasText: '+1' }).waitFor();
+      await checkFixed('returned to live');
+
+      // Open Options popover -> verify all items & >= 44px touch targets -> Flip Board -> unflip
+      await button('Options').tap();
+      const optionsMenu = page.getByRole('menu', { name: 'Game options' });
+      await optionsMenu.waitFor();
+      const menuBox = await optionsMenu.boundingBox();
+      const optBtnBox = await button('Options').boundingBox();
+      assert.ok(menuBox && optBtnBox, 'options popover and trigger bounds present');
+      assert.ok(menuBox.y + menuBox.height <= optBtnBox.y, 'options popover opens above bottom bar');
+      assert.ok(menuBox.x <= 20, 'options popover anchors bottom-left');
+      for (const label of ['Offer Draw', 'Resign', 'Share Game', 'Settings', 'Flip Board', 'Enable Sounds']) {
+        const item = optionsMenu.getByRole('menuitem', { name: label, exact: true });
+        await item.waitFor();
+        const itemBox = await item.boundingBox();
+        assert.ok(itemBox && itemBox.height >= 44, `${label} menu item >= 44px tall`);
+      }
+      await checkFixed('options popover open');
+      if (viewport.width === 390) {
+        await page.screenshot({ path: `${out}/mobile-play-online-options-dark.png` });
+      }
+      await optionsMenu.getByRole('menuitem', { name: 'Flip Board', exact: true }).tap();
       await page.locator('.guided[data-flipped="true"]').waitFor();
       await checkFixed('after flip');
-      await button('Flip').tap();
+      await button('Options').tap();
+      await page.getByRole('menuitem', { name: 'Flip Board', exact: true }).tap();
       await page.locator('.guided[data-flipped="false"]').waitFor();
       await checkFixed('after unflip');
 
-      // Resign -> confirm -> Game Over modal -> dismiss -> Review Game
-      await button('Resign').tap();
+      // Options -> Resign -> confirm -> Game Over modal -> dismiss -> Review button in bottom bar
+      await button('Options').tap();
+      await page.getByRole('menuitem', { name: 'Resign', exact: true }).tap();
       await button('Confirm Resign').tap();
       await page.locator('.mobile-online-modal[open]').waitFor({ timeout: 10000 });
       await checkFixed('game over modal');
@@ -855,8 +906,12 @@ async function playOnlineMobile(browser, base) {
       }
       await page.getByRole('button', { name: 'Close game result', exact: true }).tap();
       await checkFixed('game over modal dismissed');
+      await page.locator('.mobile-online-review-pill').waitFor();
+      if (viewport.width === 390) {
+        await page.screenshot({ path: `${out}/mobile-play-online-gameover-bar-dark.png` });
+      }
 
-      await button('Review Game').tap();
+      await page.locator('.mobile-online-review-pill').tap();
       await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
       await page.locator('.ms-players').getByText('Bob').waitFor();
 
@@ -871,22 +926,28 @@ async function playOnlineMobile(browser, base) {
         await page.getByRole('button', { name: /Play Online/ }).tap();
         await page.screenshot({ path: `${out}/mobile-play-online-setup-light.png` });
 
-        state.gameMoves = 'e2e4 e7e5';
+        state.gameMoves = 'e2e4 d7d5 e4d5 c7c6 d5c6 b8c6';
         state.gameStatus = 'started';
         state.gameWinner = undefined;
         state.seekDelayMs = 0;
         await button('Start Game').tap();
         await page.waitForFunction(
-          () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
+          () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 6,
           undefined,
           { timeout: 10000 },
         );
         await page.screenshot({ path: `${out}/mobile-play-online-live-light.png` });
-        await button('Resign').tap();
+        await button('Options').tap();
+        await page.getByRole('menu', { name: 'Game options' }).waitFor();
+        await page.screenshot({ path: `${out}/mobile-play-online-options-light.png` });
+        await page.getByRole('menuitem', { name: 'Resign', exact: true }).tap();
         await button('Confirm Resign').tap();
         await page.locator('.mobile-online-modal[open]').waitFor({ timeout: 10000 });
         await page.screenshot({ path: `${out}/mobile-play-online-gameover-light.png` });
-        await button('New Game').tap();
+        await page.getByRole('button', { name: 'Close game result', exact: true }).tap();
+        await page.screenshot({ path: `${out}/mobile-play-online-gameover-bar-light.png` });
+        await button('Options').tap();
+        await page.getByRole('menuitem', { name: 'New Game', exact: true }).tap();
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
       } else {

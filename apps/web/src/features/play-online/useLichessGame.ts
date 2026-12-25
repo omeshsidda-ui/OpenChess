@@ -99,6 +99,7 @@ export interface LichessGameState {
   flipped: boolean;
   whitePlayer: LichessPlayerSummary | null;
   blackPlayer: LichessPlayerSummary | null;
+  initialFen: string;
   fen: string;
   moves: readonly OnlineMoveEntry[];
   turn: 'w' | 'b';
@@ -455,6 +456,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       flipped: raw.flipped,
       whitePlayer: raw.whitePlayer,
       blackPlayer: raw.blackPlayer,
+      initialFen: currentInitialFen,
       fen: raw.fen,
       moves: raw.moves,
       turn,

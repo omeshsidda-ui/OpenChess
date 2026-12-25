@@ -1938,12 +1938,12 @@ button.play-online-secondary-btn {
 
 .mobile-play-live.mobile-play-online {
   grid-template-rows:
-    clamp(42px, 5.8svh, 48px)
-    clamp(32px, 4.5svh, 38px)
-    minmax(54px, 1fr)
+    clamp(48px, 6.4svh, 54px)
+    clamp(36px, 4.8svh, 42px)
+    minmax(66px, 1fr)
     var(--side)
-    minmax(54px, 1fr)
-    clamp(54px, 7.4svh, 64px);
+    minmax(66px, 1fr)
+    clamp(60px, 8.2svh, 72px);
 }
 
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online {
@@ -1977,6 +1977,18 @@ button.play-online-secondary-btn {
   font-weight: 850;
 }
 
+.mobile-online-brand {
+  display: grid;
+  place-items: center;
+}
+
+.mobile-online-wordmark {
+  display: block;
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
 .mobile-online-header-tools {
   justify-self: end;
   display: inline-flex;
@@ -1992,14 +2004,16 @@ button.play-online-secondary-btn {
   height: 100%;
   border-radius: 0;
   box-shadow: none;
-  background: var(--canvas);
+  background: color-mix(in srgb, var(--canvas) 92%, var(--line));
+  border-bottom: 1px solid var(--row-divider);
   display: flex;
   align-items: center;
 }
 
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-scrubber,
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-eval {
-  background: #232220;
+  background: #1d1c1a;
+  border-bottom-color: rgba(255, 255, 255, 0.05);
 }
 
 .mobile-play-live.mobile-play-online .guided-eval {
@@ -2019,18 +2033,33 @@ button.play-online-secondary-btn {
 }
 
 .mobile-play-live.mobile-play-online .guided-strip button {
-  min-height: 28px;
-  height: 28px;
+  min-height: 30px;
+  height: 30px;
   padding: 0 7px;
+  gap: 3px;
   font-size: 14px;
-  font-weight: 700;
-  border-radius: 6px;
+  font-weight: 720;
+  border-radius: 5px;
+  border: 1px solid transparent;
+}
+
+.mobile-play-live.mobile-play-online .guided-strip button.active {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
 }
 
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-strip button.active {
   background: #3d3b38;
   color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
   box-shadow: none;
+}
+
+.mobile-play-live.mobile-play-online .guided-figurine {
+  width: 13px;
+  height: 15px;
 }
 
 .mobile-online-player-slot {
@@ -2044,16 +2073,18 @@ button.play-online-secondary-btn {
 .mobile-online-player-slot.is-top {
   grid-row: 3;
   align-items: center;
+  padding: 4px 12px 0;
 }
 
 .mobile-online-player-slot.is-top:has(.mobile-online-seeking-coach) {
   align-items: flex-end;
-  padding-bottom: 6px;
+  padding-bottom: 10px;
 }
 
 .mobile-online-player-slot.is-bottom {
   grid-row: 5;
   align-items: center;
+  padding: 0 12px 4px;
 }
 
 .mobile-online-seeking-coach {
@@ -2093,42 +2124,65 @@ button.play-online-secondary-btn {
 }
 
 .mobile-play-live.mobile-play-online .mobile-play-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  background: #e4e2dd;
+  width: 48px;
+  height: 48px;
+  border-radius: 5px;
+  background: #e4e3e1;
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online .mobile-play-avatar {
-  background: rgba(255, 255, 255, 0.14);
+  background: #e4e3e1;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .mobile-play-live.mobile-play-online .mobile-play-avatar .piece {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+}
+
+.mobile-play-identity {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
 }
 
 .mobile-play-live.mobile-play-online .mobile-play-name {
   gap: 5px;
+  flex: none;
 }
 
 .mobile-play-live.mobile-play-online .mobile-play-name strong {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 760;
 }
 
 .mobile-play-live.mobile-play-online .mobile-play-name small {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
+}
+
+.mobile-play-live.mobile-play-online .lichess-title-tag {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  line-height: 1.3;
+  flex: none;
+  background: color-mix(in srgb, var(--board-arrow) 20%, var(--surface));
+  border-color: color-mix(in srgb, var(--board-arrow) 45%, var(--line));
+  color: var(--board-arrow);
 }
 
 .mobile-play-live.mobile-play-online .bot-clock,
 .mobile-play-live.mobile-play-online .mobile-play-preview-clock {
   margin-left: auto;
-  min-width: 100px;
-  height: 44px;
-  padding: 0 11px;
-  border-radius: 8px;
+  min-width: 106px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 7px;
   border: 0;
   display: inline-flex;
   align-items: center;
@@ -2136,14 +2190,14 @@ button.play-online-secondary-btn {
   gap: 8px;
   background: #deddd9;
   color: #5e5c57;
-  font: 700 18px/1 var(--font-notation);
+  font: 700 20px/1 var(--font-notation);
   font-variant-numeric: tabular-nums;
 }
 
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online .bot-clock,
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online .mobile-play-preview-clock {
-  background: #3a3835;
-  color: #e2e0db;
+  background: #474542;
+  color: #eceae5;
 }
 
 .mobile-play-live.mobile-play-online .bot-clock:not(.active) svg {
@@ -2173,6 +2227,11 @@ button.play-online-secondary-btn {
 }
 
 .mobile-play-live.mobile-play-online .guided-board {
+  grid-row: 4;
+  grid-column: 1;
+}
+
+.mobile-online-end-badges {
   grid-row: 4;
   grid-column: 1;
 }
@@ -2254,51 +2313,25 @@ button.play-online-secondary-btn {
   font-weight: 850;
 }
 
-.mobile-online-options-backdrop {
-  grid-row: 1 / -1;
-  grid-column: 1;
-  z-index: 8;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding: 50px 10px 0 0;
-  background: rgba(0, 0, 0, 0.25);
+.guided .mobile-online-live-pill {
+  flex: none;
+  min-height: 26px;
+  height: 26px;
+  min-width: auto;
+  margin-left: 6px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(129, 182, 76, 0.55);
+  background: color-mix(in srgb, #70a74b 20%, var(--surface));
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
 }
 
-.mobile-online-options-popover {
-  width: 236px;
-  display: grid;
-  border-radius: 14px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
-}
-
-:root[data-theme='dark'] .mobile-online-options-popover {
-  background: rgba(48, 45, 42, 0.92);
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-.guided .mobile-online-options-popover button {
-  justify-content: flex-start;
-  gap: 12px;
-  min-height: 42px;
-  padding: 0 16px;
-  border-radius: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-  border-bottom: 1px solid var(--row-divider);
-}
-
-.guided .mobile-online-options-popover button:last-child {
-  border-bottom: 0;
-}
-
-.guided .mobile-online-options-popover button.is-danger {
-  color: #e05246;
+:root[data-theme='dark'] .guided .mobile-online-live-pill {
+  background: rgba(129, 182, 76, 0.22);
+  color: #b7e282;
 }
 
 .mobile-online-reconnect-pill {
@@ -2413,28 +2446,129 @@ button.play-online-secondary-btn {
   border-top-color: rgba(255, 255, 255, 0.07);
 }
 
+.mobile-play-live.mobile-play-online .guided-controls.mobile-online-bar[data-mode='live'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mobile-play-live.mobile-play-online .guided-controls.mobile-online-bar[data-mode='gameover'] {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr 1fr;
+}
+
 .mobile-play-live.mobile-play-online .guided-controls button.guided-tool {
-  height: 48px;
+  position: relative;
+  height: 52px;
   background: transparent;
   box-shadow: none;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #4b4843;
   gap: 3px;
 }
 
 :root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-controls button.guided-tool {
-  color: #b4b2ad;
+  color: #b9b7b2;
+}
+
+.mobile-play-live.mobile-play-online .guided-controls button.guided-tool.is-open {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.mobile-play-live.mobile-play-online .guided-controls button.guided-tool.has-unseen::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 14px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #81b64c;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+:root[data-theme='dark'] .mobile-play-live.mobile-play-online .guided-controls button.guided-tool.has-unseen::after {
+  box-shadow: 0 0 0 2px #302d2a;
 }
 
 .mobile-play-live.mobile-play-online .guided-controls button.guided-tool svg {
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
 }
 
 .mobile-play-live.mobile-play-online .guided-controls button.guided-tool.danger:enabled {
   color: #e05246;
+}
+
+.mobile-play-live.mobile-play-online .guided-controls button.mobile-online-review-pill {
+  height: 48px;
+  min-width: 68px;
+  max-width: 82px;
+  justify-self: center;
+  align-self: center;
+  width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #86b952 0%, #6d9f43 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px #4b782e;
+}
+
+.mobile-play-live.mobile-play-online .guided-controls button.mobile-online-review-pill:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px #4b782e;
+}
+
+.mobile-online-review-star {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #6d9f43;
+  display: grid;
+  place-items: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 540px) {
+  .mobile-play-live.mobile-play-online {
+    --side: min(var(--room), calc(100vw - 295px));
+    grid-template-columns: var(--side) minmax(0, 1fr);
+    grid-template-rows: 44px 32px minmax(52px, 1fr) minmax(52px, 1fr) 54px;
+  }
+  .mobile-play-live.mobile-play-online .guided-board,
+  .mobile-play-live.mobile-play-online .mobile-online-end-badges,
+  .mobile-play-live.mobile-play-online .mobile-online-board-overlay,
+  .mobile-play-live.mobile-play-online .mobile-online-reconnect-pill,
+  .mobile-play-live.mobile-play-online .mobile-online-float-alert {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+  .mobile-play-live.mobile-play-online > :is(.guided-header, .guided-scrubber, .guided-eval, .mobile-online-player-slot, .guided-controls) {
+    grid-column: 2;
+  }
+  .mobile-play-live.mobile-play-online .mobile-online-player-slot.is-top {
+    grid-row: 3;
+  }
+  .mobile-play-live.mobile-play-online .mobile-online-player-slot.is-bottom {
+    grid-row: 4;
+  }
+  .mobile-play-live.mobile-play-online .guided-controls {
+    grid-row: 5;
+  }
 }
 
 .guided .mobile-online-cancel-btn {

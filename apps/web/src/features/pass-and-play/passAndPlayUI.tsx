@@ -51,19 +51,26 @@ export function playerName(game: PassAndPlayControl, side: Color) {
 export function PassPlayer({
   game,
   side,
+  captures,
 }: {
   game: PassAndPlayControl;
   side: Color;
+  captures?: ReactNode;
 }) {
   const active = game.status === 'playing' && game.turn === side;
   const ms = game.clocks?.[side];
   return (
     <div className="pass-player" data-side={side} data-active={active}>
-      <span className="pass-avatar">
+      <span className={`pass-avatar side-${side}`} aria-hidden="true">
         <Piece color={side} type="p" />
       </span>
-      <strong>{playerName(game, side)}</strong>
-      {active && <span className="pass-turn" aria-label="To move" />}
+      <div className="pass-player-identity">
+        <div className="pass-player-line">
+          <strong>{playerName(game, side)}</strong>
+          {active && <span className="pass-turn" aria-label="To move" />}
+        </div>
+        {captures}
+      </div>
       {ms !== undefined && (
         <span
           className={`pass-clock${ms <= 20_000 ? ' low' : ''}`}
@@ -79,9 +86,19 @@ export function PassPlayer({
 export function PassBoard({
   game,
   mobile,
+  historicalFen,
+  historicalMoveUci,
+  historicalParentFen,
+  readOnly,
+  endBadges,
 }: {
   game: PassAndPlayControl;
   mobile?: boolean;
+  historicalFen?: string;
+  historicalMoveUci?: string | null;
+  historicalParentFen?: string;
+  readOnly?: boolean;
+  endBadges?: ReactNode;
 }) {
   const online = useOnlineGameActive();
   const frame = useRef<HTMLDivElement>(null);
@@ -109,8 +126,17 @@ export function PassBoard({
     return () => animation?.cancel();
   }, [game.flipped, game.settings.flipMode, game.status]);
 
-  const locked = game.status !== 'playing';
-  const board = usePlayBoardInteraction(game.fen, locked, game.playMove);
+  const locked = Boolean(readOnly) || game.status !== 'playing';
+  const displayedFen = historicalFen ?? game.fen;
+  const board = usePlayBoardInteraction(displayedFen, locked, game.playMove);
+  const move = readOnly
+    ? historicalMoveUci ?? null
+    : game.moves.at(-1)?.uci ?? null;
+  const parentFen = readOnly
+    ? historicalParentFen
+    : game.moves.length > 1
+      ? game.moves.at(-2)?.fen
+      : game.settings.fen;
   return (
     <div
       className={mobile ? 'guided-board pass-board' : 'board-area pass-board'}
@@ -122,18 +148,17 @@ export function PassBoard({
         showRanks
         flipped={game.flipped}
         rotateTopPieces={game.settings.flipMode === 'rotate-top'}
-        move={game.moves.at(-1)?.uci ?? null}
-        parentFen={
-          game.moves.length > 1 ? game.moves.at(-2)?.fen : game.settings.fen
-        }
-        arrow={online ? undefined : game.hint}
+        move={move}
+        parentFen={parentFen}
+        arrow={online || readOnly ? undefined : game.hint}
         badge={null}
         locked={locked || Boolean(board.promotion)}
-        selected={board.selected}
-        destinations={board.destinations}
-        onSquare={board.clickSquare}
-        onDrop={board.attemptMove}
+        selected={readOnly ? null : board.selected}
+        destinations={readOnly ? [] : board.destinations}
+        onSquare={readOnly ? () => {} : board.clickSquare}
+        onDrop={readOnly ? () => false : board.attemptMove}
       />
+      {endBadges}
       {!locked && (
         <PromotionOverlay
           promotion={board.promotion}
