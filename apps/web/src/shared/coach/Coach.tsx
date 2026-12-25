@@ -145,6 +145,11 @@ export function useLesson(
   return lesson;
 }
 
+export function useCoachPreferences() {
+  const { prefs, change, voice } = useContext(Context);
+  return { prefs, change, voice };
+}
+
 export function CoachAvatar() {
   const { prefs } = useContext(Context);
   return prefs.avatar ? (

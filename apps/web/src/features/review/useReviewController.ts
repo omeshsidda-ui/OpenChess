@@ -34,6 +34,7 @@ import { useOpeningHistoryNarrative } from '@/features/openings/useOpeningHistor
 import { isOnlineGameActive } from '@/features/play-online/lichess';
 import { exploreMove, historyTo, startExploration, useExploration } from './exploration';
 import { prepareLine, seekLine, type LinePlayback } from './linePlayback';
+import { useReviewPreferences } from './reviewPreferences';
 import { useAnalysis, type Evaluations } from './useAnalysis';
 import { useSkills } from './useSkills';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
@@ -146,13 +147,20 @@ export function useReviewController({
   const [showTakeaways, setShowTakeaways] = useState(false);
   const analysis = useAnalysis(demoEvaluations());
 
+  const { prefs: reviewPrefs } = useReviewPreferences();
   const nodes = useMemo(() => mainline(tree), [tree]);
   const profile = recent.feeds.find((feed) => feed.source === game.source);
   const username = profile?.username.trim().toLowerCase();
   const matches = (['White', 'Black'] as const).filter(
     (side) => username && tree.tags[side]?.trim().toLowerCase() === username,
   );
-  const audience = matches.length === 1 ? matches[0] : undefined;
+  const detectedAudience = matches.length === 1 ? matches[0] : undefined;
+  const audience =
+    reviewPrefs.reviewSide === 'w'
+      ? 'White'
+      : reviewPrefs.reviewSide === 'b'
+        ? 'Black'
+        : detectedAudience;
   const finished =
     analysis.status === 'complete' ||
     (game.id === demoId && analysis.status === 'idle');

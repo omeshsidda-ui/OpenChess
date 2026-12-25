@@ -9,9 +9,34 @@ async function checkCoachingLines(
   const arrows = page.locator('.review-board .board-arrow');
   async function toggle(name) {
     await button(browserBack ? 'More options' : 'Review settings').click();
-    await page.getByRole('switch', { name, exact: true }).click();
-    if (browserBack) await page.goBack();
-    else await button('Done').click();
+    if (browserBack) {
+      const arrowsSelect = page.getByRole('combobox', {
+        name: 'Arrows',
+        exact: true,
+      });
+      const current = await arrowsSelect.inputValue();
+      const next =
+        name === 'Coach marks'
+          ? current === 'both'
+            ? 'best'
+            : current === 'best'
+              ? 'both'
+              : current === 'coach'
+                ? 'off'
+                : 'coach'
+          : current === 'both'
+            ? 'coach'
+            : current === 'coach'
+              ? 'both'
+              : current === 'best'
+                ? 'off'
+                : 'best';
+      await arrowsSelect.selectOption(next);
+      await page.goBack();
+    } else {
+      await page.getByRole('switch', { name, exact: true }).click();
+      await button('Done').click();
+    }
     await button('Show consequence').waitFor();
     await checkBoard?.(name);
   }
@@ -33,8 +58,13 @@ async function checkCoachingLines(
     synth.dispatchEvent(new Event('voiceschanged'));
   });
   const settings = page.locator('.coach-settings summary');
-  const voice = page.getByRole('switch', { name: 'Coach voice (Experimental)', exact: true });
-  const avatar = page.getByRole('switch', { name: 'Show avatar' });
+  const voice = page.getByRole('switch', {
+    name: browserBack ? 'Voice' : 'Coach voice (Experimental)',
+    exact: true,
+  });
+  const avatar = page.getByRole('switch', {
+    name: browserBack ? 'Show Coach Avatar' : 'Show avatar',
+  });
   if (browserBack) {
     const bubble = page.locator('.coach-bubble');
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -55,7 +85,7 @@ async function checkCoachingLines(
     await button('Analyze game').waitFor();
     await checkBoard('coach pull');
     await button('Settings').click();
-    await settings.waitFor();
+    await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
     await page.goBack();
     await button('Restore coach').click();
     await checkBoard('restore coach');
@@ -64,8 +94,10 @@ async function checkCoachingLines(
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await button('More options').click();
   }
-  if (!browserBack) await button('Review settings').click();
-  await settings.click();
+  if (!browserBack) {
+    await button('Review settings').click();
+    await settings.click();
+  }
   const choose = (name) => page.getByRole('combobox', { name, exact: true });
   await choose('Coach').selectOption('Pip');
   await choose('Tone').selectOption('Encouraging');
@@ -122,7 +154,7 @@ async function checkCoachingLines(
   assert.equal(await page.evaluate(() => window.events.length), count);
   await button('Exit retry').click();
   await button(browserBack ? 'More options' : 'Review settings').click();
-  if ((await settings.locator('..').getAttribute('open')) === null)
+  if (!browserBack && (await settings.locator('..').getAttribute('open')) === null)
     await settings.click();
   await voice.uncheck();
   await stopped();
@@ -130,7 +162,7 @@ async function checkCoachingLines(
   await page.locator('img[alt=Pip]').waitFor();
   await choose('Coach').selectOption('Leo');
   await choose('Tone').selectOption('Direct');
-  await settings.click();
+  if (!browserBack) await settings.click();
   if (browserBack) await page.goBack();
   else await button('Done').click();
   await checkBoard?.('coach preferences reset');

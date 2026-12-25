@@ -1,10 +1,10 @@
 import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
 import {
-  ArrowLeft,
   ChevronRight,
+  Search,
   Settings,
   Star,
-  ChartNoAxesCombined,
+  X,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { EvalChart } from './EvalChart';
@@ -68,23 +68,42 @@ export function MobileSummary(p: MobileSummaryProps) {
     { label: 'Checks', matches: (san: string) => /[+#]$/.test(san) },
   ];
 
+  const whiteSkillCount = p.skills.ready
+    ? new Set(
+        p.skills.moments
+          .filter((moment) => moment.side === 'w')
+          .map((moment) => moment.skill),
+      ).size
+    : null;
+  const blackSkillCount = p.skills.ready
+    ? new Set(
+        p.skills.moments
+          .filter((moment) => moment.side === 'b')
+          .map((moment) => moment.skill),
+      ).size
+    : null;
+
   return (
     <div className={`mobile-summary ${p.theme}`}>
       <header className="ms-header">
-        <button type="button" onClick={p.onBack} aria-label="Go back">
-          <ArrowLeft />
-        </button>
+        <div className="ms-header-start">
+          <button type="button" onClick={p.onBack} aria-label="Go back">
+            <X size={24} strokeWidth={2.75} />
+          </button>
+        </div>
         <h1>Game Review</h1>
-        <button
-          type="button"
-          onClick={() => p.onNavigate(p.mainline[0])}
-          aria-label="Explore from starting position"
-        >
-          <ChartNoAxesCombined />
-        </button>
-        <button type="button" onClick={p.onMore} aria-label="More options">
-          <Settings />
-        </button>
+        <div className="ms-header-end">
+          <button
+            type="button"
+            onClick={() => p.onNavigate(p.mainline[0])}
+            aria-label="Explore from starting position"
+          >
+            <Search size={22} strokeWidth={2.3} />
+          </button>
+          <button type="button" onClick={p.onMore} aria-label="More options">
+            <Settings size={22} strokeWidth={2.2} />
+          </button>
+        </div>
       </header>
       <main className="ms-content">
         <div className="ms-coach">
@@ -111,6 +130,8 @@ export function MobileSummary(p: MobileSummaryProps) {
         )}
         {!analyzing &&
           p.analysisStatus !== 'done' &&
+          p.review.accuracy.white == null &&
+          p.review.accuracy.black == null &&
           moves.length > 0 &&
           p.onAnalyze && (
             <div className="ms-progress" role="status">
@@ -142,18 +163,20 @@ export function MobileSummary(p: MobileSummaryProps) {
           black={p.black}
           variant="mobile"
           skillsSlot={
-            p.onSkills ? (
-              <div className="desktop-skill-total">
-                <button type="button" onClick={p.onSkills}>
-                  <Star size={16} fill="currentColor" aria-hidden="true" /> Skills
-                  <span>
-                    {p.skills.ready
-                      ? new Set(p.skills.moments.map((moment) => moment.skill))
-                          .size
-                      : '—'}
-                  </span>
-                </button>
-              </div>
+            p.onSkills && p.skills.enabled ? (
+              <button
+                type="button"
+                className="ms-row ms-skills-row"
+                onClick={p.onSkills}
+                aria-label="Skills"
+              >
+                <span>Skills</span>
+                <b>{whiteSkillCount ? whiteSkillCount : '–'}</b>
+                <i aria-hidden="true">
+                  <Star size={14} fill="currentColor" />
+                </i>
+                <b>{blackSkillCount ? blackSkillCount : '–'}</b>
+              </button>
             ) : undefined
           }
         />
@@ -201,11 +224,12 @@ export function MobileSummary(p: MobileSummaryProps) {
       <div className="ms-sticky">
         <button
           type="button"
+          aria-label="Start review"
           onPointerDown={() => void import('./MobileGuided')}
           onFocus={() => void import('./MobileGuided')}
           onClick={p.onStart}
         >
-          Start review
+          Start Review
         </button>
       </div>
     </div>

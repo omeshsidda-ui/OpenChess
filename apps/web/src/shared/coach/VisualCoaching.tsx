@@ -26,9 +26,16 @@ export function getVisualLayerState(): LayerState {
 export function toggleVisualLayer(layer: Layer): void {
   const current = getVisualLayerState();
   const on = !current[layer];
-  cachedLayers = { ...current, [layer]: on };
+  setVisualLayers({ ...current, [layer]: on });
+}
+
+export function setVisualLayers(next: LayerState): void {
+  const current = getVisualLayerState();
+  if (current.coach === next.coach && current.best === next.best) return;
+  cachedLayers = { coach: next.coach, best: next.best };
   try {
-    localStorage.setItem(key(layer), on ? 'on' : 'off');
+    localStorage.setItem(key('coach'), next.coach ? 'on' : 'off');
+    localStorage.setItem(key('best'), next.best ? 'on' : 'off');
   } catch {
     /* session only */
   }
