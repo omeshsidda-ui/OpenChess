@@ -1,4 +1,4 @@
-import type { CandidateEvidence } from '@openchess/engine-uci';
+import type { CandidateEvidence } from '@openchess/engine-uci/types';
 import { compareRetry } from './retry-comparison';
 import { matesImmediately } from './retry';
 import fixtures from './drawing-defenses.json';

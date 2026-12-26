@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { globSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { defenseGroup } from './src/decision';
-import type { LineScore as Score } from '@openchess/engine-uci';
+import type { LineScore as Score } from '@openchess/engine-uci/types';
 import { Chess } from 'chess.js';
 import {
   narrate,

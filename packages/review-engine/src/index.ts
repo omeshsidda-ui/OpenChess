@@ -4,7 +4,7 @@ import { criticalLesson } from './critical';
 import { gameRating } from './performance';
 import { decisionGrade, missedConversion, winPercent } from './grading';
 import { Chess, type Color } from 'chess.js';
-import type { CandidateEvidence } from '@openchess/engine-uci';
+import type { CandidateEvidence } from '@openchess/engine-uci/types';
 import { decisionEvidence, specialGrade } from './decision';
 import { gameAccuracy, phaseScores, decisionPhases } from './phases';
 import { tacticalIdea } from './tactics';

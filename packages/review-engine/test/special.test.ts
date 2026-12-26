@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import type { CandidateEvidence, LineScore } from '@openchess/engine-uci';
+import type { CandidateEvidence, LineScore } from '@openchess/engine-uci/types';
 import { reviewGame, type ReviewNode } from '../src';
 import { decisionEvidence, defenseGroup, specialGrade } from '../src/decision';
 

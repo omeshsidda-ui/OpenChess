@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { expect, it } from 'vitest';
 import { reviewGame, refinementRoots } from '../src';
-import type { CandidateEvidence } from '@openchess/engine-uci';
+import type { CandidateEvidence } from '@openchess/engine-uci/types';
 
 const fen = '5r1k/6pp/7N/3Q4/8/8/8/6K1 w - - 2 2';
 const board = new Chess(fen);

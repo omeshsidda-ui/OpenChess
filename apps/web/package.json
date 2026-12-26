@@ -11,7 +11,7 @@
     "@openchess/core": "workspace:*",
     "@openchess/engine-uci": "workspace:*",
     "@openchess/review-engine": "workspace:*",
-    "chess.js": "1.4.0",
+    "chess.js": "catalog:",
     "dexie": "^4.2.1",
     "dexie-react-hooks": "^4.2.0",
     "lucide-react": "^0.577.0",
