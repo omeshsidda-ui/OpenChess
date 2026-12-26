@@ -25,6 +25,7 @@ Start with [current progress](PROGRESS.md). Look up feature evidence as needed. 
 ## Verify changes
 
 ```sh
+pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test
@@ -32,11 +33,12 @@ pnpm check:licenses
 pnpm build
 ```
 
-For browser checks, install Chromium with `pnpm exec playwright-core install chromium`, or set `CHROMIUM` to an existing Chromium executable. To match hosted subpath deployments (`/OpenChess/`), serve `apps/web/dist` under `/OpenChess/` (for example on port `4173`) and run:
+For browser checks, install Chromium and WebKit with `pnpm exec playwright-core install chromium webkit`, or set `CHROMIUM` to an existing Chromium executable. To match hosted subpath deployments (`/OpenChess/`), run the built bundle through the shared preview runner:
 
 ```sh
-BASE_URL=http://127.0.0.1:4173/OpenChess/ pnpm test:browser
-BASE_URL=http://127.0.0.1:4173/OpenChess/ pnpm test:browser:mobile
+node scripts/run-browser-tests.mjs test:browser
+node scripts/run-browser-tests.mjs test:browser:mobile
+node scripts/run-browser-tests.mjs test:browser:webkit
 ```
 
-Both runners accept `BASE_URL` for an alternate origin or hosted subpath. The desktop suite covers navigation, puzzles, bots, online play, import, analysis, retry, sharing, and persistence. The mobile suite covers library navigation, imports, chart selection, fixed board geometry, flipping, replay, retry, and browser Back at `375 × 667` and `390 × 844`. CI runs both browser suites against the built bundle under `/OpenChess/` and uploads `apps/web/dist` as an artifact.
+Or serve `apps/web/dist` under `/OpenChess/` yourself and pass `BASE_URL` to `pnpm test:browser`, `pnpm test:browser:mobile`, or `pnpm test:browser:webkit`. The desktop suite covers navigation, puzzles, bots, online play, import, analysis, retry, sharing, and persistence. The mobile Chromium suite covers library navigation, imports, chart selection, fixed board geometry, flipping, replay, retry, and browser Back at `375 × 667` and `390 × 844`, while `test:browser:webkit` verifies WebKit mobile transitions, navigation, Pass & Play, and bots at `390 × 844`. CI runs all three browser suites in parallel against the built bundle under `/OpenChess/` and uploads `apps/web/dist` as an artifact.

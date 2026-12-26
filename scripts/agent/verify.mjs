@@ -4,7 +4,14 @@ import { runBrowserTests } from '../run-browser-tests.mjs';
 
 const run = (name, env = process.env) =>
   execFileSync('pnpm', [name], { cwd: root, stdio: 'inherit', env });
-for (const name of ['lint', 'typecheck', 'test', 'check:licenses', 'build'])
+for (const name of [
+  'format:check',
+  'lint',
+  'typecheck',
+  'test',
+  'check:licenses',
+  'build',
+])
   run(name);
 if (process.argv.includes('--browser')) {
   await runBrowserTests([
