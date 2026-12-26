@@ -120,6 +120,7 @@ export class Stockfish {
       this.worker.postMessage(position);
       const iterations = new Map<number, LineScore[]>();
       let first: LineScore | undefined;
+      let fallbackBest: LineScore | undefined;
       let bestMove: string | undefined;
       const filter = restrict ? ' searchmoves ' + restrict.join(' ') : '';
       // Bound work as well as latency for full-strength analysis. Fast
@@ -142,6 +143,9 @@ export class Stockfish {
           const { rank, line } = info;
           if (rank === 1) {
             first = line;
+            if (!fallbackBest || line.depth >= fallbackBest.depth) {
+              fallbackBest = line;
+            }
             if (count === 1) iterations.set(line.depth, [line]);
           } else if (
             rank === 2 &&
@@ -154,7 +158,7 @@ export class Stockfish {
         },
         ms + 2000,
       );
-      return { iterations, bestMove };
+      return { iterations, bestMove, fallbackBest };
     };
 
     const mainResult = await search(
@@ -163,7 +167,7 @@ export class Stockfish {
     );
     const main = mainResult.iterations;
     const depths = [...main.keys()].sort((a, b) => b - a);
-    const best = main.get(depths[0])?.[0];
+    const best = main.get(depths[0])?.[0] ?? mainResult.fallbackBest;
     const strengthLimited = useLimit || targetSkill < 20;
     if (!best && (!strengthLimited || !mainResult.bestMove))
       throw Error('No Stockfish score');

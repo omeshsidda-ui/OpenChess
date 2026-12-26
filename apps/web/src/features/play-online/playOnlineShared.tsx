@@ -111,6 +111,7 @@ export function useOnlinePlayViewModel({
   const board = usePlayBoardInteraction(
     game.fen,
     game.status !== 'playing' ||
+      !game.gameReady ||
       game.turn !== game.playerColor ||
       Boolean(game.pendingMoveUci),
     game.playPlayerMove,
@@ -119,13 +120,15 @@ export function useOnlinePlayViewModel({
         enabled: premove.enabled,
         active:
           game.status === 'playing' &&
+          game.gameReady &&
           (game.turn !== game.playerColor || Boolean(game.pendingMoveUci)),
         playerColor: game.playerColor,
         canExecute:
           game.status === 'playing' &&
+          game.gameReady &&
           game.turn === game.playerColor &&
           !game.pendingMoveUci,
-        resetKey: `${game.gameId ?? 'none'}:${game.status}`,
+        resetKey: `${game.gameId ?? 'none'}:${game.status}:${game.moveRollbackCount}`,
       },
     },
   );
@@ -241,13 +244,19 @@ export function OnlineSignedOutCard({
   const [startingLogin, setStartingLogin] = useState(false);
   const authenticating = startingLogin || account.status === 'authenticating';
 
+  useEffect(() => {
+    const onPageShow = () => setStartingLogin(false);
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   function connect() {
     setLoginFailed(false);
     setStartingLogin(true);
-    void account
-      .login({ navigate: navigateToLichess })
-      .catch(() => setLoginFailed(true))
-      .finally(() => setStartingLogin(false));
+    void account.login({ navigate: navigateToLichess }).catch(() => {
+      setLoginFailed(true);
+      setStartingLogin(false);
+    });
   }
   return (
     <div

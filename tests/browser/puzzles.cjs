@@ -218,6 +218,7 @@ async function checkPuzzlesDesktop(browser, base) {
     await page.screenshot({ path: `${out}/desktop-puzzle-storm-light-1280x720.png` });
     await page.locator('.theme-btn').click();
     await page.getByRole('button', { name: 'End Storm', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'End Storm', exact: true }).click();
     await page.locator('.puzzle-browse-desktop').waitFor();
     await page.locator('.puzzle-mini-board .piece').first().waitFor();
     await page.screenshot({ path: `${out}/desktop-puzzle-browse-dark-1280x720.png` });
@@ -476,6 +477,7 @@ async function checkPuzzlesMobile(browser, base) {
     await page.screenshot({ path: `${out}/mobile-puzzle-storm-light-390x844.png` });
     await toggleMobileTheme(page, 'dark');
     await page.getByRole('button', { name: 'End Storm', exact: true }).tap();
+    await page.getByRole('dialog').getByRole('button', { name: 'End Storm', exact: true }).tap();
     await page.locator('.puzzle-browse-mobile').waitFor();
     await page.locator('.puzzle-mini-board .piece').first().waitFor();
     await page.screenshot({ path: `${out}/mobile-puzzle-browse-dark-390x844.png` });

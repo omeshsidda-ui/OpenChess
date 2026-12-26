@@ -376,4 +376,35 @@ describe('lichessAuth', () => {
     expect(getStoredLichessSession()).toBeNull();
     vi.useRealTimers();
   });
+
+  it('validates stored profile JSON and rejects corrupt/non-finite expiresAt without crashing', () => {
+    persistLichessToken({
+      accessToken: 'lip_valid',
+      tokenType: 'Bearer',
+      scope: 'board:play',
+      expiresAt: Date.now() + 60_000,
+      createdAt: Date.now(),
+    });
+
+    // Corrupt / schema-drifted profiles fall back cleanly to profile: null
+    for (const bad of ['{}', '123', JSON.stringify({ username: { bad: 1 } })]) {
+      localStorage.setItem('openchess-lichess-profile', bad);
+      const session = getStoredLichessSession();
+      expect(session?.token.accessToken).toBe('lip_valid');
+      expect(session?.profile).toBeNull();
+    }
+
+    // Non-finite expiresAt clears the stored session
+    localStorage.setItem(
+      'openchess-lichess-auth',
+      JSON.stringify({
+        accessToken: 'lip_bad_exp',
+        tokenType: 'Bearer',
+        scope: 'board:play',
+        expiresAt: 'soon',
+        createdAt: Date.now(),
+      }),
+    );
+    expect(getStoredLichessSession()).toBeNull();
+  });
 });

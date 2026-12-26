@@ -80,6 +80,7 @@ export function createEngine(): {
           options.signal?.removeEventListener('abort', abort);
           worker.onmessage = null;
           worker.onerror = null;
+          worker.onmessageerror = null;
           if (reuse && !disposed && !idle) idle = worker;
           else worker.terminate();
         };
@@ -102,6 +103,8 @@ export function createEngine(): {
         };
         worker.onerror = (event) =>
           fail(new Error(event.message || 'Engine worker failed'));
+        worker.onmessageerror = () =>
+          fail(new Error('Engine worker message could not be read'));
         try {
           worker.postMessage({
             fen,

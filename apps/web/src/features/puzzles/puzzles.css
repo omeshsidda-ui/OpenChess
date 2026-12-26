@@ -415,10 +415,8 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(38, 40, 36, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(38, 40, 36, 0.96);
   color: #ffffff;
   display: grid;
   place-items: center;
@@ -503,12 +501,10 @@
   padding: 14px 14px 12px;
   background: linear-gradient(
     180deg,
-    rgba(18, 22, 18, 0.42) 0%,
-    rgba(18, 22, 18, 0.78) 60%,
-    rgba(18, 22, 18, 0.9) 100%
+    rgba(18, 22, 18, 0.62) 0%,
+    rgba(18, 22, 18, 0.88) 60%,
+    rgba(18, 22, 18, 0.96) 100%
   );
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 .puzzle-path-drawer {
@@ -686,7 +682,8 @@
   animation: none;
 }
 
-.puzzle-path-trail-scroll[data-gliding='true'] .puzzle-smoke-puff {
+.puzzle-path-trail-scroll[data-gliding='true'] .puzzle-smoke-puff,
+.oc-nav-pane:is(.is-entering-push, .is-leaving-push, .is-entering-pop, .is-leaving-pop, .is-tab-entering) .puzzle-smoke-puff {
   animation-play-state: paused;
 }
 
@@ -865,8 +862,17 @@
   align-items: center;
   gap: 10px;
   min-height: 50px;
-  padding: 6px 16px;
+  padding: 6px max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
   flex: none;
+}
+
+.puzzle-browse-mobile .puzzle-browse-header {
+  min-height: 58px;
+  padding: 6px max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left));
+}
+
+.puzzle-browse-mobile .puzzle-browse-header h1 {
+  text-align: center;
 }
 
 .puzzle-browse-desktop .puzzle-browse-header {
@@ -1168,8 +1174,8 @@
 }
 
 .puzzle-history-path-btn {
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: 10px;
   border: 0;
   background: var(--tint);
@@ -1666,8 +1672,9 @@
 .puzzle-next-btn { flex: 1; border-radius: 12px; }
 
 /* Mobile Fixed-Board Puzzles */
-.mobile-puzzles .guided-header strong {
-  margin-left: 0;
+.mobile-puzzles .guided-header strong,
+.mobile-puzzles .guided-header h1 {
+  margin: 0;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -1851,4 +1858,35 @@
   background: color-mix(in srgb, var(--grade-blunder) 20%, var(--surface));
   color: var(--warning-ink);
   box-shadow: inset 0 0 0 1.5px var(--grade-blunder), 0 3px #0002;
+}
+
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 540px) {
+  .guided.mobile-puzzles {
+    --side: min(var(--room), calc(100vw - 295px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    grid-template-columns: var(--side) minmax(0, 1fr);
+    grid-template-rows: 44px 26px minmax(0, 1fr) 50px 60px;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  .guided.mobile-puzzles .guided-board {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    align-self: center;
+  }
+  .guided.mobile-puzzles
+    > :is(
+      .guided-header,
+      .guided-eval,
+      .guided-coach,
+      .guided-scrubber,
+      .guided-controls
+    ) {
+    grid-column: 2;
+  }
+  .guided.mobile-puzzles .guided-scrubber {
+    grid-row: 4;
+  }
+  .guided.mobile-puzzles .guided-controls {
+    grid-row: 5;
+    padding: 0 6px 6px;
+  }
 }

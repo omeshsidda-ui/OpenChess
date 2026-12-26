@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Calendar,
   Check,
+  ChevronLeft,
   ChevronRight,
   Flame,
   History,
@@ -133,21 +134,14 @@ export function PuzzleBrowseView({
           aria-label="Back to Puzzle Path"
           onClick={() => puzzles.setView('path')}
         >
-          <ArrowLeft size={19} />
+          {variant === 'mobile' ? (
+            <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
+          ) : (
+            <ArrowLeft size={19} aria-hidden="true" />
+          )}
         </button>
         <h1>Puzzles</h1>
-        <button
-          type="button"
-          className="puzzle-browse-path-pill"
-          onClick={() => puzzles.setView('path')}
-        >
-          <TierBadge
-            tier={puzzles.pathProgress.tier}
-            level={puzzles.pathProgress.level}
-            size="sm"
-          />
-          <span>Path</span>
-        </button>
+        <span className="puzzle-header-spacer" aria-hidden="true" />
       </header>
 
       <div className="puzzle-browse-scroll">
@@ -341,10 +335,14 @@ export function PuzzleThemesView({
           aria-label="Back to Browse"
           onClick={() => puzzles.setView('browse')}
         >
-          <ArrowLeft size={19} />
+          {variant === 'mobile' ? (
+            <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
+          ) : (
+            <ArrowLeft size={19} aria-hidden="true" />
+          )}
         </button>
         <h1>Puzzle Themes</h1>
-        <span className="puzzle-header-spacer" />
+        <span className="puzzle-header-spacer" aria-hidden="true" />
       </header>
 
       <div className="puzzle-browse-scroll">
@@ -406,10 +404,14 @@ export function PuzzleHistoryView({
           aria-label="Back to Browse"
           onClick={() => puzzles.setView('browse')}
         >
-          <ArrowLeft size={19} />
+          {variant === 'mobile' ? (
+            <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
+          ) : (
+            <ArrowLeft size={19} aria-hidden="true" />
+          )}
         </button>
         <h1>Puzzle History</h1>
-        <span className="puzzle-header-spacer" />
+        <span className="puzzle-header-spacer" aria-hidden="true" />
       </header>
 
       <div className="puzzle-browse-scroll">

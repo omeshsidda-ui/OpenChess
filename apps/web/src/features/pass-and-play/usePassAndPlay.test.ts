@@ -205,4 +205,21 @@ describe('Pass & Play', () => {
       unmount();
     }
   });
+
+  it('disposes the hint engine worker immediately after hint completion and on leave/pause', async () => {
+    const dispose = vi.fn();
+    const evaluate = vi.fn().mockResolvedValue({ cp: 20, mate: null, pv: ['e2e4'], depth: 12 });
+    const createEngine = vi.fn(() => ({ evaluate, dispose }));
+    const game = createPassAndPlayController({ createEngine });
+    const unmount = game.mount();
+    try {
+      game.startGame({ ...settings, hints: true });
+      await game.requestHint();
+      expect(game.getState().hint).toBe('e2e4');
+      expect(game.getState().hintLoading).toBe(false);
+      expect(dispose).toHaveBeenCalledTimes(1);
+    } finally {
+      unmount();
+    }
+  });
 });

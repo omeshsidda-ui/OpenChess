@@ -288,6 +288,11 @@ dialog.promotion-overlay::backdrop {
   filter: drop-shadow(0 1px 0 #0005);
 }
 
+.oc-nav-pane:is(.is-entering-push, .is-leaving-push, .is-entering-pop, .is-leaving-pop) .review-board [data-piece],
+.oc-nav-pane:is(.is-entering-push, .is-leaving-push, .is-entering-pop, .is-leaving-pop) .piece {
+  filter: none;
+}
+
 .review-board .piece {
   filter: none;
 }
@@ -458,11 +463,9 @@ dialog.promotion-overlay::backdrop {
   display: grid;
   border-radius: 14px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
   transform-origin: bottom left;
   animation: oc-popover-in var(--dur-popover) var(--ease-ios-spring) both;
 }
@@ -495,9 +498,9 @@ dialog.promotion-overlay::backdrop {
   animation: none;
 }
 :root[data-theme='dark'] .live-options-popover {
-  background: rgba(52, 49, 46, 0.88);
+  background: rgba(44, 42, 39, 0.98);
   border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
 }
 .guided .live-options-popover :is(button, a) {
   display: flex;
@@ -566,6 +569,7 @@ dialog.promotion-overlay::backdrop {
   place-items: center;
 }
 .live-return-pill {
+  position: relative;
   flex: none;
   min-height: 26px;
   height: 26px;
@@ -579,6 +583,11 @@ dialog.promotion-overlay::backdrop {
   font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.01em;
+}
+.live-return-pill::before {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
 }
 :root[data-theme='dark'] .live-return-pill {
   background: rgba(129, 182, 76, 0.22);

@@ -682,8 +682,10 @@
     0 2px var(--pb-shadow);
 }
 
-.desktop-play-actions button:hover:enabled {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-play-actions button:hover:enabled {
+    background: var(--tint);
+  }
 }
 
 .desktop-play-actions button:disabled {
@@ -691,8 +693,10 @@
   cursor: default;
 }
 
-.desktop-play-actions button.danger:hover:enabled {
-  color: var(--warning-ink);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-play-actions button.danger:hover:enabled {
+    color: var(--warning-ink);
+  }
 }
 
 /* Desktop Play Chess hub */
@@ -733,9 +737,11 @@
   font-weight: 800;
 }
 
-.desktop-play-hub-footer button:hover {
-  background: var(--tint);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-play-hub-footer button:hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
 }
 
 /* Mobile Play setup & live board */
@@ -1032,6 +1038,7 @@
 .bot-live-stage {
   grid-row: 2;
   min-height: 0;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1054,9 +1061,16 @@
   object-position: center bottom;
 }
 
+.bot-live-avatar .piece {
+  width: 48px;
+  height: 48px;
+  align-self: center;
+}
+
 .bot-live-right {
   flex: 1;
   min-width: 0;
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1065,6 +1079,8 @@
 
 .bot-live-bubble {
   position: relative;
+  max-height: 100%;
+  overflow-y: auto;
   border-radius: 12px;
   background: #ffffff;
   color: #242321;
@@ -1274,6 +1290,7 @@
 }
 
 .bot-live-scrubber .guided-strip button {
+  position: relative;
   min-height: 28px;
   height: 28px;
   padding: 0 7px;
@@ -1282,6 +1299,11 @@
   font-weight: 720;
   border-radius: 5px;
   border: 1px solid transparent;
+}
+.bot-live-scrubber .guided-strip button::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
 }
 
 .bot-live-scrubber .guided-strip button.active {
@@ -1354,9 +1376,10 @@
 
 @media (orientation: landscape) and (max-height: 480px) and (min-width: 540px) {
   .guided.mobile-play-live.mobile-bot-screen {
-    --side: min(var(--room), calc(100vw - 295px));
+    --side: min(var(--room), calc(100vw - 295px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     grid-template-columns: var(--side) minmax(0, 1fr);
     grid-template-rows: 46px minmax(92px, 1fr) minmax(74px, 1fr) 58px;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
   .guided.mobile-play-live.mobile-bot-screen .guided-board,
   .guided.mobile-play-live.mobile-bot-screen .bot-live-end-badges {

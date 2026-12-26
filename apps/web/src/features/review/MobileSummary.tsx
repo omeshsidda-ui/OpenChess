@@ -1,10 +1,11 @@
 import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
+import { prefetchMobileScreen } from '@/app/mobilePrefetch';
 import {
+  ChevronLeft,
   ChevronRight,
   Search,
   Settings,
   Star,
-  X,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { EvalChart } from './EvalChart';
@@ -88,7 +89,7 @@ export function MobileSummary(p: MobileSummaryProps) {
       <header className="ms-header">
         <div className="ms-header-start">
           <button type="button" onClick={p.onBack} aria-label="Go back">
-            <X size={24} strokeWidth={2.75} />
+            <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
           </button>
         </div>
         <h1>Game Review</h1>
@@ -98,10 +99,10 @@ export function MobileSummary(p: MobileSummaryProps) {
             onClick={() => p.onNavigate(p.mainline[0])}
             aria-label="Explore from starting position"
           >
-            <Search size={22} strokeWidth={2.3} />
+            <Search size={22} strokeWidth={2.3} aria-hidden="true" />
           </button>
           <button type="button" onClick={p.onMore} aria-label="More options">
-            <Settings size={22} strokeWidth={2.2} />
+            <Settings size={22} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -198,7 +199,7 @@ export function MobileSummary(p: MobileSummaryProps) {
                   </i>
                   <strong>{notation(id)}</strong>
                   <span>{meta?.label ?? label}</span>
-                  <ChevronRight size={18} />
+                  <ChevronRight size={18} aria-hidden="true" />
                 </button>
               );
             })}
@@ -225,8 +226,8 @@ export function MobileSummary(p: MobileSummaryProps) {
         <button
           type="button"
           aria-label="Start review"
-          onPointerDown={() => void import('./MobileGuided')}
-          onFocus={() => void import('./MobileGuided')}
+          onPointerDown={() => void prefetchMobileScreen('guided')}
+          onFocus={() => void prefetchMobileScreen('guided')}
           onClick={p.onStart}
         >
           Start Review

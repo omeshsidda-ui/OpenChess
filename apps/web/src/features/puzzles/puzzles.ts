@@ -380,9 +380,12 @@ export function puzzleDisplayThemes(puzzle: PuzzleEntry): string[] {
 let cachedPack: Promise<readonly PuzzleEntry[]> | undefined;
 
 export function loadPuzzlePack(): Promise<readonly PuzzleEntry[]> {
-  cachedPack ??= import('./puzzles.json').then(
-    (mod) => mod.default as readonly PuzzleEntry[],
-  );
+  cachedPack ??= import('./puzzles.json')
+    .then((mod) => mod.default as readonly PuzzleEntry[])
+    .catch((error) => {
+      cachedPack = undefined;
+      throw error;
+    });
   return cachedPack;
 }
 

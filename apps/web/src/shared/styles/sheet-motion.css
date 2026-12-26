@@ -62,7 +62,6 @@
 dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open] {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  will-change: transform;
   animation: oc-sheet-slide-in var(--dur-sheet) var(--ease-ios-sheet) both;
 }
 
@@ -80,20 +79,52 @@ dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open][da
 }
 
 /* Centered dialogs */
-dialog:is(.oc-confirm-dialog, .pass-dialog)[open] {
+dialog:is(
+  .oc-confirm-dialog,
+  .pass-dialog,
+  .mobile-play-modal,
+  .play-online-outcome-modal,
+  .desktop-settings,
+  .desktop-history-menu,
+  .promotion-overlay
+)[open] {
   animation: oc-modal-pop-in 200ms var(--ease-ios-spring) both;
 }
 
-dialog:is(.oc-confirm-dialog, .pass-dialog)[open][data-closing='true'] {
+dialog:is(
+  .oc-confirm-dialog,
+  .pass-dialog,
+  .mobile-play-modal,
+  .play-online-outcome-modal,
+  .desktop-settings,
+  .desktop-history-menu,
+  .promotion-overlay
+)[open][data-closing='true'] {
   animation: oc-modal-pop-out 160ms var(--ease-ios-press) both;
   pointer-events: none;
 }
 
-dialog:is(.oc-confirm-dialog, .pass-dialog)[open]::backdrop {
+dialog:is(
+  .oc-confirm-dialog,
+  .pass-dialog,
+  .mobile-play-modal,
+  .play-online-outcome-modal,
+  .desktop-settings,
+  .desktop-history-menu,
+  .promotion-overlay
+)[open]::backdrop {
   animation: oc-backdrop-fade-in 180ms ease-out both;
 }
 
-dialog:is(.oc-confirm-dialog, .pass-dialog)[open][data-closing='true']::backdrop {
+dialog:is(
+  .oc-confirm-dialog,
+  .pass-dialog,
+  .mobile-play-modal,
+  .play-online-outcome-modal,
+  .desktop-settings,
+  .desktop-history-menu,
+  .promotion-overlay
+)[open][data-closing='true']::backdrop {
   animation: oc-backdrop-fade-out 160ms ease-in both;
 }
 

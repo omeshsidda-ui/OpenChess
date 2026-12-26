@@ -8,10 +8,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useBoardSounds } from '@/shared/board/boardSounds';
 import { CoachProvider } from '@/shared/coach/Coach';
 import { db, type ImportedGame } from '@/shared/data';
+import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { demoPgn } from '@/shared/lib/demo';
 import { readStorageItem, writeStorageItem } from '@/shared/lib/safeStorage';
 import { useBotGame } from '@/features/bots/useBotGame';
-import { DesktopHistory, DesktopHome } from '@/features/home/DesktopHome';
 import { PublicUsernamesManager } from '@/features/home/RecentGames';
 import { useRecentGames } from '@/features/home/useRecentGames';
 import {
@@ -38,6 +38,16 @@ import { useMobileFlow, type MobileRoute, type RootTab } from './useMobileFlow';
 import { useMobilePuzzles } from './useMobilePuzzles';
 
 const ProfileStats = lazy(() => import('@/features/home/ProfileStats').then((m) => ({ default: m.ProfileStats })));
+const DesktopHome = lazy(() =>
+  import('@/features/home/DesktopHome').then((m) => ({
+    default: m.DesktopHome,
+  })),
+);
+const DesktopHistory = lazy(() =>
+  import('@/features/home/DesktopHome').then((m) => ({
+    default: m.DesktopHistory,
+  })),
+);
 const DesktopShell = lazy(() =>
   import('./DesktopShell').then((m) => ({ default: m.DesktopShell })),
 );
@@ -140,6 +150,7 @@ export default function App() {
     username: lichessAccount.profile?.username,
     sounds,
     onReviewGame: (entry) => openRef.current?.(entry.pgn, entry),
+    onUnauthorized: () => lichessAccount.expireSession(),
   });
   const puzzles = usePuzzles({ sounds });
   const mobilePuzzles = useMobilePuzzles(flow, puzzles);
@@ -167,21 +178,36 @@ export default function App() {
 
   const routeMatch = botLive ? botGame : passLive ? passAndPlay : null;
   const routeMatchId = flow.mobile ? flow.route.matchId : desktop.matchId;
+  const activeMatchId = routeMatch?.matchId;
+  const activeMatchCanContinue = routeMatch?.canContinue ?? false;
+  const activeMatchStatus = routeMatch?.status;
+  const activeMatchResume = routeMatch?.resumePlay;
 
   useEffect(() => {
-    if (!routeMatch) return;
-    if (routeMatchId && routeMatchId === routeMatch.matchId) {
+    if (!activeMatchId) return;
+    if (routeMatchId && routeMatchId === activeMatchId) {
       // Browser Forward re-enters a match that was paused when leaving its board.
-      if (routeMatch.canContinue) routeMatch.resumePlay();
-    } else if (routeMatch.status === 'playing' && routeMatch.matchId) {
+      if (activeMatchCanContinue) activeMatchResume?.();
+    } else if (activeMatchStatus === 'playing') {
       // Desktop setup opens the board in place. A rematch also keeps its entry.
-      const matchId = routeMatch.matchId;
-      if (flow.mobile) flow.visit({ ...flow.route, matchId }, true);
+      if (flow.mobile) flow.visit({ ...flow.route, matchId: activeMatchId }, true);
       else desktop.visit(desktop.screen, {
-        replace: true, matchId, resumedFromHome: desktop.resumedFromHome,
+        replace: true, matchId: activeMatchId, resumedFromHome: desktop.resumedFromHome,
       });
     }
-  });
+  }, [
+    activeMatchId,
+    activeMatchCanContinue,
+    activeMatchStatus,
+    activeMatchResume,
+    routeMatchId,
+    flow.mobile,
+    flow.route,
+    flow.visit,
+    desktop.screen,
+    desktop.resumedFromHome,
+    desktop.visit,
+  ]);
   const progress = useTrainingProgress(puzzles, saved.length);
   const [onlineReturn] = useState(() => onlineCallbackRoute(location.search));
   const handledOnlineReturn = useRef(false);
@@ -544,11 +570,11 @@ export default function App() {
             flow.visit({ screen: 'history', overlay: 'options', gameId })
           }
           onDelete={async (id) => {
-            review.clearResumeIfDeleted(id);
             await db.transaction('rw', db.games, db.reviews, async () => {
               await db.games.delete(id);
               await db.reviews.delete(id);
             });
+            review.clearResumeIfDeleted(id);
             flow.back('history');
           }}
           onPage={(screen) => flow.visit({ screen })}
@@ -620,7 +646,14 @@ export default function App() {
         />
       );
 
-    return <Suspense fallback={mobileFallback}>{content}</Suspense>;
+    return (
+      <ErrorBoundary
+        resetKey={activeRoute.screen}
+        onReturnHome={() => flow.visit({ screen: 'games' }, { replace: true })}
+      >
+        <Suspense fallback={mobileFallback}>{content}</Suspense>
+      </ErrorBoundary>
+    );
   };
 
   const handleSelectMobileTab = (tab: RootTab) => {
@@ -637,8 +670,12 @@ export default function App() {
   return (
     <CoachProvider game={review.gameId} paused={review.pausedForCoach}>
       {!flow.mobile ? (
-        <Suspense fallback={null}>
-          <DesktopShell
+        <ErrorBoundary
+          resetKey={desktop.screen}
+          onReturnHome={() => desktop.visit('home', true)}
+        >
+          <Suspense fallback={null}>
+            <DesktopShell
             {...review.workspaceProps}
             flipped={review.flipped}
             screen={desktop.screen}
@@ -756,11 +793,11 @@ export default function App() {
                 onOpenSettings={openSettings}
                 onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
                 onDelete={async (id) => {
-                  review.clearResumeIfDeleted(id);
                   await db.transaction('rw', db.games, db.reviews, async () => {
                     await db.games.delete(id);
                     await db.reviews.delete(id);
                   });
+                  review.clearResumeIfDeleted(id);
                 }}
               />
             )}
@@ -785,7 +822,8 @@ export default function App() {
               </>
             )}
           />
-        </Suspense>
+          </Suspense>
+        </ErrorBoundary>
       ) : (
         <MobileNavShell
           route={flow.route}
@@ -800,40 +838,54 @@ export default function App() {
         (flow.route.overlay === 'moves' ||
           flow.route.overlay === 'more' ||
           flow.route.overlay === 'skills') && (
-          <Suspense fallback={null}>
-            <MobileSheet
-              {...review.workspaceProps}
-              kind={flow.route.overlay}
-              onFlip={
-                flow.route.screen === 'guided' ? review.toggleFlip : undefined
-              }
-              onNavigate={review.navigateFromMoves}
-              onClose={() => flow.back(flow.route.screen)}
-            />
-          </Suspense>
+          <ErrorBoundary
+            resetKey={`${flow.route.screen}:${flow.route.overlay}`}
+            onReturnHome={() => flow.back(flow.route.screen)}
+          >
+            <Suspense fallback={null}>
+              <MobileSheet
+                {...review.workspaceProps}
+                kind={flow.route.overlay}
+                onFlip={
+                  flow.route.screen === 'guided' ? review.toggleFlip : undefined
+                }
+                onNavigate={review.navigateFromMoves}
+                onClose={() => flow.back(flow.route.screen)}
+              />
+            </Suspense>
+          </ErrorBoundary>
         )}
       {(flow.mobile ? flow.route.overlay === 'import' : review.isImportOpen) && (
-        <Suspense fallback={null}>
-          <ImportDialog
-            recent={recent}
-            initialTab={flow.mobile ? flow.route.source : review.desktopTab}
-            saved={saved}
-            onClose={() =>
-              flow.mobile
-                ? flow.back(flow.route.screen)
-                : review.setImportOpen(false)
-            }
-            onDemo={() => review.open(demoPgn, undefined, flow.mobile ? 6 : 0)}
-            onOpen={(pgn, entry) => {
-              try {
-                review.open(pgn, entry);
-                return '';
-              } catch (cause) {
-                return errorText(cause);
+        <ErrorBoundary
+          resetKey={flow.mobile ? `${flow.route.screen}:import` : 'desktop:import'}
+          onReturnHome={() =>
+            flow.mobile
+              ? flow.back(flow.route.screen)
+              : review.setImportOpen(false)
+          }
+        >
+          <Suspense fallback={null}>
+            <ImportDialog
+              recent={recent}
+              initialTab={flow.mobile ? flow.route.source : review.desktopTab}
+              saved={saved}
+              onClose={() =>
+                flow.mobile
+                  ? flow.back(flow.route.screen)
+                  : review.setImportOpen(false)
               }
-            }}
-          />
-        </Suspense>
+              onDemo={() => review.open(demoPgn, undefined, flow.mobile ? 6 : 0)}
+              onOpen={(pgn, entry) => {
+                try {
+                  review.open(pgn, entry);
+                  return '';
+                } catch (cause) {
+                  return errorText(cause);
+                }
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </CoachProvider>
   );

@@ -19,6 +19,7 @@ import {
 import {
   createMatchRecovery, replayLocalMatch, saveLocalResult, validMatchClocks, watchMatchClock,
 } from '@/shared/board/localMatchRecovery';
+import { randomId } from '@/shared/lib/randomId';
 import {
   detectPassAndPlayOutcome,
   flipModes,
@@ -158,11 +159,15 @@ export function createPassAndPlayController(options: Options = {}) {
     hintRequest = undefined;
   }
 
+  function disposeEngine() {
+    engine?.dispose();
+    engine = undefined;
+  }
+
   function syncOnlineLock() {
     if (!isOnlineGameActive()) return;
     cancelHint();
-    engine?.dispose();
-    engine = undefined;
+    disposeEngine();
     if (state.hint || state.hintLoading)
       emit({ hint: undefined, hintLoading: false });
   }
@@ -199,6 +204,7 @@ export function createPassAndPlayController(options: Options = {}) {
   ) {
     stopClock();
     cancelHint();
+    disposeEngine();
     const { white, black } = state.settings;
     const now = new Date();
     let entry: ImportedGame | null = null;
@@ -216,7 +222,7 @@ export function createPassAndPlayController(options: Options = {}) {
       for (const [key, value] of Object.entries(tags))
         chess.setHeader(key, value);
       entry = {
-        id: `pass-and-play-${crypto.randomUUID()}`,
+        id: `pass-and-play-${randomId()}`,
         source: 'pass-and-play',
         white,
         black,
@@ -290,7 +296,7 @@ export function createPassAndPlayController(options: Options = {}) {
     const black = cleanName(settings.black, 'Black');
     emit({
       ...initial,
-      matchId: crypto.randomUUID(),
+      matchId: randomId(),
       round: state.round + 1,
       settings: {
         ...settings,
@@ -428,6 +434,7 @@ export function createPassAndPlayController(options: Options = {}) {
     } finally {
       if (hintRequest === request) {
         hintRequest = undefined;
+        disposeEngine();
         emit({ hintLoading: false });
       }
     }
@@ -439,6 +446,7 @@ export function createPassAndPlayController(options: Options = {}) {
     if (checkFlag(clocks)) return;
     stopClock();
     cancelHint();
+    disposeEngine();
     callbacks.sounds?.stop();
     emit({
       status: 'setup',
@@ -467,8 +475,7 @@ export function createPassAndPlayController(options: Options = {}) {
         pausePlay();
         stopClock();
         cancelHint();
-        engine?.dispose();
-        engine = undefined;
+        disposeEngine();
       };
     },
     updateCallbacks(next: Options) {
@@ -488,6 +495,7 @@ export function createPassAndPlayController(options: Options = {}) {
     leavePlay() {
       stopClock();
       cancelHint();
+      disposeEngine();
       callbacks.sounds?.stop();
       emit({
         ...initial,
@@ -527,7 +535,10 @@ export function createPassAndPlayController(options: Options = {}) {
       );
     },
     reviewFinishedGame() {
-      if (state.entry) callbacks.onReviewGame?.(state.entry);
+      if (state.entry) {
+        disposeEngine();
+        callbacks.onReviewGame?.(state.entry);
+      }
     },
   };
 }

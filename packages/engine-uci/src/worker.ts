@@ -356,12 +356,17 @@ self.onmessage = async (
         }
         self.postMessage({ result });
         return;
-      } catch {
-        // A blocked download, unsupported WASM or stalled UCI session should
-        // cost at most one failed startup per review.
-        stockfish?.terminate();
-        stockfish = undefined;
-        unavailable = true;
+      } catch (error) {
+        if (error instanceof Error && error.message === 'No Stockfish score') {
+          // A single tight-budget position missing a score falls back locally
+          // without permanently disabling Stockfish for the rest of the review.
+        } else {
+          // A blocked download, unsupported WASM or stalled UCI session should
+          // cost at most one failed startup per review.
+          stockfish?.terminate();
+          stockfish = undefined;
+          unavailable = true;
+        }
       }
     }
     cached = undefined;

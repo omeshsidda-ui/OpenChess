@@ -43,6 +43,7 @@ import {
 } from './playOnlineShared';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import '@/features/bots/play-bots.css';
 import './lichess-online.css';
@@ -403,6 +404,7 @@ function PlayOnlineLive({
   sentDrawOffer,
   canClaimVictory,
   onFinishedHistory,
+  onRequestAbort,
   onRequestResign,
 }: {
   game: LichessGameControl;
@@ -412,6 +414,7 @@ function PlayOnlineLive({
   sentDrawOffer: boolean;
   canClaimVictory: boolean;
   onFinishedHistory?: (entry: ImportedGame) => void;
+  onRequestAbort: () => void;
   onRequestResign: () => void;
 }) {
   const movesRef = useRef<HTMLDivElement>(null);
@@ -605,7 +608,7 @@ function PlayOnlineLive({
         <button
           type="button"
           disabled={game.status !== 'playing' || !game.canAbort}
-          onClick={() => void game.abort()}
+          onClick={onRequestAbort}
         >
           <X size={17} aria-hidden="true" />
           <span>Abort</span>
@@ -660,14 +663,18 @@ export function DesktopPlayOnlineView({
     onSeekConfigChange({ ...seekConfig, colorPref: nextColorPref });
   const [modalDismissed, setModalDismissed] = useState(false);
   const [confirmResign, setConfirmResign] = useState(false);
-  const outcomeModalRef = useRef<HTMLDivElement>(null);
+  const [confirmAbort, setConfirmAbort] = useState(false);
+  const outcomeModalRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     setModalDismissed(false);
   }, [game.gameId, game.status === 'gameover']);
 
   useEffect(() => {
-    if (game.status !== 'playing') setConfirmResign(false);
+    if (game.status !== 'playing') {
+      setConfirmResign(false);
+      setConfirmAbort(false);
+    }
     if (
       (game.status === 'playing' || game.status === 'gameover') &&
       seekConfig.subView !== 'seek'
@@ -676,15 +683,14 @@ export function DesktopPlayOnlineView({
     }
   }, [game.status, seekConfig, onSeekConfigChange]);
 
-  useEffect(() => {
-    if (game.status !== 'gameover' || !game.outcome || modalDismissed) return;
-    outcomeModalRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setModalDismissed(true);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [game.outcome, game.status, modalDismissed]);
+  const outcomeOpen =
+    game.status === 'gameover' && Boolean(game.outcome) && !modalDismissed;
+  const { requestClose: requestCloseOutcome } = useDialogMotion(
+    outcomeModalRef,
+    outcomeOpen,
+    () => setModalDismissed(true),
+    160,
+  );
 
   const vm = useOnlinePlayViewModel({
     account,
@@ -749,30 +755,29 @@ export function DesktopPlayOnlineView({
             />
           </div>
 
-          {game.status === 'gameover' && game.outcome && !modalDismissed && (
-            <div
-              className="play-online-modal-backdrop"
-              onClick={(event) => {
-                if (event.target === event.currentTarget) {
-                  setModalDismissed(true);
-                }
-              }}
-            >
-              <div
-                ref={outcomeModalRef}
-                tabIndex={-1}
-                className="play-online-outcome-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="play-online-outcome-title"
-              >
+          <dialog
+            ref={outcomeModalRef}
+            className="play-online-outcome-modal"
+            aria-labelledby="play-online-outcome-title"
+            onCancel={(event) => {
+              event.preventDefault();
+              requestCloseOutcome();
+            }}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                requestCloseOutcome();
+              }
+            }}
+          >
+            {game.outcome && (
+              <div className="play-online-outcome-modal-inner">
                 <button
                   type="button"
                   className="play-online-modal-close"
                   aria-label="Close game result"
-                  onClick={() => setModalDismissed(true)}
+                  onClick={() => requestCloseOutcome()}
                 >
-                  <X size={18} />
+                  <X size={18} aria-hidden="true" />
                 </button>
                 <h2
                   id="play-online-outcome-title"
@@ -830,8 +835,8 @@ export function DesktopPlayOnlineView({
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </dialog>
         </div>
 
         <div className="player play-player white-player">
@@ -868,6 +873,7 @@ export function DesktopPlayOnlineView({
       >
         <header className="desktop-review-header">
           <button
+            type="button"
             aria-label="Back"
             onClick={() => {
               if (game.status === 'seeking') {
@@ -881,14 +887,14 @@ export function DesktopPlayOnlineView({
               }
             }}
           >
-            <ArrowLeft size={19} />
+            <ArrowLeft size={19} aria-hidden="true" />
           </button>
           <h1 id="desktop-play-online-title" tabIndex={-1} ref={reviewTitleRef}>
             {onlineEntry(account.status, !!account.profile).heading}
           </h1>
           {boardSounds && <BoardSoundsButton sounds={boardSounds} />}
-          <button aria-label="Play settings" onClick={onOpenSettings}>
-            <Settings size={18} />
+          <button type="button" aria-label="Play settings" onClick={onOpenSettings}>
+            <Settings size={18} aria-hidden="true" />
           </button>
         </header>
 
@@ -906,6 +912,7 @@ export function DesktopPlayOnlineView({
             sentDrawOffer={Boolean(vm.sentDrawOffer)}
             canClaimVictory={Boolean(vm.canClaimVictory)}
             onFinishedHistory={onFinishedHistory}
+            onRequestAbort={() => setConfirmAbort(true)}
             onRequestResign={() => setConfirmResign(true)}
           />
         ) : (
@@ -924,6 +931,18 @@ export function DesktopPlayOnlineView({
           />
         )}
       </section>
+      <ConfirmActionDialog
+        open={confirmAbort && game.status === 'playing' && game.canAbort}
+        title="Abort game?"
+        message="Abort this online game before moves are played?"
+        confirmLabel="Abort Game"
+        danger
+        onConfirm={() => {
+          setConfirmAbort(false);
+          void game.abort();
+        }}
+        onCancel={() => setConfirmAbort(false)}
+      />
       <ConfirmActionDialog
         open={confirmResign && game.status === 'playing'}
         title="Resign game?"

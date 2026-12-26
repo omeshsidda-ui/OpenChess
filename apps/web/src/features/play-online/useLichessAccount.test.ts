@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ImportedGame } from '@/shared/data';
 import {
+  beginLichessLogin,
   clearStoredLichessSession,
   persistLichessProfile,
   persistLichessToken,
@@ -295,6 +296,76 @@ describe('createLichessAccountController', () => {
     expect(controller.getState().status).toBe('signed_in');
     expect(controller.getState().token).toBe('lip_ok');
     expect(controller.getState().error).toBeTruthy();
+
+    controller.dispose();
+  });
+
+  it('keeps an in-flight OAuth callback alive across cleanup() remounts and supports expireSession()', async () => {
+    const { state } = await beginLichessLogin({
+      location: { href: 'http://localhost:3000/' },
+      redirect: false,
+    });
+
+    let resolveToken!: (res: Response) => void;
+    const fetchMock = vi.fn(async (input: string | URL) => {
+      const url = String(input);
+      if (url.endsWith('/api/token')) {
+        return new Promise<Response>((resolve) => {
+          resolveToken = resolve;
+        });
+      }
+      if (url.endsWith('/api/account')) {
+        return Response.json({
+          id: 'alice',
+          username: 'Alice',
+          perfs: { rapid: { rating: 1750, games: 20 } },
+          count: { all: 20, win: 10, loss: 8, draw: 2 },
+        });
+      }
+      if (url.includes('/api/account/playing')) {
+        return Response.json({ nowPlaying: [] });
+      }
+      return new Response('Not found', { status: 404 });
+    });
+
+    const loc = {
+      href: `http://localhost:3000/?code=code_strict&state=${state}`,
+      search: `?code=code_strict&state=${state}`,
+    };
+    const controller = createLichessAccountController({
+      fetchFn: fetchMock as unknown as typeof fetch,
+      location: loc,
+      history: {
+        replaceState: () => {
+          loc.search = '';
+        },
+      },
+    });
+
+    const p1 = controller.initialize();
+    expect(controller.getState().status).toBe('authenticating');
+
+    // Simulate React StrictMode cleanup + re-run mid-exchange
+    controller.cleanup();
+    const p2 = controller.initialize();
+
+    resolveToken(
+      Response.json({
+        access_token: 'lip_strict',
+        token_type: 'Bearer',
+        expires_in: 3600,
+      }),
+    );
+    await Promise.all([p1, p2]);
+
+    expect(controller.getState().status).toBe('signed_in');
+    expect(controller.getState().token).toBe('lip_strict');
+
+    // expireSession clears storage and moves back to signed_out
+    controller.expireSession('Token revoked');
+    expect(controller.getState().status).toBe('signed_out');
+    expect(controller.getState().token).toBeNull();
+    expect(controller.getState().error).toBe('Token revoked');
 
     controller.dispose();
   });

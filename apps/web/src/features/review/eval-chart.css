@@ -3,7 +3,8 @@
   height: clamp(74px, 20vw, 86px);
   border-radius: 10px;
   overflow: hidden;
-  background: #2f2e2b;
+  background: var(--plot);
+  border: 1px solid var(--line);
   margin-bottom: 16px;
 }
 .ms-chart svg {
@@ -16,8 +17,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: #393836;
-  color: white;
+  background: var(--surface);
+  color: var(--ink-muted);
   font-size: 13px;
   font-weight: 700;
 }

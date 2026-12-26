@@ -767,12 +767,8 @@ export function MobileGames(p: Props) {
             <button
               type="button"
               className="pref"
-              onPointerDown={() =>
-                void import('@/features/openings/OpeningsExplorer')
-              }
-              onFocus={() =>
-                void import('@/features/openings/OpeningsExplorer')
-              }
+              onPointerDown={() => void prefetchMobileScreen('openings')}
+              onFocus={() => void prefetchMobileScreen('openings')}
               onClick={() => onPage('openings')}
             >
               <BookOpen />

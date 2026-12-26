@@ -1,12 +1,25 @@
+import { memo } from 'react';
+import { LogCabinProp, ParkBenchProp } from './scenery/CabinAndBench';
+import {
+  AppleTreeProp,
+  CANVAS_HEIGHT,
+  IsometricGroundSvg as BaseIsometricGroundSvg,
+  LilyPondProp,
+  PuzzlePathCloudsSvg as BasePuzzlePathCloudsSvg,
+  SVG_WIDTH,
+} from './scenery/PondTreeAndClouds';
+import {
+  IsometricTileSvg as BaseIsometricTileSvg,
+  TierBadge as BaseTierBadge,
+} from './scenery/TilesAndBadges';
+
 export {
   CANVAS_HEIGHT,
   ISO_STEP_X,
   ISO_STEP_Y,
   ISO_TILE_H,
   ISO_TILE_W,
-  IsometricGroundSvg,
   PATH_ORIGIN_Y,
-  PuzzlePathCloudsSvg,
   SVG_WIDTH,
   buildNextTierNodes,
   buildPathNodes,
@@ -15,20 +28,16 @@ export {
   type PathCoord,
 } from './scenery/PondTreeAndClouds';
 export {
-  IsometricTileSvg,
   TILE_ACCENTS,
-  TierBadge,
   type TileAccentPalette,
 } from './scenery/TilesAndBadges';
-import { LogCabinProp, ParkBenchProp } from './scenery/CabinAndBench';
-import {
-  AppleTreeProp,
-  CANVAS_HEIGHT,
-  LilyPondProp,
-  SVG_WIDTH,
-} from './scenery/PondTreeAndClouds';
 
-export function PuzzlePathScenerySvg() {
+export const IsometricGroundSvg = memo(BaseIsometricGroundSvg);
+export const PuzzlePathCloudsSvg = memo(BasePuzzlePathCloudsSvg);
+export const IsometricTileSvg = memo(BaseIsometricTileSvg);
+export const TierBadge = memo(BaseTierBadge);
+
+export const PuzzlePathScenerySvg = memo(function PuzzlePathScenerySvg() {
   const halfW = SVG_WIDTH / 2;
 
   return (
@@ -61,4 +70,4 @@ export function PuzzlePathScenerySvg() {
       </g>
     </svg>
   );
-}
+});

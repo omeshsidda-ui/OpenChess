@@ -1,7 +1,9 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from 'react';
@@ -56,15 +58,17 @@ export function CoachProvider({
 }) {
   const [prefs, set] = useState(read);
   const [voice, setVoice] = useState<SpeechSynthesisVoice>();
-  function change(update: Partial<Preferences>) {
-    const next = { ...prefs, ...update };
-    set(next);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      /* Session only. */
-    }
-  }
+  const change = useCallback((update: Partial<Preferences>) => {
+    set((previous) => {
+      const next = { ...previous, ...update };
+      try {
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        /* Session only. */
+      }
+      return next;
+    });
+  }, []);
   useEffect(() => {
     const synth = window.speechSynthesis;
     if (!synth || !window.SpeechSynthesisUtterance) return;
@@ -91,8 +95,12 @@ export function CoachProvider({
     synth.addEventListener('voiceschanged', refresh);
     return () => synth.removeEventListener('voiceschanged', refresh);
   }, [prefs.name]);
+  const value = useMemo(
+    () => ({ prefs, change, voice, paused, game }),
+    [prefs, change, voice, paused, game],
+  );
   return (
-    <Context.Provider value={{ prefs, change, voice, paused, game }}>
+    <Context.Provider value={value}>
       {children}
     </Context.Provider>
   );

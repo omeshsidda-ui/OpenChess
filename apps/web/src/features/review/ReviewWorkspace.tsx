@@ -28,6 +28,7 @@ import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
 import { GUIDED_TOOL_ICONS } from '@/app/navConfig';
 import { LineControls, LineText, type ReplayControls } from './LineControls';
 import { PhaseAccuracy } from './PhaseAccuracy';
+import { useReviewPreferences } from './reviewPreferences';
 import { SkillMarker, Takeaways } from './Skills';
 import { SummaryComparison } from './SummaryComparison';
 import {
@@ -464,32 +465,37 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
     </div>
   );
 
+  const { prefs: reviewPrefs } = useReviewPreferences();
+  const hideEvalBar = reviewPrefs.evalBarLocation === 'off';
+
   return (
     <main className="desktop-workspace">
       <section className="board-column" aria-label="Chess board">
         {playerBar(p.flipped ? 'w' : 'b')}
-        <div className="board-wrap">
-          <div
-            className="eval-rail"
-            aria-label={`White evaluation ${evalLabel}`}
-          >
-            <div className={p.flipped ? 'rail flipped' : 'rail'}>
-              <div
-                className="rail-white"
-                style={{
-                  height: `${whiteShare}%`,
-                }}
-              />
-              <b
-                data-black={evalValue < 0}
-                style={{
-                  bottom: `${Math.max(7, Math.min(93, whiteShare))}%`,
-                }}
-              >
-                {evalLabel}
-              </b>
+        <div className={hideEvalBar ? 'board-wrap play-no-rail' : 'board-wrap'}>
+          {!hideEvalBar && (
+            <div
+              className="eval-rail"
+              aria-label={`White evaluation ${evalLabel}`}
+            >
+              <div className={p.flipped ? 'rail flipped' : 'rail'}>
+                <div
+                  className="rail-white"
+                  style={{
+                    height: `${whiteShare}%`,
+                  }}
+                />
+                <b
+                  data-black={evalValue < 0}
+                  style={{
+                    bottom: `${Math.max(7, Math.min(93, whiteShare))}%`,
+                  }}
+                >
+                  {evalLabel}
+                </b>
+              </div>
             </div>
-          </div>
+          )}
           <div
             className="board-area"
             data-verdict={
@@ -543,8 +549,8 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
         aria-labelledby="desktop-review-title"
       >
         <header className="desktop-review-header has-import">
-          <button aria-label="Back" onClick={p.onBack}>
-            <ArrowLeft size={19} />
+          <button type="button" aria-label="Back" onClick={p.onBack}>
+            <ArrowLeft size={19} aria-hidden="true" />
           </button>
           <h1 id="desktop-review-title" tabIndex={-1} ref={titleRef}>
             Game Review
@@ -555,11 +561,11 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
             title="Import game"
             onClick={p.onImport}
           >
-            <Upload size={18} />
+            <Upload size={18} aria-hidden="true" />
           </button>
           {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} />}
-          <button aria-label="Review settings" onClick={p.onOpenSettings}>
-            <Settings size={18} />
+          <button type="button" aria-label="Review settings" onClick={p.onOpenSettings}>
+            <Settings size={18} aria-hidden="true" />
           </button>
         </header>
         {guided ? (

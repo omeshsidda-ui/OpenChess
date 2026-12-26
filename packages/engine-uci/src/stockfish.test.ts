@@ -177,3 +177,48 @@ it('bounds full-strength analysis and stops the comparison at the last shared de
   ]);
   expect(result.comparison?.depth).toBe(result.depth);
 });
+
+it('returns fallback multipv 1 score without killing Stockfish when multipv 2 is omitted under tight budget', async () => {
+  vi.resetModules();
+  const terminate = vi.fn();
+  class SinglePvEngine {
+    onmessage!: (event: { data: string }) => void;
+    onerror!: (error: ErrorEvent) => void;
+    terminate = terminate;
+    postMessage(text: string) {
+      const emit = (data: string) => this.onmessage({ data });
+      if (text === 'uci') emit('uciok');
+      if (text === 'isready') emit('readyok');
+      if (!text.startsWith('go ')) return;
+      emit(info(4, 1, 'cp 35', 'e2e4 e7e5'));
+      emit('bestmove e2e4');
+    }
+  }
+  const worker = {
+    location: { href: 'https://example.test/OpenChess/worker.js' },
+    postMessage: vi.fn(),
+    onmessage: null as null | ((event: unknown) => Promise<void>),
+  };
+  vi.stubGlobal('Worker', SinglePvEngine);
+  vi.stubGlobal('self', worker);
+  await import('./worker');
+  await worker.onmessage!({
+    data: {
+      fen: new Chess().fen(),
+      depth: 10,
+      budgetMs: 100,
+      compareMove: 'a2a3',
+    },
+  });
+  const result = worker.postMessage.mock.lastCall![0].result as PositionEval;
+  expect(result).toEqual({
+    cp: 35,
+    mate: null,
+    pv: ['e2e4', 'e7e5'],
+    depth: 4,
+    backend: 'stockfish',
+  });
+  expect(result.comparison).toBeUndefined();
+  expect(result.candidates).toBeUndefined();
+  expect(terminate).not.toHaveBeenCalled();
+});

@@ -23,6 +23,7 @@ import type { PuzzlesControl, PuzzleStatus, StormFlash } from './usePuzzles';
 import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import { Piece } from '@/shared/board/Piece';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
@@ -63,6 +64,13 @@ function statusHeading(status: PuzzleStatus, solverColor: 'w' | 'b'): string {
 
 function usePuzzleSolveState(puzzles: PuzzlesControl) {
   const board = usePlayBoardInteraction(puzzles.currentFen, puzzles.boardLocked, puzzles.playMove);
+  const [confirmEndStorm, setConfirmEndStorm] = useState(false);
+
+  useEffect(() => {
+    if (puzzles.mode !== 'storm' || puzzles.status === 'storm_over') {
+      setConfirmEndStorm(false);
+    }
+  }, [puzzles.mode, puzzles.status]);
 
   const visuals: Visuals | undefined = useMemo(() => {
     if (!puzzles.hintSquare) return undefined;
@@ -110,7 +118,11 @@ function usePuzzleSolveState(puzzles: PuzzlesControl) {
     skipDisabled: puzzles.streakSkipsLeft <= 0 || puzzles.status !== 'playing',
     stormLow: isStorm && puzzles.stormRemainingMs <= 20_000,
     solutionSteps: puzzles.steps.slice(1),
+    confirmEndStorm,
+    requestEndStorm: () => setConfirmEndStorm(true),
+    cancelEndStorm: () => setConfirmEndStorm(false),
     endStorm: () => {
+      setConfirmEndStorm(false);
       puzzles.stopStormClock();
       puzzles.setView('browse');
     },
@@ -441,7 +453,7 @@ function PuzzleActionFooter({
     retryDisabled,
     solutionDisabled,
     skipDisabled,
-    endStorm,
+    requestEndStorm,
     playAgain,
   } = state;
 
@@ -485,7 +497,7 @@ function PuzzleActionFooter({
   const activeRunButtons = isStorm
     ? [
         { label: 'Flip', icon: <ArrowUpDown size={isMobile ? 20 : 16} aria-hidden="true" />, disabled: false, onClick: puzzles.flipBoard, primary: false },
-        { label: 'End Storm', icon: isMobile ? <X size={20} aria-hidden="true" /> : null, disabled: false, onClick: endStorm, primary: false },
+        { label: 'End Storm', icon: isMobile ? <X size={20} aria-hidden="true" /> : null, disabled: false, onClick: requestEndStorm, primary: false },
       ]
     : [
         { label: 'Flip', icon: <ArrowUpDown size={isMobile ? 20 : 16} aria-hidden="true" />, disabled: false, onClick: puzzles.flipBoard, primary: false },
@@ -703,15 +715,15 @@ export function DesktopPuzzlesWorkspace({
 
       <section className="desktop-review-card" aria-labelledby="desktop-puzzles-title">
         <header className="desktop-review-header puzzle-desktop-header">
-          <button aria-label="Back" onClick={onBack}><ArrowLeft size={19} /></button>
+          <button type="button" aria-label="Back" onClick={onBack}><ArrowLeft size={19} aria-hidden="true" /></button>
           <h1 id="desktop-puzzles-title" tabIndex={-1} ref={reviewTitleRef}>
             {solveHeading(puzzles.mode, puzzles.themeFilter)}
           </h1>
           <button type="button" aria-label="Browse puzzle modes" onClick={() => puzzles.setView('browse')}>
-            <List size={18} />
+            <List size={18} aria-hidden="true" />
           </button>
           {boardSounds && <BoardSoundsButton sounds={boardSounds} />}
-          <button aria-label="Puzzle settings" onClick={onOpenSettings}><Settings size={18} /></button>
+          <button type="button" aria-label="Puzzle settings" onClick={onOpenSettings}><Settings size={18} aria-hidden="true" /></button>
         </header>
 
         <div
@@ -727,6 +739,13 @@ export function DesktopPuzzlesWorkspace({
             <div className="puzzle-feedback" data-status="wrong" role="status">
               <strong>Could not load puzzles</strong>
               <p>{puzzles.error}</p>
+              <button
+                type="button"
+                className="puzzle-action-btn"
+                onClick={() => void puzzles.launchMode(puzzles.mode, puzzles.themeFilter)}
+              >
+                Retry
+              </button>
             </div>
           ) : (
             <div className="puzzle-feedback" data-status={puzzles.status} role="status">
@@ -788,6 +807,15 @@ export function DesktopPuzzlesWorkspace({
           />
         </div>
       </section>
+      <ConfirmActionDialog
+        open={state.confirmEndStorm && state.isStorm && puzzles.status !== 'storm_over'}
+        title="End Puzzle Storm?"
+        message="End your current 3-minute Storm run and return to puzzle modes?"
+        confirmLabel="End Storm"
+        danger
+        onConfirm={state.endStorm}
+        onCancel={state.cancelEndStorm}
+      />
     </main>
   );
 }
@@ -825,7 +853,7 @@ export function MobilePuzzles({
   const stormComboPct = Math.round(puzzles.stormComboState.fraction * 100);
 
   return (
-    <div
+    <main
       className={`guided mobile-puzzles ${theme}`}
       data-verdict={verdictKey}
       data-status={puzzles.status}
@@ -835,10 +863,10 @@ export function MobilePuzzles({
       data-flipped={puzzles.flipped}
     >
       <header className="guided-header">
-        <button aria-label="Back" onClick={onBack}><ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" /></button>
-        <strong>{solveHeading(puzzles.mode, puzzles.themeFilter)}</strong>
+        <button type="button" aria-label="Back" onClick={onBack}><ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" /></button>
+        <h1>{solveHeading(puzzles.mode, puzzles.themeFilter)}</h1>
         <button type="button" aria-label="Browse puzzle modes" onClick={() => puzzles.setView('browse')}>
-          <List size={19} />
+          <List size={19} aria-hidden="true" />
         </button>
         <BoardSoundsButton sounds={boardSounds} />
         <button type="button" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
@@ -929,6 +957,15 @@ export function MobilePuzzles({
       />
 
       <PuzzlePromotionOverlay board={board} />
+      <ConfirmActionDialog
+        open={state.confirmEndStorm && state.isStorm && puzzles.status !== 'storm_over'}
+        title="End Puzzle Storm?"
+        message="End your current 3-minute Storm run and return to puzzle modes?"
+        confirmLabel="End Storm"
+        danger
+        onConfirm={state.endStorm}
+        onCancel={state.cancelEndStorm}
+      />
       <MobileSettingsSheet
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -950,6 +987,6 @@ export function MobilePuzzles({
           </button>
         }
       />
-    </div>
+    </main>
   );
 }

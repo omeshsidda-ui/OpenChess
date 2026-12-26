@@ -92,6 +92,7 @@ export interface LichessGameState {
   antiCheat: OnlineAntiCheatPolicy;
   gameId: string | null;
   gameUrl: string | null;
+  gameReady: boolean;
   rated: boolean;
   speed: string | null;
   timeControl: OnlineTimeControl | null;
@@ -104,6 +105,7 @@ export interface LichessGameState {
   moves: readonly OnlineMoveEntry[];
   turn: 'w' | 'b';
   pendingMoveUci: string | null;
+  moveRollbackCount: number;
   clocks: { w: number; b: number } | null;
   drawOffer: { by: 'w' | 'b' } | null;
   opponentGone: { gone: boolean; claimWinInSeconds?: number } | null;
@@ -126,6 +128,7 @@ export interface UseLichessGameOptions {
   saveGame?: (game: ImportedGame) => Promise<unknown>;
   fetchFn?: typeof fetch;
   onOnlineGameActiveChange?: (active: boolean) => void;
+  onUnauthorized?: () => void;
   streamBaseBackoffMs?: number;
   streamMaxBackoffMs?: number;
 }
@@ -143,6 +146,7 @@ interface RawLichessGameState {
   fen: string;
   moves: readonly OnlineMoveEntry[];
   pendingMoveUci: string | null;
+  moveRollbackCount: number;
   clocks: { w: number; b: number } | null;
   drawOffer: { by: 'w' | 'b' } | null;
   opponentGone: { gone: boolean; claimWinInSeconds?: number } | null;
@@ -171,6 +175,7 @@ interface PendingOptimisticMove {
   uci: string;
   basePly: number;
   generation: number;
+  gameGen: number;
   rollback: ConfirmedSnapshot;
   abort: AbortController;
 }
@@ -378,6 +383,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     sounds: options.sounds,
     onReviewGame: options.onReviewGame,
     onOnlineGameActiveChange: options.onOnlineGameActiveChange,
+    onUnauthorized: options.onUnauthorized,
   };
 
   let disposed = false;
@@ -385,6 +391,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
   let serverStateGeneration = 0;
   let challengeGeneration = 0;
   let lastOnlineActive = false;
+  const inFlightActions = new Set<string>();
 
   let eventAbort: AbortController | null = null;
   let eventToken: string | null = null;
@@ -419,6 +426,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     fen: START_FEN,
     moves: [],
     pendingMoveUci: null,
+    moveRollbackCount: 0,
     clocks: null,
     drawOffer: null,
     opponentGone: null,
@@ -449,6 +457,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       antiCheat,
       gameId: raw.gameId,
       gameUrl: raw.gameId ? `${LICHESS_ORIGIN}/${raw.gameId}` : null,
+      gameReady: receivedFullState,
       rated: raw.rated,
       speed: raw.speed,
       timeControl: raw.timeControl,
@@ -461,6 +470,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       moves: raw.moves,
       turn,
       pendingMoveUci: raw.pendingMoveUci,
+      moveRollbackCount: raw.moveRollbackCount,
       clocks: raw.clocks,
       drawOffer: raw.drawOffer,
       opponentGone: raw.opponentGone,
@@ -580,6 +590,27 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       throw new Error('Sign in with Lichess to play online.');
     }
     return token;
+  }
+
+  function resolveTokenOrEmit(
+    override?: string,
+    fallbackStatus?: OnlineGameStatus,
+  ): string | null {
+    const token = override ?? config.token;
+    if (!token) {
+      emit({
+        ...(fallbackStatus ? { status: fallbackStatus } : {}),
+        error: 'Sign in with Lichess to play online.',
+      });
+      return null;
+    }
+    return token;
+  }
+
+  function notifyIfUnauthorized(error: unknown) {
+    if (error instanceof LichessApiError && error.status === 401) {
+      config.onUnauthorized?.();
+    }
   }
 
   function resolvePlayerColorFromFull(full: LichessGameFullEvent): 'w' | 'b' {
@@ -921,6 +952,12 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
           : event.game.color === 'black'
             ? 'b'
             : null;
+      if (
+        finalizedGameId === gameId ||
+        (state.gameId === gameId && state.status === 'gameover')
+      ) {
+        return;
+      }
       if (state.gameId !== gameId || state.status !== 'playing') {
         void connectToGame(gameId, { colorHint });
       }
@@ -967,7 +1004,8 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
 
   function startEventStream(tokenOverride?: string): Promise<void> {
     if (disposed) return Promise.resolve();
-    const token = requireToken(tokenOverride);
+    const token = resolveTokenOrEmit(tokenOverride);
+    if (!token) return Promise.resolve();
     if (eventAbort && !eventAbort.signal.aborted && eventToken === token) {
       return Promise.resolve();
     }
@@ -996,21 +1034,30 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         baseBackoffMs: options.streamBaseBackoffMs,
         maxBackoffMs: options.streamMaxBackoffMs,
       },
-    ).catch((error) => {
-      if (
-        disposed ||
-        controller.signal.aborted ||
-        (error instanceof Error && error.name === 'AbortError')
-      ) {
-        return;
-      }
-      emit({
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Lichess event stream disconnected.',
+    )
+      .catch((error) => {
+        if (
+          disposed ||
+          controller.signal.aborted ||
+          (error instanceof Error && error.name === 'AbortError')
+        ) {
+          return;
+        }
+        notifyIfUnauthorized(error);
+        emit({
+          reconnecting: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : 'Lichess event stream disconnected.',
+        });
+      })
+      .finally(() => {
+        if (eventAbort === controller) {
+          eventAbort = null;
+          eventToken = null;
+        }
       });
-    });
   }
 
   async function connectToGame(
@@ -1018,7 +1065,8 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     opts: { token?: string; colorHint?: 'w' | 'b' | null } = {},
   ): Promise<void> {
     if (disposed) return;
-    const token = requireToken(opts.token);
+    const token = resolveTokenOrEmit(opts.token, 'idle');
+    if (!token) return;
     stopSeekInternal();
     stopChallengeInternal();
     stopGameStreamInternal();
@@ -1035,10 +1083,20 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     const gen = ++streamGeneration;
     const controller = new AbortController();
     gameAbort = controller;
+    const initialColor = opts.colorHint ?? 'w';
 
     emit({
       status: 'playing',
       gameId,
+      rated: false,
+      speed: null,
+      timeControl: null,
+      playerColor: initialColor,
+      flipped: initialColor === 'b',
+      whitePlayer: null,
+      blackPlayer: null,
+      openChallenge: null,
+      outgoingChallenge: null,
       fen: START_FEN,
       moves: [],
       pendingMoveUci: null,
@@ -1088,10 +1146,12 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       ) {
         return;
       }
+      notifyIfUnauthorized(error);
       const fatalClientError =
         error instanceof LichessApiError &&
         error.status >= 400 &&
-        error.status < 500;
+        error.status < 500 &&
+        error.status !== 429;
       const shouldReleaseLock = !receivedFullState || fatalClientError;
       if (shouldReleaseLock && gameAbort === controller) {
         gameAbort = null;
@@ -1123,7 +1183,8 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     tokenOverride?: string,
   ): Promise<void> {
     if (disposed) return;
-    const token = requireToken(tokenOverride);
+    const token = resolveTokenOrEmit(tokenOverride, 'idle');
+    if (!token) return;
     stopSeekInternal();
     stopChallengeInternal();
     stopGameStreamInternal();
@@ -1169,6 +1230,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       ) {
         return;
       }
+      notifyIfUnauthorized(error);
       if (seekAbort === controller) seekAbort = null;
       emit({
         status: 'idle',
@@ -1193,7 +1255,11 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     request: (token: string, signal: AbortSignal) => Promise<T>,
   ): Promise<T | null> {
     if (disposed) return null;
-    const token = requireToken(tokenOverride);
+    const token = resolveTokenOrEmit(
+      tokenOverride,
+      state.status === 'challenging' ? 'idle' : undefined,
+    );
+    if (!token) return null;
     stopSeekInternal();
     stopChallengeInternal();
     const gen = challengeGeneration;
@@ -1214,6 +1280,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         gen === challengeGeneration &&
         !(error instanceof Error && error.name === 'AbortError')
       ) {
+        notifyIfUnauthorized(error);
         emit({
           status: state.status === 'challenging' ? 'idle' : state.status,
           error: error instanceof Error ? error.message : fallbackError,
@@ -1275,7 +1342,9 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     challengeId: string,
     tokenOverride?: string,
   ): Promise<boolean> {
-    if (disposed) return false;
+    const actionKey = `challenge:${challengeId}`;
+    if (disposed || inFlightActions.has(actionKey)) return false;
+    inFlightActions.add(actionKey);
     try {
       const token = requireToken(tokenOverride);
       void startEventStream(token);
@@ -1290,6 +1359,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       }
       return true;
     } catch (error) {
+      notifyIfUnauthorized(error);
       if (!disposed) {
         emit({
           error:
@@ -1299,6 +1369,8 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         });
       }
       return false;
+    } finally {
+      inFlightActions.delete(actionKey);
     }
   }
 
@@ -1307,7 +1379,9 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     reason: DeclineChallengeReason = 'generic',
     tokenOverride?: string,
   ): Promise<boolean> {
-    if (disposed) return false;
+    const actionKey = `challenge:${challengeId}`;
+    if (disposed || inFlightActions.has(actionKey)) return false;
+    inFlightActions.add(actionKey);
     try {
       const token = requireToken(tokenOverride);
       await declineChallenge(token, challengeId, reason, { fetchFn });
@@ -1320,6 +1394,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       }
       return true;
     } catch (error) {
+      notifyIfUnauthorized(error);
       if (!disposed) {
         emit({
           error:
@@ -1329,6 +1404,8 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         });
       }
       return false;
+    } finally {
+      inFlightActions.delete(actionKey);
     }
   }
 
@@ -1337,47 +1414,35 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     tokenOverride?: string,
   ): Promise<boolean> {
     const id = challengeId ?? state.outgoingChallenge?.id ?? state.openChallenge?.id;
+    const wasChallenging = state.status === 'challenging';
     stopChallengeInternal();
     if (disposed) return false;
+    const gen = challengeGeneration;
+    if (wasChallenging || state.openChallenge || state.outgoingChallenge) {
+      emit({
+        status: wasChallenging ? 'idle' : state.status,
+        openChallenge: null,
+        outgoingChallenge: null,
+        error: null,
+      });
+    }
     if (!id) {
-      if (state.status === 'challenging') {
-        emit({
-          status: 'idle',
-          openChallenge: null,
-          outgoingChallenge: null,
-          error: null,
-        });
-        return true;
-      }
-      return false;
+      return wasChallenging;
     }
     const token = tokenOverride ?? config.token;
     if (!token) {
-      if (state.status === 'challenging') {
-        emit({
-          status: 'idle',
-          openChallenge: null,
-          outgoingChallenge: null,
-        });
-      }
       return false;
     }
+    const actionKey = `cancel-challenge:${id}`;
+    if (inFlightActions.has(actionKey)) return true;
+    inFlightActions.add(actionKey);
     try {
       await cancelChallenge(token, id, { fetchFn });
-      if (!disposed) {
-        emit({
-          status: state.status === 'challenging' ? 'idle' : state.status,
-          openChallenge: null,
-          outgoingChallenge: null,
-        });
-      }
       return true;
     } catch (error) {
-      if (!disposed) {
+      notifyIfUnauthorized(error);
+      if (!disposed && gen === challengeGeneration && state.status === 'idle') {
         emit({
-          status: state.status === 'challenging' ? 'idle' : state.status,
-          openChallenge: null,
-          outgoingChallenge: null,
           error:
             error instanceof Error
               ? error.message
@@ -1385,6 +1450,8 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         });
       }
       return false;
+    } finally {
+      inFlightActions.delete(actionKey);
     }
   }
 
@@ -1392,6 +1459,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     if (
       disposed ||
       state.status !== 'playing' ||
+      !receivedFullState ||
       !state.gameId ||
       !config.token ||
       state.turn !== state.playerColor ||
@@ -1442,6 +1510,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       uci: move.normalizedUci,
       basePly,
       generation: serverStateGeneration,
+      gameGen: streamGeneration,
       rollback,
       abort: moveAbort,
     };
@@ -1474,22 +1543,25 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       }
       return true;
     } catch (error) {
+      notifyIfUnauthorized(error);
       if (
         disposed ||
         moveAbort.signal.aborted ||
         pendingMove !== moveRecord ||
-        serverStateGeneration !== moveRecord.generation
+        streamGeneration !== moveRecord.gameGen
       ) {
         return false;
       }
+      const target = confirmedSnapshot ?? moveRecord.rollback;
       pendingMove = null;
-      clockAnchor = moveRecord.rollback.clockAnchor;
+      clockAnchor = target.clockAnchor;
       config.sounds?.stop();
       emit({
-        fen: moveRecord.rollback.fen,
-        moves: moveRecord.rollback.moves,
-        clocks: moveRecord.rollback.clocks,
+        fen: target.fen,
+        moves: target.moves,
+        clocks: target.clocks,
         pendingMoveUci: null,
+        moveRollbackCount: rawState.moveRollbackCount + 1,
         error:
           error instanceof Error
             ? error.message
@@ -1514,22 +1586,41 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
   }
 
   async function runBoardAction(
+    actionKey: string,
     allowed: boolean,
     fallbackError: string,
-    action: (token: string, gameId: string) => Promise<unknown>,
+    action: (
+      token: string,
+      gameId: string,
+      signal?: AbortSignal,
+    ) => Promise<unknown>,
   ): Promise<boolean> {
     if (disposed || !allowed || !state.gameId) return false;
+    const key = `board:${state.gameId}:${actionKey}`;
+    if (inFlightActions.has(key)) return false;
+    const gen = streamGeneration;
+    const signal = gameAbort?.signal;
+    inFlightActions.add(key);
     try {
       const token = requireToken();
-      await action(token, state.gameId);
+      await action(token, state.gameId, signal);
       return true;
     } catch (error) {
-      if (!disposed) {
-        emit({
-          error: error instanceof Error ? error.message : fallbackError,
-        });
+      if (
+        disposed ||
+        signal?.aborted ||
+        gen !== streamGeneration ||
+        (error instanceof Error && error.name === 'AbortError')
+      ) {
+        return false;
       }
+      notifyIfUnauthorized(error);
+      emit({
+        error: error instanceof Error ? error.message : fallbackError,
+      });
       return false;
+    } finally {
+      inFlightActions.delete(key);
     }
   }
 
@@ -1581,6 +1672,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     stopChallengeInternal();
     stopGameStreamInternal();
     stopEventStream();
+    inFlightActions.clear();
     syncLock(false);
   }
 
@@ -1605,6 +1697,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         | 'sounds'
         | 'onReviewGame'
         | 'onOnlineGameActiveChange'
+        | 'onUnauthorized'
       >,
     ) {
       config = {
@@ -1613,6 +1706,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         sounds: next.sounds,
         onReviewGame: next.onReviewGame,
         onOnlineGameActiveChange: next.onOnlineGameActiveChange,
+        onUnauthorized: next.onUnauthorized,
       };
     },
     cleanup,
@@ -1629,36 +1723,46 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     playPlayerMove,
     submitPlayerMove,
     resign: () =>
-      runBoardAction(state.status === 'playing', 'Could not resign game.', (t, id) =>
-        resignBoardGame(t, id, { fetchFn }),
+      runBoardAction(
+        'resign',
+        state.status === 'playing',
+        'Could not resign game.',
+        (t, id, signal) => resignBoardGame(t, id, { fetchFn, signal }),
       ),
     abort: () =>
-      runBoardAction(state.canAbort, 'Could not abort game.', (t, id) =>
-        abortBoardGame(t, id, { fetchFn }),
+      runBoardAction(
+        'abort',
+        state.canAbort,
+        'Could not abort game.',
+        (t, id, signal) => abortBoardGame(t, id, { fetchFn, signal }),
       ),
     offerDraw: () =>
       runBoardAction(
+        'offerDraw',
         state.status === 'playing',
         'Could not send draw response.',
-        (t, id) => respondDrawOffer(t, id, true, { fetchFn }),
+        (t, id, signal) => respondDrawOffer(t, id, true, { fetchFn, signal }),
       ),
     acceptDraw: () =>
       runBoardAction(
+        'acceptDraw',
         state.status === 'playing',
         'Could not send draw response.',
-        (t, id) => respondDrawOffer(t, id, true, { fetchFn }),
+        (t, id, signal) => respondDrawOffer(t, id, true, { fetchFn, signal }),
       ),
     declineDraw: () =>
       runBoardAction(
+        'declineDraw',
         state.status === 'playing',
         'Could not send draw response.',
-        (t, id) => respondDrawOffer(t, id, false, { fetchFn }),
+        (t, id, signal) => respondDrawOffer(t, id, false, { fetchFn, signal }),
       ),
     claimVictory: () =>
       runBoardAction(
+        'claimVictory',
         state.status === 'playing',
         'Could not claim victory.',
-        (t, id) => claimBoardVictory(t, id, { fetchFn }),
+        (t, id, signal) => claimBoardVictory(t, id, { fetchFn, signal }),
       ),
     flipBoard: () => emit({ flipped: !state.flipped }),
     leaveGame,
@@ -1682,6 +1786,7 @@ export function useLichessGame(options: UseLichessGameOptions = {}) {
     sounds: options.sounds,
     onReviewGame: options.onReviewGame,
     onOnlineGameActiveChange: options.onOnlineGameActiveChange,
+    onUnauthorized: options.onUnauthorized,
   });
 
   useEffect(() => {

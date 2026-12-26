@@ -67,6 +67,9 @@ if (output) {
     ['Spatial chess pieces', '../apps/web/src/shared/assets/pieces/spatial/LICENSE'],
     ['IBM Plex', '../apps/web/public/fonts/LICENSE.txt'],
     ['Nunito Sans', '../apps/web/public/fonts/NunitoSans-LICENSE.txt'],
+    ['Lichess opening book attribution', '../apps/web/public/openings/ATTRIBUTION.txt'],
+    ['Lichess opening book CC0 license', '../apps/web/public/openings/CC0.txt'],
+    ['Lichess puzzle pack attribution', '../apps/web/public/puzzles/ATTRIBUTION.txt'],
   ]) {
     notices.push(
       name + '\n\n' + readFileSync(new URL(path, import.meta.url), 'utf8'),

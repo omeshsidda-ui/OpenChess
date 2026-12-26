@@ -20,7 +20,7 @@ export function PassDialog({
   title: string;
   className?: string;
   onClose: () => void;
-  children: ReactNode;
+  children: ReactNode | ((requestClose: () => void) => ReactNode);
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { requestClose } = useDialogMotion(ref, true, onClose, 160);
@@ -38,7 +38,7 @@ export function PassDialog({
       }}
     >
       <h2>{title}</h2>
-      {children}
+      {typeof children === 'function' ? children(() => requestClose()) : children}
     </dialog>
   );
 }
@@ -252,7 +252,7 @@ export function PassConfirm({
       : action === 'resign'
         ? 'Resign?'
         : 'Start a New Game?';
-  const content = (
+  const renderContent = (dismiss: () => void) => (
     <>
       {action === 'draw' && (
         <p>
@@ -288,7 +288,7 @@ export function PassConfirm({
             {action === 'draw' ? 'Confirm Draw' : 'New Setup'}
           </button>
         )}
-        <button type="button" className="pass-secondary" onClick={onClose}>
+        <button type="button" className="pass-secondary" onClick={dismiss}>
           Cancel
         </button>
       </div>
@@ -297,11 +297,11 @@ export function PassConfirm({
   return inline ? (
     <section className="pass-inline-confirm" role="dialog" aria-label={title}>
       <h2>{title}</h2>
-      {content}
+      {renderContent(onClose)}
     </section>
   ) : (
     <PassDialog title={title} onClose={onClose}>
-      {content}
+      {(requestClose) => renderContent(requestClose)}
     </PassDialog>
   );
 }
@@ -331,79 +331,83 @@ export function PassOutcome({
       className={mobile ? 'pass-outcome mobile-play-modal' : 'pass-outcome'}
       onClose={close}
     >
-      <button
-        type="button"
-        className="pass-close"
-        aria-label="Close game result"
-        onClick={close}
-      >
-        <X size={18} aria-hidden="true" />
-      </button>
-      <p>
-        by {outcome.termination} · {outcome.result}
-      </p>
-      {mobile && (
-        <div className="pass-mini" aria-hidden="true">
-          {(() => {
-            try {
-              const rows = new Chess(game.fen).board();
-              const ordered = game.flipped
-                ? rows.slice().reverse().map((row) => row.slice().reverse())
-                : rows;
-              return ordered.flat().map((piece, index) => (
-                <span
-                  key={index}
-                  data-dark={(Math.floor(index / 8) + (index % 8)) % 2 === 1}
-                >
-                  {piece && <Piece color={piece.color} type={piece.type} />}
-                </span>
-              ));
-            } catch {
-              return null;
-            }
-          })()}
-        </div>
-      )}
-      <p>
-        {game.settings.white} · {game.settings.black}
-      </p>
-      {game.saveError && (
-        <p role="status">Could not save this game to history.</p>
-      )}
-      <div className="pass-dialog-actions">
-        <button
-          type="button"
-          className="pass-primary"
-          disabled={!game.entry}
-          onClick={game.reviewFinishedGame}
-        >
-          Review Game
-        </button>
-        {entry && (
-          <button type="button" className="pass-secondary" onClick={() => onFinishedHistory(entry)}>
-            View in Games
-          </button>
-        )}
-        <div>
+      {(requestClose) => (
+        <>
           <button
             type="button"
-            className="pass-secondary"
-            onClick={() => game.rematch()}
+            className="pass-close"
+            aria-label="Close game result"
+            onClick={requestClose}
           >
-            Rematch
+            <X size={18} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            className="pass-secondary"
-            onClick={() => game.rematch(true)}
-          >
-            Swap &amp; Rematch
-          </button>
-        </div>
-        <button type="button" className="pass-secondary" onClick={onNew}>
-          New Setup
-        </button>
-      </div>
+          <p>
+            by {outcome.termination} · {outcome.result}
+          </p>
+          {mobile && (
+            <div className="pass-mini" aria-hidden="true">
+              {(() => {
+                try {
+                  const rows = new Chess(game.fen).board();
+                  const ordered = game.flipped
+                    ? rows.slice().reverse().map((row) => row.slice().reverse())
+                    : rows;
+                  return ordered.flat().map((piece, index) => (
+                    <span
+                      key={index}
+                      data-dark={(Math.floor(index / 8) + (index % 8)) % 2 === 1}
+                    >
+                      {piece && <Piece color={piece.color} type={piece.type} />}
+                    </span>
+                  ));
+                } catch {
+                  return null;
+                }
+              })()}
+            </div>
+          )}
+          <p>
+            {game.settings.white} · {game.settings.black}
+          </p>
+          {game.saveError && (
+            <p role="status">Could not save this game to history.</p>
+          )}
+          <div className="pass-dialog-actions">
+            <button
+              type="button"
+              className="pass-primary"
+              disabled={!game.entry}
+              onClick={game.reviewFinishedGame}
+            >
+              Review Game
+            </button>
+            {entry && (
+              <button type="button" className="pass-secondary" onClick={() => onFinishedHistory(entry)}>
+                View in Games
+              </button>
+            )}
+            <div>
+              <button
+                type="button"
+                className="pass-secondary"
+                onClick={() => game.rematch()}
+              >
+                Rematch
+              </button>
+              <button
+                type="button"
+                className="pass-secondary"
+                onClick={() => game.rematch(true)}
+              >
+                Swap &amp; Rematch
+              </button>
+            </div>
+            <button type="button" className="pass-secondary" onClick={onNew}>
+              New Setup
+            </button>
+          </div>
+        </>
+      )}
     </PassDialog>
   );
 }

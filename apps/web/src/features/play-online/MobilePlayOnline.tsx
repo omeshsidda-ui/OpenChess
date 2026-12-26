@@ -2,7 +2,6 @@ import type { ImportedGame } from '@/shared/data';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import {
-  ArrowLeft,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -11,7 +10,7 @@ import {
   Copy,
   Crown,
   ExternalLink,
-  List,
+  Menu,
   Search,
   Star,
   X,
@@ -426,6 +425,7 @@ export function MobilePlayOnlineLive({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [confirmResign, setConfirmResign] = useState(false);
+  const [confirmAbort, setConfirmAbort] = useState(false);
   const { copiedUrl, copyLink } = useCopyLink(game.status === 'challenging');
 
   const browser = useLiveMoveBrowser({
@@ -440,6 +440,7 @@ export function MobilePlayOnlineLive({
   useEffect(() => {
     if (game.status !== 'playing') {
       setConfirmResign(false);
+      setConfirmAbort(false);
     }
     if (game.status !== 'playing' && game.status !== 'gameover') {
       setOptionsOpen(false);
@@ -456,16 +457,6 @@ export function MobilePlayOnlineLive({
     });
   }, [game.moves.length, browser.displayedPly]);
 
-  useEffect(() => {
-    const dialog = modalRef.current;
-    if (!dialog) return;
-    if (game.status === 'gameover' && game.outcome && !modalDismissed) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [game.status, game.outcome, modalDismissed]);
-
   const vm = useOnlinePlayViewModel({
     account,
     game,
@@ -475,9 +466,22 @@ export function MobilePlayOnlineLive({
   });
 
   const modalOpen = game.status === 'gameover' && Boolean(game.outcome) && !modalDismissed;
+  const { requestClose: requestCloseModal } = useDialogMotion(
+    modalRef,
+    modalOpen,
+    () => setModalDismissed(true),
+    160,
+  );
 
   useEffect(() => {
-    if (!vm.inMatch || optionsOpen || settingsOpen || confirmResign || modalOpen) {
+    if (
+      !vm.inMatch ||
+      optionsOpen ||
+      settingsOpen ||
+      confirmResign ||
+      confirmAbort ||
+      modalOpen
+    ) {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
@@ -503,6 +507,7 @@ export function MobilePlayOnlineLive({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     browser,
+    confirmAbort,
     confirmResign,
     modalOpen,
     optionsOpen,
@@ -586,12 +591,12 @@ export function MobilePlayOnlineLive({
   const showEndBadges = isGameOver && browser.isLive && Boolean(game.outcome);
 
   return (
-    <div
+    <main
       className={`guided mobile-play-live mobile-play-online ${theme}`}
       data-flipped={vm.flipped}
     >
       <header className="guided-header">
-        <button aria-label="Go back" onClick={handleBack}>
+        <button type="button" aria-label="Go back" onClick={handleBack}>
           <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
         </button>
         <div className="mobile-online-brand">
@@ -602,7 +607,7 @@ export function MobilePlayOnlineLive({
             height={38}
             alt="OpenChess"
           />
-          <span className="sr-only">Play Online</span>
+          <h1 className="sr-only">Play Online</h1>
         </div>
         <div className="mobile-online-header-tools">
           {game.status === 'gameover' && game.savedGame && (
@@ -988,7 +993,7 @@ export function MobilePlayOnlineLive({
             className="guided-secondary mobile-online-cancel-btn"
             onClick={onBack}
           >
-            <ArrowLeft size={18} aria-hidden="true" />
+            <ChevronLeft size={20} aria-hidden="true" />
             <span>Back to Setup</span>
           </button>
         ) : (
@@ -1001,7 +1006,7 @@ export function MobilePlayOnlineLive({
               aria-expanded={optionsOpen}
               onClick={() => setOptionsOpen((open) => !open)}
             >
-              <List size={20} aria-hidden="true" />
+              <Menu size={21} aria-hidden="true" />
               <span>Options</span>
             </button>
             {isGameOver && (
@@ -1056,6 +1061,7 @@ export function MobilePlayOnlineLive({
         triggerRef={optionsTriggerRef}
         onClose={() => setOptionsOpen(false)}
         onOpenSettings={() => setSettingsOpen(true)}
+        onRequestAbort={() => setConfirmAbort(true)}
         onRequestResign={() => setConfirmResign(true)}
         onNewGame={handleNewGame}
       />
@@ -1073,6 +1079,19 @@ export function MobilePlayOnlineLive({
         boardSounds={boardSounds}
         theme={theme}
         onThemeChange={onThemeChange}
+      />
+
+      <ConfirmActionDialog
+        open={confirmAbort && game.status === 'playing' && game.canAbort}
+        title="Abort game?"
+        message="Abort this online game before moves are played?"
+        confirmLabel="Abort Game"
+        danger
+        onConfirm={() => {
+          setConfirmAbort(false);
+          void game.abort();
+        }}
+        onCancel={() => setConfirmAbort(false)}
       />
 
       <ConfirmActionDialog
@@ -1094,10 +1113,10 @@ export function MobilePlayOnlineLive({
         aria-labelledby="mobile-online-gameover-title"
         onCancel={(event) => {
           event.preventDefault();
-          setModalDismissed(true);
+          requestCloseModal();
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) setModalDismissed(true);
+          if (event.target === event.currentTarget) requestCloseModal();
         }}
       >
         {game.outcome && (
@@ -1106,9 +1125,9 @@ export function MobilePlayOnlineLive({
               type="button"
               className="play-online-modal-close"
               aria-label="Close game result"
-              onClick={() => setModalDismissed(true)}
+              onClick={() => requestCloseModal()}
             >
-              <X size={18} />
+              <X size={18} aria-hidden="true" />
             </button>
             <div className="mobile-online-modal-head">
               <h2 id="mobile-online-gameover-title">
@@ -1177,6 +1196,6 @@ export function MobilePlayOnlineLive({
           </div>
         )}
       </dialog>
-    </div>
+    </main>
   );
 }

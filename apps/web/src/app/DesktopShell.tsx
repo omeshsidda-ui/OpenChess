@@ -8,6 +8,8 @@ import {
   CoachReviewSettingsSection,
   GameplaySettingsSection,
 } from '@/shared/components/AppSettings';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
+import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import type { BotGameControl } from '@/shared/board/playBoardShared';
 import knight from '@/shared/assets/openchess-knight.webp';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
@@ -72,36 +74,36 @@ const DesktopPlayOnlineView = lazy(() =>
 
 function prefetchDesktopGroup(groupId: DesktopNavGroup['id']) {
   if (groupId === 'play') {
-    void import('@/features/bots/DesktopPlayBots');
-    void import('@/features/bots/PlayBotsSetup');
-    void import('@/features/play-online/PlayOnlinePanel');
-    void import('@/features/pass-and-play/DesktopPassAndPlay');
+    void import('@/features/bots/DesktopPlayBots').catch(() => {});
+    void import('@/features/bots/PlayBotsSetup').catch(() => {});
+    void import('@/features/play-online/PlayOnlinePanel').catch(() => {});
+    void import('@/features/pass-and-play/DesktopPassAndPlay').catch(() => {});
   } else if (groupId === 'puzzles') {
-    void import('@/features/puzzles/DesktopPuzzlesRouter');
-    void import('@/features/puzzles/PuzzlePath');
+    void import('@/features/puzzles/DesktopPuzzlesRouter').catch(() => {});
+    void import('@/features/puzzles/PuzzlePath').catch(() => {});
   } else {
-    void import('@/features/review/ReviewWorkspace');
-    void import('@/features/review/EvalChart');
-    void import('@/features/openings/DesktopOpeningsView');
+    void import('@/features/review/ReviewWorkspace').catch(() => {});
+    void import('@/features/review/EvalChart').catch(() => {});
+    void import('@/features/openings/DesktopOpeningsView').catch(() => {});
   }
 }
 
 function prefetchDesktopItem(itemId: string) {
   if (itemId === 'play-bots') {
-    void import('@/features/bots/DesktopPlayBots');
-    void import('@/features/bots/PlayBotsSetup');
+    void import('@/features/bots/DesktopPlayBots').catch(() => {});
+    void import('@/features/bots/PlayBotsSetup').catch(() => {});
   } else if (itemId === 'play-online') {
-    void import('@/features/play-online/PlayOnlinePanel');
+    void import('@/features/play-online/PlayOnlinePanel').catch(() => {});
   } else if (itemId === 'puzzles') {
-    void import('@/features/puzzles/PuzzlePath');
+    void import('@/features/puzzles/PuzzlePath').catch(() => {});
   } else if (itemId === 'daily-puzzle') {
-    void import('@/features/puzzles/PuzzlesPanel');
+    void import('@/features/puzzles/PuzzlesPanel').catch(() => {});
   } else if (itemId === 'puzzles-by-theme') {
-    void import('@/features/puzzles/PuzzleBrowse');
+    void import('@/features/puzzles/PuzzleBrowse').catch(() => {});
   } else if (itemId === 'openings') {
-    void import('@/features/openings/OpeningsExplorer');
+    void import('@/features/openings/OpeningsExplorer').catch(() => {});
   } else if (itemId === 'review' || itemId === 'explore') {
-    void import('@/features/review/ReviewWorkspace');
+    void import('@/features/review/ReviewWorkspace').catch(() => {});
   }
 }
 
@@ -157,6 +159,7 @@ export function DesktopShell(p: DesktopShellProps) {
   const puzzlesScreen = p.screen === 'puzzles';
   const openingsScreen = p.screen === 'openings';
   const [showSkills, setShowSkills] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<{
     id: DesktopNavGroup['id'];
     top: number;
@@ -166,11 +169,17 @@ export function DesktopShell(p: DesktopShellProps) {
   const settings = useRef<HTMLDialogElement>(null);
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const openingsFlipRef = useRef<(() => void) | null>(null);
+  const { requestClose: requestCloseSettings } = useDialogMotion(
+    settings,
+    settingsOpen,
+    () => setSettingsOpen(false),
+    160,
+  );
 
   useEffect(() => {
     setShowSkills(false);
     setOpenMenu(null);
-    settings.current?.close();
+    setSettingsOpen(false);
   }, [p.screen, p.comingSoon]);
 
   useEffect(() => {
@@ -190,8 +199,8 @@ export function DesktopShell(p: DesktopShellProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [openMenu]);
 
-  const openSettings = () => settings.current?.showModal();
-  const dismissSettings = () => settings.current?.close();
+  const openSettings = () => setSettingsOpen(true);
+  const dismissSettings = () => requestCloseSettings();
 
   const isGroupActive = (groupId: DesktopNavGroup['id']) => {
     if (groupId === 'play') {
@@ -279,6 +288,7 @@ export function DesktopShell(p: DesktopShellProps) {
     >
       <aside className="desktop-sidebar" aria-label="Sidebar">
         <button
+          type="button"
           className="desktop-brand"
           aria-label="OpenChess home"
           aria-current={home ? 'page' : undefined}
@@ -299,7 +309,7 @@ export function DesktopShell(p: DesktopShellProps) {
             alt=""
           />
         </button>
-        <nav aria-label="Main navigation">
+        <nav aria-label="Main">
           {DESKTOP_NAV_GROUPS.map((group) => {
             const Icon = group.Icon;
             const current = isGroupActive(group.id);
@@ -336,6 +346,7 @@ export function DesktopShell(p: DesktopShellProps) {
         </nav>
         <div className="desktop-preferences">
           <button
+            type="button"
             className="theme-btn"
             aria-label={
               p.theme === 'dark'
@@ -344,11 +355,11 @@ export function DesktopShell(p: DesktopShellProps) {
             }
             onClick={p.onThemeChange}
           >
-            {p.theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+            {p.theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
             <span>{p.theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </button>
-          <button aria-label={DESKTOP_NAV.settings.label} onClick={openSettings}>
-            <DESKTOP_NAV.settings.Icon size={19} />
+          <button type="button" aria-label={DESKTOP_NAV.settings.label} onClick={openSettings}>
+            <DESKTOP_NAV.settings.Icon size={19} aria-hidden="true" />
             <span>{DESKTOP_NAV.settings.label}</span>
           </button>
         </div>
@@ -397,6 +408,10 @@ export function DesktopShell(p: DesktopShellProps) {
         ref={settings}
         className="desktop-settings"
         aria-labelledby="desktop-settings-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          dismissSettings();
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) dismissSettings();
         }}
@@ -404,7 +419,7 @@ export function DesktopShell(p: DesktopShellProps) {
         <div className="desktop-settings-body">
           <header>
             <h2 id="desktop-settings-title">Settings</h2>
-            <button onClick={dismissSettings}>Done</button>
+            <button type="button" onClick={dismissSettings}>Done</button>
           </header>
           {!home &&
             !historyScreen &&
@@ -443,14 +458,19 @@ export function DesktopShell(p: DesktopShellProps) {
         </div>
       </dialog>
       {showSkills && (
-        <Suspense fallback={null}>
-          <MobileSheet
-            {...p}
-            desktop
-            kind="skills"
-            onClose={() => setShowSkills(false)}
-          />
-        </Suspense>
+        <ErrorBoundary
+          resetKey="desktop:skills"
+          onReturnHome={() => setShowSkills(false)}
+        >
+          <Suspense fallback={null}>
+            <MobileSheet
+              {...p}
+              desktop
+              kind="skills"
+              onClose={() => setShowSkills(false)}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
       {home ? (
         <main className="desktop-library">
@@ -462,104 +482,118 @@ export function DesktopShell(p: DesktopShellProps) {
       ) : historyScreen ? (
         <main className="desktop-library">{p.historyView(openSettings)}</main>
       ) : comingSoonScreen ? (
-        <Suspense fallback={null}>
-          <DesktopComingSoonView
-            featureId={activeComingSoonId}
-            onBack={p.onBack}
-            onPlayBots={p.onPlayBots}
-            onGameReview={p.onReview}
-          />
-        </Suspense>
+        <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
+          <Suspense fallback={null}>
+            <DesktopComingSoonView
+              featureId={activeComingSoonId}
+              onBack={p.onBack}
+              onPlayBots={p.onPlayBots}
+              onGameReview={p.onReview}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : puzzlesScreen ? (
-        <Suspense fallback={null}>
-          <DesktopPuzzlesRouter
-            puzzles={p.puzzles}
-            boardSounds={p.boardSounds}
-            theme={p.theme}
-            reviewTitleRef={reviewTitle}
-            onBack={p.onBack}
-            onOpenSettings={openSettings}
-            onExplorePosition={p.onExplorePuzzlePosition}
-          />
-        </Suspense>
+        <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
+          <Suspense fallback={null}>
+            <DesktopPuzzlesRouter
+              puzzles={p.puzzles}
+              boardSounds={p.boardSounds}
+              theme={p.theme}
+              reviewTitleRef={reviewTitle}
+              onBack={p.onBack}
+              onOpenSettings={openSettings}
+              onExplorePosition={p.onExplorePuzzlePosition}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : playOnline && p.lichessAccount && p.lichessGame ? (
-        <Suspense fallback={null}>
-          <DesktopPlayOnlineView
-            account={p.lichessAccount}
-            game={p.lichessGame}
-            seekConfig={p.onlineSeekConfig}
-            onSeekConfigChange={p.onOnlineSeekConfigChange}
-            boardSounds={p.boardSounds}
-            reviewTitleRef={reviewTitle}
-            playModeSwitcher={
-              <DesktopPlaySwitcher
-                active="play-online"
-                onSelect={p.onSwitchPlayMode}
-              />
-            }
-            onBack={p.onBack}
-            onFinishedHistory={p.onFinishedHistory}
-            onOpenSettings={openSettings}
-            onPlayBots={p.onPlayBots}
-          />
-        </Suspense>
+        <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
+          <Suspense fallback={null}>
+            <DesktopPlayOnlineView
+              account={p.lichessAccount}
+              game={p.lichessGame}
+              seekConfig={p.onlineSeekConfig}
+              onSeekConfigChange={p.onOnlineSeekConfigChange}
+              boardSounds={p.boardSounds}
+              reviewTitleRef={reviewTitle}
+              playModeSwitcher={
+                <DesktopPlaySwitcher
+                  active="play-online"
+                  onSelect={p.onSwitchPlayMode}
+                />
+              }
+              onBack={p.onBack}
+              onFinishedHistory={p.onFinishedHistory}
+              onOpenSettings={openSettings}
+              onPlayBots={p.onPlayBots}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : passAndPlay ? (
-        <Suspense fallback={null}>
-          <DesktopPassAndPlay
-            game={p.passAndPlay}
-            boardSounds={p.boardSounds}
-            reviewTitleRef={reviewTitle}
-            playModeSwitcher={
-              <DesktopPlaySwitcher
-                active="pass-and-play"
-                onSelect={p.onSwitchPlayMode}
-              />
-            }
-            onBack={p.onBack}
-            onOpenSettings={openSettings}
-            onFinishedHistory={p.onFinishedHistory}
-          />
-        </Suspense>
+        <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
+          <Suspense fallback={null}>
+            <DesktopPassAndPlay
+              game={p.passAndPlay}
+              boardSounds={p.boardSounds}
+              reviewTitleRef={reviewTitle}
+              playModeSwitcher={
+                <DesktopPlaySwitcher
+                  active="pass-and-play"
+                  onSelect={p.onSwitchPlayMode}
+                />
+              }
+              onBack={p.onBack}
+              onOpenSettings={openSettings}
+              onFinishedHistory={p.onFinishedHistory}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : playBots ? (
-        <Suspense fallback={null}>
-          <DesktopPlayBots
-            botGame={p.botGame}
-            boardSounds={p.boardSounds}
-            reviewTitleRef={reviewTitle}
-            playModeSwitcher={
-              <DesktopPlaySwitcher
-                active="play-bots"
-                onSelect={p.onSwitchPlayMode}
-              />
-            }
-            onBack={p.onBack}
-            onFinishedHistory={p.onFinishedHistory}
-            onOpenSettings={openSettings}
-          />
-        </Suspense>
+        <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
+          <Suspense fallback={null}>
+            <DesktopPlayBots
+              botGame={p.botGame}
+              boardSounds={p.boardSounds}
+              reviewTitleRef={reviewTitle}
+              playModeSwitcher={
+                <DesktopPlaySwitcher
+                  active="play-bots"
+                  onSelect={p.onSwitchPlayMode}
+                />
+              }
+              onBack={p.onBack}
+              onFinishedHistory={p.onFinishedHistory}
+              onOpenSettings={openSettings}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : openingsScreen ? (
-        <Suspense fallback={null}>
-          <DesktopOpeningsView
-            boardSounds={p.boardSounds}
-            reviewTitleRef={reviewTitle}
-            onRegisterFlip={(fn) => {
-              openingsFlipRef.current = fn;
-            }}
-            onBack={p.onBack}
-            onOpenSettings={openSettings}
-            onExploreLine={p.onExploreOpeningLine}
-          />
-        </Suspense>
+        <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
+          <Suspense fallback={null}>
+            <DesktopOpeningsView
+              boardSounds={p.boardSounds}
+              reviewTitleRef={reviewTitle}
+              onRegisterFlip={(fn) => {
+                openingsFlipRef.current = fn;
+              }}
+              onBack={p.onBack}
+              onOpenSettings={openSettings}
+              onExploreLine={p.onExploreOpeningLine}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : (
-        <Suspense fallback={null}>
-          <ReviewWorkspace
-            {...p}
-            screen={p.screen === 'guided' ? 'guided' : 'summary'}
-            reviewTitleRef={reviewTitle}
-            onOpenSettings={openSettings}
-            onShowSkills={() => setShowSkills(true)}
-          />
-        </Suspense>
+        <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
+          <Suspense fallback={null}>
+            <ReviewWorkspace
+              {...p}
+              screen={p.screen === 'guided' ? 'guided' : 'summary'}
+              reviewTitleRef={reviewTitle}
+              onOpenSettings={openSettings}
+              onShowSkills={() => setShowSkills(true)}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </div>
   );
