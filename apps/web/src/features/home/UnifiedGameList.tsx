@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ChevronRight,
   Copy,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { encodeShare, type ImportedGame, type Provider } from '@/shared/data';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import type { RecentGames } from './useRecentGames';
 import { SavedGameAccuracy } from './gameLibraryShared';
 import type { UnifiedGameItem } from './unifiedGames';
@@ -96,16 +97,12 @@ export function UnifiedGameList({
   const [confirmDelete, setConfirmDelete] = useState<ImportedGame | null>(null);
   const [statusNote, setStatusNote] = useState('');
   const menuDialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = menuDialogRef.current;
-    if (!dialog) return;
-    if (menuItem) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [menuItem]);
+  const { requestClose: requestCloseMenu } = useDialogMotion(
+    menuDialogRef,
+    Boolean(menuItem),
+    () => setMenuItem(null),
+    160,
+  );
 
   async function copyValue(value: string, label: string) {
     try {
@@ -292,10 +289,10 @@ export function UnifiedGameList({
         aria-label="Game options"
         onCancel={(event) => {
           event.preventDefault();
-          setMenuItem(null);
+          requestCloseMenu();
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) setMenuItem(null);
+          if (event.target === event.currentTarget) requestCloseMenu();
         }}
       >
         {menuItem && (
@@ -306,8 +303,7 @@ export function UnifiedGameList({
               </strong>
               <button
                 type="button"
-                aria-label="Close options"
-                onClick={() => setMenuItem(null)}
+                onClick={() => requestCloseMenu()}
               >
                 Done
               </button>
@@ -380,7 +376,11 @@ export function UnifiedGameList({
         onConfirm={() => {
           const target = confirmDelete;
           setConfirmDelete(null);
-          if (target && onDelete) void onDelete(target.id);
+          if (target && onDelete) {
+            void onDelete(target.id).catch(() => {
+              setStatusNote('Could not delete this game.');
+            });
+          }
         }}
         onCancel={() => setConfirmDelete(null)}
       />

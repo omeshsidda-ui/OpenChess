@@ -34,6 +34,7 @@ import {
   type BotGameControl,
 } from '@/shared/board/playBoardShared';
 import { usePremovePreference } from '@/shared/board/premove';
+import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import './play-bots.css';
@@ -62,6 +63,7 @@ export function MobilePlayLive({
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [confirmResign, setConfirmResign] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
+  const [confirmChangeBot, setConfirmChangeBot] = useState(false);
 
   const browser = useLiveMoveBrowser({
     movesLength: botGame.moves.length,
@@ -72,6 +74,7 @@ export function MobilePlayLive({
     if (botGame.status !== 'playing') {
       setConfirmResign(false);
       setConfirmRestart(false);
+      setConfirmChangeBot(false);
     }
   }, [botGame.status]);
 
@@ -104,7 +107,15 @@ export function MobilePlayLive({
   }, [botGame.moves.length, browser.displayedPly]);
 
   useEffect(() => {
-    if (optionsOpen || settingsOpen || confirmResign || confirmRestart) return;
+    if (
+      optionsOpen ||
+      settingsOpen ||
+      confirmResign ||
+      confirmRestart ||
+      confirmChangeBot
+    ) {
+      return;
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
@@ -126,9 +137,19 @@ export function MobilePlayLive({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [browser, confirmRestart, confirmResign, optionsOpen, settingsOpen]);
+  }, [
+    browser,
+    confirmChangeBot,
+    confirmRestart,
+    confirmResign,
+    optionsOpen,
+    settingsOpen,
+  ]);
 
   const botColor: 'w' | 'b' = botGame.playerColor === 'w' ? 'b' : 'w';
+  const topColor: 'w' | 'b' = botGame.flipped ? 'w' : 'b';
+  const bottomColor: 'w' | 'b' = topColor === 'w' ? 'b' : 'w';
+  const topIsBot = topColor === botColor;
   const isGameOver = botGame.status === 'gameover';
   const showEndBadges = isGameOver && browser.isLive && Boolean(botGame.outcome);
 
@@ -173,8 +194,8 @@ export function MobilePlayLive({
           pieceColor: 'w' as const,
         };
 
-  const botCaptures = capturesFor(botColor);
-  const playerCaptures = capturesFor(botGame.playerColor);
+  const topCaptures = capturesFor(topColor);
+  const bottomCaptures = capturesFor(bottomColor);
 
   const bubbleMessage =
     isGameOver && botGame.outcome
@@ -198,8 +219,16 @@ export function MobilePlayLive({
     }
   };
 
+  const handleChangeBotRequest = () => {
+    if (botGame.status === 'playing' && botGame.moves.length >= 2) {
+      setConfirmChangeBot(true);
+    } else {
+      onNew();
+    }
+  };
+
   return (
-    <div
+    <main
       className={`guided mobile-play-live mobile-bot-screen ${theme}`}
       data-flipped={botGame.flipped}
     >
@@ -215,7 +244,7 @@ export function MobilePlayLive({
             height={38}
             alt="OpenChess"
           />
-          <span className="sr-only">Play Bots</span>
+          <h1 className="sr-only">Play Bots</h1>
         </div>
         <div className="bot-live-header-tools">
           {isGameOver && botGame.savedGame && (
@@ -230,21 +259,28 @@ export function MobilePlayLive({
         </div>
       </header>
 
-      <section className="bot-live-stage" aria-label="Opponent">
+      <section
+        className="bot-live-stage"
+        aria-label={topIsBot ? 'Opponent' : 'Your status'}
+      >
         <div className="bot-live-avatar" aria-hidden="true">
-          <BotAvatar botId={botGame.activeBot.id} />
+          {topIsBot ? (
+            <BotAvatar botId={botGame.activeBot.id} />
+          ) : (
+            <Piece color={topColor} type="p" />
+          )}
         </div>
         <div className="bot-live-right">
           <div className="bot-live-bubble">
             <div className="bot-live-bubble-head">
               <span className="bot-live-bubble-name">
-                <strong>{botGame.activeBot.name}</strong>
-                <small>({botGame.activeBot.elo})</small>
+                <strong>{topIsBot ? botGame.activeBot.name : 'You'}</strong>
+                {topIsBot && <small>({botGame.activeBot.elo})</small>}
               </span>
               {botGame.clocks && (
                 <BotClock
-                  ms={botGame.clocks[botColor]}
-                  active={botGame.status === 'playing' && botGame.turn === botColor}
+                  ms={botGame.clocks[topColor]}
+                  active={botGame.status === 'playing' && botGame.turn === topColor}
                 />
               )}
             </div>
@@ -259,9 +295,9 @@ export function MobilePlayLive({
           </div>
           <CapturedPiecesRow
             className="bot-live-captures"
-            groups={botCaptures.groups}
-            advantage={botCaptures.advantage}
-            pieceColor={botCaptures.pieceColor}
+            groups={topCaptures.groups}
+            advantage={topCaptures.advantage}
+            pieceColor={topCaptures.pieceColor}
           />
         </div>
       </section>
@@ -309,20 +345,25 @@ export function MobilePlayLive({
         />
       )}
 
-      <section className="bot-live-lower" aria-label="Your status and moves">
+      <section
+        className="bot-live-lower"
+        aria-label={topIsBot ? 'Your status and moves' : 'Opponent status and moves'}
+      >
         <div className="bot-live-player-strip">
-          <strong className="bot-live-you">You</strong>
+          <strong className="bot-live-you">
+            {topIsBot ? 'You' : `${botGame.activeBot.name} (${botGame.activeBot.elo})`}
+          </strong>
           <CapturedPiecesRow
-            groups={playerCaptures.groups}
-            advantage={playerCaptures.advantage}
-            pieceColor={playerCaptures.pieceColor}
+            groups={bottomCaptures.groups}
+            advantage={bottomCaptures.advantage}
+            pieceColor={bottomCaptures.pieceColor}
           />
           {botGame.clocks ? (
             <BotClock
-              ms={botGame.clocks[botGame.playerColor]}
+              ms={botGame.clocks[bottomColor]}
               active={
                 botGame.status === 'playing' &&
-                botGame.turn === botGame.playerColor
+                botGame.turn === bottomColor
               }
             />
           ) : botGame.moves.length > 0 ? (
@@ -481,7 +522,7 @@ export function MobilePlayLive({
         onClose={() => setOptionsOpen(false)}
         onOpenSettings={() => setSettingsOpen(true)}
         onRequestRestart={handleRestartRequest}
-        onChangeBot={onNew}
+        onChangeBot={handleChangeBotRequest}
         onFinishedHistory={onFinishedHistory}
       />
 
@@ -526,6 +567,19 @@ export function MobilePlayLive({
         }}
         onCancel={() => setConfirmRestart(false)}
       />
-    </div>
+
+      <ConfirmActionDialog
+        open={confirmChangeBot && botGame.status === 'playing'}
+        title="Change bot?"
+        message={`End your current match against ${botGame.activeBot.name} and choose another bot?`}
+        confirmLabel="Change Bot"
+        danger
+        onConfirm={() => {
+          setConfirmChangeBot(false);
+          onNew();
+        }}
+        onCancel={() => setConfirmChangeBot(false)}
+      />
+    </main>
   );
 }

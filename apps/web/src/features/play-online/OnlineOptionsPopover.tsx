@@ -22,6 +22,7 @@ export function OnlineOptionsPopover({
   triggerRef,
   onClose,
   onOpenSettings,
+  onRequestAbort,
   onRequestResign,
   onNewGame,
 }: {
@@ -31,6 +32,7 @@ export function OnlineOptionsPopover({
   triggerRef: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onOpenSettings: () => void;
+  onRequestAbort: () => void;
   onRequestResign: () => void;
   onNewGame: () => void;
 }) {
@@ -69,7 +71,18 @@ export function OnlineOptionsPopover({
         onClose();
         return;
       }
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      if (event.key === 'Tab') {
+        onClose();
+        return;
+      }
+      if (
+        event.key !== 'ArrowDown' &&
+        event.key !== 'ArrowUp' &&
+        event.key !== 'Home' &&
+        event.key !== 'End'
+      ) {
+        return;
+      }
       const items = Array.from(
         menuRef.current?.querySelectorAll<HTMLElement>(
           '[role="menuitem"]:not(:disabled)',
@@ -77,6 +90,14 @@ export function OnlineOptionsPopover({
       );
       if (!items.length) return;
       event.preventDefault();
+      if (event.key === 'Home') {
+        items[0]?.focus();
+        return;
+      }
+      if (event.key === 'End') {
+        items[items.length - 1]?.focus();
+        return;
+      }
       const idx = items.indexOf(document.activeElement as HTMLElement);
       const delta = event.key === 'ArrowDown' ? 1 : -1;
       const next = items[(idx + delta + items.length) % items.length];
@@ -146,7 +167,7 @@ export function OnlineOptionsPopover({
                 role="menuitem"
                 onClick={() => {
                   onClose();
-                  void game.abort();
+                  onRequestAbort();
                 }}
               >
                 <X size={18} aria-hidden="true" />

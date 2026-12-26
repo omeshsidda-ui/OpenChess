@@ -1,8 +1,12 @@
 // Run against a running app with: pnpm test:browser:mobile
 // BASE_URL, PLAYWRIGHT_CORE, and CHROMIUM may override the defaults.
-const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {
+  attachPageErrorGuard,
+  contextOptions,
+  launchBrowser,
+} = require('./page-errors.cjs');
 const { mobileSkills, credits } = require('./skills.cjs');
 const drawingRetry = require('./drawing-retry.cjs');
 const checkLibrary = require('./library.cjs');
@@ -13,12 +17,7 @@ const pgn =
 const out = '/tmp/openchess-qa/screenshots';
 fs.mkdirSync(out, { recursive: true });
 (async () => {
-  const browser = await chromium.launch({
-    executablePath:
-      process.env.CHROMIUM ||
-      (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
-    args: ['--no-sandbox'],
-  });
+  const browser = await launchBrowser();
   try {
     await require('./review-history.cjs')(browser, base, true);
     await require('./pass-and-play.cjs').checkPassMobile(browser, base);
@@ -34,17 +33,18 @@ fs.mkdirSync(out, { recursive: true });
       { width: 375, height: 667 },
       { width: 390, height: 844 },
     ]) {
-      const context = await browser.newContext({
-        viewport,
-        permissions: ['clipboard-read', 'clipboard-write'],
-      });
+      const context = await browser.newContext(
+        contextOptions(browser, {
+          viewport,
+          permissions: ['clipboard-read', 'clipboard-write'],
+        }),
+      );
       const page = await context.newPage();
-      const errors = [];
+      const guard = attachPageErrorGuard(page, { base });
       const stockfish = [];
       context.on('request', (request) => {
         if (request.url().includes('stockfish-19')) stockfish.push(request.url());
       });
-      page.on('pageerror', (error) => errors.push(error.message));
       const button = (name) => page.getByRole('button', { name, exact: true });
       const noOverflow = async (label) => {
         const size = await page.evaluate(() => ({
@@ -148,7 +148,9 @@ fs.mkdirSync(out, { recursive: true });
         });
         await button('All move types').click();
         assert.deepEqual(
-          await page.locator('.ms-grade > span').allTextContents(),
+          await page
+            .locator('.oc-nav-pane[data-active="true"] .ms-grade > span')
+            .allTextContents(),
           [
             'Brilliant',
             'Great',
@@ -164,7 +166,9 @@ fs.mkdirSync(out, { recursive: true });
         );
         await noOverflow('expanded grades');
         await button('Show less').click();
-        const moment = page.locator('.ms-moments button').first();
+        const moment = page
+          .locator('.oc-nav-pane[data-active="true"] .ms-moments button')
+          .first();
         const move = await moment.locator('strong').innerText();
         await moment.click();
         await page.locator('.guided-board').waitFor();
@@ -205,7 +209,7 @@ fs.mkdirSync(out, { recursive: true });
           'This allows Nxe5, and after Rxg8, Nxc4+ takes the pawn with check. Consider Kd1 instead.',
         ];
         const measurements = await page
-          .locator('.guided .coach-bubble')
+          .locator('.oc-nav-pane[data-active="true"] .guided .coach-bubble')
           .evaluate((bubble, messages) => {
             const body = bubble.querySelector('p');
             const children = [...body.childNodes];
@@ -279,8 +283,8 @@ fs.mkdirSync(out, { recursive: true });
         await button('Flip board').click();
         await page.locator('.guided[data-flipped="true"]').waitFor();
         await checkBoard('black perspective');
-        const a1 = await button('a1 white r').boundingBox();
-        const h8 = await button('h8 black r').boundingBox();
+        const a1 = await button('a1 white rook').boundingBox();
+        const h8 = await button('h8 black rook').boundingBox();
         assert.ok(a1.x > h8.x && a1.y < h8.y);
         await button('More options').click();
         await button('Flip board').click();
@@ -312,7 +316,7 @@ fs.mkdirSync(out, { recursive: true });
         await button('Retry mistake').waitFor();
         await checkBoard('back');
         await button('Retry mistake').click();
-        await button('g7 black p').click();
+        await button('g7 black pawn').click();
         await button('g6').click();
         await page
           .getByText('Correct. You found the recommended move.')
@@ -399,15 +403,15 @@ fs.mkdirSync(out, { recursive: true });
           await page.getByText(lesson.target).first().waitFor();
           if (lesson.moves.startsWith('[')) {
             await button('Retry mistake').click();
-            await button('h5 black k').click();
+            await button('h5 black king').click();
             await button('g4').click();
             await page.getByText(/White can play g7/).waitFor();
-            await button('h5 black k').click();
+            await button('h5 black king').click();
             await button('h6').click();
             await page.getByText(/Kh6 draws/).waitFor();
             await button('Retry mistake').click();
-            await button('h5 black k').click();
-            await button('g6 white p').click();
+            await button('h5 black king').click();
+            await button('g6 white pawn').click();
             await page.getByText(/leaves bare kings/).waitFor();
           }
           await button('Back').click();
@@ -430,7 +434,9 @@ fs.mkdirSync(out, { recursive: true });
           .click();
         await button('Start review').click();
         await drawingRetry.checkDrawingRetry(page, { browserBack: true });
-        assert.deepEqual(errors, []);
+        guard.assertClean(
+          `mobile smoke (${viewport.width}x${viewport.height}) page, console, and network errors`,
+        );
       } catch (error) {
         await page
           .screenshot({

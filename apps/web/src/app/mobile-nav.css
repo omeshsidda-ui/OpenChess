@@ -158,10 +158,8 @@
   bottom: 0;
   inset-inline: 0;
   z-index: 4;
-  padding: 6px 16px max(13px, env(safe-area-inset-bottom));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  padding: 6px max(16px, env(safe-area-inset-right)) max(13px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--canvas) 98%, var(--surface));
   border-top: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -169,8 +167,6 @@
 
 .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-theme='dark'] {
   background: #2a3a24;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-theme='dark']
@@ -179,11 +175,9 @@
   color: rgba(242, 246, 238, 0.72);
 }
 
-/* Disable live backdrop blur while animating horizontally for locked 120 Hz on iOS WebKit */
+/* Keep transitions purely transform-based for locked 120 Hz on iOS WebKit */
 .oc-mobile-tabbar.is-entering-pop {
   z-index: 4;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   background: var(--canvas);
   will-change: transform;
   animation: oc-ios-parallax-in var(--dur-pop) var(--ease-ios-push) both;
@@ -192,8 +186,6 @@
 .oc-mobile-tabbar.is-leaving-push {
   z-index: 4;
   pointer-events: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   background: var(--canvas);
   will-change: transform;
   animation: oc-ios-parallax-out var(--dur-push) var(--ease-ios-push) both;
@@ -231,7 +223,7 @@
   position: relative;
   inset: auto;
   height: 100%;
-  padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  padding-bottom: calc(55px + max(13px, env(safe-area-inset-bottom)));
 }
 
 @media (max-height: 740px) {
@@ -239,7 +231,7 @@
     padding-block: 6px max(8px, env(safe-area-inset-bottom));
   }
   .oc-nav-pane > .mobile-puzzle-hub {
-    padding-bottom: calc(63px + env(safe-area-inset-bottom));
+    padding-bottom: calc(55px + max(8px, env(safe-area-inset-bottom)));
   }
 }
 
@@ -253,6 +245,7 @@
 
 .oc-nav-pane > .mobile-summary {
   min-height: 100%;
+  padding-bottom: 0;
 }
 
 .oc-nav-pane .ms-sticky {
@@ -267,7 +260,7 @@
   bottom: 0;
   z-index: 3;
   margin: 0 -16px calc(-1 * max(24px, env(safe-area-inset-bottom)));
-  padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+  padding: 10px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: color-mix(in srgb, var(--canvas) 95%, transparent);
   border-top: 1px solid var(--row-divider);
 }
@@ -298,7 +291,7 @@
   top: 0;
   z-index: 10;
   margin-inline: -16px;
-  padding-inline: 6px;
+  padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
   padding-top: env(safe-area-inset-top);
   height: calc(58px + env(safe-area-inset-top));
   background: var(--canvas);

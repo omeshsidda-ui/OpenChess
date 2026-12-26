@@ -292,10 +292,9 @@
   bottom: 0;
   inset-inline: 0;
   z-index: 2;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  padding: 12px 16px max(13px, env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  padding: 12px max(16px, env(safe-area-inset-right)) max(13px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--canvas) 98%, var(--surface));
+  border-top: 1px solid var(--row-divider);
 }
 .review-game {
   width: 100%;
@@ -527,7 +526,7 @@
   border-radius: inherit;
   background: linear-gradient(90deg, var(--mg-spotlight-scrim), transparent 67%);
 }
-h2 + .game-line {
+.library h2 + .game-line {
   border-radius: 17px 17px 0 0;
 }
 .game-line:has(+ footer) {
@@ -611,7 +610,7 @@ h2 + .game-line {
   min-height: 55px;
   font-size: 15px;
 }
-h2 + .pref {
+.library h2 + .pref {
   border-radius: 16px 16px 0 0;
 }
 .board-sample + .pref {

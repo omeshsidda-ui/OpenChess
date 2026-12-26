@@ -95,12 +95,16 @@ export function MobileNavShell({
     isCurrentRoot ? new Set([activeTab]) : new Set(['games']),
   );
   const scrollMemoryRef = useRef<Map<string, number>>(new Map());
+  const focusMemoryRef = useRef<Map<string, HTMLElement>>(new Map());
   const cachedTabNodesRef = useRef<Map<RootTab, ReactNode>>(new Map());
   const lastThemeRef = useRef(theme);
   const paneRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const prevRouteRef = useRef<MobileRoute>(route);
   const lastPuzzleHubViewRef = useRef<'path' | 'browse' | 'themes' | 'history'>('path');
   const prevNodeRef = useRef<ReactNode>(null);
+  const currentNodeRef = useRef<ReactNode>(null);
+  const transitionKindRef = useRef(transition.kind);
+  const isFixedRouteRef = useRef(isFixedPaneRoute(route));
   const [leaving, setLeaving] = useState<LeavingSnapshot | null>(null);
   const [activeAnim, setActiveAnim] = useState<{
     id: number;
@@ -133,10 +137,25 @@ export function MobileNavShell({
     [],
   );
 
+  // Clear stale cached tab nodes synchronously during render when theme switches.
+  if (lastThemeRef.current !== theme) {
+    lastThemeRef.current = theme;
+    cachedTabNodesRef.current.clear();
+  }
+
   const currentNode = renderRoute(route, {
     tabEnterToken: tabEnter.token,
     isActive: true,
   });
+  currentNodeRef.current = currentNode;
+  transitionKindRef.current = transition.kind;
+  isFixedRouteRef.current = isFixedPaneRoute(route);
+  if (isCurrentRoot) {
+    cachedTabNodesRef.current.set(activeTab, currentNode);
+  }
+  if (route.screen === 'puzzles' && route.puzzle?.view && route.puzzle.view !== 'solve') {
+    lastPuzzleHubViewRef.current = route.puzzle.view;
+  }
 
   const finishAnim = useCallback(
     (id: number) => {
@@ -148,14 +167,21 @@ export function MobileNavShell({
     [onClearTransition],
   );
 
-  // Capture outgoing scroll positions and kick off GPU transition whenever transition.id advances.
+  // Capture outgoing scroll/focus and kick off GPU transition when route or transition changes.
   useLayoutEffect(() => {
     const prevRoute = prevRouteRef.current;
     const prevNode = prevNodeRef.current;
     const prevKey = routeIdentityKey(prevRoute);
     const prevEl = paneRefs.current.get(prevKey);
     if (prevEl && prevKey !== currentKey) {
-      scrollMemoryRef.current.set(prevKey, prevEl.scrollTop);
+      // Do not overwrite saved scroll with 0 when hidden={true} collapsed layout before commit.
+      if (!prevEl.hidden) {
+        scrollMemoryRef.current.set(prevKey, prevEl.scrollTop);
+      }
+      const activeEl = document.activeElement;
+      if (activeEl instanceof HTMLElement && prevEl.contains(activeEl)) {
+        focusMemoryRef.current.set(prevKey, activeEl);
+      }
     }
 
     if (prevKey !== currentKey && (transition.kind === 'push' || transition.kind === 'pop')) {
@@ -167,8 +193,9 @@ export function MobileNavShell({
       } else {
         const fromKey = routeIdentityKey(transition.from);
         const fromRoot = isRootTabRoute(transition.from);
+        const fromEl = paneRefs.current.get(fromKey);
         const fromScroll =
-          paneRefs.current.get(fromKey)?.scrollTop ??
+          (fromEl && !fromEl.hidden ? fromEl.scrollTop : undefined) ??
           scrollMemoryRef.current.get(fromKey) ??
           0;
         setLeaving(
@@ -219,31 +246,52 @@ export function MobileNavShell({
       onClearTransition(transition.id);
     }
 
-    if (lastThemeRef.current !== theme) {
-      lastThemeRef.current = theme;
-      cachedTabNodesRef.current.clear();
+    if (prevKey !== currentKey) {
+      const nextPane = paneRefs.current.get(currentKey);
+      if (transition.kind === 'pop') {
+        const savedFocus = focusMemoryRef.current.get(currentKey);
+        if (savedFocus?.isConnected && nextPane?.contains(savedFocus)) {
+          savedFocus.focus({ preventScroll: true });
+        }
+      } else if (transition.kind === 'push') {
+        const activeEl = document.activeElement;
+        if (activeEl instanceof HTMLElement && prevEl?.contains(activeEl)) {
+          const wasKeyboardFocus = activeEl.matches(':focus-visible');
+          activeEl.blur();
+          if (wasKeyboardFocus && nextPane) {
+            const firstTarget = nextPane.querySelector<HTMLElement>(
+              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex="0"]',
+            );
+            firstTarget?.focus({ preventScroll: true });
+          }
+        }
+      }
     }
-    if (isCurrentRoot) {
-      cachedTabNodesRef.current.set(activeTab, currentNode);
-    }
-    if (route.screen === 'puzzles' && route.puzzle?.view && route.puzzle.view !== 'solve') {
-      lastPuzzleHubViewRef.current = route.puzzle.view;
-    }
+
     prevRouteRef.current = route;
-    prevNodeRef.current = currentNode;
-  });
+    prevNodeRef.current = currentNodeRef.current;
+  }, [
+    currentKey,
+    transition.id,
+    transition.kind,
+    transition.from,
+    activeTab,
+    route,
+    finishAnim,
+    onClearTransition,
+  ]);
 
   // Restore scroll position & scrolled header indicator when switching or returning to a pane.
   useLayoutEffect(() => {
     const el = paneRefs.current.get(currentKey);
     if (!el) return;
-    const isFreshPush = transition.kind === 'push' && !route.historyGameId;
+    const isFreshPush = transitionKindRef.current === 'push' && !route.historyGameId;
     const saved = isFreshPush ? 0 : (scrollMemoryRef.current.get(currentKey) ?? 0);
-    if (!isFixedPaneRoute(route)) {
+    if (!isFixedRouteRef.current) {
       el.scrollTop = saved;
     }
     el.dataset.scrolled = el.scrollTop > 4 ? 'true' : 'false';
-  }, [currentKey, transition.id, transition.kind, route]);
+  }, [currentKey, route.historyGameId]);
 
   // Restore leaving snapshot scroll offset if rendering an off-root pushed outgoing pane.
   useLayoutEffect(() => {
@@ -324,7 +372,14 @@ export function MobileNavShell({
           ? { screen: 'puzzles', puzzle: { view: lastPuzzleHubViewRef.current } }
           : { screen: tab };
 
-    const cachedNode = cachedTabNodesRef.current.get(tab);
+    let inactiveNode = cachedTabNodesRef.current.get(tab);
+    if (!isActive && !inactiveNode) {
+      inactiveNode = renderRoute(tabRoute, {
+        tabEnterToken: tabEnter.token,
+        isActive: false,
+      });
+      cachedTabNodesRef.current.set(tab, inactiveNode);
+    }
     return (
       <div
         key={paneKey}
@@ -345,13 +400,7 @@ export function MobileNavShell({
           if (tab !== 'puzzles') handleScroll(paneKey, e.currentTarget);
         }}
       >
-        {isActive
-          ? currentNode
-          : cachedNode ??
-            renderRoute(tabRoute, {
-              tabEnterToken: tabEnter.token,
-              isActive: false,
-            })}
+        {isActive ? currentNode : inactiveNode}
       </div>
     );
   };

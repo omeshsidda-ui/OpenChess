@@ -61,7 +61,18 @@ export function PassOptionsPopover({
         onClose();
         return;
       }
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      if (event.key === 'Tab') {
+        onClose();
+        return;
+      }
+      if (
+        event.key !== 'ArrowDown' &&
+        event.key !== 'ArrowUp' &&
+        event.key !== 'Home' &&
+        event.key !== 'End'
+      ) {
+        return;
+      }
       const items = Array.from(
         menuRef.current?.querySelectorAll<HTMLElement>(
           '[role="menuitem"]:not(:disabled)',
@@ -69,6 +80,14 @@ export function PassOptionsPopover({
       );
       if (!items.length) return;
       event.preventDefault();
+      if (event.key === 'Home') {
+        items[0]?.focus();
+        return;
+      }
+      if (event.key === 'End') {
+        items[items.length - 1]?.focus();
+        return;
+      }
       const idx = items.indexOf(document.activeElement as HTMLElement);
       const delta = event.key === 'ArrowDown' ? 1 : -1;
       items[(idx + delta + items.length) % items.length]?.focus();

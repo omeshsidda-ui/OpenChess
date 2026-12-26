@@ -96,12 +96,14 @@
   height: 22px;
   object-fit: contain;
 }
-.desktop-sidebar button:hover {
-  color: var(--ink);
-  background: rgba(0, 0, 0, 0.06);
-}
-:root[data-theme='dark'] .desktop-sidebar button:hover {
-  background: rgba(255, 255, 255, 0.06);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-sidebar button:hover {
+    color: var(--ink);
+    background: rgba(0, 0, 0, 0.06);
+  }
+  :root[data-theme='dark'] .desktop-sidebar button:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
 .desktop-sidebar button[aria-current='page'] {
   color: var(--ink);
@@ -161,16 +163,20 @@
   font-weight: 800;
   text-align: left;
 }
-.desktop-submenu-item:hover {
-  background: var(--tint);
-  color: var(--accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-submenu-item:hover {
+    background: var(--tint);
+    color: var(--accent-ink);
+  }
 }
 .desktop-submenu-item svg {
   flex: none;
   color: var(--ink-muted);
 }
-.desktop-submenu-item:hover svg {
-  color: var(--accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-submenu-item:hover svg {
+    color: var(--accent-ink);
+  }
 }
 .desktop-submenu-badge {
   margin-left: auto;
@@ -392,10 +398,12 @@
 .desktop-review-header button[aria-pressed='true'] {
   color: var(--accent-ink);
 }
-.desktop-review-header button:hover,
-.desktop-review-tools button:hover:enabled {
-  color: var(--ink);
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-review-header button:hover,
+  .desktop-review-tools button:hover:enabled {
+    color: var(--ink);
+    background: var(--tint);
+  }
 }
 .desktop-summary {
   flex: 1;
@@ -543,8 +551,10 @@
   color: var(--ink-muted);
   font-weight: 600;
 }
-.desktop-moment-row:hover {
-  filter: brightness(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-moment-row:hover {
+    filter: brightness(1.06);
+  }
 }
 .desktop-stat-row {
   display: grid;
@@ -645,9 +655,11 @@
     0 4px 7px #0002
   );
 }
-.desktop-primary:hover,
-.desktop-guided-top .line-actions .retry:hover {
-  filter: brightness(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-primary:hover,
+  .desktop-guided-top .line-actions .retry:hover {
+    filter: brightness(1.06);
+  }
 }
 .desktop-primary:active,
 .desktop-guided-top .line-actions .retry:active {
@@ -663,9 +675,11 @@
   font-weight: 700;
   box-shadow: var(--cc-raised-shadow, inset 0 1px 0 var(--line), 0 3px #0002);
 }
-.desktop-secondary:hover,
-.desktop-guided-top .line-actions .retry-secondary:hover {
-  background: var(--cc-raised-hover, var(--tint));
+@media (hover: hover) and (pointer: fine) {
+  .desktop-secondary:hover,
+  .desktop-guided-top .line-actions .retry-secondary:hover {
+    background: var(--cc-raised-hover, var(--tint));
+  }
 }
 .desktop-secondary:active,
 .desktop-guided-top .line-actions .retry-secondary:active {
@@ -737,8 +751,10 @@
     inset 0 1px 0 var(--line),
     0 2px #0002;
 }
-.desktop-retry-actions > button:not(.desktop-primary):hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-retry-actions > button:not(.desktop-primary):hover {
+    background: var(--tint);
+  }
 }
 .desktop-guided-top .line-actions {
   display: flex;
@@ -867,8 +883,10 @@
 .move-row.move-b {
   grid-column: 3;
 }
-.desktop-guided .move-row:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-guided .move-row:hover {
+    background: var(--tint);
+  }
 }
 .desktop-guided .move-row.current {
   background: var(--surface);
@@ -910,9 +928,11 @@
     inset 0 1px 0 var(--line),
     0 2px #0002;
 }
-.desktop-review-footer .controls button:hover,
-.desktop-review-footer .variations button:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-review-footer .controls button:hover,
+  .desktop-review-footer .variations button:hover {
+    background: var(--tint);
+  }
 }
 .desktop-review-footer .controls button:active {
   transform: translateY(1px);
@@ -1009,8 +1029,10 @@
   font-weight: 750;
   box-shadow: var(--cc-raised-shadow);
 }
-.desktop-home-action:hover {
-  background: var(--cc-raised-hover);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-home-action:hover {
+    background: var(--cc-raised-hover);
+  }
 }
 @media (max-width: 900px) {
   .desktop-home-hero {
@@ -1174,8 +1196,10 @@
   box-shadow: 0 2px 8px var(--cc-card-border);
 }
 
-.desktop-preview-card:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-preview-card:hover {
+    background: var(--tint);
+  }
 }
 
 .desktop-preview-card-board {
@@ -1249,9 +1273,11 @@
   flex: none;
 }
 
-.game-line:hover .desktop-review-pill {
-  background: var(--tint);
-  color: var(--accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .game-line:hover .desktop-review-pill {
+    background: var(--tint);
+    color: var(--accent-ink);
+  }
 }
 
 .desktop-home .desktop-preview-card {
@@ -1267,11 +1293,13 @@
   border: 0;
   background: #262421;
 }
-.desktop-home .desktop-preview-card:hover {
-  background: var(--cc-sub-bg);
-}
-:root[data-theme='dark'] .desktop-home .desktop-preview-card:hover {
-  background: #2b2926;
+@media (hover: hover) and (pointer: fine) {
+  .desktop-home .desktop-preview-card:hover {
+    background: var(--cc-sub-bg);
+  }
+  :root[data-theme='dark'] .desktop-home .desktop-preview-card:hover {
+    background: #2b2926;
+  }
 }
 .desktop-home .desktop-preview-card-board {
   width: 100%;
@@ -1449,8 +1477,10 @@
   font-size: 13px;
   font-weight: 800;
 }
-.desktop-home .recent-list.is-desktop .recent-heading button:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-home .recent-list.is-desktop .recent-heading button:hover {
+    background: var(--tint);
+  }
 }
 .desktop-home .recent-list.is-desktop .recent-heading button:last-child {
   width: 34px;
@@ -1526,8 +1556,10 @@
 .desktop-home .recent-list.is-desktop .recent-rows button:nth-child(even) {
   background: var(--cc-zebra-bg);
 }
-.desktop-home .recent-list.is-desktop .recent-rows button:hover {
-  background: var(--cc-sub-bg);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-home .recent-list.is-desktop .recent-rows button:hover {
+    background: var(--cc-sub-bg);
+  }
 }
 .desktop-home .recent-list.is-desktop .recent-rows button + button {
   border-top: 1px solid var(--row-divider);
@@ -1648,9 +1680,11 @@
   grid-row: 1;
   justify-self: end;
 }
-.desktop-home .recent-list.is-desktop .recent-rows button:hover .desktop-review-pill {
-  background: var(--tint);
-  color: var(--accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-home .recent-list.is-desktop .recent-rows button:hover .desktop-review-pill {
+    background: var(--tint);
+    color: var(--accent-ink);
+  }
 }
 
 .desktop-home .desktop-history-group .game-line {
@@ -1660,8 +1694,10 @@
 .desktop-home .desktop-history-group .game-line + .game-line:before {
   inset: 0 0 auto 0;
 }
-.desktop-home .desktop-history-group .game-line:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-home .desktop-history-group .game-line:hover {
+    background: var(--tint);
+  }
 }
 .desktop-home .desktop-history-group .game-line button:first-child {
   display: grid;
@@ -1795,8 +1831,10 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 1px 2px rgba(0, 0, 0, 0.14);
 }
-.desktop-settings button:hover {
-  filter: brightness(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-settings button:hover {
+    filter: brightness(1.06);
+  }
 }
 .desktop-settings input[type='checkbox'] {
   appearance: none;
@@ -1924,8 +1962,10 @@
   font-size: 13.5px;
   font-weight: 760;
 }
-.desktop-settings .coach-settings summary:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-settings .coach-settings summary:hover {
+    background: var(--tint);
+  }
 }
 .desktop-settings .coach-settings label {
   padding: 5px 12px 5px 20px;

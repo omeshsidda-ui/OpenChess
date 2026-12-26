@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { attachPageErrorGuard } = require('./page-errors.cjs');
 
 const out = '/tmp/openchess-qa/screenshots/nav-shell';
 
@@ -60,8 +61,7 @@ async function checkNavDesktop(browser, base) {
   });
   try {
     const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+    const guard = attachPageErrorGuard(page, { base });
     const button = (name) => page.getByRole('button', { name, exact: true });
 
     await page.goto(base);
@@ -197,7 +197,7 @@ async function checkNavDesktop(browser, base) {
     // Logo returns Home
     await button('OpenChess home').click();
     await page.getByRole('heading', { name: 'Home', exact: true }).waitFor();
-    assert.deepEqual(errors, [], 'desktop nav-shell page errors');
+    guard.assertClean('desktop nav-shell page, console, and network errors');
   } finally {
     await context.close();
   }
@@ -211,8 +211,7 @@ async function checkNavMobile(browser, base) {
   });
   try {
     const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+    const guard = attachPageErrorGuard(page, { base });
     const button = (name) => page.getByRole('button', { name, exact: true });
 
     await page.goto(base);
@@ -332,7 +331,7 @@ async function checkNavMobile(browser, base) {
       }
     }
 
-    assert.deepEqual(errors, [], 'mobile nav-shell page errors');
+    guard.assertClean('mobile nav-shell page, console, and network errors');
   } finally {
     await context.close();
   }

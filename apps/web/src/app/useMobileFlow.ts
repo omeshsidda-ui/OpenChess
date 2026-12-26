@@ -144,6 +144,22 @@ function subscribe(listener: () => void) {
   return () => narrow?.removeEventListener('change', listener);
 }
 
+function safeHistoryReplace(state: unknown) {
+  try {
+    history.replaceState(state, '');
+  } catch {
+    /* Ignore WebKit history rate-limit or SecurityError. */
+  }
+}
+
+function safeHistoryPush(state: unknown) {
+  try {
+    history.pushState(state, '');
+  } catch {
+    /* Ignore WebKit history rate-limit or SecurityError. */
+  }
+}
+
 export function useMobileFlow() {
   const mobile = useSyncExternalStore(subscribe, () => narrow?.matches ?? false);
   const [route, setRoute] = useState<MobileRoute>(library);
@@ -158,6 +174,17 @@ export function useMobileFlow() {
   const navIndexRef = useRef(0);
   const transitionIdRef = useRef(0);
   const skipNextRef = useRef(false);
+  const initializedRef = useRef(false);
+  const pendingBackRef = useRef(false);
+  const backTimerRef = useRef<number | null>(null);
+
+  const clearPendingBack = useCallback(() => {
+    pendingBackRef.current = false;
+    if (backTimerRef.current !== null) {
+      window.clearTimeout(backTimerRef.current);
+      backTimerRef.current = null;
+    }
+  }, []);
 
   const commitRoute = useCallback(
     (
@@ -189,15 +216,30 @@ export function useMobileFlow() {
 
   useEffect(() => {
     if (!mobile) return;
-    history.replaceState(
-      { ...history.state, openChessScreen: library, openChessNavIndex: 0 },
-      '',
-    );
-    routeRef.current = library;
-    navIndexRef.current = 0;
-    setRoute(library);
-    setTransition({ id: 0, kind: 'none', from: library, to: library });
+    if (!initializedRef.current) {
+      safeHistoryReplace({
+        ...history.state,
+        openChessScreen: library,
+        openChessNavIndex: 0,
+      });
+      routeRef.current = library;
+      navIndexRef.current = 0;
+      setRoute(library);
+      setTransition({ id: 0, kind: 'none', from: library, to: library });
+      initializedRef.current = true;
+    } else if (history.state?.openChessScreen) {
+      const restored = normalizeRoute(history.state.openChessScreen);
+      const restoredIndex =
+        typeof history.state?.openChessNavIndex === 'number'
+          ? history.state.openChessNavIndex
+          : navIndexRef.current;
+      routeRef.current = restored;
+      navIndexRef.current = restoredIndex;
+      setRoute(restored);
+      setTransition({ id: 0, kind: 'none', from: restored, to: restored });
+    }
     const restore = () => {
+      clearPendingBack();
       const next = normalizeRoute(history.state?.openChessScreen);
       const nextIndex =
         typeof history.state?.openChessNavIndex === 'number'
@@ -206,8 +248,11 @@ export function useMobileFlow() {
       commitRoute(next, nextIndex);
     };
     window.addEventListener('popstate', restore);
-    return () => window.removeEventListener('popstate', restore);
-  }, [mobile, commitRoute]);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      clearPendingBack();
+    };
+  }, [mobile, commitRoute, clearPendingBack]);
 
   const visit = useCallback(
     (next: MobileRoute, replaceOrOptions: boolean | VisitOptions = false) => {
@@ -217,8 +262,9 @@ export function useMobileFlow() {
           : replaceOrOptions;
       const replace = Boolean(options.replace);
       const normalized = normalizeRoute(next);
-      const current = normalizeRoute(history.state?.openChessScreen);
+      const current = normalizeRoute(routeRef.current);
       if (
+        !pendingBackRef.current &&
         !replace &&
         Object.keys(normalized).length === 1 &&
         Object.keys(current).length === 1 &&
@@ -226,6 +272,7 @@ export function useMobileFlow() {
       ) {
         return;
       }
+      clearPendingBack();
       const prevIndex =
         typeof history.state?.openChessNavIndex === 'number'
           ? history.state.openChessNavIndex
@@ -236,21 +283,30 @@ export function useMobileFlow() {
         openChessScreen: normalized,
         openChessNavIndex: nextIndex,
       };
-      if (replace) history.replaceState(state, '');
-      else history.pushState(state, '');
+      if (replace) safeHistoryReplace(state);
+      else safeHistoryPush(state);
       if (options.skipAnimation) skipNextRef.current = true;
       commitRoute(normalized, nextIndex, options.transition);
     },
-    [commitRoute],
+    [commitRoute, clearPendingBack],
   );
 
   const back = useCallback(
     (fallback: MobileScreen, options?: { skipAnimation?: boolean }) => {
-      if (options?.skipAnimation) skipNextRef.current = true;
       if (
         (history.state?.openChessScreen && routeRef.current.screen !== 'games') ||
         routeRef.current.overlay
       ) {
+        if (pendingBackRef.current) return;
+        pendingBackRef.current = true;
+        if (options?.skipAnimation) skipNextRef.current = true;
+        if (backTimerRef.current !== null) {
+          window.clearTimeout(backTimerRef.current);
+        }
+        backTimerRef.current = window.setTimeout(() => {
+          pendingBackRef.current = false;
+          backTimerRef.current = null;
+        }, 400);
         history.back();
       } else {
         visit({ screen: fallback }, { replace: true, transition: 'pop', skipAnimation: options?.skipAnimation });

@@ -1,5 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {
+  attachPageErrorGuard,
+  waitForSettledAnimations,
+} = require('./page-errors.cjs');
 
 const out = '/tmp/openchess-qa/screenshots';
 
@@ -36,8 +40,7 @@ async function playDesktop(browser, base) {
   });
   try {
     const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+    const guard = attachPageErrorGuard(page, { base });
     const button = (name) => page.getByRole('button', { name, exact: true });
 
     await page.goto(base);
@@ -96,7 +99,7 @@ async function playDesktop(browser, base) {
     await button('Start Game').click();
 
     await page.locator('.bot-clock').first().waitFor();
-    await page.getByRole('button', { name: /^e2 white p/ }).click();
+    await page.getByRole('button', { name: /^e2 white pawn/ }).click();
     await page.getByRole('button', { name: 'e4', exact: true }).click();
 
     // Wait for bot reply (2 moves in move list)
@@ -120,7 +123,7 @@ async function playDesktop(browser, base) {
     await page.locator('.desktop-play-moves .move-row').nth(1).waitFor();
     await page.reload();
     await button('Resume Bot Game').click();
-    await page.locator('[aria-label="e4 white p"]').waitFor();
+    await page.locator('[aria-label="e4 white pawn"]').waitFor();
     assert.equal(await page.locator('.desktop-play-moves .move-row').count(), 2);
     await page.goBack();
     await button('Resume Bot Game').waitFor();
@@ -141,7 +144,7 @@ async function playDesktop(browser, base) {
     );
 
     // Play a move, wait for reply, resign, and hand off to Review
-    await page.getByRole('button', { name: /^d2 white p/ }).click();
+    await page.getByRole('button', { name: /^d2 white pawn/ }).click();
     await page.getByRole('button', { name: 'd4', exact: true }).click();
     await page.waitForFunction(
       () => document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
@@ -164,7 +167,7 @@ async function playDesktop(browser, base) {
     // Verify saved in Game History on Home with a Review label
     await button('OpenChess home').click();
     await page.locator('.desktop-review-pill').first().waitFor();
-    assert.deepEqual(errors, [], 'desktop play-bots page errors');
+    guard.assertClean('desktop play-bots page, console, and network errors');
   } finally {
     await context.close();
   }
@@ -178,8 +181,7 @@ async function playMobile(browser, base) {
   });
   try {
     const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+    const guard = attachPageErrorGuard(page, { base });
     const button = (name) => page.getByRole('button', { name, exact: true });
 
     await page.goto(base);
@@ -222,7 +224,7 @@ async function playMobile(browser, base) {
     // Step 2 sheet in light mode screenshot, then back to dark mode
     await button('Choose').tap();
     await page.locator('.play-options-sheet[open]').waitFor();
-    await page.waitForTimeout(320);
+    await waitForSettledAnimations(page, '.play-options-sheet[open]');
     await page.screenshot({ path: `${out}/mobile-options-light.png` });
     await page.getByRole('button', { name: 'Close match options', exact: true }).tap();
     await page.locator('.play-options-sheet[open]').waitFor({ state: 'detached' });
@@ -238,7 +240,7 @@ async function playMobile(browser, base) {
 
     await button('Choose').tap();
     await page.locator('.play-options-sheet[open]').waitFor();
-    await page.waitForTimeout(320);
+    await waitForSettledAnimations(page, '.play-options-sheet[open]');
     await page.screenshot({ path: `${out}/mobile-options-dark.png` });
 
     await button('5 min').tap();
@@ -267,7 +269,7 @@ async function playMobile(browser, base) {
     };
 
     // Play 1. e4 & wait for bot reply
-    await page.getByRole('button', { name: /^e2 white p/ }).click();
+    await page.getByRole('button', { name: /^e2 white pawn/ }).click();
     await page.getByRole('button', { name: 'e4', exact: true }).click();
     await page.waitForFunction(
       () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
@@ -289,7 +291,7 @@ async function playMobile(browser, base) {
 
     await page.reload();
     await button('Resume Bot Game').tap();
-    await page.locator('[aria-label="e4 white p"]').waitFor();
+    await page.locator('[aria-label="e4 white pawn"]').waitFor();
     await checkFixed('after reloading and resuming from Home');
     await page.locator('.guided-header').getByRole('button', { name: 'Go back', exact: true }).tap();
     await button('Resume Bot Game').waitFor();
@@ -303,7 +305,7 @@ async function playMobile(browser, base) {
     await button('Options').tap();
     const botMenu = page.getByRole('menu', { name: 'Game options' });
     await botMenu.waitFor();
-    await page.waitForTimeout(220);
+    await waitForSettledAnimations(page, '.live-options-popover');
     const menuBox = await botMenu.boundingBox();
     const optBox = await button('Options').boundingBox();
     assert.ok(menuBox && optBox, 'bot options popover and trigger present');
@@ -336,7 +338,7 @@ async function playMobile(browser, base) {
     await checkFixed('after undo');
 
     // Play again, test move strip stepping, resign -> modal-free king badges + 5-button bar -> Review Game
-    await page.getByRole('button', { name: /^e2 white p/ }).click();
+    await page.getByRole('button', { name: /^e2 white pawn/ }).click();
     await page.getByRole('button', { name: 'e4', exact: true }).click();
     await page.waitForFunction(
       () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
@@ -397,7 +399,7 @@ async function playMobile(browser, base) {
     await page.locator('.bot-live-bubble').getByText("Hi, I'm Pip! Let's play!").waitFor();
     await page.screenshot({ path: `${out}/mobile-play-light.png`, fullPage: true });
 
-    assert.deepEqual(errors, [], 'mobile play-bots page errors');
+    guard.assertClean('mobile play-bots page, console, and network errors');
   } finally {
     await context.close();
   }

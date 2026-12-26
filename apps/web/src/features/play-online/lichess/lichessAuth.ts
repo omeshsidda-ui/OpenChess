@@ -505,6 +505,7 @@ export async function fetchLichessAccount(
     );
   }
   const profile = normalizeAccountProfile(await response.json());
+  options.signal?.throwIfAborted();
   persistLichessProfile(profile);
   return profile;
 }
@@ -563,11 +564,31 @@ export function getStoredLichessSession(): LichessStoredSession | null {
   if (!token || typeof token.accessToken !== 'string' || !token.accessToken) {
     return null;
   }
-  if (token.expiresAt !== null && token.expiresAt <= Date.now()) {
+  if (
+    token.expiresAt !== null &&
+    (typeof token.expiresAt !== 'number' ||
+      !Number.isFinite(token.expiresAt) ||
+      token.expiresAt <= Date.now())
+  ) {
     clearStoredLichessSession();
     return null;
   }
-  const profile = readJson<LichessAccountProfile>(local, PROFILE_STORAGE_KEY);
+  const rawProfile = readJson<unknown>(local, PROFILE_STORAGE_KEY);
+  let profile: LichessAccountProfile | null = null;
+  if (rawProfile !== null && rawProfile !== undefined) {
+    try {
+      const storedFetchedAt =
+        typeof rawProfile === 'object' &&
+        'fetchedAt' in rawProfile &&
+        typeof (rawProfile as { fetchedAt?: unknown }).fetchedAt === 'number' &&
+        Number.isFinite((rawProfile as { fetchedAt: number }).fetchedAt)
+          ? (rawProfile as { fetchedAt: number }).fetchedAt
+          : Date.now();
+      profile = normalizeAccountProfile(rawProfile, storedFetchedAt);
+    } catch {
+      profile = null;
+    }
+  }
   return { token, profile };
 }
 
@@ -664,6 +685,7 @@ export async function handleOAuthCallback(
     signal: options.signal,
     fetchFn: options.fetchFn,
   });
+  options.signal?.throwIfAborted();
   persistLichessToken(token);
 
   return { token, profile };

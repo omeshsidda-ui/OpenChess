@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { attachPageErrorGuard } = require('./page-errors.cjs');
 
 module.exports = async function checkExploration(page, checkBoard, browserBack = Boolean(checkBoard)) {
   const button = (name) => page.getByRole('button', { name, exact: true });
@@ -19,12 +20,12 @@ module.exports = async function checkExploration(page, checkBoard, browserBack =
   await checkBoard?.('explore analysis');
   await button('Play best').click();
   await page.getByText('Checkmate.', { exact: true }).waitFor();
-  await button('f7 white q').waitFor();
+  await button('f7 white queen').waitFor();
   await button('Previous line move').click();
   await button('Practice').click();
   await page.getByText('Your move.', { exact: true }).waitFor();
   assert.equal(await page.locator('.review-board .board-arrow').count(), 0);
-  await button('b1 white n').click();
+  await button('b1 white knight').click();
   await button('c3').click();
   await page
     .getByRole('group', { name: 'Line moves' })
@@ -36,9 +37,9 @@ module.exports = async function checkExploration(page, checkBoard, browserBack =
   await button('Stop practice').click();
   await button('Previous line move').click();
   await button('Previous line move').click();
-  await button('b1 white n').click();
+  await button('b1 white knight').click();
   await button('c3').click();
-  await button('c3 white n').waitFor();
+  await button('c3 white knight').waitFor();
   await checkBoard?.('explore branch');
   assert.equal(await resume(), original);
   await button('Share').click();
@@ -50,20 +51,22 @@ module.exports = async function checkExploration(page, checkBoard, browserBack =
     .context()
     .browser()
     .newPage({ viewport: page.viewportSize() });
+  const recipientGuard = attachPageErrorGuard(recipient, { base: url });
   try {
     await recipient.goto(url);
     await recipient
-      .getByRole('button', { name: 'c3 white n', exact: true })
+      .getByRole('button', { name: 'c3 white knight', exact: true })
       .waitFor();
     if (browserBack)
       await recipient.locator('.guided[data-flipped=true]').waitFor();
     await recipient.getByRole('button', { name: 'Return to review' }).click();
     await recipient
-      .getByRole('button', { name: 'b1 white n', exact: true })
+      .getByRole('button', { name: 'b1 white knight', exact: true })
       .waitFor();
     await recipient
       .getByRole('button', { name: 'Retry mistake', exact: true })
       .waitFor();
+    recipientGuard.assertClean('exploration share recipient errors');
   } finally {
     await recipient.close();
   }
@@ -71,8 +74,8 @@ module.exports = async function checkExploration(page, checkBoard, browserBack =
   if (browserBack) await page.goBack();
   else await page.keyboard.press('Escape');
   await button('Retry mistake').waitFor();
-  await button('b1 white n').waitFor();
-  await button('f6 black n').waitFor();
+  await button('b1 white knight').waitFor();
+  await button('f6 black knight').waitFor();
   assert.equal(await resume(), original);
   await checkBoard?.('return from exploration');
   if (browserBack) await flip();

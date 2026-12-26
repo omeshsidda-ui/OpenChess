@@ -264,7 +264,12 @@ export interface OpeningIndex {
 let cachedOpeningBook: Promise<OpeningIndex | null> | undefined;
 
 export function loadOpeningIndex(): Promise<OpeningIndex | null> {
-  cachedOpeningBook ??= import('@/features/openings/openings').catch(() => null);
+  cachedOpeningBook ??= import('@/features/openings/openings')
+    .then((m) => m.loadOpeningBook())
+    .catch(() => {
+      cachedOpeningBook = undefined;
+      return null;
+    });
   return cachedOpeningBook;
 }
 

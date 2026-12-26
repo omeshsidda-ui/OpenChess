@@ -94,14 +94,16 @@
 .guided-header {
   padding: 0 6px;
 }
-.guided-header strong {
+.guided-header strong,
+.guided-header h1 {
   flex: 1;
-  margin-left: 44px;
+  margin: 0 0 0 44px;
   text-align: center;
   color: var(--ink);
   font-size: clamp(18px, 5.5vw, 22px);
   font-weight: 920;
   letter-spacing: -0.45px;
+  line-height: 1.2;
 }
 .guided-header svg,
 .guided-scrubber svg {
@@ -430,9 +432,10 @@
 }
 @media (orientation: landscape) and (max-height: 480px) and (min-width: 540px) {
   .guided {
-    --side: min(var(--room), calc(100vw - 295px));
+    --side: min(var(--room), calc(100vw - 295px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     grid-template-columns: var(--side) minmax(0, 1fr);
     grid-template-rows: 44px 26px minmax(0, 1fr) 50px 60px;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
   .guided .guided-board {
     grid-row: 1/-1;
@@ -457,7 +460,8 @@
     grid-row: 5;
     padding: 0 6px 6px;
   }
-  .guided-header strong {
+  .guided-header strong,
+  .guided-header h1 {
     font-size: 17px;
     margin-left: 20px;
   }

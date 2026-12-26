@@ -15,6 +15,7 @@ import {
 import {
   createMatchRecovery, replayLocalMatch, saveLocalResult, validMatchClocks, watchMatchClock,
 } from '@/shared/board/localMatchRecovery';
+import { randomId } from '@/shared/lib/randomId';
 import {
   BOT_PRESETS,
   TIME_CONTROLS,
@@ -414,6 +415,11 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     return engine;
   }
 
+  function disposeEngine() {
+    engine?.dispose();
+    engine = null;
+  }
+
   function finalizeGame(
     finalOutcome: BotGameOutcome,
     finalMoves: readonly BotMoveEntry[],
@@ -423,6 +429,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     finalClocks: { w: number; b: number } | null,
   ) {
     cancelPending();
+    disposeEngine();
     clockTicker.stop();
     clockAnchor = null;
 
@@ -435,7 +442,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     });
     const botLabel = `${gameBot.name} (${gameBot.elo})`;
     const entry: ImportedGame = {
-      id: `bot-${crypto.randomUUID()}`,
+      id: `bot-${randomId()}`,
       source: 'bot',
       pgn,
       white: gamePlayerColor === 'w' ? 'You' : botLabel,
@@ -660,7 +667,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     }
 
     emit({
-      matchId: crypto.randomUUID(),
+      matchId: randomId(),
       saveError: false,
       botId: nextBotId,
       sideChoice: nextSide,
@@ -836,6 +843,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   function pausePlay() {
     if (disposed || state.status !== 'playing') return;
     cancelPending();
+    disposeEngine();
     let pausedClocks = state.clocks;
     if (clockAnchor && state.activeTimeControl.initialMs !== null) {
       const remaining = remainingClockMs(clockAnchor, clockAnchor.turn);
@@ -876,6 +884,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   function leavePlay() {
     if (disposed) return;
     cancelPending();
+    disposeEngine();
     clockTicker.stop();
     clockAnchor = null;
     callbacks.sounds?.stop();
@@ -899,6 +908,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     const entry = state.savedGame;
     if (disposed || !entry) return false;
     cancelPending();
+    disposeEngine();
     clockTicker.stop();
     callbacks.sounds?.stop();
     callbacks.onReviewGame?.(entry);
@@ -908,12 +918,15 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   function handleLockChange() {
     if (disposed) return;
     if (isOnlineGameActive()) {
-      if (hintAbort) {
-        hintAbort.abort();
-        hintAbort = null;
-      }
-      if (state.hint !== null || state.hintLoading || state.canHint) {
-        emit({ hint: null, hintLoading: false });
+      cancelPending();
+      disposeEngine();
+      if (
+        state.botThinking ||
+        state.hint !== null ||
+        state.hintLoading ||
+        state.canHint
+      ) {
+        emit({ botThinking: false, hint: null, hintLoading: false });
       }
     } else {
       emit({});
@@ -933,8 +946,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       cancelPending();
       clockTicker.stop();
       clockAnchor = null;
-      engine?.dispose();
-      engine = null;
+      disposeEngine();
     };
   }
 
@@ -945,8 +957,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     cancelPending();
     clockTicker.stop();
     clockAnchor = null;
-    engine?.dispose();
-    engine = null;
+    disposeEngine();
     listeners.clear();
   }
 

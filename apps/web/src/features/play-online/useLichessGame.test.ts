@@ -807,4 +807,218 @@ describe('createLichessGameController', () => {
     eventStream.close();
     await Promise.all([pConnect, pEvents]);
   });
+
+  it('rolls back rejected optimistic move even when a same-ply gameState arrives in flight, incrementing moveRollbackCount and preserving draw offers', async () => {
+    const gameStream = makeGameStreamController();
+    let rejectMove!: (res: Response) => void;
+    let moveCount = 0;
+
+    const fetchMock = vi.fn(async (input: string | URL) => {
+      const url = String(input);
+      if (url.includes('/api/board/game/stream/gLock')) {
+        return gameStream.response;
+      }
+      if (url.includes('/api/board/game/gLock/move/')) {
+        moveCount += 1;
+        if (moveCount === 1) {
+          return new Promise<Response>((resolve) => {
+            rejectMove = resolve;
+          });
+        }
+        return Response.json({ ok: true });
+      }
+      return Response.json({ ok: true });
+    });
+
+    const controller = createLichessGameController({
+      token: 'lip_tok',
+      username: 'alice',
+      fetchFn: fetchMock as unknown as typeof fetch,
+      saveGame: vi.fn().mockResolvedValue(undefined),
+    });
+
+    const pConnect = controller.connectToGame('gLock');
+    // Before gameFull arrives, board is not ready and moves are blocked
+    expect(controller.getState().gameReady).toBe(false);
+    expect(controller.playPlayerMove('e2e4')).toBe(false);
+
+    gameStream.push({
+      type: 'gameFull',
+      id: 'gLock',
+      rated: true,
+      variant: { key: 'standard', name: 'Standard' },
+      speed: 'rapid',
+      clock: { initial: 600_000, increment: 0 },
+      white: { id: 'alice', name: 'Alice', rating: 1750 },
+      black: { id: 'bob', name: 'Bob', rating: 1740 },
+      initialFen: 'startpos',
+      state: {
+        type: 'gameState',
+        moves: '',
+        wtime: 600_000,
+        btime: 600_000,
+        winc: 0,
+        binc: 0,
+        status: 'started',
+      },
+    });
+    await vi.waitFor(() => expect(controller.getState().gameReady).toBe(true));
+
+    // Play optimistic move e2e4
+    const firstMove = controller.submitPlayerMove('e2e4');
+    expect(controller.getState().pendingMoveUci).toBe('e2e4');
+    expect(controller.getState().turn).toBe('b');
+
+    // Server sends a same-ply gameState (e.g. opponent draw offer) while move POST is in flight
+    gameStream.push({
+      type: 'gameState',
+      moves: '',
+      wtime: 598_000,
+      btime: 600_000,
+      winc: 0,
+      binc: 0,
+      status: 'started',
+      bdraw: true,
+    });
+    await vi.waitFor(() => expect(controller.getState().drawOffer).toEqual({ by: 'b' }));
+    expect(controller.getState().pendingMoveUci).toBe('e2e4');
+
+    // Now the in-flight move POST fails
+    rejectMove(new Response(JSON.stringify({ error: 'Move failed' }), { status: 400 }));
+    expect(await firstMove).toBe(false);
+
+    // Must cleanly roll back without deadlocking, preserving drawOffer and incrementing moveRollbackCount
+    expect(controller.getState().pendingMoveUci).toBeNull();
+    expect(controller.getState().turn).toBe('w');
+    expect(controller.getState().moves).toHaveLength(0);
+    expect(controller.getState().drawOffer).toEqual({ by: 'b' });
+    expect(controller.getState().moveRollbackCount).toBe(1);
+
+    // Player can immediately submit a new move
+    expect(await controller.submitPlayerMove('d2d4')).toBe(true);
+    expect(controller.getState().moves).toHaveLength(1);
+
+    controller.dispose();
+    gameStream.close();
+    await pConnect;
+  });
+
+  it('restarts dead event stream after 4xx error, handles missing token safely, deduplicates concurrent cancels/actions, and fires onUnauthorized on 401', async () => {
+    let eventStreamCalls = 0;
+    let cancelCalls = 0;
+    let resolveCancelA!: (res: Response) => void;
+    let abortCalls = 0;
+    const secondEventStream = makeGameStreamController();
+
+    const fetchMock = vi.fn(async (input: string | URL) => {
+      const url = String(input);
+      if (url.endsWith('/api/stream/event')) {
+        eventStreamCalls += 1;
+        if (eventStreamCalls === 1) {
+          return new Response('Forbidden', { status: 403 });
+        }
+        return secondEventStream.response;
+      }
+      if (url.endsWith('/api/challenge/open')) {
+        return Response.json({
+          challenge: {
+            id: cancelCalls === 0 ? 'chA' : 'chB',
+            url: 'https://lichess.org/ch',
+            status: 'created',
+            variant: { key: 'standard', name: 'Standard' },
+            rated: false,
+            speed: 'rapid',
+            color: 'random',
+          },
+        });
+      }
+      if (url.endsWith('/api/challenge/chA/cancel')) {
+        cancelCalls += 1;
+        return new Promise<Response>((resolve) => {
+          resolveCancelA = resolve;
+        });
+      }
+      if (url.includes('/api/board/game/stream/g401')) {
+        return new Response('Unauthorized', { status: 401 });
+      }
+      if (url.endsWith('/api/board/game/gAct/abort')) {
+        abortCalls += 1;
+        return new Promise<Response>(() => {});
+      }
+      return Response.json({ ok: true });
+    });
+
+    // Missing token resolves cleanly without unhandled rejection
+    const signedOut = createLichessGameController({ token: null, fetchFn: fetchMock as unknown as typeof fetch });
+    await expect(signedOut.startEventStream()).resolves.toBeUndefined();
+    await expect(signedOut.startSeek({ rated: true, time: 10, increment: 0 })).resolves.toBeUndefined();
+    await expect(signedOut.connectToGame('g1')).resolves.toBeUndefined();
+    await expect(signedOut.createOpenChallengeLink()).resolves.toBeNull();
+    expect(signedOut.getState().error).toMatch(/Sign in with Lichess/i);
+    signedOut.dispose();
+
+    const onUnauthorized = vi.fn();
+    const controller = createLichessGameController({
+      token: 'lip_tok',
+      username: 'alice',
+      onUnauthorized,
+      fetchFn: fetchMock as unknown as typeof fetch,
+      saveGame: vi.fn().mockResolvedValue(undefined),
+    });
+
+    // First event stream fails with 403 -> clears eventAbort so subsequent call restarts it
+    await controller.startEventStream();
+    expect(eventStreamCalls).toBe(1);
+    expect(controller.getState().reconnecting).toBe(false);
+
+    const pEvents2 = controller.startEventStream();
+    expect(eventStreamCalls).toBe(2);
+
+    // Challenge A -> concurrent double cancel fires only 1 POST and clears state synchronously
+    await controller.createOpenChallengeLink({ limitSeconds: 600, incrementSeconds: 0, rated: false });
+    expect(controller.getState().openChallenge?.id).toBe('chA');
+
+    const pCancel1 = controller.cancelOutgoingChallenge();
+    expect(controller.getState().status).toBe('idle');
+    expect(controller.getState().openChallenge).toBeNull();
+    const pCancel2 = controller.cancelOutgoingChallenge('chA');
+    expect(cancelCalls).toBe(1);
+
+    // Start challenge B while cancel A is still pending -> late cancel A settlement must NOT wipe B
+    await controller.createOpenChallengeLink({ limitSeconds: 600, incrementSeconds: 0, rated: false });
+    expect(controller.getState().openChallenge?.id).toBe('chB');
+    resolveCancelA(new Response('Not found', { status: 404 }));
+    await Promise.all([pCancel1, pCancel2]);
+    expect(controller.getState().status).toBe('challenging');
+    expect(controller.getState().openChallenge?.id).toBe('chB');
+
+    // 401 notifies onUnauthorized
+    await controller.connectToGame('g401');
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+
+    // Dedupe concurrent abort action
+    const gStream = makeGameStreamController();
+    fetchMock.mockImplementationOnce(async () => gStream.response);
+    const pAct = controller.connectToGame('gAct');
+    gStream.push({
+      type: 'gameFull',
+      id: 'gAct',
+      rated: false,
+      variant: { key: 'standard', name: 'Standard' },
+      speed: 'rapid',
+      white: { id: 'alice', name: 'Alice' },
+      black: { id: 'bob', name: 'Bob' },
+      initialFen: 'startpos',
+      state: { type: 'gameState', moves: '', wtime: 600_000, btime: 600_000, winc: 0, binc: 0, status: 'started' },
+    });
+    await vi.waitFor(() => expect(controller.getState().gameReady).toBe(true));
+    void controller.abort();
+    void controller.abort();
+    expect(abortCalls).toBe(1);
+
+    controller.dispose();
+    gStream.close();
+    secondEventStream.close();
+    await Promise.all([pEvents2, pAct]);
+  });
 });

@@ -267,4 +267,12 @@ describe('puzzles engine & pack', () => {
     expect(pack.some((p) => matchesPuzzleTheme(p, 'skewer'))).toBe(true);
     expect(pack.some((p) => matchesPuzzleTheme(p, 'discoveredAttack'))).toBe(true);
   });
+
+  it('recovers cleanly when loadPuzzlePack() is retried after cache reset', async () => {
+    resetPuzzlePackCacheForTests();
+    const first = await loadPuzzlePack();
+    const second = await loadPuzzlePack();
+    expect(first).toBe(second);
+    expect(first.length).toBeGreaterThan(0);
+  });
 });

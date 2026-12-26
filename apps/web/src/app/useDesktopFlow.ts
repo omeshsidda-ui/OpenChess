@@ -33,19 +33,51 @@ type DesktopRoute = {
 
 const home: DesktopRoute = { screen: 'home' };
 
+function safeHistoryReplace(state: unknown) {
+  try {
+    history.replaceState(state, '');
+  } catch {
+    /* Ignore WebKit history rate-limit or SecurityError. */
+  }
+}
+
+function safeHistoryPush(state: unknown) {
+  try {
+    history.pushState(state, '');
+  } catch {
+    /* Ignore WebKit history rate-limit or SecurityError. */
+  }
+}
+
 export function useDesktopFlow(mobile: boolean) {
   const [route, setRoute] = useState(home);
   const initialized = useRef(false);
+  const pendingBackRef = useRef(false);
+  const backTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (mobile) return;
     if (!initialized.current) {
-      history.replaceState({ ...history.state, openChessDesktop: home }, '');
+      safeHistoryReplace({ ...history.state, openChessDesktop: home });
       initialized.current = true;
     }
-    const restore = () => setRoute(history.state?.openChessDesktop ?? home);
+    const restore = () => {
+      pendingBackRef.current = false;
+      if (backTimerRef.current !== null) {
+        window.clearTimeout(backTimerRef.current);
+        backTimerRef.current = null;
+      }
+      setRoute(history.state?.openChessDesktop ?? home);
+    };
     window.addEventListener('popstate', restore);
-    return () => window.removeEventListener('popstate', restore);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      if (backTimerRef.current !== null) {
+        window.clearTimeout(backTimerRef.current);
+        backTimerRef.current = null;
+      }
+      pendingBackRef.current = false;
+    };
   }, [mobile]);
 
   function visit(
@@ -107,14 +139,26 @@ export function useDesktopFlow(mobile: boolean) {
       previous: replace ? current.previous : current.screen,
     };
     const state = { ...history.state, openChessDesktop: next };
-    if (replace) history.replaceState(state, '');
-    else history.pushState(state, '');
+    if (replace) safeHistoryReplace(state);
+    else safeHistoryPush(state);
     setRoute(next);
   }
 
   function back(fallback: DesktopScreen) {
-    if (route.previous) history.back();
-    else visit(fallback, true);
+    if (route.previous) {
+      if (pendingBackRef.current) return;
+      pendingBackRef.current = true;
+      if (backTimerRef.current !== null) {
+        window.clearTimeout(backTimerRef.current);
+      }
+      backTimerRef.current = window.setTimeout(() => {
+        pendingBackRef.current = false;
+        backTimerRef.current = null;
+      }, 400);
+      history.back();
+    } else {
+      visit(fallback, true);
+    }
   }
 
   return {

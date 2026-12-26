@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { attachPageErrorGuard } = require('./page-errors.cjs');
 
 module.exports = async function checkBoardSounds(browser, base, mobile) {
   const context = await browser.newContext({
@@ -7,6 +8,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
   });
   try {
     const page = await context.newPage();
+    const guard = attachPageErrorGuard(page, { base });
     await page.addInitScript(() => {
       // Keep the native decoder and playback, and identify the buffer that actually starts.
       const requests = new WeakMap();
@@ -84,14 +86,14 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       const box = await board.boundingBox();
       assert.ok(box);
       await button('Show consequence').tap();
-      await button('f7 white q').waitFor();
+      await button('f7 white queen').waitFor();
       await expectPlayed('start', 'game-end');
       const frames = page.locator('.line-track button');
       await frames.first().tap();
-      await button('g8 black n').waitFor();
+      await button('g8 black knight').waitFor();
       await expectSilent('start', 'game-end');
       await frames.last().tap();
-      await button('f7 white q').waitFor();
+      await button('f7 white queen').waitFor();
       await expectSilent('start', 'game-end');
       await button('Previous line move').tap();
       await expectPlayed('start', 'game-end', 'game-end');
@@ -138,7 +140,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await importGame('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
       await expectPlayed(...rewound, 'start');
       await button('Explore position').click();
-      await button('e1 white k').click();
+      await button('e1 white king').click();
       await button('g1').click();
       const explored = [...rewound, 'start', 'slide'];
       await expectPlayed(...explored);
@@ -173,6 +175,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await expectSilent();
       assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
     }
+    guard.assertClean('board-sounds page, console, and network errors');
   } finally {
     await context.close();
   }

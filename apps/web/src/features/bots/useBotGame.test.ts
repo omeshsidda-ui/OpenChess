@@ -499,4 +499,42 @@ describe('createBotGameController', () => {
     controller.dispose();
     vi.useRealTimers();
   });
+
+  it('aborts bot search and disposes engine worker when onlineGameLock activates or play pauses/ends', async () => {
+    vi.useFakeTimers();
+    let botSignal: AbortSignal | undefined;
+    const botDeferred = createDeferred<PositionEval>();
+    const engine = makeFakeEngine((_fen, options) => {
+      botSignal = options?.signal;
+      return botDeferred.promise;
+    });
+    const controller = createBotGameController({
+      createEngine: () => engine,
+      saveGame: vi.fn().mockResolvedValue(undefined),
+      openingBook: null,
+      rng: () => 0,
+    });
+
+    controller.startGame({
+      botId: 'pip',
+      sideChoice: 'white',
+      timeControlId: 'untimed',
+      mode: 'friendly',
+    });
+    expect(controller.playPlayerMove('e2e4')).toBe(true);
+    expect(controller.getState().botThinking).toBe(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(engine.evaluate).toHaveBeenCalledTimes(1);
+    expect(botSignal?.aborted).toBe(false);
+
+    // Activating onlineGameLock must abort bot search, clear botThinking, and dispose engine
+    setOnlineGameLock('online-lock-bot', true);
+    expect(botSignal?.aborted).toBe(true);
+    expect(controller.getState().botThinking).toBe(false);
+    expect(engine.dispose).toHaveBeenCalledTimes(1);
+
+    setOnlineGameLock('online-lock-bot', false);
+    controller.dispose();
+    vi.useRealTimers();
+  });
 });

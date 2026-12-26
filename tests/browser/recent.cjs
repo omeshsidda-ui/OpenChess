@@ -1,10 +1,15 @@
 const assert = require('node:assert/strict');
+const { attachPageErrorGuard } = require('./page-errors.cjs');
 
 module.exports = async function recentGames(browser, base, mobile) {
   const page = await browser.newPage({
     viewport: mobile
       ? { width: 390, height: 844 }
       : { width: 1280, height: 900 },
+  });
+  const guard = attachPageErrorGuard(page, {
+    base,
+    allowConsole: [/429|Failed to load resource/i],
   });
   page.setDefaultTimeout(20000);
   const button = (name) => page.getByRole('button', { name, exact: true });
@@ -114,6 +119,7 @@ module.exports = async function recentGames(browser, base, mobile) {
       await button('Games').click();
       await button('Options for Rook0 vs Tester').waitFor();
     }
+    guard.assertClean('recent games page, console, and network errors');
   } finally {
     await page.close();
   }

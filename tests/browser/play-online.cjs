@@ -1,18 +1,24 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {
+  attachPageErrorGuard,
+  contextOptions,
+  waitForSettledAnimations,
+} = require('./page-errors.cjs');
 
 const out = '/tmp/openchess-qa/screenshots/play-online';
 
 async function playOnlineDesktop(browser, base) {
   fs.mkdirSync(out, { recursive: true });
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 720 },
-    permissions: ['clipboard-read', 'clipboard-write'],
-  });
+  const context = await browser.newContext(
+    contextOptions(browser, {
+      viewport: { width: 1280, height: 720 },
+      permissions: ['clipboard-read', 'clipboard-write'],
+    }),
+  );
   try {
     const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+    const guard = attachPageErrorGuard(page, { base });
     const button = (name) => page.getByRole('button', { name, exact: true });
 
     let gameStarted = false;
@@ -377,7 +383,7 @@ async function playOnlineDesktop(browser, base) {
     await button('Resign').waitFor();
 
     // Play e2 -> e4 and verify server reply e7e5 arrives on stream reconnect/update
-    await page.getByRole('button', { name: /^e2 white p/ }).click();
+    await page.getByRole('button', { name: /^e2 white pawn/ }).click();
     await page.getByRole('button', { name: 'e4', exact: true }).click();
     await page.waitForFunction(
       () => document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
@@ -395,9 +401,14 @@ async function playOnlineDesktop(browser, base) {
     await button('Confirm Resign').click();
     await page.locator('.play-online-outcome-modal').waitFor({ timeout: 10000 });
     await page.screenshot({ path: `${out}/desktop-play-online-gameover-dark.png` });
-    await page.locator('.theme-btn').click();
+    // Native <dialog>.showModal() makes background controls (like .theme-btn) properly inert.
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'light';
+    });
     await page.screenshot({ path: `${out}/desktop-play-online-gameover-light.png` });
-    await page.locator('.theme-btn').click();
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dark';
+    });
 
     await button('Review Game').click();
     await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
@@ -421,18 +432,22 @@ async function playOnlineDesktop(browser, base) {
     await button('Start Game').click();
     await page.locator('.bot-clock').first().waitFor({ timeout: 10000 });
     await button('Abort').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Abort Game' }).click();
     await page.locator('.play-online-outcome-modal').waitFor({ timeout: 10000 });
     assert.equal(abortedLiveGame, true, 'Abort before ply 2 hits /abort endpoint');
+    await page.keyboard.press('Escape');
+    await page.locator('.play-online-outcome-modal').waitFor({ state: 'hidden' });
 
     // 5. Disconnect returns Home to clean signed-out state
     await button('OpenChess home').click();
     await button('Settings').click();
     await button('Disconnect').click();
+    await page.getByRole('dialog', { name: 'Disconnect Lichess?' }).getByRole('button', { name: 'Disconnect' }).click();
     await button('Connect Lichess').waitFor();
     await button('Done').click();
     assert.equal(await page.locator('.lichess-home-strip').count(), 0);
 
-    assert.deepEqual(errors, [], 'desktop play-online page errors');
+    guard.assertClean('desktop play-online page, console, and network errors');
   } finally {
     await context.close();
   }
@@ -669,15 +684,16 @@ async function playOnlineMobile(browser, base) {
     { width: 390, height: 844 },
     { width: 375, height: 667 },
   ]) {
-    const context = await browser.newContext({
-      viewport,
-      hasTouch: true,
-      permissions: ['clipboard-read', 'clipboard-write'],
-    });
+    const context = await browser.newContext(
+      contextOptions(browser, {
+        viewport,
+        hasTouch: true,
+        permissions: ['clipboard-read', 'clipboard-write'],
+      }),
+    );
     try {
       const page = await context.newPage();
-      const errors = [];
-      page.on('pageerror', (err) => errors.push(err.message));
+      const guard = attachPageErrorGuard(page, { base });
       const button = (name) => page.getByRole('button', { name, exact: true });
       const state = {
         gameStarted: false,
@@ -832,7 +848,7 @@ async function playOnlineMobile(browser, base) {
       assert.equal(await page.locator('.mobile-online-bar button', { hasText: 'Abort' }).count(), 0);
 
       // Play e2 -> e4 and verify captured pieces + material badge (+1) + incoming draw offer with 0 px shift
-      await page.getByRole('button', { name: /^e2 white p/ }).click();
+      await page.getByRole('button', { name: /^e2 white pawn/ }).click();
       await page.getByRole('button', { name: 'e4', exact: true }).click();
       await page.waitForFunction(
         () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 6,
@@ -865,7 +881,7 @@ async function playOnlineMobile(browser, base) {
       await page.locator('.captured-adv', { hasText: '+2' }).waitFor();
       await checkFixed('stepped back');
       if (viewport.width === 390) {
-        await page.waitForTimeout(260);
+        await waitForSettledAnimations(page, '.mobile-online-live-pill');
         await page.screenshot({ path: `${out}/mobile-play-online-history-dark.png` });
       }
       // Verify board input is locked while viewing past move
@@ -889,7 +905,7 @@ async function playOnlineMobile(browser, base) {
       await button('Options').tap();
       const optionsMenu = page.getByRole('menu', { name: 'Game options' });
       await optionsMenu.waitFor();
-      await page.waitForTimeout(220);
+      await waitForSettledAnimations(page, '.live-options-popover');
       const menuBox = await optionsMenu.boundingBox();
       const optBtnBox = await button('Options').boundingBox();
       assert.ok(menuBox && optBtnBox, 'options popover and trigger bounds present');
@@ -933,17 +949,17 @@ async function playOnlineMobile(browser, base) {
       await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
       await page.locator('.ms-players').getByText('Bob').waitFor();
 
-      // Back from Review -> lands cleanly on Play Online / Home without re-entering finished live game
+      // Back from Review -> lands cleanly on Play Online without re-entering finished live game
       await button('Go back').tap();
       await page.waitForFunction(
         () => !document.querySelector('.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop'),
       );
-      if (await page.getByRole('heading', { name: 'Play Online', exact: true }).isVisible()) {
-        await button('Go back').tap();
-        await page.waitForFunction(
-          () => !document.querySelector('.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop'),
-        );
-      }
+      await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+      await button('Go back').tap();
+      await page.waitForFunction(
+        () => !document.querySelector('.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop'),
+      );
+      await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
 
       // Light mode capture of Setup & Live Game at 390x844
       if (viewport.width === 390) {
@@ -1005,12 +1021,15 @@ async function playOnlineMobile(browser, base) {
       // Disconnect -> Home returns to clean signed-out state
       await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
       await button('Disconnect').tap();
+      await page.getByRole('dialog', { name: 'Disconnect Lichess?' }).getByRole('button', { name: 'Disconnect' }).tap();
       await button('Connect Lichess').waitFor();
       await button('Go back').tap();
       await button('Home').tap();
       assert.equal(await page.locator('.mobile-lichess-home').count(), 0);
 
-      assert.deepEqual(errors, [], `mobile play-online (${viewport.width}x${viewport.height}) errors`);
+      guard.assertClean(
+        `mobile play-online (${viewport.width}x${viewport.height}) page, console, and network errors`,
+      );
     } finally {
       await context.close();
     }

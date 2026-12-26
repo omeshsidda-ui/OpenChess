@@ -62,22 +62,28 @@
 }
 .ms-accuracy b {
   padding: 10px 0;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #ffffff;
-  color: #1f1e1c;
+  background: var(--surface);
+  color: var(--ink);
   font-size: 20px;
   font-weight: 900;
   box-shadow: 0 1px 3px #0002;
 }
-:root:not([data-theme='dark']) .ms-accuracy b,
-.light .ms-accuracy b {
-  border: 1px solid var(--line);
+:root[data-theme='dark'] .ms-accuracy b {
+  background: #ffffff;
+  color: #1f1e1c;
+  border-color: transparent;
 }
 .ms-accuracy b:last-child {
-  border-color: transparent;
+  border-color: var(--line);
   background: #31302d;
   color: #ffffff;
+}
+:root[data-theme='dark'] .ms-accuracy b:last-child {
+  background: var(--raised);
+  color: var(--ink);
+  border-color: var(--line);
 }
 .mobile-summary .ms-skills-row {
   display: grid;

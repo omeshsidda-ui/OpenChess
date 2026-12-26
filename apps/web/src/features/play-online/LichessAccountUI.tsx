@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { StatsPerf } from './lichessStats';
 import {
   ChevronRight,
@@ -13,6 +13,7 @@ import type { LichessNowPlayingGame, LichessPerf } from './lichess';
 import { navigateToLichess } from './onlineEntry';
 import type { useLichessAccount } from './useLichessAccount';
 import { Piece } from '@/shared/board/Piece';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import './lichess-online.css';
 
 export type LichessAccountControl = ReturnType<typeof useLichessAccount>;
@@ -123,16 +124,25 @@ export function LichessSettingsPanel({
 }) {
   const [loginFailed, setLoginFailed] = useState(false);
   const [startingLogin, setStartingLogin] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const signedIn = account.status === 'signed_in' && account.profile !== null;
   const authenticating = startingLogin || account.status === 'authenticating';
+
+  useEffect(() => {
+    const reset = () => setStartingLogin(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
 
   function connect() {
     setLoginFailed(false);
     setStartingLogin(true);
     void account
       .login({ navigate: navigateToLichess })
-      .catch(() => setLoginFailed(true))
-      .finally(() => setStartingLogin(false));
+      .catch(() => {
+        setLoginFailed(true);
+        setStartingLogin(false);
+      });
   }
 
   return (
@@ -239,10 +249,7 @@ export function LichessSettingsPanel({
             <button
               type="button"
               className="lichess-disconnect-btn"
-              onClick={() => {
-                onDisconnect?.();
-                void account.logout();
-              }}
+              onClick={() => setConfirmDisconnect(true)}
             >
               <LogOut size={14} aria-hidden="true" />
               <span>Disconnect</span>
@@ -250,6 +257,19 @@ export function LichessSettingsPanel({
           </div>
         </>
       )}
+      <ConfirmActionDialog
+        open={confirmDisconnect && signedIn}
+        title="Disconnect Lichess?"
+        message="Sign out of your Lichess account on this device? Any active online game stream will stop."
+        confirmLabel="Disconnect"
+        danger
+        onConfirm={() => {
+          setConfirmDisconnect(false);
+          onDisconnect?.();
+          void account.logout();
+        }}
+        onCancel={() => setConfirmDisconnect(false)}
+      />
     </section>
   );
 }
@@ -413,16 +433,25 @@ export function MobileLichessSettingsGroup({
 }) {
   const [loginFailed, setLoginFailed] = useState(false);
   const [startingLogin, setStartingLogin] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const signedIn = account.status === 'signed_in' && account.profile !== null;
   const authenticating = startingLogin || account.status === 'authenticating';
+
+  useEffect(() => {
+    const reset = () => setStartingLogin(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
 
   function connect() {
     setLoginFailed(false);
     setStartingLogin(true);
     void account
       .login({ navigate: navigateToLichess })
-      .catch(() => setLoginFailed(true))
-      .finally(() => setStartingLogin(false));
+      .catch(() => {
+        setLoginFailed(true);
+        setStartingLogin(false);
+      });
   }
 
   return (
@@ -535,10 +564,7 @@ export function MobileLichessSettingsGroup({
             <button
               type="button"
               className="pref mobile-lichess-disconnect-row"
-              onClick={() => {
-                onDisconnect?.();
-                void account.logout();
-              }}
+              onClick={() => setConfirmDisconnect(true)}
             >
               <LogOut aria-hidden="true" />
               <span>Disconnect</span>
@@ -546,6 +572,19 @@ export function MobileLichessSettingsGroup({
           </>
         )}
       </div>
+      <ConfirmActionDialog
+        open={confirmDisconnect && signedIn}
+        title="Disconnect Lichess?"
+        message="Sign out of your Lichess account on this device? Any active online game stream will stop."
+        confirmLabel="Disconnect"
+        danger
+        onConfirm={() => {
+          setConfirmDisconnect(false);
+          onDisconnect?.();
+          void account.logout();
+        }}
+        onCancel={() => setConfirmDisconnect(false)}
+      />
     </>
   );
 }

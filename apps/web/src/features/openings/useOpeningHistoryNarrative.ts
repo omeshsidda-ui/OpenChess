@@ -3,8 +3,7 @@ import { type MoveNode } from '@openchess/core';
 import { decisionBeforeMate } from '@openchess/review-engine';
 import type { ImportedGame } from '@/shared/data';
 import { historyQuery, openingHistory } from './openingHistory';
-
-const openingBook = import('./openings').catch(() => null);
+import type { OpeningBookModule } from './openings';
 
 export function useOpeningHistoryNarrative({
   game,
@@ -13,6 +12,7 @@ export function useOpeningHistoryNarrative({
   audience,
   username,
   finished,
+  enabled = true,
 }: {
   game: { id: string; pgn: string; source?: ImportedGame['source'] };
   nodes: readonly MoveNode[];
@@ -20,13 +20,31 @@ export function useOpeningHistoryNarrative({
   audience?: 'White' | 'Black';
   username?: string;
   finished: boolean;
+  enabled?: boolean;
 }) {
-  const [openingLookup, setOpeningLookup] =
-    useState<Awaited<typeof openingBook>>(null);
+  const [openingLookup, setOpeningLookup] = useState<OpeningBookModule | null>(
+    null,
+  );
+  const [openingReady, setOpeningReady] = useState(false);
 
   useEffect(() => {
-    void openingBook.then(setOpeningLookup);
-  }, []);
+    if (!enabled || openingLookup) return;
+    let active = true;
+    void import('./openings')
+      .then((mod) => mod.loadOpeningBook())
+      .then((loaded) => {
+        if (!active) return;
+        setOpeningLookup(loaded);
+        setOpeningReady(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setOpeningReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [enabled, openingLookup]);
 
   const book = useMemo(
     () =>
@@ -86,5 +104,5 @@ export function useOpeningHistoryNarrative({
         ? past.text
         : undefined);
 
-  return { openingLookup, book, historyText };
+  return { openingLookup, openingReady, book, historyText };
 }

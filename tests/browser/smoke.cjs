@@ -1,9 +1,13 @@
 // Run with: node tests/browser/smoke.cjs
 // Optionally set PLAYWRIGHT_CORE to a playwright-core module path and CHROMIUM to the browser executable.
 // Start the web dev server separately; BASE_URL defaults to http://localhost:3000.
-const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {
+  attachPageErrorGuard,
+  contextOptions,
+  launchBrowser,
+} = require('./page-errors.cjs');
 const { desktopSkills, credits } = require('./skills.cjs');
 const drawingRetry = require('./drawing-retry.cjs');
 const { checkCoachingLines } = require('./coaching-lines.cjs');
@@ -11,19 +15,15 @@ const base = process.env.BASE_URL || 'http://localhost:3000';
 const pgn =
   '[Event "Browser smoke"]\n[White "Smoke White"]\n[Black "Smoke Black"]\n[WhiteElo "1400"]\n[BlackElo "1460"]\n[Result "0-1"]\n\n1. a3 a6 2. h3 h6 3. Nf3 Nf6 4. d4 d5 5. c4 e6 6. Nc3 Be7 7. Bf4 O-O 8. e3 c5 9. cxd5 exd5 10. dxc5 Bxc5 11. b4 Be7 12. e4 dxe4 0-1';
 (async () => {
-  const browser = await chromium.launch({
-    executablePath:
-      process.env.CHROMIUM ||
-      (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
-    args: ['--no-sandbox'],
-  });
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-    permissions: ['clipboard-read', 'clipboard-write'],
-  });
+  const browser = await launchBrowser();
+  const context = await browser.newContext(
+    contextOptions(browser, {
+      viewport: { width: 1440, height: 900 },
+      permissions: ['clipboard-read', 'clipboard-write'],
+    }),
+  );
   const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  const guard = attachPageErrorGuard(page, { base });
   const button = (name) => page.getByRole('button', { name, exact: true });
   const board = page.locator('.chessboard');
   const start = () => button('Start review').click();
@@ -237,6 +237,11 @@ const pgn =
     await page.goto(share);
     await page.locator('.player').getByText('Smoke White', { exact: true }).waitFor();
     assert.match(await current(), /a3/);
+    await page.goto(`${base.replace(/\/?$/, '/')}#g=bad!`);
+    await page
+      .getByText('This game link could not be opened.')
+      .first()
+      .waitFor();
     await page.goto(base);
     await button('Import Game').click();
     await page
@@ -296,13 +301,13 @@ const pgn =
     await button('Import Game').click();
     await page.getByPlaceholder(/\[White/).fill('7k/P7/8/8/8/8/8/7K w - - 0 1');
     await button('Open game').click();
-    await page.getByRole('button', { name: /^a7 white p/ }).click();
+    await page.getByRole('button', { name: /^a7 white pawn/ }).click();
     await page.getByRole('button', { name: 'a8', exact: true }).click();
     await page
       .getByRole('dialog', { name: 'Choose promotion piece' })
       .waitFor();
     await button('Promote to knight').click();
-    await page.getByRole('button', { name: 'a8 white n' }).waitFor();
+    await page.getByRole('button', { name: 'a8 white knight' }).waitFor();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     await page.locator('.theme-btn').click();
     assert.equal(
@@ -353,7 +358,7 @@ const pgn =
     await button('Review & Coach').click();
     assert.equal(await strength.inputValue(), 'quick');
     await strength.selectOption('quick');
-    assert.deepEqual(errors, [], 'uncaught page errors');
+    guard.assertClean('desktop smoke page, console, and network errors');
     console.log(
       'PASS: demo navigation/retry, keyboard, PGN/FEN, promotion, opening, cancellation/restart, local analysis, saved review, share, theme, mobile width',
     );
@@ -366,7 +371,7 @@ const pgn =
       })
       .catch(() => {});
     console.error(error);
-    console.error('Page errors:', errors);
+    console.error('Page errors:', guard.errors);
     process.exitCode = 1;
   } finally {
     await browser.close();

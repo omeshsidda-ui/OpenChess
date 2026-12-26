@@ -4,6 +4,7 @@ import { Chess } from 'chess.js';
 
 const preference = 'openchess-board-sounds';
 const clips = ['move', 'capture', 'slide', 'start', 'check', 'promote', 'game-end'] as const;
+const unlockGestures = ['pointerup', 'click', 'keydown'] as const;
 type Clip = (typeof clips)[number];
 
 // chess.js supplies canonical SAN for both imported and played moves.
@@ -31,12 +32,44 @@ export function useBoardSounds() {
   const buffers = useRef(new Map<Clip, Promise<AudioBuffer | undefined>>());
   const source = useRef<AudioBufferSourceNode>(null);
   const latest = useRef(0);
+  const unlockAttached = useRef(false);
+  const stateListener = useRef<(() => void) | null>(null);
+  const activateRef = useRef<(event?: Event) => void>(() => {});
 
   const stop = useCallback(() => {
     latest.current++;
     source.current?.stop();
     source.current = null;
   }, []);
+
+  const detachUnlock = useCallback(() => {
+    if (!unlockAttached.current) return;
+    unlockAttached.current = false;
+    for (const event of unlockGestures) {
+      window.removeEventListener(event, activateRef.current, true);
+    }
+  }, []);
+
+  const attachUnlock = useCallback(() => {
+    if (unlockAttached.current || !allowed.current) return;
+    unlockAttached.current = true;
+    for (const event of unlockGestures) {
+      window.addEventListener(event, activateRef.current, true);
+    }
+  }, []);
+
+  const syncUnlockListeners = useCallback(() => {
+    const context = audio.current;
+    if (
+      allowed.current &&
+      context?.state === 'running' &&
+      buffers.current.size === clips.length
+    ) {
+      detachUnlock();
+    } else if (allowed.current) {
+      attachUnlock();
+    }
+  }, [attachUnlock, detachUnlock]);
 
   const activate = useCallback((event?: Event) => {
     if (
@@ -45,10 +78,25 @@ export function useBoardSounds() {
       (event?.target instanceof Element && event.target.closest('[data-board-sounds-toggle]'))
     ) return;
     try {
-      const context = (audio.current ??= new AudioContext());
+      let context = audio.current;
+      if (!context) {
+        context = new AudioContext();
+        audio.current = context;
+        const onStateChange = () => {
+          if (!allowed.current) return;
+          if (context && context.state !== 'running') {
+            attachUnlock();
+          } else {
+            syncUnlockListeners();
+          }
+        };
+        stateListener.current = onStateChange;
+        context.addEventListener('statechange', onStateChange);
+      }
       if (context.state !== 'running') {
         const pending = context.resume().catch(() => {}).finally(() => {
           if (resume.current === pending) resume.current = undefined;
+          syncUnlockListeners();
         });
         resume.current = pending;
       }
@@ -61,36 +109,49 @@ export function useBoardSounds() {
           })
           .then((data) => context.decodeAudioData(data))
           .catch(() => {
-            if (buffers.current.get(clip) === buffer) buffers.current.delete(clip);
+            if (buffers.current.get(clip) === buffer) {
+              buffers.current.delete(clip);
+              if (allowed.current) attachUnlock();
+            }
             return undefined;
           });
         buffers.current.set(clip, buffer);
       }
+      syncUnlockListeners();
     } catch {
       // Board actions still work if audio is unavailable.
     }
-  }, []);
+  }, [attachUnlock, syncUnlockListeners]);
+
+  activateRef.current = activate;
 
   useEffect(() => {
-    if (!enabled) return;
-    const gestures = ['pointerup', 'click', 'keydown'] as const;
-    for (const event of gestures) window.addEventListener(event, activate, true);
+    if (!enabled) {
+      detachUnlock();
+      return;
+    }
+    syncUnlockListeners();
     window.addEventListener('pagehide', stop);
     document.addEventListener('visibilitychange', stop);
     return () => {
-      for (const event of gestures) window.removeEventListener(event, activate, true);
+      detachUnlock();
       window.removeEventListener('pagehide', stop);
       document.removeEventListener('visibilitychange', stop);
     };
-  }, [enabled, activate, stop]);
+  }, [enabled, detachUnlock, syncUnlockListeners, stop]);
 
   useEffect(() => () => {
+    detachUnlock();
     stop();
+    if (audio.current && stateListener.current) {
+      audio.current.removeEventListener('statechange', stateListener.current);
+      stateListener.current = null;
+    }
     void audio.current?.close().catch(() => {});
     audio.current = null;
     resume.current = undefined;
     buffers.current.clear();
-  }, [stop]);
+  }, [detachUnlock, stop]);
 
   const play = useCallback((clip: Clip) => {
     if (!allowed.current || document.hidden) return;

@@ -1,6 +1,6 @@
 button.oc-spotlight,
 .oc-spotlight {
-  background: #163827 url('../assets/review-scene.svg') 63% center / cover no-repeat;
+  background: var(--mg-spotlight-bg, #163827) url('../assets/review-scene.svg') 63% center / cover no-repeat;
   width: 100%;
   min-height: 130px;
   aspect-ratio: 2.17;
@@ -25,7 +25,7 @@ button.oc-spotlight,
   z-index: -1;
   content: '';
   border-radius: inherit;
-  background: linear-gradient(90deg, #071b14a3, transparent 67%);
+  background: linear-gradient(90deg, var(--mg-spotlight-scrim, #071b14a3), transparent 67%);
 }
 .oc-spotlight strong {
   font-size: 23px;
@@ -1076,7 +1076,7 @@ button.play-mode {
   flex-wrap: wrap;
 }
 
-.guided:not(.mobile-puzzles) :is(.guided-header, .guided-scrubber) svg,
+.guided :is(.guided-header, .guided-scrubber) svg,
 .library .library-header svg,
 .mobile-summary .ms-header svg,
 .mobile-sheet .mobile-sheet-close svg,

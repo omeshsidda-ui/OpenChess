@@ -155,7 +155,7 @@ export default function MobilePassAndPlay({
             height={38}
             alt="OpenChess"
           />
-          <span className="sr-only">Pass &amp; Play</span>
+          <h1 className="sr-only">Pass &amp; Play</h1>
         </div>
         <div className="pass-live-header-tools">
           {isGameOver && game.entry ? (
@@ -210,15 +210,7 @@ export default function MobilePassAndPlay({
       <div className="pass-slot-bottom">
         <PassPlayer game={game} side={bottom} captures={capturesFor(bottom)} />
         <div className="pass-strip-slot">
-          {isGameOver && game.outcome ? (
-            <div className="pass-outcome-strip" role="status">
-              <strong>{game.outcome.message}</strong>
-              <span>
-                by {game.outcome.termination} · {game.outcome.result}
-              </span>
-              {game.saveError && <small>Could not save to history.</small>}
-            </div>
-          ) : game.moves.length > 0 ? (
+          {game.moves.length > 0 ? (
             <div className="guided-scrubber pass-live-scrubber">
               <div className="guided-strip" ref={stripRef} aria-label="Moves">
                 {game.moves.map((m, idx) => {
@@ -254,6 +246,21 @@ export default function MobilePassAndPlay({
                   Live
                 </button>
               )}
+              {isGameOver && game.outcome && (
+                <span className="sr-only" role="status">
+                  {game.outcome.message} by {game.outcome.termination} ·{' '}
+                  {game.outcome.result}
+                  {game.saveError ? ' Could not save to history.' : ''}
+                </span>
+              )}
+            </div>
+          ) : isGameOver && game.outcome ? (
+            <div className="pass-outcome-strip" role="status">
+              <strong>{game.outcome.message}</strong>
+              <span>
+                by {game.outcome.termination} · {game.outcome.result}
+              </span>
+              {game.saveError && <small>Could not save to history.</small>}
             </div>
           ) : null}
         </div>

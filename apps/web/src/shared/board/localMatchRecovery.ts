@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { db, type ImportedGame } from '@/shared/data';
+import { randomId } from '@/shared/lib/randomId';
 import {
   readStorageItem,
   removeStorageItem,
@@ -22,7 +23,7 @@ export function createMatchRecovery<T>(
   enabled: boolean | undefined,
 ) {
   const key = `openchess-${mode}-match-v1`;
-  const owner = enabled ? crypto.randomUUID() : '';
+  const owner = enabled ? randomId() : '';
   let lastWrite = enabled ? readStorageItem(key) : null;
 
   return {

@@ -54,24 +54,38 @@ export function prefetchMobileScreen(
 
 let idleScheduled = false;
 
-/** Warm lightweight mobile UI route chunks after initial Home paint settles. */
+interface NetworkInformationLike {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+function shouldSkipIdlePrefetch(): boolean {
+  if (typeof navigator === 'undefined') return true;
+  const connection = (
+    navigator as Navigator & { connection?: NetworkInformationLike }
+  ).connection;
+  if (!connection) return false;
+  if (connection.saveData) return true;
+  return (
+    connection.effectiveType === '2g' ||
+    connection.effectiveType === 'slow-2g'
+  );
+}
+
+/** Warm lightweight mobile root tab chunks after initial Home paint settles. */
 export function scheduleIdleMobilePrefetch(): () => void {
-  if (idleScheduled || typeof window === 'undefined') return () => {};
+  if (
+    idleScheduled ||
+    typeof window === 'undefined' ||
+    shouldSkipIdlePrefetch()
+  ) {
+    return () => {};
+  }
   idleScheduled = true;
-  const targets = [
-    'play-online',
-    'play-bots',
-    'pass-and-play',
-    'summary',
-    'guided',
-    'stats',
-    'openings',
-    'sheet',
-    'import',
-    'puzzles',
-  ] as const;
+  const targets = ['games', 'review', 'history', 'more'] as const;
 
   let cancelled = false;
+  let completed = false;
   let timerId: number | undefined;
   let idleId: number | undefined;
 
@@ -79,8 +93,16 @@ export function scheduleIdleMobilePrefetch(): () => void {
     if (cancelled) return;
     let index = 0;
     const step = () => {
-      if (cancelled || index >= targets.length) return;
+      if (cancelled) return;
+      if (index >= targets.length) {
+        completed = true;
+        return;
+      }
       void prefetchMobileScreen(targets[index++]);
+      if (index >= targets.length) {
+        completed = true;
+        return;
+      }
       timerId = window.setTimeout(step, 180);
     };
     step();
@@ -91,13 +113,16 @@ export function scheduleIdleMobilePrefetch(): () => void {
     cancelIdleCallback?: (id: number) => void;
   };
   if (typeof win.requestIdleCallback === 'function') {
-    idleId = win.requestIdleCallback(run, { timeout: 2200 });
+    idleId = win.requestIdleCallback(run, { timeout: 3000 });
   } else {
-    timerId = win.setTimeout(run, 900);
+    timerId = win.setTimeout(run, 2500);
   }
 
   return () => {
     cancelled = true;
+    if (!completed) {
+      idleScheduled = false;
+    }
     if (idleId !== undefined && typeof win.cancelIdleCallback === 'function') {
       win.cancelIdleCallback(idleId);
     }
@@ -105,4 +130,9 @@ export function scheduleIdleMobilePrefetch(): () => void {
       win.clearTimeout(timerId);
     }
   };
+}
+
+export function resetMobilePrefetchForTests(): void {
+  idleScheduled = false;
+  prefetched.clear();
 }

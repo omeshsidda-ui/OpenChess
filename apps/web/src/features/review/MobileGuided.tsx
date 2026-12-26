@@ -18,6 +18,7 @@ import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
+import { useReviewPreferences } from './reviewPreferences';
 import './mobile-guided.css';
 
 type Props = ReviewWorkspaceProps & {
@@ -31,6 +32,8 @@ type Props = ReviewWorkspaceProps & {
 };
 
 export function MobileGuided(p: Props) {
+  const { prefs: reviewPrefs } = useReviewPreferences();
+  const hideEvalBar = reviewPrefs.evalBarLocation === 'off';
   const bubble = React.useRef<HTMLDivElement>(null);
   const moveStrip = React.useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -99,25 +102,54 @@ export function MobileGuided(p: Props) {
     setSelected(null);
     setPromotion(null);
   }, [p.currentId, p.coachingReplay?.explore !== undefined]);
-  React.useLayoutEffect(() => {
+  const parentFenForAlt = node.parentId ? p.nodes[node.parentId]?.fen : undefined;
+  const alternativeSan = useMemo(() => {
+    if (
+      !review?.bestMove ||
+      review.label === 'book' ||
+      (review.loss ?? 0) < 5 ||
+      !parentFenForAlt
+    ) {
+      return null;
+    }
+    try {
+      const probe = new Chess(parentFenForAlt);
+      const alt = probe.move({
+        from: review.bestMove.slice(0, 2),
+        to: review.bestMove.slice(2, 4),
+        promotion: review.bestMove[4] || undefined,
+      });
+      if (!alt || alt.san === node.san) return null;
+      return alt.san;
+    } catch {
+      return null;
+    }
+  }, [review, parentFenForAlt, node.san]);
+
+  const centerStrip = React.useCallback(() => {
     const strip = moveStrip.current;
     const button = strip?.querySelector<HTMLElement>('.active');
     if (!strip || !button) return;
-    const center = () => {
-      const reduceMotion =
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        document.documentElement.dataset.motion === 'off';
-      strip.scrollTo({
-        left: button.offsetLeft - (strip.clientWidth - button.clientWidth) / 2,
-        behavior: reduceMotion ? 'instant' : 'smooth',
-      });
-    };
-    center();
-    const observer = new ResizeObserver(center);
+    const reduceMotion =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.dataset.motion === 'off';
+    strip.scrollTo({
+      left: button.offsetLeft - (strip.clientWidth - button.clientWidth) / 2,
+      behavior: reduceMotion ? 'instant' : 'smooth',
+    });
+  }, []);
+
+  useEffect(() => {
+    const strip = moveStrip.current;
+    if (!strip || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(centerStrip);
     observer.observe(strip);
-    observer.observe(button);
     return () => observer.disconnect();
-  }, [p.currentId, p.isRetrying, p.coachingReplay]);
+  }, [centerStrip, temporary]);
+
+  React.useLayoutEffect(() => {
+    centerStrip();
+  }, [centerStrip, p.currentId, p.isRetrying, p.coachingReplay]);
   const previous = node.parentId;
   const next = node.children[0];
   useEffect(() => {
@@ -171,28 +203,33 @@ export function MobileGuided(p: Props) {
     }
   };
   return (
-    <div
+    <main
       className={`guided ${p.theme}`}
       data-verdict={verdict?.key ?? review?.label}
       data-flipped={p.flipped}
     >
       <header className="guided-header">
-        <button aria-label="Back" onClick={p.onBack}>
+        <button type="button" aria-label="Back" onClick={p.onBack}>
           <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
         </button>
-        <strong>Game Review</strong>
-        <button aria-label="Move list" onClick={p.onMoves} disabled={temporary}>
-          <List />
+        <h1>Game Review</h1>
+        <button type="button" aria-label="Move list" onClick={p.onMoves} disabled={temporary}>
+          <List aria-hidden="true" />
         </button>
         <button
           type="button"
           aria-label="More options"
           onClick={p.onMore}
         >
-          <Settings />
+          <Settings aria-hidden="true" />
         </button>
       </header>
-      <div className="guided-eval" aria-label="Position evaluation">
+      <div
+        className="guided-eval"
+        aria-label={hideEvalBar ? undefined : 'Position evaluation'}
+        aria-hidden={hideEvalBar || undefined}
+        style={hideEvalBar ? { visibility: 'hidden' } : undefined}
+      >
         {p.coachingReplay?.best?.score ? (
           <strong className="line-score">{p.coachingReplay.best.score}</strong>
         ) : (
@@ -301,34 +338,12 @@ export function MobileGuided(p: Props) {
                     ) : lesson ? (
                       <>
                         <CoachText text={lesson} visuals={p.visuals} />
-                        {(() => {
-                          if (
-                            !review?.bestMove ||
-                            review.label === 'book' ||
-                            (review.loss ?? 0) < 5 ||
-                            !node.parentId
-                          )
-                            return null;
-                          const parentFen = p.nodes[node.parentId]?.fen;
-                          if (!parentFen) return null;
-                          try {
-                            const probe = new Chess(parentFen);
-                            const alt = probe.move({
-                              from: review.bestMove.slice(0, 2),
-                              to: review.bestMove.slice(2, 4),
-                              promotion: review.bestMove[4] || undefined,
-                            });
-                            if (!alt || alt.san === node.san) return null;
-                            return (
-                              <>
-                                {' '}
-                                Try <strong>{alt.san}</strong> instead.
-                              </>
-                            );
-                          } catch {
-                            return null;
-                          }
-                        })()}
+                        {alternativeSan && (
+                          <>
+                            {' '}
+                            Try <strong>{alternativeSan}</strong> instead.
+                          </>
+                        )}
                       </>
                     ) : (
                       'Step through your game to discover the moments that mattered.'
@@ -507,6 +522,6 @@ export function MobileGuided(p: Props) {
         }}
         onCancel={() => setPromotion(null)}
       />
-    </div>
+    </main>
   );
 }

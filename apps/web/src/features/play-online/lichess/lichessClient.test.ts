@@ -503,4 +503,62 @@ describe('lichessClient', () => {
       '/api/board/game/g99/claim-victory',
     ]);
   });
+
+  it('retries HTTP 429 on reconnecting game streams after waiting retryAfterMs instead of aborting live games', async () => {
+    vi.useFakeTimers();
+    try {
+      let attempt = 0;
+      const disconnects: number[] = [];
+      const events: unknown[] = [];
+      const abort = new AbortController();
+
+      const fetchMock = vi.fn(async () => {
+        attempt += 1;
+        if (attempt === 1) {
+          return new Response('Rate limited', {
+            status: 429,
+            headers: { 'Retry-After': '1' },
+          });
+        }
+        return new Response(
+          JSON.stringify({ type: 'gameState', moves: 'e2e4', status: 'started' }) + '\n',
+          { status: 200 },
+        );
+      });
+
+      const promise = streamGame(
+        'lip_tok',
+        'g429',
+        {
+          onEvent: (ev) => {
+            events.push(ev);
+            abort.abort();
+          },
+          onDisconnect: (_err, retryInMs) => {
+            disconnects.push(retryInMs);
+          },
+        },
+        {
+          fetchFn: fetchMock as unknown as typeof fetch,
+          signal: abort.signal,
+          baseBackoffMs: 10,
+          maxBackoffMs: 50,
+        },
+      );
+
+      const rejection = expect(promise).rejects.toMatchObject({
+        name: 'AbortError',
+      });
+      await vi.waitFor(() => expect(disconnects.length).toBe(1));
+      expect(disconnects[0]).toBeGreaterThanOrEqual(1_000);
+      clearOriginRateLimit(LICHESS_ORIGIN);
+      await vi.advanceTimersByTimeAsync(disconnects[0] + 10);
+
+      await rejection;
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(events).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -301,15 +301,18 @@ export function MobileSheet(p: MobileSheetProps) {
                 <ChevronsUpDown size={15} aria-hidden="true" />
               </span>
             </label>
-            <label className="review-settings-row">
+            <div className="review-settings-row">
               <span className="review-settings-label">Chess Engine</span>
               <span className="review-settings-select-wrap">
-                <select aria-label="Chess Engine" value="stockfish-19-lite" onChange={() => {}}>
+                <select
+                  aria-label="Chess Engine"
+                  value="stockfish-19-lite"
+                  disabled
+                >
                   <option value="stockfish-19-lite">Stockfish</option>
                 </select>
-                <ChevronsUpDown size={15} aria-hidden="true" />
               </span>
-            </label>
+            </div>
             <label className="review-settings-row">
               <span className="review-settings-label">Strength</span>
               <span className="review-settings-select-wrap">

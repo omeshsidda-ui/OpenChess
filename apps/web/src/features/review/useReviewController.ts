@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
-import { createEngine } from '@openchess/engine-uci';
+import { createEngine, type LineScore, type PositionEval } from '@openchess/engine-uci';
 import {
   decisionBeforeMate,
   gameRecap,
@@ -21,6 +21,7 @@ import {
   type SharedLine,
 } from '@/shared/data';
 import { demoEvaluations, demoPgn, demoTree } from '@/shared/lib/demo';
+import { randomId } from '@/shared/lib/randomId';
 import { readReviewStrength, reviewBudgets } from '@/shared/lib/reviewStrength';
 import {
   readStorageItem,
@@ -59,10 +60,81 @@ type ReviewSnapshot = {
 };
 type ReviewPosition = { session: string; move: string };
 
+function safeHistoryReplace(state: unknown, url?: string) {
+  try {
+    if (url !== undefined) history.replaceState(state, '', url);
+    else history.replaceState(state, '');
+  } catch {
+    /* Ignore WebKit history.replaceState quota or SecurityError. */
+  }
+}
+
 function writeReviewPosition(position: ReviewPosition) {
   const previous: ReviewPosition | undefined = history.state?.openChessReview;
   if (previous?.session === position.session && previous.move === position.move) return;
-  history.replaceState({ ...history.state, openChessReview: position }, '');
+  safeHistoryReplace({ ...history.state, openChessReview: position });
+}
+
+function isFiniteOrNull(value: unknown): value is number | null {
+  return value === null || (typeof value === 'number' && Number.isFinite(value));
+}
+
+function isValidLineScore(value: unknown): value is LineScore {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const entry = value as Record<string, unknown>;
+  return (
+    isFiniteOrNull(entry.cp) &&
+    isFiniteOrNull(entry.mate) &&
+    Array.isArray(entry.pv) &&
+    entry.pv.every((step) => typeof step === 'string') &&
+    typeof entry.depth === 'number' &&
+    Number.isFinite(entry.depth)
+  );
+}
+
+function sanitizeCachedEvaluations(payload: unknown): Evaluations | null {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return null;
+  }
+  const result: Evaluations = {};
+  let count = 0;
+  for (const [nodeId, raw] of Object.entries(payload)) {
+    if (!isValidLineScore(raw)) continue;
+    const rawEval = raw as PositionEval;
+    const entry: PositionEval = {
+      cp: rawEval.cp,
+      mate: rawEval.mate,
+      pv: [...rawEval.pv],
+      depth: rawEval.depth,
+    };
+    if (
+      rawEval.backend === 'stockfish' ||
+      rawEval.backend === 'wasm' ||
+      rawEval.backend === 'typescript'
+    ) {
+      entry.backend = rawEval.backend;
+    }
+    if (isValidLineScore(rawEval.comparison)) {
+      entry.comparison = {
+        cp: rawEval.comparison.cp,
+        mate: rawEval.comparison.mate,
+        pv: [...rawEval.comparison.pv],
+        depth: rawEval.comparison.depth,
+      };
+    }
+    if (
+      rawEval.candidates &&
+      typeof rawEval.candidates === 'object' &&
+      !Array.isArray(rawEval.candidates) &&
+      isValidLineScore(rawEval.candidates.best) &&
+      isValidLineScore(rawEval.candidates.played)
+    ) {
+      entry.candidates = rawEval.candidates;
+    }
+    result[nodeId] = entry;
+    count += 1;
+  }
+  return count > 0 ? result : null;
 }
 
 type Retry = {
@@ -164,13 +236,20 @@ export function useReviewController({
   const finished =
     analysis.status === 'complete' ||
     (game.id === demoId && analysis.status === 'idle');
-  const { openingLookup, book, historyText } = useOpeningHistoryNarrative({
+  const activeScreen = flow.mobile ? flow.route.screen : desktop.screen;
+  const openingEnabled =
+    activeScreen === 'summary' ||
+    activeScreen === 'guided' ||
+    analysis.status !== 'idle' ||
+    game.id !== demoId;
+  const { openingReady, book, historyText } = useOpeningHistoryNarrative({
     game,
     nodes,
     saved,
     audience,
     username,
     finished,
+    enabled: openingEnabled,
   });
   const report = useMemo(
     () =>
@@ -184,7 +263,7 @@ export function useReviewController({
   );
   const presented = useMemo(
     () =>
-      finished && openingLookup
+      finished && openingReady
         ? narrate(nodes, report, tree.tags, {
             audience,
             opening: book.last ? { ...book, history: historyText } : undefined,
@@ -192,7 +271,7 @@ export function useReviewController({
         : report,
     [
       finished,
-      openingLookup,
+      openingReady,
       nodes,
       report,
       tree.tags,
@@ -203,10 +282,10 @@ export function useReviewController({
   );
   const recap = useMemo(
     () =>
-      finished && openingLookup
+      finished && openingReady
         ? gameRecap(nodes, report, tree.tags, analysis.evaluations)
         : undefined,
-    [finished, openingLookup, nodes, report, tree.tags, analysis.evaluations],
+    [finished, openingReady, nodes, report, tree.tags, analysis.evaluations],
   );
 
   const root = tree.nodes[tree.rootId];
@@ -215,13 +294,47 @@ export function useReviewController({
     nodes: recordedNodes,
     report,
     book: book.ids,
-    finished: finished && !!openingLookup,
+    finished: finished && openingReady,
     side: audience === 'White' ? 'w' : audience === 'Black' ? 'b' : undefined,
     activeId: !retry && !lineReplay && isGuided ? current.id : undefined,
     paused: flow.mobile ? !!flow.route.overlay : isImportOpen,
   });
   const activeGame = useRef({ id: game.id });
   const shareVersion = useRef(0);
+  const pendingReviewPosition = useRef<ReviewPosition | null>(null);
+  const positionWriteTimer = useRef<number | null>(null);
+  const lastWrittenSession = useRef<string>(reviewSession);
+  const lastWrittenMove = useRef<string>('');
+  const recentWriteTimes = useRef<number[]>([]);
+
+  function cancelPendingReviewPosition() {
+    if (positionWriteTimer.current !== null) {
+      window.clearTimeout(positionWriteTimer.current);
+      positionWriteTimer.current = null;
+    }
+    pendingReviewPosition.current = null;
+  }
+
+  function flushReviewPosition(immediate?: ReviewPosition) {
+    const target = immediate ?? pendingReviewPosition.current;
+    cancelPendingReviewPosition();
+    if (target) {
+      const now = Date.now();
+      recentWriteTimes.current = recentWriteTimes.current.filter(
+        (t) => now - t < 30_000,
+      );
+      recentWriteTimes.current.push(now);
+      lastWrittenSession.current = target.session;
+      lastWrittenMove.current = target.move;
+      writeReviewPosition(target);
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      flushReviewPosition();
+    };
+  }, []);
 
   useLayoutEffect(() => {
     reviewSnapshots.current.set(reviewSession, {
@@ -240,10 +353,43 @@ export function useReviewController({
     // Retry and exploration can show a different position from the review.
     const move = retry ? retryOrigin.current : current.id;
     if (!move || !recordedNodes.some((node) => node.id === move)) return;
-    writeReviewPosition({ session: reviewSession, move });
+    const nextPosition = { session: reviewSession, move };
+    const storedPosition: ReviewPosition | undefined =
+      history.state?.openChessReview;
+    if (
+      storedPosition?.session === reviewSession &&
+      storedPosition.move === move
+    ) {
+      lastWrittenSession.current = reviewSession;
+      lastWrittenMove.current = move;
+      return;
+    }
+    const now = Date.now();
+    recentWriteTimes.current = recentWriteTimes.current.filter(
+      (t) => now - t < 30_000,
+    );
+    // Keep normal stepping immediate for Back/Forward; coalesce bursts well under
+    // Safari WebKit's 100 history.replaceState calls per 30s quota.
+    if (
+      lastWrittenSession.current !== reviewSession ||
+      recentWriteTimes.current.length < 60
+    ) {
+      flushReviewPosition(nextPosition);
+      return;
+    }
+    pendingReviewPosition.current = nextPosition;
+    if (positionWriteTimer.current === null) {
+      positionWriteTimer.current = window.setTimeout(() => {
+        positionWriteTimer.current = null;
+        const queued = pendingReviewPosition.current;
+        pendingReviewPosition.current = null;
+        if (queued) flushReviewPosition(queued);
+      }, 350);
+    }
   });
 
   const restoreReview = useEffectEvent((event: PopStateEvent) => {
+    cancelPendingReviewPosition();
     const selected = moveFromSheet.current;
     moveFromSheet.current = undefined;
     const route = flow.mobile ? event.state?.openChessScreen : event.state?.openChessDesktop;
@@ -294,12 +440,12 @@ export function useReviewController({
   }, [isGuided, game.id, current, nodes, retry, lineReplay]);
 
   useEffect(() => {
-    if (analysis.status !== 'complete' || game.id === demoId || !openingLookup)
+    if (analysis.status !== 'complete' || game.id === demoId || !openingReady)
       return;
     void db.games
       .update(game.id, { accuracy: report.accuracy })
       .catch(() => {});
-  }, [analysis.status, game.id, openingLookup, report]);
+  }, [analysis.status, game.id, openingReady, report]);
 
   function open(
     pgn: string,
@@ -334,7 +480,7 @@ export function useReviewController({
     else sounds.stop();
     if (clearHash) shareVersion.current++;
     const id =
-      entry?.id ?? (pgn === demoPgn ? demoId : `local-${crypto.randomUUID()}`);
+      entry?.id ?? (pgn === demoPgn ? demoId : `local-${randomId()}`);
     const activation = { id };
     activeGame.current = activation;
     const session = nextReviewSession();
@@ -409,13 +555,12 @@ export function useReviewController({
     } else if (flow.mobile) {
       if (!clearHash) {
         // Consume the deep link once. Internal Back entries must not reimport it.
-        history.replaceState(
+        safeHistoryReplace(
           history.state,
-          '',
           location.pathname + location.search,
         );
-        flow.visit({ screen: 'summary' });
-        writeReviewPosition(position);
+        flow.visit({ screen: 'summary' }, { skipAnimation: true });
+        flushReviewPosition(position);
       }
       const shouldReplace =
         clearHash &&
@@ -427,17 +572,17 @@ export function useReviewController({
         { screen: clearHash ? 'summary' : 'guided' },
         { replace: shouldReplace, transition: 'push' },
       );
-      writeReviewPosition(position);
+      flushReviewPosition(position);
       if (shared || exploreStart)
         flow.visit({ screen: 'guided', overlay: 'line' });
     } else {
+      flushReviewPosition();
       desktop.visit(mode === 'open' ? 'summary' : 'guided', { newReview: true });
     }
     analysis.reset(id === demoId ? demoEvaluations() : imported);
     if (clearHash && location.hash)
-      history.replaceState(
+      safeHistoryReplace(
         history.state,
-        '',
         location.pathname + location.search,
       );
 
@@ -463,13 +608,11 @@ export function useReviewController({
       void db.reviews
         .get(id)
         .then((review) => {
-          if (
-            activeGame.current === activation &&
-            review &&
-            review.payload &&
-            typeof review.payload === 'object'
-          ) {
-            const cached = review.payload as Evaluations;
+          const cached =
+            activeGame.current === activation && review
+              ? sanitizeCachedEvaluations(review.payload)
+              : null;
+          if (cached) {
             const mateDecision = decisionBeforeMate(line);
             const decision = line.findIndex((node) => node.id === mateDecision);
             if (decision > 0 && !cached[line[decision - 1].id]?.pv?.length)
@@ -495,24 +638,24 @@ export function useReviewController({
     }
   }
 
+  const loadHash = useEffectEvent(() => {
+    const version = ++shareVersion.current;
+    void decodeShare(location.hash)
+      .then((decoded) => {
+        if (decoded && version === shareVersion.current)
+          open(decoded.pgn, undefined, decoded.ply, 'link', decoded.line);
+      })
+      .catch(() => {
+        if (version === shareVersion.current)
+          setNotice('This game link could not be opened.');
+      });
+  });
+
   useEffect(() => {
-    function loadHash() {
-      const version = ++shareVersion.current;
-      void decodeShare(location.hash)
-        .then((decoded) => {
-          if (decoded && version === shareVersion.current)
-            open(decoded.pgn, undefined, decoded.ply, 'link', decoded.line);
-        })
-        .catch(() => {
-          if (version === shareVersion.current)
-            setNotice('This game link could not be opened.');
-        });
-    }
     loadHash();
-    window.addEventListener('hashchange', loadHash);
-    return () => window.removeEventListener('hashchange', loadHash);
-    // The listener opens a fresh game and uses stable state setters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const onHashChange = () => loadHash();
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   function navigate(id: string) {
@@ -550,11 +693,15 @@ export function useReviewController({
   // different move invalidates the entire comparison, including queued results.
   useLayoutEffect(() => {
     const checking = retry?.checking;
+    if (!retry || !checking) return;
+    if (onlineLocked || isOnlineGameActive()) {
+      setRetry((prev) =>
+        prev?.checking ? { ...prev, checking: undefined } : prev,
+      );
+      setNotice('Move checking is paused during an online game.');
+      return;
+    }
     if (
-      !retry ||
-      !checking ||
-      onlineLocked ||
-      isOnlineGameActive() ||
       current.id !== retry.parentId ||
       (flow.mobile && flow.route.overlay !== 'retry')
     )
@@ -862,7 +1009,7 @@ export function useReviewController({
         setNotice('Game link copied.');
       } catch {
         setNotice('Game link is in the address bar.');
-        history.replaceState(history.state, '', url.href);
+        safeHistoryReplace(history.state, url.href);
       }
     } catch {
       setNotice('This game could not be copied as a link.');

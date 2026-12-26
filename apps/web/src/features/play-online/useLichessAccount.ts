@@ -100,6 +100,7 @@ export function createLichessAccountController(
   let disposed = false;
   let initPromise: Promise<void> | null = null;
   let initAbort: AbortController | null = null;
+  let callbackInFlight = false;
   let refreshAbort: AbortController | null = null;
   let syncAbort: AbortController | null = null;
 
@@ -159,10 +160,16 @@ export function createLichessAccountController(
     for (const listener of listeners) listener();
   }
 
-  function abortPending() {
-    initAbort?.abort();
-    initAbort = null;
-    initPromise = null;
+  function abortPending(includeOAuthCallback = true) {
+    if (includeOAuthCallback || !callbackInFlight) {
+      initAbort?.abort();
+      initAbort = null;
+      initPromise = null;
+      callbackInFlight = false;
+      if (!disposed && state.status === 'authenticating') {
+        emit({ status: 'signed_out' });
+      }
+    }
     refreshAbort?.abort();
     refreshAbort = null;
     syncAbort?.abort();
@@ -287,6 +294,7 @@ export function createLichessAccountController(
           options.location?.search,
         );
         if (callbackParams.code || callbackParams.error) {
+          callbackInFlight = true;
           emit({ status: 'authenticating', error: null });
           try {
             const session = await handleOAuthCallback({
@@ -332,6 +340,8 @@ export function createLichessAccountController(
               });
             }
             return;
+          } finally {
+            callbackInFlight = false;
           }
         }
 
@@ -360,8 +370,23 @@ export function createLichessAccountController(
     });
   }
 
+  function expireSession(
+    message = 'Lichess session expired. Please sign in again.',
+  ) {
+    abortPending(true);
+    clearStoredLichessSession();
+    emit({
+      status: 'signed_out',
+      token: null,
+      profile: null,
+      nowPlaying: [],
+      syncing: false,
+      error: message,
+    });
+  }
+
   async function logout(): Promise<void> {
-    abortPending();
+    abortPending(true);
     const token = state.token;
     emit({
       status: 'signed_out',
@@ -387,13 +412,13 @@ export function createLichessAccountController(
   }
 
   function cleanup() {
-    abortPending();
+    abortPending(false);
   }
 
   function dispose() {
     if (disposed) return;
     disposed = true;
-    abortPending();
+    abortPending(true);
     listeners.clear();
   }
 
@@ -411,6 +436,7 @@ export function createLichessAccountController(
     initialize,
     login,
     logout,
+    expireSession,
     refresh,
     setAutoSync,
     toggleAutoSync,
@@ -452,6 +478,7 @@ export function useLichessAccount(options: UseLichessAccountOptions = {}) {
     initialize: controller.initialize,
     login: controller.login,
     logout: controller.logout,
+    expireSession: controller.expireSession,
     refresh: controller.refresh,
     setAutoSync: controller.setAutoSync,
     toggleAutoSync: controller.toggleAutoSync,

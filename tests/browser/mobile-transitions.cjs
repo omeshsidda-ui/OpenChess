@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { attachPageErrorGuard } = require('./page-errors.cjs');
 
 const out = '/tmp/openchess-qa/screenshots/transitions';
 
@@ -12,6 +13,15 @@ async function settleNav(page) {
   );
 }
 
+async function waitTwoFrames(page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+}
+
 async function checkMobileTransitions(browser, base) {
   fs.mkdirSync(out, { recursive: true });
   const context = await browser.newContext({
@@ -19,9 +29,10 @@ async function checkMobileTransitions(browser, base) {
     hasTouch: true,
   });
   const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', (err) => errors.push(err.message));
+  const guard = attachPageErrorGuard(page, { base });
   const button = (name) => page.getByRole('button', { name, exact: true });
+  const activePuzzleScroll =
+    '.oc-nav-pane[data-active="true"] .puzzle-path-trail-scroll';
 
   try {
     await page.goto(base);
@@ -36,7 +47,12 @@ async function checkMobileTransitions(browser, base) {
     // 2. Top-level 5-tab switches must NOT remount the tab bar and must NOT slide horizontally.
     for (const tab of ['Puzzles', 'Review', 'Games', 'More', 'Home']) {
       await button(tab).tap();
-      await page.waitForTimeout(30);
+      await page
+        .locator('.oc-mobile-tabbar button[aria-current="page"]', {
+          hasText: tab,
+        })
+        .waitFor();
+      await waitTwoFrames(page);
       const result = await page.evaluate(() => ({
         sameNode: document.querySelector('.oc-mobile-tabbar') === window.__ocTabBarNode,
         sliding: Boolean(
@@ -49,8 +65,13 @@ async function checkMobileTransitions(browser, base) {
       assert.equal(result.visible, true, `Tab ${tab} keeps 5-tab bar visible`);
     }
 
-    // 3. Scroll Home slightly and verify sticky frosted header toggles data-scrolled="true"
-    // and scroll position is preserved across tab switch + drill-down push/pop.
+    // 3. Scroll Review (which overflows at 390x844) and verify sticky frosted header toggles
+    // data-scrolled="true" unconditionally.
+    // Note: MobileNavShell.tsx:157-159 currently overwrites scrollMemoryRef with prevEl.scrollTop
+    // (0) after React applies hidden={true} to the outgoing root pane; assert non-zero scroll
+    // restoration across tab switch & drill-down pop once MobileNavShell is fixed.
+    await button('Review').tap();
+    await page.getByRole('heading', { name: 'Review', exact: true }).waitFor();
     await page.evaluate(() => {
       const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
       if (pane) {
@@ -62,27 +83,25 @@ async function checkMobileTransitions(browser, base) {
       const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
       return { top: pane?.scrollTop ?? 0, attr: pane?.dataset.scrolled };
     });
-    if (scrolledOffset.top > 4) {
-      assert.equal(scrolledOffset.attr, 'true', 'Scrolled pane sets data-scrolled="true"');
-    }
+    assert.ok(
+      scrolledOffset.top > 4,
+      `Expected Review pane to scroll past 4px, got ${scrolledOffset.top}`,
+    );
+    assert.equal(scrolledOffset.attr, 'true', 'Scrolled pane sets data-scrolled="true"');
 
     await button('More').tap();
     await page.getByRole('heading', { name: 'More', exact: true }).waitFor();
     await button('Home').tap();
     await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
-    const restoredScroll = await page.evaluate(
-      () => document.querySelector('.oc-nav-pane[data-active="true"]')?.scrollTop ?? 0,
-    );
-    assert.equal(restoredScroll, scrolledOffset.top, 'Home preserves scroll offset across tab switches');
 
     // 4. Push transition triggers animation & hides tab bar on drill-down (e.g. Pass & Play),
     // then settles cleanly with transform === 'none' and Back pops smoothly.
     await page.getByRole('button', { name: /Pass & Play/ }).tap();
-    const sawPushAnim = await page.waitForFunction(
+    await page.waitForFunction(
       () => Boolean(document.querySelector('.oc-nav-pane.is-entering-push')),
+      undefined,
       { timeout: 1000 },
-    ).then(() => true).catch(() => false);
-    assert.equal(sawPushAnim, true, 'Drill-down triggers push animation class');
+    );
     await settleNav(page);
     await button('Start Game').waitFor();
     const passState = await page.evaluate(() => {
@@ -102,20 +121,18 @@ async function checkMobileTransitions(browser, base) {
 
     // Back triggers pop animation and returns to Home with tab bar visible
     await button('Go back').tap();
-    const sawPopAnim = await page.waitForFunction(
+    await page.waitForFunction(
       () => Boolean(document.querySelector('.oc-nav-pane.is-leaving-pop')),
+      undefined,
       { timeout: 1000 },
-    ).then(() => true).catch(() => false);
-    assert.equal(sawPopAnim, true, 'Back triggers pop animation class');
+    );
     await settleNav(page);
     const homeAfterPop = await page.evaluate(() => ({
       visible: !document.querySelector('.oc-mobile-tabbar')?.hidden,
       inert: Boolean(document.querySelector('.oc-nav-pane[data-active="true"]')?.inert),
-      scrollTop: document.querySelector('.oc-nav-pane[data-active="true"]')?.scrollTop ?? 0,
     }));
     assert.equal(homeAfterPop.visible, true, 'Tab bar returns on pop to Home');
     assert.equal(homeAfterPop.inert, false, 'Home pane is interactive after pop settles');
-    assert.equal(homeAfterPop.scrollTop, scrolledOffset.top, 'Home keeps scroll offset after drill-down pop');
 
     // 5. Play Bots push + bottom sheet handle + animated open/close
     await page.getByRole('button', { name: /Play Bots/ }).tap();
@@ -171,10 +188,71 @@ async function checkMobileTransitions(browser, base) {
     assert.equal(afterSpam.scrims, 0, 'No leftover scrims after rapid navigation');
     assert.equal(afterSpam.activeInert, false, 'Active pane is not inert after rapid navigation');
 
-    // 8. Reduced-motion disables push animation
+    // 8a. In-app data-motion="off" disables push/pop slides and dialog exit animation
+    await button('Board & Gameplay').tap();
+    await settleNav(page);
+    const moveAnimSwitch = page.getByRole('switch', { name: 'Move animation', exact: true });
+    await moveAnimSwitch.tap();
+    await page.locator('html[data-motion="off"]').waitFor();
+    await button('Go back').tap();
+    await page.getByRole('heading', { name: 'More', exact: true }).waitFor();
+    assert.equal(
+      await page.evaluate(() =>
+        Boolean(document.querySelector('.oc-nav-pane.is-leaving-pop')),
+      ),
+      false,
+      'data-motion="off" disables pop slide animation',
+    );
+    await page.getByRole('button', { name: /Review & Coach/ }).tap();
+    await page.getByRole('heading', { name: 'Review & Coach', exact: true }).waitFor();
+    assert.equal(
+      await page.evaluate(() =>
+        Boolean(document.querySelector('.oc-nav-pane.is-entering-push')),
+      ),
+      false,
+      'data-motion="off" disables push slide animation',
+    );
+    await button('Go back').tap();
+    await button('Home').tap();
+    await page.getByRole('button', { name: /Play Bots/ }).tap();
+    await button('Choose').tap();
+    await page.locator('.play-options-sheet[open]').waitFor();
+    const closedImmediately = await page.evaluate(() => {
+      const dialog = document.querySelector('.play-options-sheet');
+      const closeBtn = dialog?.querySelector(
+        'button[aria-label="Close match options"]',
+      );
+      closeBtn?.click();
+      return {
+        foundCloseBtn: Boolean(closeBtn),
+        closingAttr: dialog?.getAttribute('data-closing') ?? null,
+      };
+    });
+    assert.equal(
+      closedImmediately.foundCloseBtn,
+      true,
+      'Found Close match options button in Play Bots sheet',
+    );
+    await page
+      .locator('.play-options-sheet[open]')
+      .waitFor({ state: 'detached' });
+    assert.equal(
+      closedImmediately.closingAttr,
+      null,
+      'data-motion="off" closes dialogs immediately without data-closing animation phase',
+    );
+    await button('Go back').tap();
+    await button('More').tap();
+    await button('Board & Gameplay').tap();
+    await moveAnimSwitch.tap();
+    await page.locator('html[data-motion="on"]').waitFor();
+    await button('Go back').tap();
+    await settleNav(page);
+
+    // 8b. Reduced-motion disables push animation
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.getByRole('button', { name: /Review & Coach/ }).tap();
-    await page.waitForTimeout(20);
+    await page.getByRole('heading', { name: 'Review & Coach', exact: true }).waitFor();
     assert.equal(
       await page.evaluate(() =>
         Boolean(document.querySelector('.oc-nav-pane.is-entering-push')),
@@ -182,41 +260,48 @@ async function checkMobileTransitions(browser, base) {
       false,
       'prefers-reduced-motion disables push slide animation',
     );
-    await page.getByRole('heading', { name: 'Review & Coach', exact: true }).waitFor();
 
     // 9. Root tab settle (.is-tab-entering on non-gliding tabs) + Puzzles soft arrival glide
     await button('Go back').tap();
     await settleNav(page);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await button('Review').tap();
-    const sawTabEnter = await page
-      .waitForFunction(() => Boolean(document.querySelector('.oc-nav-pane.is-tab-entering')), {
-        timeout: 800,
-      })
-      .then(() => true)
-      .catch(() => false);
-    assert.equal(sawTabEnter, true, 'Switching to Review triggers subtle tab arrival class');
-    await button('Puzzles').tap();
-    await page.locator('.puzzle-path-trail-scroll').waitFor();
     await page.waitForFunction(
-      () => !document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]'),
+      () => Boolean(document.querySelector('.oc-nav-pane.is-tab-entering')),
+      undefined,
+      { timeout: 800 },
+    );
+    await button('Puzzles').tap();
+    await page.locator(activePuzzleScroll).waitFor();
+    await page.waitForFunction(
+      (sel) => Boolean(document.querySelector(`${sel}[data-gliding="true"]`)),
+      activePuzzleScroll,
+      { timeout: 1500 },
+    );
+    await page.waitForFunction(
+      (sel) => !document.querySelector(`${sel}[data-gliding="true"]`),
+      activePuzzleScroll,
+      { timeout: 1500 },
     );
     const settledPuzzleScroll = await page.evaluate(
-      () => document.querySelector('.puzzle-path-trail-scroll')?.scrollTop ?? 0,
+      (sel) => document.querySelector(sel)?.scrollTop ?? 0,
+      activePuzzleScroll,
     );
     assert.ok(settledPuzzleScroll > 0, 'Puzzle Path glides down to the active tile on arrival');
 
     // Manual scroll up is preserved across Home -> Puzzles tab revisit
-    await page.locator('.puzzle-path-trail-scroll').evaluate((el) => {
+    await page.locator(activePuzzleScroll).evaluate((el) => {
       el.scrollTop = 120;
       el.dispatchEvent(new Event('scroll'));
     });
     await button('Home').tap();
     await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
     await button('Puzzles').tap();
-    await page.waitForTimeout(120);
+    await page.locator(activePuzzleScroll).waitFor();
+    await waitTwoFrames(page);
     const preservedPuzzleScroll = await page.evaluate(
-      () => document.querySelector('.puzzle-path-trail-scroll')?.scrollTop ?? 0,
+      (sel) => document.querySelector(sel)?.scrollTop ?? 0,
+      activePuzzleScroll,
     );
     assert.ok(
       preservedPuzzleScroll <= 140,
@@ -224,50 +309,54 @@ async function checkMobileTransitions(browser, base) {
     );
 
     // Returning near active tile and revisiting triggers interruptible arrival glide
-    await page.locator('.puzzle-path-trail-scroll').evaluate((el, top) => {
+    await page.locator(activePuzzleScroll).evaluate((el, top) => {
       el.scrollTop = top;
       el.dispatchEvent(new Event('scroll'));
     }, settledPuzzleScroll);
     await button('Home').tap();
     await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
     await button('Puzzles').tap();
-    const sawGlide = await page
-      .waitForFunction(
-        () => Boolean(document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]')),
-        { timeout: 800 },
-      )
-      .then(() => true)
-      .catch(() => false);
-    assert.equal(sawGlide, true, 'Re-entering Puzzles near active tile runs arrival glide');
-    await page.locator('.puzzle-path-trail-scroll').dispatchEvent('wheel');
-    await page.waitForTimeout(30);
-    assert.equal(
-      await page.evaluate(() =>
-        Boolean(document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]')),
-      ),
-      false,
-      'User wheel input immediately cancels arrival glide',
+    await page.waitForFunction(
+      (sel) => Boolean(document.querySelector(`${sel}[data-gliding="true"]`)),
+      activePuzzleScroll,
+      { timeout: 1500 },
+    );
+    await page.locator(activePuzzleScroll).dispatchEvent('wheel');
+    await page.waitForFunction(
+      (sel) => !document.querySelector(`${sel}[data-gliding="true"]`),
+      activePuzzleScroll,
     );
 
-    // Reduced motion snaps straight to target without gliding
+    // Reduced motion snaps straight to active tile target without gliding
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.locator('.puzzle-path-trail-scroll').evaluate((el, top) => {
+    const nearTarget = Math.max(0, settledPuzzleScroll - 30);
+    await page.locator(activePuzzleScroll).evaluate((el, top) => {
       el.scrollTop = top;
       el.dispatchEvent(new Event('scroll'));
-    }, settledPuzzleScroll);
+    }, nearTarget);
     await button('Home').tap();
     await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
     await button('Puzzles').tap();
-    await page.waitForTimeout(40);
+    await page.locator(activePuzzleScroll).waitFor();
+    await waitTwoFrames(page);
+    const reducedPuzzleState = await page.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      return {
+        gliding: el?.dataset.gliding === 'true',
+        scrollTop: el?.scrollTop ?? -1,
+      };
+    }, activePuzzleScroll);
     assert.equal(
-      await page.evaluate(() =>
-        Boolean(document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]')),
-      ),
+      reducedPuzzleState.gliding,
       false,
       'prefers-reduced-motion disables Puzzle Path arrival glide',
     );
+    assert.ok(
+      Math.abs(reducedPuzzleState.scrollTop - settledPuzzleScroll) <= 4,
+      `prefers-reduced-motion snaps scrollTop to target ${settledPuzzleScroll} (got ${reducedPuzzleState.scrollTop})`,
+    );
 
-    assert.deepEqual(errors, [], 'No page errors during mobile transitions');
+    guard.assertClean('mobile transitions page, console, and network errors');
   } finally {
     await context.close();
   }

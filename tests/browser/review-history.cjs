@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { attachPageErrorGuard } = require('./page-errors.cjs');
 
 const pgn = '[White "Review History White"]\n[Black "Review History Black"]\n[Result "*"]\n\n1. d4 d5 2. c4 e6 *';
 
@@ -8,6 +9,7 @@ module.exports = async function checkReviewHistory(browser, base, mobile) {
   });
   try {
     const page = await context.newPage();
+    const guard = attachPageErrorGuard(page, { base });
     const button = (name) => page.getByRole('button', { name, exact: true });
     const board = page.locator(mobile ? '.guided-board' : '.chessboard');
     const move = page.locator(mobile ? '.guided-strip .active' : '.current-move');
@@ -51,6 +53,7 @@ module.exports = async function checkReviewHistory(browser, base, mobile) {
     );
     assert.equal(await move.innerText(), secondMove, 'Forward restores the second game and move');
     assert.deepEqual(await board.boundingBox(), frame, 'Forward keeps the board fixed');
+    guard.assertClean('review-history page, console, and network errors');
   } finally {
     await context.close();
   }
