@@ -994,6 +994,7 @@ async function playOnlineMobile(browser, base) {
         await page.locator('.mobile-online-modal[open]').waitFor({ timeout: 10000 });
         await page.screenshot({ path: `${out}/mobile-play-online-gameover-light.png` });
         await page.getByRole('button', { name: 'Close game result', exact: true }).tap();
+        await page.locator('.mobile-online-modal').waitFor({ state: 'hidden' });
         await page.screenshot({ path: `${out}/mobile-play-online-gameover-bar-light.png` });
         await button('Options').tap();
         await page.getByRole('menuitem', { name: 'New Game', exact: true }).tap();

@@ -1021,4 +1021,69 @@ describe('createLichessGameController', () => {
     secondEventStream.close();
     await Promise.all([pEvents2, pAct]);
   });
+
+  it('ignores replayed gameStart events for an already-finished game', async () => {
+    let eventStreamCalls = 0;
+    let gameStreamCalls = 0;
+    const evStream = makeGameStreamController();
+    const gStream = makeGameStreamController();
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/api/stream/event')) {
+        eventStreamCalls += 1;
+        return evStream.response;
+      }
+      if (url.endsWith('/api/board/game/stream/gDone')) {
+        gameStreamCalls += 1;
+        return gStream.response;
+      }
+      throw new Error(`Unexpected fetch ${url}`);
+    });
+    const controller = createLichessGameController({
+      token: 'tok',
+      username: 'Alice',
+      fetchFn: fetchMock,
+      streamBaseBackoffMs: 1,
+      streamMaxBackoffMs: 2,
+    });
+
+    const pGame = controller.connectToGame('gDone');
+    gStream.push({
+      type: 'gameFull',
+      id: 'gDone',
+      rated: false,
+      variant: { key: 'standard', name: 'Standard' },
+      speed: 'rapid',
+      white: { id: 'alice', name: 'Alice' },
+      black: { id: 'bob', name: 'Bob' },
+      initialFen: 'startpos',
+      state: {
+        type: 'gameState',
+        moves: 'e2e4 e7e5',
+        wtime: 600_000,
+        btime: 600_000,
+        winc: 0,
+        binc: 0,
+        status: 'resign',
+        winner: 'black',
+      },
+    });
+    await vi.waitFor(() => expect(controller.getState().status).toBe('gameover'), { timeout: 1000 });
+
+    // Simulate a reconnected event stream replaying gameStart for gDone.
+    const pEvents = controller.startEventStream();
+    await vi.waitFor(() => expect(eventStreamCalls).toBe(1), { timeout: 1000 });
+    evStream.push({
+      type: 'gameStart',
+      game: { gameId: 'gDone', color: 'white', speed: 'rapid' },
+    });
+    await vi.advanceTimersByTimeAsync(25);
+    expect(gameStreamCalls).toBe(1);
+    expect(controller.getState().status).toBe('gameover');
+
+    controller.dispose();
+    gStream.close();
+    evStream.close();
+    await Promise.all([pGame, pEvents]);
+  });
 });

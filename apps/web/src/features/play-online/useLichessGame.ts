@@ -952,6 +952,12 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
           : event.game.color === 'black'
             ? 'b'
             : null;
+      if (
+        finalizedGameId === gameId ||
+        (state.gameId === gameId && state.status === 'gameover')
+      ) {
+        return;
+      }
       if (state.gameId !== gameId || state.status !== 'playing') {
         void connectToGame(gameId, { colorHint });
       }
