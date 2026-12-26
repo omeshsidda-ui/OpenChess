@@ -184,19 +184,20 @@ async function checkMobileTransitions(browser, base) {
     );
     await page.getByRole('heading', { name: 'Review & Coach', exact: true }).waitFor();
 
-    // 9. Puzzles soft arrival glide (enabled motion), wheel cancellation, manual scroll preservation & reduced-motion snap
+    // 9. Root tab settle (.is-tab-entering on non-gliding tabs) + Puzzles soft arrival glide
     await button('Go back').tap();
     await settleNav(page);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await button('Puzzles').tap();
-    await page.locator('.puzzle-path-trail-scroll').waitFor();
+    await button('Review').tap();
     const sawTabEnter = await page
       .waitForFunction(() => Boolean(document.querySelector('.oc-nav-pane.is-tab-entering')), {
         timeout: 800,
       })
       .then(() => true)
       .catch(() => false);
-    assert.equal(sawTabEnter, true, 'Switching to Puzzles triggers subtle tab arrival class');
+    assert.equal(sawTabEnter, true, 'Switching to Review triggers subtle tab arrival class');
+    await button('Puzzles').tap();
+    await page.locator('.puzzle-path-trail-scroll').waitFor();
     await page.waitForFunction(
       () => !document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]'),
     );

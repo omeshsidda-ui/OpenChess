@@ -102,8 +102,10 @@ export function PuzzlePathView({
   const updateReturnButton = useCallback(() => {
     const scroller = scrollRef.current;
     const active = activeNodeRef.current;
-    if (!scroller || !active || scroller.clientHeight === 0) {
-      setShowReturnBtn(false);
+    if (!scroller || !active || scroller.dataset.gliding === 'true' || scroller.clientHeight === 0) {
+      if (!scroller || !active || scroller.clientHeight === 0) {
+        setShowReturnBtn(false);
+      }
       return;
     }
     savedScrollRef.current = scroller.scrollTop;
@@ -178,7 +180,6 @@ export function PuzzlePathView({
             target,
             PATH_ARRIVAL_DURATION_MS,
             {
-              onFrame: updateReturnButton,
               onComplete: () => {
                 savedScrollRef.current = target;
                 cancelGlideRef.current = null;
@@ -186,6 +187,7 @@ export function PuzzlePathView({
               },
               onCancel: () => {
                 cancelGlideRef.current = null;
+                updateReturnButton();
               },
             },
           );

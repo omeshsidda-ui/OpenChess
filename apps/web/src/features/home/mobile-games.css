@@ -39,9 +39,8 @@
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 140ms ease,
-    transform var(--dur-press) var(--ease-ios-press),
-    opacity 120ms ease;
+    background-color 120ms ease,
+    transform var(--dur-press) var(--ease-ios-press);
 }
 :where(.library) :where(button, a):focus:not(:focus-visible) {
   outline: none;

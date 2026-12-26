@@ -20,8 +20,6 @@
 
 .import-dialog::backdrop {
   background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
 }
 
 .import-shell {

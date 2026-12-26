@@ -590,9 +590,7 @@
     margin-inline: -16px;
     margin-bottom: calc(-1 * max(24px, env(safe-area-inset-bottom)));
     padding: 10px 16px max(12px, env(safe-area-inset-bottom));
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    background: color-mix(in srgb, var(--canvas) 90%, transparent);
+    background: color-mix(in srgb, var(--canvas) 95%, transparent);
     border-top: 1px solid var(--row-divider);
   }
   .pass-setup-mobile .pass-primary {

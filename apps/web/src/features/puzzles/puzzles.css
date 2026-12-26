@@ -253,7 +253,9 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  contain: layout style;
   scrollbar-width: none;
 }
 
@@ -682,6 +684,10 @@
 }
 :root[data-motion='off'] .puzzle-smoke-puff {
   animation: none;
+}
+
+.puzzle-path-trail-scroll[data-gliding='true'] .puzzle-smoke-puff {
+  animation-play-state: paused;
 }
 
 .puzzle-path-list-btn.is-open {

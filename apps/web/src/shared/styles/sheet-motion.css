@@ -60,6 +60,9 @@
 
 /* Bottom sheets (always slide up from bottom on mobile/sheet dialogs) */
 dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open] {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
   animation: oc-sheet-slide-in var(--dur-sheet) var(--ease-ios-sheet) both;
 }
 

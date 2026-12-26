@@ -23,6 +23,7 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   background: var(--screen-background);
+  contain: layout style;
   z-index: 1;
 }
 
@@ -47,18 +48,25 @@
 .oc-nav-pane.is-entering-push {
   z-index: 6;
   box-shadow: var(--ios-push-shadow);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform;
   animation: oc-ios-push-in var(--dur-push) var(--ease-ios-push) both;
 }
 
 .oc-nav-pane.is-leaving-push {
   z-index: 2;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform;
   animation: oc-ios-parallax-out var(--dur-push) var(--ease-ios-push) both;
 }
 
 .oc-nav-pane.is-entering-pop {
   z-index: 2;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform;
   animation: oc-ios-parallax-in var(--dur-pop) var(--ease-ios-push) both;
 }
@@ -66,6 +74,9 @@
 .oc-nav-pane.is-leaving-pop {
   z-index: 6;
   box-shadow: var(--ios-push-shadow);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform;
   animation: oc-ios-pop-out var(--dur-pop) var(--ease-ios-push) both;
 }
@@ -148,14 +159,18 @@
   inset-inline: 0;
   z-index: 4;
   padding: 6px 16px max(13px, env(safe-area-inset-bottom));
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--canvas) 94%, transparent);
   border-top: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-theme='dark'] {
   background: #2a3a24;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-theme='dark']
@@ -164,8 +179,12 @@
   color: rgba(242, 246, 238, 0.72);
 }
 
+/* Disable live backdrop blur while animating horizontally for locked 120 Hz on iOS WebKit */
 .oc-mobile-tabbar.is-entering-pop {
   z-index: 4;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--canvas);
   will-change: transform;
   animation: oc-ios-parallax-in var(--dur-pop) var(--ease-ios-push) both;
 }
@@ -173,6 +192,9 @@
 .oc-mobile-tabbar.is-leaving-push {
   z-index: 4;
   pointer-events: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--canvas);
   will-change: transform;
   animation: oc-ios-parallax-out var(--dur-push) var(--ease-ios-push) both;
 }
@@ -246,9 +268,7 @@
   z-index: 3;
   margin: 0 -16px calc(-1 * max(24px, env(safe-area-inset-bottom)));
   padding: 10px 16px max(12px, env(safe-area-inset-bottom));
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  background: color-mix(in srgb, var(--canvas) 90%, transparent);
+  background: color-mix(in srgb, var(--canvas) 95%, transparent);
   border-top: 1px solid var(--row-divider);
 }
 
@@ -272,7 +292,7 @@
   font-weight: 850;
 }
 
-/* Sticky frosted navigation headers with hairline divider on scroll */
+/* Sticky navigation headers: avoid toggling backdrop-filter mid-scroll on iOS WebKit */
 .oc-nav-pane .library-header {
   position: sticky;
   top: 0;
@@ -281,11 +301,9 @@
   padding-inline: 6px;
   padding-top: env(safe-area-inset-top);
   height: calc(58px + env(safe-area-inset-top));
-  background: transparent;
+  background: var(--canvas);
   border-bottom: 1px solid transparent;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
+  transition: border-color 160ms ease;
 }
 
 .oc-nav-pane > .library {
@@ -293,24 +311,17 @@
 }
 
 .oc-nav-pane[data-scrolled='true'] .library-header {
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  background: color-mix(in srgb, var(--canvas) 82%, transparent);
   border-bottom-color: var(--row-divider);
 }
 
 .oc-nav-pane[data-scrolled='true'] .ms-header {
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  background: color-mix(in srgb, var(--canvas) 84%, transparent);
-  border-bottom: 1px solid var(--row-divider);
+  border-bottom-color: var(--row-divider);
 }
 
 .oc-nav-pane .ms-header {
+  background: var(--canvas);
   border-bottom: 1px solid transparent;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
+  transition: border-color 160ms ease;
 }
 
 /* Subtle route chunk loading canvas (only shown if chunk exceeds preload window) */
@@ -321,16 +332,17 @@
 }
 
 .oc-nav-pane.is-tab-entering {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   animation: oc-tab-arrive 160ms var(--ease-ios-spring) both;
 }
 
 @keyframes oc-tab-arrive {
   from {
-    opacity: 0.9;
     transform: translate3d(0, 6px, 0);
   }
   to {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }

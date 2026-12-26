@@ -75,8 +75,8 @@ function getActiveRootTab(route: MobileRoute): RootTab {
   return 'games';
 }
 
-const PUSH_MS = 320;
-const POP_MS = 280;
+const PUSH_MS = 290;
+const POP_MS = 250;
 
 export function MobileNavShell({
   route,
@@ -95,6 +95,8 @@ export function MobileNavShell({
     isCurrentRoot ? new Set([activeTab]) : new Set(['games']),
   );
   const scrollMemoryRef = useRef<Map<string, number>>(new Map());
+  const cachedTabNodesRef = useRef<Map<RootTab, ReactNode>>(new Map());
+  const lastThemeRef = useRef(theme);
   const paneRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const prevRouteRef = useRef<MobileRoute>(route);
   const lastPuzzleHubViewRef = useRef<'path' | 'browse' | 'themes' | 'history'>('path');
@@ -135,6 +137,16 @@ export function MobileNavShell({
     tabEnterToken: tabEnter.token,
     isActive: true,
   });
+
+  const finishAnim = useCallback(
+    (id: number) => {
+      window.clearTimeout(settleTimerRef.current);
+      setLeaving((curr) => (curr?.id === id ? null : curr));
+      setActiveAnim((curr) => (curr?.id === id ? null : curr));
+      onClearTransition(id);
+    },
+    [onClearTransition],
+  );
 
   // Capture outgoing scroll positions and kick off GPU transition whenever transition.id advances.
   useLayoutEffect(() => {
@@ -182,10 +194,8 @@ export function MobileNavShell({
         window.clearTimeout(settleTimerRef.current);
         const duration = transition.kind === 'push' ? PUSH_MS : POP_MS;
         settleTimerRef.current = window.setTimeout(() => {
-          setLeaving((curr) => (curr?.id === transition.id ? null : curr));
-          setActiveAnim((curr) => (curr?.id === transition.id ? null : curr));
-          onClearTransition(transition.id);
-        }, duration + 40);
+          finishAnim(transition.id);
+        }, duration + 80);
       }
     } else if (transition.kind === 'tab') {
       setLeaving(null);
@@ -194,7 +204,8 @@ export function MobileNavShell({
         tabEnterTokenRef.current += 1;
         const nextToken = tabEnterTokenRef.current;
         window.clearTimeout(tabEnterTimerRef.current);
-        if (prefersReducedMotion()) {
+        // Let Puzzle Path's soft downward arrival glide be the sole motion on Puzzles tab.
+        if (prefersReducedMotion() || activeTab === 'puzzles') {
           setTabEnter({ key: null, token: nextToken });
         } else {
           setTabEnter({ key: currentKey, token: nextToken });
@@ -208,6 +219,13 @@ export function MobileNavShell({
       onClearTransition(transition.id);
     }
 
+    if (lastThemeRef.current !== theme) {
+      lastThemeRef.current = theme;
+      cachedTabNodesRef.current.clear();
+    }
+    if (isCurrentRoot) {
+      cachedTabNodesRef.current.set(activeTab, currentNode);
+    }
     if (route.screen === 'puzzles' && route.puzzle?.view && route.puzzle.view !== 'solve') {
       lastPuzzleHubViewRef.current = route.puzzle.view;
     }
@@ -306,6 +324,7 @@ export function MobileNavShell({
           ? { screen: 'puzzles', puzzle: { view: lastPuzzleHubViewRef.current } }
           : { screen: tab };
 
+    const cachedNode = cachedTabNodesRef.current.get(tab);
     return (
       <div
         key={paneKey}
@@ -316,13 +335,20 @@ export function MobileNavShell({
         hidden={!visible}
         aria-hidden={!isActive || undefined}
         inert={!isActive || undefined}
+        onAnimationEnd={(e) => {
+          if (e.target !== e.currentTarget || !activeAnim) return;
+          if (isActive && isPopping && leaving && !leaving.isRoot) {
+            finishAnim(activeAnim.id);
+          }
+        }}
         onScroll={(e) => {
           if (tab !== 'puzzles') handleScroll(paneKey, e.currentTarget);
         }}
       >
         {isActive
           ? currentNode
-          : renderRoute(tabRoute, {
+          : cachedNode ??
+            renderRoute(tabRoute, {
               tabEnterToken: tabEnter.token,
               isActive: false,
             })}
@@ -386,6 +412,12 @@ export function MobileNavShell({
             className={pushedPaneClass}
             data-pane-key={currentKey}
             data-active="true"
+            onAnimationEnd={(e) => {
+              if (e.target !== e.currentTarget || !activeAnim) return;
+              if (isPushing || isPopping) {
+                finishAnim(activeAnim.id);
+              }
+            }}
             onScroll={(e) => {
               if (!isFixedPaneRoute(route)) handleScroll(currentKey, e.currentTarget);
             }}
