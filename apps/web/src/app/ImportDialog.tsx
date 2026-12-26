@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -124,6 +125,11 @@ export function ImportDialog({
   const [input, setInput] = useState('');
   const [fileName, setFileName] = useState('');
   const [dragging, setDragging] = useState(false);
+  const feedsRef = useRef(recent.feeds);
+  useEffect(() => {
+    feedsRef.current = recent.feeds;
+  }, [recent.feeds]);
+
   const usernameFor = (key: Tab) =>
     recent.feeds.find((f) => f.source === key)?.username ?? '';
   const [username, setUsername] = useState(() => usernameFor(initialTab));
@@ -131,6 +137,18 @@ export function ImportDialog({
   const [games, setGames] = useState<ImportedGame[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const chooseTab = useCallback((next: Tab) => {
+    inFlight.current?.abort();
+    setTab(next);
+    setRemember(false);
+    setUsername(
+      feedsRef.current.find((f) => f.source === next)?.username ?? '',
+    );
+    setGames([]);
+    setError('');
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
     return () => inFlight.current?.abort();
@@ -141,21 +159,11 @@ export function ImportDialog({
       prevInitialTab.current = initialTab;
       chooseTab(initialTab);
     }
-  }, [initialTab]);
+  }, [initialTab, chooseTab]);
 
   function handleClose() {
     inFlight.current?.abort();
     requestClose();
-  }
-
-  function chooseTab(next: Tab) {
-    inFlight.current?.abort();
-    setTab(next);
-    setRemember(false);
-    setUsername(usernameFor(next));
-    setGames([]);
-    setError('');
-    setLoading(false);
   }
 
   async function loadPgnFile(file: File | undefined) {

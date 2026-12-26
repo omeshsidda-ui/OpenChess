@@ -666,9 +666,10 @@ export function DesktopPlayOnlineView({
   const [confirmAbort, setConfirmAbort] = useState(false);
   const outcomeModalRef = useRef<HTMLDialogElement>(null);
 
+  const isGameOver = game.status === 'gameover';
   useEffect(() => {
     setModalDismissed(false);
-  }, [game.gameId, game.status === 'gameover']);
+  }, [game.gameId, isGameOver]);
 
   useEffect(() => {
     if (game.status !== 'playing') {

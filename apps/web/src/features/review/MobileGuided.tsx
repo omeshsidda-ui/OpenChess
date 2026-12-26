@@ -98,10 +98,11 @@ export function MobileGuided(p: Props) {
     setTools(false);
     bubble.current?.scrollTo(0, 0);
   }, [p.currentId, p.notice, temporary]);
+  const isExploringReplay = p.coachingReplay?.explore !== undefined;
   useEffect(() => {
     setSelected(null);
     setPromotion(null);
-  }, [p.currentId, p.coachingReplay?.explore !== undefined]);
+  }, [p.currentId, isExploringReplay]);
   const parentFenForAlt = node.parentId ? p.nodes[node.parentId]?.fen : undefined;
   const alternativeSan = useMemo(() => {
     if (

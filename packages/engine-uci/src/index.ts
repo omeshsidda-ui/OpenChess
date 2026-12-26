@@ -86,7 +86,7 @@ export function createEngine(): {
       disposed = true;
       idle?.terminate();
       idle = undefined;
-      for (const fail of [...active.values()])
+      for (const fail of Array.from(active.values()))
         fail(new Error('Engine has been disposed'));
     },
   };

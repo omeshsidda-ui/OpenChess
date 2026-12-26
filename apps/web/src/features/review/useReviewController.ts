@@ -689,6 +689,13 @@ export function useReviewController({
     navigate(id);
   }
 
+  const { playMove: playBoardMove, stop: stopBoardSounds } = sounds;
+  const { mobile: isMobileFlow, route: mobileRoute, back: mobileBack } = flow;
+  const currentIdRef = useRef(current.id);
+  useEffect(() => {
+    currentIdRef.current = current.id;
+  }, [current.id]);
+
   // Each attempt owns its worker. Leaving retry, revealing, or playing a
   // different move invalidates the entire comparison, including queued results.
   useLayoutEffect(() => {
@@ -703,7 +710,7 @@ export function useReviewController({
     }
     if (
       current.id !== retry.parentId ||
-      (flow.mobile && flow.route.overlay !== 'retry')
+      (isMobileFlow && mobileRoute.overlay !== 'retry')
     )
       return;
     const { uci, san, fen } = checking;
@@ -731,10 +738,10 @@ export function useReviewController({
         );
         setNotice(verdict.explanation);
         if (verdict.accepted) {
-          sounds.playMove(san, fen);
+          playBoardMove(san, fen);
           setRetry(undefined);
           setCurrentId(retryOrigin.current ?? current.id);
-          if (flow.mobile) flow.back('guided');
+          if (isMobileFlow) mobileBack('guided');
         } else {
           setRetry({
             ...retry,
@@ -754,9 +761,10 @@ export function useReviewController({
     current,
     tree,
     root,
-    flow.mobile,
-    flow.route.overlay,
-    sounds.playMove,
+    isMobileFlow,
+    mobileRoute.overlay,
+    mobileBack,
+    playBoardMove,
     onlineLocked,
   ]);
 
@@ -926,8 +934,8 @@ export function useReviewController({
   // Play after the selected replay frame commits, including timer-driven steps.
   useEffect(() => {
     const previous = previousLine.current;
-    if (!lineReplay || (flow.mobile && flow.route.overlay !== 'line')) {
-      if (previous) sounds.stop();
+    if (!lineReplay || (isMobileFlow && mobileRoute.overlay !== 'line')) {
+      if (previous) stopBoardSounds();
       previousLine.current = undefined;
       return;
     }
@@ -947,15 +955,15 @@ export function useReviewController({
         : cursor === from - 1 && prior?.parentId === next.id
           ? prior
           : undefined;
-    if (moved) sounds.playMove(moved.san, moved.fen);
-    else sounds.stop();
+    if (moved) playBoardMove(moved.san, moved.fen);
+    else stopBoardSounds();
   }, [
     lineReplay,
-    flow.mobile,
-    flow.route.overlay,
+    isMobileFlow,
+    mobileRoute.overlay,
     current.id,
-    sounds.playMove,
-    sounds.stop,
+    playBoardMove,
+    stopBoardSounds,
   ]);
 
   function closeCoachingLine() {
@@ -1039,20 +1047,25 @@ export function useReviewController({
     );
   }
 
+  const runAnalyzeEvent = useEffectEvent(() => analyze());
+  const closeCoachingLineEvent = useEffectEvent(() => closeCoachingLine());
+  const exitRetryEvent = useEffectEvent(() => exitRetry());
+  const seekEvent = useEffectEvent((cursor: number) => seek(cursor));
+
   useEffect(() => {
     if (pendingAnalysis !== game.id) return;
     queueAnalysis(undefined);
-    analyze();
+    runAnalyzeEvent();
   }, [pendingAnalysis, game.id]);
 
   useEffect(() => {
-    if (flow.mobile && flow.route.overlay !== 'retry' && retry) {
-      sounds.stop();
-      setCurrentId(retryOrigin.current ?? current.id);
+    if (isMobileFlow && mobileRoute.overlay !== 'retry' && retry) {
+      stopBoardSounds();
+      setCurrentId(retryOrigin.current ?? currentIdRef.current);
       setRetry(undefined);
       setNotice('');
     }
-  }, [flow.route, flow.mobile, retry, sounds.stop]);
+  }, [mobileRoute, isMobileFlow, retry, stopBoardSounds]);
 
   useEffect(() => {
     if (flow.mobile && flow.route.overlay !== 'line') {
@@ -1075,16 +1088,16 @@ export function useReviewController({
         return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
-        seek(cursor + (event.key === 'ArrowLeft' ? -1 : 1));
+        seekEvent(cursor + (event.key === 'ArrowLeft' ? -1 : 1));
       }
       if (event.key === 'Escape') {
         event.preventDefault();
-        closeCoachingLine();
+        closeCoachingLineEvent();
       }
     }
     window.addEventListener('keydown', lineKeys);
     return () => window.removeEventListener('keydown', lineKeys);
-  }, [lineReplay, flow.mobile, flow.route]);
+  }, [lineReplay]);
 
   function showImport() {
     if (flow.mobile)
@@ -1193,6 +1206,7 @@ export function useReviewController({
       opponent: cursor === undefined || cursor % 2 === 1,
     });
   }, [
+    exploring,
     retry,
     visual.layers.coach,
     lineReplay,
@@ -1220,10 +1234,10 @@ export function useReviewController({
   }
 
   useEffect(() => {
-    if (flow.mobile || desktop.screen === 'guided') return;
-    if (lineReplay) closeCoachingLine();
-    if (retry) exitRetry();
-  }, [flow.mobile, desktop.screen, retry, lineReplay]);
+    if (isMobileFlow || desktop.screen === 'guided') return;
+    if (lineReplay) closeCoachingLineEvent();
+    if (retry) exitRetryEvent();
+  }, [isMobileFlow, desktop.screen, retry, lineReplay]);
 
   const startExplore = (mobile: boolean) => {
     if (mobile) {

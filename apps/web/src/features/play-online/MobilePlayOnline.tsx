@@ -433,9 +433,10 @@ export function MobilePlayOnlineLive({
     resetKey: game.gameId,
   });
 
+  const isGameOverStatus = game.status === 'gameover';
   useEffect(() => {
     setModalDismissed(false);
-  }, [game.gameId, game.status === 'gameover']);
+  }, [game.gameId, isGameOverStatus]);
 
   useEffect(() => {
     if (game.status !== 'playing') {

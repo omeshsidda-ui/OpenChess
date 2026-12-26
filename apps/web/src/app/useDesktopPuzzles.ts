@@ -14,6 +14,17 @@ export function useDesktopPuzzles(
   const replayId = desktop.puzzleReplayId;
   const { openPuzzles, replayHistoryPuzzle, launchMode } = puzzles;
   const lastSolverKey = useRef<string | null>(null);
+  const puzzlesStateRef = useRef({
+    view: puzzles.view,
+    puzzle: puzzles.puzzle,
+  });
+
+  useLayoutEffect(() => {
+    puzzlesStateRef.current = {
+      view: puzzles.view,
+      puzzle: puzzles.puzzle,
+    };
+  }, [puzzles.view, puzzles.puzzle]);
 
   useLayoutEffect(() => {
     if (mobile) return;
@@ -27,8 +38,8 @@ export function useDesktopPuzzles(
     if (
       view === 'solve' &&
       lastSolverKey.current === key &&
-      puzzles.view === 'solve' &&
-      puzzles.puzzle
+      puzzlesStateRef.current.view === 'solve' &&
+      puzzlesStateRef.current.puzzle
     ) {
       return;
     }
