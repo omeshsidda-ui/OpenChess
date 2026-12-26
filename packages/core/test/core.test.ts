@@ -53,7 +53,9 @@ describe('game tree', () => {
     expect(withRatings.tags.BlackElo).toBe('1480');
     expect(withRatings.tags.Result).toBe('1-0');
 
-    const withoutRatings = parseGame('[Event "Casual"]\n[Result "*"]\n\n1. d4 *');
+    const withoutRatings = parseGame(
+      '[Event "Casual"]\n[Result "*"]\n\n1. d4 *',
+    );
     expect(withoutRatings.tags.Result).toBe('*');
     expect(withoutRatings.tags.WhiteElo).toBeUndefined();
     expect(withoutRatings.tags.BlackElo).toBeUndefined();

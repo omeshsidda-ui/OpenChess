@@ -28,7 +28,7 @@ export function BoardArrow({
 
   const tipX = x2 - 0.12 * headX;
   const tipY = y2 - 0.12 * headY;
-  const headAngle = Math.atan2(headY, headX) * 180 / Math.PI;
+  const headAngle = (Math.atan2(headY, headX) * 180) / Math.PI;
   let shaft = `M ${x1 + 0.36 * tailX} ${y1 + 0.36 * tailY}`;
   if (knight) {
     const cornerX = longFile ? x2 : x1;

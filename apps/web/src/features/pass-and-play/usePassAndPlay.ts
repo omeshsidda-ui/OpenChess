@@ -17,7 +17,11 @@ import {
   type MoveLogEntry,
 } from '@/shared/board/playGameShared';
 import {
-  createMatchRecovery, replayLocalMatch, saveLocalResult, validMatchClocks, watchMatchClock,
+  createMatchRecovery,
+  replayLocalMatch,
+  saveLocalResult,
+  validMatchClocks,
+  watchMatchClock,
 } from '@/shared/board/localMatchRecovery';
 import { randomId } from '@/shared/lib/randomId';
 import {
@@ -75,7 +79,10 @@ const cleanName = (name: string, fallback: string) =>
     .trim()
     .slice(0, 24) || fallback;
 
-type PassMatch = Pick<State, 'matchId' | 'settings' | 'moves' | 'clocks' | 'flipped'>;
+type PassMatch = Pick<
+  State,
+  'matchId' | 'settings' | 'moves' | 'clocks' | 'flipped'
+>;
 
 function restorePassMatch(snapshot: Partial<PassMatch> | null) {
   if (!snapshot) return null;
@@ -92,7 +99,8 @@ function restorePassMatch(snapshot: Partial<PassMatch> | null) {
     typeof settings.hints !== 'boolean' ||
     typeof flipped !== 'boolean' ||
     !validMatchClocks(clocks, time.initialMs !== null)
-  ) return null;
+  )
+    return null;
   const replay = replayLocalMatch(settings.fen, moves, time.initialMs !== null);
   if (!replay || replay.board.isGameOver()) return null;
   return { matchId, settings, clocks, flipped, time, ...replay };
@@ -116,22 +124,27 @@ export function createPassAndPlayController(options: Options = {}) {
     saveError: false,
     hintLoading: false,
   };
-  const recovery = createMatchRecovery<PassMatch>('pass-and-play', options.recoverMatches);
+  const recovery = createMatchRecovery<PassMatch>(
+    'pass-and-play',
+    options.recoverMatches,
+  );
   const restored = restorePassMatch(recovery.read());
   let chess = restored?.board ?? new Chess();
   let anchor: ClockAnchor | null = null;
   let time = restored?.time ?? timePresets[0];
-  let state: State = restored ? {
-    ...initial,
-    matchId: restored.matchId,
-    settings: restored.settings,
-    moves: restored.history,
-    clocks: restored.clocks,
-    flipped: restored.flipped,
-    canContinue: true,
-    fen: chess.fen(),
-    turn: chess.turn(),
-  } : initial;
+  let state: State = restored
+    ? {
+        ...initial,
+        matchId: restored.matchId,
+        settings: restored.settings,
+        moves: restored.history,
+        clocks: restored.clocks,
+        flipped: restored.flipped,
+        canContinue: true,
+        fen: chess.fen(),
+        turn: chess.turn(),
+      }
+    : initial;
   let engine: BotEngine | undefined;
   let hintRequest: AbortController | undefined;
   let callbacks = options;
@@ -149,7 +162,10 @@ export function createPassAndPlayController(options: Options = {}) {
     if (patch.status === 'gameover' || patch.matchId === null) recovery.clear();
     else if (patch.status || patch.moves || patch.flipped !== undefined) {
       // Move and setup updates supply the next clock before the ticker is re-anchored.
-      saveMatch(typeof patch.matchId === 'string', patch.clocks === undefined ? currentClocks() : patch.clocks);
+      saveMatch(
+        typeof patch.matchId === 'string',
+        patch.clocks === undefined ? currentClocks() : patch.clocks,
+      );
     }
     listeners.forEach((listener) => listener());
   }
@@ -233,9 +249,11 @@ export function createPassAndPlayController(options: Options = {}) {
         timeControl: time.pgn !== '-' ? time.pgn : undefined,
       };
       const savedEntry = entry;
-      void saveLocalResult(savedEntry, save, options.recoverMatches).catch(() => {
-        if (state.entry === savedEntry) emit({ saveError: true });
-      });
+      void saveLocalResult(savedEntry, save, options.recoverMatches).catch(
+        () => {
+          if (state.entry === savedEntry) emit({ saveError: true });
+        },
+      );
     }
     emit({
       status: 'gameover',
@@ -468,7 +486,9 @@ export function createPassAndPlayController(options: Options = {}) {
     mount() {
       const unsubscribe = subscribeOnlineGameLock(syncOnlineLock);
       syncOnlineLock();
-      const unwatch = watchMatchClock(options.recoverMatches, () => saveMatch());
+      const unwatch = watchMatchClock(options.recoverMatches, () =>
+        saveMatch(),
+      );
       return () => {
         unwatch();
         unsubscribe();

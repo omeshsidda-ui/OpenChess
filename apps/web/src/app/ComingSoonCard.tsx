@@ -1,7 +1,4 @@
-import {
-  COMING_SOON_FEATURES,
-  type ComingSoonFeatureId,
-} from './navConfig';
+import { COMING_SOON_FEATURES, type ComingSoonFeatureId } from './navConfig';
 
 export function ComingSoonCard({
   featureId,

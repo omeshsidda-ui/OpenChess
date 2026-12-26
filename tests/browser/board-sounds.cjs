@@ -3,7 +3,9 @@ const { attachPageErrorGuard } = require('./page-errors.cjs');
 
 module.exports = async function checkBoardSounds(browser, base, mobile) {
   const context = await browser.newContext({
-    viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+    viewport: mobile
+      ? { width: 390, height: 844 }
+      : { width: 1440, height: 900 },
     hasTouch: mobile,
   });
   try {
@@ -17,7 +19,9 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       const arrayBuffer = Response.prototype.arrayBuffer;
       Response.prototype.arrayBuffer = async function () {
         const buffer = await arrayBuffer.call(this);
-        const name = new URL(this.url, location.href).pathname.match(/\/sounds\/([a-z-]+)\.mp3$/)?.[1];
+        const name = new URL(this.url, location.href).pathname.match(
+          /\/sounds\/([a-z-]+)\.mp3$/,
+        )?.[1];
         if (name) requests.set(buffer, name);
         return buffer;
       };
@@ -34,7 +38,8 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
         start.apply(this, args);
-        if (clips.has(this.buffer)) window.boardSounds.played.push(clips.get(this.buffer));
+        if (clips.has(this.buffer))
+          window.boardSounds.played.push(clips.get(this.buffer));
       };
     });
 
@@ -42,8 +47,14 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
     const toggle = button('Board sounds');
     const boardSetting = page.getByRole('switch', { name: 'Board sounds' });
     const expectPlayed = async (...clips) => {
-      await page.waitForFunction((count) => window.boardSounds.played.length >= count, clips.length);
-      assert.deepEqual(await page.evaluate(() => window.boardSounds.played), clips);
+      await page.waitForFunction(
+        (count) => window.boardSounds.played.length >= count,
+        clips.length,
+      );
+      assert.deepEqual(
+        await page.evaluate(() => window.boardSounds.played),
+        clips,
+      );
     };
     const expectSilent = async (...clips) => {
       await page.evaluate(
@@ -55,16 +66,23 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
             ),
           ),
       );
-      assert.deepEqual(await page.evaluate(() => window.boardSounds.played), clips);
+      assert.deepEqual(
+        await page.evaluate(() => window.boardSounds.played),
+        clips,
+      );
     };
-    const loaded = () => page.waitForFunction(() => window.boardSounds.loaded.length === 7);
+    const loaded = () =>
+      page.waitForFunction(() => window.boardSounds.loaded.length === 7);
     await page.goto(base);
 
     if (mobile) {
       await button('More').tap();
       await button('Board & Gameplay').tap();
       assert.equal(await boardSetting.isChecked(), false);
-      assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
+      assert.deepEqual(
+        await page.evaluate(() => window.boardSounds.loaded),
+        [],
+      );
       if (process.env.BOARD_SOUNDS_SCREENSHOT) {
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: process.env.BOARD_SOUNDS_SCREENSHOT });
@@ -115,7 +133,10 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
     } else {
       await button('Learn').click();
       assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
-      assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
+      assert.deepEqual(
+        await page.evaluate(() => window.boardSounds.loaded),
+        [],
+      );
       await toggle.click();
       await loaded();
       const importGame = async (input) => {
@@ -149,11 +170,22 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await button('Next line move').click();
       await expectPlayed(...explored, 'slide', 'slide');
       await importGame('[Result "1-0"]\n\n1. e4 f6 2. Qh5+ g6 1-0');
-      const check = [...explored, 'slide', 'slide', 'start', 'move', 'move', 'check', 'game-end'];
+      const check = [
+        ...explored,
+        'slide',
+        'slide',
+        'start',
+        'move',
+        'move',
+        'check',
+        'game-end',
+      ];
       await button('Play moves').click();
       await expectPlayed(...check);
 
-      await importGame('[SetUp "1"]\n[FEN "8/P7/7k/8/8/8/8/7K w - - 0 1"]\n\n1. a8=Q *');
+      await importGame(
+        '[SetUp "1"]\n[FEN "8/P7/7k/8/8/8/8/7K w - - 0 1"]\n\n1. a8=Q *',
+      );
       await button('Next move').click();
       await expectPlayed(...check, 'start', 'promote');
 
@@ -173,7 +205,10 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await importGame('1. d4 d5 *');
       await button('Next move').click();
       await expectSilent();
-      assert.deepEqual(await page.evaluate(() => window.boardSounds.loaded), []);
+      assert.deepEqual(
+        await page.evaluate(() => window.boardSounds.loaded),
+        [],
+      );
     }
     guard.assertClean('board-sounds page, console, and network errors');
   } finally {

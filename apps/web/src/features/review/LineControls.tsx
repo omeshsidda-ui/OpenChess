@@ -121,7 +121,13 @@ export function LineControls({
         <button
           type="button"
           className={mobile ? 'guided-secondary' : 'retry-secondary'}
-          aria-label={line.explore?.fromPuzzle ? 'Return to puzzle' : line.explore ? 'Return to review' : 'Hide line'}
+          aria-label={
+            line.explore?.fromPuzzle
+              ? 'Return to puzzle'
+              : line.explore
+                ? 'Return to review'
+                : 'Hide line'
+          }
           onClick={line.onClose}
         >
           {line.explore ? 'Return' : 'Hide'}

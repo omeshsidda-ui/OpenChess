@@ -11,10 +11,7 @@ import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { EvalChart } from './EvalChart';
 import { PhaseAccuracy } from './PhaseAccuracy';
 import { SummaryComparison } from './SummaryComparison';
-import {
-  getMoveLabelMeta,
-  renderMoveLabelIcon,
-} from './moveLabels';
+import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import { Takeaways } from './Skills';
 import './mobile-summary.css';
 

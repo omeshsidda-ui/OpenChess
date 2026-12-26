@@ -37,7 +37,8 @@ export function SummaryComparison({
 
   const players = (['w', 'b'] as const).map((side) => {
     const played = moves.filter(
-      (node) => node.parentId && nodes[node.parentId]?.fen.split(' ')[1] === side,
+      (node) =>
+        node.parentId && nodes[node.parentId]?.fen.split(' ')[1] === side,
     );
     const labelCounts = countMoveLabels(
       played.map((node) => review.moves[node.id]?.label),
@@ -129,8 +130,7 @@ export function SummaryComparison({
           aria-controls="ms-grades"
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? 'Show less' : 'All move types'}{' '}
-          <ChevronDown size={18} />
+          {expanded ? 'Show less' : 'All move types'} <ChevronDown size={18} />
         </button>
       )}
     </section>

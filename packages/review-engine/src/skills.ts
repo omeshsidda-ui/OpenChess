@@ -12,12 +12,7 @@ import { PIECE_NAMES, PIECE_VALUES } from './pieces';
 import { formatTargets, pinnedPiece, threatenedTargets } from './tactics';
 
 export type Skill =
-  | 'development'
-  | 'castling'
-  | 'opening'
-  | 'fork'
-  | 'pin'
-  | 'hanging';
+  'development' | 'castling' | 'opening' | 'fork' | 'pin' | 'hanging';
 export type SkillEvidence = { skill: Skill; detail: string };
 export type SkillMoment = SkillEvidence & {
   nodeId: string;

@@ -48,10 +48,16 @@ function validateMoves(fen, moves, tags) {
       });
       if (!m) return false;
     }
-    if (tags.includes('mateIn1') && (moves.length !== 2 || !chess.isCheckmate())) {
+    if (
+      tags.includes('mateIn1') &&
+      (moves.length !== 2 || !chess.isCheckmate())
+    ) {
       return false;
     }
-    if (tags.includes('mateIn2') && (moves.length !== 4 || !chess.isCheckmate())) {
+    if (
+      tags.includes('mateIn2') &&
+      (moves.length !== 4 || !chess.isCheckmate())
+    ) {
       return false;
     }
     return true;
@@ -67,7 +73,8 @@ const seenFens = new Set();
 for (const line of raw) {
   const parts = line.split(',');
   if (parts.length < 8) continue;
-  const [id, fen, movesStr, ratingStr, rdStr, popStr, playsStr, themesStr] = parts;
+  const [id, fen, movesStr, ratingStr, rdStr, popStr, playsStr, themesStr] =
+    parts;
   const rating = Number(ratingStr);
   const rd = Number(rdStr);
   const popularity = Number(popStr);

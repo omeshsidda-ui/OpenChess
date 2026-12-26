@@ -55,7 +55,9 @@ export function puzzleAccuracyPct(
   solvedCount: number,
   attemptedCount: number,
 ): number | null {
-  return attemptedCount > 0 ? Math.round((solvedCount / attemptedCount) * 100) : null;
+  return attemptedCount > 0
+    ? Math.round((solvedCount / attemptedCount) * 100)
+    : null;
 }
 
 export function PuzzlePathView({
@@ -102,11 +104,14 @@ export function PuzzlePathView({
   const previewTier = nextTier ?? PUZZLE_TIERS[0];
   const groundPal = getGroundPalette(tier.id, theme);
 
-  const handleTrailScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
-    const scroller = event.currentTarget;
-    if (scroller.dataset.gliding === 'true') return;
-    savedScrollRef.current = scroller.scrollTop;
-  }, []);
+  const handleTrailScroll = useCallback(
+    (event: React.UIEvent<HTMLDivElement>) => {
+      const scroller = event.currentTarget;
+      if (scroller.dataset.gliding === 'true') return;
+      savedScrollRef.current = scroller.scrollTop;
+    },
+    [],
+  );
 
   useEffect(() => {
     const scroller = scrollRef.current;
@@ -170,14 +175,20 @@ export function PuzzlePathView({
       const target = computePathScrollTop(scroller, node, variant);
       const isFirstVisit = !hasArrivedRef.current;
       const isTabReentry =
-        arrivalToken !== undefined && arrivalToken !== lastArrivalTokenRef.current;
+        arrivalToken !== undefined &&
+        arrivalToken !== lastArrivalTokenRef.current;
       const levelChanged = lastLevelKeyRef.current !== levelKey;
 
       cancelGlideRef.current?.();
       cancelGlideRef.current = null;
 
       if (prefersReducedMotion()) {
-        if (!isFirstVisit && !levelChanged && savedScrollRef.current !== null && !isTabReentry) {
+        if (
+          !isFirstVisit &&
+          !levelChanged &&
+          savedScrollRef.current !== null &&
+          !isTabReentry
+        ) {
           scroller.scrollTop = savedScrollRef.current;
         } else if (
           !isFirstVisit &&
@@ -286,7 +297,10 @@ export function PuzzlePathView({
 
   const accuracy = puzzleAccuracyPct(stats.solvedCount, stats.attemptedCount);
 
-  const progressPct = Math.max(4, Math.min(100, Math.round(levelProgress * 100)));
+  const progressPct = Math.max(
+    4,
+    Math.min(100, Math.round(levelProgress * 100)),
+  );
 
   const drawerItems = [
     {
@@ -316,7 +330,8 @@ export function PuzzlePathView({
       label: 'Puzzle Streak',
       tone: 'tone-streak',
       icon: <Flame size={19} aria-hidden="true" />,
-      badge: stats.bestStreakRun > 0 ? `Best ${stats.bestStreakRun}` : undefined,
+      badge:
+        stats.bestStreakRun > 0 ? `Best ${stats.bestStreakRun}` : undefined,
       onClick: () => {
         setDrawerOpen(false);
         void puzzles.launchMode('streak');
@@ -327,7 +342,8 @@ export function PuzzlePathView({
       label: 'Puzzle Storm',
       tone: 'tone-storm',
       icon: <Wind size={19} aria-hidden="true" />,
-      badge: stats.bestStormScore > 0 ? `Best ${stats.bestStormScore}` : undefined,
+      badge:
+        stats.bestStormScore > 0 ? `Best ${stats.bestStormScore}` : undefined,
       onClick: () => {
         setDrawerOpen(false);
         void puzzles.launchMode('storm');
@@ -486,7 +502,10 @@ export function PuzzlePathView({
                       />
                       <span className="puzzle-stone-face">
                         {isCurrent ? (
-                          <span className="puzzle-stone-knight" aria-hidden="true">
+                          <span
+                            className="puzzle-stone-knight"
+                            aria-hidden="true"
+                          >
                             <KnightIcon
                               size={46}
                               className="puzzle-knight-img"
@@ -521,7 +540,10 @@ export function PuzzlePathView({
             )}
 
             {!drawerOpen && (
-              <div className="puzzle-xp-scrim" aria-label="Puzzle points progress">
+              <div
+                className="puzzle-xp-scrim"
+                aria-label="Puzzle points progress"
+              >
                 <div className="puzzle-xp-hud">
                   <div className="puzzle-xp-left">
                     <span
@@ -580,7 +602,9 @@ export function PuzzlePathView({
                       </span>
                       <span className="puzzle-drawer-label">{item.label}</span>
                       {item.badge && (
-                        <span className="puzzle-drawer-badge">{item.badge}</span>
+                        <span className="puzzle-drawer-badge">
+                          {item.badge}
+                        </span>
                       )}
                     </button>
                   ))}
@@ -620,7 +644,10 @@ export function PuzzlePathView({
         </div>
 
         {variant === 'desktop' && (
-          <aside className="puzzle-path-sidebar-card" aria-label="Puzzle progress">
+          <aside
+            className="puzzle-path-sidebar-card"
+            aria-label="Puzzle progress"
+          >
             <div className="puzzle-sidebar-tier-hero">
               <TierBadge tier={tier} level={level} size="lg" />
               <div>
@@ -629,8 +656,8 @@ export function PuzzlePathView({
                   {tier.name} · Level {level}
                 </h2>
                 <p>
-                  Target difficulty ~{pathProgress.targetRating} Elo · Auto-scales
-                  as your Knight climbs.
+                  Target difficulty ~{pathProgress.targetRating} Elo ·
+                  Auto-scales as your Knight climbs.
                 </p>
               </div>
             </div>
@@ -646,7 +673,9 @@ export function PuzzlePathView({
               </div>
               <div>
                 <span>Streak</span>
-                <strong data-testid="puzzle-streak">{stats.dailyStreak}d</strong>
+                <strong data-testid="puzzle-streak">
+                  {stats.dailyStreak}d
+                </strong>
               </div>
               <div>
                 <span>Best Storm</span>

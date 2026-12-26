@@ -120,7 +120,9 @@ describe('game imports', () => {
       'fetch',
       vi.fn(async () => new Response('Not found', { status: 404 })),
     );
-    await expect(importLichessGames('missing_user')).rejects.toThrow(/404|find/i);
+    await expect(importLichessGames('missing_user')).rejects.toThrow(
+      /404|find/i,
+    );
 
     vi.stubGlobal(
       'fetch',
@@ -141,7 +143,9 @@ describe('game imports', () => {
       'fetch',
       vi.fn(async () => new Response('Server error', { status: 500 })),
     );
-    await expect(importChessComGames('alice')).rejects.toThrow(/500|error|unavailable/i);
+    await expect(importChessComGames('alice')).rejects.toThrow(
+      /500|error|unavailable/i,
+    );
 
     // Non-api.chess.com archive URL is rejected before fetching
     vi.stubGlobal(

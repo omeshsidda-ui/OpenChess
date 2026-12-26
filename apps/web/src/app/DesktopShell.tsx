@@ -50,7 +50,9 @@ const DesktopPlayBots = lazy(() =>
     default: m.DesktopPlayBots,
   })),
 );
-const DesktopPassAndPlay = lazy(() => import('@/features/pass-and-play/DesktopPassAndPlay'));
+const DesktopPassAndPlay = lazy(
+  () => import('@/features/pass-and-play/DesktopPassAndPlay'),
+);
 const DesktopComingSoonView = lazy(() =>
   import('./DesktopHubViews').then((m) => ({
     default: m.DesktopComingSoonView,
@@ -205,11 +207,7 @@ export function DesktopShell(p: DesktopShellProps) {
   const isGroupActive = (groupId: DesktopNavGroup['id']) => {
     if (groupId === 'play') {
       return (
-        playBots ||
-        playOnline ||
-        historyScreen ||
-        statsScreen ||
-        passAndPlay
+        playBots || playOnline || historyScreen || statsScreen || passAndPlay
       );
     }
     if (groupId === 'puzzles') {
@@ -223,10 +221,7 @@ export function DesktopShell(p: DesktopShellProps) {
     );
   };
 
-  const openGroupFlyout = (
-    groupId: DesktopNavGroup['id'],
-    el: HTMLElement,
-  ) => {
+  const openGroupFlyout = (groupId: DesktopNavGroup['id'], el: HTMLElement) => {
     if (closeMenuTimer.current !== undefined) {
       window.clearTimeout(closeMenuTimer.current);
       closeMenuTimer.current = undefined;
@@ -278,14 +273,10 @@ export function DesktopShell(p: DesktopShellProps) {
     ? DESKTOP_NAV_GROUPS.find((g) => g.id === openMenu.id)
     : undefined;
 
-  const activeComingSoonId: ComingSoonFeatureId =
-    p.comingSoon ?? 'endgames';
+  const activeComingSoonId: ComingSoonFeatureId = p.comingSoon ?? 'endgames';
 
   return (
-    <div
-      className={`review-app desktop-shell ${p.theme}`}
-      inert={p.importOpen}
-    >
+    <div className={`review-app desktop-shell ${p.theme}`} inert={p.importOpen}>
       <aside className="desktop-sidebar" aria-label="Sidebar">
         <button
           type="button"
@@ -355,10 +346,18 @@ export function DesktopShell(p: DesktopShellProps) {
             }
             onClick={p.onThemeChange}
           >
-            {p.theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+            {p.theme === 'dark' ? (
+              <Sun size={19} aria-hidden="true" />
+            ) : (
+              <Moon size={19} aria-hidden="true" />
+            )}
             <span>{p.theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </button>
-          <button type="button" aria-label={DESKTOP_NAV.settings.label} onClick={openSettings}>
+          <button
+            type="button"
+            aria-label={DESKTOP_NAV.settings.label}
+            onClick={openSettings}
+          >
             <DESKTOP_NAV.settings.Icon size={19} aria-hidden="true" />
             <span>{DESKTOP_NAV.settings.label}</span>
           </button>
@@ -419,7 +418,9 @@ export function DesktopShell(p: DesktopShellProps) {
         <div className="desktop-settings-body">
           <header>
             <h2 id="desktop-settings-title">Settings</h2>
-            <button type="button" onClick={dismissSettings}>Done</button>
+            <button type="button" onClick={dismissSettings}>
+              Done
+            </button>
           </header>
           {!home &&
             !historyScreen &&

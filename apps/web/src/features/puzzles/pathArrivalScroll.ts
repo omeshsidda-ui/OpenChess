@@ -32,7 +32,9 @@ export function shouldRunArrivalGlide(options: {
   if (options.targetScrollTop <= 8) return false;
   if (!options.hasVisited) return true;
   const threshold = options.manualThresholdPx ?? 48;
-  return Math.abs(options.savedScrollTop - options.targetScrollTop) <= threshold;
+  return (
+    Math.abs(options.savedScrollTop - options.targetScrollTop) <= threshold
+  );
 }
 
 export interface AnimateScrollOptions {

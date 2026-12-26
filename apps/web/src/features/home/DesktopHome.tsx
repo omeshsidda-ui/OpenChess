@@ -27,24 +27,60 @@ import { FeedFilterBar, UnifiedGameList } from './UnifiedGameList';
 import '@/shared/styles/library-shared.css';
 
 const MINI_REVIEW_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
-  ['r', 'b'], null, ['b', 'b'], ['k', 'b'],
-  ['p', 'b'], ['p', 'b'], ['q', 'w'], null,
-  null, null, ['b', 'w'], null,
-  ['p', 'w'], ['p', 'w'], null, ['k', 'w'],
+  ['r', 'b'],
+  null,
+  ['b', 'b'],
+  ['k', 'b'],
+  ['p', 'b'],
+  ['p', 'b'],
+  ['q', 'w'],
+  null,
+  null,
+  null,
+  ['b', 'w'],
+  null,
+  ['p', 'w'],
+  ['p', 'w'],
+  null,
+  ['k', 'w'],
 ];
 
 const MINI_OPENINGS_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
-  null, null, ['n', 'b'], null,
-  null, ['p', 'b'], null, null,
-  null, ['b', 'w'], ['p', 'w'], null,
-  null, ['n', 'w'], null, null,
+  null,
+  null,
+  ['n', 'b'],
+  null,
+  null,
+  ['p', 'b'],
+  null,
+  null,
+  null,
+  ['b', 'w'],
+  ['p', 'w'],
+  null,
+  null,
+  ['n', 'w'],
+  null,
+  null,
 ];
 
 const MINI_PUZZLE_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
-  null, null, ['k', 'b'], null,
-  ['p', 'b'], ['p', 'b'], null, null,
-  null, null, ['r', 'w'], null,
-  null, null, ['k', 'w'], null,
+  null,
+  null,
+  ['k', 'b'],
+  null,
+  ['p', 'b'],
+  ['p', 'b'],
+  null,
+  null,
+  null,
+  null,
+  ['r', 'w'],
+  null,
+  null,
+  null,
+  ['k', 'w'],
+  null,
 ];
 
 export function DesktopHome({
@@ -306,9 +342,7 @@ export function DesktopHome({
               />
             ) : (
               <GroupedCard className="oc-empty-card">
-                <p>
-                  Your played, synced, and imported games will appear here.
-                </p>
+                <p>Your played, synced, and imported games will appear here.</p>
               </GroupedCard>
             )}
           </section>

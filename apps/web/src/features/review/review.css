@@ -13,16 +13,13 @@
   --cc-raised-bg: linear-gradient(#ffffff 0%, #f0efe9 100%);
   --cc-raised-hover: linear-gradient(#f8f7f3 0%, #e7e5de 100%);
   --cc-raised-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.08),
     0 2px 4px rgba(0, 0, 0, 0.05);
   --cc-primary-bg: linear-gradient(#81b64c 0%, #5d9948 100%);
   --cc-primary-edge: #45753c;
   --cc-primary-shadow:
-    inset 0 1px 0 rgba(178, 224, 104, 0.45),
-    inset 0 -1px 0 #45753c,
-    0 3px 0 #45753c,
-    0 4px 8px rgba(0, 0, 0, 0.16);
+    inset 0 1px 0 rgba(178, 224, 104, 0.45), inset 0 -1px 0 #45753c,
+    0 3px 0 #45753c, 0 4px 8px rgba(0, 0, 0, 0.16);
   --cc-input-bg: rgba(0, 0, 0, 0.05);
   --desktop-card: var(--cc-card-bg);
   display: grid;
@@ -39,11 +36,16 @@
   --cc-card-border: rgba(255, 255, 255, 0.1);
   --cc-sub-bg: rgba(255, 255, 255, 0.05);
   --cc-zebra-bg: rgba(255, 255, 255, 0.02);
-  --cc-raised-bg: linear-gradient(rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-  --cc-raised-hover: linear-gradient(rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 100%);
+  --cc-raised-bg: linear-gradient(
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  --cc-raised-hover: linear-gradient(
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
   --cc-raised-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1px 2px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.14),
     0 2px 4px rgba(0, 0, 0, 0.1);
   --cc-input-bg: rgba(255, 255, 255, 0.08);
   --ink: #ffffff;
@@ -208,7 +210,10 @@
 .desktop-workspace {
   --eval-width: 29px;
   --player-row: 42px;
-  --board-width-limit: calc(100vw - var(--sidebar-width) - 3 * var(--desktop-gap) - 375px - var(--eval-width));
+  --board-width-limit: calc(
+    100vw - var(--sidebar-width) - 3 * var(--desktop-gap) - 375px -
+      var(--eval-width)
+  );
   --board-size: min(
     max(222px, calc(100dvh - 2 * var(--stage-inset) - 2 * var(--player-row))),
     var(--board-width-limit),
@@ -216,7 +221,10 @@
   );
   --stage-height: calc(var(--board-size) + 2 * var(--player-row));
   display: grid;
-  grid-template-columns: calc(var(--board-size) + var(--eval-width)) minmax(365px, 445px);
+  grid-template-columns: calc(var(--board-size) + var(--eval-width)) minmax(
+      365px,
+      445px
+    );
   align-content: start;
   justify-content: center;
   gap: var(--desktop-gap);
@@ -738,7 +746,8 @@
   flex: 1;
   min-height: 48px;
 }
-.desktop-retry-actions > button:not(.desktop-primary):not(.retry):not(.retry-secondary) {
+.desktop-retry-actions
+  > button:not(.desktop-primary):not(.retry):not(.retry-secondary) {
   min-height: 40px;
   padding: 6px 10px;
   border: 0;
@@ -1149,23 +1158,42 @@
   font-size: 14px;
   font-weight: 800;
 }
-.desktop-home .lichess-home-rating-card[data-perf='rapid'] .lichess-home-rating-label svg,
+.desktop-home
+  .lichess-home-rating-card[data-perf='rapid']
+  .lichess-home-rating-label
+  svg,
 .desktop-settings .lichess-rating-badge[data-perf='rapid'] svg {
   color: #81b64c;
 }
-.desktop-home .lichess-home-rating-card[data-perf='blitz'] .lichess-home-rating-label svg,
+.desktop-home
+  .lichess-home-rating-card[data-perf='blitz']
+  .lichess-home-rating-label
+  svg,
 .desktop-settings .lichess-rating-badge[data-perf='blitz'] svg {
   color: #d69d22;
 }
-:root[data-theme='dark'] .desktop-home .lichess-home-rating-card[data-perf='blitz'] .lichess-home-rating-label svg,
-:root[data-theme='dark'] .desktop-settings .lichess-rating-badge[data-perf='blitz'] svg {
+:root[data-theme='dark']
+  .desktop-home
+  .lichess-home-rating-card[data-perf='blitz']
+  .lichess-home-rating-label
+  svg,
+:root[data-theme='dark']
+  .desktop-settings
+  .lichess-rating-badge[data-perf='blitz']
+  svg {
   color: #f0c15c;
 }
-.desktop-home .lichess-home-rating-card[data-perf='classical'] .lichess-home-rating-label svg,
+.desktop-home
+  .lichess-home-rating-card[data-perf='classical']
+  .lichess-home-rating-label
+  svg,
 .desktop-settings .lichess-rating-badge[data-perf='classical'] svg {
   color: #e8912a;
 }
-.desktop-home .lichess-home-rating-card[data-perf='puzzle'] .lichess-home-rating-label svg,
+.desktop-home
+  .lichess-home-rating-card[data-perf='puzzle']
+  .lichess-home-rating-label
+  svg,
 .desktop-settings .lichess-rating-badge[data-perf='puzzle'] svg {
   color: #e87a24;
 }
@@ -1601,7 +1629,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.desktop-home .recent-list.is-desktop .recent-rows .recent-player-line.is-self strong {
+.desktop-home
+  .recent-list.is-desktop
+  .recent-rows
+  .recent-player-line.is-self
+  strong {
   font-weight: 850;
   color: var(--ink);
 }
@@ -1620,7 +1652,11 @@
   background: #2b2926;
   border-color: rgba(0, 0, 0, 0.35);
 }
-:root[data-theme='dark'] .desktop-home .recent-list.is-desktop .recent-rows .recent-sq.is-black {
+:root[data-theme='dark']
+  .desktop-home
+  .recent-list.is-desktop
+  .recent-rows
+  .recent-sq.is-black {
   background: #615e59;
   border-color: rgba(255, 255, 255, 0.16);
 }
@@ -1681,7 +1717,11 @@
   justify-self: end;
 }
 @media (hover: hover) and (pointer: fine) {
-  .desktop-home .recent-list.is-desktop .recent-rows button:hover .desktop-review-pill {
+  .desktop-home
+    .recent-list.is-desktop
+    .recent-rows
+    button:hover
+    .desktop-review-pill {
     background: var(--tint);
     color: var(--accent-ink);
   }
@@ -1773,7 +1813,9 @@
   background: rgba(0, 0, 0, 0.72);
 }
 .desktop-settings-body {
-  max-height: calc(var(--settings-max-height) - 2 * var(--settings-border-width));
+  max-height: calc(
+    var(--settings-max-height) - 2 * var(--settings-border-width)
+  );
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-top: 64px;
@@ -1825,7 +1867,10 @@
     0 1px 2px rgba(0, 0, 0, 0.12);
 }
 :root[data-theme='dark'] .desktop-settings button {
-  background: linear-gradient(rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
   color: rgba(255, 255, 255, 0.85);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -1850,7 +1895,9 @@
   flex: none;
   transition: background 150ms ease;
 }
-:root[data-theme='dark'] .desktop-settings input[type='checkbox']:not(:checked) {
+:root[data-theme='dark']
+  .desktop-settings
+  input[type='checkbox']:not(:checked) {
   background: rgba(255, 255, 255, 0.2);
 }
 .desktop-settings input[type='checkbox']::before {
@@ -1927,7 +1974,8 @@
   background: color-mix(in srgb, var(--ink) 10%, var(--surface));
   color: var(--ink-muted);
 }
-.desktop-settings-options > [data-board-sounds-toggle][aria-pressed='true']::after {
+.desktop-settings-options
+  > [data-board-sounds-toggle][aria-pressed='true']::after {
   content: 'On';
   background: color-mix(in srgb, #81b64c 22%, var(--surface));
   color: var(--accent-ink);
@@ -2122,9 +2170,21 @@
     display: block;
   }
   .desktop-workspace {
-    --board-width-limit: calc((100vw - var(--sidebar-width) - 3 * var(--desktop-gap) - var(--eval-width)) * .55);
-    grid-template-columns: calc(var(--board-size) + var(--eval-width)) minmax(0, 445px);
-    --stage-height: min(max(calc(var(--board-size) + 2 * var(--player-row)), 540px), calc(100dvh - 2 * var(--stage-inset)));
+    --board-width-limit: calc(
+      (
+          100vw - var(--sidebar-width) - 3 * var(--desktop-gap) -
+            var(--eval-width)
+        ) *
+        0.55
+    );
+    grid-template-columns: calc(var(--board-size) + var(--eval-width)) minmax(
+        0,
+        445px
+      );
+    --stage-height: min(
+      max(calc(var(--board-size) + 2 * var(--player-row)), 540px),
+      calc(100dvh - 2 * var(--stage-inset))
+    );
   }
 }
 @media (max-width: 800px) {

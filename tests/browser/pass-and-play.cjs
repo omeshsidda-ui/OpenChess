@@ -69,19 +69,33 @@ async function checkPieceUpdates(board, move, takeback) {
   const watch = await board.evaluateHandle((element) => {
     const mismatches = new Set();
     // Check intermediate DOM commits as well as the settled board.
-    const pieceCodes = { pawn: 'P', knight: 'N', bishop: 'B', rook: 'R', queen: 'Q', king: 'K' };
+    const pieceCodes = {
+      pawn: 'P',
+      knight: 'N',
+      bishop: 'B',
+      rook: 'R',
+      queen: 'Q',
+      king: 'K',
+    };
     const observer = new MutationObserver(() => {
       for (const square of element.querySelectorAll('[data-square]')) {
-        const [name, color, type] = square.querySelector('.square').ariaLabel.split(' ');
+        const [name, color, type] = square
+          .querySelector('.square')
+          .ariaLabel.split(' ');
         const code = type ? (pieceCodes[type] ?? type.toUpperCase()) : '';
         const expected = color ? color[0] + code : undefined;
         const img = square.querySelector('img.piece');
         const artwork = img?.dataset.pieceCode;
-        const validSrc = !img || img.getAttribute('src')?.startsWith('data:image/svg+xml');
+        const validSrc =
+          !img || img.getAttribute('src')?.startsWith('data:image/svg+xml');
         if (artwork !== expected || !validSrc) mismatches.add(name);
       }
     });
-    observer.observe(element, { attributes: true, childList: true, subtree: true });
+    observer.observe(element, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
     return () => {
       observer.disconnect();
       return [...mismatches];
@@ -96,16 +110,26 @@ async function checkPieceUpdates(board, move, takeback) {
   await takeback.click();
   await takeback.click();
   await board.getByRole('button', { name: 'e2 white pawn' }).waitFor();
-  assert.deepEqual(await watch.evaluate((stop) => stop()), [], 'piece artwork follows every position update');
-  await watch.dispose();
-  await board.page().waitForFunction(
-    () => document.querySelectorAll('.review-piece.sliding').length === 0,
+  assert.deepEqual(
+    await watch.evaluate((stop) => stop()),
+    [],
+    'piece artwork follows every position update',
   );
+  await watch.dispose();
+  await board
+    .page()
+    .waitForFunction(
+      () => document.querySelectorAll('.review-piece.sliding').length === 0,
+    );
   const settled = await board.evaluate((element) => {
-    const stuckSlides = element.querySelectorAll('.review-piece.sliding').length;
+    const stuckSlides = element.querySelectorAll(
+      '.review-piece.sliding',
+    ).length;
     const broken = [];
     for (const square of element.querySelectorAll('[data-square]')) {
-      const [name, color] = square.querySelector('.square').ariaLabel.split(' ');
+      const [name, color] = square
+        .querySelector('.square')
+        .ariaLabel.split(' ');
       if (!color) continue;
       const img = square.querySelector('img.piece');
       if (!img) {
@@ -114,13 +138,33 @@ async function checkPieceUpdates(board, move, takeback) {
       }
       const rect = img.getBoundingClientRect();
       const style = getComputedStyle(img);
-      if (!img.complete || img.naturalWidth === 0 || rect.width <= 10 || rect.height <= 10 || style.opacity === '0' || style.visibility !== 'visible') {
-        broken.push({ name, reason: 'hidden', complete: img.complete, naturalWidth: img.naturalWidth, width: rect.width, height: rect.height, opacity: style.opacity, visibility: style.visibility });
+      if (
+        !img.complete ||
+        img.naturalWidth === 0 ||
+        rect.width <= 10 ||
+        rect.height <= 10 ||
+        style.opacity === '0' ||
+        style.visibility !== 'visible'
+      ) {
+        broken.push({
+          name,
+          reason: 'hidden',
+          complete: img.complete,
+          naturalWidth: img.naturalWidth,
+          width: rect.width,
+          height: rect.height,
+          opacity: style.opacity,
+          visibility: style.visibility,
+        });
       }
     }
     return { stuckSlides, broken };
   });
-  assert.deepEqual(settled, { stuckSlides: 0, broken: [] }, 'all pieces remain visible and no slide stays stuck');
+  assert.deepEqual(
+    settled,
+    { stuckSlides: 0, broken: [] },
+    'all pieces remain visible and no slide stays stuck',
+  );
 }
 
 async function checkPassDesktop(browser, base) {
@@ -149,13 +193,24 @@ async function checkPassDesktop(browser, base) {
         await move('f2', 'f3');
         await move('e7', 'e5');
         await button('Takeback').click();
-        await page.locator('.pass-board [aria-label="e7 black pawn"]').waitFor();
-        await page.locator('.pass-board [aria-label="f3 white pawn"]').waitFor();
+        await page
+          .locator('.pass-board [aria-label="e7 black pawn"]')
+          .waitFor();
+        await page
+          .locator('.pass-board [aria-label="f3 white pawn"]')
+          .waitFor();
         await button('Back').click();
         await button('Continue Game').click();
-        await page.locator('.pass-board [aria-label="f3 white pawn"]').waitFor();
-        const seconds = (clock) => clock.split(':').reduce((total, part) => total * 60 + Number(part), 0);
-        const activeClock = seconds(await page.getByLabel('Black clock').textContent());
+        await page
+          .locator('.pass-board [aria-label="f3 white pawn"]')
+          .waitFor();
+        const seconds = (clock) =>
+          clock
+            .split(':')
+            .reduce((total, part) => total * 60 + Number(part), 0);
+        const activeClock = seconds(
+          await page.getByLabel('Black clock').textContent(),
+        );
         await page.reload();
         await button('Resume Pass & Play').waitFor();
         const pauseStart = await page.evaluate(() => performance.now());
@@ -164,12 +219,16 @@ async function checkPassDesktop(browser, base) {
           pauseStart,
         );
         await button('Resume Pass & Play').click();
-        const restoredClock = seconds(await page.getByLabel('Black clock').textContent());
+        const restoredClock = seconds(
+          await page.getByLabel('Black clock').textContent(),
+        );
         assert.ok(
           Math.abs(restoredClock - activeClock) <= 1,
           `Expected the clock to stay paused on Home, got ${restoredClock}`,
         );
-        await page.locator('.pass-board [aria-label="f3 white pawn"]').waitFor();
+        await page
+          .locator('.pass-board [aria-label="f3 white pawn"]')
+          .waitFor();
         await move('e7', 'e5');
         await capture('live');
         await move('g2', 'g4');
@@ -308,12 +367,12 @@ async function checkPassMobile(browser, base) {
           await move('e2', 'e4');
           await fixed('rotate-top move');
           await button('Options').tap();
-          await page
-            .getByRole('menu', { name: 'Game options' })
-            .waitFor();
+          await page.getByRole('menu', { name: 'Game options' }).waitFor();
           await fixed('options opened');
           await capture('options');
-          await page.getByRole('menuitem', { name: 'Flip Board', exact: true }).tap();
+          await page
+            .getByRole('menuitem', { name: 'Flip Board', exact: true })
+            .tap();
           await fixed('options closed and manual flip');
           assert.equal(await transform('w'), rotation);
           assert.equal(await transform('b'), 'none');
@@ -323,12 +382,16 @@ async function checkPassMobile(browser, base) {
           await fixed('rotated undo');
           await page.reload();
           await button('Resume Pass & Play').tap();
-          await page.locator('.pass-board [aria-label="e4 white pawn"]').waitFor();
+          await page
+            .locator('.pass-board [aria-label="e4 white pawn"]')
+            .waitFor();
           await fixed('after reloading and resuming from Home');
           assert.equal(await transform('w'), rotation);
           await capture('live');
           await button('Options').tap();
-          await page.getByRole('menuitem', { name: 'Offer Draw', exact: true }).tap();
+          await page
+            .getByRole('menuitem', { name: 'Offer Draw', exact: true })
+            .tap();
           await button('Confirm Draw').tap();
           await page.getByText('by Agreement · 1/2-1/2').waitFor();
           await page.locator('.end-king-badge.is-draw').first().waitFor();
@@ -336,7 +399,9 @@ async function checkPassMobile(browser, base) {
           await fixed('game over state');
           await capture('gameover');
           await button('Options').tap();
-          await page.getByRole('menuitem', { name: 'New Setup', exact: true }).tap();
+          await page
+            .getByRole('menuitem', { name: 'New Setup', exact: true })
+            .tap();
           await page.getByLabel('Starting Position').selectOption('custom');
           await fen.fill('7k/8/8/8/8/8/p7/7K b - - 0 9');
           await button('Start Game').tap();
@@ -360,12 +425,24 @@ async function checkPassMobile(browser, base) {
           await page.goBack();
           await page.getByText('by Insufficient material · 1/2-1/2').waitFor();
           await button('Options').tap();
-          await page.getByRole('menuitem', { name: 'View in Games', exact: true }).tap();
-          await page.getByRole('heading', { name: 'Games', exact: true }).waitFor();
-          assert.equal(await page.locator('.game-line button:focus').count(), 1);
+          await page
+            .getByRole('menuitem', { name: 'View in Games', exact: true })
+            .tap();
+          await page
+            .getByRole('heading', { name: 'Games', exact: true })
+            .waitFor();
+          assert.equal(
+            await page.locator('.game-line button:focus').count(),
+            1,
+          );
           await button('Search games').tap();
           await page.getByLabel('Game source').selectOption('pass-and-play');
-          assert.equal(await page.locator('.oc-nav-pane[data-active="true"] .game-line').count(), 2);
+          assert.equal(
+            await page
+              .locator('.oc-nav-pane[data-active="true"] .game-line')
+              .count(),
+            2,
+          );
         },
       );
     }

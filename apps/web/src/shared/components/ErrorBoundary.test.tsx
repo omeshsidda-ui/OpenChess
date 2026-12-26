@@ -5,12 +5,16 @@ import { ErrorBoundary, isChunkLoadError } from './ErrorBoundary';
 describe('ErrorBoundary', () => {
   it('detects stale deploy / dynamic import chunk errors', () => {
     expect(
-      isChunkLoadError(new TypeError('Failed to fetch dynamically imported module')),
+      isChunkLoadError(
+        new TypeError('Failed to fetch dynamically imported module'),
+      ),
     ).toBe(true);
-    expect(isChunkLoadError(new Error('ChunkLoadError: Loading chunk 42 failed'))).toBe(
-      true,
-    );
-    expect(isChunkLoadError(new Error('Importing a module script failed.'))).toBe(true);
+    expect(
+      isChunkLoadError(new Error('ChunkLoadError: Loading chunk 42 failed')),
+    ).toBe(true);
+    expect(
+      isChunkLoadError(new Error('Importing a module script failed.')),
+    ).toBe(true);
     expect(isChunkLoadError(new Error('Normal render bug'))).toBe(false);
     expect(isChunkLoadError('plain string')).toBe(false);
   });

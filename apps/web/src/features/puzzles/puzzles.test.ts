@@ -86,11 +86,21 @@ describe('puzzles engine & pack', () => {
     const setup = applyPuzzleSetup(SAMPLE_TWO_MOVE_FORK);
 
     // Wrong move
-    const wrong = evaluatePuzzleMove(setup.fen, SAMPLE_TWO_MOVE_FORK, 1, 'c6d4');
+    const wrong = evaluatePuzzleMove(
+      setup.fen,
+      SAMPLE_TWO_MOVE_FORK,
+      1,
+      'c6d4',
+    );
     expect(wrong.outcome).toBe('wrong');
 
     // First correct move -> continues with opponent reply
-    const step1 = evaluatePuzzleMove(setup.fen, SAMPLE_TWO_MOVE_FORK, 1, 'c6e7');
+    const step1 = evaluatePuzzleMove(
+      setup.fen,
+      SAMPLE_TWO_MOVE_FORK,
+      1,
+      'c6e7',
+    );
     expect(step1.outcome).toBe('continue');
     if (step1.outcome !== 'continue') throw new Error('Expected continue');
     expect(step1.replyUci).toBe('g8f7');
@@ -99,7 +109,12 @@ describe('puzzles engine & pack', () => {
     const reply = applyPuzzleUci(step1.afterFen, step1.replyUci);
     expect(reply.san).toBe('Kf7');
 
-    const step2 = evaluatePuzzleMove(reply.fen, SAMPLE_TWO_MOVE_FORK, 3, 'e7f5');
+    const step2 = evaluatePuzzleMove(
+      reply.fen,
+      SAMPLE_TWO_MOVE_FORK,
+      3,
+      'e7f5',
+    );
     expect(step2.outcome).toBe('solved');
   });
 
@@ -201,7 +216,9 @@ describe('puzzles engine & pack', () => {
   });
 
   it('builds valid exploration PGN from a puzzle position', () => {
-    const { pgn, ply } = puzzleToExplorationInput(SAMPLE_TWO_MOVE_FORK, ['c6e7']);
+    const { pgn, ply } = puzzleToExplorationInput(SAMPLE_TWO_MOVE_FORK, [
+      'c6e7',
+    ]);
     expect(ply).toBe(2);
     const tree = parseGame(pgn);
     const line = mainline(tree);
@@ -236,9 +253,18 @@ describe('puzzles engine & pack', () => {
     expect(stone.level).toBe(1);
     expect(stone.targetRating).toBeGreaterThan(start.targetRating);
 
-    const easyPts = calculatePuzzlePoints(700, { usedHint: false, tierIndex: 0 });
-    const hardPts = calculatePuzzlePoints(1800, { usedHint: false, tierIndex: 0 });
-    const hintedPts = calculatePuzzlePoints(1800, { usedHint: true, tierIndex: 0 });
+    const easyPts = calculatePuzzlePoints(700, {
+      usedHint: false,
+      tierIndex: 0,
+    });
+    const hardPts = calculatePuzzlePoints(1800, {
+      usedHint: false,
+      tierIndex: 0,
+    });
+    const hintedPts = calculatePuzzlePoints(1800, {
+      usedHint: true,
+      tierIndex: 0,
+    });
     expect(hardPts).toBeGreaterThan(easyPts);
     expect(hintedPts).toBeLessThan(hardPts);
   });
@@ -265,7 +291,9 @@ describe('puzzles engine & pack', () => {
     expect(st20.rating).toBeGreaterThan(st0.rating);
 
     expect(pack.some((p) => matchesPuzzleTheme(p, 'skewer'))).toBe(true);
-    expect(pack.some((p) => matchesPuzzleTheme(p, 'discoveredAttack'))).toBe(true);
+    expect(pack.some((p) => matchesPuzzleTheme(p, 'discoveredAttack'))).toBe(
+      true,
+    );
   });
 
   it('recovers cleanly when loadPuzzlePack() is retried after cache reset', async () => {

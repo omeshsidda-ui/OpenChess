@@ -222,7 +222,10 @@ export function PuzzleBrowseView({
             className="puzzle-browse-row"
             onClick={() => puzzles.setView('history')}
           >
-            <span className="puzzle-browse-icon tone-history" aria-hidden="true">
+            <span
+              className="puzzle-browse-icon tone-history"
+              aria-hidden="true"
+            >
               <History size={20} />
             </span>
             <span className="puzzle-browse-copy">
@@ -483,7 +486,9 @@ export function PuzzleHistoryView({
                   key={item.id}
                   type="button"
                   className="puzzle-browse-row puzzle-history-row"
-                  onClick={() => void puzzles.replayHistoryPuzzle(item.puzzleId)}
+                  onClick={() =>
+                    void puzzles.replayHistoryPuzzle(item.puzzleId)
+                  }
                 >
                   <span
                     className={`puzzle-history-outcome ${item.outcome}`}

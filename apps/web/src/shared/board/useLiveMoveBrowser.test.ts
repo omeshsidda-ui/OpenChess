@@ -64,9 +64,9 @@ describe('useLiveMoveBrowser pure helpers', () => {
       pinnedPly: 2,
       hasUnseenLiveMove: false,
     });
-    expect(jumpMoveBrowser(4, 4, { pinnedPly: 1, hasUnseenLiveMove: true })).toEqual(
-      LIVE_CURSOR,
-    );
+    expect(
+      jumpMoveBrowser(4, 4, { pinnedPly: 1, hasUnseenLiveMove: true }),
+    ).toEqual(LIVE_CURSOR);
   });
 
   it('resolves initialFen at ply 0 and accurate parentFen for later plies', () => {

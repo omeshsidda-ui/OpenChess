@@ -142,5 +142,7 @@ export function useExploration(active?: LinePlayback) {
       });
     return () => controller.abort();
   }, [active, onlineLocked]);
-  return active && !onlineLocked && result?.line === active ? result : undefined;
+  return active && !onlineLocked && result?.line === active
+    ? result
+    : undefined;
 }

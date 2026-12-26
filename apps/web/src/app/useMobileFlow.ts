@@ -1,7 +1,13 @@
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import type { PuzzleThemeFilter } from '@/features/puzzles/puzzles';
 import type { PuzzleMode, PuzzleView } from '@/features/puzzles/usePuzzles';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { ComingSoonFeatureId } from './navConfig';
 
 export type LibraryPage =
@@ -30,13 +36,7 @@ export type MobileScreen =
   | 'guided';
 
 export type MobileOverlay =
-  | 'options'
-  | 'skills'
-  | 'import'
-  | 'more'
-  | 'moves'
-  | 'retry'
-  | 'line';
+  'options' | 'skills' | 'import' | 'more' | 'moves' | 'retry' | 'line';
 
 export interface MobileRoute {
   screen: MobileScreen;
@@ -69,7 +69,13 @@ export interface VisitOptions {
   skipAnimation?: boolean;
 }
 
-export const ROOT_TABS = ['games', 'puzzles', 'review', 'history', 'more'] as const;
+export const ROOT_TABS = [
+  'games',
+  'puzzles',
+  'review',
+  'history',
+  'more',
+] as const;
 export type RootTab = (typeof ROOT_TABS)[number];
 
 export function isRootTabRoute(route: MobileRoute): boolean {
@@ -138,7 +144,9 @@ function normalizeRoute(raw: MobileRoute | undefined): MobileRoute {
 
 const library: MobileRoute = { screen: 'games' };
 const narrow =
-  typeof window !== 'undefined' ? window.matchMedia('(max-width: 680px)') : null;
+  typeof window !== 'undefined'
+    ? window.matchMedia('(max-width: 680px)')
+    : null;
 function subscribe(listener: () => void) {
   narrow?.addEventListener('change', listener);
   return () => narrow?.removeEventListener('change', listener);
@@ -161,7 +169,10 @@ function safeHistoryPush(state: unknown) {
 }
 
 export function useMobileFlow() {
-  const mobile = useSyncExternalStore(subscribe, () => narrow?.matches ?? false);
+  const mobile = useSyncExternalStore(
+    subscribe,
+    () => narrow?.matches ?? false,
+  );
   const [route, setRoute] = useState<MobileRoute>(library);
   const [transition, setTransition] = useState<MobileTransition>({
     id: 0,
@@ -187,11 +198,7 @@ export function useMobileFlow() {
   }, []);
 
   const commitRoute = useCallback(
-    (
-      next: MobileRoute,
-      nextIndex: number,
-      override?: TransitionKind,
-    ) => {
+    (next: MobileRoute, nextIndex: number, override?: TransitionKind) => {
       const prev = routeRef.current;
       const prevIndex = navIndexRef.current;
       const kind = skipNextRef.current
@@ -294,7 +301,8 @@ export function useMobileFlow() {
   const back = useCallback(
     (fallback: MobileScreen, options?: { skipAnimation?: boolean }) => {
       if (
-        (history.state?.openChessScreen && routeRef.current.screen !== 'games') ||
+        (history.state?.openChessScreen &&
+          routeRef.current.screen !== 'games') ||
         routeRef.current.overlay
       ) {
         if (pendingBackRef.current) return;
@@ -309,7 +317,14 @@ export function useMobileFlow() {
         }, 400);
         history.back();
       } else {
-        visit({ screen: fallback }, { replace: true, transition: 'pop', skipAnimation: options?.skipAnimation });
+        visit(
+          { screen: fallback },
+          {
+            replace: true,
+            transition: 'pop',
+            skipAnimation: options?.skipAnimation,
+          },
+        );
       }
     },
     [visit],

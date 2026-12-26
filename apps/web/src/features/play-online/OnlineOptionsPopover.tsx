@@ -216,7 +216,11 @@ export function OnlineOptionsPopover({
         )}
 
         {shareTarget && (
-          <button type="button" role="menuitem" onClick={() => void handleShare()}>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => void handleShare()}
+          >
             {copied ? (
               <Check size={18} aria-hidden="true" />
             ) : (
@@ -276,7 +280,9 @@ export function OnlineOptionsPopover({
           ) : (
             <Volume2 size={18} aria-hidden="true" />
           )}
-          <span>{boardSounds.enabled ? 'Disable Sounds' : 'Enable Sounds'}</span>
+          <span>
+            {boardSounds.enabled ? 'Disable Sounds' : 'Enable Sounds'}
+          </span>
         </button>
       </div>
     </div>

@@ -80,7 +80,9 @@ export function PassAndPlaySetup({
         </label>
 
         {custom && (
-          <label className={variant === 'mobile' ? 'pass-fen-field' : undefined}>
+          <label
+            className={variant === 'mobile' ? 'pass-fen-field' : undefined}
+          >
             FEN
             <input
               value={settings.fen}
@@ -134,7 +136,10 @@ export function PassAndPlaySetup({
               const color = side === 'white' ? 'w' : 'b';
               return (
                 <label className="pass-player-card" key={side}>
-                  <span className={`pass-card-avatar side-${color}`} aria-hidden="true">
+                  <span
+                    className={`pass-card-avatar side-${color}`}
+                    aria-hidden="true"
+                  >
                     <Piece color={color} type="k" />
                   </span>
                   <span className="pass-card-label">{label}</span>

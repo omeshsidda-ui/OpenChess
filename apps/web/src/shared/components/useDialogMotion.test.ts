@@ -12,7 +12,7 @@ const hookState = vi.hoisted(() => ({
 }));
 
 vi.mock('react', () => ({
-  useRef: <T,>(initial: T) => {
+  useRef: <T>(initial: T) => {
     const idx = hookState.refIndex++;
     if (!hookState.refs[idx]) {
       hookState.refs[idx] = { current: initial };

@@ -250,7 +250,9 @@ export function PassOptionsPopover({
           ) : (
             <Volume2 size={18} aria-hidden="true" />
           )}
-          <span>{boardSounds.enabled ? 'Disable Sounds' : 'Enable Sounds'}</span>
+          <span>
+            {boardSounds.enabled ? 'Disable Sounds' : 'Enable Sounds'}
+          </span>
         </button>
       </div>
     </div>

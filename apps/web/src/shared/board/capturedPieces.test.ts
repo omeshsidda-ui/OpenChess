@@ -52,8 +52,7 @@ describe('computeCapturedPieces', () => {
 
   it('handles promotions without negative capture counts and includes promoted material', () => {
     // White promoted the a-pawn to a second queen on a3; no Black pieces captured.
-    const fen =
-      'rnbqkbnr/pppppppp/8/8/8/Q7/1PPPPPPP/RNBQKBNR b KQkq - 0 1';
+    const fen = 'rnbqkbnr/pppppppp/8/8/8/Q7/1PPPPPPP/RNBQKBNR b KQkq - 0 1';
     expect(computeCapturedPieces(START_FEN, fen)).toEqual({
       byWhite: [],
       byBlack: [{ type: 'p', count: 1 }],

@@ -151,10 +151,12 @@ export function MobilePlayLive({
   const bottomColor: 'w' | 'b' = topColor === 'w' ? 'b' : 'w';
   const topIsBot = topColor === botColor;
   const isGameOver = botGame.status === 'gameover';
-  const showEndBadges = isGameOver && browser.isLive && Boolean(botGame.outcome);
+  const showEndBadges =
+    isGameOver && browser.isLive && Boolean(botGame.outcome);
 
   const historicalPos = useMemo(
-    () => resolveDisplayedPosition(botGame.moves, START_FEN, browser.displayedPly),
+    () =>
+      resolveDisplayedPosition(botGame.moves, START_FEN, browser.displayedPly),
     [botGame.moves, browser.displayedPly],
   );
 
@@ -280,7 +282,9 @@ export function MobilePlayLive({
               {botGame.clocks && (
                 <BotClock
                   ms={botGame.clocks[topColor]}
-                  active={botGame.status === 'playing' && botGame.turn === topColor}
+                  active={
+                    botGame.status === 'playing' && botGame.turn === topColor
+                  }
                 />
               )}
             </div>
@@ -309,8 +313,8 @@ export function MobilePlayLive({
         chess={browser.isLive ? board.chess : historicalChess}
         move={
           browser.isLive
-            ? lastMove?.uci ?? null
-            : historicalPos.move?.uci ?? null
+            ? (lastMove?.uci ?? null)
+            : (historicalPos.move?.uci ?? null)
         }
         parentFen={browser.isLive ? lastParentFen : historicalPos.parentFen}
         badge={null}
@@ -347,11 +351,15 @@ export function MobilePlayLive({
 
       <section
         className="bot-live-lower"
-        aria-label={topIsBot ? 'Your status and moves' : 'Opponent status and moves'}
+        aria-label={
+          topIsBot ? 'Your status and moves' : 'Opponent status and moves'
+        }
       >
         <div className="bot-live-player-strip">
           <strong className="bot-live-you">
-            {topIsBot ? 'You' : `${botGame.activeBot.name} (${botGame.activeBot.elo})`}
+            {topIsBot
+              ? 'You'
+              : `${botGame.activeBot.name} (${botGame.activeBot.elo})`}
           </strong>
           <CapturedPiecesRow
             groups={bottomCaptures.groups}
@@ -362,8 +370,7 @@ export function MobilePlayLive({
             <BotClock
               ms={botGame.clocks[bottomColor]}
               active={
-                botGame.status === 'playing' &&
-                botGame.turn === bottomColor
+                botGame.status === 'playing' && botGame.turn === bottomColor
               }
             />
           ) : botGame.moves.length > 0 ? (
@@ -387,7 +394,9 @@ export function MobilePlayLive({
                       aria-current={active ? 'step' : undefined}
                       onClick={() => browser.jumpTo(m.ply)}
                     >
-                      {m.ply % 2 === 1 && <small>{Math.ceil(m.ply / 2)}.</small>}
+                      {m.ply % 2 === 1 && (
+                        <small>{Math.ceil(m.ply / 2)}.</small>
+                      )}
                       {renderSanWithFigurine(m.san, theme)}
                     </button>
                   );
@@ -430,11 +439,7 @@ export function MobilePlayLive({
 
         {isGameOver ? (
           <>
-            <button
-              type="button"
-              className="guided-tool"
-              onClick={onNew}
-            >
+            <button type="button" className="guided-tool" onClick={onNew}>
               <Plus size={22} aria-hidden="true" />
               <span>New</span>
             </button>

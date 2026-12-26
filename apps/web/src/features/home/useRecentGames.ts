@@ -212,11 +212,14 @@ export function useRecentGames() {
     };
   }, [manager]);
 
-  const refresh = useCallback((excluded?: Provider) => {
-    feedsRef.current.forEach((feed) => {
-      if (feed.source !== excluded) void manager.update(feed, true);
-    });
-  }, [manager]);
+  const refresh = useCallback(
+    (excluded?: Provider) => {
+      feedsRef.current.forEach((feed) => {
+        if (feed.source !== excluded) void manager.update(feed, true);
+      });
+    },
+    [manager],
+  );
 
   return {
     feeds,

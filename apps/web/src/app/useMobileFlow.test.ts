@@ -45,19 +45,38 @@ describe('useMobileFlow navigation classification', () => {
   });
 
   it('classifies top-level tab switches as tab (no horizontal slide)', () => {
-    expect(classifyTransition({ screen: 'games' }, { screen: 'review' }, 0, 1)).toBe('tab');
-    expect(classifyTransition({ screen: 'review' }, { screen: 'history' }, 1, 2)).toBe('tab');
-    expect(classifyTransition({ screen: 'history' }, { screen: 'more' }, 2, 1)).toBe('tab');
     expect(
-      classifyTransition({ screen: 'games' }, { screen: 'puzzles', puzzle: { view: 'path' } }, 0, 1),
+      classifyTransition({ screen: 'games' }, { screen: 'review' }, 0, 1),
+    ).toBe('tab');
+    expect(
+      classifyTransition({ screen: 'review' }, { screen: 'history' }, 1, 2),
+    ).toBe('tab');
+    expect(
+      classifyTransition({ screen: 'history' }, { screen: 'more' }, 2, 1),
+    ).toBe('tab');
+    expect(
+      classifyTransition(
+        { screen: 'games' },
+        { screen: 'puzzles', puzzle: { view: 'path' } },
+        0,
+        1,
+      ),
     ).toBe('tab');
   });
 
   it('classifies forward drill-downs as push and back navigation as pop', () => {
-    expect(classifyTransition({ screen: 'games' }, { screen: 'play-online' }, 0, 1)).toBe('push');
-    expect(classifyTransition({ screen: 'play-online' }, { screen: 'games' }, 1, 0)).toBe('pop');
-    expect(classifyTransition({ screen: 'summary' }, { screen: 'guided' }, 1, 2)).toBe('push');
-    expect(classifyTransition({ screen: 'guided' }, { screen: 'summary' }, 2, 1)).toBe('pop');
+    expect(
+      classifyTransition({ screen: 'games' }, { screen: 'play-online' }, 0, 1),
+    ).toBe('push');
+    expect(
+      classifyTransition({ screen: 'play-online' }, { screen: 'games' }, 1, 0),
+    ).toBe('pop');
+    expect(
+      classifyTransition({ screen: 'summary' }, { screen: 'guided' }, 1, 2),
+    ).toBe('push');
+    expect(
+      classifyTransition({ screen: 'guided' }, { screen: 'summary' }, 2, 1),
+    ).toBe('pop');
     expect(
       classifyTransition(
         { screen: 'puzzles', puzzle: { view: 'path' } },
@@ -134,9 +153,14 @@ describe('useMobileFlow navigation classification', () => {
 
   it('keeps puzzle hub and solver keys distinct', () => {
     expect(routeIdentityKey({ screen: 'puzzles' })).toBe('tab:puzzles');
-    expect(routeIdentityKey({ screen: 'puzzles', puzzle: { view: 'browse' } })).toBe('tab:puzzles');
-    expect(routeIdentityKey({ screen: 'puzzles', puzzle: { view: 'solve', mode: 'rated' } })).toBe(
-      'puzzles:solve',
-    );
+    expect(
+      routeIdentityKey({ screen: 'puzzles', puzzle: { view: 'browse' } }),
+    ).toBe('tab:puzzles');
+    expect(
+      routeIdentityKey({
+        screen: 'puzzles',
+        puzzle: { view: 'solve', mode: 'rated' },
+      }),
+    ).toBe('puzzles:solve');
   });
 });

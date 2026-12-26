@@ -117,48 +117,56 @@ describe('lichessAuth', () => {
     );
     expect(parsed.searchParams.has('client_secret')).toBe(false);
 
-    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const target = String(input);
-      if (target === 'https://lichess.org/api/token' && init?.method === 'POST') {
-        const body = new URLSearchParams(String(init.body));
-        expect(body.get('grant_type')).toBe('authorization_code');
-        expect(body.get('code')).toBe('auth-code-42');
-        expect(body.get('redirect_uri')).toBe(
-          'https://example.github.io/OpenChess/',
-        );
-        expect(body.get('code_verifier')).toBeTruthy();
-        return Response.json({
-          access_token: 'lip_secret_token',
-          token_type: 'Bearer',
-          expires_in: 3600,
-        });
-      }
-      if (target === 'https://lichess.org/api/account') {
-        expect(new Headers(init?.headers).get('Authorization')).toBe(
-          'Bearer lip_secret_token',
-        );
-        return Response.json({
-          id: 'alice',
-          username: 'Alice',
-          title: 'FM',
-          perfs: {
-            rapid: { rating: 1850, games: 120, prog: 14 },
-            blitz: { rating: 1790, games: 240, prog: -5 },
-            classical: { rating: 1910, games: 30, prog: 8, prov: true },
-            bullet: { rating: 1720, games: 80, prog: 2 },
-            puzzle: { rating: 2050, games: 400, prog: 18 },
-          },
-          count: { all: 470, win: 250, loss: 190, draw: 30, playing: 1 },
-        });
-      }
-      if (target === 'https://lichess.org/api/token' && init?.method === 'DELETE') {
-        expect(new Headers(init?.headers).get('Authorization')).toBe(
-          'Bearer lip_secret_token',
-        );
-        return new Response(null, { status: 204 });
-      }
-      throw new Error(`Unexpected fetch: ${target}`);
-    });
+    const fetchMock = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const target = String(input);
+        if (
+          target === 'https://lichess.org/api/token' &&
+          init?.method === 'POST'
+        ) {
+          const body = new URLSearchParams(String(init.body));
+          expect(body.get('grant_type')).toBe('authorization_code');
+          expect(body.get('code')).toBe('auth-code-42');
+          expect(body.get('redirect_uri')).toBe(
+            'https://example.github.io/OpenChess/',
+          );
+          expect(body.get('code_verifier')).toBeTruthy();
+          return Response.json({
+            access_token: 'lip_secret_token',
+            token_type: 'Bearer',
+            expires_in: 3600,
+          });
+        }
+        if (target === 'https://lichess.org/api/account') {
+          expect(new Headers(init?.headers).get('Authorization')).toBe(
+            'Bearer lip_secret_token',
+          );
+          return Response.json({
+            id: 'alice',
+            username: 'Alice',
+            title: 'FM',
+            perfs: {
+              rapid: { rating: 1850, games: 120, prog: 14 },
+              blitz: { rating: 1790, games: 240, prog: -5 },
+              classical: { rating: 1910, games: 30, prog: 8, prov: true },
+              bullet: { rating: 1720, games: 80, prog: 2 },
+              puzzle: { rating: 2050, games: 400, prog: 18 },
+            },
+            count: { all: 470, win: 250, loss: 190, draw: 30, playing: 1 },
+          });
+        }
+        if (
+          target === 'https://lichess.org/api/token' &&
+          init?.method === 'DELETE'
+        ) {
+          expect(new Headers(init?.headers).get('Authorization')).toBe(
+            'Bearer lip_secret_token',
+          );
+          return new Response(null, { status: 204 });
+        }
+        throw new Error(`Unexpected fetch: ${target}`);
+      },
+    );
 
     const callbackLocation = {
       ...location,
@@ -370,7 +378,9 @@ describe('lichessAuth', () => {
     });
     await expect(
       signOutLichess({
-        fetchFn: vi.fn().mockRejectedValue(new Error('offline')) as unknown as typeof fetch,
+        fetchFn: vi
+          .fn()
+          .mockRejectedValue(new Error('offline')) as unknown as typeof fetch,
       }),
     ).resolves.toBeUndefined();
     expect(getStoredLichessSession()).toBeNull();

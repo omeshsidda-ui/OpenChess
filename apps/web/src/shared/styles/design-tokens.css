@@ -201,7 +201,13 @@
 :root[data-motion='off'] .review-board .review-piece.sliding > [role='button'] {
   animation: none;
 }
-:root :is(.ms-sticky button, .import-primary, .coach-panel .retry, .desktop-primary) {
+:root
+  :is(
+    .ms-sticky button,
+    .import-primary,
+    .coach-panel .retry,
+    .desktop-primary
+  ) {
   background: var(--primary);
   border: 0;
   box-shadow:
@@ -214,7 +220,13 @@
   min-height: 48px;
   text-shadow: 0 1px 2px #0003;
 }
-:root :is(.ms-sticky button, .import-primary, .coach-panel .retry, .desktop-primary):active {
+:root
+  :is(
+    .ms-sticky button,
+    .import-primary,
+    .coach-panel .retry,
+    .desktop-primary
+  ):active {
   transform: translateY(2px);
   box-shadow: 0 1px var(--action-edge);
 }

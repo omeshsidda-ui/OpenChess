@@ -31,11 +31,41 @@ export interface LichessSeekPoolPreset {
 }
 
 export const LICHESS_SEEK_POOLS: readonly LichessSeekPoolPreset[] = [
-  { id: '10+0', label: '10+0 Rapid', speed: 'rapid', timeMinutes: 10, incrementSeconds: 0 },
-  { id: '10+5', label: '10+5 Rapid', speed: 'rapid', timeMinutes: 10, incrementSeconds: 5 },
-  { id: '15+10', label: '15+10 Rapid', speed: 'rapid', timeMinutes: 15, incrementSeconds: 10 },
-  { id: '30+0', label: '30+0 Classical', speed: 'classical', timeMinutes: 30, incrementSeconds: 0 },
-  { id: '30+20', label: '30+20 Classical', speed: 'classical', timeMinutes: 30, incrementSeconds: 20 },
+  {
+    id: '10+0',
+    label: '10+0 Rapid',
+    speed: 'rapid',
+    timeMinutes: 10,
+    incrementSeconds: 0,
+  },
+  {
+    id: '10+5',
+    label: '10+5 Rapid',
+    speed: 'rapid',
+    timeMinutes: 10,
+    incrementSeconds: 5,
+  },
+  {
+    id: '15+10',
+    label: '15+10 Rapid',
+    speed: 'rapid',
+    timeMinutes: 15,
+    incrementSeconds: 10,
+  },
+  {
+    id: '30+0',
+    label: '30+0 Classical',
+    speed: 'classical',
+    timeMinutes: 30,
+    incrementSeconds: 0,
+  },
+  {
+    id: '30+20',
+    label: '30+20 Classical',
+    speed: 'classical',
+    timeMinutes: 30,
+    incrementSeconds: 20,
+  },
 ];
 
 export interface LichessGamePlayer {
@@ -646,7 +676,9 @@ export function createUserChallenge(
 ): Promise<{ challenge: LichessChallenge }> {
   const cleanUser = username.trim();
   if (!cleanUser) {
-    return Promise.reject(new LichessApiError('Enter a Lichess username.', 400));
+    return Promise.reject(
+      new LichessApiError('Enter a Lichess username.', 400),
+    );
   }
   const form = new URLSearchParams({
     rated: String(params.rated ?? false),

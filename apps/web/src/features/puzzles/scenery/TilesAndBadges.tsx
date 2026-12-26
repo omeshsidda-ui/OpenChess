@@ -527,9 +527,19 @@ export function TierBadge({
         className="puzzle-tier-emblem"
       >
         <defs>
-          <linearGradient id={`${uid}-top`} x1="0.15" y1="0.1" x2="0.85" y2="0.9">
+          <linearGradient
+            id={`${uid}-top`}
+            x1="0.15"
+            y1="0.1"
+            x2="0.85"
+            y2="0.9"
+          >
             <stop offset="0%" stopColor={tier.accentLight} />
-            <stop offset="65%" stopColor={tier.accentLight} stopOpacity="0.92" />
+            <stop
+              offset="65%"
+              stopColor={tier.accentLight}
+              stopOpacity="0.92"
+            />
             <stop offset="100%" stopColor={tier.accent} />
           </linearGradient>
         </defs>

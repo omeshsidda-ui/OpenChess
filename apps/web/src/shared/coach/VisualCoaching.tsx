@@ -79,7 +79,11 @@ export type Visuals = ReturnType<typeof useVisualCoaching> & {
   marks: TeachingMark[];
 };
 
-export function LayerOptions({ visuals }: { visuals?: Pick<Visuals, 'layers' | 'toggle'> }) {
+export function LayerOptions({
+  visuals,
+}: {
+  visuals?: Pick<Visuals, 'layers' | 'toggle'>;
+}) {
   const fallback = useVisualLayers();
   const active = visuals ?? fallback;
   return (

@@ -63,10 +63,7 @@ import {
   PlayModeLabel,
   type ComingSoonFeatureId,
 } from '@/app/navConfig';
-import {
-  SampleGamesItems,
-  resolveResumableGame,
-} from './gameLibraryShared';
+import { SampleGamesItems, resolveResumableGame } from './gameLibraryShared';
 import { filterUnifiedGames, mergeUnifiedGames } from './unifiedGames';
 import { FeedFilterBar, UnifiedGameList } from './UnifiedGameList';
 import { ComingSoonCard } from '@/app/ComingSoonCard';
@@ -452,11 +449,7 @@ export function MobileGames(p: Props) {
           <RefreshCw size={19} aria-hidden="true" />
         </button>
       )}
-      <button
-        type="button"
-        aria-label="Import game"
-        onClick={() => onImport()}
-      >
+      <button type="button" aria-label="Import game" onClick={() => onImport()}>
         <Upload size={19} aria-hidden="true" />
       </button>
       <button
@@ -564,10 +557,7 @@ export function MobileGames(p: Props) {
                     </button>
                   )}
                   {p.recent.feeds.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => onPage('accounts')}
-                    >
+                    <button type="button" onClick={() => onPage('accounts')}>
                       Accounts
                     </button>
                   )}

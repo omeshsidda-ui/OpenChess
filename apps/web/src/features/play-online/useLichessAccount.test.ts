@@ -167,7 +167,10 @@ describe('createLichessAccountController', () => {
     });
 
     const fetchMock = vi.fn(
-      async () => new Response(JSON.stringify({ error: 'Invalid token' }), { status: 401 }),
+      async () =>
+        new Response(JSON.stringify({ error: 'Invalid token' }), {
+          status: 401,
+        }),
     );
 
     const controller = createLichessAccountController({
@@ -291,7 +294,9 @@ describe('createLichessAccountController', () => {
     expect(controller.getState().profile?.username).toBe('Alice');
 
     // Non-401 error on subsequent refresh() keeps session intact instead of signing out
-    fetchMock.mockImplementationOnce(async () => new Response('Bad gateway', { status: 502 }));
+    fetchMock.mockImplementationOnce(
+      async () => new Response('Bad gateway', { status: 502 }),
+    );
     await controller.refresh();
     expect(controller.getState().status).toBe('signed_in');
     expect(controller.getState().token).toBe('lip_ok');

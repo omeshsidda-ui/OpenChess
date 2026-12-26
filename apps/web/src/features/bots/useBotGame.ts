@@ -3,7 +3,10 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createEngine } from '@openchess/engine-uci';
 import type { useBoardSounds } from '@/shared/board/boardSounds';
 import { db, type ImportedGame } from '@/shared/data';
-import { isOnlineGameActive, subscribeOnlineGameLock } from '@/features/play-online/lichess';
+import {
+  isOnlineGameActive,
+  subscribeOnlineGameLock,
+} from '@/features/play-online/lichess';
 import {
   START_FEN,
   createClockTicker,
@@ -13,7 +16,11 @@ import {
   type MoveLogEntry,
 } from '@/shared/board/playGameShared';
 import {
-  createMatchRecovery, replayLocalMatch, saveLocalResult, validMatchClocks, watchMatchClock,
+  createMatchRecovery,
+  replayLocalMatch,
+  saveLocalResult,
+  validMatchClocks,
+  watchMatchClock,
 } from '@/shared/board/localMatchRecovery';
 import { randomId } from '@/shared/lib/randomId';
 import {
@@ -61,7 +68,10 @@ interface BotHint {
 }
 
 export interface UseBotGameOptions {
-  sounds?: Pick<ReturnType<typeof useBoardSounds>, 'play' | 'playMove' | 'stop'>;
+  sounds?: Pick<
+    ReturnType<typeof useBoardSounds>,
+    'play' | 'playMove' | 'stop'
+  >;
   onReviewGame?: (game: ImportedGame) => void;
   createEngine?: () => BotEngine;
   saveGame?: (game: ImportedGame) => Promise<unknown>;
@@ -124,34 +134,72 @@ interface RawBotState {
   savedGame: ImportedGame | null;
 }
 
-type BotMatch = Pick<RawBotState,
-  'matchId' | 'sideChoice' | 'activeBotId' | 'activeTimeControlId' | 'activeMode' |
-  'playerColor' | 'flipped' | 'moves' | 'clocks'>;
+type BotMatch = Pick<
+  RawBotState,
+  | 'matchId'
+  | 'sideChoice'
+  | 'activeBotId'
+  | 'activeTimeControlId'
+  | 'activeMode'
+  | 'playerColor'
+  | 'flipped'
+  | 'moves'
+  | 'clocks'
+>;
 
-function restoreBotMatch(snapshot: Partial<BotMatch> | null):
-  { board: Chess; state: Partial<RawBotState> } | undefined {
+function restoreBotMatch(
+  snapshot: Partial<BotMatch> | null,
+): { board: Chess; state: Partial<RawBotState> } | undefined {
   if (!snapshot) return undefined;
-  const { matchId, sideChoice, activeBotId, activeTimeControlId, activeMode, playerColor, flipped, clocks } = snapshot;
-  const time = TIME_CONTROLS.find((preset) => preset.id === activeTimeControlId);
+  const {
+    matchId,
+    sideChoice,
+    activeBotId,
+    activeTimeControlId,
+    activeMode,
+    playerColor,
+    flipped,
+    clocks,
+  } = snapshot;
+  const time = TIME_CONTROLS.find(
+    (preset) => preset.id === activeTimeControlId,
+  );
   if (
     typeof matchId !== 'string' ||
     !BOT_PRESETS.some((bot) => bot.id === activeBotId) ||
     !time ||
-    (sideChoice !== 'white' && sideChoice !== 'black' && sideChoice !== 'random') ||
+    (sideChoice !== 'white' &&
+      sideChoice !== 'black' &&
+      sideChoice !== 'random') ||
     (activeMode !== 'friendly' && activeMode !== 'challenge') ||
     (playerColor !== 'w' && playerColor !== 'b') ||
     typeof flipped !== 'boolean' ||
     !validMatchClocks(clocks, time.initialMs !== null)
-  ) return undefined;
-  const replay = replayLocalMatch(START_FEN, snapshot.moves, time.initialMs !== null);
+  )
+    return undefined;
+  const replay = replayLocalMatch(
+    START_FEN,
+    snapshot.moves,
+    time.initialMs !== null,
+  );
   if (!replay || replay.board.isGameOver()) return undefined;
   return {
     board: replay.board,
     state: {
-      matchId, sideChoice, activeBotId, botId: activeBotId,
-      activeTimeControlId: time.id, timeControlId: time.id,
-      activeMode, mode: activeMode, playerColor, flipped, clocks,
-      fen: replay.board.fen(), moves: replay.history, paused: true,
+      matchId,
+      sideChoice,
+      activeBotId,
+      botId: activeBotId,
+      activeTimeControlId: time.id,
+      timeControlId: time.id,
+      activeMode,
+      mode: activeMode,
+      playerColor,
+      flipped,
+      clocks,
+      fen: replay.board.fen(),
+      moves: replay.history,
+      paused: true,
     },
   };
 }
@@ -358,13 +406,36 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
 
   function saveMatch(newMatch = false) {
     if (state.status !== 'playing' && !state.canContinue) return;
-    const { matchId, sideChoice, activeBotId, activeTimeControlId, activeMode, playerColor, flipped, moves } = rawState;
+    const {
+      matchId,
+      sideChoice,
+      activeBotId,
+      activeTimeControlId,
+      activeMode,
+      playerColor,
+      flipped,
+      moves,
+    } = rawState;
     const clocks = clockAnchor
-      ? { ...clockAnchor.snapshot, [clockAnchor.turn]: remainingClockMs(clockAnchor) }
+      ? {
+          ...clockAnchor.snapshot,
+          [clockAnchor.turn]: remainingClockMs(clockAnchor),
+        }
       : state.clocks;
-    recovery.save({
-      matchId, sideChoice, activeBotId, activeTimeControlId, activeMode, playerColor, flipped, moves, clocks,
-    }, newMatch);
+    recovery.save(
+      {
+        matchId,
+        sideChoice,
+        activeBotId,
+        activeTimeControlId,
+        activeMode,
+        playerColor,
+        flipped,
+        moves,
+        clocks,
+      },
+      newMatch,
+    );
   }
 
   function emit(patch: Partial<RawBotState>) {
@@ -991,9 +1062,9 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
 }
 
 export function useBotGame(options: UseBotGameOptions = {}) {
-  const controllerRef = useRef<ReturnType<typeof createBotGameController> | null>(
-    null,
-  );
+  const controllerRef = useRef<ReturnType<
+    typeof createBotGameController
+  > | null>(null);
   if (!controllerRef.current) {
     controllerRef.current = createBotGameController(options);
   }

@@ -102,7 +102,9 @@ export function LichessWdlRecord({
   );
 }
 
-function formatProg(prog: number | undefined): { text: string; tone: 'pos' | 'neg' } | null {
+function formatProg(
+  prog: number | undefined,
+): { text: string; tone: 'pos' | 'neg' } | null {
   if (!prog) return null;
   return {
     text: prog > 0 ? `+${prog}` : String(prog),
@@ -137,12 +139,10 @@ export function LichessSettingsPanel({
   function connect() {
     setLoginFailed(false);
     setStartingLogin(true);
-    void account
-      .login({ navigate: navigateToLichess })
-      .catch(() => {
-        setLoginFailed(true);
-        setStartingLogin(false);
-      });
+    void account.login({ navigate: navigateToLichess }).catch(() => {
+      setLoginFailed(true);
+      setStartingLogin(false);
+    });
   }
 
   return (
@@ -193,7 +193,9 @@ export function LichessSettingsPanel({
           <div className="lichess-settings-user">
             <div className="lichess-user-identity">
               {account.profile?.title && (
-                <span className="lichess-title-tag">{account.profile.title}</span>
+                <span className="lichess-title-tag">
+                  {account.profile.title}
+                </span>
               )}
               <strong className="lichess-username">
                 @{account.profile?.username}
@@ -296,10 +298,7 @@ export function LichessHomeHeader({
         onResumeGame={onResumeGame}
       />
 
-      <section
-        className="lichess-home-strip"
-        aria-label="Lichess player stats"
-      >
+      <section className="lichess-home-strip" aria-label="Lichess player stats">
         <div className="lichess-home-strip-top">
           <div className="lichess-user-identity">
             <span className="lichess-home-avatar" aria-hidden="true">
@@ -308,7 +307,13 @@ export function LichessHomeHeader({
             {profile.title && (
               <span className="lichess-title-tag">{profile.title}</span>
             )}
-            <button type="button" className="lichess-username lichess-profile-link" onClick={() => onStats()}>@{profile.username}</button>
+            <button
+              type="button"
+              className="lichess-username lichess-profile-link"
+              onClick={() => onStats()}
+            >
+              @{profile.username}
+            </button>
           </div>
           {stats && <LichessWdlRecord stats={stats} showTotal />}
         </div>
@@ -382,7 +387,13 @@ export function MobileLichessHomeHeader({
                 {profile.title && (
                   <span className="lichess-title-tag">{profile.title}</span>
                 )}
-                <button type="button" className="lichess-username lichess-profile-link" onClick={() => onStats()}>@{profile.username}</button>
+                <button
+                  type="button"
+                  className="lichess-username lichess-profile-link"
+                  onClick={() => onStats()}
+                >
+                  @{profile.username}
+                </button>
               </div>
               {stats && <LichessWdlRecord stats={stats} />}
             </div>
@@ -446,12 +457,10 @@ export function MobileLichessSettingsGroup({
   function connect() {
     setLoginFailed(false);
     setStartingLogin(true);
-    void account
-      .login({ navigate: navigateToLichess })
-      .catch(() => {
-        setLoginFailed(true);
-        setStartingLogin(false);
-      });
+    void account.login({ navigate: navigateToLichess }).catch(() => {
+      setLoginFailed(true);
+      setStartingLogin(false);
+    });
   }
 
   return (
@@ -525,7 +534,11 @@ export function MobileLichessSettingsGroup({
                 const perf = account.ratings?.[key];
                 const prog = formatProg(perf?.prog);
                 return (
-                  <div className="lichess-rating-badge" data-perf={key} key={key}>
+                  <div
+                    className="lichess-rating-badge"
+                    data-perf={key}
+                    key={key}
+                  >
                     <span>{label}</span>
                     <strong>
                       {formatRating(perf)}

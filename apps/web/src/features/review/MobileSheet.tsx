@@ -63,7 +63,11 @@ const EVAL_BAR_OPTIONS: readonly { value: EvalBarLocation; label: string }[] = [
 export function MobileSheet(p: MobileSheetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { requestClose } = useDialogMotion(dialog, true, p.onClose);
-  const { prefs: coachPrefs, change: changeCoach, voice } = useCoachPreferences();
+  const {
+    prefs: coachPrefs,
+    change: changeCoach,
+    voice,
+  } = useCoachPreferences();
   const fallbackLayers = useVisualLayers();
   const activeLayers = p.visuals?.layers ?? fallbackLayers.layers;
   const arrowsMode = layersToArrowsMode(activeLayers);

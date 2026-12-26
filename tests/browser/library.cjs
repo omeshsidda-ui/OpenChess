@@ -20,8 +20,13 @@ module.exports = async function checkLibrary(page, pgn) {
       body: JSON.stringify({ id: 'sample', pgn }) + '\n',
     }),
   );
-  const playerSearch = page.getByRole('searchbox', { name: 'Lichess username' });
-  assert.equal(await playerSearch.evaluate((el) => getComputedStyle(el).fontSize), '16px');
+  const playerSearch = page.getByRole('searchbox', {
+    name: 'Lichess username',
+  });
+  assert.equal(
+    await playerSearch.evaluate((el) => getComputedStyle(el).fontSize),
+    '16px',
+  );
   assert.equal(await playerSearch.getAttribute('autocomplete'), 'off');
   await playerSearch.fill('test');
   await button('Find games').click();
@@ -31,7 +36,9 @@ module.exports = async function checkLibrary(page, pgn) {
   const viewport = page.viewportSize();
   await page.setViewportSize({ width: 320, height: 568 });
   assert.ok(
-    await page.locator('.import-tabs').evaluate((el) => el.scrollWidth <= el.clientWidth),
+    await page
+      .locator('.import-tabs')
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
     'all import sources fit on a narrow phone',
   );
   const body = await page.locator('.import-body').boundingBox();
@@ -39,7 +46,10 @@ module.exports = async function checkLibrary(page, pgn) {
   assert.ok(open.y + open.height <= body.y + body.height, 'Open game fits');
   await page.setViewportSize(viewport);
   const notation = page.locator('#import-pgn-input');
-  assert.equal(await notation.evaluate((el) => getComputedStyle(el).fontSize), '16px');
+  assert.equal(
+    await notation.evaluate((el) => getComputedStyle(el).fontSize),
+    '16px',
+  );
   const file = page.getByLabel('Upload PGN file');
   await file.setInputFiles({
     name: 'large.pgn',
@@ -67,7 +77,10 @@ module.exports = async function checkLibrary(page, pgn) {
   await button('Games').click();
   await button('Search games').click();
   const historySearch = page.getByRole('searchbox', { name: 'Search players' });
-  assert.equal(await historySearch.evaluate((el) => getComputedStyle(el).fontSize), '16px');
+  assert.equal(
+    await historySearch.evaluate((el) => getComputedStyle(el).fontSize),
+    '16px',
+  );
   assert.equal(await historySearch.getAttribute('autocomplete'), 'off');
   await historySearch.fill('nomatch');
   await page.getByText('No matching games').waitFor();

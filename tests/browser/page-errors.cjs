@@ -3,7 +3,9 @@ const fs = require('node:fs');
 
 function launchBrowser() {
   const pw = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
-  const browserName = (process.env.PLAYWRIGHT_BROWSER || 'chromium').toLowerCase();
+  const browserName = (
+    process.env.PLAYWRIGHT_BROWSER || 'chromium'
+  ).toLowerCase();
   if (browserName === 'webkit') {
     return pw.webkit.launch();
   }

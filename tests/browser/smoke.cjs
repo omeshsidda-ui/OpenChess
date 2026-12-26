@@ -66,30 +66,60 @@ const pgn =
       const frame = await board.boundingBox();
       const player = await page.locator('.white-player').boundingBox();
       const startButton = await button('Start review').boundingBox();
-      assert.ok(player.y + player.height <= height && startButton.y + startButton.height <= height);
-      assert.ok(await page.evaluate(() => document.documentElement.scrollHeight === innerHeight));
+      assert.ok(
+        player.y + player.height <= height &&
+          startButton.y + startButton.height <= height,
+      );
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollHeight === innerHeight,
+        ),
+      );
       await start();
-      assert.deepEqual(await board.boundingBox(), frame, 'Start keeps the board fixed');
+      assert.deepEqual(
+        await board.boundingBox(),
+        frame,
+        'Start keeps the board fixed',
+      );
       await button('Review settings').click();
       await button('Flip board').click();
       await button('Done').click();
-      assert.deepEqual(await board.boundingBox(), frame, 'Flip keeps the board fixed');
+      assert.deepEqual(
+        await board.boundingBox(),
+        frame,
+        'Flip keeps the board fixed',
+      );
       await page.goBack();
       await button('Start review').waitFor();
-      assert.deepEqual(await board.boundingBox(), frame, 'Browser Back keeps the board fixed');
+      assert.deepEqual(
+        await board.boundingBox(),
+        frame,
+        'Browser Back keeps the board fixed',
+      );
       if (width === 1366 && process.env.DESKTOP_SCREENSHOT)
         await page.screenshot({ path: process.env.DESKTOP_SCREENSHOT });
     }
     await page.setViewportSize({ width: 768, height: 1024 });
     const audioTarget = await button('Board sounds').boundingBox();
-    assert.ok(audioTarget.width >= 44 && audioTarget.height >= 44, 'tablet sound control fits a finger');
     assert.ok(
-      await page.locator('.graph').evaluate((el) => el.scrollWidth <= el.clientWidth),
+      audioTarget.width >= 44 && audioTarget.height >= 44,
+      'tablet sound control fits a finger',
+    );
+    assert.ok(
+      await page
+        .locator('.graph')
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
       'the evaluation chart fits its panel on tablets',
     );
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.locator('.game-recap').getByText(/4\.Qxf7# ended the game in checkmate/).waitFor();
-    assert.equal(await page.locator('.desktop-grades .desktop-grade-row').count(), 10);
+    await page
+      .locator('.game-recap')
+      .getByText(/4\.Qxf7# ended the game in checkmate/)
+      .waitFor();
+    assert.equal(
+      await page.locator('.desktop-grades .desktop-grade-row').count(),
+      10,
+    );
     await start();
     await button('Review settings').click();
     await button('Flip board').click();
@@ -118,7 +148,8 @@ const pgn =
     await page.setViewportSize({ width: 1440, height: 900 });
     assert.match(await current(), /Nf6/);
     await checkCoachingLines(page, {
-      checkBoard: async (state) => assert.deepEqual(await board.boundingBox(), fixedFrame, state),
+      checkBoard: async (state) =>
+        assert.deepEqual(await board.boundingBox(), fixedFrame, state),
     });
     const demoCredits = await credits(page);
     const knightGlided = await page.evaluate(async () => {
@@ -155,7 +186,11 @@ const pgn =
     await page.getByRole('button', { name: /^g7 / }).click();
     await page.getByRole('button', { name: 'g6', exact: true }).click();
     await page.getByText('Correct. You found the recommended move.').waitFor();
-    assert.deepEqual(await credits(page), demoCredits, 'retry does not earn skill credit');
+    assert.deepEqual(
+      await credits(page),
+      demoCredits,
+      'retry does not earn skill credit',
+    );
     await desktopSkills(page);
     await button('Import game').click();
     await page.getByPlaceholder(/\[White/).fill(drawingRetry.pgn);
@@ -185,7 +220,10 @@ const pgn =
     await button('Import game').click();
     await page.getByPlaceholder(/\[White/).fill(pgn);
     await button('Open game').click();
-    await page.locator('.player').getByText('Smoke White', { exact: true }).waitFor();
+    await page
+      .locator('.player')
+      .getByText('Smoke White', { exact: true })
+      .waitFor();
     await page.getByText(/Anderssen.s Opening/).waitFor();
     await button('Analyze game').click();
     await button('Cancel').waitFor();
@@ -234,13 +272,19 @@ const pgn =
       .getByRole('button', { name: /Smoke White.*Smoke Black/ })
       .first()
       .click();
-    await page.locator('.player').getByText('Smoke White', { exact: true }).waitFor();
+    await page
+      .locator('.player')
+      .getByText('Smoke White', { exact: true })
+      .waitFor();
     await page
       .locator('.analysis-status')
       .getByText(/complete/i)
       .waitFor({ timeout: 10000 });
     await page.goto(share);
-    await page.locator('.player').getByText('Smoke White', { exact: true }).waitFor();
+    await page
+      .locator('.player')
+      .getByText('Smoke White', { exact: true })
+      .waitFor();
     assert.match(await current(), /a3/);
     await page.goto(`${base.replace(/\/?$/, '/')}#g=bad!`);
     await page
@@ -255,7 +299,9 @@ const pgn =
         '[White "Candidate Test"]\n[Black "Response"]\n[Result "0-1"]\n\n1. f3 e5 2. g4 Qh4# 0-1',
       );
     await button('Open game').click();
-    const strength = page.getByLabel('Review strength').filter({ visible: true });
+    const strength = page
+      .getByLabel('Review strength')
+      .filter({ visible: true });
     assert.equal(await strength.inputValue(), 'quick');
     await strength.selectOption('deep');
     await button('Analyze game').click();

@@ -2,12 +2,19 @@
 import { createRequire } from 'node:module';
 import lessons from '../packages/review-engine/src/drawing-defenses.json' with { type: 'json' };
 
-const workerUrl = new URL('../packages/engine-uci/src/worker.ts', import.meta.url);
+const workerUrl = new URL(
+  '../packages/engine-uci/src/worker.ts',
+  import.meta.url,
+);
 const { Chess } = createRequire(workerUrl)('chess.js');
 const depth = 18;
 const budgetMs = 280;
 let response;
-globalThis.self = { postMessage: (message) => { response = message; } };
+globalThis.self = {
+  postMessage: (message) => {
+    response = message;
+  },
+};
 await import(workerUrl);
 
 function evaluate(fen) {
@@ -26,9 +33,12 @@ for (const [position, lesson] of Object.entries(lessons)) {
     const result = evaluate(move.after);
     // Fixed FENs are Black to move. Convert the White-centric score using
     // the reviewer's expected-score curve, then invert for Black.
-    const expected = result.mate === null
-      ? 100 / (1 + Math.exp(0.00368208 * result.cp))
-      : result.mate < 0 ? 100 : 0;
+    const expected =
+      result.mate === null
+        ? 100 / (1 + Math.exp(0.00368208 * result.cp))
+        : result.mate < 0
+          ? 100
+          : 0;
     return { move, result, expected };
   });
   const best = Math.max(...candidates.map(({ expected }) => expected));
@@ -45,11 +55,14 @@ for (const [position, lesson] of Object.entries(lessons)) {
       losses++;
       if (accepted) falseAccepts++;
     }
-    const score = result.mate === null ? `${result.cp} cp` : `mate ${result.mate}`;
+    const score =
+      result.mate === null ? `${result.cp} cp` : `mate ${result.mate}`;
     console.log(
       `  ${move.san} | ${exactDraw ? 'draw' : 'loss'} | ${score}, depth ${result.depth} | ` +
-      `${accepted ? 'accept' : 'reject'} | ${result.pv.join(' ')}`,
+        `${accepted ? 'accept' : 'reject'} | ${result.pv.join(' ')}`,
     );
   }
 }
-console.log(`False rejections: ${falseRejections}/${draws}. False accepts: ${falseAccepts}/${losses}.`);
+console.log(
+  `False rejections: ${falseRejections}/${draws}. False accepts: ${falseAccepts}/${losses}.`,
+);

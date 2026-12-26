@@ -136,12 +136,20 @@ describe('createLichessGameController', () => {
       status: 'started',
     });
     await vi.waitFor(() => expect(controller.getState().moves).toHaveLength(1));
-    expect(sounds.playMove).toHaveBeenLastCalledWith('f3', expect.any(String), false);
+    expect(sounds.playMove).toHaveBeenLastCalledWith(
+      'f3',
+      expect.any(String),
+      false,
+    );
 
     // Optimistic move by Alice
     expect(controller.playPlayerMove('e7e5')).toBe(true);
     expect(controller.getState().moves).toHaveLength(2);
-    expect(sounds.playMove).toHaveBeenLastCalledWith('e5', expect.any(String), false);
+    expect(sounds.playMove).toHaveBeenLastCalledWith(
+      'e5',
+      expect.any(String),
+      false,
+    );
 
     // Server confirms 1... e5 and White plays 2. g4
     stream.push({
@@ -173,7 +181,9 @@ describe('createLichessGameController', () => {
       winner: 'black',
     });
 
-    await vi.waitFor(() => expect(controller.getState().status).toBe('gameover'));
+    await vi.waitFor(() =>
+      expect(controller.getState().status).toBe('gameover'),
+    );
     stream.close();
     await connectPromise;
 
@@ -457,7 +467,10 @@ describe('createLichessGameController', () => {
   });
 
   it('releases onlineGameLock when connectToGame fails with 404/401 or unsupported variant', async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ error: 'Not found' }), { status: 404 }));
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ error: 'Not found' }), { status: 404 }),
+    );
     const controller = createLichessGameController({
       token: 'lip_tok',
       username: 'Alice',
@@ -535,7 +548,10 @@ describe('createLichessGameController', () => {
       fetchFn: fetchMock as unknown as typeof fetch,
     });
 
-    const pOpen = controller.createOpenChallengeLink({ limitSeconds: 300, incrementSeconds: 0 });
+    const pOpen = controller.createOpenChallengeLink({
+      limitSeconds: 300,
+      incrementSeconds: 0,
+    });
     expect(controller.getState().status).toBe('challenging');
 
     // Cancel before POST resolves must immediately return true and restore idle
@@ -585,8 +601,10 @@ describe('createLichessGameController', () => {
         if (closeSeekImmediately) return new Response('', { status: 200 });
         return new Response('', { status: 200 });
       }
-      if (url.includes('/api/board/game/stream/g10')) return gameStream.response;
-      if (url.includes('/api/board/game/g10/move/e2e4')) return Response.json({ ok: true });
+      if (url.includes('/api/board/game/stream/g10'))
+        return gameStream.response;
+      if (url.includes('/api/board/game/g10/move/e2e4'))
+        return Response.json({ ok: true });
       throw new Error(`Unexpected URL ${url}`);
     });
 
@@ -627,7 +645,9 @@ describe('createLichessGameController', () => {
         status: 'started',
       },
     });
-    await vi.waitFor(() => expect(controller.getState().whitePlayer?.name).toBe('Alice'));
+    await vi.waitFor(() =>
+      expect(controller.getState().whitePlayer?.name).toBe('Alice'),
+    );
 
     // HTTP POST resolves first, THEN stream emits gameState with e2e4
     expect(await controller.submitPlayerMove('e2e4')).toBe(true);
@@ -642,7 +662,9 @@ describe('createLichessGameController', () => {
       binc: 0,
       status: 'started',
     });
-    await vi.waitFor(() => expect(controller.getState().clocks?.w).toBe(599_000));
+    await vi.waitFor(() =>
+      expect(controller.getState().clocks?.w).toBe(599_000),
+    );
     expect(sounds.playMove).toHaveBeenCalledTimes(1);
 
     controller.dispose();
@@ -661,7 +683,8 @@ describe('createLichessGameController', () => {
     const fetchMock = vi.fn(async (input: string | URL) => {
       const url = String(input);
       if (url.endsWith('/api/stream/event')) return eventStream.response;
-      if (url.includes('/api/board/game/stream/gDiverge')) return gameStream.response;
+      if (url.includes('/api/board/game/stream/gDiverge'))
+        return gameStream.response;
       if (url.endsWith('/api/board/game/gDiverge/move/e2e4')) {
         return new Promise<Response>((resolve) => {
           resolveMove = resolve;
@@ -686,7 +709,12 @@ describe('createLichessGameController', () => {
             variant: { key: 'standard', name: 'Standard' },
             rated: false,
             speed: 'blitz',
-            timeControl: { type: 'clock', limit: 180, increment: 2, show: '3+2' },
+            timeControl: {
+              type: 'clock',
+              limit: 180,
+              increment: 2,
+              show: '3+2',
+            },
             color: 'white',
           },
         });
@@ -704,7 +732,11 @@ describe('createLichessGameController', () => {
     const pEvents = controller.startEventStream();
     const pConnect = controller.connectToGame('gDiverge');
     await vi.waitFor(() =>
-      expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/stream/gDiverge'))).toBe(true),
+      expect(
+        fetchMock.mock.calls.some(([u]) =>
+          String(u).includes('/stream/gDiverge'),
+        ),
+      ).toBe(true),
     );
     gameStream.push({
       type: 'gameFull',
@@ -726,14 +758,18 @@ describe('createLichessGameController', () => {
         status: 'started',
       },
     });
-    await vi.waitFor(() => expect(controller.getState().whitePlayer?.name).toBe('Alice'));
+    await vi.waitFor(() =>
+      expect(controller.getState().whitePlayer?.name).toBe('Alice'),
+    );
 
     // Play optimistic move e2e4, then server rejects HTTP POST -> board rolls back cleanly
     const movePromise = controller.submitPlayerMove('e2e4');
     expect(controller.getState().moves).toHaveLength(1);
     expect(controller.getState().turn).toBe('b');
 
-    resolveMove(new Response(JSON.stringify({ error: 'Not your turn' }), { status: 400 }));
+    resolveMove(
+      new Response(JSON.stringify({ error: 'Not your turn' }), { status: 400 }),
+    );
     expect(await movePromise).toBe(false);
     expect(controller.getState().moves).toHaveLength(0);
     expect(controller.getState().turn).toBe('w');
@@ -771,7 +807,9 @@ describe('createLichessGameController', () => {
       },
     });
     await vi.waitFor(() =>
-      expect(controller.getState().incomingChallenges.some((c) => c.id === 'inc1')).toBe(true),
+      expect(
+        controller.getState().incomingChallenges.some((c) => c.id === 'inc1'),
+      ).toBe(true),
     );
     await controller.acceptIncomingChallenge('inc1');
     expect(acceptedId).toBe('inc1');
@@ -799,7 +837,9 @@ describe('createLichessGameController', () => {
         declineReason: 'later',
       },
     });
-    await vi.waitFor(() => expect(controller.getState().error).toMatch(/declined/i));
+    await vi.waitFor(() =>
+      expect(controller.getState().error).toMatch(/declined/i),
+    );
     expect(controller.getState().status).toBe('idle');
 
     controller.dispose();
@@ -880,11 +920,15 @@ describe('createLichessGameController', () => {
       status: 'started',
       bdraw: true,
     });
-    await vi.waitFor(() => expect(controller.getState().drawOffer).toEqual({ by: 'b' }));
+    await vi.waitFor(() =>
+      expect(controller.getState().drawOffer).toEqual({ by: 'b' }),
+    );
     expect(controller.getState().pendingMoveUci).toBe('e2e4');
 
     // Now the in-flight move POST fails
-    rejectMove(new Response(JSON.stringify({ error: 'Move failed' }), { status: 400 }));
+    rejectMove(
+      new Response(JSON.stringify({ error: 'Move failed' }), { status: 400 }),
+    );
     expect(await firstMove).toBe(false);
 
     // Must cleanly roll back without deadlocking, preserving drawOffer and incrementing moveRollbackCount
@@ -949,9 +993,14 @@ describe('createLichessGameController', () => {
     });
 
     // Missing token resolves cleanly without unhandled rejection
-    const signedOut = createLichessGameController({ token: null, fetchFn: fetchMock as unknown as typeof fetch });
+    const signedOut = createLichessGameController({
+      token: null,
+      fetchFn: fetchMock as unknown as typeof fetch,
+    });
     await expect(signedOut.startEventStream()).resolves.toBeUndefined();
-    await expect(signedOut.startSeek({ rated: true, time: 10, increment: 0 })).resolves.toBeUndefined();
+    await expect(
+      signedOut.startSeek({ rated: true, time: 10, increment: 0 }),
+    ).resolves.toBeUndefined();
     await expect(signedOut.connectToGame('g1')).resolves.toBeUndefined();
     await expect(signedOut.createOpenChallengeLink()).resolves.toBeNull();
     expect(signedOut.getState().error).toMatch(/Sign in with Lichess/i);
@@ -975,7 +1024,11 @@ describe('createLichessGameController', () => {
     expect(eventStreamCalls).toBe(2);
 
     // Challenge A -> concurrent double cancel fires only 1 POST and clears state synchronously
-    await controller.createOpenChallengeLink({ limitSeconds: 600, incrementSeconds: 0, rated: false });
+    await controller.createOpenChallengeLink({
+      limitSeconds: 600,
+      incrementSeconds: 0,
+      rated: false,
+    });
     expect(controller.getState().openChallenge?.id).toBe('chA');
 
     const pCancel1 = controller.cancelOutgoingChallenge();
@@ -985,7 +1038,11 @@ describe('createLichessGameController', () => {
     expect(cancelCalls).toBe(1);
 
     // Start challenge B while cancel A is still pending -> late cancel A settlement must NOT wipe B
-    await controller.createOpenChallengeLink({ limitSeconds: 600, incrementSeconds: 0, rated: false });
+    await controller.createOpenChallengeLink({
+      limitSeconds: 600,
+      incrementSeconds: 0,
+      rated: false,
+    });
     expect(controller.getState().openChallenge?.id).toBe('chB');
     resolveCancelA(new Response('Not found', { status: 404 }));
     await Promise.all([pCancel1, pCancel2]);
@@ -1009,7 +1066,15 @@ describe('createLichessGameController', () => {
       white: { id: 'alice', name: 'Alice' },
       black: { id: 'bob', name: 'Bob' },
       initialFen: 'startpos',
-      state: { type: 'gameState', moves: '', wtime: 600_000, btime: 600_000, winc: 0, binc: 0, status: 'started' },
+      state: {
+        type: 'gameState',
+        moves: '',
+        wtime: 600_000,
+        btime: 600_000,
+        winc: 0,
+        binc: 0,
+        status: 'started',
+      },
     });
     await vi.waitFor(() => expect(controller.getState().gameReady).toBe(true));
     void controller.abort();
@@ -1068,7 +1133,10 @@ describe('createLichessGameController', () => {
         winner: 'black',
       },
     });
-    await vi.waitFor(() => expect(controller.getState().status).toBe('gameover'), { timeout: 1000 });
+    await vi.waitFor(
+      () => expect(controller.getState().status).toBe('gameover'),
+      { timeout: 1000 },
+    );
 
     // Simulate a reconnected event stream replaying gameStart for gDone.
     const pEvents = controller.startEventStream();

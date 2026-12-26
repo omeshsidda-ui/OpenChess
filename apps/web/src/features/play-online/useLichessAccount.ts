@@ -1,9 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import {
-  db,
-  importLichessGames,
-  type ImportedGame,
-} from '@/shared/data';
+import { db, importLichessGames, type ImportedGame } from '@/shared/data';
 import type { RecentGames } from '@/features/home/useRecentGames';
 import {
   beginLichessLogin,
@@ -27,10 +23,7 @@ import {
 const AUTO_SYNC_STORAGE_KEY = 'openchess-lichess-autosync';
 
 export type LichessAccountStatus =
-  | 'signed_out'
-  | 'authenticating'
-  | 'signed_in'
-  | 'error';
+  'signed_out' | 'authenticating' | 'signed_in' | 'error';
 
 export interface LichessAccountState {
   status: LichessAccountStatus;
@@ -52,7 +45,10 @@ export interface UseLichessAccountOptions {
   location?: LocationLike;
   history?: HistoryLike;
   recent?: Pick<RecentGames, 'remember'>;
-  onSyncFeed?: (username: string, games: ImportedGame[]) => Promise<void> | void;
+  onSyncFeed?: (
+    username: string,
+    games: ImportedGame[],
+  ) => Promise<void> | void;
   importGames?: typeof importLichessGames;
   defaultAutoSync?: boolean;
 }

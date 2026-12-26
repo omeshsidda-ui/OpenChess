@@ -127,7 +127,9 @@ export function EvalChart({
         viewBox="0 0 320 80"
         preserveAspectRatio="none"
         aria-label={
-          variant === 'desktop' ? 'Game evaluation graph' : 'Game evaluation chart'
+          variant === 'desktop'
+            ? 'Game evaluation graph'
+            : 'Game evaluation chart'
         }
         role="img"
       >
@@ -135,7 +137,14 @@ export function EvalChart({
         {!areaPath && linePath && (
           <path d={linePath} fill="none" stroke="#faf9f6" strokeWidth="2" />
         )}
-        <line x1="0" y1="40" x2="320" y2="40" stroke="#999793" strokeWidth="1" />
+        <line
+          x1="0"
+          y1="40"
+          x2="320"
+          y2="40"
+          stroke="#999793"
+          strokeWidth="1"
+        />
         {currentPoint && (
           <line
             x1={currentPoint.x}

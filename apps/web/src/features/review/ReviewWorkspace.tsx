@@ -1,4 +1,12 @@
-import React, { lazy, Suspense, useCallback, useMemo, useRef, useState, type RefObject } from 'react';
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { ReviewReport } from '@openchess/review-engine';
 import {
@@ -118,11 +126,7 @@ export type ReviewWorkspaceProps = {
 };
 
 type MoveFilter =
-  | 'All moves'
-  | 'Key moves'
-  | 'Highlights'
-  | 'Mistakes'
-  | ReviewMoveLabel;
+  'All moves' | 'Key moves' | 'Highlights' | 'Mistakes' | ReviewMoveLabel;
 
 const PRESET_FILTERS = [
   'All moves',
@@ -581,7 +585,11 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
             <Upload size={18} aria-hidden="true" />
           </button>
           {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} />}
-          <button type="button" aria-label="Review settings" onClick={p.onOpenSettings}>
+          <button
+            type="button"
+            aria-label="Review settings"
+            onClick={p.onOpenSettings}
+          >
             <Settings size={18} aria-hidden="true" />
           </button>
         </header>
@@ -680,10 +688,7 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                 </div>
               )}
             </div>
-            <div
-              className="desktop-notation"
-              inert={Boolean(p.coachingReplay)}
-            >
+            <div className="desktop-notation" inert={Boolean(p.coachingReplay)}>
               <div className="moves-heading">
                 <h2>Moves</h2>
                 <details className="desktop-move-filters">
@@ -691,11 +696,7 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                   <div className="filters">{renderFilterControls()}</div>
                 </details>
               </div>
-              <div
-                className="move-list"
-                ref={moveList}
-                aria-label="Game moves"
-              >
+              <div className="move-list" ref={moveList} aria-label="Game moves">
                 {movePairs.size ? (
                   [...movePairs].map(([number, pair]) => (
                     <div className="move-pair" key={number}>
@@ -867,11 +868,15 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                   return `${fenParts?.[5] ?? ''}${fenParts?.[1] === 'b' ? '...' : '.'} ${target?.san ?? ''}`;
                 };
                 return (
-                  <section className="desktop-key-moments" aria-label="Key moments">
+                  <section
+                    className="desktop-key-moments"
+                    aria-label="Key moments"
+                  >
                     <h3>Key moments</h3>
                     {moments.map((id) => {
                       const meta = getMoveLabelMeta(p.review.moves[id]?.label);
-                      const key = meta?.key ?? p.review.moves[id]?.label.toLowerCase();
+                      const key =
+                        meta?.key ?? p.review.moves[id]?.label.toLowerCase();
                       return (
                         <button
                           key={id}
@@ -906,18 +911,31 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                 }));
                 const statRows = [
                   { label: 'Moves', matches: () => true },
-                  { label: 'Captures', matches: (san: string) => san.includes('x') },
-                  { label: 'Checks', matches: (san: string) => /[+#]$/.test(san) },
+                  {
+                    label: 'Captures',
+                    matches: (san: string) => san.includes('x'),
+                  },
+                  {
+                    label: 'Checks',
+                    matches: (san: string) => /[+#]$/.test(san),
+                  },
                 ];
                 return (
-                  <section className="desktop-game-stats" aria-label="Game stats">
+                  <section
+                    className="desktop-game-stats"
+                    aria-label="Game stats"
+                  >
                     <h3>Game stats</h3>
                     {statRows.map((row) => (
                       <div key={row.label} className="desktop-stat-row">
                         <span>{row.label}</span>
                         {sides.map(({ played, side }) => (
                           <b key={side}>
-                            {played.filter((entry) => row.matches(entry.san ?? '')).length}
+                            {
+                              played.filter((entry) =>
+                                row.matches(entry.san ?? ''),
+                              ).length
+                            }
                           </b>
                         ))}
                       </div>

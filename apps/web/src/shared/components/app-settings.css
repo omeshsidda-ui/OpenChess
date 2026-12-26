@@ -125,10 +125,18 @@
 
 :root[data-motion='off'] .oc-switch,
 :root[data-motion='off'] .oc-switch::before,
-:root[data-motion='off'] .oc-settings-group input[type='checkbox'][role='switch'],
-:root[data-motion='off'] .oc-settings-group input[type='checkbox'][role='switch']::before,
-:root[data-motion='off'] .mobile-sheet-actions input[type='checkbox'][role='switch'],
-:root[data-motion='off'] .mobile-sheet-actions input[type='checkbox'][role='switch']::before {
+:root[data-motion='off']
+  .oc-settings-group
+  input[type='checkbox'][role='switch'],
+:root[data-motion='off']
+  .oc-settings-group
+  input[type='checkbox'][role='switch']::before,
+:root[data-motion='off']
+  .mobile-sheet-actions
+  input[type='checkbox'][role='switch'],
+:root[data-motion='off']
+  .mobile-sheet-actions
+  input[type='checkbox'][role='switch']::before {
   transition: none;
 }
 
