@@ -147,6 +147,11 @@ const pgn =
     assert.match(await current(), /Nf6/);
     await page.getByRole('button', { name: 'Retry mistake' }).click();
     assert.match(await current(), /Qh5/);
+    for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+      await page.keyboard.press(key);
+    }
+    assert.match(await current(), /Qh5/);
+    await button('Exit retry').waitFor();
     await page.getByRole('button', { name: /^g7 / }).click();
     await page.getByRole('button', { name: 'g6', exact: true }).click();
     await page.getByText('Correct. You found the recommended move.').waitFor();

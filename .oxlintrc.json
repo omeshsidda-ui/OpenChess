@@ -1,14 +1,13 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "unicorn", "oxc"],
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import"],
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "previews/**"],
   "categories": {
     "correctness": "error"
   },
   "rules": {
-    "unicorn/no-useless-spread": "off",
+    "import/no-cycle": "error",
     "react/refs": "off",
-    "react/set-state-in-effect": "off",
-    "react-hooks/exhaustive-deps": "off"
+    "react/set-state-in-effect": "off"
   }
 }

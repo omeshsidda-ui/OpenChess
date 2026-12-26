@@ -183,6 +183,20 @@ export default function App() {
   const activeMatchStatus = routeMatch?.status;
   const activeMatchResume = routeMatch?.resumePlay;
 
+  const { visit: visitMobile } = flow;
+  const { visit: visitDesktop } = desktop;
+  const { refresh: refreshLichessAccount, autoSync: lichessAutoSync } =
+    lichessAccount;
+  const { refresh: refreshRecent } = recent;
+  const {
+    startEventStream,
+    stopEventStream,
+    leaveGame,
+    cancelSeek,
+    cancelOutgoingChallenge,
+  } = lichessGame;
+  const { stopStormClock } = puzzles;
+
   useEffect(() => {
     if (!activeMatchId) return;
     if (routeMatchId && routeMatchId === activeMatchId) {
@@ -190,8 +204,8 @@ export default function App() {
       if (activeMatchCanContinue) activeMatchResume?.();
     } else if (activeMatchStatus === 'playing') {
       // Desktop setup opens the board in place. A rematch also keeps its entry.
-      if (flow.mobile) flow.visit({ ...flow.route, matchId: activeMatchId }, true);
-      else desktop.visit(desktop.screen, {
+      if (flow.mobile) visitMobile({ ...flow.route, matchId: activeMatchId }, true);
+      else visitDesktop(desktop.screen, {
         replace: true, matchId: activeMatchId, resumedFromHome: desktop.resumedFromHome,
       });
     }
@@ -203,10 +217,10 @@ export default function App() {
     routeMatchId,
     flow.mobile,
     flow.route,
-    flow.visit,
+    visitMobile,
     desktop.screen,
     desktop.resumedFromHome,
-    desktop.visit,
+    visitDesktop,
   ]);
   const progress = useTrainingProgress(puzzles, saved.length);
   const [onlineReturn] = useState(() => onlineCallbackRoute(location.search));
@@ -216,9 +230,9 @@ export default function App() {
     if (!onlineReturn || handledOnlineReturn.current) return;
     handledOnlineReturn.current = true;
     clearOnlineReturn();
-    if (flow.mobile) flow.visit({ screen: onlineReturn });
-    else desktop.visit(onlineReturn);
-  }, [onlineReturn, flow.mobile, flow.visit, desktop.visit]);
+    if (flow.mobile) visitMobile({ screen: onlineReturn });
+    else visitDesktop(onlineReturn);
+  }, [onlineReturn, flow.mobile, visitMobile, visitDesktop]);
 
   const review = useReviewController({
     flow,
@@ -247,10 +261,10 @@ export default function App() {
       prevLichessStatus.current !== 'gameover' &&
       lichessGame.status === 'gameover'
     ) {
-      const autoSync = lichessAccount.autoSync;
-      void lichessAccount.refresh().then((refreshed) => {
+      const autoSync = lichessAutoSync;
+      void refreshLichessAccount().then((refreshed) => {
         // The account sync already updates its own Lichess feed.
-        recent.refresh(refreshed && autoSync ? 'lichess' : undefined);
+        refreshRecent(refreshed && autoSync ? 'lichess' : undefined);
       });
     }
     prevLichessStatus.current = lichessGame.status;
@@ -262,13 +276,13 @@ export default function App() {
         prev.subView === 'seek' ? prev : { ...prev, subView: 'seek' },
       );
     }
-  }, [lichessGame.status, lichessAccount.refresh, lichessAccount.autoSync, recent.refresh]);
+  }, [lichessGame.status, refreshLichessAccount, lichessAutoSync, refreshRecent]);
 
   useEffect(() => {
     if (lichessAccount.status !== 'signed_in' || !lichessAccount.token) {
-      lichessGame.stopEventStream();
+      stopEventStream();
       if (lichessGame.status !== 'idle') {
-        lichessGame.leaveGame();
+        leaveGame();
       }
       return;
     }
@@ -277,9 +291,9 @@ export default function App() {
         flow.route.screen === 'play-online-live'
       : desktop.screen === 'play-online';
     if (inPlayOnline) {
-      void lichessGame.startEventStream();
+      void startEventStream();
     } else if (lichessGame.status === 'idle') {
-      lichessGame.stopEventStream();
+      stopEventStream();
     }
   }, [
     flow.mobile,
@@ -288,9 +302,9 @@ export default function App() {
     lichessAccount.status,
     lichessAccount.token,
     lichessGame.status,
-    lichessGame.startEventStream,
-    lichessGame.stopEventStream,
-    lichessGame.leaveGame,
+    startEventStream,
+    stopEventStream,
+    leaveGame,
   ]);
 
   useEffect(() => {
@@ -299,20 +313,20 @@ export default function App() {
       : desktop.screen === 'play-online';
     if (inPlayOnlineLive) return;
     if (lichessGame.status === 'seeking') {
-      lichessGame.cancelSeek();
+      cancelSeek();
     } else if (lichessGame.status === 'challenging') {
-      void lichessGame.cancelOutgoingChallenge();
+      void cancelOutgoingChallenge();
     } else if (lichessGame.status === 'gameover') {
-      lichessGame.leaveGame();
+      leaveGame();
     }
   }, [
     flow.mobile,
     flow.route.screen,
     desktop.screen,
     lichessGame.status,
-    lichessGame.cancelSeek,
-    lichessGame.cancelOutgoingChallenge,
-    lichessGame.leaveGame,
+    cancelSeek,
+    cancelOutgoingChallenge,
+    leaveGame,
   ]);
 
   useEffect(() => {
@@ -320,9 +334,9 @@ export default function App() {
       ? flow.route.screen === 'puzzles'
       : desktop.screen === 'puzzles';
     if (!inPuzzles) {
-      puzzles.stopStormClock();
+      stopStormClock();
     }
-  }, [flow.mobile, flow.route.screen, desktop.screen, puzzles.stopStormClock]);
+  }, [flow.mobile, flow.route.screen, desktop.screen, stopStormClock]);
 
   const more = () =>
     flow.visit({ screen: flow.route.screen, overlay: 'more' });

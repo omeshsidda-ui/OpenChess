@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useMemo, useRef, useState, type RefObject } from 'react';
+import React, { lazy, Suspense, useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { ReviewReport } from '@openchess/review-engine';
 import {
@@ -222,8 +222,12 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
         .moves({ square: selected as Square, verbose: true })
         .map((m) => m.to)
     : [];
-  const navigate = (i: number) =>
-    p.onNavigate(p.mainline[Math.min(p.mainline.length - 1, Math.max(0, i))]);
+  const { onNavigate } = p;
+  const navigate = useCallback(
+    (i: number) =>
+      onNavigate(p.mainline[Math.min(p.mainline.length - 1, Math.max(0, i))]),
+    [onNavigate, p.mainline],
+  );
 
   React.useEffect(() => {
     if (!playing) return;
@@ -263,6 +267,7 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
     playing,
     guided,
     index,
+    navigate,
     p.mainline,
     p.coachingReplay,
     p.isRetrying,
@@ -291,10 +296,11 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
     }
   };
 
+  const isExploringReplay = p.coachingReplay?.explore !== undefined;
   React.useEffect(() => {
     setSelected(null);
     setPromotion(null);
-  }, [p.currentId, p.coachingReplay?.explore !== undefined]);
+  }, [p.currentId, isExploringReplay]);
 
   React.useEffect(() => {
     if (!guided || p.importOpen) return;
@@ -313,10 +319,10 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
         return;
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        p.onNavigate(node?.parentId || p.mainline[Math.max(0, index - 1)]);
+        onNavigate(node?.parentId || p.mainline[Math.max(0, index - 1)]);
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
-        p.onNavigate(node.children[0] || node.id);
+        onNavigate(node.children[0] || node.id);
       } else if (event.key === 'Home') {
         event.preventDefault();
         navigate(0);
@@ -327,7 +333,18 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
     };
     window.addEventListener('keydown', handle);
     return () => window.removeEventListener('keydown', handle);
-  }, [guided, p.importOpen, p.currentId, p.mainline, p.coachingReplay, node]);
+  }, [
+    guided,
+    p.importOpen,
+    p.isRetrying,
+    p.coachingReplay,
+    p.mainline,
+    promotion,
+    index,
+    node,
+    onNavigate,
+    navigate,
+  ]);
 
   const line = useMemo(
     () =>

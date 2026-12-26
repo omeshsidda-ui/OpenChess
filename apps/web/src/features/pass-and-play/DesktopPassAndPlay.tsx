@@ -43,9 +43,10 @@ export default function DesktopPassAndPlay({
   const top = game.flipped ? 'w' : 'b';
   const time = timePresets.find(({ id }) => game.settings.timeId === id);
 
+  const isGameOver = game.status === 'gameover';
   useEffect(() => {
     setModalDismissed(false);
-  }, [game.round, game.status === 'gameover']);
+  }, [game.round, isGameOver]);
   return (
     <main className="desktop-workspace play-workspace pass-desktop">
       <section className="board-column" aria-label="Chess board">
