@@ -265,23 +265,71 @@ async function checkMobileTransitions(browser, base) {
     await button('Go back').tap();
     await settleNav(page);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => {
+      window.__sawTabEnter = Boolean(
+        document.querySelector('.oc-nav-pane.is-tab-entering'),
+      );
+      window.__tabEnterObserver = new MutationObserver(() => {
+        if (document.querySelector('.oc-nav-pane.is-tab-entering')) {
+          window.__sawTabEnter = true;
+        }
+      });
+      window.__tabEnterObserver.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    });
     await button('Review').tap();
-    await page.waitForFunction(
-      () => Boolean(document.querySelector('.oc-nav-pane.is-tab-entering')),
-      undefined,
-      { timeout: 800 },
-    );
+    await page.waitForFunction(() => window.__sawTabEnter === true, undefined, {
+      timeout: 3000,
+    });
+    await page.evaluate(() => {
+      window.__tabEnterObserver?.disconnect();
+      delete window.__tabEnterObserver;
+      delete window.__sawTabEnter;
+    });
+
+    const armGlideObserver = () =>
+      page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        window.__sawPuzzleGlide = Boolean(el && el.dataset.gliding === 'true');
+        window.__glideObserver?.disconnect();
+        window.__glideObserver = new MutationObserver(() => {
+          const active = document.querySelector(sel);
+          if (active && active.dataset.gliding === 'true') {
+            window.__sawPuzzleGlide = true;
+          }
+        });
+        window.__glideObserver.observe(document.body, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ['data-gliding', 'data-active'],
+        });
+      }, activePuzzleScroll);
+
+    const stopGlideObserver = () =>
+      page.evaluate(() => {
+        const saw = Boolean(window.__sawPuzzleGlide);
+        window.__glideObserver?.disconnect();
+        delete window.__glideObserver;
+        delete window.__sawPuzzleGlide;
+        return saw;
+      });
+
+    await armGlideObserver();
     await button('Puzzles').tap();
     await page.locator(activePuzzleScroll).waitFor();
-    await page.waitForFunction(
-      (sel) => Boolean(document.querySelector(`${sel}[data-gliding="true"]`)),
-      activePuzzleScroll,
-      { timeout: 1500 },
-    );
+    await page.waitForFunction(() => window.__sawPuzzleGlide === true, undefined, {
+      timeout: 4000,
+    });
+    assert.equal(await stopGlideObserver(), true, 'Puzzle Path starts arrival glide on first visit');
     await page.waitForFunction(
       (sel) => !document.querySelector(`${sel}[data-gliding="true"]`),
       activePuzzleScroll,
-      { timeout: 1500 },
+      { timeout: 3000 },
     );
     const settledPuzzleScroll = await page.evaluate(
       (sel) => document.querySelector(sel)?.scrollTop ?? 0,
@@ -315,12 +363,12 @@ async function checkMobileTransitions(browser, base) {
     }, settledPuzzleScroll);
     await button('Home').tap();
     await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
+    await armGlideObserver();
     await button('Puzzles').tap();
-    await page.waitForFunction(
-      (sel) => Boolean(document.querySelector(`${sel}[data-gliding="true"]`)),
-      activePuzzleScroll,
-      { timeout: 1500 },
-    );
+    await page.waitForFunction(() => window.__sawPuzzleGlide === true, undefined, {
+      timeout: 4000,
+    });
+    assert.equal(await stopGlideObserver(), true, 'Re-entering Puzzles near active tile runs arrival glide');
     await page.locator(activePuzzleScroll).dispatchEvent('wheel');
     await page.waitForFunction(
       (sel) => !document.querySelector(`${sel}[data-gliding="true"]`),

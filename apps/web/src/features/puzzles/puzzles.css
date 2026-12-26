@@ -189,7 +189,9 @@
   overflow: hidden;
 }
 
-.puzzle-path-coach {
+/* Scope under .puzzle-path-body so lazy-loaded mobile-guided.css (.guided-coach)
+   cannot override overlay positioning, spacing, or shrink the trail height. */
+.puzzle-path-body .puzzle-path-coach {
   position: absolute;
   top: 0;
   left: 0;
@@ -203,7 +205,7 @@
   pointer-events: none;
 }
 
-.puzzle-path-coach .coach-avatar {
+.puzzle-path-body .puzzle-path-coach .coach-avatar {
   width: 64px;
   height: 72px;
   max-height: none;
@@ -211,7 +213,7 @@
   filter: drop-shadow(0 3px 6px #0004);
 }
 
-.puzzle-path-coach:has(.coach-avatar):after {
+.puzzle-path-body .puzzle-path-coach:has(.coach-avatar):after {
   bottom: 36px;
   left: 71px;
   width: 13px;
