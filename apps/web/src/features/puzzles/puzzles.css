@@ -298,8 +298,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.puzzle-stone:hover {
-  transform: translate(-50%, -55%);
+@media (hover: hover) and (pointer: fine) {
+  .puzzle-stone:hover {
+    transform: translate(-50%, -55%);
+  }
 }
 
 .puzzle-stone:active {
@@ -414,6 +416,7 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(38, 40, 36, 0.86);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #ffffff;
   display: grid;
   place-items: center;
@@ -421,8 +424,10 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
 }
 
-.puzzle-scroll-return-btn:hover {
-  background: rgba(52, 54, 48, 0.95);
+@media (hover: hover) and (pointer: fine) {
+  .puzzle-scroll-return-btn:hover {
+    background: rgba(52, 54, 48, 0.95);
+  }
 }
 
 /* Sleek transparent bottom XP gradient scrim */
@@ -501,6 +506,7 @@
     rgba(18, 22, 18, 0.9) 100%
   );
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .puzzle-path-drawer {
@@ -540,12 +546,16 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
 
-.puzzle-drawer-item:hover {
-  background: rgba(66, 68, 62, 0.98);
+@media (hover: hover) and (pointer: fine) {
+  .puzzle-drawer-item:hover {
+    background: rgba(66, 68, 62, 0.98);
+  }
 }
 
-.puzzle-path-root.light .puzzle-drawer-item:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .puzzle-path-root.light .puzzle-drawer-item:hover {
+    background: var(--tint);
+  }
 }
 
 .puzzle-drawer-icon {
@@ -674,9 +684,13 @@
   animation: none;
 }
 
-.puzzle-path-list-btn:hover,
 .puzzle-path-list-btn.is-open {
   background: var(--tint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .puzzle-path-list-btn:hover {
+    background: var(--tint);
+  }
 }
 
 .puzzle-path-solve-btn {
@@ -801,8 +815,10 @@
   cursor: pointer;
 }
 
-.puzzle-shortcut-row:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .puzzle-shortcut-row:hover {
+    background: var(--tint);
+  }
 }
 
 .puzzle-shortcut-row > svg:first-child {
@@ -926,9 +942,11 @@
   background: var(--row-divider);
 }
 
-.puzzle-browse-row:hover,
-.puzzle-trainer-card:hover {
-  background: color-mix(in srgb, var(--action) 7%, var(--surface));
+@media (hover: hover) and (pointer: fine) {
+  .puzzle-browse-row:hover,
+  .puzzle-trainer-card:hover {
+    background: color-mix(in srgb, var(--action) 7%, var(--surface));
+  }
 }
 
 .puzzle-browse-icon {
@@ -1606,7 +1624,9 @@
   cursor: pointer;
 }
 
-.puzzle-tool-btn:hover:enabled { background: var(--tint); }
+@media (hover: hover) and (pointer: fine) {
+  .puzzle-tool-btn:hover:enabled { background: var(--tint); }
+}
 .puzzle-tool-btn:disabled { opacity: 0.36; cursor: default; }
 
 .puzzle-tool-btn.emphasize {

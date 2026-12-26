@@ -1,0 +1,373 @@
+/* Native iOS-style mobile navigation shell, push/pop stack, and persistent 5-tab bar */
+
+.oc-mobile-shell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--canvas);
+  isolation: isolate;
+}
+
+.oc-nav-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.oc-nav-pane {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  background: var(--screen-background);
+  z-index: 1;
+}
+
+/* Fixed-height board/puzzle screens manage their own inner scrolling */
+.oc-nav-pane.is-fixed-pane {
+  overflow: hidden;
+}
+
+.oc-nav-pane[hidden] {
+  display: none;
+}
+
+/* Keep pushed pane visually crisp over underlying screen */
+.oc-nav-pane.is-pushed {
+  z-index: 3;
+}
+
+.oc-nav-pane.is-leaving {
+  pointer-events: none;
+}
+
+.oc-nav-pane.is-entering-push {
+  z-index: 6;
+  box-shadow: var(--ios-push-shadow);
+  will-change: transform;
+  animation: oc-ios-push-in var(--dur-push) var(--ease-ios-push) both;
+}
+
+.oc-nav-pane.is-leaving-push {
+  z-index: 2;
+  will-change: transform;
+  animation: oc-ios-parallax-out var(--dur-push) var(--ease-ios-push) both;
+}
+
+.oc-nav-pane.is-entering-pop {
+  z-index: 2;
+  will-change: transform;
+  animation: oc-ios-parallax-in var(--dur-pop) var(--ease-ios-push) both;
+}
+
+.oc-nav-pane.is-leaving-pop {
+  z-index: 6;
+  box-shadow: var(--ios-push-shadow);
+  will-change: transform;
+  animation: oc-ios-pop-out var(--dur-pop) var(--ease-ios-push) both;
+}
+
+.oc-nav-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--ios-scrim);
+  opacity: 0;
+}
+
+.oc-nav-scrim.is-push {
+  animation: oc-scrim-in var(--dur-push) var(--ease-ios-push) both;
+}
+
+.oc-nav-scrim.is-pop {
+  animation: oc-scrim-out var(--dur-pop) var(--ease-ios-push) both;
+}
+
+@keyframes oc-ios-push-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes oc-ios-parallax-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-28%, 0, 0);
+  }
+}
+
+@keyframes oc-ios-parallax-in {
+  from {
+    transform: translate3d(-28%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes oc-ios-pop-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes oc-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes oc-scrim-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Persistent single 5-tab bottom bar (sits outside route panes) */
+.oc-mobile-tabbar.library-footer {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 4;
+  padding: 6px 16px max(13px, env(safe-area-inset-bottom));
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  border-top: 0;
+}
+
+.oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-theme='dark'] {
+  background: #2a3a24;
+}
+
+.oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-theme='dark']
+  nav
+  button:not([aria-current]) {
+  color: rgba(242, 246, 238, 0.72);
+}
+
+.oc-mobile-tabbar.is-entering-pop {
+  z-index: 4;
+  will-change: transform;
+  animation: oc-ios-parallax-in var(--dur-pop) var(--ease-ios-push) both;
+}
+
+.oc-mobile-tabbar.is-leaving-push {
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform;
+  animation: oc-ios-parallax-out var(--dur-push) var(--ease-ios-push) both;
+}
+
+.oc-mobile-tabbar[hidden] {
+  display: none;
+}
+
+/* Embedded panes don't reserve extra document height outside the shell */
+.oc-nav-pane > .library {
+  min-height: 100%;
+}
+
+.oc-nav-pane > .library.is-root-tab {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.oc-nav-pane > .library.is-drilldown {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.oc-nav-pane > .library.is-drilldown > .pass-setup-mobile {
+  flex: 1;
+}
+
+.oc-nav-pane > .library.is-drilldown .play-bots-sticky-footer {
+  margin-top: auto;
+}
+
+/* Embedded Puzzle Hub fits cleanly above persistent 5-tab bar */
+.oc-nav-pane > .mobile-puzzle-hub {
+  position: relative;
+  inset: auto;
+  height: 100%;
+  padding-bottom: calc(68px + env(safe-area-inset-bottom));
+}
+
+@media (max-height: 740px) {
+  .oc-mobile-tabbar.library-footer {
+    padding-block: 6px max(8px, env(safe-area-inset-bottom));
+  }
+  .oc-nav-pane > .mobile-puzzle-hub {
+    padding-bottom: calc(63px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Keep fixed-board screens scoped cleanly inside their own pane during transitions */
+.oc-nav-pane > .guided {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+}
+
+.oc-nav-pane > .mobile-summary {
+  min-height: 100%;
+}
+
+.oc-nav-pane .ms-sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
+
+/* Drill-down Play Bots / Pass & Play footers anchor cleanly to bottom safe area (no tab bar!) */
+.oc-nav-pane > .library.is-drilldown .play-bots-sticky-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: 0 -16px calc(-1 * max(24px, env(safe-area-inset-bottom)));
+  padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: color-mix(in srgb, var(--canvas) 90%, transparent);
+  border-top: 1px solid var(--row-divider);
+}
+
+.oc-nav-pane > .library.is-drilldown .play-bots-sticky-footer .review-game {
+  margin-bottom: 0;
+}
+
+.oc-nav-pane > .library.is-drilldown .play-bots-sticky-footer .library-footer-cta {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 8px;
+}
+
+.oc-nav-pane > .library.is-drilldown .play-bots-sticky-footer .review-game-secondary {
+  min-height: 48px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 850;
+}
+
+/* Sticky frosted navigation headers with hairline divider on scroll */
+.oc-nav-pane .library-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-inline: -16px;
+  padding-inline: 6px;
+  padding-top: env(safe-area-inset-top);
+  height: calc(58px + env(safe-area-inset-top));
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.oc-nav-pane > .library {
+  padding-top: 0;
+}
+
+.oc-nav-pane[data-scrolled='true'] .library-header {
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: color-mix(in srgb, var(--canvas) 82%, transparent);
+  border-bottom-color: var(--row-divider);
+}
+
+.oc-nav-pane[data-scrolled='true'] .ms-header {
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: color-mix(in srgb, var(--canvas) 84%, transparent);
+  border-bottom: 1px solid var(--row-divider);
+}
+
+.oc-nav-pane .ms-header {
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+/* Subtle route chunk loading canvas (only shown if chunk exceeds preload window) */
+.oc-route-fallback {
+  width: 100%;
+  height: 100%;
+  background: var(--screen-background);
+}
+
+/* Respect reduced motion and in-app Move animation = Off */
+@media (prefers-reduced-motion: reduce) {
+  .oc-nav-pane.is-entering-push,
+  .oc-nav-pane.is-leaving-push,
+  .oc-nav-pane.is-entering-pop,
+  .oc-nav-pane.is-leaving-pop,
+  .oc-mobile-tabbar.is-entering-pop,
+  .oc-mobile-tabbar.is-leaving-push,
+  .oc-nav-scrim.is-push,
+  .oc-nav-scrim.is-pop {
+    animation: none !important;
+  }
+}
+
+:root[data-motion='off'] .oc-nav-pane.is-entering-push,
+:root[data-motion='off'] .oc-nav-pane.is-leaving-push,
+:root[data-motion='off'] .oc-nav-pane.is-entering-pop,
+:root[data-motion='off'] .oc-nav-pane.is-leaving-pop,
+:root[data-motion='off'] .oc-mobile-tabbar.is-entering-pop,
+:root[data-motion='off'] .oc-mobile-tabbar.is-leaving-push,
+:root[data-motion='off'] .oc-nav-scrim.is-push,
+:root[data-motion='off'] .oc-nav-scrim.is-pop {
+  animation: none !important;
+}
+
+/* Play Online seek <-> friend internal transition */
+.mobile-online-friend-enter {
+  animation: oc-ios-push-in var(--dur-push) var(--ease-ios-push) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-online-friend-enter {
+    animation: none;
+  }
+}
+
+:root[data-motion='off'] .mobile-online-friend-enter {
+  animation: none;
+}
+
+@media (max-height: 740px) {
+  .oc-nav-pane .library-header {
+    height: calc(50px + env(safe-area-inset-top));
+  }
+}
+
+@media (max-height: 620px) and (orientation: portrait) {
+  .oc-nav-pane .library-header {
+    height: calc(44px + env(safe-area-inset-top));
+  }
+}

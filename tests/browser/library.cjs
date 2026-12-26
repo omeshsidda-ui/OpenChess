@@ -92,5 +92,6 @@ module.exports = async function checkLibrary(page, pgn) {
   await button('Board & Gameplay').click();
   await page.getByLabel('Board color').selectOption('green');
   await page.getByRole('switch', { name: 'Show coordinates' }).click();
+  await button('Go back').click();
   await button('Home').click();
 };

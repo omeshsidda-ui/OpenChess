@@ -102,9 +102,11 @@
   overflow-wrap: anywhere;
 }
 
-.lichess-profile-link:hover,
-.training-summary-head button:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lichess-profile-link:hover,
+  .training-summary-head button:hover {
+    text-decoration: underline;
+  }
 }
 
 .lichess-home-rating-card,
@@ -114,9 +116,11 @@
   font: inherit;
 }
 
-.lichess-home-rating-card:hover,
-.mobile-lichess-rating-card:hover {
-  filter: brightness(1.12);
+@media (hover: hover) and (pointer: fine) {
+  .lichess-home-rating-card:hover,
+  .mobile-lichess-rating-card:hover {
+    filter: brightness(1.12);
+  }
 }
 
 .profile-stats {

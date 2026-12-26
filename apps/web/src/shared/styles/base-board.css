@@ -3,6 +3,8 @@
   color: var(--ink);
   background: var(--canvas);
   font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 * {
   box-sizing: border-box;
@@ -11,8 +13,47 @@ body {
   margin: 0;
 }
 @media (max-width: 680px) {
+  html,
+  body {
+    overscroll-behavior: none;
+    overflow: hidden;
+    height: 100%;
+  }
+  *,
+  *::before,
+  *::after {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  nav,
+  header,
+  footer,
+  [role='tab'],
+  [role='switch'],
+  .piece,
+  .library-knight,
+  .pass-live-wordmark,
+  .bot-avatar,
+  .coach-avatar,
+  .guided-rank,
+  .guided-file {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  :where(input, textarea, [contenteditable='true']) {
+    user-select: text;
+    -webkit-user-select: text;
+  }
   :where(input, textarea, select) {
     font-size: 16px;
+  }
+}
+@media all and (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior: none;
   }
 }
 button {
@@ -349,9 +390,47 @@ dialog.promotion-overlay::backdrop {
   font: 900 12px/1 var(--font-ui);
   border: 2px solid #ffffff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+  animation: oc-badge-pop 260ms var(--ease-ios-spring) both;
 }
 .end-king-badge[data-edge='true'] {
   transform: translate(-106%, -10%);
+  animation-name: oc-badge-pop-edge;
+}
+@keyframes oc-badge-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-72%, -18%) scale(0.35);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-72%, -18%) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-72%, -18%) scale(1);
+  }
+}
+@keyframes oc-badge-pop-edge {
+  0% {
+    opacity: 0;
+    transform: translate(-106%, -10%) scale(0.35);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-106%, -10%) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-106%, -10%) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .end-king-badge {
+    animation: none;
+  }
+}
+:root[data-motion='off'] .end-king-badge {
+  animation: none;
 }
 .end-king-badge.is-winner {
   background: #76ad47;
@@ -372,6 +451,7 @@ dialog.promotion-overlay::backdrop {
   justify-content: flex-start;
   padding: 0 0 calc(clamp(60px, 8.2svh, 72px) + env(safe-area-inset-bottom) + 8px) max(10px, env(safe-area-inset-left));
   background: rgba(0, 0, 0, 0.2);
+  animation: oc-popover-backdrop 150ms ease-out both;
 }
 .live-options-popover {
   width: min(244px, calc(100vw - 20px));
@@ -383,6 +463,36 @@ dialog.promotion-overlay::backdrop {
   -webkit-backdrop-filter: blur(22px);
   border: 1px solid rgba(0, 0, 0, 0.12);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3);
+  transform-origin: bottom left;
+  animation: oc-popover-in var(--dur-popover) var(--ease-ios-spring) both;
+}
+@keyframes oc-popover-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes oc-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-options-backdrop,
+  .live-options-popover {
+    animation: none;
+  }
+}
+:root[data-motion='off'] .live-options-backdrop,
+:root[data-motion='off'] .live-options-popover {
+  animation: none;
 }
 :root[data-theme='dark'] .live-options-popover {
   background: rgba(52, 49, 46, 0.88);
@@ -407,8 +517,13 @@ dialog.promotion-overlay::backdrop {
 .guided .live-options-popover :is(button, a):last-child {
   border-bottom: 0;
 }
-.guided .live-options-popover :is(button, a):hover:not(:disabled),
-.guided .live-options-popover :is(button, a):focus-visible {
+@media (hover: hover) and (pointer: fine) {
+  .guided .live-options-popover :is(button, a):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+}
+.guided .live-options-popover :is(button, a):focus-visible,
+.guided .live-options-popover :is(button, a):active:not(:disabled) {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .guided .live-options-popover button:disabled {

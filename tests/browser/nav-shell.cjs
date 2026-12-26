@@ -49,7 +49,7 @@ async function checkAboutContent(page, base, { mobile = false } = {}) {
     assert.ok(await lastLink.evaluate((el) => {
       const { x, y, width, height } = el.getBoundingClientRect();
       return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
-    }), 'the last About link is reachable above the tab bar');
+    }), 'the last About link is reachable in the pushed view');
   }
 }
 
@@ -242,10 +242,13 @@ async function checkNavMobile(browser, base) {
     await button('Start Game').waitFor();
     await button('Go back').tap();
 
-    // Tapping Play Online while signed out shows inline Connect Lichess gate with 5-tab bar
+    // Tapping Play Online while signed out pushes full-screen Connect Lichess (tab bar hidden like Chess.com iOS)
     await page.getByRole('button', { name: /Play Online/ }).tap();
     await page.getByRole('heading', { name: 'Connect Lichess', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Connect Lichess', exact: true }).waitFor();
+    await page.locator('.oc-mobile-tabbar[hidden]').waitFor({ state: 'attached' });
+    await button('Go back').tap();
+    await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
 
     // Puzzles tab -> Puzzle Path landing, then Solve Puzzles -> live fixed-board Puzzles screen
     await button('Puzzles').tap();
@@ -315,8 +318,14 @@ async function checkNavMobile(browser, base) {
         await page.locator(`html[data-theme="${theme}"]`).waitFor();
         await button('About OpenChess').tap();
         await page.getByRole('heading', { name: 'About OpenChess', exact: true }).waitFor();
+        await page.waitForFunction(
+          () => !document.querySelector('.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop'),
+        );
         await checkAboutContent(page, base, { mobile: true });
-        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.evaluate(() => {
+          const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
+          if (pane) pane.scrollTop = 0;
+        });
         await page.screenshot({ path: `${out}/mobile-about-${theme}-${width}x${height}.png` });
         await button('Go back').tap();
         await page.locator('.library-footer nav button[aria-current="page"]').filter({ hasText: 'More' }).waitFor();

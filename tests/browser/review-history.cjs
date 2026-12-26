@@ -38,11 +38,17 @@ module.exports = async function checkReviewHistory(browser, base, mobile) {
     await page.goBack();
     await button('Start review').waitFor();
     await page.goBack();
+    await page.waitForFunction(
+      () => !document.querySelector('.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-entering-push'),
+    );
     assert.equal(await move.innerText(), firstMove, 'Back restores the first game and move');
     assert.deepEqual(await board.boundingBox(), frame, 'Back keeps the board fixed');
     await page.goForward();
     await button('Start review').waitFor();
     await page.goForward();
+    await page.waitForFunction(
+      () => !document.querySelector('.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-entering-push'),
+    );
     assert.equal(await move.innerText(), secondMove, 'Forward restores the second game and move');
     assert.deepEqual(await board.boundingBox(), frame, 'Forward keeps the board fixed');
   } finally {

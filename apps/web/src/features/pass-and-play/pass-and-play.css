@@ -106,6 +106,7 @@
   border-radius: 40px;
   background: var(--line);
   cursor: pointer;
+  transition: background-color var(--dur-switch) var(--ease-ios-push);
 }
 
 .pass-switch input::before {
@@ -117,14 +118,26 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--ink);
+  box-shadow: 0 1px 3px #0004;
+  transition: transform var(--dur-switch) var(--ease-ios-push);
 }
 
 .pass-switch input:checked {
   background: var(--action);
 }
 .pass-switch input:checked::before {
-  left: 25px;
+  transform: translateX(22px);
   background: var(--on-action);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pass-switch input,
+  .pass-switch input::before {
+    transition: none;
+  }
+}
+:root[data-motion='off'] .pass-switch input,
+:root[data-motion='off'] .pass-switch input::before {
+  transition: none;
 }
 
 .pass-start,
@@ -360,9 +373,11 @@
   color: var(--ink-muted);
   cursor: pointer;
 }
-.pass-dialog .pass-close:hover {
-  background: var(--raised);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .pass-dialog .pass-close:hover {
+    background: var(--raised);
+    color: var(--ink);
+  }
 }
 .pass-dialog-actions > div {
   display: grid;
@@ -412,7 +427,7 @@
 @media (max-width: 680px) {
   /* Mobile Pass & Play Config Screen (Chess.com iOS Play in Person rhythm, zero fake toggles) */
   .pass-setup-mobile {
-    padding: 8px 0 118px;
+    padding: 8px 0 16px;
     gap: 12px;
   }
   .pass-setup-mobile .pass-fields {
@@ -565,16 +580,20 @@
     background: #7eb44e;
   }
   .pass-setup-mobile .pass-switch input:checked::before {
-    left: 23px;
+    transform: translateX(20px);
   }
   .pass-setup-mobile .pass-start {
-    position: fixed;
+    position: sticky;
     z-index: 2;
-    inset-inline: 12px;
-    bottom: calc(69px + env(safe-area-inset-bottom));
-    padding: 8px 0 12px;
-    background: var(--canvas);
-    border-radius: var(--control-radius);
+    bottom: 0;
+    margin-top: auto;
+    margin-inline: -16px;
+    margin-bottom: calc(-1 * max(24px, env(safe-area-inset-bottom)));
+    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    background: color-mix(in srgb, var(--canvas) 90%, transparent);
+    border-top: 1px solid var(--row-divider);
   }
   .pass-setup-mobile .pass-primary {
     border-radius: 10px;

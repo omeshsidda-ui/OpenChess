@@ -51,12 +51,15 @@
   height: 44px;
   color: var(--ink-muted);
   border-radius: 12px;
+  transition:
+    background-color 140ms ease,
+    transform var(--dur-press) var(--ease-ios-press);
 }
 .ms-header button:active,
 .ms-moments button:active,
 .ms-toggle:active,
 .ms-skills-row:active {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .ms-header h1 {
   margin: 0;
@@ -194,8 +197,19 @@
   color: var(--ink-muted);
   font-size: 14px;
 }
+.ms-toggle svg {
+  transition: transform 200ms var(--ease-ios-spring);
+}
 .ms-toggle[aria-expanded='true'] svg {
   transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-toggle svg {
+    transition: none;
+  }
+}
+:root[data-motion='off'] .ms-toggle svg {
+  transition: none;
 }
 .ms-content section + section {
   border-top: 1px solid var(--row-divider);

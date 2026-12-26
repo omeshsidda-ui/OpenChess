@@ -38,6 +38,10 @@
   padding: 0;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 140ms ease,
+    transform var(--dur-press) var(--ease-ios-press),
+    opacity 120ms ease;
 }
 :where(.library) :where(button, a):focus:not(:focus-visible) {
   outline: none;
@@ -46,8 +50,11 @@
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
-.library button:active {
-  filter: brightness(0.88);
+.library :is(.game-line button, .ios-group .pref, .library-header button):active {
+  background-color: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.library :is(.play-mode, .oc-spotlight, .oc-sources button, .review-game):active {
+  transform: scale(0.975);
 }
 .library-header {
   margin-inline: -10px;
@@ -287,6 +294,7 @@
   inset-inline: 0;
   z-index: 2;
   backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   padding: 12px 16px max(13px, env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--canvas) 94%, transparent);
 }
@@ -369,6 +377,7 @@
   background: var(--mg-switch-off);
   border-radius: 15px;
   cursor: pointer;
+  transition: background-color var(--dur-switch) var(--ease-ios-push);
 }
 .pref input:checked {
   background: var(--action);
@@ -382,9 +391,21 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
+  box-shadow: 0 1px 3px #0004;
+  transition: transform var(--dur-switch) var(--ease-ios-push);
 }
 .pref input:checked:before {
-  left: 21px;
+  transform: translateX(18px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pref input,
+  .pref input:before {
+    transition: none;
+  }
+}
+:root[data-motion='off'] .pref input,
+:root[data-motion='off'] .pref input:before {
+  transition: none;
 }
 .library :is(select, input[type='search']) {
   background: var(--surface);

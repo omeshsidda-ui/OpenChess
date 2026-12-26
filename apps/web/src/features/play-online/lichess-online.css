@@ -553,9 +553,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.play-online-setup .play-pill:hover,
-.mobile-online-time-sheet .play-pill:hover {
-  background: var(--cc-raised-hover, var(--tint));
+@media (hover: hover) and (pointer: fine) {
+  .play-online-setup .play-pill:hover,
+  .mobile-online-time-sheet .play-pill:hover {
+    background: var(--cc-raised-hover, var(--tint));
+  }
 }
 
 .play-online-setup .play-pill.selected,
@@ -585,10 +587,15 @@
   box-shadow: var(--cc-raised-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px #0002);
 }
 
-.play-online-tc-trigger:hover,
 .play-online-tc-trigger[aria-expanded='true'] {
   background: var(--cc-raised-hover, var(--tint));
   outline: 1.5px solid rgba(129, 182, 76, 0.65);
+}
+@media (hover: hover) and (pointer: fine) {
+  .play-online-tc-trigger:hover {
+    background: var(--cc-raised-hover, var(--tint));
+    outline: 1.5px solid rgba(129, 182, 76, 0.65);
+  }
 }
 
 .play-online-tc-trigger-left {
@@ -702,8 +709,10 @@ button.play-online-secondary-btn {
   box-shadow: var(--cc-raised-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px #0002);
 }
 
-.play-online-secondary-btn:hover {
-  background: var(--cc-raised-hover, var(--tint));
+@media (hover: hover) and (pointer: fine) {
+  .play-online-secondary-btn:hover {
+    background: var(--cc-raised-hover, var(--tint));
+  }
 }
 
 .play-online-friend-setup {
@@ -735,9 +744,11 @@ button.play-online-secondary-btn {
   box-shadow: var(--cc-raised-shadow, none);
 }
 
-.play-online-subview-header .play-online-subview-back:hover {
-  background: var(--cc-raised-hover, var(--tint));
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .play-online-subview-header .play-online-subview-back:hover {
+    background: var(--cc-raised-hover, var(--tint));
+    color: var(--ink);
+  }
 }
 
 .mobile-online-friend .play-online-subview-back {
@@ -813,8 +824,10 @@ button.play-online-secondary-btn {
     0 2px #0002;
 }
 
-.play-online-input-row button:hover:enabled {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .play-online-input-row button:hover:enabled {
+    background: var(--tint);
+  }
 }
 
 .play-online-input-row button:disabled {
@@ -1117,10 +1130,12 @@ button.play-online-secondary-btn {
   font-weight: 600;
 }
 
-.play-online-workspace .desktop-play-actions button.danger:hover:enabled {
-  border-color: color-mix(in srgb, var(--warning-ink) 50%, var(--line));
-  background: color-mix(in srgb, var(--warning-ink) 12%, var(--surface));
-  color: var(--warning-ink);
+@media (hover: hover) and (pointer: fine) {
+  .play-online-workspace .desktop-play-actions button.danger:hover:enabled {
+    border-color: color-mix(in srgb, var(--warning-ink) 50%, var(--line));
+    background: color-mix(in srgb, var(--warning-ink) 12%, var(--surface));
+    color: var(--warning-ink);
+  }
 }
 
 .play-draw-offer-banner {
@@ -1171,6 +1186,7 @@ button.play-online-secondary-btn {
   padding: 16px;
   background: rgba(16, 15, 13, 0.48);
   backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
 }
 
 .play-online-outcome-modal {
@@ -1214,9 +1230,11 @@ button.play-online-secondary-btn {
   color: rgba(255, 255, 255, 0.4);
 }
 
-.play-online-modal-close:hover {
-  background: var(--tint);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .play-online-modal-close:hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
 }
 
 .play-online-modal-title,
@@ -1331,8 +1349,10 @@ button.play-online-secondary-btn {
   box-shadow: var(--cc-raised-shadow, inset 0 1px 0 var(--line));
 }
 
-.play-online-external-link:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .play-online-external-link:hover {
+    background: var(--tint);
+  }
 }
 
 /* Mobile Home Lichess Stats, Settings Account Row & Play Online (iOS Parity) */
@@ -2365,6 +2385,7 @@ button.play-online-secondary-btn {
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   color: var(--ink);
   border: 1px solid rgba(129, 182, 76, 0.55);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);

@@ -29,6 +29,7 @@ fs.mkdirSync(out, { recursive: true });
     await require('./board-sounds.cjs')(browser, base, true);
     await require('./play-bots.cjs').playMobile(browser, base);
     await require('./play-online.cjs').playOnlineMobile(browser, base);
+    await require('./mobile-transitions.cjs')(browser, base);
     for (const viewport of [
       { width: 375, height: 667 },
       { width: 390, height: 844 },
@@ -57,6 +58,12 @@ fs.mkdirSync(out, { recursive: true });
       };
       let boardBox;
       const checkBoard = async (label) => {
+        await page.waitForFunction(
+          () =>
+            !document.querySelector(
+              '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-push, .oc-nav-pane.is-leaving-pop',
+            ),
+        );
         const box = await page.locator('.guided-board').boundingBox();
         assert.ok(box, `${label}: missing .guided-board`);
         assert.equal(
@@ -82,14 +89,20 @@ fs.mkdirSync(out, { recursive: true });
         await page.evaluate(() => document.fonts.ready);
         assert.deepEqual(stockfish, [], 'Home does not load Stockfish');
         await button('Review').click();
-        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-        const lastSample = await page.locator('.game-line').last().boundingBox();
-        const footer = await page.locator('.library-footer').boundingBox();
+        await page.evaluate(() => {
+          const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
+          if (pane) pane.scrollTop = pane.scrollHeight;
+        });
+        const lastSample = await page.locator('.oc-nav-pane[data-active="true"] .game-line').last().boundingBox();
+        const footer = await page.locator('.oc-mobile-tabbar.library-footer').boundingBox();
         assert.ok(
           lastSample.y + lastSample.height <= footer.y,
           'The last sample game should scroll above the fixed footer',
         );
-        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.evaluate(() => {
+          const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
+          if (pane) pane.scrollTop = 0;
+        });
         await button('Home').click();
         await checkLibrary(page, pgn);
         assert.equal(await page.evaluate(() => crossOriginIsolated), false);
@@ -344,7 +357,10 @@ fs.mkdirSync(out, { recursive: true });
         await page
           .getByRole('heading', { name: 'Game Review', exact: true })
           .waitFor();
-        await page.getByText('Mobile White', { exact: true }).waitFor();
+        await page
+          .locator('.oc-nav-pane[data-active="true"]')
+          .getByText('Mobile White', { exact: true })
+          .waitFor();
         await page.getByRole('button', { name: 'Go back' }).click();
         await button('Home').click();
         await page

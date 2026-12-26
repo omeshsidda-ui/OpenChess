@@ -402,10 +402,10 @@ async function checkPuzzlesMobile(browser, base) {
     await page.locator('.puzzle-stone.current .puzzle-stone-knight').waitFor();
     assert.ok(puzzleRequests.length > 0, 'Mobile Puzzles lazy-loads puzzle pack');
 
-    // Verify mobile bottom nav matches Home cleanly (zero button borders/boxes or extra footer border)
+    // Verify persistent mobile bottom nav matches Home cleanly (zero button borders/boxes or extra footer border)
     const puzzleNavStyle = await page.evaluate(() => {
-      const footer = document.querySelector('.mobile-puzzle-hub .library-footer');
-      const btn = document.querySelector('.mobile-puzzle-hub .library-footer nav button');
+      const footer = document.querySelector('.oc-mobile-tabbar.library-footer');
+      const btn = document.querySelector('.oc-mobile-tabbar.library-footer nav button');
       const fs = footer ? getComputedStyle(footer) : null;
       const bs = btn ? getComputedStyle(btn) : null;
       return {
@@ -482,11 +482,23 @@ async function checkPuzzlesMobile(browser, base) {
     const browse = page.locator('.puzzle-browse-mobile');
     await page.getByRole('button', { name: /Healthy Mix \(Rated\)/ }).tap();
     await rated.waitFor();
+    await page.waitForFunction(
+      () =>
+        !document.querySelector(
+          '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+        ),
+    );
     const ratedFrame = await rated.locator('.guided-board').boundingBox();
     await page.goBack();
     await browse.waitFor();
     await page.goForward();
     await rated.waitFor();
+    await page.waitForFunction(
+      () =>
+        !document.querySelector(
+          '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+        ),
+    );
     assert.deepEqual(await rated.locator('.guided-board').boundingBox(), ratedFrame);
     await rated.getByRole('button', { name: 'Back', exact: true }).tap();
     await browse.waitFor();
@@ -524,6 +536,12 @@ async function checkPuzzlesMobile(browser, base) {
 
     let boardBox;
     const checkBoard = async (label) => {
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+          ),
+      );
       const box = await page.locator('.mobile-puzzles .guided-board').boundingBox();
       assert.ok(box, `${label}: missing .guided-board`);
       assert.equal(box.width, 390, `${label}: full width 390`);

@@ -200,26 +200,45 @@ async function playMobile(browser, base) {
     await page.getByRole('radio', { name: /Pip 800/ }).tap();
     await page.locator('.play-hero-bubble').getByText("Hi, I'm Pip! Let's play!").waitFor();
 
+    const waitSettled = () =>
+      page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-push, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
+    await waitSettled();
     await page.screenshot({ path: `${out}/mobile-setup-dark.png` });
+    await button('Go back').tap();
+    await waitSettled();
     await button('More').tap();
     await page.getByRole('switch', { name: 'Dark mode' }).click();
-    await page.goBack();
+    await button('Home').tap();
+    await page.getByRole('button', { name: /Play Bots/ }).tap();
     await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
+    await waitSettled();
     await page.screenshot({ path: `${out}/mobile-setup-light.png` });
 
     // Step 2 sheet in light mode screenshot, then back to dark mode
     await button('Choose').tap();
     await page.locator('.play-options-sheet[open]').waitFor();
+    await page.waitForTimeout(320);
     await page.screenshot({ path: `${out}/mobile-options-light.png` });
     await page.getByRole('button', { name: 'Close match options', exact: true }).tap();
+    await page.locator('.play-options-sheet[open]').waitFor({ state: 'detached' });
 
+    await button('Go back').tap();
+    await waitSettled();
     await button('More').tap();
     await page.getByRole('switch', { name: 'Dark mode' }).click();
-    await page.goBack();
+    await button('Home').tap();
+    await page.getByRole('button', { name: /Play Bots/ }).tap();
     await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
+    await waitSettled();
 
     await button('Choose').tap();
     await page.locator('.play-options-sheet[open]').waitFor();
+    await page.waitForTimeout(320);
     await page.screenshot({ path: `${out}/mobile-options-dark.png` });
 
     await button('5 min').tap();
@@ -229,6 +248,12 @@ async function playMobile(browser, base) {
 
     const board = page.locator('.guided-board');
     await board.waitFor();
+    await page.waitForFunction(
+      () =>
+        !document.querySelector(
+          '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+        ),
+    );
     const fixedBox = await board.boundingBox();
     assert.ok(fixedBox, 'missing .guided-board on Mobile Play');
     assert.equal(fixedBox.x, 0);
@@ -236,6 +261,7 @@ async function playMobile(browser, base) {
     assert.equal(fixedBox.height, 390);
 
     const checkFixed = async (label) => {
+      await waitSettled();
       const box = await board.boundingBox();
       assert.deepEqual(box, fixedBox, `${label}: .guided-board shifted`);
     };
@@ -277,6 +303,7 @@ async function playMobile(browser, base) {
     await button('Options').tap();
     const botMenu = page.getByRole('menu', { name: 'Game options' });
     await botMenu.waitFor();
+    await page.waitForTimeout(220);
     const menuBox = await botMenu.boundingBox();
     const optBox = await button('Options').boundingBox();
     assert.ok(menuBox && optBox, 'bot options popover and trigger present');
@@ -342,20 +369,31 @@ async function playMobile(browser, base) {
 
     await page.locator('.live-review-pill').tap();
     await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
-    await page.getByText('Pip (800)').waitFor();
+    await waitSettled();
+    await page
+      .locator('.oc-nav-pane[data-active="true"]')
+      .getByText('Pip (800)', { exact: true })
+      .waitFor();
 
     // Back from Review -> lands on finished bot screen -> New -> light mode start & live
     await button('Go back').tap();
+    await waitSettled();
     await page.locator('.live-review-pill').waitFor();
     await button('New').tap();
+    await waitSettled();
+    await button('Go back').tap();
+    await waitSettled();
     await button('More').tap();
     await page.getByRole('switch', { name: 'Dark mode' }).click();
-    await page.goBack();
+    await button('Home').tap();
+    await page.getByRole('button', { name: /Play Bots/ }).tap();
+    await waitSettled();
     await button('Choose').tap();
     await page.locator('.play-options-sheet[open]').waitFor();
     await button('Untimed').tap();
     await button('Start Game').tap();
     await board.waitFor();
+    await waitSettled();
     await page.locator('.bot-live-bubble').getByText("Hi, I'm Pip! Let's play!").waitFor();
     await page.screenshot({ path: `${out}/mobile-play-light.png`, fullPage: true });
 

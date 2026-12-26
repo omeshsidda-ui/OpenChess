@@ -30,9 +30,11 @@ import {
   errorText,
   useReviewController,
 } from '@/features/review/useReviewController';
+import { MobileNavShell } from './MobileNavShell';
+import { scheduleIdleMobilePrefetch } from './mobilePrefetch';
 import { useDesktopFlow } from './useDesktopFlow';
 import { useDesktopPuzzles } from './useDesktopPuzzles';
-import { useMobileFlow } from './useMobileFlow';
+import { useMobileFlow, type MobileRoute, type RootTab } from './useMobileFlow';
 import { useMobilePuzzles } from './useMobilePuzzles';
 
 const ProfileStats = lazy(() => import('@/features/home/ProfileStats').then((m) => ({ default: m.ProfileStats })));
@@ -158,10 +160,13 @@ export default function App() {
     void recoverLocalResults();
   }, []);
 
+  useEffect(() => {
+    if (!flow.mobile) return;
+    return scheduleIdleMobilePrefetch();
+  }, [flow.mobile]);
+
   const routeMatch = botLive ? botGame : passLive ? passAndPlay : null;
   const routeMatchId = flow.mobile ? flow.route.matchId : desktop.matchId;
-  const showMobileMatch = routeMatch && routeMatch.status !== 'setup' &&
-    routeMatchId === routeMatch.matchId;
 
   useEffect(() => {
     if (!routeMatch) return;
@@ -293,7 +298,6 @@ export default function App() {
     }
   }, [flow.mobile, flow.route.screen, desktop.screen, puzzles.stopStormClock]);
 
-  const puzzleLine = flow.route.screen === 'puzzles' && flow.route.overlay === 'line';
   const more = () =>
     flow.visit({ screen: flow.route.screen, overlay: 'more' });
   const openDesktopPuzzles = (options?: {
@@ -418,10 +422,217 @@ export default function App() {
     />
   );
 
+  const mobileFallback = <div className="oc-route-fallback" aria-hidden="true" />;
+
+  const renderMobileRoute = (activeRoute: MobileRoute) => {
+    const isRouteBot = activeRoute.screen === 'play-live';
+    const isRoutePass = activeRoute.screen === 'pass-and-play-live';
+    const isRoutePuzzleLine =
+      activeRoute.screen === 'puzzles' && activeRoute.overlay === 'line';
+    const routeMatchActive = isRouteBot ? botGame : isRoutePass ? passAndPlay : null;
+    const showRouteMatch =
+      routeMatchActive &&
+      routeMatchActive.status !== 'setup' &&
+      activeRoute.matchId === routeMatchActive.matchId;
+
+    const content =
+      isRoutePass && showRouteMatch ? (
+        <MobilePassAndPlay
+          game={passAndPlay}
+          boardSounds={sounds}
+          theme={theme}
+          onThemeChange={review.workspaceProps.onThemeChange}
+          onBack={() => flow.back('pass-and-play')}
+          onNew={() => newMobileMatch('pass-and-play')}
+          onFinishedHistory={openFinishedHistory}
+        />
+      ) : isRouteBot && showRouteMatch ? (
+        <MobilePlayLive
+          botGame={botGame}
+          boardSounds={sounds}
+          theme={theme}
+          onThemeChange={review.workspaceProps.onThemeChange}
+          onBack={() => flow.back('play-bots')}
+          onNew={() => newMobileMatch('play-bots')}
+          onFinishedHistory={openFinishedHistory}
+        />
+      ) : activeRoute.screen === 'play-online-live' ? (
+        <MobilePlayOnlineLive
+          account={lichessAccount}
+          game={lichessGame}
+          config={onlineSeekConfig}
+          boardSounds={sounds}
+          theme={theme}
+          onThemeChange={review.workspaceProps.onThemeChange}
+          onBack={() => flow.back('play-online')}
+          onFinishedHistory={openFinishedHistory}
+        />
+      ) : activeRoute.screen === 'puzzles' &&
+        !(isRoutePuzzleLine && review.hasLineReplay) ? (
+        activeRoute.puzzle?.view === 'solve' ? (
+          <MobilePuzzles
+            puzzles={mobilePuzzles}
+            boardSounds={sounds}
+            theme={theme}
+            onThemeChange={review.workspaceProps.onThemeChange}
+            onBack={() => flow.back('puzzles')}
+            onExplorePosition={explorePuzzlePosition}
+          />
+        ) : (
+          <MobilePuzzleHub
+            puzzles={{
+              ...mobilePuzzles,
+              view: activeRoute.puzzle?.view ?? 'path',
+            }}
+            theme={theme}
+          />
+        )
+      ) : activeRoute.screen !== 'summary' &&
+        activeRoute.screen !== 'guided' &&
+        !isRoutePuzzleLine ? (
+        <MobileGames
+          boardSounds={sounds}
+          recent={recent}
+          page={
+            activeRoute.screen === 'pass-and-play-live'
+              ? 'pass-and-play'
+              : activeRoute.screen === 'play-live'
+                ? 'play-bots'
+                : activeRoute.screen
+          }
+          localResume={localResume}
+          focusedGameId={activeRoute.historyGameId}
+          progress={progress}
+          onStats={openStats}
+          statsView={statsView(activeRoute.statsPerf)}
+          comingSoon={activeRoute.comingSoon}
+          botGame={botGame}
+          passAndPlay={passAndPlay}
+          onEnterPassAndPlay={() =>
+            flow.visit(
+              {
+                screen: 'pass-and-play-live',
+                matchId: passAndPlay.getState().matchId ?? undefined,
+              },
+              mobilePass,
+            )
+          }
+          onStartBotGame={() =>
+            flow.visit(
+              {
+                screen: 'play-live',
+                matchId: botGame.getState().matchId ?? undefined,
+              },
+              mobileBot,
+            )
+          }
+          lichessAccount={lichessAccount}
+          lichessGame={lichessGame}
+          onlineSeekConfig={onlineSeekConfig}
+          onOnlineSeekConfigChange={setOnlineSeekConfig}
+          onEnterOnlineLive={() => flow.visit({ screen: 'play-online-live' })}
+          onResumeOnlineGame={(active) => resumeOnlineGame(active, true)}
+          optionsGameId={
+            activeRoute.overlay === 'options' ? activeRoute.gameId : undefined
+          }
+          onOptions={(gameId) =>
+            flow.visit({ screen: 'history', overlay: 'options', gameId })
+          }
+          onDelete={async (id) => {
+            review.clearResumeIfDeleted(id);
+            await db.transaction('rw', db.games, db.reviews, async () => {
+              await db.games.delete(id);
+              await db.reviews.delete(id);
+            });
+            flow.back('history');
+          }}
+          onPage={(screen) => flow.visit({ screen })}
+          onComingSoon={(comingSoon) =>
+            flow.visit({ screen: 'coming-soon', comingSoon })
+          }
+          onExploreMode={() => review.startExplore(true)}
+          onExploreOpeningLine={(pgn, ply, flipped) =>
+            review.safeOpen(pgn, undefined, ply, 'resume', undefined, true, {
+              ephemeral: true,
+              flipped,
+              returnScreen: 'openings',
+            })
+          }
+          onBack={() => flow.back('games')}
+          resume={review.resume}
+          onResume={(entry, ply) => {
+            if (review.safeOpen(entry?.pgn ?? demoPgn, entry, ply, 'resume')) {
+              flow.visit({ screen: 'guided' });
+            }
+          }}
+          saved={saved}
+          onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
+          onDemo={() => review.safeOpen(demoPgn, undefined, 6)}
+          onImport={(source) =>
+            flow.visit({
+              screen: activeRoute.screen,
+              overlay: 'import',
+              source,
+            })
+          }
+          theme={theme}
+          onThemeChange={review.workspaceProps.onThemeChange}
+        />
+      ) : activeRoute.screen === 'summary' ? (
+        <MobileSummary
+          {...review.workspaceProps}
+          onNavigate={(id) => {
+            review.clearTakeaways();
+            review.showMove(id);
+          }}
+          showTakeaways={review.showTakeaways}
+          onSkills={() => flow.visit({ screen: 'summary', overlay: 'skills' })}
+          onMore={more}
+          onBack={() => flow.back('games')}
+          onStart={() => {
+            review.clearTakeaways();
+            review.showMove(review.firstMobileSummaryNodeId);
+          }}
+        />
+      ) : (
+        <MobileGuided
+          {...review.workspaceProps}
+          onBack={
+            review.hasLineReplay
+              ? review.closeCoachingLine
+              : () => flow.back('summary')
+          }
+          flipped={review.flipped}
+          onSkills={() => flow.visit({ screen: 'guided', overlay: 'skills' })}
+          onMoves={() => flow.visit({ screen: 'guided', overlay: 'moves' })}
+          onMore={more}
+          hasNextKey={review.hasNextKey}
+          onNextKey={() =>
+            review.nextKeyId
+              ? review.navigate(review.nextKeyId)
+              : review.finishReview()
+          }
+        />
+      );
+
+    return <Suspense fallback={mobileFallback}>{content}</Suspense>;
+  };
+
+  const handleSelectMobileTab = (tab: RootTab) => {
+    if (flow.route.screen === 'puzzles' && tab !== 'puzzles') {
+      puzzles.stopStormClock();
+    }
+    if (tab === 'puzzles' && flow.route.screen === 'puzzles') {
+      mobilePuzzles.setView('path');
+      return;
+    }
+    flow.visit({ screen: tab }, { transition: 'tab' });
+  };
+
   return (
     <CoachProvider game={review.gameId} paused={review.pausedForCoach}>
-      <Suspense fallback={null}>
-        {!flow.mobile ? (
+      {!flow.mobile ? (
+        <Suspense fallback={null}>
           <DesktopShell
             {...review.workspaceProps}
             flipped={review.flipped}
@@ -569,158 +780,17 @@ export default function App() {
               </>
             )}
           />
-        ) : mobilePass && showMobileMatch ? (
-          <MobilePassAndPlay
-            game={passAndPlay}
-            boardSounds={sounds}
-            theme={theme}
-            onThemeChange={review.workspaceProps.onThemeChange}
-            onBack={() => flow.back('pass-and-play')}
-            onNew={() => newMobileMatch('pass-and-play')}
-            onFinishedHistory={openFinishedHistory}
-          />
-        ) : mobileBot && showMobileMatch ? (
-          <MobilePlayLive
-            botGame={botGame}
-            boardSounds={sounds}
-            theme={theme}
-            onThemeChange={review.workspaceProps.onThemeChange}
-            onBack={() => flow.back('play-bots')}
-            onNew={() => newMobileMatch('play-bots')}
-            onFinishedHistory={openFinishedHistory}
-          />
-        ) : flow.route.screen === 'play-online-live' ? (
-          <MobilePlayOnlineLive
-            account={lichessAccount}
-            game={lichessGame}
-            config={onlineSeekConfig}
-            boardSounds={sounds}
-            theme={theme}
-            onThemeChange={review.workspaceProps.onThemeChange}
-            onBack={() => flow.back('play-online')}
-            onFinishedHistory={openFinishedHistory}
-          />
-        ) : flow.route.screen === 'puzzles' && !(puzzleLine && review.hasLineReplay) ? (
-          mobilePuzzles.view === 'solve' ? (
-            <MobilePuzzles
-              puzzles={mobilePuzzles}
-              boardSounds={sounds}
-              theme={theme}
-              onThemeChange={review.workspaceProps.onThemeChange}
-              onBack={() => flow.back('puzzles')}
-              onExplorePosition={explorePuzzlePosition}
-            />
-          ) : (
-            <MobilePuzzleHub
-              puzzles={mobilePuzzles}
-              theme={theme}
-              onNavigateTab={(page) => flow.visit({ screen: page })}
-            />
-          )
-        ) : flow.route.screen !== 'summary' &&
-          flow.route.screen !== 'guided' && !puzzleLine ? (
-          <MobileGames
-            boardSounds={sounds}
-            recent={recent}
-            page={flow.route.screen === 'pass-and-play-live' ? 'pass-and-play' :
-              flow.route.screen === 'play-live' ? 'play-bots' : flow.route.screen}
-            localResume={localResume}
-            focusedGameId={flow.route.historyGameId}
-            progress={progress}
-            onStats={openStats}
-            statsView={statsView(flow.route.statsPerf)}
-            comingSoon={flow.route.comingSoon}
-            botGame={botGame}
-            passAndPlay={passAndPlay}
-            onEnterPassAndPlay={() =>
-              flow.visit({ screen: 'pass-and-play-live', matchId: passAndPlay.getState().matchId ?? undefined }, mobilePass)
-            }
-            onStartBotGame={() => flow.visit({ screen: 'play-live', matchId: botGame.getState().matchId ?? undefined }, mobileBot)}
-            lichessAccount={lichessAccount}
-            lichessGame={lichessGame}
-            onlineSeekConfig={onlineSeekConfig}
-            onOnlineSeekConfigChange={setOnlineSeekConfig}
-            onEnterOnlineLive={() => flow.visit({ screen: 'play-online-live' })}
-            onResumeOnlineGame={(active) => resumeOnlineGame(active, true)}
-            optionsGameId={
-              flow.route.overlay === 'options' ? flow.route.gameId : undefined
-            }
-            onOptions={(gameId) =>
-              flow.visit({ screen: 'history', overlay: 'options', gameId })
-            }
-            onDelete={async (id) => {
-              review.clearResumeIfDeleted(id);
-              await db.transaction('rw', db.games, db.reviews, async () => {
-                await db.games.delete(id);
-                await db.reviews.delete(id);
-              });
-              flow.back('history');
-            }}
-            onPage={(screen) => flow.visit({ screen })}
-            onComingSoon={(comingSoon) =>
-              flow.visit({ screen: 'coming-soon', comingSoon })
-            }
-            onExploreMode={() => review.startExplore(true)}
-            onExploreOpeningLine={(pgn, ply, flipped) =>
-              review.safeOpen(pgn, undefined, ply, 'resume', undefined, true, {
-                ephemeral: true,
-                flipped,
-                returnScreen: 'openings',
-              })
-            }
-            onBack={() => flow.back('games')}
-            resume={review.resume}
-            onResume={(entry, ply) => {
-              if (review.safeOpen(entry?.pgn ?? demoPgn, entry, ply, 'resume')) {
-                flow.visit({ screen: 'guided' });
-              }
-            }}
-            saved={saved}
-            onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
-            onDemo={() => review.safeOpen(demoPgn, undefined, 6)}
-            onImport={(source) =>
-              flow.visit({ screen: flow.route.screen, overlay: 'import', source })
-            }
-            theme={theme}
-            onThemeChange={review.workspaceProps.onThemeChange}
-          />
-        ) : flow.route.screen === 'summary' ? (
-          <MobileSummary
-            {...review.workspaceProps}
-            onNavigate={(id) => {
-              review.clearTakeaways();
-              review.showMove(id);
-            }}
-            showTakeaways={review.showTakeaways}
-            onSkills={() => flow.visit({ screen: 'summary', overlay: 'skills' })}
-            onMore={more}
-            onBack={() => flow.back('games')}
-            onStart={() => {
-              review.clearTakeaways();
-              review.showMove(review.firstMobileSummaryNodeId);
-            }}
-          />
-        ) : (
-          <MobileGuided
-            {...review.workspaceProps}
-            onBack={
-              review.hasLineReplay
-                ? review.closeCoachingLine
-                : () => flow.back('summary')
-            }
-            flipped={review.flipped}
-            onSkills={() => flow.visit({ screen: 'guided', overlay: 'skills' })}
-            onMoves={() => flow.visit({ screen: 'guided', overlay: 'moves' })}
-            onMore={more}
-            hasNextKey={review.hasNextKey}
-            onNextKey={() =>
-              review.nextKeyId
-                ? review.navigate(review.nextKeyId)
-                : review.finishReview()
-            }
-          />
-        )}
-      </Suspense>
+        </Suspense>
+      ) : (
+        <MobileNavShell
+          route={flow.route}
+          transition={flow.transition}
+          theme={theme}
+          onClearTransition={flow.clearTransition}
+          onSelectTab={handleSelectMobileTab}
+          renderRoute={renderMobileRoute}
+        />
+      )}
       {flow.mobile &&
         (flow.route.overlay === 'moves' ||
           flow.route.overlay === 'more' ||

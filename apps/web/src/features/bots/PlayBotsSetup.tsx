@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { Clock, Handshake, Shield, X } from 'lucide-react';
 import { BOT_PRESETS, BOT_TIERS, TIME_CONTROLS } from './bots';
 import { BotAvatar } from './avatars/BotAvatar';
@@ -182,17 +183,8 @@ export function PlayBotsOptionsSheet({
   onStart?: () => void;
 }) {
   const sheetRef = useRef<HTMLDialogElement>(null);
+  const { requestClose } = useDialogMotion(sheetRef, open, onClose);
   const selectedBot = botGame.selectedBot;
-
-  useEffect(() => {
-    const dialog = sheetRef.current;
-    if (!dialog) return;
-    if (open) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
 
   const handleStart = () => {
     botGame.startGame();
@@ -207,10 +199,10 @@ export function PlayBotsOptionsSheet({
       aria-labelledby="play-options-sheet-title"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        requestClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
       <div className="mobile-sheet-handle" aria-hidden="true" />
@@ -229,7 +221,7 @@ export function PlayBotsOptionsSheet({
           type="button"
           className="mobile-sheet-close"
           aria-label="Close match options"
-          onClick={onClose}
+          onClick={() => requestClose()}
         >
           <X size={20} />
         </button>

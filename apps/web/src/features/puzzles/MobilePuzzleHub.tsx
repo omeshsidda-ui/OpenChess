@@ -1,7 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { LibraryPage } from '@/app/useMobileFlow';
 import type { PuzzlesControl } from './usePuzzles';
-import { MOBILE_TABS } from '@/app/navConfig';
 import './puzzles.css';
 
 const PuzzleBrowseView = lazy(() =>
@@ -20,11 +18,9 @@ const PuzzlePathView = lazy(() =>
 export function MobilePuzzleHub({
   puzzles,
   theme,
-  onNavigateTab,
 }: {
   puzzles: PuzzlesControl;
   theme: 'dark' | 'light';
-  onNavigateTab: (page: LibraryPage) => void;
 }) {
   return (
     <div className={`mobile-puzzle-hub ${theme}`}>
@@ -56,29 +52,6 @@ export function MobilePuzzleHub({
           )}
         </Suspense>
       </div>
-
-      <footer className="library-footer">
-        <nav aria-label="Main">
-          {MOBILE_TABS.map(([target, label, Icon]) => (
-            <button
-              key={target}
-              type="button"
-              aria-current={target === 'puzzles' ? 'page' : undefined}
-              onClick={() => {
-                if (target === 'puzzles') {
-                  puzzles.setView('path');
-                } else {
-                  puzzles.stopStormClock();
-                  onNavigateTab(target);
-                }
-              }}
-            >
-              <Icon />
-              {label}
-            </button>
-          ))}
-        </nav>
-      </footer>
     </div>
   );
 }

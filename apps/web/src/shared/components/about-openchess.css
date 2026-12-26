@@ -55,9 +55,11 @@
   color: var(--ink-muted);
 }
 
-.about-openchess-link:hover,
-.desktop-about-openchess > summary:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .about-openchess-link:hover,
+  .desktop-about-openchess > summary:hover {
+    background: var(--tint);
+  }
 }
 
 .about-openchess-link:focus-visible,

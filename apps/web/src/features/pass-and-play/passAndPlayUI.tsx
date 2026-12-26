@@ -1,5 +1,6 @@
 import type { ImportedGame } from '@/shared/data';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { Chess, type Color } from 'chess.js';
 import { ArrowUpDown, Flag, Handshake, Lightbulb, Undo2, X } from 'lucide-react';
 import { Piece } from '@/shared/board/Piece';
@@ -22,9 +23,7 @@ export function PassDialog({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    ref.current?.showModal();
-  }, []);
+  const { requestClose } = useDialogMotion(ref, true, onClose, 160);
   return (
     <dialog
       ref={ref}
@@ -32,10 +31,10 @@ export function PassDialog({
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        requestClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
       <h2>{title}</h2>

@@ -1,5 +1,6 @@
 import '@/shared/styles/design-tokens.css';
 import '@/shared/styles/base-board.css';
+import '@/shared/styles/sheet-motion.css';
 import { createRoot } from 'react-dom/client';
 import App from '@/app/App';
 import { readStorageItem } from '@/shared/lib/safeStorage';

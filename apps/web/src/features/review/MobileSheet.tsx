@@ -4,7 +4,8 @@ import {
   setVisualLayers,
   useVisualLayers,
 } from '@/shared/coach/VisualCoaching';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useSyncExternalStore, useRef } from 'react';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import {
   ArrowUpDown,
   ChevronsUpDown,
@@ -61,6 +62,7 @@ const EVAL_BAR_OPTIONS: readonly { value: EvalBarLocation; label: string }[] = [
 
 export function MobileSheet(p: MobileSheetProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { requestClose } = useDialogMotion(dialog, true, p.onClose);
   const { prefs: coachPrefs, change: changeCoach, voice } = useCoachPreferences();
   const fallbackLayers = useVisualLayers();
   const activeLayers = p.visuals?.layers ?? fallbackLayers.layers;
@@ -75,15 +77,6 @@ export function MobileSheet(p: MobileSheetProps) {
     readReviewStrength,
     () => 'quick' as const,
   );
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    element.showModal();
-    return () => {
-      if (element.open) element.close();
-    };
-  }, []);
 
   const rootId = p.mainline[0];
   const running = ['sweeping', 'refining'].includes(p.analysisStatus || '');
@@ -159,13 +152,13 @@ export function MobileSheet(p: MobileSheetProps) {
       aria-labelledby="mobile-sheet-title"
       onCancel={(event) => {
         event.preventDefault();
-        p.onClose();
+        requestClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) p.onClose();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
-      {!isSettings && <div className="mobile-sheet-handle" aria-hidden="true" />}
+      <div className="mobile-sheet-handle" aria-hidden="true" />
       <div className="mobile-sheet-header">
         <h2 id="mobile-sheet-title">
           {p.kind === 'moves'
@@ -178,7 +171,7 @@ export function MobileSheet(p: MobileSheetProps) {
           type="button"
           className="mobile-sheet-close"
           aria-label="Close"
-          onClick={p.onClose}
+          onClick={() => requestClose()}
         >
           <X size={22} strokeWidth={2.75} />
         </button>

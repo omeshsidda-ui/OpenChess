@@ -203,7 +203,16 @@ module.exports = async function connectedHome(browser, base, mobile) {
       const button = (name) => page.getByRole('button', { name, exact: true });
       const heading = (name) =>
         page.getByRole('heading', { name, exact: true });
-      const homeButton = button(mobile ? 'Home' : 'OpenChess home');
+      const homeButton = button(mobile ? 'Go back' : 'OpenChess home');
+      const settleMobile = () =>
+        mobile
+          ? page.waitForFunction(
+              () =>
+                !document.querySelector(
+                  '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-push, .oc-nav-pane.is-leaving-pop',
+                ),
+            )
+          : Promise.resolve();
       const screenshots = (screen) =>
         `${mobile ? 'mobile' : 'desktop'}-${screen}-${theme}`;
       const openPlay = async () => {
@@ -220,13 +229,19 @@ module.exports = async function connectedHome(browser, base, mobile) {
       await heading(mobile ? 'OpenChess' : 'Home').waitFor();
       await button('Profile & Stats').click();
       await heading('Profile & Stats').waitFor();
+      await settleMobile();
       await page
         .getByText('Connect Lichess to sync live ratings and game history.')
         .waitFor();
-      await page.getByText('0 reviewed', { exact: true }).waitFor();
+      await page
+        .locator(mobile ? '.oc-nav-pane[data-active="true"]' : 'body')
+        .getByText('0 reviewed', { exact: true })
+        .waitFor();
       await homeButton.click();
+      await settleMobile();
       await openPlay();
       await heading('Connect Lichess').waitFor();
+      await settleMobile();
       await capture(
         page,
         screenshots('connect-lichess'),
@@ -240,6 +255,7 @@ module.exports = async function connectedHome(browser, base, mobile) {
 
       await heading('Play Online').waitFor();
       await button('Start Game').waitFor();
+      await settleMobile();
       assert.equal(
         new URL(page.url()).search,
         '',
@@ -258,6 +274,7 @@ module.exports = async function connectedHome(browser, base, mobile) {
         button('Start Game'),
       );
       await homeButton.click();
+      await settleMobile();
       const row = page
         .locator(
           mobile
@@ -290,6 +307,7 @@ module.exports = async function connectedHome(browser, base, mobile) {
 
       await button('@Alice').click();
       await heading('Profile & Stats').waitFor();
+      await settleMobile();
       await page.getByRole('img', { name: 'Rapid rating history' }).waitFor();
       await page.getByText('20W · 5D · 10L').first().waitFor();
       const timeframe = page.getByRole('combobox', {

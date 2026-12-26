@@ -255,11 +255,20 @@ async function checkPassMobile(browser, base) {
 
           await button('Start Game').tap();
           await board.waitFor();
+          const waitSettled = () =>
+            page.waitForFunction(
+              () =>
+                !document.querySelector(
+                  '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+                ),
+            );
+          await waitSettled();
           const initial = await board.boundingBox();
           assert.equal(initial.x, 0);
           assert.equal(initial.width, viewport.width);
           assert.equal(initial.height, viewport.width);
           const fixed = async (label) => {
+            await waitSettled();
             assert.deepEqual(await board.boundingBox(), initial, label);
             assert.ok(
               await page.evaluate(
@@ -353,7 +362,7 @@ async function checkPassMobile(browser, base) {
           assert.equal(await page.locator('.game-line button:focus').count(), 1);
           await button('Search games').tap();
           await page.getByLabel('Game source').selectOption('pass-and-play');
-          assert.equal(await page.locator('.game-line').count(), 2);
+          assert.equal(await page.locator('.oc-nav-pane[data-active="true"] .game-line').count(), 2);
         },
       );
     }

@@ -1,7 +1,6 @@
 import type { ImportedGame } from '@/shared/data';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Lightbulb,
@@ -146,7 +145,7 @@ export default function MobilePassAndPlay({
     <main className={`guided mobile-play-live mobile-pass-play-live ${theme}`}>
       <header className="guided-header">
         <button type="button" aria-label="Go back" onClick={onBack}>
-          <ArrowLeft size={22} aria-hidden="true" />
+          <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
         </button>
         <div className="pass-live-brand">
           <img
