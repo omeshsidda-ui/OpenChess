@@ -1,5 +1,5 @@
 import { Chess, type Color, type Move, type Square } from 'chess.js';
-import type { CandidateEvidence, LineScore } from '@openchess/engine-uci';
+import type { CandidateEvidence, LineScore } from '@openchess/engine-uci/types';
 import type { ReviewNode, ReviewReport } from './index';
 import type { Phase } from './phases';
 import { replayLine } from './coaching';

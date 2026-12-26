@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@mliebelt/pgn-parser": "^1.4.19",
-    "chess.js": "1.4.0"
+    "chess.js": "catalog:"
   },
   "devDependencies": {
-    "vitest": "^3.2.4"
+    "vitest": "catalog:"
   }
 }

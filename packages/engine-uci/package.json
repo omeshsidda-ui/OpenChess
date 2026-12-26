@@ -5,10 +5,11 @@
   "license": "GPL-3.0-only",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts"
   },
   "dependencies": {
-    "chess.js": "1.4.0",
+    "chess.js": "catalog:",
     "stockfish": "19.0.2"
   }
 }

@@ -1,4 +1,4 @@
-import type { CandidateEvidence, LineScore } from '@openchess/engine-uci';
+import type { CandidateEvidence, LineScore } from '@openchess/engine-uci/types';
 import { replayLine } from './coaching';
 
 type Ranking = Pick<CandidateEvidence, 'best' | 'played' | 'reference'>;

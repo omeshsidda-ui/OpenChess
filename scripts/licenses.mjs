@@ -108,8 +108,11 @@ if (output) {
     'apps/web/tsconfig.json',
     'apps/web/vite.config.ts',
     'apps/web/public',
+    'packages/core/tsconfig.json',
+    'packages/engine-uci/tsconfig.json',
     'packages/engine-uci/wasm',
     'packages/engine-uci/README.md',
+    'packages/review-engine/tsconfig.json',
     ...[
       'apps/web',
       'packages/core',
