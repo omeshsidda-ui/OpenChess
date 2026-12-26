@@ -115,7 +115,11 @@ export interface LocationLike {
 }
 
 export interface HistoryLike {
-  replaceState: (data: unknown, unused: string, url?: string | URL | null) => void;
+  replaceState: (
+    data: unknown,
+    unused: string,
+    url?: string | URL | null,
+  ) => void;
 }
 
 function getStorage(kind: 'local' | 'session'): Storage | null {
@@ -221,9 +225,7 @@ function savePendingPkce(pending: PendingPkceTransaction): void {
   writeJson(local, PKCE_STORAGE_KEY, pending);
 }
 
-function isValidPendingPkce(
-  value: unknown,
-): value is PendingPkceTransaction {
+function isValidPendingPkce(value: unknown): value is PendingPkceTransaction {
   if (!value || typeof value !== 'object') return false;
   const p = value as Partial<PendingPkceTransaction>;
   return (
@@ -416,7 +418,13 @@ function normalizeAccountProfile(
       ? (data.perfs as Record<string, unknown>)
       : {};
   const perfs: LichessPerfs = {};
-  for (const key of ['rapid', 'blitz', 'classical', 'bullet', 'puzzle'] as const) {
+  for (const key of [
+    'rapid',
+    'blitz',
+    'classical',
+    'bullet',
+    'puzzle',
+  ] as const) {
     const perf = normalizePerf(rawPerfs[key]);
     if (perf) perfs[key] = perf;
   }
@@ -435,9 +443,14 @@ function normalizeAccountProfile(
     ...(typeof rawCount.rated === 'number' ? { rated: rawCount.rated } : {}),
   };
   return {
-    id: typeof data.id === 'string' && data.id ? data.id : data.username.toLowerCase(),
+    id:
+      typeof data.id === 'string' && data.id
+        ? data.id
+        : data.username.toLowerCase(),
     username: data.username,
-    ...(typeof data.title === 'string' && data.title ? { title: data.title } : {}),
+    ...(typeof data.title === 'string' && data.title
+      ? { title: data.title }
+      : {}),
     ...(typeof data.url === 'string' && data.url ? { url: data.url } : {}),
     perfs,
     count,
@@ -464,7 +477,9 @@ async function fetchWithRateLimit(
   }
   const response = await fetchFn(input, init).catch((error: unknown) => {
     if (init.signal?.aborted || !(error instanceof TypeError)) throw error;
-    throw new LichessAuthError('Could not reach Lichess. Check your connection.');
+    throw new LichessAuthError(
+      'Could not reach Lichess. Check your connection.',
+    );
   });
   if (response.status === 429) {
     recordOriginRateLimit(LICHESS_ORIGIN, response.headers.get('Retry-After'));
@@ -493,10 +508,13 @@ export async function fetchLichessAccount(
     options.fetchFn,
   );
   if (response.status === 401) {
-    throw new LichessAuthError('Lichess session expired. Please sign in again.', {
-      status: 401,
-      code: 'unauthorized',
-    });
+    throw new LichessAuthError(
+      'Lichess session expired. Please sign in again.',
+      {
+        status: 401,
+        code: 'unauthorized',
+      },
+    );
   }
   if (!response.ok) {
     throw new LichessAuthError(
@@ -514,7 +532,9 @@ export async function fetchLichessPlaying(
   accessToken: string,
   options: { nb?: number; signal?: AbortSignal; fetchFn?: typeof fetch } = {},
 ): Promise<LichessNowPlayingGame[]> {
-  const query = options.nb ? `?nb=${encodeURIComponent(String(options.nb))}` : '';
+  const query = options.nb
+    ? `?nb=${encodeURIComponent(String(options.nb))}`
+    : '';
   const response = await fetchWithRateLimit(
     `${LICHESS_ORIGIN}/api/account/playing${query}`,
     {
@@ -528,10 +548,13 @@ export async function fetchLichessPlaying(
     options.fetchFn,
   );
   if (response.status === 401) {
-    throw new LichessAuthError('Lichess session expired. Please sign in again.', {
-      status: 401,
-      code: 'unauthorized',
-    });
+    throw new LichessAuthError(
+      'Lichess session expired. Please sign in again.',
+      {
+        status: 401,
+        code: 'unauthorized',
+      },
+    );
   }
   if (!response.ok) {
     throw new LichessAuthError(
@@ -539,7 +562,9 @@ export async function fetchLichessPlaying(
       { status: response.status },
     );
   }
-  const data = (await response.json()) as { nowPlaying?: LichessNowPlayingGame[] };
+  const data = (await response.json()) as {
+    nowPlaying?: LichessNowPlayingGame[];
+  };
   return Array.isArray(data?.nowPlaying) ? data.nowPlaying : [];
 }
 

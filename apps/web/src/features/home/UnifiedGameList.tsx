@@ -36,7 +36,11 @@ export function FeedFilterBar({
   return (
     <div className="unified-feed-meta">
       {feeds.length >= 2 && onFilterChange && (
-        <div className="recent-tabs" role="group" aria-label="Filter by account">
+        <div
+          className="recent-tabs"
+          role="group"
+          aria-label="Filter by account"
+        >
           {(['all', 'chess.com', 'lichess'] as const).map((key) => (
             <button
               key={key}
@@ -204,7 +208,10 @@ export function UnifiedGameList({
           {statusNote}
         </p>
       )}
-      <div className="desktop-table-head oc-unified-table-head" aria-hidden="true">
+      <div
+        className="desktop-table-head oc-unified-table-head"
+        aria-hidden="true"
+      >
         <span>Speed</span>
         <span>Players</span>
         <span>Result</span>
@@ -301,10 +308,7 @@ export function UnifiedGameList({
               <strong>
                 {menuItem.game.white} vs {menuItem.game.black}
               </strong>
-              <button
-                type="button"
-                onClick={() => requestCloseMenu()}
-              >
+              <button type="button" onClick={() => requestCloseMenu()}>
                 Done
               </button>
             </header>

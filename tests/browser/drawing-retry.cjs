@@ -18,7 +18,10 @@ async function checkDrawingRetry(page, { browserBack } = {}) {
   };
   const startPunishment = async ({ reveal = false } = {}) => {
     await tryDefense('c6');
-    await page.getByText('White can play g7 and win by promoting.', { exact: true }).first().waitFor();
+    await page
+      .getByText('White can play g7 and win by promoting.', { exact: true })
+      .first()
+      .waitFor();
     if (reveal) {
       await button('Reveal move').click();
       await page.getByText('Recommended move: Ke7.', { exact: true }).waitFor();

@@ -106,10 +106,7 @@ export function DesktopPlayBots({
     botGame.status === 'setup'
       ? botGame.sideChoice === 'black'
       : botGame.flipped;
-  const playPairs = useMemo(
-    () => pairBotMoves(botGame.moves),
-    [botGame.moves],
-  );
+  const playPairs = useMemo(() => pairBotMoves(botGame.moves), [botGame.moves]);
   const playTopColor: 'w' | 'b' = playFlipped ? 'w' : 'b';
   const playBottomColor: 'w' | 'b' = playFlipped ? 'b' : 'w';
   const playTopIsPlayer =
@@ -279,9 +276,15 @@ export function DesktopPlayBots({
                   >
                     Review Game
                   </button>
-                  {botGame.saveError && <p role="status">Could not save this game to history.</p>}
+                  {botGame.saveError && (
+                    <p role="status">Could not save this game to history.</p>
+                  )}
                   {entry && (
-                    <button type="button" className="desktop-secondary" onClick={() => onFinishedHistory(entry)}>
+                    <button
+                      type="button"
+                      className="desktop-secondary"
+                      onClick={() => onFinishedHistory(entry)}
+                    >
                       View in Games
                     </button>
                   )}

@@ -68,7 +68,10 @@ export function SkillMarker({
     : 'Verified skill move';
   return (
     <span className="skill-marker" title={label} aria-label={label} role="img">
-      <Star size={12} fill={progress.claimed && !pending ? 'currentColor' : 'none'} />
+      <Star
+        size={12}
+        fill={progress.claimed && !pending ? 'currentColor' : 'none'}
+      />
     </span>
   );
 }

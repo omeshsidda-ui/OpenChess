@@ -72,7 +72,11 @@ export default function MobilePassAndPlay({
 
   const historicalPos = useMemo(
     () =>
-      resolveDisplayedPosition(game.moves, game.settings.fen, browser.displayedPly),
+      resolveDisplayedPosition(
+        game.moves,
+        game.settings.fen,
+        browser.displayedPly,
+      ),
     [browser.displayedPly, game.moves, game.settings.fen],
   );
   const displayedFen = browser.isLive ? game.fen : historicalPos.fen;
@@ -188,7 +192,7 @@ export default function MobilePassAndPlay({
         mobile
         historicalFen={browser.isLive ? undefined : historicalPos.fen}
         historicalMoveUci={
-          browser.isLive ? undefined : historicalPos.move?.uci ?? null
+          browser.isLive ? undefined : (historicalPos.move?.uci ?? null)
         }
         historicalParentFen={
           browser.isLive ? undefined : historicalPos.parentFen
@@ -269,11 +273,7 @@ export default function MobilePassAndPlay({
       <div
         className="guided-controls pass-live-bar"
         data-mode={
-          isGameOver
-            ? 'gameover'
-            : game.settings.hints
-              ? 'live-hints'
-              : 'live'
+          isGameOver ? 'gameover' : game.settings.hints ? 'live-hints' : 'live'
         }
       >
         <button

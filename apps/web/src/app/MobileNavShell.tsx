@@ -58,7 +58,12 @@ function isFixedPaneRoute(route: MobileRoute): boolean {
 
 function getActiveRootTab(route: MobileRoute): RootTab {
   if (route.screen === 'puzzles') return 'puzzles';
-  if (route.screen === 'review' || route.screen === 'openings' || route.screen === 'summary' || route.screen === 'guided') {
+  if (
+    route.screen === 'review' ||
+    route.screen === 'openings' ||
+    route.screen === 'summary' ||
+    route.screen === 'guided'
+  ) {
     return 'review';
   }
   if (route.screen === 'history') return 'history';
@@ -100,7 +105,9 @@ export function MobileNavShell({
   const lastThemeRef = useRef(theme);
   const paneRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const prevRouteRef = useRef<MobileRoute>(route);
-  const lastPuzzleHubViewRef = useRef<'path' | 'browse' | 'themes' | 'history'>('path');
+  const lastPuzzleHubViewRef = useRef<'path' | 'browse' | 'themes' | 'history'>(
+    'path',
+  );
   const prevNodeRef = useRef<ReactNode>(null);
   const currentNodeRef = useRef<ReactNode>(null);
   const transitionKindRef = useRef(transition.kind);
@@ -153,7 +160,11 @@ export function MobileNavShell({
   if (isCurrentRoot) {
     cachedTabNodesRef.current.set(activeTab, currentNode);
   }
-  if (route.screen === 'puzzles' && route.puzzle?.view && route.puzzle.view !== 'solve') {
+  if (
+    route.screen === 'puzzles' &&
+    route.puzzle?.view &&
+    route.puzzle.view !== 'solve'
+  ) {
     lastPuzzleHubViewRef.current = route.puzzle.view;
   }
 
@@ -184,7 +195,10 @@ export function MobileNavShell({
       }
     }
 
-    if (prevKey !== currentKey && (transition.kind === 'push' || transition.kind === 'pop')) {
+    if (
+      prevKey !== currentKey &&
+      (transition.kind === 'push' || transition.kind === 'pop')
+    ) {
       const reduced = prefersReducedMotion();
       if (reduced) {
         setLeaving(null);
@@ -285,8 +299,11 @@ export function MobileNavShell({
   useLayoutEffect(() => {
     const el = paneRefs.current.get(currentKey);
     if (!el) return;
-    const isFreshPush = transitionKindRef.current === 'push' && !route.historyGameId;
-    const saved = isFreshPush ? 0 : (scrollMemoryRef.current.get(currentKey) ?? 0);
+    const isFreshPush =
+      transitionKindRef.current === 'push' && !route.historyGameId;
+    const saved = isFreshPush
+      ? 0
+      : (scrollMemoryRef.current.get(currentKey) ?? 0);
     if (!isFixedRouteRef.current) {
       el.scrollTop = saved;
     }
@@ -321,8 +338,7 @@ export function MobileNavShell({
 
   const tabBarEnteringPop =
     isPopping && isCurrentRoot && leaving && !leaving.isRoot;
-  const tabBarLeavingPush =
-    isPushing && !isCurrentRoot && leaving?.isRoot;
+  const tabBarLeavingPush = isPushing && !isCurrentRoot && leaving?.isRoot;
   const showTabBar = isCurrentRoot || Boolean(tabBarLeavingPush);
 
   const tabBarClass = [
@@ -337,7 +353,11 @@ export function MobileNavShell({
   const handleTabClick = (target: LibraryPage) => {
     triggerHaptic('light');
     if (isCurrentRoot && activeTab === target) {
-      if (target === 'puzzles' && route.puzzle && route.puzzle.view !== 'path') {
+      if (
+        target === 'puzzles' &&
+        route.puzzle &&
+        route.puzzle.view !== 'path'
+      ) {
         onSelectTab('puzzles');
         return;
       }
@@ -357,7 +377,9 @@ export function MobileNavShell({
     const paneClass = [
       'oc-nav-pane',
       tab === 'puzzles' ? 'is-fixed-pane' : '',
-      isActive && isPopping && leaving && !leaving.isRoot ? 'is-entering-pop' : '',
+      isActive && isPopping && leaving && !leaving.isRoot
+        ? 'is-entering-pop'
+        : '',
       isTabEntering ? 'is-tab-entering' : '',
       isLeavingTab && isPushing ? 'is-leaving-push' : '',
       isLeavingTab ? 'is-leaving' : '',
@@ -365,12 +387,11 @@ export function MobileNavShell({
       .filter(Boolean)
       .join(' ');
 
-    const tabRoute: MobileRoute =
-      isActive
-        ? route
-        : tab === 'puzzles'
-          ? { screen: 'puzzles', puzzle: { view: lastPuzzleHubViewRef.current } }
-          : { screen: tab };
+    const tabRoute: MobileRoute = isActive
+      ? route
+      : tab === 'puzzles'
+        ? { screen: 'puzzles', puzzle: { view: lastPuzzleHubViewRef.current } }
+        : { screen: tab };
 
     let inactiveNode = cachedTabNodesRef.current.get(tab);
     if (!isActive && !inactiveNode) {
@@ -468,7 +489,8 @@ export function MobileNavShell({
               }
             }}
             onScroll={(e) => {
-              if (!isFixedPaneRoute(route)) handleScroll(currentKey, e.currentTarget);
+              if (!isFixedPaneRoute(route))
+                handleScroll(currentKey, e.currentTarget);
             }}
           >
             {currentNode}

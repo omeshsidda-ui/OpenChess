@@ -25,7 +25,9 @@ async function checkNoClippedBotLabels(page, label) {
       '.play-hero-identity, .play-hero-tagline, .play-bot-tile-meta strong, .play-bot-tile-meta small',
     )) {
       if (el.scrollWidth > el.clientWidth + 1) {
-        problems.push(`${el.className}:${el.textContent} (${el.scrollWidth}>${el.clientWidth})`);
+        problems.push(
+          `${el.className}:${el.textContent} (${el.scrollWidth}>${el.clientWidth})`,
+        );
       }
     }
     return problems;
@@ -50,19 +52,30 @@ async function playDesktop(browser, base) {
     // Quick-action strip & preview cards on Desktop Home
     await button('Play Bots').waitFor();
     await button('Import Game').waitFor();
-    await page.getByRole('region', { name: 'Recent Games', exact: true }).waitFor();
+    await page
+      .getByRole('region', { name: 'Recent Games', exact: true })
+      .waitFor();
 
     await page.screenshot({ path: `${out}/desktop-home-dark.png` });
     await page.locator('.theme-btn').click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+    assert.equal(
+      await page.locator('html').getAttribute('data-theme'),
+      'light',
+    );
     await page.screenshot({ path: `${out}/desktop-home-light.png` });
     await page.locator('.theme-btn').click();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
 
     // Navigate to Play Bots -> Step 1: Bot Picker
     await button('Play Bots').click();
-    await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
-    assert.equal(await page.locator('.eval-rail').count(), 0, 'eval bar hidden during Play');
+    await page
+      .getByRole('heading', { name: 'Play Bots', exact: true })
+      .waitFor();
+    assert.equal(
+      await page.locator('.eval-rail').count(),
+      0,
+      'eval bar hidden during Play',
+    );
 
     for (const tier of ['Beginner', 'Intermediate', 'Advanced', 'Master']) {
       await page.getByRole('heading', { name: tier, exact: true }).waitFor();
@@ -75,7 +88,10 @@ async function playDesktop(browser, base) {
     await page.locator('.play-hero-bubble').getByText(/Atlas/).waitFor();
     await page.screenshot({ path: `${out}/desktop-bots-master-dark.png` });
     await page.getByRole('radio', { name: /Pip 800/ }).click();
-    await page.locator('.play-hero-bubble').getByText("Hi, I'm Pip! Let's play!").waitFor();
+    await page
+      .locator('.play-hero-bubble')
+      .getByText("Hi, I'm Pip! Let's play!")
+      .waitFor();
 
     await page.screenshot({ path: `${out}/desktop-bots-step1-dark.png` });
     await page.locator('.theme-btn').click();
@@ -104,17 +120,22 @@ async function playDesktop(browser, base) {
 
     // Wait for bot reply (2 moves in move list)
     await page.waitForFunction(
-      () => document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
+      () =>
+        document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
       undefined,
       { timeout: 15000 },
     );
 
     // Pause via Back -> Continue Game appears -> resume live match
-    await page.locator('.desktop-review-header').getByRole('button', { name: 'Back', exact: true }).click();
+    await page
+      .locator('.desktop-review-header')
+      .getByRole('button', { name: 'Back', exact: true })
+      .click();
     await button('Continue Game').waitFor();
     await button('Continue Game').click();
     await page.waitForFunction(
-      () => document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
+      () =>
+        document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
     );
 
     await page.goBack();
@@ -124,7 +145,10 @@ async function playDesktop(browser, base) {
     await page.reload();
     await button('Resume Bot Game').click();
     await page.locator('[aria-label="e4 white pawn"]').waitFor();
-    assert.equal(await page.locator('.desktop-play-moves .move-row').count(), 2);
+    assert.equal(
+      await page.locator('.desktop-play-moves .move-row').count(),
+      2,
+    );
     await page.goBack();
     await button('Resume Bot Game').waitFor();
     await page.goForward();
@@ -140,14 +164,16 @@ async function playDesktop(browser, base) {
     await page.locator('.play-hint-banner').waitFor({ timeout: 10000 });
     await button('Takeback').click();
     await page.waitForFunction(
-      () => document.querySelectorAll('.desktop-play-moves .move-row').length === 0,
+      () =>
+        document.querySelectorAll('.desktop-play-moves .move-row').length === 0,
     );
 
     // Play a move, wait for reply, resign, and hand off to Review
     await page.getByRole('button', { name: /^d2 white pawn/ }).click();
     await page.getByRole('button', { name: 'd4', exact: true }).click();
     await page.waitForFunction(
-      () => document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
+      () =>
+        document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
       undefined,
       { timeout: 15000 },
     );
@@ -158,10 +184,15 @@ async function playDesktop(browser, base) {
     await page.getByRole('heading', { name: 'Game History' }).waitFor();
     const saved = page.getByRole('button', { name: /You.*Pip.*Review/ });
     await saved.waitFor();
-    assert.equal(await saved.evaluate((element) => element === document.activeElement), true);
+    assert.equal(
+      await saved.evaluate((element) => element === document.activeElement),
+      true,
+    );
     await page.goBack();
     await button('Review Game').click();
-    await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'Game Review', exact: true })
+      .waitFor();
     await page.locator('.player').getByText('Pip (800)').waitFor();
 
     // Verify saved in Game History on Home with a Review label
@@ -185,22 +216,33 @@ async function playMobile(browser, base) {
     const button = (name) => page.getByRole('button', { name, exact: true });
 
     await page.goto(base);
-    await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'OpenChess', exact: true })
+      .waitFor();
     await page.evaluate(() => document.fonts.ready);
 
     // Tap inline Play Bots card on Mobile Home -> Play Bots (Step 1)
     await page.getByRole('button', { name: /Play Bots/ }).tap();
-    await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'Play Bots', exact: true })
+      .waitFor();
 
     for (const tier of ['Beginner', 'Intermediate', 'Advanced', 'Master']) {
       await page.getByRole('heading', { name: tier, exact: true }).waitFor();
     }
-    assert.equal(await page.getByRole('radio').count(), 10, '10 bots shown on mobile');
+    assert.equal(
+      await page.getByRole('radio').count(),
+      10,
+      '10 bots shown on mobile',
+    );
     await checkNoHorizontalOverflow(page, 'mobile setup step 1');
     await checkNoClippedBotLabels(page, 'mobile picker');
 
     await page.getByRole('radio', { name: /Pip 800/ }).tap();
-    await page.locator('.play-hero-bubble').getByText("Hi, I'm Pip! Let's play!").waitFor();
+    await page
+      .locator('.play-hero-bubble')
+      .getByText("Hi, I'm Pip! Let's play!")
+      .waitFor();
 
     const waitSettled = () =>
       page.waitForFunction(
@@ -217,7 +259,9 @@ async function playMobile(browser, base) {
     await page.getByRole('switch', { name: 'Dark mode' }).click();
     await button('Home').tap();
     await page.getByRole('button', { name: /Play Bots/ }).tap();
-    await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'Play Bots', exact: true })
+      .waitFor();
     await waitSettled();
     await page.screenshot({ path: `${out}/mobile-setup-light.png` });
 
@@ -226,8 +270,12 @@ async function playMobile(browser, base) {
     await page.locator('.play-options-sheet[open]').waitFor();
     await waitForSettledAnimations(page, '.play-options-sheet[open]');
     await page.screenshot({ path: `${out}/mobile-options-light.png` });
-    await page.getByRole('button', { name: 'Close match options', exact: true }).tap();
-    await page.locator('.play-options-sheet[open]').waitFor({ state: 'detached' });
+    await page
+      .getByRole('button', { name: 'Close match options', exact: true })
+      .tap();
+    await page
+      .locator('.play-options-sheet[open]')
+      .waitFor({ state: 'detached' });
 
     await button('Go back').tap();
     await waitSettled();
@@ -235,7 +283,9 @@ async function playMobile(browser, base) {
     await page.getByRole('switch', { name: 'Dark mode' }).click();
     await button('Home').tap();
     await page.getByRole('button', { name: /Play Bots/ }).tap();
-    await page.getByRole('heading', { name: 'Play Bots', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'Play Bots', exact: true })
+      .waitFor();
     await waitSettled();
 
     await button('Choose').tap();
@@ -272,34 +322,47 @@ async function playMobile(browser, base) {
     await page.getByRole('button', { name: /^e2 white pawn/ }).click();
     await page.getByRole('button', { name: 'e4', exact: true }).click();
     await page.waitForFunction(
-      () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
+      () =>
+        document.querySelectorAll('.mobile-play-live .guided-strip button')
+          .length >= 2,
       undefined,
       { timeout: 15000 },
     );
     await checkFixed('after bot reply');
 
     // Back -> Continue Game appears in footer -> resume keeps board fixed & moves intact
-    await page.locator('.guided-header').getByRole('button', { name: 'Go back', exact: true }).tap();
+    await page
+      .locator('.guided-header')
+      .getByRole('button', { name: 'Go back', exact: true })
+      .tap();
     await button('Continue Game').waitFor();
     await page.screenshot({ path: `${out}/mobile-setup-continue-dark.png` });
     await button('Continue Game').tap();
     await board.waitFor();
     await checkFixed('after continue game');
     await page.waitForFunction(
-      () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
+      () =>
+        document.querySelectorAll('.mobile-play-live .guided-strip button')
+          .length >= 2,
     );
 
     await page.reload();
     await button('Resume Bot Game').tap();
     await page.locator('[aria-label="e4 white pawn"]').waitFor();
     await checkFixed('after reloading and resuming from Home');
-    await page.locator('.guided-header').getByRole('button', { name: 'Go back', exact: true }).tap();
+    await page
+      .locator('.guided-header')
+      .getByRole('button', { name: 'Go back', exact: true })
+      .tap();
     await button('Resume Bot Game').waitFor();
     await page.goForward();
     await board.waitFor();
     await checkFixed('after browser Forward');
 
-    await page.screenshot({ path: `${out}/mobile-play-dark.png`, fullPage: true });
+    await page.screenshot({
+      path: `${out}/mobile-play-dark.png`,
+      fullPage: true,
+    });
 
     // Options popover (bottom-left) -> Flip Board -> unflip with 0 px shift
     await button('Options').tap();
@@ -309,16 +372,27 @@ async function playMobile(browser, base) {
     const menuBox = await botMenu.boundingBox();
     const optBox = await button('Options').boundingBox();
     assert.ok(menuBox && optBox, 'bot options popover and trigger present');
-    assert.ok(menuBox.y + menuBox.height <= optBox.y, 'bot options opens above bottom bar');
+    assert.ok(
+      menuBox.y + menuBox.height <= optBox.y,
+      'bot options opens above bottom bar',
+    );
     assert.ok(menuBox.x <= 20, 'bot options anchors bottom-left');
-    for (const label of ['Restart Game', 'Change Bot', 'Flip Board', 'Settings', 'Enable Sounds']) {
+    for (const label of [
+      'Restart Game',
+      'Change Bot',
+      'Flip Board',
+      'Settings',
+      'Enable Sounds',
+    ]) {
       const item = botMenu.getByRole('menuitem', { name: label, exact: true });
       await item.waitFor();
       const itemBox = await item.boundingBox();
       assert.ok(itemBox && itemBox.height >= 44, `${label} menu item >= 44px`);
     }
     await page.screenshot({ path: `${out}/mobile-play-options-dark.png` });
-    await botMenu.getByRole('menuitem', { name: 'Flip Board', exact: true }).tap();
+    await botMenu
+      .getByRole('menuitem', { name: 'Flip Board', exact: true })
+      .tap();
     await page.locator('.guided[data-flipped="true"]').waitFor();
     await checkFixed('after flip');
     await button('Options').tap();
@@ -328,12 +402,17 @@ async function playMobile(browser, base) {
 
     // Hint & Undo keep board fixed
     await button('Hint').tap();
-    await page.locator('.bot-live-bubble').getByText(/Hint:/).waitFor({ timeout: 10000 });
+    await page
+      .locator('.bot-live-bubble')
+      .getByText(/Hint:/)
+      .waitFor({ timeout: 10000 });
     await checkFixed('after hint');
 
     await button('Undo').tap();
     await page.waitForFunction(
-      () => document.querySelectorAll('.mobile-play-live .guided-strip button').length === 0,
+      () =>
+        document.querySelectorAll('.mobile-play-live .guided-strip button')
+          .length === 0,
     );
     await checkFixed('after undo');
 
@@ -341,7 +420,9 @@ async function playMobile(browser, base) {
     await page.getByRole('button', { name: /^e2 white pawn/ }).click();
     await page.getByRole('button', { name: 'e4', exact: true }).click();
     await page.waitForFunction(
-      () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
+      () =>
+        document.querySelectorAll('.mobile-play-live .guided-strip button')
+          .length >= 2,
       undefined,
       { timeout: 15000 },
     );
@@ -370,7 +451,9 @@ async function playMobile(browser, base) {
     await page.locator('.end-king-badge.is-winner').waitFor();
 
     await page.locator('.live-review-pill').tap();
-    await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'Game Review', exact: true })
+      .waitFor();
     await waitSettled();
     await page
       .locator('.oc-nav-pane[data-active="true"]')
@@ -396,8 +479,14 @@ async function playMobile(browser, base) {
     await button('Start Game').tap();
     await board.waitFor();
     await waitSettled();
-    await page.locator('.bot-live-bubble').getByText("Hi, I'm Pip! Let's play!").waitFor();
-    await page.screenshot({ path: `${out}/mobile-play-light.png`, fullPage: true });
+    await page
+      .locator('.bot-live-bubble')
+      .getByText("Hi, I'm Pip! Let's play!")
+      .waitFor();
+    await page.screenshot({
+      path: `${out}/mobile-play-light.png`,
+      fullPage: true,
+    });
 
     guard.assertClean('mobile play-bots page, console, and network errors');
   } finally {

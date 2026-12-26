@@ -16,10 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
-import type {
-  LichessColorPreference,
-  LichessSeekPoolPreset,
-} from './lichess';
+import type { LichessColorPreference, LichessSeekPoolPreset } from './lichess';
 import { formatClockMs } from '@/features/bots/useBotGame';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
@@ -89,8 +86,10 @@ export function MobilePlayOnlineSetup({
   const setSubView = (next: 'seek' | 'friend') =>
     onConfigChange({ ...config, subView: next });
   const pickerRef = useRef<HTMLDialogElement>(null);
-  const { requestClose: closePicker } = useDialogMotion(pickerRef, pickerOpen, () =>
-    setPickerOpen(false),
+  const { requestClose: closePicker } = useDialogMotion(
+    pickerRef,
+    pickerOpen,
+    () => setPickerOpen(false),
   );
 
   if (account.status !== 'signed_in' || !account.profile) {
@@ -251,7 +250,11 @@ export function MobilePlayOnlineSetup({
         <div className="mobile-online-sheet-body">
           <div className="play-online-pool-group">
             <span className="play-online-pool-label">
-              <Clock size={13} className="play-online-cat-icon is-rapid" aria-hidden="true" />
+              <Clock
+                size={13}
+                className="play-online-cat-icon is-rapid"
+                aria-hidden="true"
+              />
               <span>Rapid</span>
             </span>
             <div className="play-online-pool-grid">
@@ -271,7 +274,11 @@ export function MobilePlayOnlineSetup({
 
           <div className="play-online-pool-group">
             <span className="play-online-pool-label">
-              <Crown size={13} className="play-online-cat-icon is-classical" aria-hidden="true" />
+              <Crown
+                size={13}
+                className="play-online-cat-icon is-classical"
+                aria-hidden="true"
+              />
               <span>Classical</span>
             </span>
             <div className="play-online-pool-grid">
@@ -337,10 +344,7 @@ export function MobilePlayOnlineSetup({
                     <span className="play-random-swatch" aria-hidden="true" />
                   ) : (
                     <span className="play-side-piece" aria-hidden="true">
-                      <Piece
-                        color={value === 'white' ? 'w' : 'b'}
-                        type="k"
-                      />
+                      <Piece color={value === 'white' ? 'w' : 'b'} type="k" />
                     </span>
                   )}
                   <span>{label}</span>
@@ -362,17 +366,15 @@ export function MobilePlayOnlineSetup({
   );
 }
 
-function MiniFinalBoard({
-  fen,
-  flipped,
-}: {
-  fen: string;
-  flipped: boolean;
-}) {
+function MiniFinalBoard({ fen, flipped }: { fen: string; flipped: boolean }) {
   const squares = useMemo(() => {
     const chess = new Chess(fen);
     const board = chess.board();
-    const cells: { key: string; dark: boolean; piece?: { color: 'w' | 'b'; type: string } }[] = [];
+    const cells: {
+      key: string;
+      dark: boolean;
+      piece?: { color: 'w' | 'b'; type: string };
+    }[] = [];
     for (let r = 0; r < 8; r += 1) {
       for (let c = 0; c < 8; c += 1) {
         const row = flipped ? 7 - r : r;
@@ -466,7 +468,8 @@ export function MobilePlayOnlineLive({
     rated: config.rated,
   });
 
-  const modalOpen = game.status === 'gameover' && Boolean(game.outcome) && !modalDismissed;
+  const modalOpen =
+    game.status === 'gameover' && Boolean(game.outcome) && !modalDismissed;
   const { requestClose: requestCloseModal } = useDialogMotion(
     modalRef,
     modalOpen,
@@ -518,16 +521,19 @@ export function MobilePlayOnlineLive({
 
   const historicalPos = useMemo(
     () =>
-      resolveDisplayedPosition(game.moves, game.initialFen, browser.displayedPly),
+      resolveDisplayedPosition(
+        game.moves,
+        game.initialFen,
+        browser.displayedPly,
+      ),
     [browser.displayedPly, game.initialFen, game.moves],
   );
 
-  const displayedFen =
-    !vm.inMatch
-      ? SETUP_INITIAL_CHESS.fen()
-      : browser.isLive
-        ? game.fen
-        : historicalPos.fen;
+  const displayedFen = !vm.inMatch
+    ? SETUP_INITIAL_CHESS.fen()
+    : browser.isLive
+      ? game.fen
+      : historicalPos.fen;
 
   const historicalChess = useMemo(() => {
     try {
@@ -682,7 +688,9 @@ export function MobilePlayOnlineLive({
           <div className="mobile-online-seeking-coach">
             <CoachAvatar />
             <div className="coach-bubble">
-              <p>Safeguard your king and connect your rooks early by castling.</p>
+              <p>
+                Safeguard your king and connect your rooks early by castling.
+              </p>
             </div>
           </div>
         ) : (
@@ -697,10 +705,13 @@ export function MobilePlayOnlineLive({
               <span className="mobile-play-name">
                 <strong title={vm.topLabel}>
                   {vm.inMatch && vm.topPlayer?.title && (
-                    <span className="lichess-title-tag">{vm.topPlayer.title}</span>
+                    <span className="lichess-title-tag">
+                      {vm.topPlayer.title}
+                    </span>
                   )}{' '}
                   {vm.inMatch
-                    ? vm.topPlayer?.name ?? (vm.topColor === 'w' ? 'White' : 'Black')
+                    ? (vm.topPlayer?.name ??
+                      (vm.topColor === 'w' ? 'White' : 'Black'))
                     : vm.topLabel}
                 </strong>
                 {vm.inMatch && typeof vm.topPlayer?.rating === 'number' && (
@@ -747,8 +758,8 @@ export function MobilePlayOnlineLive({
           !vm.inMatch
             ? null
             : browser.isLive
-              ? vm.lastMove?.uci ?? null
-              : historicalPos.move?.uci ?? null
+              ? (vm.lastMove?.uci ?? null)
+              : (historicalPos.move?.uci ?? null)
         }
         parentFen={
           !vm.inMatch
@@ -765,7 +776,9 @@ export function MobilePlayOnlineLive({
           (!vm.board.premoveActive &&
             (game.turn !== game.playerColor || Boolean(game.pendingMoveUci)))
         }
-        displayFen={browser.isLive && vm.inMatch ? vm.board.displayFen : undefined}
+        displayFen={
+          browser.isLive && vm.inMatch ? vm.board.displayFen : undefined
+        }
         draggableColor={vm.inMatch ? vm.board.draggableColor : undefined}
         premoveSquares={
           browser.isLive && vm.inMatch ? vm.board.premoveSquares : undefined
@@ -817,7 +830,7 @@ export function MobilePlayOnlineLive({
                   ? game.openChallenge?.url
                     ? 'Share this link with a friend to start'
                     : 'Waiting for opponent to accept on Lichess'
-                  : game.error ?? ''}
+                  : (game.error ?? '')}
               </span>
               {game.status === 'challenging' && game.openChallenge?.url && (
                 <div className="play-online-link-box mobile-online-link-box">
@@ -923,11 +936,13 @@ export function MobilePlayOnlineLive({
             <span className="mobile-play-name">
               <strong title={vm.bottomLabel}>
                 {vm.inMatch && vm.bottomPlayer?.title && (
-                  <span className="lichess-title-tag">{vm.bottomPlayer.title}</span>
+                  <span className="lichess-title-tag">
+                    {vm.bottomPlayer.title}
+                  </span>
                 )}{' '}
                 {vm.inMatch
-                  ? vm.bottomPlayer?.name ??
-                    (vm.bottomColor === 'w' ? 'White' : 'Black')
+                  ? (vm.bottomPlayer?.name ??
+                    (vm.bottomColor === 'w' ? 'White' : 'Black'))
                   : vm.bottomLabel}
               </strong>
               {vm.inMatch && typeof vm.bottomPlayer?.rating === 'number' && (

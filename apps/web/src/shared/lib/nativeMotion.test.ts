@@ -6,8 +6,18 @@ describe('nativeMotion', () => {
     vi.unstubAllGlobals();
   });
 
-  function stubDom({ reduced = false, motion = '', vibrate }: { reduced?: boolean; motion?: string; vibrate?: unknown }) {
-    const dataset: Record<string, string | undefined> = motion ? { motion } : {};
+  function stubDom({
+    reduced = false,
+    motion = '',
+    vibrate,
+  }: {
+    reduced?: boolean;
+    motion?: string;
+    vibrate?: unknown;
+  }) {
+    const dataset: Record<string, string | undefined> = motion
+      ? { motion }
+      : {};
     vi.stubGlobal('window', {
       matchMedia: vi.fn().mockReturnValue({ matches: reduced }),
     });

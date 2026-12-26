@@ -4,12 +4,24 @@
   --mg-cta-hi: color-mix(in srgb, var(--on-action) 38%, transparent);
   --mg-cta-text-shadow: color-mix(in srgb, var(--action-edge) 55%, transparent);
   --mg-spotlight-bg: color-mix(in srgb, var(--board-outline) 65%, var(--well));
-  --mg-spotlight-scrim: color-mix(in srgb, var(--board-outline) 78%, transparent);
-  --mg-spotlight-sub: color-mix(in srgb, var(--on-action) 92%, var(--board-light));
+  --mg-spotlight-scrim: color-mix(
+    in srgb,
+    var(--board-outline) 78%,
+    transparent
+  );
+  --mg-spotlight-sub: color-mix(
+    in srgb,
+    var(--on-action) 92%,
+    var(--board-light)
+  );
   --mg-switch-off: var(--ink-muted);
   --mg-matchup-b: var(--ink);
   --mg-import-globe-fill: var(--grade-great);
-  --mg-import-globe-stroke: color-mix(in srgb, var(--grade-great) 24%, var(--on-action));
+  --mg-import-globe-stroke: color-mix(
+    in srgb,
+    var(--grade-great) 24%,
+    var(--on-action)
+  );
 }
 
 :root[data-theme='dark'] {
@@ -49,10 +61,12 @@
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
-.library :is(.game-line button, .ios-group .pref, .library-header button):active {
+.library
+  :is(.game-line button, .ios-group .pref, .library-header button):active {
   background-color: color-mix(in srgb, var(--ink) 8%, transparent);
 }
-.library :is(.play-mode, .oc-spotlight, .oc-sources button, .review-game):active {
+.library
+  :is(.play-mode, .oc-spotlight, .oc-sources button, .review-game):active {
   transform: scale(0.975);
 }
 .library-header {
@@ -127,7 +141,8 @@
 }
 .spotlight {
   margin-bottom: 14px;
-  background: var(--mg-spotlight-bg) url('../../shared/assets/review-scene.svg') center/cover;
+  background: var(--mg-spotlight-bg) url('../../shared/assets/review-scene.svg')
+    center/cover;
   width: 100%;
   min-height: 130px;
   display: flex;
@@ -292,7 +307,8 @@
   bottom: 0;
   inset-inline: 0;
   z-index: 2;
-  padding: 12px max(16px, env(safe-area-inset-right)) max(13px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: 12px max(16px, env(safe-area-inset-right))
+    max(13px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: color-mix(in srgb, var(--canvas) 98%, var(--surface));
   border-top: 1px solid var(--row-divider);
 }
@@ -524,7 +540,11 @@
   z-index: -1;
   content: '';
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--mg-spotlight-scrim), transparent 67%);
+  background: linear-gradient(
+    90deg,
+    var(--mg-spotlight-scrim),
+    transparent 67%
+  );
 }
 .library h2 + .game-line {
   border-radius: 17px 17px 0 0;

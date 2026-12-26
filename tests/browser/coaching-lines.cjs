@@ -85,7 +85,9 @@ async function checkCoachingLines(
     await button('Analyze game').waitFor();
     await checkBoard('coach pull');
     await button('Settings').click();
-    await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'Settings', exact: true })
+      .waitFor();
     await page.goBack();
     await button('Restore coach').click();
     await checkBoard('restore coach');
@@ -154,7 +156,10 @@ async function checkCoachingLines(
   assert.equal(await page.evaluate(() => window.events.length), count);
   await button('Exit retry').click();
   await button(browserBack ? 'More options' : 'Review settings').click();
-  if (!browserBack && (await settings.locator('..').getAttribute('open')) === null)
+  if (
+    !browserBack &&
+    (await settings.locator('..').getAttribute('open')) === null
+  )
     await settings.click();
   await voice.uncheck();
   await stopped();
@@ -305,7 +310,11 @@ async function checkCoachingLines(
   await button('f6 black knight').waitFor();
   await checkBoard?.('alternative accepted');
   await require('./exploration.cjs')(page, checkBoard, browserBack);
-  assert.deepEqual(await credits(page), beforeTemporaryLines, 'replay, retry, and exploration do not earn skill credit');
+  assert.deepEqual(
+    await credits(page),
+    beforeTemporaryLines,
+    'replay, retry, and exploration do not earn skill credit',
+  );
 }
 
 module.exports = { checkCoachingLines };

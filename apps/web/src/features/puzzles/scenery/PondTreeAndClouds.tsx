@@ -230,7 +230,11 @@ export function IsometricGroundSvg({
           y={patternY - ISO_STEP_Y}
           patternUnits="userSpaceOnUse"
         >
-          <rect width={ISO_TILE_W} height={ISO_TILE_H} fill={currentPal.light} />
+          <rect
+            width={ISO_TILE_W}
+            height={ISO_TILE_H}
+            fill={currentPal.light}
+          />
           <polygon
             points={`${ISO_STEP_X},0 ${ISO_TILE_W},${ISO_STEP_Y} ${ISO_STEP_X},${ISO_TILE_H} 0,${ISO_STEP_Y}`}
             fill={currentPal.dark}
@@ -253,13 +257,7 @@ export function IsometricGroundSvg({
         </pattern>
 
         {/* Soft misty sky wash over the upper Stone preview zone */}
-        <linearGradient
-          id="oc-ground-mist-wash"
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="1"
-        >
+        <linearGradient id="oc-ground-mist-wash" x1="0" y1="0" x2="0" y2="1">
           <stop
             offset="0%"
             stopColor={isLight ? '#dff1f7' : '#bfd6e3'}
@@ -317,7 +315,9 @@ export function IsometricGroundSvg({
           y1={yLeft - 8}
           x2={halfW}
           y2={yRight - 8}
-          stroke={isLight ? 'rgba(226, 242, 248, 0.24)' : 'rgba(182, 208, 222, 0.16)'}
+          stroke={
+            isLight ? 'rgba(226, 242, 248, 0.24)' : 'rgba(182, 208, 222, 0.16)'
+          }
           strokeWidth="16"
         />
       </g>
@@ -354,13 +354,7 @@ export function IsometricGroundSvg({
   );
 }
 
-export function LilyPondProp({
-  x = 0,
-  y = 0,
-}: {
-  x?: number;
-  y?: number;
-}) {
+export function LilyPondProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
   return (
     <g transform={`translate(${x}, ${y})`}>
       <defs>
@@ -408,13 +402,7 @@ export function LilyPondProp({
       </defs>
 
       {/* Soft ambient shoreline shadow */}
-      <ellipse
-        cx="2"
-        cy="6"
-        rx="61"
-        ry="41"
-        fill="rgba(16, 36, 14, 0.28)"
-      />
+      <ellipse cx="2" cy="6" rx="61" ry="41" fill="rgba(16, 36, 14, 0.28)" />
 
       {/* Grassy mossy shoreline bank */}
       <path
@@ -493,7 +481,13 @@ export function LilyPondProp({
 
       {/* Lily pad 2 (medium, center-left) */}
       <g transform="translate(-14, 3) rotate(12)">
-        <ellipse cx="0" cy="1.8" rx="10.8" ry="7" fill="rgba(7, 45, 84, 0.28)" />
+        <ellipse
+          cx="0"
+          cy="1.8"
+          rx="10.8"
+          ry="7"
+          fill="rgba(7, 45, 84, 0.28)"
+        />
         <path
           d="M 0,0 L -9.8,-2.4 A 10.8 7 0 1 1 -9.2,2.8 Z"
           fill="url(#oc-pond-pad)"
@@ -512,7 +506,13 @@ export function LilyPondProp({
 
       {/* Lily pad 3 (small, lower-left) */}
       <g transform="translate(-7, 19) rotate(-14)">
-        <ellipse cx="0" cy="1.4" rx="7.6" ry="4.9" fill="rgba(7, 45, 84, 0.25)" />
+        <ellipse
+          cx="0"
+          cy="1.4"
+          rx="7.6"
+          ry="4.9"
+          fill="rgba(7, 45, 84, 0.25)"
+        />
         <path
           d="M 0,0 L 6.9,-1.8 A 7.6 4.9 0 1 0 6.4,2.1 Z"
           fill="url(#oc-pond-pad)"
@@ -531,7 +531,13 @@ export function LilyPondProp({
 
       {/* Vibrant layered pink lotus blossom 1 (main, top-center) */}
       <g transform="translate(5, -17)">
-        <ellipse cx="0" cy="3.5" rx="8.5" ry="4.5" fill="rgba(7, 45, 84, 0.28)" />
+        <ellipse
+          cx="0"
+          cy="3.5"
+          rx="8.5"
+          ry="4.5"
+          fill="rgba(7, 45, 84, 0.28)"
+        />
         {/* Outer dark-pink petals */}
         <path d="M-7,1 Q-10,-5 -3,-6 Q0,-2 0,2 Z" fill="#e82e63" />
         <path d="M7,1 Q10,-5 3,-6 Q0,-2 0,2 Z" fill="#e82e63" />
@@ -541,7 +547,14 @@ export function LilyPondProp({
         <path d="M-5,0 Q-6,-7 0,-8 Q6,-7 5,0 Q0,3 -5,0 Z" fill="#ff5486" />
         <path d="M-4,1 Q-1,-5 0,-7 Q1,-5 4,1 Z" fill="#ff7da3" />
         {/* Inner petals & golden center */}
-        <circle cx="0" cy="0.2" r="2.7" fill="#ffd94a" stroke="#f0a818" strokeWidth="0.6" />
+        <circle
+          cx="0"
+          cy="0.2"
+          r="2.7"
+          fill="#ffd94a"
+          stroke="#f0a818"
+          strokeWidth="0.6"
+        />
         <circle cx="-0.7" cy="-0.4" r="0.9" fill="#fff2a6" />
       </g>
 
@@ -550,7 +563,10 @@ export function LilyPondProp({
         <ellipse cx="0" cy="2.6" rx="6" ry="3.2" fill="rgba(7, 45, 84, 0.24)" />
         <path d="M-5,0.5 Q-7,-4 -2,-4.5 Q0,-1 0,1.5 Z" fill="#eb3468" />
         <path d="M5,0.5 Q7,-4 2,-4.5 Q0,-1 0,1.5 Z" fill="#eb3468" />
-        <path d="M-3.5,0 Q-4,-5.5 0,-6 Q4,-5.5 3.5,0 Q0,2.2 -3.5,0 Z" fill="#ff6b96" />
+        <path
+          d="M-3.5,0 Q-4,-5.5 0,-6 Q4,-5.5 3.5,0 Q0,2.2 -3.5,0 Z"
+          fill="#ff6b96"
+        />
         <circle cx="0" cy="-0.2" r="1.9" fill="#ffe05c" />
       </g>
 
@@ -565,24 +581,71 @@ export function LilyPondProp({
 
       {/* Smooth shore pebbles */}
       <g>
-        <ellipse cx="43" cy="22" rx="10.5" ry="7.2" fill="rgba(16, 36, 14, 0.25)" />
-        <ellipse cx="42" cy="20.5" rx="10" ry="6.8" fill="#9eaab3" stroke="#647078" strokeWidth="1.15" />
-        <ellipse cx="39.5" cy="18.5" rx="5.5" ry="2.8" fill="#c3cdd4" opacity="0.7" />
+        <ellipse
+          cx="43"
+          cy="22"
+          rx="10.5"
+          ry="7.2"
+          fill="rgba(16, 36, 14, 0.25)"
+        />
+        <ellipse
+          cx="42"
+          cy="20.5"
+          rx="10"
+          ry="6.8"
+          fill="#9eaab3"
+          stroke="#647078"
+          strokeWidth="1.15"
+        />
+        <ellipse
+          cx="39.5"
+          cy="18.5"
+          rx="5.5"
+          ry="2.8"
+          fill="#c3cdd4"
+          opacity="0.7"
+        />
 
-        <ellipse cx="52" cy="-1" rx="5.8" ry="4.1" fill="rgba(16, 36, 14, 0.22)" />
-        <ellipse cx="51" cy="-2" rx="5.5" ry="3.8" fill="#b7c2ca" stroke="#6d7880" strokeWidth="1" />
-        <ellipse cx="49.5" cy="-3.2" rx="2.6" ry="1.3" fill="#dce3e8" opacity="0.75" />
+        <ellipse
+          cx="52"
+          cy="-1"
+          rx="5.8"
+          ry="4.1"
+          fill="rgba(16, 36, 14, 0.22)"
+        />
+        <ellipse
+          cx="51"
+          cy="-2"
+          rx="5.5"
+          ry="3.8"
+          fill="#b7c2ca"
+          stroke="#6d7880"
+          strokeWidth="1"
+        />
+        <ellipse
+          cx="49.5"
+          cy="-3.2"
+          rx="2.6"
+          ry="1.3"
+          fill="#dce3e8"
+          opacity="0.75"
+        />
 
-        <ellipse cx="-32" cy="28" rx="4.4" ry="3" fill="#9ba7b0" stroke="#647078" strokeWidth="0.9" />
+        <ellipse
+          cx="-32"
+          cy="28"
+          rx="4.4"
+          ry="3"
+          fill="#9ba7b0"
+          stroke="#647078"
+          strokeWidth="0.9"
+        />
       </g>
 
       {/* 3D bevelled white stone block + cute bright-green frog */}
       <g transform="translate(36, -17)">
         {/* Cast shadow under stone block */}
-        <polygon
-          points="-15,7 0,-2 15,7 0,16"
-          fill="rgba(14, 34, 14, 0.28)"
-        />
+        <polygon points="-15,7 0,-2 15,7 0,16" fill="rgba(14, 34, 14, 0.28)" />
         {/* Left & right 3D bevelled stone side faces */}
         <polygon
           points="-14,3 0,11 0,15 -14,7"
@@ -608,7 +671,13 @@ export function LilyPondProp({
         />
 
         {/* Frog shadow on stone */}
-        <ellipse cx="0" cy="2.2" rx="8.5" ry="4" fill="rgba(60, 78, 92, 0.24)" />
+        <ellipse
+          cx="0"
+          cy="2.2"
+          rx="8.5"
+          ry="4"
+          fill="rgba(60, 78, 92, 0.24)"
+        />
 
         {/* Frog tucked hind legs */}
         <path
@@ -648,8 +717,22 @@ export function LilyPondProp({
         />
 
         {/* Bulging eyes with catchlights */}
-        <circle cx="-4" cy="-8.8" r="3.2" fill="#6dd145" stroke="#33731c" strokeWidth="0.95" />
-        <circle cx="4" cy="-8.8" r="3.2" fill="#6dd145" stroke="#33731c" strokeWidth="0.95" />
+        <circle
+          cx="-4"
+          cy="-8.8"
+          r="3.2"
+          fill="#6dd145"
+          stroke="#33731c"
+          strokeWidth="0.95"
+        />
+        <circle
+          cx="4"
+          cy="-8.8"
+          r="3.2"
+          fill="#6dd145"
+          stroke="#33731c"
+          strokeWidth="0.95"
+        />
         <circle cx="-4" cy="-8.8" r="1.9" fill="#ffffff" />
         <circle cx="4" cy="-8.8" r="1.9" fill="#ffffff" />
         <circle cx="-3.8" cy="-8.8" r="1.25" fill="#182216" />
@@ -681,13 +764,7 @@ export function LilyPondProp({
   );
 }
 
-export function AppleTreeProp({
-  x = 0,
-  y = 0,
-}: {
-  x?: number;
-  y?: number;
-}) {
+export function AppleTreeProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
   return (
     <g transform={`translate(${x}, ${y})`}>
       <defs>
@@ -734,26 +811,71 @@ export function AppleTreeProp({
 
       {/* 3 Sculpted cypress shrubs flanking the tree */}
       <g transform="translate(-28, 49)">
-        <ellipse cx="1" cy="14" rx="16.5" ry="7.2" fill="rgba(16, 36, 14, 0.26)" />
+        <ellipse
+          cx="1"
+          cy="14"
+          rx="16.5"
+          ry="7.2"
+          fill="rgba(16, 36, 14, 0.26)"
+        />
         <ellipse cx="0" cy="-5" rx="14" ry="21" fill="url(#oc-tree-shrub)" />
         <ellipse cx="2" cy="-12" rx="10.5" ry="15" fill="#5da642" />
         <circle cx="-1.5" cy="-22" r="8.2" fill="#71bd53" />
-        <path d="M-7,-24 Q-2,-30 4,-25" fill="none" stroke="#9be077" strokeWidth="1.6" strokeLinecap="round" opacity="0.65" />
+        <path
+          d="M-7,-24 Q-2,-30 4,-25"
+          fill="none"
+          stroke="#9be077"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
       </g>
 
       <g transform="translate(37, 13)">
-        <ellipse cx="1" cy="16" rx="15.5" ry="7" fill="rgba(16, 36, 14, 0.25)" />
+        <ellipse
+          cx="1"
+          cy="16"
+          rx="15.5"
+          ry="7"
+          fill="rgba(16, 36, 14, 0.25)"
+        />
         <ellipse cx="0" cy="-9" rx="13" ry="25" fill="url(#oc-tree-shrub)" />
         <ellipse cx="2" cy="-16" rx="9.2" ry="17" fill="#5da642" />
         <circle cx="0" cy="-29" r="7.5" fill="#73bf55" />
-        <path d="M-4,-32 Q0,-36 5,-32" fill="none" stroke="#9be077" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
+        <path
+          d="M-4,-32 Q0,-36 5,-32"
+          fill="none"
+          stroke="#9be077"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
       </g>
 
       <g transform="translate(9, 37)">
-        <ellipse cx="1" cy="12" rx="14.5" ry="6.6" fill="rgba(16, 36, 14, 0.22)" />
-        <ellipse cx="0" cy="-5" rx="12.5" ry="16.5" fill="url(#oc-tree-shrub)" />
+        <ellipse
+          cx="1"
+          cy="12"
+          rx="14.5"
+          ry="6.6"
+          fill="rgba(16, 36, 14, 0.22)"
+        />
+        <ellipse
+          cx="0"
+          cy="-5"
+          rx="12.5"
+          ry="16.5"
+          fill="url(#oc-tree-shrub)"
+        />
         <circle cx="-2" cy="-14" r="8.5" fill="#6ab54c" />
-        <path d="M-7,-17 Q-2,-22 3,-18" fill="none" stroke="#9be077" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
+        <path
+          d="M-7,-17 Q-2,-22 3,-18"
+          fill="none"
+          stroke="#9be077"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          opacity="0.6"
+        />
       </g>
 
       {/* Apple tree ground shadow */}
@@ -839,10 +961,25 @@ export function AppleTreeProp({
 
       {/* 1 Fallen apple resting in the grass near the roots */}
       <g transform="translate(-16, 23)">
-        <ellipse cx="0.5" cy="2.6" rx="4.2" ry="2" fill="rgba(16, 36, 14, 0.32)" />
+        <ellipse
+          cx="0.5"
+          cy="2.6"
+          rx="4.2"
+          ry="2"
+          fill="rgba(16, 36, 14, 0.32)"
+        />
         <circle cx="0" cy="0" r="3.6" fill="url(#oc-tree-apple)" />
-        <path d="M0,-3 Q0.8,-5 1.8,-5.2" fill="none" stroke="#593318" strokeWidth="0.9" strokeLinecap="round" />
-        <path d="M0.4,-3.8 Q3,-5.4 3.6,-3.4 Q1.8,-2.8 0.4,-3.8 Z" fill="#6cc24a" />
+        <path
+          d="M0,-3 Q0.8,-5 1.8,-5.2"
+          fill="none"
+          stroke="#593318"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+        />
+        <path
+          d="M0.4,-3.8 Q3,-5.4 3.6,-3.4 Q1.8,-2.8 0.4,-3.8 Z"
+          fill="#6cc24a"
+        />
         <circle cx="-1.2" cy="-1.2" r="0.95" fill="#ffd6d6" opacity="0.85" />
       </g>
 
@@ -929,13 +1066,7 @@ export function PuzzlePathCloudsSvg() {
     >
       <defs>
         {/* Soft atmospheric horizon mist gradient across the top Stone preview zone (y = 0..800) */}
-        <linearGradient
-          id="oc-clouds-horizon-mist"
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="1"
-        >
+        <linearGradient id="oc-clouds-horizon-mist" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#eff8fa" stopOpacity="0.88" />
           <stop offset="22%" stopColor="#e2f2f7" stopOpacity="0.62" />
           <stop offset="56%" stopColor="#d6ecf4" stopOpacity="0.28" />
@@ -981,19 +1112,54 @@ export function PuzzlePathCloudsSvg() {
 
       {/* Upper sky billowing cloud banks above locked Stone tiles 10..12 */}
       <CloudBank x={-148} y={136} scaleX={1.24} scaleY={1.08} opacity={0.97} />
-      <CloudBank x={152} y={142} scaleX={1.24} scaleY={1.06} flip opacity={0.97} />
+      <CloudBank
+        x={152}
+        y={142}
+        scaleX={1.24}
+        scaleY={1.06}
+        flip
+        opacity={0.97}
+      />
       <CloudBank x={-6} y={64} scaleX={1.12} scaleY={0.88} opacity={0.92} />
 
       {/* Left-edge billowing cloud banks framing the central corridor */}
       <CloudBank x={-180} y={292} scaleX={1.22} scaleY={1.12} opacity={0.96} />
-      <CloudBank x={-162} y={448} scaleX={1.08} scaleY={0.96} flip opacity={0.94} />
+      <CloudBank
+        x={-162}
+        y={448}
+        scaleX={1.08}
+        scaleY={0.96}
+        flip
+        opacity={0.94}
+      />
       <CloudBank x={-190} y={598} scaleX={1.14} scaleY={1.0} opacity={0.95} />
-      <CloudBank x={-155} y={718} scaleX={0.88} scaleY={0.78} flip opacity={0.88} />
+      <CloudBank
+        x={-155}
+        y={718}
+        scaleX={0.88}
+        scaleY={0.78}
+        flip
+        opacity={0.88}
+      />
 
       {/* Right-edge billowing cloud banks framing the central corridor */}
-      <CloudBank x={182} y={274} scaleX={1.2} scaleY={1.1} flip opacity={0.96} />
+      <CloudBank
+        x={182}
+        y={274}
+        scaleX={1.2}
+        scaleY={1.1}
+        flip
+        opacity={0.96}
+      />
       <CloudBank x={188} y={422} scaleX={1.12} scaleY={0.98} opacity={0.94} />
-      <CloudBank x={165} y={564} scaleX={1.12} scaleY={1.0} flip opacity={0.94} />
+      <CloudBank
+        x={165}
+        y={564}
+        scaleX={1.12}
+        scaleY={1.0}
+        flip
+        opacity={0.94}
+      />
       <CloudBank x={176} y={692} scaleX={0.84} scaleY={0.74} opacity={0.84} />
     </svg>
   );

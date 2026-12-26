@@ -99,7 +99,9 @@ export class Stockfish {
         ? Math.max(0, Math.min(20, Math.round(request.skillLevel)))
         : 20;
     if (this.limited !== useLimit) {
-      this.worker.postMessage('setoption name UCI_LimitStrength value ' + useLimit);
+      this.worker.postMessage(
+        'setoption name UCI_LimitStrength value ' + useLimit,
+      );
       this.limited = useLimit;
     }
     if (useLimit && this.elo !== targetElo) {
@@ -107,7 +109,9 @@ export class Stockfish {
       this.elo = targetElo;
     }
     if (!useLimit && this.skill !== targetSkill) {
-      this.worker.postMessage('setoption name Skill Level value ' + targetSkill);
+      this.worker.postMessage(
+        'setoption name Skill Level value ' + targetSkill,
+      );
       this.skill = targetSkill;
     }
     const search = async (

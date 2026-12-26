@@ -43,7 +43,8 @@ fs.mkdirSync(out, { recursive: true });
       const guard = attachPageErrorGuard(page, { base });
       const stockfish = [];
       context.on('request', (request) => {
-        if (request.url().includes('stockfish-19')) stockfish.push(request.url());
+        if (request.url().includes('stockfish-19'))
+          stockfish.push(request.url());
       });
       const button = (name) => page.getByRole('button', { name, exact: true });
       const noOverflow = async (label) => {
@@ -84,30 +85,46 @@ fs.mkdirSync(out, { recursive: true });
       };
       try {
         await page.goto(base);
-        await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
+        await page
+          .getByRole('heading', { name: 'OpenChess', exact: true })
+          .waitFor();
         await noOverflow('games');
         await page.evaluate(() => document.fonts.ready);
         assert.deepEqual(stockfish, [], 'Home does not load Stockfish');
         await button('Review').click();
         await page.evaluate(() => {
-          const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
+          const pane = document.querySelector(
+            '.oc-nav-pane[data-active="true"]',
+          );
           if (pane) pane.scrollTop = pane.scrollHeight;
         });
-        const lastSample = await page.locator('.oc-nav-pane[data-active="true"] .game-line').last().boundingBox();
-        const footer = await page.locator('.oc-mobile-tabbar.library-footer').boundingBox();
+        const lastSample = await page
+          .locator('.oc-nav-pane[data-active="true"] .game-line')
+          .last()
+          .boundingBox();
+        const footer = await page
+          .locator('.oc-mobile-tabbar.library-footer')
+          .boundingBox();
         assert.ok(
           lastSample.y + lastSample.height <= footer.y,
           'The last sample game should scroll above the fixed footer',
         );
         await page.evaluate(() => {
-          const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
+          const pane = document.querySelector(
+            '.oc-nav-pane[data-active="true"]',
+          );
           if (pane) pane.scrollTop = 0;
         });
         await button('Home').click();
         await checkLibrary(page, pgn);
         assert.equal(await page.evaluate(() => crossOriginIsolated), false);
-        assert.ok(stockfish.some((url) => url.includes('.wasm')), 'review loads WASM');
-        assert.ok(stockfish.every((url) => url.includes('stockfish-19-lite-single')));
+        assert.ok(
+          stockfish.some((url) => url.includes('.wasm')),
+          'review loads WASM',
+        );
+        assert.ok(
+          stockfish.every((url) => url.includes('stockfish-19-lite-single')),
+        );
         await page.screenshot({
           path: `${out}/mobile-${viewport.width}-games.png`,
           fullPage: true,
@@ -124,13 +141,21 @@ fs.mkdirSync(out, { recursive: true });
         await noOverflow('summary');
         await page.locator('.ms-skills-row').waitFor();
         await button('More options').click();
-        await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
-        await page.getByRole('switch', { name: 'Voice', exact: true }).waitFor();
-        await page.getByRole('switch', { name: 'Skills', exact: true }).waitFor();
+        await page
+          .getByRole('heading', { name: 'Settings', exact: true })
+          .waitFor();
+        await page
+          .getByRole('switch', { name: 'Voice', exact: true })
+          .waitFor();
+        await page
+          .getByRole('switch', { name: 'Skills', exact: true })
+          .waitFor();
         await page
           .getByRole('switch', { name: 'Show Coach Avatar', exact: true })
           .waitFor();
-        await page.getByRole('combobox', { name: 'Arrows', exact: true }).waitFor();
+        await page
+          .getByRole('combobox', { name: 'Arrows', exact: true })
+          .waitFor();
         await page
           .getByRole('combobox', { name: 'Reviewing as', exact: true })
           .waitFor();
@@ -321,7 +346,11 @@ fs.mkdirSync(out, { recursive: true });
         await page
           .getByText('Correct. You found the recommended move.')
           .waitFor();
-        assert.deepEqual(await credits(page), demoCredits, 'retry does not earn skill credit');
+        assert.deepEqual(
+          await credits(page),
+          demoCredits,
+          'retry does not earn skill credit',
+        );
         const board = await checkBoard('retry solved');
         const controls = await page.locator('.guided-controls').boundingBox();
         assert.ok(
@@ -347,7 +376,9 @@ fs.mkdirSync(out, { recursive: true });
         await checkBoard('shared');
         await button('Finish review').click();
         await page.getByRole('region', { name: 'Takeaways' }).waitFor();
-        const takeaway = page.getByRole('region', { name: 'Takeaways' }).getByText(/Qh5/);
+        const takeaway = page
+          .getByRole('region', { name: 'Takeaways' })
+          .getByText(/Qh5/);
         await takeaway.waitFor();
         assert.ok((await takeaway.boundingBox()).y < viewport.height - 90);
         await page.getByRole('button', { name: 'Go back' }).click();

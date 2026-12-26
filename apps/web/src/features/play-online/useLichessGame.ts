@@ -40,11 +40,7 @@ import {
 } from './lichess';
 
 type OnlineGameStatus =
-  | 'idle'
-  | 'seeking'
-  | 'challenging'
-  | 'playing'
-  | 'gameover';
+  'idle' | 'seeking' | 'challenging' | 'playing' | 'gameover';
 
 type OnlineMoveEntry = MoveLogEntry;
 
@@ -123,7 +119,10 @@ export interface LichessGameState {
 export interface UseLichessGameOptions {
   token?: string | null;
   username?: string | null;
-  sounds?: Pick<ReturnType<typeof useBoardSounds>, 'play' | 'playMove' | 'stop'>;
+  sounds?: Pick<
+    ReturnType<typeof useBoardSounds>,
+    'play' | 'playMove' | 'stop'
+  >;
   onReviewGame?: (game: ImportedGame) => void;
   saveGame?: (game: ImportedGame) => Promise<unknown>;
   fetchFn?: typeof fetch;
@@ -180,7 +179,10 @@ interface PendingOptimisticMove {
   abort: AbortController;
 }
 
-const ACTIVE_SERVER_STATUSES = new Set<LichessGameStatus>(['created', 'started']);
+const ACTIVE_SERVER_STATUSES = new Set<LichessGameStatus>([
+  'created',
+  'started',
+]);
 
 let nextControllerInstance = 0;
 
@@ -214,7 +216,8 @@ function formatTimeControl(
   const incSec = Math.round(clock.increment / 1000);
   const mins = Math.floor(initialSec / 60);
   const remSec = initialSec % 60;
-  const baseLabel = remSec === 0 ? `${mins}` : `${mins}:${String(remSec).padStart(2, '0')}`;
+  const baseLabel =
+    remSec === 0 ? `${mins}` : `${mins}:${String(remSec).padStart(2, '0')}`;
   const speedLabel = speed ? ` ${speed[0].toUpperCase()}${speed.slice(1)}` : '';
   return {
     initialMs: clock.initial,
@@ -272,9 +275,7 @@ function resolveOnlineOutcome(
           winner,
           reason: 'resign',
           termination: 'Normal',
-          message: playerWon
-            ? 'Opponent resigned. You win!'
-            : 'You resigned.',
+          message: playerWon ? 'Opponent resigned. You win!' : 'You resigned.',
         };
       case 'timeout':
       case 'outoftime':
@@ -372,7 +373,9 @@ function buildOnlinePgn({
   return chess.pgn();
 }
 
-export function createLichessGameController(options: UseLichessGameOptions = {}) {
+export function createLichessGameController(
+  options: UseLichessGameOptions = {},
+) {
   const saveGame = options.saveGame ?? ((entry) => db.games.put(entry));
   const fetchFn = options.fetchFn;
   const lockOwnerId = `lichess-game-${++nextControllerInstance}`;
@@ -401,8 +404,11 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
   let gameAbort: AbortController | null = null;
   let clockAnchor: ClockAnchor | null = null;
   let pendingMove: PendingOptimisticMove | null = null;
-  let recentOptimisticMove: { gameId: string; ply: number; uci: string } | null =
-    null;
+  let recentOptimisticMove: {
+    gameId: string;
+    ply: number;
+    uci: string;
+  } | null = null;
   let confirmedSnapshot: ConfirmedSnapshot | null = null;
   let receivedFullState = false;
   let currentInitialFen = START_FEN;
@@ -988,8 +994,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         incomingChallenges: state.incomingChallenges.filter((c) => c.id !== id),
         outgoingChallenge:
           state.outgoingChallenge?.id === id ? null : state.outgoingChallenge,
-        ...(state.status === 'challenging' &&
-        state.outgoingChallenge?.id === id
+        ...(state.status === 'challenging' && state.outgoingChallenge?.id === id
           ? {
               status: 'idle' as const,
               error:
@@ -1234,8 +1239,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
       if (seekAbort === controller) seekAbort = null;
       emit({
         status: 'idle',
-        error:
-          error instanceof Error ? error.message : 'Could not start seek.',
+        error: error instanceof Error ? error.message : 'Could not start seek.',
       });
     } finally {
       if (seekAbort === controller) seekAbort = null;
@@ -1269,7 +1273,11 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     emit({ status: 'challenging', error: null });
     try {
       const result = await request(token, controller.signal);
-      if (disposed || controller.signal.aborted || gen !== challengeGeneration) {
+      if (
+        disposed ||
+        controller.signal.aborted ||
+        gen !== challengeGeneration
+      ) {
         return null;
       }
       return result;
@@ -1299,7 +1307,8 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     const response = await runChallengeCreate(
       tokenOverride,
       'Could not create challenge link.',
-      (token, signal) => createOpenChallenge(token, params, { signal, fetchFn }),
+      (token, signal) =>
+        createOpenChallenge(token, params, { signal, fetchFn }),
     );
     if (!response) return null;
     const link: OpenChallengeLink = {
@@ -1413,7 +1422,8 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
     challengeId?: string,
     tokenOverride?: string,
   ): Promise<boolean> {
-    const id = challengeId ?? state.outgoingChallenge?.id ?? state.openChallenge?.id;
+    const id =
+      challengeId ?? state.outgoingChallenge?.id ?? state.openChallenge?.id;
     const wasChallenging = state.status === 'challenging';
     stopChallengeInternal();
     if (disposed) return false;
@@ -1563,9 +1573,7 @@ export function createLichessGameController(options: UseLichessGameOptions = {})
         pendingMoveUci: null,
         moveRollbackCount: rawState.moveRollbackCount + 1,
         error:
-          error instanceof Error
-            ? error.message
-            : 'Move rejected by Lichess.',
+          error instanceof Error ? error.message : 'Move rejected by Lichess.',
       });
       scheduleClockTicker();
       return false;

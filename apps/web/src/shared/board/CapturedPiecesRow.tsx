@@ -19,7 +19,9 @@ function formatCapturedLabel(
   });
   const base = parts.length > 0 ? `Captured ${parts.join(', ')}` : '';
   if (advantage > 0) {
-    return base ? `${base}, plus ${advantage}` : `Material advantage plus ${advantage}`;
+    return base
+      ? `${base}, plus ${advantage}`
+      : `Material advantage plus ${advantage}`;
   }
   return base;
 }
@@ -39,7 +41,9 @@ export function CapturedPiecesRow({
   return (
     <div
       className={className ? `captured-row ${className}` : 'captured-row'}
-      aria-label={hasContent ? formatCapturedLabel(groups, advantage) : undefined}
+      aria-label={
+        hasContent ? formatCapturedLabel(groups, advantage) : undefined
+      }
       aria-hidden={hasContent ? undefined : true}
       data-piece-color={pieceColor}
     >

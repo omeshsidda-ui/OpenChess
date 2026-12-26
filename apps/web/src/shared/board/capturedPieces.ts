@@ -44,7 +44,9 @@ function createEmptyCounts(): ColorCounts {
   return { p: 0, n: 0, b: 0, r: 0, q: 0 };
 }
 
-function countBoardPieces(fen: string): { w: ColorCounts; b: ColorCounts } | null {
+function countBoardPieces(
+  fen: string,
+): { w: ColorCounts; b: ColorCounts } | null {
   const placement = fen.trim().split(/\s+/)[0] ?? '';
   const ranks = placement.split('/');
   if (ranks.length !== 8) return null;
@@ -80,7 +82,10 @@ function materialTotal(counts: ColorCounts): number {
   return total;
 }
 
-function buildGroups(start: ColorCounts, current: ColorCounts): CapturedGroup[] {
+function buildGroups(
+  start: ColorCounts,
+  current: ColorCounts,
+): CapturedGroup[] {
   const groups: CapturedGroup[] = [];
   for (const type of PIECE_ORDER) {
     const missing = Math.max(0, start[type] - current[type]);

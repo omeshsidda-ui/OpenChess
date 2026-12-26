@@ -38,11 +38,9 @@ describe('premove rules and projection', () => {
     const { pieces: midPieces, castling: midCastling } = parseFenPlacement(
       'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
     );
-    expect(getPremoveDestinations(midPieces, 'e4', 'w', midCastling).sort()).toEqual([
-      'd5',
-      'e5',
-      'f5',
-    ]);
+    expect(
+      getPremoveDestinations(midPieces, 'e4', 'w', midCastling).sort(),
+    ).toEqual(['d5', 'e5', 'f5']);
   });
 
   it('allows sliders to premove along full rays including recaptures on own pieces', () => {
@@ -56,7 +54,9 @@ describe('premove rules and projection', () => {
   });
 
   it('includes castling premove targets only when castling rights remain', () => {
-    const withRights = parseFenPlacement('r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1');
+    const withRights = parseFenPlacement(
+      'r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1',
+    );
     const whiteKing = getPremoveDestinations(
       withRights.pieces,
       'e1',
@@ -113,15 +113,25 @@ describe('premove rules and projection', () => {
   });
 
   it('validates queued premoves against the real position on execution', () => {
-    const chess = new Chess('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2');
-    expect(resolveLegalPremoveUci(chess, { from: 'g1', to: 'f3' })).toBe('g1f3');
+    const chess = new Chess(
+      'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+    );
+    expect(resolveLegalPremoveUci(chess, { from: 'g1', to: 'f3' })).toBe(
+      'g1f3',
+    );
     // Diagonal pawn capture is illegal when no black piece is on d5
     expect(resolveLegalPremoveUci(chess, { from: 'e4', to: 'd5' })).toBeNull();
     // Promotion premove requires matching promotion piece
     const promoChess = new Chess('7k/4P3/8/8/8/8/8/4K3 w - - 0 1');
     expect(
-      resolveLegalPremoveUci(promoChess, { from: 'e7', to: 'e8', promotion: 'n' }),
+      resolveLegalPremoveUci(promoChess, {
+        from: 'e7',
+        to: 'e8',
+        promotion: 'n',
+      }),
     ).toBe('e7e8n');
-    expect(resolveLegalPremoveUci(promoChess, { from: 'e7', to: 'e8' })).toBeNull();
+    expect(
+      resolveLegalPremoveUci(promoChess, { from: 'e7', to: 'e8' }),
+    ).toBeNull();
   });
 });

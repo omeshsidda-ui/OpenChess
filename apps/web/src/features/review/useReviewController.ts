@@ -1,6 +1,17 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { mainline, parseGame, playMove, type MoveTree } from '@openchess/core';
-import { createEngine, type LineScore, type PositionEval } from '@openchess/engine-uci';
+import {
+  createEngine,
+  type LineScore,
+  type PositionEval,
+} from '@openchess/engine-uci';
 import {
   decisionBeforeMate,
   gameRecap,
@@ -33,7 +44,12 @@ import type { useMobileFlow } from '@/app/useMobileFlow';
 import { playerColor, type RecentGames } from '@/features/home/useRecentGames';
 import { useOpeningHistoryNarrative } from '@/features/openings/useOpeningHistoryNarrative';
 import { isOnlineGameActive } from '@/features/play-online/lichess';
-import { exploreMove, historyTo, startExploration, useExploration } from './exploration';
+import {
+  exploreMove,
+  historyTo,
+  startExploration,
+  useExploration,
+} from './exploration';
 import { prepareLine, seekLine, type LinePlayback } from './linePlayback';
 import { useReviewPreferences } from './reviewPreferences';
 import { useAnalysis, type Evaluations } from './useAnalysis';
@@ -71,12 +87,15 @@ function safeHistoryReplace(state: unknown, url?: string) {
 
 function writeReviewPosition(position: ReviewPosition) {
   const previous: ReviewPosition | undefined = history.state?.openChessReview;
-  if (previous?.session === position.session && previous.move === position.move) return;
+  if (previous?.session === position.session && previous.move === position.move)
+    return;
   safeHistoryReplace({ ...history.state, openChessReview: position });
 }
 
 function isFiniteOrNull(value: unknown): value is number | null {
-  return value === null || (typeof value === 'number' && Number.isFinite(value));
+  return (
+    value === null || (typeof value === 'number' && Number.isFinite(value))
+  );
 }
 
 function isValidLineScore(value: unknown): value is LineScore {
@@ -193,9 +212,7 @@ export function useReviewController({
   const [resume, setResume] = useState<{ id: string; ply: number } | null>(
     () => {
       try {
-        const value = JSON.parse(
-          readStorageItem('review-position') ?? 'null',
-        );
+        const value = JSON.parse(readStorageItem('review-position') ?? 'null');
         return typeof value?.id === 'string' && Number.isSafeInteger(value.ply)
           ? value
           : null;
@@ -346,7 +363,8 @@ export function useReviewController({
       complete: analysis.status === 'complete',
       restartAnalysis:
         pendingAnalysis === game.id ||
-        analysis.status === 'sweeping' || analysis.status === 'refining',
+        analysis.status === 'sweeping' ||
+        analysis.status === 'refining',
     });
     const screen = flow.mobile ? flow.route.screen : desktop.screen;
     if (screen !== 'summary' && screen !== 'guided') return;
@@ -392,16 +410,20 @@ export function useReviewController({
     cancelPendingReviewPosition();
     const selected = moveFromSheet.current;
     moveFromSheet.current = undefined;
-    const route = flow.mobile ? event.state?.openChessScreen : event.state?.openChessDesktop;
+    const route = flow.mobile
+      ? event.state?.openChessScreen
+      : event.state?.openChessDesktop;
     const stopOnExit = flow.mobile && route?.screen !== 'guided';
     if (stopOnExit) sounds.stop();
     if (route?.screen !== 'summary' && route?.screen !== 'guided') return;
     const stored: ReviewPosition | undefined = event.state?.openChessReview;
     // Selecting a move closes the sheet via Back and updates the underlying review.
-    const position = selected && selected.session === stored?.session ? selected : stored;
+    const position =
+      selected && selected.session === stored?.session ? selected : stored;
     const snapshot = position && reviewSnapshots.current.get(position.session);
     if (!position || !snapshot || !snapshot.tree.nodes[position.move]) return;
-    if (position.session === reviewSession && position.move === current.id) return;
+    if (position.session === reviewSession && position.move === current.id)
+      return;
     if (!stopOnExit) sounds.stop();
     setCurrentId(position.move);
     setRetry(undefined);
@@ -479,8 +501,7 @@ export function useReviewController({
     if (mode === 'open') sounds.play('start');
     else sounds.stop();
     if (clearHash) shareVersion.current++;
-    const id =
-      entry?.id ?? (pgn === demoPgn ? demoId : `local-${randomId()}`);
+    const id = entry?.id ?? (pgn === demoPgn ? demoId : `local-${randomId()}`);
     const activation = { id };
     activeGame.current = activation;
     const session = nextReviewSession();
@@ -555,10 +576,7 @@ export function useReviewController({
     } else if (flow.mobile) {
       if (!clearHash) {
         // Consume the deep link once. Internal Back entries must not reimport it.
-        safeHistoryReplace(
-          history.state,
-          location.pathname + location.search,
-        );
+        safeHistoryReplace(history.state, location.pathname + location.search);
         flow.visit({ screen: 'summary' }, { skipAnimation: true });
         flushReviewPosition(position);
       }
@@ -577,18 +595,19 @@ export function useReviewController({
         flow.visit({ screen: 'guided', overlay: 'line' });
     } else {
       flushReviewPosition();
-      desktop.visit(mode === 'open' ? 'summary' : 'guided', { newReview: true });
+      desktop.visit(mode === 'open' ? 'summary' : 'guided', {
+        newReview: true,
+      });
     }
     analysis.reset(id === demoId ? demoEvaluations() : imported);
     if (clearHash && location.hash)
-      safeHistoryReplace(
-        history.state,
-        location.pathname + location.search,
-      );
+      safeHistoryReplace(history.state, location.pathname + location.search);
 
     if (id !== demoId && !options?.ephemeral) {
       const autoAnalyze =
-        flow.mobile || entryProfile || entry?.source === 'bot' ||
+        flow.mobile ||
+        entryProfile ||
+        entry?.source === 'bot' ||
         entry?.source === 'pass-and-play';
       if (!entry) {
         void db.games
@@ -623,7 +642,8 @@ export function useReviewController({
           }
         })
         .catch(() => {
-          if (activeGame.current === activation && autoAnalyze) queueAnalysis(id);
+          if (activeGame.current === activation && autoAnalyze)
+            queueAnalysis(id);
         });
     }
   }
@@ -667,11 +687,7 @@ export function useReviewController({
         : current.parentId === next?.id
           ? current
           : undefined;
-    if (
-      !retry &&
-      (!flow.mobile || flow.route.screen === 'guided') &&
-      moved
-    ) {
+    if (!retry && (!flow.mobile || flow.route.screen === 'guided') && moved) {
       const recordedEnd =
         moved.id === nodes.at(-1)?.id &&
         ['1-0', '0-1', '1/2-1/2'].includes(tree.tags.Result);
@@ -685,7 +701,8 @@ export function useReviewController({
   }
 
   function navigateFromMoves(id: string) {
-    if (!lineReplay) moveFromSheet.current = { session: reviewSession, move: id };
+    if (!lineReplay)
+      moveFromSheet.current = { session: reviewSession, move: id };
     navigate(id);
   }
 

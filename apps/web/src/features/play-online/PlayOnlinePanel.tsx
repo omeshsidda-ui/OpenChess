@@ -17,12 +17,12 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import type {
-  LichessColorPreference,
-  LichessSeekPoolPreset,
-} from './lichess';
+import type { LichessColorPreference, LichessSeekPoolPreset } from './lichess';
 import type { LichessPlayerSummary } from './useLichessGame';
-import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import {
+  BoardSoundsButton,
+  type BoardSoundsControl,
+} from '@/shared/board/BoardSoundsButton';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
 import { BotClock, pairBotMoves } from '@/shared/board/playBoardShared';
@@ -167,10 +167,7 @@ function PlayOnlineSetup({
           {challengeUrl && (
             <div className="play-online-link-box">
               <code title={challengeUrl}>{challengeUrl}</code>
-              <button
-                type="button"
-                onClick={() => void copyLink(challengeUrl)}
-              >
+              <button type="button" onClick={() => void copyLink(challengeUrl)}>
                 {copiedUrl === challengeUrl ? (
                   <>
                     <Check size={14} aria-hidden="true" />
@@ -215,7 +212,10 @@ function PlayOnlineSetup({
             aria-expanded={pickerOpen}
             onClick={() => setPickerOpen((open) => !open)}
           >
-            <span className="play-online-tc-trigger-spacer" aria-hidden="true" />
+            <span
+              className="play-online-tc-trigger-spacer"
+              aria-hidden="true"
+            />
             <span className="play-online-tc-trigger-left">
               <Clock size={17} aria-hidden="true" />
               <span>
@@ -470,7 +470,9 @@ function PlayOnlineLive({
             <div className="play-outcome-row">
               <button
                 type="button"
-                className={game.savedGame ? 'desktop-secondary' : 'desktop-primary'}
+                className={
+                  game.savedGame ? 'desktop-secondary' : 'desktop-primary'
+                }
                 onClick={game.leaveGame}
               >
                 New Game
@@ -731,7 +733,7 @@ export function DesktopPlayOnlineView({
               showRanks
               className="chessboard"
               chess={vm.inMatch ? vm.board.chess : SETUP_INITIAL_CHESS}
-              move={vm.inMatch ? vm.lastMove?.uci ?? null : null}
+              move={vm.inMatch ? (vm.lastMove?.uci ?? null) : null}
               parentFen={vm.inMatch ? vm.lastParentFen : undefined}
               badge={null}
               locked={
@@ -786,9 +788,7 @@ export function DesktopPlayOnlineView({
                 >
                   {formatOutcomeHeadline(game.outcome, game.playerColor)}
                 </h2>
-                <p className="play-online-modal-sub">
-                  {game.outcome.message}
-                </p>
+                <p className="play-online-modal-sub">{game.outcome.message}</p>
                 <OnlineOutcomePlayers
                   whiteName={game.whitePlayer?.name ?? 'White'}
                   blackName={game.blackPlayer?.name ?? 'Black'}
@@ -817,7 +817,9 @@ export function DesktopPlayOnlineView({
                   <div className="play-online-modal-secondary">
                     <button
                       type="button"
-                      className={game.savedGame ? 'desktop-secondary' : 'desktop-primary'}
+                      className={
+                        game.savedGame ? 'desktop-secondary' : 'desktop-primary'
+                      }
                       onClick={game.leaveGame}
                     >
                       New Game
@@ -894,7 +896,11 @@ export function DesktopPlayOnlineView({
             {onlineEntry(account.status, !!account.profile).heading}
           </h1>
           {boardSounds && <BoardSoundsButton sounds={boardSounds} />}
-          <button type="button" aria-label="Play settings" onClick={onOpenSettings}>
+          <button
+            type="button"
+            aria-label="Play settings"
+            onClick={onOpenSettings}
+          >
             <Settings size={18} aria-hidden="true" />
           </button>
         </header>

@@ -18,7 +18,8 @@ const SCREEN_LOADERS: Record<string, Loader> = {
   'play-bots': () => import('@/features/bots/PlayBotsSetup'),
   'play-live': () => import('@/features/bots/MobilePlay'),
   'pass-and-play': () => import('@/features/pass-and-play/PassAndPlaySetup'),
-  'pass-and-play-live': () => import('@/features/pass-and-play/MobilePassAndPlay'),
+  'pass-and-play-live': () =>
+    import('@/features/pass-and-play/MobilePassAndPlay'),
   openings: () => import('@/features/openings/OpeningsExplorer'),
   puzzles: () =>
     Promise.all([
@@ -39,7 +40,16 @@ const prefetched = new Set<string>();
  * (Stockfish WASM and puzzles.json remain strictly on-demand).
  */
 export function prefetchMobileScreen(
-  screen: LibraryPage | 'play-live' | 'play-online-live' | 'pass-and-play-live' | 'summary' | 'guided' | 'puzzle-solve' | 'sheet' | 'import',
+  screen:
+    | LibraryPage
+    | 'play-live'
+    | 'play-online-live'
+    | 'pass-and-play-live'
+    | 'summary'
+    | 'guided'
+    | 'puzzle-solve'
+    | 'sheet'
+    | 'import',
 ): Promise<void> {
   if (prefetched.has(screen)) return Promise.resolve();
   const loader = SCREEN_LOADERS[screen];
@@ -67,8 +77,7 @@ function shouldSkipIdlePrefetch(): boolean {
   if (!connection) return false;
   if (connection.saveData) return true;
   return (
-    connection.effectiveType === '2g' ||
-    connection.effectiveType === 'slow-2g'
+    connection.effectiveType === '2g' || connection.effectiveType === 'slow-2g'
   );
 }
 
@@ -109,7 +118,10 @@ export function scheduleIdleMobilePrefetch(): () => void {
   };
 
   const win = window as Window & {
-    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    requestIdleCallback?: (
+      cb: () => void,
+      opts?: { timeout: number },
+    ) => number;
     cancelIdleCallback?: (id: number) => void;
   };
   if (typeof win.requestIdleCallback === 'function') {

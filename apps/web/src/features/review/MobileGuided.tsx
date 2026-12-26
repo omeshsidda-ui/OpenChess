@@ -103,7 +103,9 @@ export function MobileGuided(p: Props) {
     setSelected(null);
     setPromotion(null);
   }, [p.currentId, isExploringReplay]);
-  const parentFenForAlt = node.parentId ? p.nodes[node.parentId]?.fen : undefined;
+  const parentFenForAlt = node.parentId
+    ? p.nodes[node.parentId]?.fen
+    : undefined;
   const alternativeSan = useMemo(() => {
     if (
       !review?.bestMove ||
@@ -214,14 +216,15 @@ export function MobileGuided(p: Props) {
           <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
         </button>
         <h1>Game Review</h1>
-        <button type="button" aria-label="Move list" onClick={p.onMoves} disabled={temporary}>
-          <List aria-hidden="true" />
-        </button>
         <button
           type="button"
-          aria-label="More options"
-          onClick={p.onMore}
+          aria-label="Move list"
+          onClick={p.onMoves}
+          disabled={temporary}
         >
+          <List aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="More options" onClick={p.onMore}>
           <Settings aria-hidden="true" />
         </button>
       </header>

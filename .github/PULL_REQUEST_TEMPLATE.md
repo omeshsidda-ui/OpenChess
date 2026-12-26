@@ -4,8 +4,8 @@
 
 ## Verification Checklist
 
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:licenses`, and `pnpm build` pass
-- [ ] Desktop & mobile Playwright suites pass (`BASE_URL=http://127.0.0.1:4173/OpenChess/ pnpm test:browser && pnpm test:browser:mobile`) for UI, routing, or asset changes
+- [ ] `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:licenses`, and `pnpm build` pass
+- [ ] Desktop, mobile, and WebKit Playwright suites pass (`node scripts/run-browser-tests.mjs test:browser test:browser:mobile test:browser:webkit`) for UI, routing, or asset changes
 - [ ] Guided board geometry remains fixed (`0 px` shift) across moves, overlays, retry, replay, flip, and Back
 - [ ] **GPL-3.0-only** compliance preserved (prior MIT notices intact; `THIRD_PARTY_NOTICES.md` and `scripts/licenses.mjs` updated if deps/configs changed)
 - [ ] Static `/OpenChess/` subpath assets use `import.meta.env.BASE_URL` or `./`

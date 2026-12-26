@@ -13,10 +13,7 @@ export function filterSavedGames(
     (entry) =>
       (filter === 'all' || entry.source === filter) &&
       (!trimmed ||
-        [entry.white, entry.black]
-          .join(' ')
-          .toLowerCase()
-          .includes(trimmed)),
+        [entry.white, entry.black].join(' ').toLowerCase().includes(trimmed)),
   );
 }
 

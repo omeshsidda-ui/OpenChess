@@ -126,11 +126,7 @@ export function PlayModeLabel({ mode }: { mode: PlayHubMode }) {
   );
 }
 
-export const MOBILE_TABS: readonly [
-  LibraryPage,
-  string,
-  () => ReactNode,
-][] = [
+export const MOBILE_TABS: readonly [LibraryPage, string, () => ReactNode][] = [
   ['games', 'Home', () => <KnightIcon />],
   ['puzzles', 'Puzzles', () => <Puzzle />],
   ['review', 'Review', () => <ChartNoAxesCombined />],

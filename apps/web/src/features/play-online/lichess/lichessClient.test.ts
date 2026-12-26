@@ -283,7 +283,8 @@ describe('lichessClient', () => {
         return new Response(stalled, { status: 200 });
       }
       return chunkedResponse([
-        JSON.stringify({ type: 'gameStart', game: { gameId: 'recovered' } }) + '\n',
+        JSON.stringify({ type: 'gameStart', game: { gameId: 'recovered' } }) +
+          '\n',
       ]);
     });
 
@@ -367,7 +368,10 @@ describe('lichessClient', () => {
     const seekPromise = createSeek(
       'lip_test',
       { rated: true, time: 10, increment: 0, color: 'white' },
-      { signal: seekAbort.signal, fetchFn: fetchMock as unknown as typeof fetch },
+      {
+        signal: seekAbort.signal,
+        fetchFn: fetchMock as unknown as typeof fetch,
+      },
     );
     const seekRejection = expect(seekPromise).rejects.toThrow();
     seekAbort.abort();
@@ -422,24 +426,43 @@ describe('lichessClient', () => {
 
   it('rejects empty challenge username, does not retry 401/404 streams, retries 503 EOF, aborts mid-backoff, and calls cancel/claimVictory', async () => {
     await expect(
-      createUserChallenge('lip_test', '   ', {}, { fetchFn: vi.fn() as unknown as typeof fetch }),
+      createUserChallenge(
+        'lip_test',
+        '   ',
+        {},
+        { fetchFn: vi.fn() as unknown as typeof fetch },
+      ),
     ).rejects.toMatchObject({ status: 400 });
 
-    const authFailFetch = vi.fn(async () => new Response('Unauthorized', { status: 401 }));
+    const authFailFetch = vi.fn(
+      async () => new Response('Unauthorized', { status: 401 }),
+    );
     await expect(
-      streamGame('lip_bad', 'g1', { onEvent: () => {} }, {
-        fetchFn: authFailFetch as unknown as typeof fetch,
-        baseBackoffMs: 1,
-      }),
+      streamGame(
+        'lip_bad',
+        'g1',
+        { onEvent: () => {} },
+        {
+          fetchFn: authFailFetch as unknown as typeof fetch,
+          baseBackoffMs: 1,
+        },
+      ),
     ).rejects.toMatchObject({ status: 401 });
     expect(authFailFetch).toHaveBeenCalledTimes(1);
 
-    const notFoundFetch = vi.fn(async () => new Response('Missing', { status: 404 }));
+    const notFoundFetch = vi.fn(
+      async () => new Response('Missing', { status: 404 }),
+    );
     await expect(
-      streamGame('lip_tok', 'g404', { onEvent: () => {} }, {
-        fetchFn: notFoundFetch as unknown as typeof fetch,
-        baseBackoffMs: 1,
-      }),
+      streamGame(
+        'lip_tok',
+        'g404',
+        { onEvent: () => {} },
+        {
+          fetchFn: notFoundFetch as unknown as typeof fetch,
+          baseBackoffMs: 1,
+        },
+      ),
     ).rejects.toMatchObject({ status: 404 });
     expect(notFoundFetch).toHaveBeenCalledTimes(1);
 
@@ -496,8 +519,12 @@ describe('lichessClient', () => {
       endpoints.push(new URL(String(input)).pathname);
       return Response.json({ ok: true });
     });
-    await cancelChallenge('lip_tok', 'ch99', { fetchFn: okFetch as unknown as typeof fetch });
-    await claimBoardVictory('lip_tok', 'g99', { fetchFn: okFetch as unknown as typeof fetch });
+    await cancelChallenge('lip_tok', 'ch99', {
+      fetchFn: okFetch as unknown as typeof fetch,
+    });
+    await claimBoardVictory('lip_tok', 'g99', {
+      fetchFn: okFetch as unknown as typeof fetch,
+    });
     expect(endpoints).toEqual([
       '/api/challenge/ch99/cancel',
       '/api/board/game/g99/claim-victory',
@@ -521,7 +548,11 @@ describe('lichessClient', () => {
           });
         }
         return new Response(
-          JSON.stringify({ type: 'gameState', moves: 'e2e4', status: 'started' }) + '\n',
+          JSON.stringify({
+            type: 'gameState',
+            moves: 'e2e4',
+            status: 'started',
+          }) + '\n',
           { status: 200 },
         );
       });

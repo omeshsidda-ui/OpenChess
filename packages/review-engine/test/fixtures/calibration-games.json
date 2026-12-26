@@ -9,9 +9,7 @@
         "ply": 46,
         "san": "Qg3",
         "uci": "c3g3",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Famous Marshall queen sacrifice (23...Qg3!!)"
       }
     ]
@@ -26,9 +24,7 @@
         "ply": 21,
         "san": "Qxh7+",
         "uci": "h5h7",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Queen sacrifice starting forced king-hunt mate"
       }
     ]
@@ -47,9 +43,7 @@
         "ply": 94,
         "san": "Bh3",
         "uci": "f5h3",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Shirov's quiet endgame bishop sacrifice (47...Bh3!!)"
       }
     ]
@@ -404,43 +398,33 @@
       {
         "ply": 22,
         "san": "Nxe5",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Hangs knight to Rxe5 (+4.89)"
       },
       {
         "ply": 23,
         "san": "Qe4",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "e1e5",
         "note": "Misses Rxe5 after Black blundered, returning to -0.31 (equal, NOT a Blunder)"
       },
       {
         "ply": 26,
         "san": "Bh5",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Allows Qe7 (+5.66)"
       },
       {
         "ply": 27,
         "san": "Nd5",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "e4e7",
         "note": "Misses Qe7 winning tactic, returning to -0.06 (equal, NOT a Blunder)"
       },
       {
         "ply": 57,
         "san": "Rd8",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Walks into mate in 1 (29...Rd1#)"
       }
     ]
@@ -792,44 +776,33 @@
       {
         "ply": 36,
         "san": "Be5",
-        "expectedOneOf": [
-          "mistake",
-          "blunder"
-        ],
+        "expectedOneOf": ["mistake", "blunder"],
         "note": "Hangs material (+1.77)"
       },
       {
         "ply": 37,
         "san": "Rb1",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "d1d5",
         "note": "Misses Qd5 punishment, returning to -0.01 (Miss)"
       },
       {
         "ply": 44,
         "san": "Qg5",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Blunders into +3.97"
       },
       {
         "ply": 45,
         "san": "g3",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "f2f4",
         "note": "Misses winning f4 punishment"
       },
       {
         "ply": 53,
         "san": "f3",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Allows forced mate in 2"
       }
     ]
@@ -1225,26 +1198,20 @@
       {
         "ply": 28,
         "san": "h4",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Blunders +7.24"
       },
       {
         "ply": 29,
         "san": "Be3",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "e2e4",
         "note": "Misses winning tactical punishment, returning to -0.60"
       },
       {
         "ply": 57,
         "san": "Rxd6",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "b6b1",
         "note": "Misses winning Rb1, dropping to 0.00"
       }
@@ -1597,26 +1564,20 @@
       {
         "ply": 19,
         "san": "d4",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Blunders -2.89 tactic"
       },
       {
         "ply": 20,
         "san": "cxd4",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "e5e4",
         "note": "Misses Qe4 winning fork/pin, returning to -0.05 (Miss)"
       },
       {
         "ply": 34,
         "san": "Qc6",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "True blunder allowing +6.07 tactic"
       }
     ]
@@ -1822,11 +1783,7 @@
       {
         "ply": 15,
         "san": "Qc1",
-        "expectedOneOf": [
-          "good",
-          "inaccuracy",
-          "excellent"
-        ],
+        "expectedOneOf": ["good", "inaccuracy", "excellent"],
         "note": "Clean 1980-Elo rapid game control: zero Blunders/Brilliants"
       }
     ]
@@ -1845,18 +1802,14 @@
         "ply": 47,
         "san": "Rxd4",
         "uci": "d1d4",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Kasparov's Immortal rook sacrifice (24.Rxd4!!)"
       },
       {
         "ply": 49,
         "san": "Re7+",
         "uci": "e1e7",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Second rook sacrifice launching decisive king hunt (25.Re7+!)"
       }
     ]
@@ -1871,9 +1824,7 @@
         "ply": 50,
         "san": "Re6",
         "uci": "e7e6",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Petrosian's textbook positional exchange sacrifice (25...Re6!)"
       }
     ]
@@ -1888,18 +1839,14 @@
         "ply": 29,
         "san": "Bxh7+",
         "uci": "d3h7",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "First bishop sacrifice of Lasker's double-bishop motif (15.Bxh7+!)"
       },
       {
         "ply": 33,
         "san": "Bxg7",
         "uci": "e5g7",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Second bishop sacrifice destroying kingside shelter (17.Bxg7!)"
       }
     ]
@@ -1914,9 +1861,7 @@
         "ply": 42,
         "san": "Nf4",
         "uci": "h5f4",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Tal's deep positional/tactical knight sacrifice (21...Nf4!)"
       }
     ]
@@ -1931,9 +1876,7 @@
         "ply": 34,
         "san": "Be6",
         "uci": "g4e6",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Game of the Century queen sacrifice leaving queen en prise on b6 (17...Be6!!)"
       }
     ]
@@ -1948,9 +1891,7 @@
         "ply": 52,
         "san": "Re3",
         "uci": "e8e3",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Alekhine's quiet clearance rook sacrifice initiating a 16-move winning combination (26...Re3!!)"
       }
     ]
@@ -1965,18 +1906,14 @@
         "ply": 35,
         "san": "Bd6",
         "uci": "f4d6",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Immortal Game bishop move offering both rooks (18.Bd6!!)"
       },
       {
         "ply": 43,
         "san": "Qf6+",
         "uci": "f3f6",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Immortal Game mating queen sacrifice (22.Qf6+!!)"
       }
     ]
@@ -1995,18 +1932,14 @@
         "ply": 32,
         "san": "Nde5",
         "uci": "d7e5",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Anand's Immortal knight sacrifice clearing lines toward the white king (16...Nde5!!)"
       },
       {
         "ply": 46,
         "san": "Be3",
         "uci": "d4e3",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Decisive bishop sacrifice cutting off defense of h3 (23...Be3!)"
       }
     ]

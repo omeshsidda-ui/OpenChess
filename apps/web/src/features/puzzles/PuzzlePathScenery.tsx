@@ -27,10 +27,7 @@ export {
   type GroundPalette,
   type PathCoord,
 } from './scenery/PondTreeAndClouds';
-export {
-  TILE_ACCENTS,
-  type TileAccentPalette,
-} from './scenery/TilesAndBadges';
+export { TILE_ACCENTS, type TileAccentPalette } from './scenery/TilesAndBadges';
 
 export const IsometricGroundSvg = memo(BaseIsometricGroundSvg);
 export const PuzzlePathCloudsSvg = memo(BasePuzzlePathCloudsSvg);

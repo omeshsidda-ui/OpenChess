@@ -20,12 +20,17 @@ class OpenChessDatabase extends Dexie {
       reviews: 'id, gameId, createdAt',
     });
     this.version(2).stores({ feeds: 'source' });
-    this.version(3).stores({ skillCredits: '[game+decision+skill], game, skill' });
+    this.version(3).stores({
+      skillCredits: '[game+decision+skill], game, skill',
+    });
   }
 }
 export const db = new OpenChessDatabase();
 
-export type Provider = Exclude<ImportedGame['source'], 'paste' | 'bot' | 'pass-and-play'>;
+export type Provider = Exclude<
+  ImportedGame['source'],
+  'paste' | 'bot' | 'pass-and-play'
+>;
 export interface Feed {
   source: Provider;
   username: string;

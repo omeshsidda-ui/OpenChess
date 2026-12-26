@@ -22,7 +22,10 @@ export function prefersReducedMotion(): boolean {
  */
 export function triggerHaptic(kind: HapticKind): void {
   if (prefersReducedMotion()) return;
-  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+  if (
+    typeof navigator === 'undefined' ||
+    typeof navigator.vibrate !== 'function'
+  ) {
     return;
   }
   try {

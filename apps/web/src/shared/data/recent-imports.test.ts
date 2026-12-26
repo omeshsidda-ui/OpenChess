@@ -128,7 +128,10 @@ describe('recent home imports (Lichess)', () => {
         status: 'mate',
         lastMoveAt: Date.UTC(2026, 11, 10, 9, 0),
         clock: { initial: 180, increment: 2 },
-        analysis: [{ eval: 25, best: 'e2e4' }, { mate: -2, variation: 'Nc6' }],
+        analysis: [
+          { eval: 25, best: 'e2e4' },
+          { mate: -2, variation: 'Nc6' },
+        ],
         pgn: makePgn({
           site: 'https://lichess.org/g1',
           result: '1-0',
@@ -206,7 +209,9 @@ describe('recent home imports (Lichess)', () => {
     const requestUrl = new URL(String(providerFetchMock.mock.calls[0][0]));
     expect(requestUrl.searchParams.get('ongoing')).toBe('false');
     expect(requestUrl.searchParams.get('evals')).toBe('true');
-    expect(Number(requestUrl.searchParams.get('max'))).toBeGreaterThanOrEqual(5);
+    expect(Number(requestUrl.searchParams.get('max'))).toBeGreaterThanOrEqual(
+      5,
+    );
 
     expect(games.map((g) => g.id)).toEqual([
       'lichess:https://lichess.org/g1',

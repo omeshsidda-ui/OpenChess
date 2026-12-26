@@ -58,7 +58,10 @@ export interface StormFlash {
 }
 
 export interface UsePuzzlesOptions {
-  sounds?: Pick<ReturnType<typeof useBoardSounds>, 'play' | 'playMove' | 'stop'>;
+  sounds?: Pick<
+    ReturnType<typeof useBoardSounds>,
+    'play' | 'playMove' | 'stop'
+  >;
   loadPack?: () => Promise<readonly PuzzleEntry[]>;
   setupDelayMs?: number;
   replyDelayMs?: number;
@@ -397,7 +400,8 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
         })
         .catch((err) => {
           packPromise = null;
-          error = err instanceof Error ? err.message : 'Could not load puzzles.';
+          error =
+            err instanceof Error ? err.message : 'Could not load puzzles.';
           status = 'idle';
           if (mounted && !disposed) emit();
           throw err;
@@ -462,7 +466,12 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
 
     try {
       const loaded = await ensurePack();
-      if (disposed || !mounted || activeLaunch !== launchId || view !== 'solve') {
+      if (
+        disposed ||
+        !mounted ||
+        activeLaunch !== launchId ||
+        view !== 'solve'
+      ) {
         return;
       }
       const entry = pickPuzzleForMode(

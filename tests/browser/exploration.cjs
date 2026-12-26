@@ -1,7 +1,11 @@
 const assert = require('node:assert/strict');
 const { attachPageErrorGuard } = require('./page-errors.cjs');
 
-module.exports = async function checkExploration(page, checkBoard, browserBack = Boolean(checkBoard)) {
+module.exports = async function checkExploration(
+  page,
+  checkBoard,
+  browserBack = Boolean(checkBoard),
+) {
   const button = (name) => page.getByRole('button', { name, exact: true });
   const resume = () =>
     page.evaluate(() => localStorage.getItem('review-position'));

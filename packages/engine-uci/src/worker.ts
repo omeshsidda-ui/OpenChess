@@ -393,7 +393,10 @@ self.onmessage = async (
             const effectiveSkill =
               typeof skillLevel === 'number' && Number.isFinite(skillLevel)
                 ? Math.max(0, Math.min(20, skillLevel))
-                : Math.max(0, Math.min(20, Math.round(((elo ?? 1500) - 800) / 70)));
+                : Math.max(
+                    0,
+                    Math.min(20, Math.round(((elo ?? 1500) - 800) / 70)),
+                  );
             return effectiveSkill <= 2
               ? Math.min(requested, 1)
               : effectiveSkill <= 6

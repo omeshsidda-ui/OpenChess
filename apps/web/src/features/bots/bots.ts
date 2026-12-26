@@ -366,7 +366,11 @@ export async function selectBotMove({
   throwIfAborted(signal);
 
   const resolvedBook =
-    book !== undefined ? book : ply < bot.bookMaxPly ? await loadOpeningIndex() : null;
+    book !== undefined
+      ? book
+      : ply < bot.bookMaxPly
+        ? await loadOpeningIndex()
+        : null;
   throwIfAborted(signal);
 
   const bookMove = pickBotBookMove(fen, ply, bot, resolvedBook, rng);
@@ -421,11 +425,6 @@ export function parseUciMove(uci: string): {
   return {
     from: uci.slice(0, 2) as Square,
     to: uci.slice(2, 4) as Square,
-    promotion: (uci.slice(4) || undefined) as
-      | 'q'
-      | 'r'
-      | 'b'
-      | 'n'
-      | undefined,
+    promotion: (uci.slice(4) || undefined) as 'q' | 'r' | 'b' | 'n' | undefined,
   };
 }

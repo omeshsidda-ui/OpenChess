@@ -145,6 +145,8 @@ describe('createRecentGamesManager', () => {
       now: () => clock,
     });
     await emptyManager.update(staleFeed, true);
-    expect(emptyManager.getMessages().lichess).toMatch(/No recent games found/i);
+    expect(emptyManager.getMessages().lichess).toMatch(
+      /No recent games found/i,
+    );
   });
 });

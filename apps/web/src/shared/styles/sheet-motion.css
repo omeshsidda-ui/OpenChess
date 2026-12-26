@@ -65,66 +65,78 @@ dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open] {
   animation: oc-sheet-slide-in var(--dur-sheet) var(--ease-ios-sheet) both;
 }
 
-dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open][data-closing='true'] {
+dialog:is(
+    .mobile-sheet,
+    .oc-settings-sheet,
+    .mobile-online-time-sheet
+  )[open][data-closing='true'] {
   animation: oc-sheet-slide-out var(--dur-sheet-exit) var(--ease-ios-press) both;
   pointer-events: none;
 }
 
-dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open]::backdrop {
+dialog:is(
+    .mobile-sheet,
+    .oc-settings-sheet,
+    .mobile-online-time-sheet
+  )[open]::backdrop {
   animation: oc-backdrop-fade-in 240ms ease-out both;
 }
 
-dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open][data-closing='true']::backdrop {
+dialog:is(
+    .mobile-sheet,
+    .oc-settings-sheet,
+    .mobile-online-time-sheet
+  )[open][data-closing='true']::backdrop {
   animation: oc-backdrop-fade-out var(--dur-sheet-exit) ease-in both;
 }
 
 /* Centered dialogs */
 dialog:is(
-  .oc-confirm-dialog,
-  .pass-dialog,
-  .mobile-play-modal,
-  .play-online-outcome-modal,
-  .desktop-settings,
-  .desktop-history-menu,
-  .promotion-overlay
-)[open] {
+    .oc-confirm-dialog,
+    .pass-dialog,
+    .mobile-play-modal,
+    .play-online-outcome-modal,
+    .desktop-settings,
+    .desktop-history-menu,
+    .promotion-overlay
+  )[open] {
   animation: oc-modal-pop-in 200ms var(--ease-ios-spring) both;
 }
 
 dialog:is(
-  .oc-confirm-dialog,
-  .pass-dialog,
-  .mobile-play-modal,
-  .play-online-outcome-modal,
-  .desktop-settings,
-  .desktop-history-menu,
-  .promotion-overlay
-)[open][data-closing='true'] {
+    .oc-confirm-dialog,
+    .pass-dialog,
+    .mobile-play-modal,
+    .play-online-outcome-modal,
+    .desktop-settings,
+    .desktop-history-menu,
+    .promotion-overlay
+  )[open][data-closing='true'] {
   animation: oc-modal-pop-out 160ms var(--ease-ios-press) both;
   pointer-events: none;
 }
 
 dialog:is(
-  .oc-confirm-dialog,
-  .pass-dialog,
-  .mobile-play-modal,
-  .play-online-outcome-modal,
-  .desktop-settings,
-  .desktop-history-menu,
-  .promotion-overlay
-)[open]::backdrop {
+    .oc-confirm-dialog,
+    .pass-dialog,
+    .mobile-play-modal,
+    .play-online-outcome-modal,
+    .desktop-settings,
+    .desktop-history-menu,
+    .promotion-overlay
+  )[open]::backdrop {
   animation: oc-backdrop-fade-in 180ms ease-out both;
 }
 
 dialog:is(
-  .oc-confirm-dialog,
-  .pass-dialog,
-  .mobile-play-modal,
-  .play-online-outcome-modal,
-  .desktop-settings,
-  .desktop-history-menu,
-  .promotion-overlay
-)[open][data-closing='true']::backdrop {
+    .oc-confirm-dialog,
+    .pass-dialog,
+    .mobile-play-modal,
+    .play-online-outcome-modal,
+    .desktop-settings,
+    .desktop-history-menu,
+    .promotion-overlay
+  )[open][data-closing='true']::backdrop {
   animation: oc-backdrop-fade-out 160ms ease-in both;
 }
 
@@ -151,7 +163,8 @@ dialog.import-dialog[open][data-closing='true']::backdrop {
     animation: oc-sheet-slide-in var(--dur-sheet) var(--ease-ios-sheet) both;
   }
   dialog.import-dialog[open][data-closing='true'] {
-    animation: oc-sheet-slide-out var(--dur-sheet-exit) var(--ease-ios-press) both;
+    animation: oc-sheet-slide-out var(--dur-sheet-exit) var(--ease-ios-press)
+      both;
   }
 }
 

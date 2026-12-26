@@ -174,7 +174,10 @@ export function CoachReviewSettingsSection({
   }
 
   return (
-    <section className="oc-settings-section" aria-label="Coach and Review settings">
+    <section
+      className="oc-settings-section"
+      aria-label="Coach and Review settings"
+    >
       <h3 className="oc-settings-heading">Coach &amp; Review</h3>
       {content}
     </section>

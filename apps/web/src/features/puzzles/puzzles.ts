@@ -1,21 +1,10 @@
 import { Chess, type Square } from 'chess.js';
 
 export type PuzzleThemeFilter =
-  | 'all'
-  | 'mate'
-  | 'fork'
-  | 'pin'
-  | 'skewer'
-  | 'discoveredAttack'
-  | 'endgame';
+  'all' | 'mate' | 'fork' | 'pin' | 'skewer' | 'discoveredAttack' | 'endgame';
 
 export type PuzzleMode =
-  | 'path'
-  | 'rated'
-  | 'daily'
-  | 'theme'
-  | 'streak'
-  | 'storm';
+  'path' | 'rated' | 'daily' | 'theme' | 'streak' | 'storm';
 
 export interface PuzzleEntry {
   id: string;
@@ -207,13 +196,41 @@ export const PUZZLE_THEME_FILTERS: readonly {
   label: string;
   description: string;
 }[] = [
-  { id: 'all', label: 'All', description: 'Every tactical motif mixed together' },
-  { id: 'mate', label: 'Mate', description: 'Mate in 1, Mate in 2, and forced checkmates' },
-  { id: 'fork', label: 'Forks', description: 'Double attacks on two targets at once' },
-  { id: 'pin', label: 'Pins', description: 'Freeze defenders against a higher-value piece' },
-  { id: 'skewer', label: 'Skewers', description: 'Force a valuable piece aside to win behind it' },
-  { id: 'discoveredAttack', label: 'Discovered Attack', description: 'Unleash hidden lines with a tempo move' },
-  { id: 'endgame', label: 'Endgames', description: 'Convert king, pawn, and rook endings' },
+  {
+    id: 'all',
+    label: 'All',
+    description: 'Every tactical motif mixed together',
+  },
+  {
+    id: 'mate',
+    label: 'Mate',
+    description: 'Mate in 1, Mate in 2, and forced checkmates',
+  },
+  {
+    id: 'fork',
+    label: 'Forks',
+    description: 'Double attacks on two targets at once',
+  },
+  {
+    id: 'pin',
+    label: 'Pins',
+    description: 'Freeze defenders against a higher-value piece',
+  },
+  {
+    id: 'skewer',
+    label: 'Skewers',
+    description: 'Force a valuable piece aside to win behind it',
+  },
+  {
+    id: 'discoveredAttack',
+    label: 'Discovered Attack',
+    description: 'Unleash hidden lines with a tempo move',
+  },
+  {
+    id: 'endgame',
+    label: 'Endgames',
+    description: 'Convert king, pawn, and rook endings',
+  },
 ];
 
 export const STORM_DURATION_SECONDS = 180;
@@ -333,7 +350,11 @@ export function getPuzzlePathProgress(points: number): PuzzlePathProgress {
 
 export function calculatePuzzlePoints(
   puzzleRating: number,
-  options: { usedHint?: boolean; hadMistake?: boolean; tierIndex?: number } = {},
+  options: {
+    usedHint?: boolean;
+    hadMistake?: boolean;
+    tierIndex?: number;
+  } = {},
 ): number {
   const base = Math.round(18 + Math.max(0, puzzleRating - 600) / 30);
   const tierBonus = 1 + (options.tierIndex ?? 0) * 0.08;
@@ -372,7 +393,10 @@ export function puzzleDisplayThemes(puzzle: PuzzleEntry): string[] {
   const present = ordered.filter((t) => puzzle.themes.includes(t));
   const filtered = present.filter(
     (t) =>
-      !(t === 'mate' && (present.includes('mateIn1') || present.includes('mateIn2'))),
+      !(
+        t === 'mate' &&
+        (present.includes('mateIn1') || present.includes('mateIn2'))
+      ),
   );
   return filtered.slice(0, 2).map(formatPuzzleTheme);
 }
@@ -401,12 +425,7 @@ export function parsePuzzleUci(uci: string): {
   return {
     from: uci.slice(0, 2) as Square,
     to: uci.slice(2, 4) as Square,
-    promotion: (uci.slice(4) || undefined) as
-      | 'q'
-      | 'r'
-      | 'b'
-      | 'n'
-      | undefined,
+    promotion: (uci.slice(4) || undefined) as 'q' | 'r' | 'b' | 'n' | undefined,
   };
 }
 
@@ -552,10 +571,7 @@ function sanitizeHistory(raw: unknown): PuzzleAttemptRecord[] {
         themes: Array.isArray(rec.themes)
           ? rec.themes.filter((t): t is string => typeof t === 'string')
           : [],
-        mode:
-          typeof rec.mode === 'string'
-            ? (rec.mode as PuzzleMode)
-            : 'rated',
+        mode: typeof rec.mode === 'string' ? (rec.mode as PuzzleMode) : 'rated',
         outcome: rec.outcome,
         usedHint: Boolean(rec.usedHint),
         pointsEarned:
@@ -618,7 +634,9 @@ export function readPuzzleStats(): PuzzleStats {
           ? Math.floor(parsed.bestStormScore)
           : 0,
       lastSolvedDate:
-        typeof parsed.lastSolvedDate === 'string' ? parsed.lastSolvedDate : null,
+        typeof parsed.lastSolvedDate === 'string'
+          ? parsed.lastSolvedDate
+          : null,
       dailyPuzzleSolvedDate:
         typeof parsed.dailyPuzzleSolvedDate === 'string'
           ? parsed.dailyPuzzleSolvedDate
@@ -816,8 +834,7 @@ export function pickNextPuzzle(
   const withoutExcluded =
     pool.length > 1
       ? pool.filter(
-          (p) =>
-            p.id !== options.excludeId && !options.excludeIds?.has(p.id),
+          (p) => p.id !== options.excludeId && !options.excludeIds?.has(p.id),
         )
       : pool;
   const basePool = withoutExcluded.length ? withoutExcluded : pool;

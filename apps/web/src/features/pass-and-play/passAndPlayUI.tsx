@@ -2,7 +2,14 @@ import type { ImportedGame } from '@/shared/data';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { Chess, type Color } from 'chess.js';
-import { ArrowUpDown, Flag, Handshake, Lightbulb, Undo2, X } from 'lucide-react';
+import {
+  ArrowUpDown,
+  Flag,
+  Handshake,
+  Lightbulb,
+  Undo2,
+  X,
+} from 'lucide-react';
 import { Piece } from '@/shared/board/Piece';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
@@ -38,7 +45,9 @@ export function PassDialog({
       }}
     >
       <h2>{title}</h2>
-      {typeof children === 'function' ? children(() => requestClose()) : children}
+      {typeof children === 'function'
+        ? children(() => requestClose())
+        : children}
     </dialog>
   );
 }
@@ -129,8 +138,8 @@ export function PassBoard({
   const displayedFen = historicalFen ?? game.fen;
   const board = usePlayBoardInteraction(displayedFen, locked, game.playMove);
   const move = readOnly
-    ? historicalMoveUci ?? null
-    : game.moves.at(-1)?.uci ?? null;
+    ? (historicalMoveUci ?? null)
+    : (game.moves.at(-1)?.uci ?? null);
   const parentFen = readOnly
     ? historicalParentFen
     : game.moves.length > 1
@@ -350,12 +359,17 @@ export function PassOutcome({
                 try {
                   const rows = new Chess(game.fen).board();
                   const ordered = game.flipped
-                    ? rows.slice().reverse().map((row) => row.slice().reverse())
+                    ? rows
+                        .slice()
+                        .reverse()
+                        .map((row) => row.slice().reverse())
                     : rows;
                   return ordered.flat().map((piece, index) => (
                     <span
                       key={index}
-                      data-dark={(Math.floor(index / 8) + (index % 8)) % 2 === 1}
+                      data-dark={
+                        (Math.floor(index / 8) + (index % 8)) % 2 === 1
+                      }
                     >
                       {piece && <Piece color={piece.color} type={piece.type} />}
                     </span>
@@ -382,7 +396,11 @@ export function PassOutcome({
               Review Game
             </button>
             {entry && (
-              <button type="button" className="pass-secondary" onClick={() => onFinishedHistory(entry)}>
+              <button
+                type="button"
+                className="pass-secondary"
+                onClick={() => onFinishedHistory(entry)}
+              >
                 View in Games
               </button>
             )}
@@ -444,7 +462,9 @@ export function PassMoves({
             i % 2 === 0 && (
               <div className="move-pair" key={i}>
                 <span className="move-number">{startNumber + i / 2}.</span>
-                <span className={white && i === lastIndex ? 'is-last' : undefined}>
+                <span
+                  className={white && i === lastIndex ? 'is-last' : undefined}
+                >
                   {white?.san ?? '…'}
                 </span>
                 <span

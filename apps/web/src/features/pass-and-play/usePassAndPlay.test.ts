@@ -208,7 +208,9 @@ describe('Pass & Play', () => {
 
   it('disposes the hint engine worker immediately after hint completion and on leave/pause', async () => {
     const dispose = vi.fn();
-    const evaluate = vi.fn().mockResolvedValue({ cp: 20, mate: null, pv: ['e2e4'], depth: 12 });
+    const evaluate = vi
+      .fn()
+      .mockResolvedValue({ cp: 20, mate: null, pv: ['e2e4'], depth: 12 });
     const createEngine = vi.fn(() => ({ evaluate, dispose }));
     const game = createPassAndPlayController({ createEngine });
     const unmount = game.mount();

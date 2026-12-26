@@ -1,6 +1,7 @@
 button.oc-spotlight,
 .oc-spotlight {
-  background: var(--mg-spotlight-bg, #163827) url('../assets/review-scene.svg') 63% center / cover no-repeat;
+  background: var(--mg-spotlight-bg, #163827) url('../assets/review-scene.svg')
+    63% center / cover no-repeat;
   width: 100%;
   min-height: 130px;
   aspect-ratio: 2.17;
@@ -25,7 +26,11 @@ button.oc-spotlight,
   z-index: -1;
   content: '';
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--mg-spotlight-scrim, #071b14a3), transparent 67%);
+  background: linear-gradient(
+    90deg,
+    var(--mg-spotlight-scrim, #071b14a3),
+    transparent 67%
+  );
 }
 .oc-spotlight strong {
   font-size: 23px;
@@ -1024,7 +1029,9 @@ button.play-mode {
   border-radius: 10px;
   color: var(--ink);
   background: var(--raised);
-  box-shadow: inset 0 1px var(--line), 0 2px #0002;
+  box-shadow:
+    inset 0 1px var(--line),
+    0 2px #0002;
 }
 .play-mode-copy {
   display: grid;
@@ -1054,7 +1061,9 @@ button.play-mode {
 .play-mode.is-primary {
   color: var(--on-action);
   background: linear-gradient(var(--action), var(--action-edge));
-  box-shadow: inset 0 1px #fff4, 0 3px var(--action-edge);
+  box-shadow:
+    inset 0 1px #fff4,
+    0 3px var(--action-edge);
   margin-bottom: 2px;
 }
 .play-mode.is-primary small {
@@ -1066,7 +1075,13 @@ button.play-mode {
   }
 }
 
-.oc-openings-mobile :is(.oc-openings-toolbar button, .oc-openings-move-row, .oc-openings-search, .oc-openings-families button) {
+.oc-openings-mobile
+  :is(
+    .oc-openings-toolbar button,
+    .oc-openings-move-row,
+    .oc-openings-search,
+    .oc-openings-families button
+  ) {
   min-height: var(--touch-target);
 }
 .oc-openings-mobile .oc-openings-families button {

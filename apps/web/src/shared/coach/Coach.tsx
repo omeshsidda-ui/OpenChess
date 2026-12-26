@@ -99,11 +99,7 @@ export function CoachProvider({
     () => ({ prefs, change, voice, paused, game }),
     [prefs, change, voice, paused, game],
   );
-  return (
-    <Context.Provider value={value}>
-      {children}
-    </Context.Provider>
-  );
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
 export function useLesson(

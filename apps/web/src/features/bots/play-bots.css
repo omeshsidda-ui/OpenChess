@@ -1341,17 +1341,21 @@
   gap: 4px;
 }
 
-:root[data-theme='dark'] .guided.mobile-play-live.mobile-bot-screen .guided-controls.bot-live-bar {
+:root[data-theme='dark']
+  .guided.mobile-play-live.mobile-bot-screen
+  .guided-controls.bot-live-bar {
   background: #302d2a;
   border-top-color: rgba(255, 255, 255, 0.07);
 }
 
-.guided.mobile-play-live.mobile-bot-screen .guided-controls.bot-live-bar[data-mode='live'] {
+.guided.mobile-play-live.mobile-bot-screen
+  .guided-controls.bot-live-bar[data-mode='live'] {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.guided.mobile-play-live.mobile-bot-screen .guided-controls.bot-live-bar[data-mode='gameover'] {
+.guided.mobile-play-live.mobile-bot-screen
+  .guided-controls.bot-live-bar[data-mode='gameover'] {
   display: grid;
   grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr;
 }
@@ -1365,7 +1369,10 @@
   color: #4b4843;
 }
 
-:root[data-theme='dark'] .mobile-bot-screen .guided-controls button.guided-tool {
+:root[data-theme='dark']
+  .mobile-bot-screen
+  .guided-controls
+  button.guided-tool {
   color: #b9b7b2;
 }
 
@@ -1376,7 +1383,12 @@
 
 @media (orientation: landscape) and (max-height: 480px) and (min-width: 540px) {
   .guided.mobile-play-live.mobile-bot-screen {
-    --side: min(var(--room), calc(100vw - 295px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    --side: min(
+      var(--room),
+      calc(
+        100vw - 295px - env(safe-area-inset-left) - env(safe-area-inset-right)
+      )
+    );
     grid-template-columns: var(--side) minmax(0, 1fr);
     grid-template-rows: 46px minmax(92px, 1fr) minmax(74px, 1fr) 58px;
     padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
@@ -1386,7 +1398,8 @@
     grid-row: 1 / -1;
     grid-column: 1;
   }
-  .mobile-bot-screen > :is(.guided-header, .bot-live-stage, .bot-live-lower, .guided-controls) {
+  .mobile-bot-screen
+    > :is(.guided-header, .bot-live-stage, .bot-live-lower, .guided-controls) {
     grid-column: 2;
   }
   .mobile-bot-screen .bot-live-stage {

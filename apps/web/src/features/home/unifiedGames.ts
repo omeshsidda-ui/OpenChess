@@ -187,7 +187,7 @@ function buildItem(
         : undefined;
   const selfAccuracy =
     selfColor && game.accuracy?.[selfColor] != null
-      ? game.accuracy[selfColor] ?? undefined
+      ? (game.accuracy[selfColor] ?? undefined)
       : undefined;
   const { label: outcomeLabel, tone: outcomeTone } = formatOutcome(
     game.result,

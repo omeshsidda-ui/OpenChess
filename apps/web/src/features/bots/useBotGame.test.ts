@@ -3,7 +3,10 @@ import { mainline, parseGame } from '@openchess/core';
 import type { EvaluateOptions, PositionEval } from '@openchess/engine-uci';
 import { createBotGameController } from './useBotGame';
 import type { ImportedGame } from '@/shared/data';
-import { resetOnlineGameLockForTests, setOnlineGameLock } from '@/features/play-online/lichess';
+import {
+  resetOnlineGameLockForTests,
+  setOnlineGameLock,
+} from '@/features/play-online/lichess';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;
@@ -15,7 +18,9 @@ function createDeferred<T>() {
   return { promise, resolve, reject };
 }
 
-function makeFakeEngine(handler?: (fen: string, options?: EvaluateOptions) => Promise<PositionEval>) {
+function makeFakeEngine(
+  handler?: (fen: string, options?: EvaluateOptions) => Promise<PositionEval>,
+) {
   const dispose = vi.fn();
   const evaluate = vi.fn(
     handler ??
@@ -131,7 +136,11 @@ describe('createBotGameController', () => {
     });
 
     // 1. Cancel pending search during takeback
-    controller.startGame({ sideChoice: 'white', mode: 'friendly', timeControlId: 'untimed' });
+    controller.startGame({
+      sideChoice: 'white',
+      mode: 'friendly',
+      timeControlId: 'untimed',
+    });
     expect(controller.playPlayerMove('e2e4')).toBe(true);
     expect(activeSignal?.aborted).toBe(false);
     expect(controller.takeback()).toBe(true);
@@ -167,7 +176,11 @@ describe('createBotGameController', () => {
     expect(controller2.getState().moves).toHaveLength(0);
 
     // 3. Cancel pending bot move on resign & rematch
-    controller.startGame({ sideChoice: 'white', mode: 'friendly', timeControlId: 'untimed' });
+    controller.startGame({
+      sideChoice: 'white',
+      mode: 'friendly',
+      timeControlId: 'untimed',
+    });
     controller.playPlayerMove('e2e4');
     expect(activeSignal?.aborted).toBe(false);
     controller.resign();

@@ -9,9 +9,7 @@
         "ply": 31,
         "san": "Qb8+",
         "uci": "b3b8",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Opera Game queen sacrifice (16.Qb8+!!)"
       }
     ]
@@ -250,27 +248,20 @@
       {
         "ply": 24,
         "san": "e4",
-        "expectedOneOf": [
-          "mistake",
-          "blunder"
-        ],
+        "expectedOneOf": ["mistake", "blunder"],
         "note": "Hangs +1.67"
       },
       {
         "ply": 26,
         "san": "Qxc3",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "f6e5",
         "note": "Misses winning Qe5, returning to +0.21"
       },
       {
         "ply": 33,
         "san": "Na3",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Loses material (-6.04)"
       }
     ]
@@ -637,26 +628,20 @@
       {
         "ply": 14,
         "san": "g6",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Allows +3.39 winning e5 tactic"
       },
       {
         "ply": 15,
         "san": "Be3",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "e4e5",
         "note": "Misses e5 (+3.39 -> +0.50), remaining slightly better"
       },
       {
         "ply": 32,
         "san": "Nxe4",
-        "expectedOneOf": [
-          "miss"
-        ],
+        "expectedOneOf": ["miss"],
         "bestUci": "d8e8",
         "note": "Misses winning tactic after 16.Na4, returning to -0.34"
       }
@@ -946,18 +931,13 @@
       {
         "ply": 21,
         "san": "O-O",
-        "expectedOneOf": [
-          "blunder"
-        ],
+        "expectedOneOf": ["blunder"],
         "note": "Blunders -6.52"
       },
       {
         "ply": 22,
         "san": "Qe7",
-        "expectedOneOf": [
-          "miss",
-          "mistake"
-        ],
+        "expectedOneOf": ["miss", "mistake"],
         "bestUci": "c6d4",
         "note": "Misses crushing Nd4 attack while still clearly better (-2.16)"
       }
@@ -977,9 +957,7 @@
         "ply": 43,
         "san": "Rxf7",
         "uci": "f1f7",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Wei Yi's modern immortal rook sacrifice launching a forced king hunt (22.Rxf7!!)"
       }
     ]
@@ -994,9 +972,7 @@
         "ply": 23,
         "san": "Bxh7+",
         "uci": "e4h7",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Classic Colle System Greek Gift bishop sacrifice (12.Bxh7+!)"
       }
     ]
@@ -1011,9 +987,7 @@
         "ply": 23,
         "san": "Qxf6",
         "uci": "h4f6",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Nezhmetdinov's visionary positional queen sacrifice for two minor pieces (12.Qxf6!!)"
       }
     ]
@@ -1028,18 +1002,14 @@
         "ply": 44,
         "san": "Rxc3",
         "uci": "c8c3",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Rubinstein's Immortal rook deflection sacrifice (22...Rxc3!!)"
       },
       {
         "ply": 46,
         "san": "Rd2",
         "uci": "d8d2",
-        "expectedOneOf": [
-          "brilliant"
-        ],
+        "expectedOneOf": ["brilliant"],
         "note": "Second rook sacrifice leaving the queen en prise on h4 (23...Rd2!!)"
       }
     ]

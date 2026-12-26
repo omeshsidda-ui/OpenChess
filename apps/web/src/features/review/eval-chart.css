@@ -66,13 +66,33 @@
   overflow: clip;
   box-shadow: 0 0 0 1px #0002;
 }
-.ms-chart .brilliant { --grade: var(--grade-brilliant); }
-.ms-chart .great { --grade: var(--grade-great); }
-.ms-chart .best { --grade: var(--grade-best); }
-.ms-chart .excellent { --grade: var(--grade-excellent); }
-.ms-chart .good { --grade: var(--grade-good); }
-.ms-chart .book { --grade: var(--grade-book); }
-.ms-chart .inaccuracy { --grade: var(--grade-inaccuracy); }
-.ms-chart .mistake { --grade: var(--grade-mistake); }
-.ms-chart .miss { --grade: var(--grade-miss); }
-.ms-chart .blunder { --grade: var(--grade-blunder); }
+.ms-chart .brilliant {
+  --grade: var(--grade-brilliant);
+}
+.ms-chart .great {
+  --grade: var(--grade-great);
+}
+.ms-chart .best {
+  --grade: var(--grade-best);
+}
+.ms-chart .excellent {
+  --grade: var(--grade-excellent);
+}
+.ms-chart .good {
+  --grade: var(--grade-good);
+}
+.ms-chart .book {
+  --grade: var(--grade-book);
+}
+.ms-chart .inaccuracy {
+  --grade: var(--grade-inaccuracy);
+}
+.ms-chart .mistake {
+  --grade: var(--grade-mistake);
+}
+.ms-chart .miss {
+  --grade: var(--grade-miss);
+}
+.ms-chart .blunder {
+  --grade: var(--grade-blunder);
+}

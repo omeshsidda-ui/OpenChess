@@ -25,19 +25,57 @@ export interface FriendTimePreset {
 }
 
 export const FRIEND_TIME_PRESETS: readonly FriendTimePreset[] = [
-  { id: '3+0', label: '3+0 Blitz', speed: 'blitz', limitSeconds: 180, incrementSeconds: 0 },
-  { id: '3+2', label: '3+2 Blitz', speed: 'blitz', limitSeconds: 180, incrementSeconds: 2 },
-  { id: '5+0', label: '5+0 Blitz', speed: 'blitz', limitSeconds: 300, incrementSeconds: 0 },
-  { id: '5+3', label: '5+3 Blitz', speed: 'blitz', limitSeconds: 300, incrementSeconds: 3 },
-  { id: '10+0', label: '10+0 Rapid', speed: 'rapid', limitSeconds: 600, incrementSeconds: 0 },
-  { id: '15+10', label: '15+10 Rapid', speed: 'rapid', limitSeconds: 900, incrementSeconds: 10 },
+  {
+    id: '3+0',
+    label: '3+0 Blitz',
+    speed: 'blitz',
+    limitSeconds: 180,
+    incrementSeconds: 0,
+  },
+  {
+    id: '3+2',
+    label: '3+2 Blitz',
+    speed: 'blitz',
+    limitSeconds: 180,
+    incrementSeconds: 2,
+  },
+  {
+    id: '5+0',
+    label: '5+0 Blitz',
+    speed: 'blitz',
+    limitSeconds: 300,
+    incrementSeconds: 0,
+  },
+  {
+    id: '5+3',
+    label: '5+3 Blitz',
+    speed: 'blitz',
+    limitSeconds: 300,
+    incrementSeconds: 3,
+  },
+  {
+    id: '10+0',
+    label: '10+0 Rapid',
+    speed: 'rapid',
+    limitSeconds: 600,
+    incrementSeconds: 0,
+  },
+  {
+    id: '15+10',
+    label: '15+10 Rapid',
+    speed: 'rapid',
+    limitSeconds: 900,
+    incrementSeconds: 10,
+  },
 ];
 
 export const FEATURED_SEEK_IDS = ['10+0', '15+10', '30+0'] as const;
 export const FEATURED_POOLS = LICHESS_SEEK_POOLS.filter((pool) =>
   (FEATURED_SEEK_IDS as readonly string[]).includes(pool.id),
 );
-export const RAPID_POOLS = LICHESS_SEEK_POOLS.filter((p) => p.speed === 'rapid');
+export const RAPID_POOLS = LICHESS_SEEK_POOLS.filter(
+  (p) => p.speed === 'rapid',
+);
 export const CLASSICAL_POOLS = LICHESS_SEEK_POOLS.filter(
   (p) => p.speed === 'classical',
 );
@@ -137,9 +175,9 @@ export function useOnlinePlayViewModel({
   const topColor: 'w' | 'b' = flipped ? 'w' : 'b';
   const bottomColor: 'w' | 'b' = flipped ? 'b' : 'w';
   const previewMs = pool.timeMinutes * 60_000;
-  const topClockMs = inMatch ? game.clocks?.[topColor] ?? null : previewMs;
+  const topClockMs = inMatch ? (game.clocks?.[topColor] ?? null) : previewMs;
   const bottomClockMs = inMatch
-    ? game.clocks?.[bottomColor] ?? null
+    ? (game.clocks?.[bottomColor] ?? null)
     : previewMs;
 
   const setupSelfPlayer: LichessPlayerSummary | null = account.profile
@@ -224,7 +262,8 @@ export function useOnlinePlayViewModel({
 export function OnlinePoolNote() {
   return (
     <p className="play-mode-note">
-      Choose Rapid or Classical for a public game. For Blitz, choose Play a Friend.
+      Choose Rapid or Classical for a public game. For Blitz, choose Play a
+      Friend.
     </p>
   );
 }
@@ -268,8 +307,8 @@ export function OnlineSignedOutCard({
     >
       <h2>Play on Lichess</h2>
       <p>
-        Connect your free account to find a match, challenge a friend and
-        sync your ratings and games.
+        Connect your free account to find a match, challenge a friend and sync
+        your ratings and games.
       </p>
       {(account.error || loginFailed) && (
         <p className="lichess-inline-error" role="alert">
@@ -310,8 +349,8 @@ export function OnlineIncomingBanners({
     !account.activeGame && game.status === 'playing' && Boolean(game.gameId);
   const localOpponent =
     game.playerColor === 'w'
-      ? game.blackPlayer?.name ?? 'Opponent'
-      : game.whitePlayer?.name ?? 'Opponent';
+      ? (game.blackPlayer?.name ?? 'Opponent')
+      : (game.whitePlayer?.name ?? 'Opponent');
 
   return (
     <>
@@ -567,7 +606,11 @@ export function OnlineFriendSetup({
         }}
       >
         {!isMobile && <Link2 size={17} aria-hidden="true" />}
-        {isMobile ? 'Create Challenge Link' : <span>Create Challenge Link</span>}
+        {isMobile ? (
+          'Create Challenge Link'
+        ) : (
+          <span>Create Challenge Link</span>
+        )}
       </button>
 
       <form

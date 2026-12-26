@@ -2,7 +2,11 @@ import { recoverLocalResults } from '@/shared/board/localMatchRecovery';
 import { useTrainingProgress } from '@/features/home/TrainingProgress';
 import { usePassAndPlay } from '@/features/pass-and-play/usePassAndPlay';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
-import { clearOnlineReturn, onlineCallbackRoute, profileStatsRoute } from '@/features/play-online/onlineEntry';
+import {
+  clearOnlineReturn,
+  onlineCallbackRoute,
+  profileStatsRoute,
+} from '@/features/play-online/onlineEntry';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useBoardSounds } from '@/shared/board/boardSounds';
@@ -37,7 +41,11 @@ import { useDesktopPuzzles } from './useDesktopPuzzles';
 import { useMobileFlow, type MobileRoute, type RootTab } from './useMobileFlow';
 import { useMobilePuzzles } from './useMobilePuzzles';
 
-const ProfileStats = lazy(() => import('@/features/home/ProfileStats').then((m) => ({ default: m.ProfileStats })));
+const ProfileStats = lazy(() =>
+  import('@/features/home/ProfileStats').then((m) => ({
+    default: m.ProfileStats,
+  })),
+);
 const DesktopHome = lazy(() =>
   import('@/features/home/DesktopHome').then((m) => ({
     default: m.DesktopHome,
@@ -61,7 +69,9 @@ const MobilePlayLive = lazy(() =>
     default: m.MobilePlayLive,
   })),
 );
-const MobilePassAndPlay = lazy(() => import('@/features/pass-and-play/MobilePassAndPlay'));
+const MobilePassAndPlay = lazy(
+  () => import('@/features/pass-and-play/MobilePassAndPlay'),
+);
 const MobilePlayOnlineLive = lazy(() =>
   import('@/features/play-online/MobilePlayOnline').then((m) => ({
     default: m.MobilePlayOnlineLive,
@@ -158,7 +168,9 @@ export default function App() {
   const mobileBot = flow.route.screen === 'play-live';
   const mobilePass = flow.route.screen === 'pass-and-play-live';
   const botLive = flow.mobile ? mobileBot : desktop.screen === 'play-bots';
-  const passLive = flow.mobile ? mobilePass : desktop.screen === 'pass-and-play';
+  const passLive = flow.mobile
+    ? mobilePass
+    : desktop.screen === 'pass-and-play';
   const { status: passStatus, pausePlay: pausePass } = passAndPlay;
   const { status: botStatus, pausePlay: pauseBot } = botGame;
 
@@ -204,10 +216,14 @@ export default function App() {
       if (activeMatchCanContinue) activeMatchResume?.();
     } else if (activeMatchStatus === 'playing') {
       // Desktop setup opens the board in place. A rematch also keeps its entry.
-      if (flow.mobile) visitMobile({ ...flow.route, matchId: activeMatchId }, true);
-      else visitDesktop(desktop.screen, {
-        replace: true, matchId: activeMatchId, resumedFromHome: desktop.resumedFromHome,
-      });
+      if (flow.mobile)
+        visitMobile({ ...flow.route, matchId: activeMatchId }, true);
+      else
+        visitDesktop(desktop.screen, {
+          replace: true,
+          matchId: activeMatchId,
+          resumedFromHome: desktop.resumedFromHome,
+        });
     }
   }, [
     activeMatchId,
@@ -268,15 +284,17 @@ export default function App() {
       });
     }
     prevLichessStatus.current = lichessGame.status;
-    if (
-      lichessGame.status === 'playing' ||
-      lichessGame.status === 'gameover'
-    ) {
+    if (lichessGame.status === 'playing' || lichessGame.status === 'gameover') {
       setOnlineSeekConfig((prev) =>
         prev.subView === 'seek' ? prev : { ...prev, subView: 'seek' },
       );
     }
-  }, [lichessGame.status, refreshLichessAccount, lichessAutoSync, refreshRecent]);
+  }, [
+    lichessGame.status,
+    refreshLichessAccount,
+    lichessAutoSync,
+    refreshRecent,
+  ]);
 
   useEffect(() => {
     if (lichessAccount.status !== 'signed_in' || !lichessAccount.token) {
@@ -338,8 +356,7 @@ export default function App() {
     }
   }, [flow.mobile, flow.route.screen, desktop.screen, stopStormClock]);
 
-  const more = () =>
-    flow.visit({ screen: flow.route.screen, overlay: 'more' });
+  const more = () => flow.visit({ screen: flow.route.screen, overlay: 'more' });
   const openDesktopPuzzles = (options?: {
     view?: PuzzleView;
     mode?: PuzzleMode;
@@ -431,8 +448,16 @@ export default function App() {
       onResume: () => {
         if (!match.matchId || !match.resumePlay()) return;
         if (flow.mobile) {
-          flow.visit({ screen: mobileScreen, matchId: match.matchId, resumedFromHome: true });
-        } else desktop.visit(desktopScreen, { matchId: match.matchId, resumedFromHome: true });
+          flow.visit({
+            screen: mobileScreen,
+            matchId: match.matchId,
+            resumedFromHome: true,
+          });
+        } else
+          desktop.visit(desktopScreen, {
+            matchId: match.matchId,
+            resumedFromHome: true,
+          });
       },
     }));
   const openFinishedHistory = (entry: ImportedGame) => {
@@ -457,12 +482,18 @@ export default function App() {
       account={lichessAccount}
       progress={progress}
       initialPerf={initialPerf}
-      onConnect={() => flow.mobile ? flow.visit({ screen: 'play-online' }) : desktop.visit('play-online')}
+      onConnect={() =>
+        flow.mobile
+          ? flow.visit({ screen: 'play-online' })
+          : desktop.visit('play-online')
+      }
       onBack={flow.mobile ? undefined : () => desktop.back('home')}
     />
   );
 
-  const mobileFallback = <div className="oc-route-fallback" aria-hidden="true" />;
+  const mobileFallback = (
+    <div className="oc-route-fallback" aria-hidden="true" />
+  );
 
   const renderMobileRoute = (
     activeRoute: MobileRoute,
@@ -472,7 +503,11 @@ export default function App() {
     const isRoutePass = activeRoute.screen === 'pass-and-play-live';
     const isRoutePuzzleLine =
       activeRoute.screen === 'puzzles' && activeRoute.overlay === 'line';
-    const routeMatchActive = isRouteBot ? botGame : isRoutePass ? passAndPlay : null;
+    const routeMatchActive = isRouteBot
+      ? botGame
+      : isRoutePass
+        ? passAndPlay
+        : null;
     const showRouteMatch =
       routeMatchActive &&
       routeMatchActive.status !== 'setup' &&
@@ -690,152 +725,177 @@ export default function App() {
         >
           <Suspense fallback={null}>
             <DesktopShell
-            {...review.workspaceProps}
-            flipped={review.flipped}
-            screen={desktop.screen}
-            comingSoon={desktop.comingSoon}
-            gameId={review.gameId}
-            importOpen={review.isImportOpen}
-            botGame={botGame}
-            passAndPlay={passAndPlay}
-            lichessAccount={lichessAccount}
-            lichessGame={lichessGame}
-            onlineSeekConfig={onlineSeekConfig}
-            onOnlineSeekConfigChange={setOnlineSeekConfig}
-            puzzles={desktopPuzzles}
-            onHome={() => desktop.visit('home')}
-            onPlayPrimary={openDesktopPlayPrimary}
-            onSwitchPlayMode={switchDesktopPlayMode}
-            onPassAndPlay={() => openLocalSetup('pass-and-play')}
-            onPlayBots={() => openLocalSetup('play-bots')}
-            onPlayOnline={() => desktop.visit('play-online')}
-            onPuzzles={openDesktopPuzzles}
-            onExplorePuzzlePosition={explorePuzzlePosition}
-            onHistory={() => desktop.visit('history')}
-            onStats={() => openStats()}
-            onFinishedHistory={openFinishedHistory}
-            onOpenings={() => desktop.visit('openings')}
-            onExploreMode={() => review.startExplore(false)}
-            onExploreOpeningLine={(pgn, ply, flipped) =>
-              review.safeOpen(pgn, undefined, ply, 'resume', undefined, true, {
-                ephemeral: true,
-                flipped,
-                returnScreen: 'openings',
-              })
-            }
-            onComingSoon={(comingSoon) =>
-              desktop.visit('coming-soon', { comingSoon })
-            }
-            onReview={() => desktop.visit('summary')}
-            onBack={() => {
-              if (desktop.screen === 'pass-and-play' || desktop.screen === 'play-bots') {
-                const match = desktop.screen === 'pass-and-play' ? passAndPlay : botGame;
-                if (desktop.resumedFromHome || match.status === 'setup') desktop.back('home');
-                else {
-                  if (match.status === 'playing') match.pausePlay();
-                  else match.leavePlay();
-                  desktop.visit(desktop.screen, true);
-                }
-              } else if (desktop.screen === 'play-online') {
-                if (lichessGame.status === 'gameover') lichessGame.leaveGame();
-                desktop.back('home');
-              } else if (
-                desktop.screen === 'puzzles' ||
-                desktop.screen === 'history' ||
-                desktop.screen === 'stats' ||
-                desktop.screen === 'openings' ||
-                desktop.screen === 'coming-soon'
-              ) {
-                desktop.back('home');
-              } else if (review.hasLineReplay) review.closeCoachingLine();
-              else if (review.hasRetry) review.exitRetry();
-              else desktop.back(desktop.screen === 'guided' ? 'summary' : 'home');
-            }}
-            onStart={() => review.showDesktopMove(review.firstReviewNodeId)}
-            onGuidedMove={review.showDesktopMove}
-            onNextKey={() =>
-              review.nextKeyId
-                ? review.navigate(review.nextKeyId)
-                : review.finishReview()
-            }
-            hasNextKey={review.hasNextKey}
-            showTakeaways={review.showTakeaways}
-            onFlip={() => {
-              if (desktop.screen === 'pass-and-play') passAndPlay.flipBoard();
-              else if (desktop.screen === 'play-bots') botGame.flipBoard();
-              else if (desktop.screen === 'play-online') lichessGame.flipBoard();
-              else review.toggleFlip();
-            }}
-            home={(openSettings) => (
-              <DesktopHome
-                localResume={localResume}
-                recent={recent}
-                saved={saved}
-                resume={review.resume}
-                lichessAccount={lichessAccount}
-                onResumeOnlineGame={(active) => resumeOnlineGame(active, false)}
-                progress={progress}
-                onStats={openStats}
-                onPlayOnline={() => desktop.visit('play-online')}
-                onPlayBots={() => openLocalSetup('play-bots')}
-                onPassAndPlay={() => openLocalSetup('pass-and-play')}
-                onOpenings={() => desktop.visit('openings')}
-                onPuzzles={() => openDesktopPuzzles({ view: 'path' })}
-                onHistory={() => desktop.visit('history')}
-                onResume={(entry, ply) =>
-                  review.safeOpen(entry?.pgn ?? demoPgn, entry, ply, 'resume')
-                }
-                onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
-                onDemo={() => review.safeOpen(demoPgn)}
-                onImport={review.showImport}
-                onOpenSettings={openSettings}
-              />
-            )}
-            statsView={statsView(desktop.statsPerf)}
-            historyView={(openSettings) => (
-              <DesktopHistory
-                focusedGameId={desktop.historyGameId}
-                recent={recent}
-                saved={saved}
-                lichessUsername={
-                  lichessAccount.status === 'signed_in'
-                    ? lichessAccount.profile?.username
-                    : undefined
-                }
-                onBack={() => desktop.back('home')}
-                onImport={review.showImport}
-                onOpenSettings={openSettings}
-                onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
-                onDelete={async (id) => {
-                  await db.transaction('rw', db.games, db.reviews, async () => {
-                    await db.games.delete(id);
-                    await db.reviews.delete(id);
-                  });
-                  review.clearResumeIfDeleted(id);
-                }}
-              />
-            )}
-            settings={(dismiss) => (
-              <>
-                <Suspense fallback={null}>
-                  <LichessSettingsPanel
-                    account={lichessAccount}
-                    onDisconnect={() => {
-                      lichessGame.leaveGame();
-                      lichessGame.stopEventStream();
-                    }}
-                  />
-                </Suspense>
-                <PublicUsernamesManager
+              {...review.workspaceProps}
+              flipped={review.flipped}
+              screen={desktop.screen}
+              comingSoon={desktop.comingSoon}
+              gameId={review.gameId}
+              importOpen={review.isImportOpen}
+              botGame={botGame}
+              passAndPlay={passAndPlay}
+              lichessAccount={lichessAccount}
+              lichessGame={lichessGame}
+              onlineSeekConfig={onlineSeekConfig}
+              onOnlineSeekConfigChange={setOnlineSeekConfig}
+              puzzles={desktopPuzzles}
+              onHome={() => desktop.visit('home')}
+              onPlayPrimary={openDesktopPlayPrimary}
+              onSwitchPlayMode={switchDesktopPlayMode}
+              onPassAndPlay={() => openLocalSetup('pass-and-play')}
+              onPlayBots={() => openLocalSetup('play-bots')}
+              onPlayOnline={() => desktop.visit('play-online')}
+              onPuzzles={openDesktopPuzzles}
+              onExplorePuzzlePosition={explorePuzzlePosition}
+              onHistory={() => desktop.visit('history')}
+              onStats={() => openStats()}
+              onFinishedHistory={openFinishedHistory}
+              onOpenings={() => desktop.visit('openings')}
+              onExploreMode={() => review.startExplore(false)}
+              onExploreOpeningLine={(pgn, ply, flipped) =>
+                review.safeOpen(
+                  pgn,
+                  undefined,
+                  ply,
+                  'resume',
+                  undefined,
+                  true,
+                  {
+                    ephemeral: true,
+                    flipped,
+                    returnScreen: 'openings',
+                  },
+                )
+              }
+              onComingSoon={(comingSoon) =>
+                desktop.visit('coming-soon', { comingSoon })
+              }
+              onReview={() => desktop.visit('summary')}
+              onBack={() => {
+                if (
+                  desktop.screen === 'pass-and-play' ||
+                  desktop.screen === 'play-bots'
+                ) {
+                  const match =
+                    desktop.screen === 'pass-and-play' ? passAndPlay : botGame;
+                  if (desktop.resumedFromHome || match.status === 'setup')
+                    desktop.back('home');
+                  else {
+                    if (match.status === 'playing') match.pausePlay();
+                    else match.leavePlay();
+                    desktop.visit(desktop.screen, true);
+                  }
+                } else if (desktop.screen === 'play-online') {
+                  if (lichessGame.status === 'gameover')
+                    lichessGame.leaveGame();
+                  desktop.back('home');
+                } else if (
+                  desktop.screen === 'puzzles' ||
+                  desktop.screen === 'history' ||
+                  desktop.screen === 'stats' ||
+                  desktop.screen === 'openings' ||
+                  desktop.screen === 'coming-soon'
+                ) {
+                  desktop.back('home');
+                } else if (review.hasLineReplay) review.closeCoachingLine();
+                else if (review.hasRetry) review.exitRetry();
+                else
+                  desktop.back(
+                    desktop.screen === 'guided' ? 'summary' : 'home',
+                  );
+              }}
+              onStart={() => review.showDesktopMove(review.firstReviewNodeId)}
+              onGuidedMove={review.showDesktopMove}
+              onNextKey={() =>
+                review.nextKeyId
+                  ? review.navigate(review.nextKeyId)
+                  : review.finishReview()
+              }
+              hasNextKey={review.hasNextKey}
+              showTakeaways={review.showTakeaways}
+              onFlip={() => {
+                if (desktop.screen === 'pass-and-play') passAndPlay.flipBoard();
+                else if (desktop.screen === 'play-bots') botGame.flipBoard();
+                else if (desktop.screen === 'play-online')
+                  lichessGame.flipBoard();
+                else review.toggleFlip();
+              }}
+              home={(openSettings) => (
+                <DesktopHome
+                  localResume={localResume}
                   recent={recent}
-                  onImport={(source) => {
-                    dismiss();
-                    review.openProvider(source);
+                  saved={saved}
+                  resume={review.resume}
+                  lichessAccount={lichessAccount}
+                  onResumeOnlineGame={(active) =>
+                    resumeOnlineGame(active, false)
+                  }
+                  progress={progress}
+                  onStats={openStats}
+                  onPlayOnline={() => desktop.visit('play-online')}
+                  onPlayBots={() => openLocalSetup('play-bots')}
+                  onPassAndPlay={() => openLocalSetup('pass-and-play')}
+                  onOpenings={() => desktop.visit('openings')}
+                  onPuzzles={() => openDesktopPuzzles({ view: 'path' })}
+                  onHistory={() => desktop.visit('history')}
+                  onResume={(entry, ply) =>
+                    review.safeOpen(entry?.pgn ?? demoPgn, entry, ply, 'resume')
+                  }
+                  onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
+                  onDemo={() => review.safeOpen(demoPgn)}
+                  onImport={review.showImport}
+                  onOpenSettings={openSettings}
+                />
+              )}
+              statsView={statsView(desktop.statsPerf)}
+              historyView={(openSettings) => (
+                <DesktopHistory
+                  focusedGameId={desktop.historyGameId}
+                  recent={recent}
+                  saved={saved}
+                  lichessUsername={
+                    lichessAccount.status === 'signed_in'
+                      ? lichessAccount.profile?.username
+                      : undefined
+                  }
+                  onBack={() => desktop.back('home')}
+                  onImport={review.showImport}
+                  onOpenSettings={openSettings}
+                  onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
+                  onDelete={async (id) => {
+                    await db.transaction(
+                      'rw',
+                      db.games,
+                      db.reviews,
+                      async () => {
+                        await db.games.delete(id);
+                        await db.reviews.delete(id);
+                      },
+                    );
+                    review.clearResumeIfDeleted(id);
                   }}
                 />
-              </>
-            )}
-          />
+              )}
+              settings={(dismiss) => (
+                <>
+                  <Suspense fallback={null}>
+                    <LichessSettingsPanel
+                      account={lichessAccount}
+                      onDisconnect={() => {
+                        lichessGame.leaveGame();
+                        lichessGame.stopEventStream();
+                      }}
+                    />
+                  </Suspense>
+                  <PublicUsernamesManager
+                    recent={recent}
+                    onImport={(source) => {
+                      dismiss();
+                      review.openProvider(source);
+                    }}
+                  />
+                </>
+              )}
+            />
           </Suspense>
         </ErrorBoundary>
       ) : (
@@ -869,9 +929,13 @@ export default function App() {
             </Suspense>
           </ErrorBoundary>
         )}
-      {(flow.mobile ? flow.route.overlay === 'import' : review.isImportOpen) && (
+      {(flow.mobile
+        ? flow.route.overlay === 'import'
+        : review.isImportOpen) && (
         <ErrorBoundary
-          resetKey={flow.mobile ? `${flow.route.screen}:import` : 'desktop:import'}
+          resetKey={
+            flow.mobile ? `${flow.route.screen}:import` : 'desktop:import'
+          }
           onReturnHome={() =>
             flow.mobile
               ? flow.back(flow.route.screen)
@@ -888,7 +952,9 @@ export default function App() {
                   ? flow.back(flow.route.screen)
                   : review.setImportOpen(false)
               }
-              onDemo={() => review.open(demoPgn, undefined, flow.mobile ? 6 : 0)}
+              onDemo={() =>
+                review.open(demoPgn, undefined, flow.mobile ? 6 : 0)
+              }
               onOpen={(pgn, entry) => {
                 try {
                   review.open(pgn, entry);

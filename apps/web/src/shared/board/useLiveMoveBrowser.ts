@@ -59,7 +59,9 @@ export function stepMoveBrowserBack(
   totalMoves: number,
 ): MoveBrowserCursor {
   const current =
-    cursor.pinnedPly === null ? totalMoves : Math.min(cursor.pinnedPly, totalMoves);
+    cursor.pinnedPly === null
+      ? totalMoves
+      : Math.min(cursor.pinnedPly, totalMoves);
   if (current <= 0) return cursor;
   return {
     pinnedPly: current - 1,

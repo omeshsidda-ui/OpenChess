@@ -62,7 +62,11 @@ type Position = { fen: string; move: string | null; parentFen?: string };
 type Travel = { from: string; to: string };
 type Slide = Travel & { piece: string };
 
-function moveTravel(previous: Position, current: Position, drop: string | null) {
+function moveTravel(
+  previous: Position,
+  current: Position,
+  drop: string | null,
+) {
   const forward = current.parentFen === previous.fen;
   if (!forward && previous.parentFen !== current.fen) return null;
   const step = forward ? current : previous;
@@ -73,9 +77,17 @@ function moveTravel(previous: Position, current: Position, drop: string | null) 
     forward ? { from, to } : { from: to, to: from };
   const travel = forward && drop === from + to ? [] : [direction(from, to)];
   const mover = new Chess(step.parentFen).get(from as Square);
-  if (mover?.type === 'k' && Math.abs(from.charCodeAt(0) - to.charCodeAt(0)) === 2) {
+  if (
+    mover?.type === 'k' &&
+    Math.abs(from.charCodeAt(0) - to.charCodeAt(0)) === 2
+  ) {
     const kingSide = to[0] === 'g';
-    travel.push(direction((kingSide ? 'h' : 'a') + from[1], (kingSide ? 'f' : 'd') + from[1]));
+    travel.push(
+      direction(
+        (kingSide ? 'h' : 'a') + from[1],
+        (kingSide ? 'f' : 'd') + from[1],
+      ),
+    );
   }
   return travel;
 }
@@ -119,31 +131,63 @@ export const ReviewBoard = memo(function ReviewBoard({
   const dragColor = draggableColor ?? chess.turn();
   const marks = !selected && visuals?.layers.coach ? visuals.marks : [];
   const legalArrow = useMemo(() => {
-    if (!arrow || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(arrow) || chess.isGameOver()) return;
+    if (
+      !arrow ||
+      !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(arrow) ||
+      chess.isGameOver()
+    )
+      return;
     const square = arrow.slice(0, 2) as Square;
-    if (chess.moves({ square, verbose: true }).some(candidate => candidate.lan === arrow))
+    if (
+      chess
+        .moves({ square, verbose: true })
+        .some((candidate) => candidate.lan === arrow)
+    )
       return arrow;
   }, [chess, arrow]);
-  const best = selected || visuals?.layers.best === false ? undefined : legalArrow;
+  const best =
+    selected || visuals?.layers.best === false ? undefined : legalArrow;
   const focus = !selected && visuals?.focus;
   const direction = flipped ? -1 : 1;
-  useLayoutEffect(() => { drop.current = null; }, [fen]);
+  useLayoutEffect(() => {
+    drop.current = null;
+  }, [fen]);
   const current = { fen, move, parentFen };
-  const [frame, setFrame] = useState({ position: current, flipped, slides: [] as Slide[] });
+  const [frame, setFrame] = useState({
+    position: current,
+    flipped,
+    slides: [] as Slide[],
+  });
   if (frame.flipped !== flipped) {
     setFrame({ position: current, flipped, slides: [] });
-  } else if (frame.position.fen !== fen || frame.position.parentFen !== parentFen || frame.position.move !== move) {
+  } else if (
+    frame.position.fen !== fen ||
+    frame.position.parentFen !== parentFen ||
+    frame.position.move !== move
+  ) {
     const travel = moveTravel(frame.position, current, drop.current);
-    const arrivals = travel?.flatMap((step) => {
-      const piece = chess.get(step.to as Square);
-      return piece ? [{ ...step, piece: piece.color + piece.type.toUpperCase() }] : [];
-    }) ?? [];
-    const continuing = travel ? frame.slides.filter((slide) => {
-      const piece = chess.get(slide.to as Square);
-      return piece && piece.color + piece.type.toUpperCase() === slide.piece &&
-        !travel.some((step) => step.to === slide.to);
-    }) : [];
-    setFrame({ position: current, flipped, slides: [...continuing, ...arrivals] });
+    const arrivals =
+      travel?.flatMap((step) => {
+        const piece = chess.get(step.to as Square);
+        return piece
+          ? [{ ...step, piece: piece.color + piece.type.toUpperCase() }]
+          : [];
+      }) ?? [];
+    const continuing = travel
+      ? frame.slides.filter((slide) => {
+          const piece = chess.get(slide.to as Square);
+          return (
+            piece &&
+            piece.color + piece.type.toUpperCase() === slide.piece &&
+            !travel.some((step) => step.to === slide.to)
+          );
+        })
+      : [];
+    setFrame({
+      position: current,
+      flipped,
+      slides: [...continuing, ...arrivals],
+    });
   }
 
   useEffect(() => {
@@ -158,7 +202,13 @@ export const ReviewBoard = memo(function ReviewBoard({
   }, [frame.slides]);
 
   const handleDrop = useCallback(
-    ({ sourceSquare, targetSquare }: { sourceSquare: string; targetSquare: string | null }) => {
+    ({
+      sourceSquare,
+      targetSquare,
+    }: {
+      sourceSquare: string;
+      targetSquare: string | null;
+    }) => {
       if (locked || !targetSquare) return false;
       drop.current = null;
       if (!onDropRef.current(sourceSquare, targetSquare)) return false;
@@ -186,12 +236,15 @@ export const ReviewBoard = memo(function ReviewBoard({
     [displayPieces, chess, dragColor],
   );
 
-  const handleSlideEnd = useCallback((travel: Slide) => {
-    setFrame((active) => ({
-      ...active,
-      slides: active.slides.filter((slide) => slide !== travel),
-    }));
-  }, [setFrame]);
+  const handleSlideEnd = useCallback(
+    (travel: Slide) => {
+      setFrame((active) => ({
+        ...active,
+        slides: active.slides.filter((slide) => slide !== travel),
+      }));
+    },
+    [setFrame],
+  );
 
   const slides = frame.slides;
 
@@ -218,18 +271,28 @@ export const ReviewBoard = memo(function ReviewBoard({
         const last = move?.slice(2, 4) === square;
         const light = (file + rank) % 2 === 0;
         const isPremove = premoveSquares?.has(square) ?? false;
-        const pieceType = piece ? piece.color + piece.type.toUpperCase() : undefined;
-        const travel = !displayFen && piece ? slides.find(({ to }) => to === square) : undefined;
+        const pieceType = piece
+          ? piece.color + piece.type.toUpperCase()
+          : undefined;
+        const travel =
+          !displayFen && piece
+            ? slides.find(({ to }) => to === square)
+            : undefined;
         // react-chessboard updates its draggable pieces in an effect.
-        const artwork = pieceType === displayedPiece?.pieceType ? children : piece && (
-          <div data-piece={pieceType}>
-            <Piece type={piece.type} color={piece.color} />
-          </div>
-        );
-        const motion = travel ? {
-          '--piece-x': `${(travel.from.charCodeAt(0) - square.charCodeAt(0)) * direction * 100}%`,
-          '--piece-y': `${(rank - Number(travel.from[1])) * direction * 100}%`,
-        } as CSSProperties : undefined;
+        const artwork =
+          pieceType === displayedPiece?.pieceType
+            ? children
+            : piece && (
+                <div data-piece={pieceType}>
+                  <Piece type={piece.type} color={piece.color} />
+                </div>
+              );
+        const motion = travel
+          ? ({
+              '--piece-x': `${(travel.from.charCodeAt(0) - square.charCodeAt(0)) * direction * 100}%`,
+              '--piece-y': `${(rank - Number(travel.from[1])) * direction * 100}%`,
+            } as CSSProperties)
+          : undefined;
         const pieceLabel = piece
           ? ` ${piece.color === 'w' ? 'white' : 'black'} ${PIECE_NAMES[piece.type] ?? piece.type}`
           : '';
@@ -267,7 +330,9 @@ export const ReviewBoard = memo(function ReviewBoard({
               const nextSquare = `${FILES[clampedFile]}${clampedRank}`;
               setFocusedSquare(nextSquare);
               boardRef.current
-                ?.querySelector<HTMLElement>(`[data-square-btn="${nextSquare}"]`)
+                ?.querySelector<HTMLElement>(
+                  `[data-square-btn="${nextSquare}"]`,
+                )
                 ?.focus();
             }}
             onClick={(event) => {
@@ -278,19 +343,41 @@ export const ReviewBoard = memo(function ReviewBoard({
             }}
           >
             {focus === square && (
-              <span className="teaching-mark" data-role="focus" aria-hidden="true" />
+              <span
+                className="teaching-mark"
+                data-role="focus"
+                aria-hidden="true"
+              />
             )}
-            {destinations.includes(square as Square) && <span className="destination" />}
-            {showRanks && file === (flipped ? 7 : 0) && <span className="guided-rank" aria-hidden="true">{rank}</span>}
-            {showRanks && rank === (flipped ? 8 : 1) && <span className="guided-file" aria-hidden="true">{square[0]}</span>}
-            {last && badge && <span className="last-badge" aria-hidden="true">{badge}</span>}
+            {destinations.includes(square as Square) && (
+              <span className="destination" />
+            )}
+            {showRanks && file === (flipped ? 7 : 0) && (
+              <span className="guided-rank" aria-hidden="true">
+                {rank}
+              </span>
+            )}
+            {showRanks && rank === (flipped ? 8 : 1) && (
+              <span className="guided-file" aria-hidden="true">
+                {square[0]}
+              </span>
+            )}
+            {last && badge && (
+              <span className="last-badge" aria-hidden="true">
+                {badge}
+              </span>
+            )}
             <div
               className={travel ? 'review-piece sliding' : 'review-piece'}
               style={motion}
-              onAnimationEnd={travel ? (event) => {
-                if (event.target !== event.currentTarget) return;
-                handleSlideEnd(travel);
-              } : undefined}
+              onAnimationEnd={
+                travel
+                  ? (event) => {
+                      if (event.target !== event.currentTarget) return;
+                      handleSlideEnd(travel);
+                    }
+                  : undefined
+              }
             >
               {artwork}
             </div>
@@ -346,12 +433,22 @@ export const ReviewBoard = memo(function ReviewBoard({
     >
       <Chessboard options={chessboardOptions} />
       <BoardArrow move={best} flipped={flipped} />
-      {marks.map(mark => mark.arrow && mark.arrow !== best && (
-        <BoardArrow key={mark.arrow} role={mark.role === 'plan' ? 'plan' : 'idea'}
-          move={mark.arrow} flipped={flipped} />
-      ))}
+      {marks.map(
+        (mark) =>
+          mark.arrow &&
+          mark.arrow !== best && (
+            <BoardArrow
+              key={mark.arrow}
+              role={mark.role === 'plan' ? 'plan' : 'idea'}
+              move={mark.arrow}
+              flipped={flipped}
+            />
+          ),
+      )}
       {marks.length > 0 && (
-        <span className="mark-description">{marks.map(m => m.description).join('. ')}</span>
+        <span className="mark-description">
+          {marks.map((m) => m.description).join('. ')}
+        </span>
       )}
     </div>
   );
