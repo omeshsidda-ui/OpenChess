@@ -1,0 +1,694 @@
+@layer tokens {
+  :root {
+    --pb-shadow: color-mix(in srgb, var(--ink) 12%, transparent);
+    --pb-backdrop: color-mix(in srgb, var(--ink) 48%, transparent);
+    --pb-side-w-bg: var(--board-light);
+    --pb-side-b-bg: var(--ink);
+  }
+
+  :root[data-theme='dark'] {
+    --pb-shadow: color-mix(in srgb, var(--well) 52%, transparent);
+    --pb-backdrop: color-mix(in srgb, var(--well) 74%, transparent);
+    --pb-side-w-bg: color-mix(in srgb, var(--on-action) 90%, var(--canvas));
+    --pb-side-b-bg: var(--surface);
+  }
+}
+
+@layer layout {
+  /* Desktop Play Workspace Frame */
+  .desktop-workspace.play-workspace {
+    --player-row: 40px;
+    --eval-width: 0px;
+    --board-size: min(
+      max(
+        222px,
+        calc(100dvh - 2 * var(--stage-inset) - 2 * var(--player-row) - 16px)
+      ),
+      calc(100vw - var(--sidebar-width) - 3 * var(--desktop-gap) - 350px),
+      592px
+    );
+    --stage-height: calc(var(--board-size) + 2 * var(--player-row) + 16px);
+    grid-template-columns: var(--board-size) 350px;
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  .desktop-workspace.play-workspace .board-column {
+    display: grid;
+    gap: 8px;
+  }
+
+  .desktop-workspace.play-workspace .desktop-review-card {
+    border-radius: 5px;
+    background: var(--cc-card-bg);
+    border: 1px solid var(--cc-card-border);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  :root[data-theme='dark']
+    .desktop-workspace.play-workspace
+    .desktop-review-card {
+    border: 0;
+  }
+
+  .play-workspace .desktop-player-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 3px;
+    border: 0;
+    background: #e4e2dd;
+  }
+
+  :root[data-theme='dark'] .play-workspace .desktop-player-icon {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .play-workspace .desktop-review-header {
+    min-height: 48px;
+    background: var(--cc-card-header-bg);
+    padding: 3px 8px;
+    border-bottom: 1px solid var(--cc-card-border);
+  }
+
+  .play-workspace .desktop-review-header h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+  }
+
+  .play-workspace .desktop-review-header button {
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 5px;
+  }
+
+  /* Shared Play Setup, Pills & Match Options */
+  .play-start-btn {
+    width: 100%;
+  }
+
+  .play-options-desktop {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .play-options-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 13px 14px;
+  }
+
+  .play-options-sheet {
+    padding-top: 10px;
+  }
+
+  .play-options-sheet-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 13px;
+    margin-bottom: 13px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .play-options-bot-summary {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .play-options-bot-avatar {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--tint);
+    border: 1.5px solid var(--action-top);
+  }
+
+  .play-options-bot-avatar img {
+    width: 90%;
+    height: 92%;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+
+  .play-options-bot-copy {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+  }
+
+  .play-options-bot-copy h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+  }
+
+  .play-options-bot-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .play-options-bot-row strong {
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .play-options-bot-copy small {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink-muted);
+  }
+
+  .play-options-bot-summary .play-options-change {
+    flex: none;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .play-options-bot-summary .play-options-change:hover {
+      background: var(--tint);
+      color: var(--accent-ink);
+    }
+  }
+
+  .play-setup {
+    display: grid;
+    gap: 14px;
+  }
+
+  .play-setup-group {
+    display: grid;
+    gap: 7px;
+  }
+
+  .play-setup-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 850;
+    color: var(--ink-muted);
+  }
+
+  .play-pill-grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  .play-tc-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .play-side-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .play-mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .play-setup .play-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .play-setup .play-pill:hover {
+      background: var(--tint);
+    }
+  }
+
+  .play-setup .play-pill.selected {
+    border-color: var(--action-top);
+    background: var(--tint);
+    color: var(--accent-ink);
+  }
+
+  .play-side-piece {
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+  }
+
+  .play-side-piece .piece {
+    width: 100%;
+    height: 100%;
+    filter: none;
+  }
+
+  .play-random-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: linear-gradient(
+      135deg,
+      var(--pb-side-w-bg) 50%,
+      var(--pb-side-b-bg) 50%
+    );
+  }
+
+  .play-mode-note {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink-muted);
+  }
+
+  .play-options-sheet .play-start-btn {
+    margin-top: 4px;
+    margin-bottom: 0;
+    height: 50px;
+    font-size: 17px;
+    background: var(--primary);
+    color: var(--on-action);
+  }
+
+  .bot-clock {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    font: 800 13px/1.2 var(--font-notation);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bot-clock.active {
+    background: var(--tint);
+    border-color: var(--accent-ink);
+    color: var(--ink);
+  }
+
+  .bot-clock.active.low {
+    color: var(--warning-ink);
+    border-color: var(--warning-ink);
+  }
+
+  /* Desktop Play inside right card */
+  .desktop-play-card-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .desktop-openings-card-body {
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .desktop-play-live {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .play-status-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .play-status-banner.thinking {
+    border-color: var(--accent-ink);
+    color: var(--accent-ink);
+  }
+
+  .play-hint-banner {
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: var(--tint);
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .play-outcome-card {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 10px var(--pb-shadow);
+  }
+
+  .play-outcome-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .play-outcome-result {
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: var(--tint);
+    color: var(--accent-ink);
+    font: 900 13px/1.3 var(--font-notation);
+  }
+
+  .play-outcome-card h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+  }
+
+  .play-outcome-card p {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--ink-muted);
+  }
+
+  .play-outcome-actions {
+    display: grid;
+    gap: 8px;
+  }
+
+  .play-outcome-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .desktop-play-moves {
+    flex: 1;
+    min-height: 80px;
+    overflow: auto;
+    border-radius: 12px;
+    padding: 6px;
+    background: color-mix(in srgb, var(--surface) 45%, transparent);
+    border: 1px solid var(--line);
+  }
+
+  .desktop-play-moves .move-row {
+    padding: 2px 6px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .desktop-play-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .desktop-play-actions button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow:
+      inset 0 1px 0 var(--line),
+      0 2px var(--pb-shadow);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .desktop-play-actions button:hover:enabled {
+      background: var(--tint);
+    }
+  }
+
+  .desktop-play-actions button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .desktop-play-actions button.danger:hover:enabled {
+      color: var(--warning-ink);
+    }
+  }
+
+  /* Desktop Play Chess hub */
+  .desktop-play-hub {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    overflow: auto;
+  }
+
+  .desktop-play-hub-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .desktop-play-hub-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: center;
+  }
+
+  .desktop-play-hub-footer button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .desktop-play-hub-footer button:hover {
+      background: var(--tint);
+      color: var(--ink);
+    }
+  }
+
+  /* Mobile Play setup & live shared primitives */
+  .mobile-play-setup-wrap {
+    padding-top: 2px;
+    padding-bottom: 16px;
+  }
+
+  .mobile-play-live .guided-eval {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    box-shadow: none;
+    margin: 0 12px;
+    overflow: visible;
+  }
+
+  .mobile-play-meta {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-muted);
+  }
+
+  .mobile-play-live .guided-coach {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    padding: 2px 12px 8px;
+  }
+
+  .mobile-play-player-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    min-height: 40px;
+  }
+
+  .mobile-play-avatar {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .mobile-play-avatar .piece {
+    width: 100%;
+    height: 100%;
+    filter: none;
+  }
+
+  .mobile-play-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .mobile-play-name strong {
+    font-size: 14px;
+    font-weight: 850;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-play-name small {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .mobile-play-live .guided-controls {
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .mobile-play-live .guided-controls button {
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink);
+  }
+
+  .mobile-play-live .guided-controls button.danger:enabled {
+    color: var(--warning-ink);
+  }
+
+  .mobile-play-modal {
+    width: min(calc(100% - 32px), 380px);
+    margin: auto;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 16px 48px var(--pb-shadow);
+  }
+
+  .mobile-play-modal::backdrop {
+    background: var(--pb-backdrop);
+  }
+
+  .mobile-play-modal-body {
+    display: grid;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .mobile-play-modal-body h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+  }
+
+  .mobile-play-modal-body p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--ink-muted);
+  }
+
+  .mobile-play-modal-actions {
+    display: grid;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .mobile-play-modal-actions .review-game {
+    background: var(--primary);
+    color: var(--on-action);
+    margin-bottom: 4px;
+    font-size: 17px;
+    height: 48px;
+  }
+
+  .mobile-play-modal-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .mobile-play-modal-secondary button,
+  .mobile-play-history {
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 850;
+  }
+}

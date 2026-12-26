@@ -17,8 +17,7 @@ import {
   type PassConfirmation,
 } from './passAndPlayUI';
 import type { PassAndPlayControl } from './usePassAndPlay';
-import '@/features/bots/play-bots.css';
-import '@/features/play-online/lichess-online.css';
+import '@/shared/styles/play-workspace.css';
 
 export default function DesktopPassAndPlay({
   game,

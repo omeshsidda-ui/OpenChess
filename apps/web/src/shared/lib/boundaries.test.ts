@@ -103,9 +103,6 @@ describe('module dependency boundaries', () => {
       const specifiers = extractImportSpecifiers(readFileSync(file, 'utf8'));
 
       for (const spec of specifiers) {
-        // Temporary Commit 1 allowance until Commit 2 promotes shared CSS into shared/styles/
-        if (spec.endsWith('.css')) continue;
-
         const target = resolveToRepoRelative(file, spec);
         if (!target) continue;
 
@@ -135,11 +132,11 @@ describe('module dependency boundaries', () => {
           continue;
         }
 
-        if (featureName !== 'home') {
-          const targetFeat = target.match(
-            /^apps\/web\/src\/features\/([^/]+)(?:\/|$)/,
-          );
-          if (targetFeat && targetFeat[1] !== featureName) {
+        const targetFeat = target.match(
+          /^apps\/web\/src\/features\/([^/]+)(?:\/|$)/,
+        );
+        if (targetFeat && targetFeat[1] !== featureName) {
+          if (featureName !== 'home' || spec.endsWith('.css')) {
             violations.push(`${relFile} -> ${spec}`);
           }
         }

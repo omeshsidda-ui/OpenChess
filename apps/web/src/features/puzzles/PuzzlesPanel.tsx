@@ -34,7 +34,7 @@ import { TierBadge } from './PuzzlePathScenery';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import type { Visuals } from '@/shared/coach/VisualCoaching';
-import '@/features/review/mobile-guided.css';
+import '@/shared/styles/mobile-guided.css';
 import './puzzles.css';
 
 function formatStormClock(ms: number): string {

@@ -19,7 +19,7 @@ import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
 import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import { useReviewPreferences } from './reviewPreferences';
-import './mobile-guided.css';
+import '@/shared/styles/mobile-guided.css';
 
 type Props = ReviewWorkspaceProps & {
   flipped: boolean;

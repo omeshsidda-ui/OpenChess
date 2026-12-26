@@ -53,8 +53,8 @@ import {
 } from './playOnlineShared';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
-import '@/features/review/mobile-guided.css';
-import '@/features/bots/play-bots.css';
+import '@/shared/styles/mobile-guided.css';
+import '@/shared/styles/play-workspace.css';
 import './lichess-online.css';
 
 export interface OnlineSeekConfig {

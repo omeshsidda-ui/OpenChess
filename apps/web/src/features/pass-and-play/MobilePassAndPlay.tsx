@@ -32,7 +32,7 @@ import {
   type PassConfirmation,
 } from './passAndPlayUI';
 import type { PassAndPlayControl } from './usePassAndPlay';
-import '@/features/review/mobile-guided.css';
+import '@/shared/styles/mobile-guided.css';
 import './pass-and-play.css';
 
 export default function MobilePassAndPlay({

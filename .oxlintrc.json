@@ -64,9 +64,12 @@
                   "@/app/**",
                   "../app/**",
                   "../../app/**",
-                  "../../../app/**"
+                  "../../../app/**",
+                  "@/features/**/*.css",
+                  "../*/*.css",
+                  "../../*/*.css"
                 ],
-                "message": "features/home cannot import from app. Extract shared contracts to apps/web/src/shared/."
+                "message": "features/home cannot import from app or cross-feature CSS. Extract shared contracts/styles to apps/web/src/shared/."
               }
             ]
           }
@@ -84,8 +87,7 @@
                 "group": [
                   "@/features/**",
                   "!@/features/bots",
-                  "!@/features/bots/**",
-                  "!@/features/**/*.css"
+                  "!@/features/bots/**"
                 ],
                 "message": "features/bots cannot import from peer features. Extract shared code to apps/web/src/shared/."
               },
@@ -132,8 +134,7 @@
                 "group": [
                   "@/features/**",
                   "!@/features/openings",
-                  "!@/features/openings/**",
-                  "!@/features/**/*.css"
+                  "!@/features/openings/**"
                 ],
                 "message": "features/openings cannot import from peer features. Extract shared code to apps/web/src/shared/."
               },
@@ -180,8 +181,7 @@
                 "group": [
                   "@/features/**",
                   "!@/features/pass-and-play",
-                  "!@/features/pass-and-play/**",
-                  "!@/features/**/*.css"
+                  "!@/features/pass-and-play/**"
                 ],
                 "message": "features/pass-and-play cannot import from peer features. Extract shared code to apps/web/src/shared/."
               },
@@ -228,8 +228,7 @@
                 "group": [
                   "@/features/**",
                   "!@/features/play-online",
-                  "!@/features/play-online/**",
-                  "!@/features/**/*.css"
+                  "!@/features/play-online/**"
                 ],
                 "message": "features/play-online cannot import from peer features. Extract shared code to apps/web/src/shared/."
               },
@@ -276,8 +275,7 @@
                 "group": [
                   "@/features/**",
                   "!@/features/puzzles",
-                  "!@/features/puzzles/**",
-                  "!@/features/**/*.css"
+                  "!@/features/puzzles/**"
                 ],
                 "message": "features/puzzles cannot import from peer features. Extract shared code to apps/web/src/shared/."
               },
@@ -324,8 +322,7 @@
                 "group": [
                   "@/features/**",
                   "!@/features/review",
-                  "!@/features/review/**",
-                  "!@/features/**/*.css"
+                  "!@/features/review/**"
                 ],
                 "message": "features/review cannot import from peer features. Extract shared code to apps/web/src/shared/."
               },

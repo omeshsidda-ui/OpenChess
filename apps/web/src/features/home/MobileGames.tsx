@@ -72,7 +72,7 @@ import { AboutOpenChess } from '@/shared/components/AboutOpenChess';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import './mobile-games.css';
 import '@/shared/styles/library-shared.css';
-import '@/features/review/mobile-sheet.css';
+import '@/shared/styles/mobile-sheet.css';
 
 const PassAndPlaySetup = lazy(() =>
   import('@/features/pass-and-play/PassAndPlaySetup').then((m) => ({

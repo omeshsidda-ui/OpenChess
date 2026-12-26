@@ -33,6 +33,7 @@ import {
 } from '@/shared/board/playBoardShared';
 import type { BotGameControl, PlayBotsStep } from './useBotGame';
 import { usePremovePreference } from '@/shared/board/premove';
+import '@/shared/styles/play-workspace.css';
 import './play-bots.css';
 
 const PlayBotsSetup = lazy(() =>
