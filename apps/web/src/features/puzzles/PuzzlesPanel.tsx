@@ -835,7 +835,7 @@ export function MobilePuzzles({
       data-flipped={puzzles.flipped}
     >
       <header className="guided-header">
-        <button aria-label="Back" onClick={onBack}><ArrowLeft size={20} /></button>
+        <button aria-label="Back" onClick={onBack}><ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" /></button>
         <strong>{solveHeading(puzzles.mode, puzzles.themeFilter)}</strong>
         <button type="button" aria-label="Browse puzzle modes" onClick={() => puzzles.setView('browse')}>
           <List size={19} />

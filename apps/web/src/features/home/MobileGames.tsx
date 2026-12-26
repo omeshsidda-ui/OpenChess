@@ -18,7 +18,9 @@ import {
   SectionHeading,
   TopHeader,
 } from '@/shared/components/LibraryPrimitives';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
+import { prefetchMobileScreen } from '@/app/mobilePrefetch';
 import {
   BarChart3,
   BookOpen,
@@ -57,7 +59,6 @@ import {
   COMING_SOON_FEATURES,
   IMPORT_SOURCES,
   KnightIcon,
-  MOBILE_TABS,
   PLAY_HUB_MODES,
   PlayModeLabel,
   type ComingSoonFeatureId,
@@ -104,16 +105,6 @@ const PlayBotsOptionsSheet = lazy(() =>
     default: m.PlayBotsOptionsSheet,
   })),
 );
-
-function prefetchMobileTab(target: LibraryPage) {
-  if (target === 'puzzles') {
-    void import('@/features/puzzles/MobilePuzzleHub');
-    void import('@/features/puzzles/PuzzlePath');
-  } else if (target === 'review') {
-    void import('@/features/review/MobileSummary');
-    void import('@/features/review/MobileGuided');
-  }
-}
 
 type Props = {
   boardSounds: BoardSoundsControl;
@@ -259,6 +250,8 @@ function GameOptions({
 }) {
   const [status, setStatus] = useState('');
   const [confirm, setConfirm] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const { requestClose } = useDialogMotion(dialogRef, true, onClose);
   async function copy(link: boolean) {
     try {
       const url = new URL(location.href);
@@ -278,19 +271,18 @@ function GameOptions({
   }
   return (
     <dialog
-      ref={(node) => {
-        if (node && !node.open) node.showModal();
-      }}
+      ref={dialogRef}
       className="mobile-sheet"
       aria-label="Game options"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        requestClose();
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) requestClose();
       }}
     >
+      <div className="mobile-sheet-handle" aria-hidden="true" />
       <section className="mobile-sheet-actions">
         <div className="mobile-sheet-header">
           <strong>
@@ -300,7 +292,7 @@ function GameOptions({
             type="button"
             className="mobile-sheet-close"
             aria-label="Close options"
-            onClick={onClose}
+            onClick={() => requestClose()}
           >
             <X />
           </button>
@@ -312,7 +304,7 @@ function GameOptions({
               <Trash2 />
               Delete permanently
             </button>
-            <button type="button" onClick={onClose}>
+            <button type="button" onClick={() => requestClose()}>
               Cancel
             </button>
           </>
@@ -406,10 +398,6 @@ export function MobileGames(p: Props) {
   );
 
   useEffect(() => {
-    if (!p.focusedGameId) window.scrollTo(0, 0);
-  }, [page, p.comingSoon, p.focusedGameId]);
-
-  useEffect(() => {
     if (page !== 'play-bots' || p.botGame.status !== 'setup') {
       setPlayStep('pick');
     }
@@ -438,33 +426,6 @@ export function MobileGames(p: Props) {
       : page === 'play-online'
         ? online.heading
         : titles[page];
-
-  const isTabCurrent = (target: LibraryPage) => {
-    if (target === page) return true;
-    if (
-      target === 'games' &&
-      (page === 'play-bots' ||
-        page === 'play-online' ||
-        page === 'pass-and-play')
-    )
-      return true;
-    if (
-      target === 'review' &&
-      (page === 'openings' ||
-        (page === 'coming-soon' && p.comingSoon === 'endgames'))
-    )
-      return true;
-    if (
-      target === 'more' &&
-      (page === 'stats' ||
-        page === 'accounts' ||
-        page === 'board' ||
-        page === 'review-coach' ||
-        page === 'about')
-    )
-      return true;
-    return false;
-  };
 
   const linkedAccountSummary = useMemo(() => {
     if (lichessUsername) {
@@ -520,12 +481,20 @@ export function MobileGames(p: Props) {
     </>
   ) : undefined;
 
+  const isRootView = isTopTab && !p.focusedGameId;
+
   return (
     <main
-      className={page === 'pass-and-play' ? 'library pass-library' : 'library'}
+      className={[
+        'library',
+        page === 'pass-and-play' ? 'pass-library' : '',
+        isRootView ? 'is-root-tab' : 'is-drilldown',
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
       <TopHeader
-        onBack={isTopTab && !p.focusedGameId ? undefined : goBack}
+        onBack={isRootView ? undefined : goBack}
         title={
           home ? (
             <img src={wordmark} width={134} height={40} alt="OpenChess" />
@@ -562,18 +531,8 @@ export function MobileGames(p: Props) {
                       ? 'play-mode is-primary'
                       : 'play-mode'
                   }
-                  onPointerDown={() => {
-                    if (mode.id === 'play-bots')
-                      void import('@/features/bots/PlayBotsSetup');
-                    else if (mode.id === 'play-online')
-                      void import('@/features/play-online/MobilePlayOnline');
-                  }}
-                  onFocus={() => {
-                    if (mode.id === 'play-bots')
-                      void import('@/features/bots/PlayBotsSetup');
-                    else if (mode.id === 'play-online')
-                      void import('@/features/play-online/MobilePlayOnline');
-                  }}
+                  onPointerDown={() => void prefetchMobileScreen(mode.id)}
+                  onFocus={() => void prefetchMobileScreen(mode.id)}
                   onClick={() => {
                     if (mode.id === 'play-bots') onPage('play-bots');
                     else if (mode.id === 'play-online') onPage('play-online');
@@ -946,9 +905,9 @@ export function MobileGames(p: Props) {
 
       {page === 'about' && <AboutOpenChess />}
 
-      <footer className="library-footer">
-        {page === 'play-bots' &&
-          (p.botGame.canContinue ? (
+      {page === 'play-bots' && (
+        <div className="play-bots-sticky-footer">
+          {p.botGame.canContinue ? (
             <div className="library-footer-cta">
               <button
                 type="button"
@@ -975,26 +934,9 @@ export function MobileGames(p: Props) {
             >
               Choose
             </button>
-          ))}
-        <nav aria-label="Main">
-          {MOBILE_TABS.map(([target, label, Icon]) => (
-            <button
-              key={target}
-              type="button"
-              aria-current={isTabCurrent(target) ? 'page' : undefined}
-              onPointerDown={() => prefetchMobileTab(target)}
-              onFocus={() => prefetchMobileTab(target)}
-              onClick={() => {
-                if (target !== page) onPage(target);
-                else window.scrollTo(0, 0);
-              }}
-            >
-              <Icon />
-              {label}
-            </button>
-          ))}
-        </nav>
-      </footer>
+          )}
+        </div>
+      )}
 
       {page === 'play-bots' && (
         <Suspense fallback={null}>

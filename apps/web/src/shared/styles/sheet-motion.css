@@ -1,0 +1,141 @@
+/* Shared native iOS-style enter/exit animations for bottom sheets, modals & dialogs */
+
+@keyframes oc-sheet-slide-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes oc-sheet-slide-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes oc-modal-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes oc-modal-pop-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 4px, 0);
+  }
+}
+
+@keyframes oc-backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes oc-backdrop-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Bottom sheets (always slide up from bottom on mobile/sheet dialogs) */
+dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open] {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+  animation: oc-sheet-slide-in var(--dur-sheet) var(--ease-ios-sheet) both;
+}
+
+dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open][data-closing='true'] {
+  animation: oc-sheet-slide-out var(--dur-sheet-exit) var(--ease-ios-press) both;
+  pointer-events: none;
+}
+
+dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open]::backdrop {
+  animation: oc-backdrop-fade-in 240ms ease-out both;
+}
+
+dialog:is(.mobile-sheet, .oc-settings-sheet, .mobile-online-time-sheet)[open][data-closing='true']::backdrop {
+  animation: oc-backdrop-fade-out var(--dur-sheet-exit) ease-in both;
+}
+
+/* Centered dialogs */
+dialog:is(.oc-confirm-dialog, .pass-dialog)[open] {
+  animation: oc-modal-pop-in 200ms var(--ease-ios-spring) both;
+}
+
+dialog:is(.oc-confirm-dialog, .pass-dialog)[open][data-closing='true'] {
+  animation: oc-modal-pop-out 160ms var(--ease-ios-press) both;
+  pointer-events: none;
+}
+
+dialog:is(.oc-confirm-dialog, .pass-dialog)[open]::backdrop {
+  animation: oc-backdrop-fade-in 180ms ease-out both;
+}
+
+dialog:is(.oc-confirm-dialog, .pass-dialog)[open][data-closing='true']::backdrop {
+  animation: oc-backdrop-fade-out 160ms ease-in both;
+}
+
+/* Import dialog: pop on desktop, iOS modal sheet slide-up on mobile */
+dialog.import-dialog[open] {
+  animation: oc-modal-pop-in 200ms var(--ease-ios-spring) both;
+}
+
+dialog.import-dialog[open][data-closing='true'] {
+  animation: oc-modal-pop-out 160ms var(--ease-ios-press) both;
+  pointer-events: none;
+}
+
+dialog.import-dialog[open]::backdrop {
+  animation: oc-backdrop-fade-in 200ms ease-out both;
+}
+
+dialog.import-dialog[open][data-closing='true']::backdrop {
+  animation: oc-backdrop-fade-out 160ms ease-in both;
+}
+
+@media (max-width: 680px) {
+  dialog.import-dialog[open] {
+    animation: oc-sheet-slide-in var(--dur-sheet) var(--ease-ios-sheet) both;
+  }
+  dialog.import-dialog[open][data-closing='true'] {
+    animation: oc-sheet-slide-out var(--dur-sheet-exit) var(--ease-ios-press) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open],
+  dialog[open]::backdrop,
+  dialog[open][data-closing='true'],
+  dialog[open][data-closing='true']::backdrop {
+    animation: none !important;
+  }
+}
+
+:root[data-motion='off'] dialog[open],
+:root[data-motion='off'] dialog[open]::backdrop,
+:root[data-motion='off'] dialog[open][data-closing='true'],
+:root[data-motion='off'] dialog[open][data-closing='true']::backdrop {
+  animation: none !important;
+}

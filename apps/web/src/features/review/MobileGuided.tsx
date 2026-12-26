@@ -4,7 +4,6 @@ import { LineText, LineControls } from './LineControls';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import {
-  ArrowLeft,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -179,7 +178,7 @@ export function MobileGuided(p: Props) {
     >
       <header className="guided-header">
         <button aria-label="Back" onClick={p.onBack}>
-          <ArrowLeft size={20} />
+          <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
         </button>
         <strong>Game Review</strong>
         <button aria-label="Move list" onClick={p.onMoves} disabled={temporary}>

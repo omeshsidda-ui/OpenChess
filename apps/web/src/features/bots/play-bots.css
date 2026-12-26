@@ -237,9 +237,11 @@
     transform 120ms ease;
 }
 
-.play-bot-tiers .play-bot-tile:hover .play-bot-tile-frame {
-  background: var(--tint);
-  border-color: color-mix(in srgb, var(--action) 55%, var(--line));
+@media (hover: hover) and (pointer: fine) {
+  .play-bot-tiers .play-bot-tile:hover .play-bot-tile-frame {
+    background: var(--tint);
+    border-color: color-mix(in srgb, var(--action) 55%, var(--line));
+  }
 }
 
 .play-bot-tiers .play-bot-tile.selected .play-bot-tile-frame {
@@ -400,9 +402,11 @@
   font-weight: 800;
 }
 
-.play-options-bot-summary .play-options-change:hover {
-  background: var(--tint);
-  color: var(--accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .play-options-bot-summary .play-options-change:hover {
+    background: var(--tint);
+    color: var(--accent-ink);
+  }
 }
 
 .play-setup {
@@ -457,8 +461,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.play-setup .play-pill:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .play-setup .play-pill:hover {
+    background: var(--tint);
+  }
 }
 
 .play-setup .play-pill.selected {
@@ -506,11 +512,6 @@
   font-size: 17px;
   background: var(--primary);
   color: var(--on-action);
-}
-
-.library:has(dialog[open]) .library-footer {
-  display: none;
-  backdrop-filter: none;
 }
 
 .bot-clock {

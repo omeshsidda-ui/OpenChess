@@ -38,6 +38,7 @@ import { Piece } from '@/shared/board/Piece';
 import { BotClock } from '@/shared/board/playBoardShared';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { OnlineOptionsPopover } from './OnlineOptionsPopover';
 import {
   CLASSICAL_POOLS,
@@ -89,16 +90,9 @@ export function MobilePlayOnlineSetup({
   const setSubView = (next: 'seek' | 'friend') =>
     onConfigChange({ ...config, subView: next });
   const pickerRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = pickerRef.current;
-    if (!dialog) return;
-    if (pickerOpen) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [pickerOpen]);
+  const { requestClose: closePicker } = useDialogMotion(pickerRef, pickerOpen, () =>
+    setPickerOpen(false),
+  );
 
   if (account.status !== 'signed_in' || !account.profile) {
     return (
@@ -220,12 +214,14 @@ export function MobilePlayOnlineSetup({
           <OnlinePoolNote />
         </div>
       ) : (
-        <OnlineFriendSetup
-          variant="mobile"
-          game={game}
-          onBackToSeek={() => setSubView('seek')}
-          onEnterLive={onEnterLive}
-        />
+        <div className="mobile-online-friend-enter">
+          <OnlineFriendSetup
+            variant="mobile"
+            game={game}
+            onBackToSeek={() => setSubView('seek')}
+            onEnterLive={onEnterLive}
+          />
+        </div>
       )}
 
       <dialog
@@ -234,10 +230,10 @@ export function MobilePlayOnlineSetup({
         aria-labelledby="mobile-choose-time-title"
         onCancel={(event) => {
           event.preventDefault();
-          setPickerOpen(false);
+          closePicker();
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) setPickerOpen(false);
+          if (event.target === event.currentTarget) closePicker();
         }}
       >
         <div className="mobile-sheet-handle" aria-hidden="true" />
@@ -247,7 +243,7 @@ export function MobilePlayOnlineSetup({
             type="button"
             className="mobile-sheet-close"
             aria-label="Close time picker"
-            onClick={() => setPickerOpen(false)}
+            onClick={() => closePicker()}
           >
             <X size={20} />
           </button>
@@ -357,7 +353,7 @@ export function MobilePlayOnlineSetup({
           <button
             type="button"
             className="review-game play-start-btn"
-            onClick={() => setPickerOpen(false)}
+            onClick={() => closePicker()}
           >
             Done
           </button>
@@ -596,7 +592,7 @@ export function MobilePlayOnlineLive({
     >
       <header className="guided-header">
         <button aria-label="Go back" onClick={handleBack}>
-          <ArrowLeft size={22} />
+          <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
         </button>
         <div className="mobile-online-brand">
           <img

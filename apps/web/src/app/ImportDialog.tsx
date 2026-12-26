@@ -5,6 +5,7 @@ import {
   type DragEvent,
   type FormEvent,
 } from 'react';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import {
   AlertTriangle,
   ArrowRight,
@@ -113,6 +114,7 @@ export function ImportDialog({
   onOpen,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { requestClose } = useDialogMotion(dialog, true, onClose);
   const inFlight = useRef<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -131,8 +133,6 @@ export function ImportDialog({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const el = dialog.current;
-    if (el && !el.open) el.showModal();
     return () => inFlight.current?.abort();
   }, []);
 
@@ -145,7 +145,7 @@ export function ImportDialog({
 
   function handleClose() {
     inFlight.current?.abort();
-    onClose();
+    requestClose();
   }
 
   function chooseTab(next: Tab) {

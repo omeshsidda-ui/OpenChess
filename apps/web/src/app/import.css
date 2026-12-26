@@ -20,7 +20,6 @@
 
 .import-dialog::backdrop {
   background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(3px);
 }
 
 .import-shell {
@@ -73,9 +72,11 @@
     color 0.14s ease;
 }
 
-.import-icon:hover {
-  background: var(--tint);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .import-icon:hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
 }
 
 .import-tabs {
@@ -113,9 +114,11 @@
     border-color 0.14s ease;
 }
 
-.import-tabs button:hover {
-  color: var(--ink);
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .import-tabs button:hover {
+    color: var(--ink);
+    background: var(--tint);
+  }
 }
 
 .import-tabs button[aria-pressed='true'] {
@@ -192,9 +195,11 @@
     border-color 0.14s ease;
 }
 
-.import-tool:hover:not(:disabled) {
-  background: var(--tint);
-  border-color: var(--ink-muted);
+@media (hover: hover) and (pointer: fine) {
+  .import-tool:hover:not(:disabled) {
+    background: var(--tint);
+    border-color: var(--ink-muted);
+  }
 }
 
 .import-tool:disabled {
@@ -302,9 +307,11 @@
   color: var(--ink-muted);
 }
 
-.import-input-clear:hover {
-  background: var(--tint);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .import-input-clear:hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
 }
 
 @media (max-width: 680px) {
@@ -338,8 +345,10 @@
     transform 0.08s ease;
 }
 
-.import-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .import-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
 }
 
 .import-primary:active:not(:disabled) {
@@ -478,8 +487,10 @@
   transition: background-color 0.12s ease;
 }
 
-.import-games button:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .import-games button:hover {
+    background: var(--tint);
+  }
 }
 
 .import-game-main {
@@ -577,9 +588,11 @@
     color 0.14s ease;
 }
 
-.import-demo:hover {
-  background: var(--tint);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .import-demo:hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
 }
 
 @media (max-width: 680px) {
@@ -596,10 +609,9 @@
   }
 
   .import-shell {
-    min-height: 100dvh;
-    max-height: 100dvh;
-    padding: max(12px, env(safe-area-inset-top)) 12px
-      max(12px, env(safe-area-inset-bottom));
+    min-height: 100%;
+    max-height: 96dvh;
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom));
   }
 
   .import-tabs button {
@@ -640,6 +652,10 @@
   .import-dialog {
     background: var(--screen-background);
     color: var(--ink);
+    margin: auto 0 0;
+    height: min(96dvh, 100%);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -14px 48px rgba(0, 0, 0, 0.36);
   }
 
   :root .import-primary {

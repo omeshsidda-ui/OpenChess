@@ -741,21 +741,32 @@ async function playOnlineMobile(browser, base) {
         await button('Home').tap();
       }
 
-      // 3. Inline Play Online on Home -> 5-tab bar + Choose Time + Play a Friend
+      // 3. Inline Play Online on Home -> full-screen push (tab bar hidden) + Choose Time + Play a Friend
       await page.getByRole('button', { name: /Play Online/ }).tap();
       await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
-      assert.equal(await page.locator('.library-footer nav button').count(), 5);
+      await page.locator('.oc-mobile-tabbar[hidden]').waitFor({ state: 'attached' });
+      await button('Go back').waitFor();
 
       if (viewport.width === 390) {
         await page.screenshot({ path: `${out}/mobile-play-online-setup-dark.png` });
         await page.locator('.mobile-online-tc-btn').tap();
         const sheet = page.locator('.mobile-online-time-sheet[open]');
         await sheet.waitFor();
+        await page.waitForFunction(
+          (vh) => {
+            const el = document.querySelector('.mobile-online-time-sheet[open]');
+            if (!el) return false;
+            const r = el.getBoundingClientRect();
+            return Math.abs(r.y + r.height - vh) < 1;
+          },
+          viewport.height,
+        );
         const box = await sheet.boundingBox();
         assert.equal(box.width, viewport.width, 'time picker spans the phone');
         assert.ok(Math.abs(box.y + box.height - viewport.height) < 1, 'time picker anchors to bottom');
         await page.screenshot({ path: `${out}/mobile-play-online-time-dark.png` });
         await button('Done').tap();
+        await page.locator('.mobile-online-time-sheet[open]').waitFor({ state: 'detached' });
       }
 
       await page.getByRole('button', { name: /Play a Friend/ }).tap();
@@ -786,6 +797,12 @@ async function playOnlineMobile(browser, base) {
       await page.getByText('Searching…').waitFor();
       const board = page.locator('.guided-board');
       await board.waitFor();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+          ),
+      );
       const fixedBox = await board.boundingBox();
       assert.ok(fixedBox, 'missing .guided-board in searching state');
       assert.equal(fixedBox.x, 0);
@@ -872,6 +889,7 @@ async function playOnlineMobile(browser, base) {
       await button('Options').tap();
       const optionsMenu = page.getByRole('menu', { name: 'Game options' });
       await optionsMenu.waitFor();
+      await page.waitForTimeout(220);
       const menuBox = await optionsMenu.boundingBox();
       const optBtnBox = await button('Options').boundingBox();
       assert.ok(menuBox && optBtnBox, 'options popover and trigger bounds present');
@@ -917,6 +935,15 @@ async function playOnlineMobile(browser, base) {
 
       // Back from Review -> lands cleanly on Play Online / Home without re-entering finished live game
       await button('Go back').tap();
+      await page.waitForFunction(
+        () => !document.querySelector('.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop'),
+      );
+      if (await page.getByRole('heading', { name: 'Play Online', exact: true }).isVisible()) {
+        await button('Go back').tap();
+        await page.waitForFunction(
+          () => !document.querySelector('.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop'),
+        );
+      }
 
       // Light mode capture of Setup & Live Game at 390x844
       if (viewport.width === 390) {
@@ -924,6 +951,9 @@ async function playOnlineMobile(browser, base) {
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
         await page.getByRole('button', { name: /Play Online/ }).tap();
+        await page.waitForFunction(
+          () => !document.querySelector('.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push'),
+        );
         await page.screenshot({ path: `${out}/mobile-play-online-setup-light.png` });
 
         state.gameMoves = 'e2e4 d7d5 e4d5 c7c6 d5c6 b8c6';
@@ -935,6 +965,9 @@ async function playOnlineMobile(browser, base) {
           () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 6,
           undefined,
           { timeout: 10000 },
+        );
+        await page.waitForFunction(
+          () => !document.querySelector('.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push'),
         );
         await page.screenshot({ path: `${out}/mobile-play-online-live-light.png` });
         await button('Options').tap();
@@ -948,6 +981,10 @@ async function playOnlineMobile(browser, base) {
         await page.screenshot({ path: `${out}/mobile-play-online-gameover-bar-light.png` });
         await button('Options').tap();
         await page.getByRole('menuitem', { name: 'New Game', exact: true }).tap();
+        await page.waitForFunction(
+          () => !document.querySelector('.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop'),
+        );
+        await button('Go back').tap();
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
       } else {
@@ -957,6 +994,10 @@ async function playOnlineMobile(browser, base) {
         await button('Home').tap();
         await page.getByRole('button', { name: /Play Online/ }).tap();
         await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+        await page.waitForFunction(
+          () => !document.querySelector('.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push'),
+        );
+        await button('Go back').tap();
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
       }
@@ -965,6 +1006,7 @@ async function playOnlineMobile(browser, base) {
       await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
       await button('Disconnect').tap();
       await button('Connect Lichess').waitFor();
+      await button('Go back').tap();
       await button('Home').tap();
       assert.equal(await page.locator('.mobile-lichess-home').count(), 0);
 

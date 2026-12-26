@@ -2,7 +2,6 @@ import type { ImportedGame } from '@/shared/data';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Flag,
@@ -206,7 +205,7 @@ export function MobilePlayLive({
     >
       <header className="guided-header">
         <button type="button" aria-label="Go back" onClick={onBack}>
-          <ArrowLeft size={22} />
+          <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
         </button>
         <div className="bot-live-brand">
           <img

@@ -1,7 +1,7 @@
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import type { PuzzleThemeFilter } from '@/features/puzzles/puzzles';
 import type { PuzzleMode, PuzzleView } from '@/features/puzzles/usePuzzles';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ComingSoonFeatureId } from './navConfig';
 
 export type LibraryPage =
@@ -21,14 +21,15 @@ export type LibraryPage =
   | 'about'
   | 'coming-soon';
 
-type Screen =
+export type MobileScreen =
   | LibraryPage
   | 'play-live'
   | 'play-online-live'
   | 'pass-and-play-live'
   | 'summary'
   | 'guided';
-type Overlay =
+
+export type MobileOverlay =
   | 'options'
   | 'skills'
   | 'import'
@@ -37,9 +38,9 @@ type Overlay =
   | 'retry'
   | 'line';
 
-interface Route {
-  screen: Screen;
-  overlay?: Overlay;
+export interface MobileRoute {
+  screen: MobileScreen;
+  overlay?: MobileOverlay;
   statsPerf?: StatsPerf;
   gameId?: string;
   matchId?: string;
@@ -53,7 +54,80 @@ interface Route {
     | { view: 'solve'; replayId: string };
 }
 
-function normalizeRoute(raw: Route | undefined): Route {
+export type TransitionKind = 'push' | 'pop' | 'tab' | 'none';
+
+export interface MobileTransition {
+  id: number;
+  kind: TransitionKind;
+  from: MobileRoute;
+  to: MobileRoute;
+}
+
+export interface VisitOptions {
+  replace?: boolean;
+  transition?: TransitionKind;
+  skipAnimation?: boolean;
+}
+
+export const ROOT_TABS = ['games', 'puzzles', 'review', 'history', 'more'] as const;
+export type RootTab = (typeof ROOT_TABS)[number];
+
+export function isRootTabRoute(route: MobileRoute): boolean {
+  if (
+    route.screen !== 'games' &&
+    route.screen !== 'puzzles' &&
+    route.screen !== 'review' &&
+    route.screen !== 'history' &&
+    route.screen !== 'more'
+  ) {
+    return false;
+  }
+  if (route.screen === 'puzzles' && route.puzzle?.view === 'solve') {
+    return false;
+  }
+  if (route.screen === 'history' && route.historyGameId) {
+    return false;
+  }
+  return true;
+}
+
+export function routeIdentityKey(route: MobileRoute): string {
+  if (route.screen === 'puzzles') {
+    return route.puzzle?.view === 'solve' ? 'puzzles:solve' : 'tab:puzzles';
+  }
+  if (route.screen === 'history' && route.historyGameId) {
+    return `history:${route.historyGameId}`;
+  }
+  if (isRootTabRoute(route)) {
+    return `tab:${route.screen}`;
+  }
+  if (route.screen === 'coming-soon') {
+    return `coming-soon:${route.comingSoon ?? 'endgames'}`;
+  }
+  return `screen:${route.screen}`;
+}
+
+export function isSameLogicalScreen(a: MobileRoute, b: MobileRoute): boolean {
+  return routeIdentityKey(a) === routeIdentityKey(b);
+}
+
+export function classifyTransition(
+  prev: MobileRoute,
+  next: MobileRoute,
+  prevIndex: number,
+  nextIndex: number,
+  override?: TransitionKind,
+): TransitionKind {
+  if (override) return override;
+  if (isSameLogicalScreen(prev, next)) return 'none';
+  if (isRootTabRoute(prev) && isRootTabRoute(next)) return 'tab';
+  if (nextIndex < prevIndex) return 'pop';
+  if (nextIndex > prevIndex) return 'push';
+  if (isRootTabRoute(next) && !isRootTabRoute(prev)) return 'pop';
+  return 'push';
+}
+
+function normalizeRoute(raw: MobileRoute | undefined): MobileRoute {
   if (!raw) return { screen: 'games' };
   const legacyScreen = raw.screen as string;
   if (legacyScreen === 'play') return { ...raw, screen: 'games' };
@@ -62,51 +136,136 @@ function normalizeRoute(raw: Route | undefined): Route {
   return raw;
 }
 
-const library: Route = { screen: 'games' };
-const narrow = window.matchMedia('(max-width: 680px)');
+const library: MobileRoute = { screen: 'games' };
+const narrow =
+  typeof window !== 'undefined' ? window.matchMedia('(max-width: 680px)') : null;
 function subscribe(listener: () => void) {
-  narrow.addEventListener('change', listener);
-  return () => narrow.removeEventListener('change', listener);
+  narrow?.addEventListener('change', listener);
+  return () => narrow?.removeEventListener('change', listener);
 }
 
 export function useMobileFlow() {
-  const mobile = useSyncExternalStore(subscribe, () => narrow.matches);
-  const [route, setRoute] = useState<Route>(library);
+  const mobile = useSyncExternalStore(subscribe, () => narrow?.matches ?? false);
+  const [route, setRoute] = useState<MobileRoute>(library);
+  const [transition, setTransition] = useState<MobileTransition>({
+    id: 0,
+    kind: 'none',
+    from: library,
+    to: library,
+  });
+
+  const routeRef = useRef<MobileRoute>(library);
+  const navIndexRef = useRef(0);
+  const transitionIdRef = useRef(0);
+  const skipNextRef = useRef(false);
+
+  const commitRoute = useCallback(
+    (
+      next: MobileRoute,
+      nextIndex: number,
+      override?: TransitionKind,
+    ) => {
+      const prev = routeRef.current;
+      const prevIndex = navIndexRef.current;
+      const kind = skipNextRef.current
+        ? 'none'
+        : classifyTransition(prev, next, prevIndex, nextIndex, override);
+      skipNextRef.current = false;
+      routeRef.current = next;
+      navIndexRef.current = nextIndex;
+      setRoute(next);
+      if (kind !== 'none') {
+        transitionIdRef.current += 1;
+        setTransition({
+          id: transitionIdRef.current,
+          kind,
+          from: prev,
+          to: next,
+        });
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!mobile) return;
-    history.replaceState({ ...history.state, openChessScreen: library }, '');
+    history.replaceState(
+      { ...history.state, openChessScreen: library, openChessNavIndex: 0 },
+      '',
+    );
+    routeRef.current = library;
+    navIndexRef.current = 0;
     setRoute(library);
-    const restore = () =>
-      setRoute(normalizeRoute(history.state?.openChessScreen));
+    setTransition({ id: 0, kind: 'none', from: library, to: library });
+    const restore = () => {
+      const next = normalizeRoute(history.state?.openChessScreen);
+      const nextIndex =
+        typeof history.state?.openChessNavIndex === 'number'
+          ? history.state.openChessNavIndex
+          : Math.max(0, navIndexRef.current - 1);
+      commitRoute(next, nextIndex);
+    };
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
-  }, [mobile]);
+  }, [mobile, commitRoute]);
 
-  function visit(next: Route, replace = false) {
-    const normalized = normalizeRoute(next);
-    const current = normalizeRoute(history.state?.openChessScreen);
-    if (
-      !replace &&
-      Object.keys(normalized).length === 1 &&
-      Object.keys(current).length === 1 &&
-      normalized.screen === current.screen
-    )
-      return;
-    const state = { ...history.state, openChessScreen: normalized };
-    if (replace) history.replaceState(state, '');
-    else history.pushState(state, '');
-    setRoute(normalized);
-  }
+  const visit = useCallback(
+    (next: MobileRoute, replaceOrOptions: boolean | VisitOptions = false) => {
+      const options: VisitOptions =
+        typeof replaceOrOptions === 'boolean'
+          ? { replace: replaceOrOptions }
+          : replaceOrOptions;
+      const replace = Boolean(options.replace);
+      const normalized = normalizeRoute(next);
+      const current = normalizeRoute(history.state?.openChessScreen);
+      if (
+        !replace &&
+        Object.keys(normalized).length === 1 &&
+        Object.keys(current).length === 1 &&
+        normalized.screen === current.screen
+      ) {
+        return;
+      }
+      const prevIndex =
+        typeof history.state?.openChessNavIndex === 'number'
+          ? history.state.openChessNavIndex
+          : navIndexRef.current;
+      const nextIndex = replace ? prevIndex : prevIndex + 1;
+      const state = {
+        ...history.state,
+        openChessScreen: normalized,
+        openChessNavIndex: nextIndex,
+      };
+      if (replace) history.replaceState(state, '');
+      else history.pushState(state, '');
+      if (options.skipAnimation) skipNextRef.current = true;
+      commitRoute(normalized, nextIndex, options.transition);
+    },
+    [commitRoute],
+  );
 
-  function back(fallback: Screen) {
-    if (
-      (history.state?.openChessScreen && route.screen !== 'games') ||
-      route.overlay
-    )
-      history.back();
-    else visit({ screen: fallback }, true);
-  }
+  const back = useCallback(
+    (fallback: MobileScreen, options?: { skipAnimation?: boolean }) => {
+      if (options?.skipAnimation) skipNextRef.current = true;
+      if (
+        (history.state?.openChessScreen && routeRef.current.screen !== 'games') ||
+        routeRef.current.overlay
+      ) {
+        history.back();
+      } else {
+        visit({ screen: fallback }, { replace: true, transition: 'pop', skipAnimation: options?.skipAnimation });
+      }
+    },
+    [visit],
+  );
 
-  return { mobile, route, visit, back };
+  const clearTransition = useCallback((id: number) => {
+    setTransition((current) =>
+      current.id === id && current.kind !== 'none'
+        ? { ...current, kind: 'none' }
+        : current,
+    );
+  }, []);
+
+  return { mobile, route, transition, visit, back, clearTransition };
 }

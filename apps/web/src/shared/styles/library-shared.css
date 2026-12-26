@@ -93,8 +93,10 @@ button.oc-spotlight,
   transform: translateY(2px);
   box-shadow: none;
 }
-.oc-sources button:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .oc-sources button:hover {
+    background: var(--tint);
+  }
 }
 .oc-sources :is(svg, img) {
   height: 33px;
@@ -174,8 +176,10 @@ button.oc-spotlight,
 .oc-section-actions button:has(> svg:only-child) {
   min-width: var(--touch-target);
 }
-.oc-section-actions button:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .oc-section-actions button:hover {
+    background: var(--tint);
+  }
 }
 
 .oc-empty-card {
@@ -332,9 +336,11 @@ button.oc-spotlight,
   font-size: 13px;
   font-weight: 840;
 }
-.desktop-play-switcher button:hover {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-play-switcher button:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
 }
 .desktop-play-switcher button[aria-selected='true'] {
   background: var(--surface);
@@ -369,9 +375,11 @@ button.oc-spotlight,
   display: grid;
   place-items: center;
 }
-.desktop-row-options:hover {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-row-options:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
 }
 .desktop-history-status {
   margin: 0;
@@ -436,8 +444,10 @@ dialog.desktop-history-menu::backdrop {
 .desktop-history-menu-inner > button:last-child {
   border-bottom: 0;
 }
-.desktop-history-menu-inner > button:hover {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .desktop-history-menu-inner > button:hover {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
 }
 .desktop-history-menu-inner > button.is-danger {
   color: var(--warning-ink);
@@ -474,8 +484,10 @@ dialog.desktop-history-menu::backdrop {
   min-height: 62px;
   gap: 14px;
 }
-.oc-game-group .game-line button:first-child:hover {
-  color: var(--accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .oc-game-group .game-line button:first-child:hover {
+    color: var(--accent-ink);
+  }
 }
 .oc-game-group .game-line button:first-child > svg {
   color: #93bd55;
@@ -635,8 +647,10 @@ dialog.desktop-history-menu::backdrop {
   font-size: 14px;
   font-weight: 800;
 }
-.oc-coming-soon .oc-coming-soon-link:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .oc-coming-soon .oc-coming-soon-link:hover {
+    background: var(--tint);
+  }
 }
 .oc-coming-soon-actions {
   display: grid;
@@ -778,8 +792,10 @@ dialog.desktop-history-menu::backdrop {
   opacity: 0.4;
   cursor: default;
 }
-.oc-openings-toolbar button:hover:enabled {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .oc-openings-toolbar button:hover:enabled {
+    background: var(--tint);
+  }
 }
 .oc-openings-section {
   display: grid;
@@ -825,8 +841,10 @@ dialog.desktop-history-menu::backdrop {
 .oc-openings-move-row:last-child {
   border-bottom: 0;
 }
-.oc-openings-move-row:hover {
-  background: var(--tint);
+@media (hover: hover) and (pointer: fine) {
+  .oc-openings-move-row:hover {
+    background: var(--tint);
+  }
 }
 .oc-openings-san {
   min-width: 44px;
@@ -936,10 +954,15 @@ dialog.desktop-history-menu::backdrop {
   text-align: left;
   font-size: 13px;
 }
-.oc-openings-presets button:hover,
 .oc-openings-presets button.active {
   background: var(--tint);
   border-color: var(--accent-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .oc-openings-presets button:hover {
+    background: var(--tint);
+    border-color: var(--accent-ink);
+  }
 }
 .oc-openings-preset-eco {
   margin-top: 1px;

@@ -69,10 +69,17 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       }
       await boardSetting.tap();
       await loaded();
+      await button('Go back').tap();
       await button('Review').tap();
       await page.getByRole('button', { name: /Scholar/ }).tap();
       await expectPlayed('start');
       await button('Start review').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+          ),
+      );
       const board = page.locator('.guided-board');
       const box = await board.boundingBox();
       assert.ok(box);

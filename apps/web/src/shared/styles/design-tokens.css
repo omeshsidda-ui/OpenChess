@@ -67,6 +67,19 @@
   --font-ui: 'Nunito Sans', 'IBM Plex Sans', system-ui, sans-serif;
   --font-display: var(--font-ui);
   --font-notation: 'IBM Plex Mono', monospace;
+  --ease-ios-push: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --ease-ios-sheet: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --ease-ios-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ios-press: cubic-bezier(0.2, 0, 0, 1);
+  --dur-push: 290ms;
+  --dur-pop: 250ms;
+  --dur-sheet: 260ms;
+  --dur-sheet-exit: 190ms;
+  --dur-popover: 160ms;
+  --dur-press: 100ms;
+  --dur-switch: 170ms;
+  --ios-scrim: rgba(0, 0, 0, 0.24);
+  --ios-push-shadow: -2px 0 12px rgba(0, 0, 0, 0.2);
   --raised: linear-gradient(#ffffff0c, #0000000b), var(--surface);
   --primary: linear-gradient(var(--action-top), var(--action));
   --grade-brilliant: #1baca6;
@@ -83,7 +96,7 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --screen-background: linear-gradient(180deg, #262522 0%, #201f1d 62%) fixed;
+  --screen-background: linear-gradient(180deg, #262522 0%, #201f1d 62%);
   --nav-muted: #adaaa4;
   --leader: #313a2a;
   --plot: #232320;
@@ -163,6 +176,26 @@
 }
 :root[data-hints='off'] .destination {
   display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-push: 0ms;
+    --dur-pop: 0ms;
+    --dur-sheet: 0ms;
+    --dur-sheet-exit: 0ms;
+    --dur-popover: 0ms;
+    --dur-press: 0ms;
+    --dur-switch: 0ms;
+  }
+}
+:root[data-motion='off'] {
+  --dur-push: 0ms;
+  --dur-pop: 0ms;
+  --dur-sheet: 0ms;
+  --dur-sheet-exit: 0ms;
+  --dur-popover: 0ms;
+  --dur-press: 0ms;
+  --dur-switch: 0ms;
 }
 :root[data-motion='off'] .review-board .review-piece.sliding,
 :root[data-motion='off'] .review-board .review-piece.sliding > [role='button'] {

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { useDialogMotion } from './useDialogMotion';
 import './app-settings.css';
 
 export function ConfirmActionDialog({
@@ -21,16 +22,7 @@ export function ConfirmActionDialog({
   onCancel: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
+  const { requestClose } = useDialogMotion(dialogRef, open, onCancel, 160);
 
   if (!open) return null;
 
@@ -41,10 +33,10 @@ export function ConfirmActionDialog({
       aria-labelledby="oc-confirm-title"
       onCancel={(event) => {
         event.preventDefault();
-        onCancel();
+        requestClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onCancel();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
       <h2 id="oc-confirm-title">{title}</h2>
@@ -53,7 +45,7 @@ export function ConfirmActionDialog({
         <button
           type="button"
           className="oc-confirm-cancel"
-          onClick={onCancel}
+          onClick={() => requestClose()}
         >
           {cancelLabel}
         </button>

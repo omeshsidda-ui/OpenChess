@@ -417,13 +417,15 @@ export function useReviewController({
         flow.visit({ screen: 'summary' });
         writeReviewPosition(position);
       }
+      const shouldReplace =
+        clearHash &&
+        (flow.route.screen === 'play-online-live' ||
+          ['import', 'options'].includes(
+            history.state?.openChessScreen?.overlay,
+          ));
       flow.visit(
         { screen: clearHash ? 'summary' : 'guided' },
-        clearHash &&
-          (flow.route.screen === 'play-online-live' ||
-            ['import', 'options'].includes(
-              history.state?.openChessScreen?.overlay,
-            )),
+        { replace: shouldReplace, transition: 'push' },
       );
       writeReviewPosition(position);
       if (shared || exploreStart)
