@@ -57,7 +57,7 @@ describe('portable game links', () => {
 
 import { importChessComGames, importLichessGames } from './imports';
 import { Chess } from 'chess.js';
-import { isOpeningMove } from '@/features/openings/openings';
+import { isOpeningMove } from '@/shared/openings/openings';
 
 afterEach(() => vi.unstubAllGlobals());
 describe('game imports', () => {

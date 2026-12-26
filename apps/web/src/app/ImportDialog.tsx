@@ -25,7 +25,7 @@ import {
   type ImportedGame,
 } from '@/shared/data';
 import { SAMPLE_GAMES } from './navConfig';
-import type { RecentGames } from '@/features/home/useRecentGames';
+import type { RecentGames } from '@/shared/data/recentGames';
 import './import.css';
 
 export type Tab = 'paste' | 'lichess' | 'chess.com' | 'saved';

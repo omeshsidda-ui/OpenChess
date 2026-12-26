@@ -82,6 +82,13 @@ export interface OpeningBookModule {
   openingBookMoves: typeof openingBookMoves;
 }
 
+export interface OpeningIndex {
+  openingBookMoves(fen: string): string[];
+  lookupOpeningPosition(fen: string): { eco: string; name: string } | null;
+}
+
+let cachedOpeningIndex: Promise<OpeningIndex | null> | undefined;
+
 export async function loadOpeningBook(): Promise<OpeningBookModule> {
   await ensureOpeningPositions();
   return {
@@ -92,9 +99,18 @@ export async function loadOpeningBook(): Promise<OpeningBookModule> {
   };
 }
 
+export function loadOpeningIndex(): Promise<OpeningIndex | null> {
+  cachedOpeningIndex ??= loadOpeningBook().catch(() => {
+    cachedOpeningIndex = undefined;
+    return null;
+  });
+  return cachedOpeningIndex;
+}
+
 export function resetOpeningPositionsForTests(): void {
   openingPositions = null;
   loadingPromise = null;
+  cachedOpeningIndex = undefined;
 }
 
 export function traceOpening(

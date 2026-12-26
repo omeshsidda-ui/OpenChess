@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { ImportedGame } from '@/shared/data';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
-import type { BotGameControl } from '@/shared/board/playBoardShared';
+import type { BotGameControl } from './useBotGame';
 
 export function BotOptionsPopover({
   open,

@@ -33,7 +33,7 @@ import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
 import { CoachText, type Visuals } from '@/shared/coach/VisualCoaching';
 import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
-import { GUIDED_TOOL_ICONS } from '@/app/navConfig';
+import { GUIDED_TOOL_ICONS } from '@/shared/lib/appCatalog';
 import { LineControls, LineText, type ReplayControls } from './LineControls';
 import { PhaseAccuracy } from './PhaseAccuracy';
 import { useReviewPreferences } from './reviewPreferences';

@@ -8,9 +8,8 @@ import {
   BotClock,
   pairBotMoves,
   usePlayBoardInteraction,
-  type BotGameControl,
-  type PlayBotsStep,
 } from '@/shared/board/playBoardShared';
+import type { BotGameControl, PlayBotsStep } from './useBotGame';
 import './play-bots.css';
 
 export {

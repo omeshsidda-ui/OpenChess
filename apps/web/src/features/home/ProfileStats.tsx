@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KnightIcon } from '@/app/navConfig';
+import { KnightIcon } from '@/shared/components/BrandIcons';
 import { ArrowLeft } from 'lucide-react';
 import {
   LichessWdlRecord,

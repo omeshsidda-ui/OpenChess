@@ -1,6 +1,3 @@
-import type { StatsPerf } from '@/features/play-online/lichessStats';
-import type { PuzzleThemeFilter } from '@/features/puzzles/puzzles';
-import type { PuzzleMode, PuzzleView } from '@/features/puzzles/usePuzzles';
 import {
   useCallback,
   useEffect,
@@ -8,75 +5,31 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { ComingSoonFeatureId } from './navConfig';
+import {
+  ROOT_TABS,
+  type LibraryPage,
+  type MobileFlowHandle,
+  type MobileOverlay,
+  type MobileRoute,
+  type MobileScreen,
+  type MobileTransition,
+  type RootTab,
+  type TransitionKind,
+  type VisitOptions,
+} from '@/shared/lib/navigationTypes';
 
-export type LibraryPage =
-  | 'games'
-  | 'puzzles'
-  | 'review'
-  | 'history'
-  | 'more'
-  | 'play-bots'
-  | 'pass-and-play'
-  | 'stats'
-  | 'play-online'
-  | 'openings'
-  | 'accounts'
-  | 'board'
-  | 'review-coach'
-  | 'about'
-  | 'coming-soon';
-
-export type MobileScreen =
-  | LibraryPage
-  | 'play-live'
-  | 'play-online-live'
-  | 'pass-and-play-live'
-  | 'summary'
-  | 'guided';
-
-export type MobileOverlay =
-  'options' | 'skills' | 'import' | 'more' | 'moves' | 'retry' | 'line';
-
-export interface MobileRoute {
-  screen: MobileScreen;
-  overlay?: MobileOverlay;
-  statsPerf?: StatsPerf;
-  gameId?: string;
-  matchId?: string;
-  resumedFromHome?: boolean;
-  historyGameId?: string;
-  source?: 'paste' | 'lichess' | 'chess.com';
-  comingSoon?: ComingSoonFeatureId;
-  puzzle?:
-    | { view: Exclude<PuzzleView, 'solve'> }
-    | { view: 'solve'; mode: PuzzleMode; theme?: PuzzleThemeFilter }
-    | { view: 'solve'; replayId: string };
-}
-
-export type TransitionKind = 'push' | 'pop' | 'tab' | 'none';
-
-export interface MobileTransition {
-  id: number;
-  kind: TransitionKind;
-  from: MobileRoute;
-  to: MobileRoute;
-}
-
-export interface VisitOptions {
-  replace?: boolean;
-  transition?: TransitionKind;
-  skipAnimation?: boolean;
-}
-
-export const ROOT_TABS = [
-  'games',
-  'puzzles',
-  'review',
-  'history',
-  'more',
-] as const;
-export type RootTab = (typeof ROOT_TABS)[number];
+export {
+  ROOT_TABS,
+  type LibraryPage,
+  type MobileFlowHandle,
+  type MobileOverlay,
+  type MobileRoute,
+  type MobileScreen,
+  type MobileTransition,
+  type RootTab,
+  type TransitionKind,
+  type VisitOptions,
+};
 
 export function isRootTabRoute(route: MobileRoute): boolean {
   if (
@@ -168,7 +121,7 @@ function safeHistoryPush(state: unknown) {
   }
 }
 
-export function useMobileFlow() {
+export function useMobileFlow(): MobileFlowHandle {
   const mobile = useSyncExternalStore(
     subscribe,
     () => narrow?.matches ?? false,

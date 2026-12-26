@@ -1,4 +1,7 @@
-import { COMING_SOON_FEATURES, type ComingSoonFeatureId } from './navConfig';
+import {
+  COMING_SOON_FEATURES,
+  type ComingSoonFeatureId,
+} from '@/shared/lib/appCatalog';
 
 export function ComingSoonCard({
   featureId,

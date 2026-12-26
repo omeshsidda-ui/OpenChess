@@ -20,7 +20,7 @@ import {
 } from '@/shared/components/LibraryPrimitives';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
-import { prefetchMobileScreen } from '@/app/mobilePrefetch';
+import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import {
   BarChart3,
   BookOpen,
@@ -45,7 +45,7 @@ import {
 } from 'lucide-react';
 import { encodeShare, type ImportedGame } from '@/shared/data';
 import type { LichessNowPlayingGame } from '@/features/play-online/lichess';
-import type { LibraryPage } from '@/app/useMobileFlow';
+import type { LibraryPage } from '@/shared/lib/navigationTypes';
 import {
   MobileLichessHomeHeader,
   MobileLichessSettingsGroup,
@@ -55,22 +55,19 @@ import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
 import { PublicUsernamesManager } from './RecentGames';
 import type { RecentGames } from './useRecentGames';
+import { KnightIcon } from '@/shared/components/BrandIcons';
 import {
   COMING_SOON_FEATURES,
   IMPORT_SOURCES,
-  KnightIcon,
   PLAY_HUB_MODES,
   PlayModeLabel,
   type ComingSoonFeatureId,
-} from '@/app/navConfig';
+} from '@/shared/lib/appCatalog';
 import { SampleGamesItems, resolveResumableGame } from './gameLibraryShared';
 import { filterUnifiedGames, mergeUnifiedGames } from './unifiedGames';
 import { FeedFilterBar, UnifiedGameList } from './UnifiedGameList';
-import { ComingSoonCard } from '@/app/ComingSoonCard';
-import type {
-  BotGameControl,
-  PlayBotsStep,
-} from '@/shared/board/playBoardShared';
+import { ComingSoonCard } from '@/shared/components/ComingSoonCard';
+import type { BotGameControl, PlayBotsStep } from '@/features/bots/useBotGame';
 import { AboutOpenChess } from '@/shared/components/AboutOpenChess';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import './mobile-games.css';

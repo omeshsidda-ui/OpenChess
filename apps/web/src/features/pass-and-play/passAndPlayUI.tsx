@@ -14,8 +14,8 @@ import { Piece } from '@/shared/board/Piece';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
-import { formatClockMs } from '@/features/bots/useBotGame';
-import { useOnlineGameActive } from '@/features/play-online/lichess/onlineGameLock';
+import { formatClockMs } from '@/shared/board/playGameShared';
+import { useOnlineGameActive } from '@/shared/lib/onlineGameLock';
 import type { PassAndPlayControl } from './usePassAndPlay';
 
 export function PassDialog({

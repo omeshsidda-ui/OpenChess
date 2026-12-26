@@ -30,9 +30,8 @@ import {
   BotClock,
   pairBotMoves,
   usePlayBoardInteraction,
-  type BotGameControl,
-  type PlayBotsStep,
 } from '@/shared/board/playBoardShared';
+import type { BotGameControl, PlayBotsStep } from './useBotGame';
 import { usePremovePreference } from '@/shared/board/premove';
 import './play-bots.css';
 

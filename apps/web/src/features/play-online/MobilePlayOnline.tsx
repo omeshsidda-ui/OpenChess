@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import type { LichessColorPreference, LichessSeekPoolPreset } from './lichess';
-import { formatClockMs } from '@/features/bots/useBotGame';
+import { formatClockMs } from '@/shared/board/playGameShared';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { computeCapturedPieces } from '@/shared/board/capturedPieces';

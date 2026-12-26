@@ -10,7 +10,7 @@ import {
 } from '@/shared/components/AppSettings';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
-import type { BotGameControl } from '@/shared/board/playBoardShared';
+import type { BotGameControl } from '@/features/bots/useBotGame';
 import knight from '@/shared/assets/openchess-knight.webp';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import type { LichessAccountControl } from '@/features/play-online/LichessAccountUI';

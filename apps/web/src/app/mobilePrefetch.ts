@@ -1,4 +1,5 @@
-import type { LibraryPage } from '@/app/useMobileFlow';
+import type { MobilePrefetchScreen } from '@/shared/lib/navigationTypes';
+import { registerMobilePrefetcher } from '@/shared/lib/screenPrefetch';
 
 type Loader = () => Promise<unknown>;
 
@@ -40,16 +41,7 @@ const prefetched = new Set<string>();
  * (Stockfish WASM and puzzles.json remain strictly on-demand).
  */
 export function prefetchMobileScreen(
-  screen:
-    | LibraryPage
-    | 'play-live'
-    | 'play-online-live'
-    | 'pass-and-play-live'
-    | 'summary'
-    | 'guided'
-    | 'puzzle-solve'
-    | 'sheet'
-    | 'import',
+  screen: MobilePrefetchScreen,
 ): Promise<void> {
   if (prefetched.has(screen)) return Promise.resolve();
   const loader = SCREEN_LOADERS[screen];
@@ -61,6 +53,8 @@ export function prefetchMobileScreen(
       prefetched.delete(screen);
     });
 }
+
+registerMobilePrefetcher(prefetchMobileScreen);
 
 let idleScheduled = false;
 

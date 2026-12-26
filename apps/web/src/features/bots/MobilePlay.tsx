@@ -31,8 +31,8 @@ import { BotOptionsPopover } from './BotOptionsPopover';
 import {
   BotClock,
   usePlayBoardInteraction,
-  type BotGameControl,
 } from '@/shared/board/playBoardShared';
+import type { BotGameControl } from './useBotGame';
 import { usePremovePreference } from '@/shared/board/premove';
 import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';

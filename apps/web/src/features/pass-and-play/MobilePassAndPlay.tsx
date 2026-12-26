@@ -22,7 +22,7 @@ import {
   resolveDisplayedPosition,
   useLiveMoveBrowser,
 } from '@/shared/board/useLiveMoveBrowser';
-import { useOnlineGameActive } from '@/features/play-online/lichess/onlineGameLock';
+import { useOnlineGameActive } from '@/shared/lib/onlineGameLock';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { PassOptionsPopover } from './PassOptionsPopover';
 import {

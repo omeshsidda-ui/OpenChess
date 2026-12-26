@@ -39,11 +39,13 @@ import {
   removeStorageItem,
   writeStorageItem,
 } from '@/shared/lib/safeStorage';
-import type { useDesktopFlow } from '@/app/useDesktopFlow';
-import type { useMobileFlow } from '@/app/useMobileFlow';
-import { playerColor, type RecentGames } from '@/features/home/useRecentGames';
-import { useOpeningHistoryNarrative } from '@/features/openings/useOpeningHistoryNarrative';
-import { isOnlineGameActive } from '@/features/play-online/lichess';
+import type {
+  DesktopFlowHandle,
+  MobileFlowHandle,
+} from '@/shared/lib/navigationTypes';
+import { playerColor, type RecentGames } from '@/shared/data/recentGames';
+import { useOpeningHistoryNarrative } from '@/shared/openings/useOpeningHistoryNarrative';
+import { isOnlineGameActive } from '@/shared/lib/onlineGameLock';
 import {
   exploreMove,
   historyTo,
@@ -175,8 +177,8 @@ export function errorText(error: unknown) {
 }
 
 type UseReviewControllerOptions = {
-  flow: ReturnType<typeof useMobileFlow>;
-  desktop: ReturnType<typeof useDesktopFlow>;
+  flow: MobileFlowHandle;
+  desktop: DesktopFlowHandle;
   sounds: ReturnType<typeof useBoardSounds>;
   recent: RecentGames;
   saved: ImportedGame[];
