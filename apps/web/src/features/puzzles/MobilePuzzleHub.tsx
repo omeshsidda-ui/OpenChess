@@ -18,9 +18,13 @@ const PuzzlePathView = lazy(() =>
 export function MobilePuzzleHub({
   puzzles,
   theme,
+  arrivalToken,
+  isActive = true,
 }: {
   puzzles: PuzzlesControl;
   theme: 'dark' | 'light';
+  arrivalToken?: number;
+  isActive?: boolean;
 }) {
   return (
     <div className={`mobile-puzzle-hub ${theme}`}>
@@ -48,7 +52,13 @@ export function MobilePuzzleHub({
             />
           )}
           {puzzles.view === 'path' && (
-            <PuzzlePathView puzzles={puzzles} theme={theme} variant="mobile" />
+            <PuzzlePathView
+              puzzles={puzzles}
+              theme={theme}
+              variant="mobile"
+              arrivalToken={arrivalToken}
+              isActive={isActive}
+            />
           )}
         </Suspense>
       </div>

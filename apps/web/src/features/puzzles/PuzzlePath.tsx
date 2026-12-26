@@ -15,6 +15,13 @@ import {
   X,
 } from 'lucide-react';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
+import { prefersReducedMotion } from '@/shared/lib/nativeMotion';
+import {
+  PATH_ARRIVAL_DURATION_MS,
+  animateScrollTop,
+  computeArrivalStart,
+  shouldRunArrivalGlide,
+} from './pathArrivalScroll';
 import { PUZZLE_TIERS } from './puzzles';
 import './puzzles.css';
 import type { PuzzlesControl } from './usePuzzles';
@@ -38,10 +45,10 @@ function computePathScrollTop(
   variant: 'mobile' | 'desktop',
 ): number {
   const focusRatio = variant === 'desktop' ? 0.72 : 0.78;
-  return Math.max(
-    0,
-    node.offsetTop - scroller.clientHeight * focusRatio + node.offsetHeight / 2,
-  );
+  const raw =
+    node.offsetTop - scroller.clientHeight * focusRatio + node.offsetHeight / 2;
+  const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+  return Math.max(0, Math.min(maxScroll, raw));
 }
 
 export function puzzleAccuracyPct(
@@ -56,11 +63,15 @@ export function PuzzlePathView({
   theme,
   variant,
   onBack,
+  arrivalToken,
+  isActive = true,
 }: {
   puzzles: PuzzlesControl;
   theme: 'dark' | 'light';
   variant: 'mobile' | 'desktop';
   onBack?: () => void;
+  arrivalToken?: number;
+  isActive?: boolean;
 }) {
   const { pathProgress, stats } = puzzles;
   const {
@@ -75,6 +86,11 @@ export function PuzzlePathView({
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const activeNodeRef = useRef<HTMLButtonElement | null>(null);
+  const hasArrivedRef = useRef(false);
+  const savedScrollRef = useRef<number | null>(null);
+  const lastArrivalTokenRef = useRef<number | undefined>(undefined);
+  const lastLevelKeyRef = useRef<string>('');
+  const cancelGlideRef = useRef<(() => void) | null>(null);
   const [showReturnBtn, setShowReturnBtn] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -86,10 +102,11 @@ export function PuzzlePathView({
   const updateReturnButton = useCallback(() => {
     const scroller = scrollRef.current;
     const active = activeNodeRef.current;
-    if (!scroller || !active) {
+    if (!scroller || !active || scroller.clientHeight === 0) {
       setShowReturnBtn(false);
       return;
     }
+    savedScrollRef.current = scroller.scrollTop;
     const nodeTop = active.offsetTop;
     const nodeBottom = nodeTop + active.offsetHeight;
     const viewTop = scroller.scrollTop;
@@ -101,17 +118,101 @@ export function PuzzlePathView({
   useEffect(() => {
     const node = activeNodeRef.current;
     const scroller = scrollRef.current;
-    if (node && scroller) {
+    if (!node || !scroller) return;
+
+    const levelKey = `${tier.id}:${level}`;
+
+    if (variant === 'desktop') {
       scroller.scrollTop = computePathScrollTop(scroller, node, variant);
-    } else if (node && typeof node.scrollIntoView === 'function') {
-      node.scrollIntoView({
-        block: 'center',
-        behavior: 'instant' as ScrollBehavior,
-      });
+      const id = requestAnimationFrame(updateReturnButton);
+      return () => cancelAnimationFrame(id);
     }
-    const id = requestAnimationFrame(updateReturnButton);
-    return () => cancelAnimationFrame(id);
-  }, [level, tier.id, variant, updateReturnButton]);
+
+    if (!isActive) {
+      cancelGlideRef.current?.();
+      cancelGlideRef.current = null;
+      return;
+    }
+
+    let frameId = 0;
+    const run = () => {
+      const target = computePathScrollTop(scroller, node, variant);
+      const isFirstVisit = !hasArrivedRef.current;
+      const isTabReentry =
+        arrivalToken !== undefined && arrivalToken !== lastArrivalTokenRef.current;
+      const levelChanged = lastLevelKeyRef.current !== levelKey;
+
+      cancelGlideRef.current?.();
+      cancelGlideRef.current = null;
+
+      if (prefersReducedMotion()) {
+        if (!isFirstVisit && !levelChanged && savedScrollRef.current !== null && !isTabReentry) {
+          scroller.scrollTop = savedScrollRef.current;
+        } else if (
+          !isFirstVisit &&
+          isTabReentry &&
+          savedScrollRef.current !== null &&
+          !shouldRunArrivalGlide({
+            hasVisited: true,
+            savedScrollTop: savedScrollRef.current,
+            targetScrollTop: target,
+          })
+        ) {
+          scroller.scrollTop = savedScrollRef.current;
+        } else {
+          scroller.scrollTop = target;
+          savedScrollRef.current = target;
+        }
+        updateReturnButton();
+      } else if (isFirstVisit || levelChanged || isTabReentry) {
+        const shouldGlide = shouldRunArrivalGlide({
+          hasVisited: hasArrivedRef.current && !levelChanged,
+          savedScrollTop: savedScrollRef.current ?? target,
+          targetScrollTop: target,
+        });
+        if (shouldGlide) {
+          const start = computeArrivalStart(target);
+          cancelGlideRef.current = animateScrollTop(
+            scroller,
+            start,
+            target,
+            PATH_ARRIVAL_DURATION_MS,
+            {
+              onFrame: updateReturnButton,
+              onComplete: () => {
+                savedScrollRef.current = target;
+                cancelGlideRef.current = null;
+                updateReturnButton();
+              },
+              onCancel: () => {
+                cancelGlideRef.current = null;
+              },
+            },
+          );
+        } else {
+          scroller.scrollTop =
+            !isFirstVisit && !levelChanged && savedScrollRef.current !== null
+              ? savedScrollRef.current
+              : target;
+          updateReturnButton();
+        }
+      } else if (savedScrollRef.current !== null) {
+        scroller.scrollTop = savedScrollRef.current;
+        updateReturnButton();
+      }
+
+      hasArrivedRef.current = true;
+      lastArrivalTokenRef.current = arrivalToken;
+      lastLevelKeyRef.current = levelKey;
+    };
+
+    frameId = requestAnimationFrame(run);
+    return () => {
+      cancelAnimationFrame(frameId);
+      cancelGlideRef.current?.();
+      cancelGlideRef.current = null;
+    };
+  }, [level, tier.id, variant, isActive, arrivalToken, updateReturnButton]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -123,6 +224,8 @@ export function PuzzlePathView({
   }, [drawerOpen]);
 
   const scrollToCurrent = () => {
+    cancelGlideRef.current?.();
+    cancelGlideRef.current = null;
     const node = activeNodeRef.current;
     const scroller = scrollRef.current;
     if (node && scroller) {

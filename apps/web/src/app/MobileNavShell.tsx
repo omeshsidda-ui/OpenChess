@@ -29,13 +29,18 @@ type LeavingSnapshot = {
   scrollTop: number;
 };
 
+type RouteRenderMeta = {
+  tabEnterToken: number;
+  isActive: boolean;
+};
+
 type Props = {
   route: MobileRoute;
   transition: MobileTransition;
   theme: 'dark' | 'light';
   onClearTransition: (id: number) => void;
   onSelectTab: (tab: RootTab) => void;
-  renderRoute: (route: MobileRoute) => ReactNode;
+  renderRoute: (route: MobileRoute, meta?: RouteRenderMeta) => ReactNode;
 };
 
 function isFixedPaneRoute(route: MobileRoute): boolean {
@@ -99,7 +104,13 @@ export function MobileNavShell({
     id: number;
     kind: 'push' | 'pop';
   } | null>(null);
+  const [tabEnter, setTabEnter] = useState<{
+    key: string | null;
+    token: number;
+  }>({ key: null, token: 0 });
   const settleTimerRef = useRef<number | undefined>(undefined);
+  const tabEnterTimerRef = useRef<number | undefined>(undefined);
+  const tabEnterTokenRef = useRef(0);
 
   // Sync visited tabs when landing on a root tab.
   useEffect(() => {
@@ -120,7 +131,10 @@ export function MobileNavShell({
     [],
   );
 
-  const currentNode = renderRoute(route);
+  const currentNode = renderRoute(route, {
+    tabEnterToken: tabEnter.token,
+    isActive: true,
+  });
 
   // Capture outgoing scroll positions and kick off GPU transition whenever transition.id advances.
   useLayoutEffect(() => {
@@ -176,6 +190,21 @@ export function MobileNavShell({
     } else if (transition.kind === 'tab') {
       setLeaving(null);
       setActiveAnim(null);
+      if (prevKey !== currentKey) {
+        tabEnterTokenRef.current += 1;
+        const nextToken = tabEnterTokenRef.current;
+        window.clearTimeout(tabEnterTimerRef.current);
+        if (prefersReducedMotion()) {
+          setTabEnter({ key: null, token: nextToken });
+        } else {
+          setTabEnter({ key: currentKey, token: nextToken });
+          tabEnterTimerRef.current = window.setTimeout(() => {
+            setTabEnter((curr) =>
+              curr.token === nextToken ? { ...curr, key: null } : curr,
+            );
+          }, 180);
+        }
+      }
       onClearTransition(transition.id);
     }
 
@@ -208,6 +237,7 @@ export function MobileNavShell({
   useEffect(() => {
     return () => {
       window.clearTimeout(settleTimerRef.current);
+      window.clearTimeout(tabEnterTimerRef.current);
     };
   }, []);
 
@@ -257,10 +287,12 @@ export function MobileNavShell({
     const isActive = isCurrentRoot && activeTab === tab;
     const isLeavingTab = leaving?.isRoot && leaving.key === paneKey;
     const visible = isActive || isLeavingTab;
+    const isTabEntering = isActive && tabEnter.key === paneKey;
     const paneClass = [
       'oc-nav-pane',
       tab === 'puzzles' ? 'is-fixed-pane' : '',
       isActive && isPopping && leaving && !leaving.isRoot ? 'is-entering-pop' : '',
+      isTabEntering ? 'is-tab-entering' : '',
       isLeavingTab && isPushing ? 'is-leaving-push' : '',
       isLeavingTab ? 'is-leaving' : '',
     ]
@@ -288,7 +320,12 @@ export function MobileNavShell({
           if (tab !== 'puzzles') handleScroll(paneKey, e.currentTarget);
         }}
       >
-        {isActive ? currentNode : renderRoute(tabRoute)}
+        {isActive
+          ? currentNode
+          : renderRoute(tabRoute, {
+              tabEnterToken: tabEnter.token,
+              isActive: false,
+            })}
       </div>
     );
   };

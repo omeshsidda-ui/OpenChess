@@ -184,6 +184,88 @@ async function checkMobileTransitions(browser, base) {
     );
     await page.getByRole('heading', { name: 'Review & Coach', exact: true }).waitFor();
 
+    // 9. Puzzles soft arrival glide (enabled motion), wheel cancellation, manual scroll preservation & reduced-motion snap
+    await button('Go back').tap();
+    await settleNav(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await button('Puzzles').tap();
+    await page.locator('.puzzle-path-trail-scroll').waitFor();
+    const sawTabEnter = await page
+      .waitForFunction(() => Boolean(document.querySelector('.oc-nav-pane.is-tab-entering')), {
+        timeout: 800,
+      })
+      .then(() => true)
+      .catch(() => false);
+    assert.equal(sawTabEnter, true, 'Switching to Puzzles triggers subtle tab arrival class');
+    await page.waitForFunction(
+      () => !document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]'),
+    );
+    const settledPuzzleScroll = await page.evaluate(
+      () => document.querySelector('.puzzle-path-trail-scroll')?.scrollTop ?? 0,
+    );
+    assert.ok(settledPuzzleScroll > 0, 'Puzzle Path glides down to the active tile on arrival');
+
+    // Manual scroll up is preserved across Home -> Puzzles tab revisit
+    await page.locator('.puzzle-path-trail-scroll').evaluate((el) => {
+      el.scrollTop = 120;
+      el.dispatchEvent(new Event('scroll'));
+    });
+    await button('Home').tap();
+    await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
+    await button('Puzzles').tap();
+    await page.waitForTimeout(120);
+    const preservedPuzzleScroll = await page.evaluate(
+      () => document.querySelector('.puzzle-path-trail-scroll')?.scrollTop ?? 0,
+    );
+    assert.ok(
+      preservedPuzzleScroll <= 140,
+      `Re-entering Puzzles preserves manual scroll spot (got ${preservedPuzzleScroll})`,
+    );
+
+    // Returning near active tile and revisiting triggers interruptible arrival glide
+    await page.locator('.puzzle-path-trail-scroll').evaluate((el, top) => {
+      el.scrollTop = top;
+      el.dispatchEvent(new Event('scroll'));
+    }, settledPuzzleScroll);
+    await button('Home').tap();
+    await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
+    await button('Puzzles').tap();
+    const sawGlide = await page
+      .waitForFunction(
+        () => Boolean(document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]')),
+        { timeout: 800 },
+      )
+      .then(() => true)
+      .catch(() => false);
+    assert.equal(sawGlide, true, 'Re-entering Puzzles near active tile runs arrival glide');
+    await page.locator('.puzzle-path-trail-scroll').dispatchEvent('wheel');
+    await page.waitForTimeout(30);
+    assert.equal(
+      await page.evaluate(() =>
+        Boolean(document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]')),
+      ),
+      false,
+      'User wheel input immediately cancels arrival glide',
+    );
+
+    // Reduced motion snaps straight to target without gliding
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('.puzzle-path-trail-scroll').evaluate((el, top) => {
+      el.scrollTop = top;
+      el.dispatchEvent(new Event('scroll'));
+    }, settledPuzzleScroll);
+    await button('Home').tap();
+    await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
+    await button('Puzzles').tap();
+    await page.waitForTimeout(40);
+    assert.equal(
+      await page.evaluate(() =>
+        Boolean(document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]')),
+      ),
+      false,
+      'prefers-reduced-motion disables Puzzle Path arrival glide',
+    );
+
     assert.deepEqual(errors, [], 'No page errors during mobile transitions');
   } finally {
     await context.close();

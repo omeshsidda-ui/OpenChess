@@ -418,6 +418,9 @@ async function checkPuzzlesMobile(browser, base) {
 
     // Capture Mobile Puzzle Path dark & light (trail bottom)
     await page.waitForFunction(() => document.querySelectorAll('.puzzle-stone').length === 20);
+    await page.waitForFunction(
+      () => !document.querySelector('.puzzle-path-trail-scroll[data-gliding="true"]'),
+    );
     assert.equal(await page.locator('.puzzle-next-stone').count(), 12, 'mobile 12 next-tier preview tiles');
     await page.screenshot({ path: `${out}/mobile-puzzle-path-dark-390x844.png` });
     await toggleMobileTheme(page, 'light');

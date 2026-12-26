@@ -320,12 +320,28 @@
   background: var(--screen-background);
 }
 
+.oc-nav-pane.is-tab-entering {
+  animation: oc-tab-arrive 160ms var(--ease-ios-spring) both;
+}
+
+@keyframes oc-tab-arrive {
+  from {
+    opacity: 0.9;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 /* Respect reduced motion and in-app Move animation = Off */
 @media (prefers-reduced-motion: reduce) {
   .oc-nav-pane.is-entering-push,
   .oc-nav-pane.is-leaving-push,
   .oc-nav-pane.is-entering-pop,
   .oc-nav-pane.is-leaving-pop,
+  .oc-nav-pane.is-tab-entering,
   .oc-mobile-tabbar.is-entering-pop,
   .oc-mobile-tabbar.is-leaving-push,
   .oc-nav-scrim.is-push,
@@ -338,6 +354,7 @@
 :root[data-motion='off'] .oc-nav-pane.is-leaving-push,
 :root[data-motion='off'] .oc-nav-pane.is-entering-pop,
 :root[data-motion='off'] .oc-nav-pane.is-leaving-pop,
+:root[data-motion='off'] .oc-nav-pane.is-tab-entering,
 :root[data-motion='off'] .oc-mobile-tabbar.is-entering-pop,
 :root[data-motion='off'] .oc-mobile-tabbar.is-leaving-push,
 :root[data-motion='off'] .oc-nav-scrim.is-push,

@@ -424,7 +424,10 @@ export default function App() {
 
   const mobileFallback = <div className="oc-route-fallback" aria-hidden="true" />;
 
-  const renderMobileRoute = (activeRoute: MobileRoute) => {
+  const renderMobileRoute = (
+    activeRoute: MobileRoute,
+    meta?: { tabEnterToken: number; isActive: boolean },
+  ) => {
     const isRouteBot = activeRoute.screen === 'play-live';
     const isRoutePass = activeRoute.screen === 'pass-and-play-live';
     const isRoutePuzzleLine =
@@ -485,6 +488,8 @@ export default function App() {
               view: activeRoute.puzzle?.view ?? 'path',
             }}
             theme={theme}
+            arrivalToken={meta?.tabEnterToken}
+            isActive={meta?.isActive}
           />
         )
       ) : activeRoute.screen !== 'summary' &&
