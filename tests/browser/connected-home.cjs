@@ -172,11 +172,16 @@ async function capture(page, name, primary) {
   });
   assert.equal(layout.overflow, false, name + ' page fits the viewport');
   assert.deepEqual(layout.clipped, [], name + ' controls fit');
-  fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(
-    `${out}/${name}.json`,
-    JSON.stringify(layout.regions, null, 2),
-  );
+  if (
+    process.env.CAPTURE_SCREENSHOTS === '1' ||
+    process.env.CONNECTED_HOME_SCREENSHOTS
+  ) {
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(
+      `${out}/${name}.json`,
+      JSON.stringify(layout.regions, null, 2),
+    );
+  }
   await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' });
 }
 

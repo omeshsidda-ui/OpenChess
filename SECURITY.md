@@ -6,8 +6,8 @@ OpenChess is a static, local-first web application. Games, reviews, puzzle progr
 
 The primary security-sensitive areas are:
 
-- Client-side OAuth 2.0 PKCE authentication and token handling for Lichess (`apps/web/src/lichess/`).
-- Input parsing and sanitization for PGN, FEN, share links (`#g=...`), and public API responses (`apps/web/src/data/`, `packages/core/`).
+- Client-side OAuth 2.0 PKCE authentication and token handling for Lichess (`apps/web/src/features/play-online/lichess/`).
+- Input parsing and sanitization for PGN, FEN, share links (`#g=...`), and public API responses (`apps/web/src/shared/data/`, `packages/core/`).
 - Static subpath deployment and third-party dependency / GPL-3.0-only license compliance (`scripts/licenses.mjs`).
 
 ## Reporting a Vulnerability

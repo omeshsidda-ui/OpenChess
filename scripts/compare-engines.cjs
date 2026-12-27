@@ -1,7 +1,7 @@
 // Run after pnpm build. Optionally override the pinned reference bin with STOCKFISH_DIR.
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright-core');
+const { chromium } = require('@playwright/test');
 const { Chess } = require(
   require.resolve('chess.js', { paths: [path.resolve('packages/core')] }),
 );

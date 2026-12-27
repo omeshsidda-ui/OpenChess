@@ -1,4 +1,4 @@
-const { chromium } = require('playwright-core');
+const { chromium } = require('@playwright/test');
 (async () => {
   const browser = await chromium.launch();
   try {

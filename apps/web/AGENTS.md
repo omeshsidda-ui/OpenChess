@@ -1,6 +1,6 @@
 # Web app guide
 
-Follow the [root guide](../../AGENTS.md). For UI changes, use the [web design system](DESIGN.md) and the relevant [approved screen](../../docs/design/README.md). Look up [matching evidence](../../docs/game-review/parity/screens.md) as needed. Run the project launcher with `impeccable context --target apps/web` from the repository root for design work.
+Follow the [root guide](../../AGENTS.md). For UI changes, use the [web design system](DESIGN.md) and the relevant [approved screen](../../docs/design/README.md). Look up [matching evidence](../../docs/game-review/parity/screens.md) as needed. If you have Impeccable installed globally (`npx impeccable install -y --scope=global` or `npx skills add pbakaus/impeccable`), you can run `impeccable context --target apps/web` alongside `apps/web/.impeccable/design.json` for optional design audits.
 
 For chess data, analysis, coaching and assets, use the [open resource guide](../../docs/game-review/RESEARCH.md#what-to-use) before adding a dependency or external request. Reuse existing packages and keep offline benchmarks out of the app bundle.
 
@@ -36,7 +36,7 @@ On mobile (`app/useMobilePuzzles.ts`) and desktop (`app/useDesktopPuzzles.ts`), 
 
 **Zero movement at the same viewport.** Compare the entire `.guided-board` rectangle before and after each transition. Reserve the board track even when the move strip disappears. Long feedback scrolls inside the bubble. Keep the full width at 375 × 667 and 390 × 844. Preserve the short landscape arrangement and safe areas. Flipping must update ranks, files, piece travel and arrows without changing score perspective.
 
-Run [mobile tests](../../tests/browser/mobile.cjs) and [desktop tests](../../tests/browser/smoke.cjs) for UI or navigation work. Extend the existing geometry assertions for new states. Verify the same ply through retry, replay, reveal, Skills, Moves, Back and shared links. A temporary line must never overwrite the saved mainline ply. Check the [coaching](../../tests/browser/coaching-lines.cjs) and [drawing defense](../../tests/browser/drawing-retry.cjs) fixtures before changing actions.
+Run the parallel `@playwright/test` suites (`pnpm test:browser`, `pnpm test:browser:mobile`, `pnpm test:browser:webkit`, or `pnpm test:browser:all` across [desktop.spec.cjs](../../tests/browser/desktop.spec.cjs), [mobile.spec.cjs](../../tests/browser/mobile.spec.cjs), and [webkit.spec.cjs](../../tests/browser/webkit.spec.cjs)) for UI or navigation work, or use `node scripts/run-browser-tests.mjs test:browser test:browser:mobile test:browser:webkit` for CI subpath parity. Pass `CAPTURE_SCREENSHOTS=1` to write QA screenshots and inspect failure traces with `pnpm exec playwright show-trace <zip>`. Extend the existing geometry assertions in [mobile-core.cjs](../../tests/browser/mobile-core.cjs) and [desktop-core.cjs](../../tests/browser/desktop-core.cjs) for new states. Verify the same ply through retry, replay, reveal, Skills, Moves, Back and shared links. A temporary line must never overwrite the saved mainline ply. Check the [coaching](../../tests/browser/coaching-lines.cjs) and [drawing defense](../../tests/browser/drawing-retry.cjs) fixtures before changing actions.
 
 ## Module boundaries & CSS architecture
 
