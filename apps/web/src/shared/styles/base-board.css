@@ -20,6 +20,9 @@
       overflow: hidden;
       height: 100%;
     }
+    #root {
+      height: 100%;
+    }
     *,
     *::before,
     *::after {
@@ -51,10 +54,21 @@
       font-size: 16px;
     }
   }
-  @media all and (display-mode: standalone) {
+  @media all and (display-mode: standalone),
+    all and (display-mode: fullscreen) {
     html,
     body {
       overscroll-behavior: none;
+    }
+  }
+  /* iOS standalone PWAs with viewport-fit=cover + black-translucent can size
+   * 100% / position: fixed short by env(safe-area-inset-top) on cold launch
+   * (WebKit Bugs #237961 / #254868). Use 100vh in standalone mobile mode. */
+  @media (max-width: 680px) and (display-mode: standalone),
+    (max-width: 680px) and (display-mode: fullscreen) {
+    html,
+    body {
+      height: 100vh;
     }
   }
   button {

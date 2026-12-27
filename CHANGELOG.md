@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-27
+
+### Fixed
+
+- Fixed the iOS standalone Home Screen PWA bottom gap (WebKit Bugs #237961 / #254868) that pushed the 5-tab mobile navigation bar upward by `env(safe-area-inset-top)` above the home indicator: standalone/fullscreen mobile views now size `html`/`body` to `100vh`, keep `.oc-mobile-shell` in document flow at `100%` height (and `.oc-nav-pane > .guided` `--room` at `100vh`), and anchor `.oc-mobile-tabbar` with `position: absolute; bottom: 0` inside `.oc-mobile-shell`, with unit and Chromium/WebKit browser regression tests.
+
 ## [1.4.2] - 2026-12-27
 
 ### Fixed
@@ -115,7 +121,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - **Play vs. Bots** with 10 illustrated personalities (600–2200 Elo), **Pass & Play** with clocks and 4 flip modes (including `rotate-top`), **Unlimited Puzzles** with isometric Wood-to-Legend Puzzle Path / Daily / Streak / Storm / Themes (Lichess CC0), and a searchable CC0 **Openings Explorer**.
   - Approved Desktop 3-column workspace and Mobile fixed-board (`0 px` shift) layouts with Dark/Light themes and CC0 board sounds.
 
-[Unreleased]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.3.0...v1.4.0
