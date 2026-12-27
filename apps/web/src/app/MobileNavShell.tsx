@@ -70,21 +70,23 @@ const KeepAliveTabPane = memo(
   (prev, next) => !next.isActive && prev.theme === next.theme,
 );
 
-type LeavingPushedPaneProps = {
+type PushedPaneContentProps = {
   route: MobileRoute;
   tabEnterToken: number;
+  isLeaving: boolean;
   renderRoute: (route: MobileRoute, meta?: RouteRenderMeta) => ReactNode;
 };
 
-const LeavingPushedPane = memo(
-  function LeavingPushedPane({
+const PushedPaneContent = memo(
+  function PushedPaneContent({
     route,
     tabEnterToken,
+    isLeaving,
     renderRoute,
-  }: LeavingPushedPaneProps) {
-    return <>{renderRoute(route, { tabEnterToken, isActive: false })}</>;
+  }: PushedPaneContentProps) {
+    return <>{renderRoute(route, { tabEnterToken, isActive: !isLeaving })}</>;
   },
-  () => true,
+  (_prev, next) => next.isLeaving,
 );
 
 function isFixedPaneRoute(route: MobileRoute): boolean {
@@ -367,13 +369,6 @@ export function MobileNavShell({
     el.dataset.scrolled = el.scrollTop > 4 ? 'true' : 'false';
   }, [currentKey, route, transition.kind]);
 
-  // Restore leaving snapshot scroll offset if rendering an off-root pushed outgoing pane.
-  useLayoutEffect(() => {
-    if (!leaving || leaving.isRoot) return;
-    const el = paneRefs.current.get(`leaving:${leaving.id}`);
-    if (el) el.scrollTop = scrollMemoryRef.current.get(leaving.key) ?? 0;
-  }, [leaving]);
-
   const handleScroll = useCallback((key: string, el: HTMLDivElement) => {
     const top = el.scrollTop;
     scrollMemoryRef.current.set(key, top);
@@ -484,40 +479,86 @@ export function MobileNavShell({
     .filter(Boolean)
     .join(' ');
 
+  const pushedPanes: Array<
+    | { kind: 'leaving'; key: string; snapshot: LeavingSnapshot }
+    | { kind: 'active'; key: string }
+  > = [];
+  if (leaving && !leaving.isRoot && leaving.key !== currentKey) {
+    pushedPanes.push({ kind: 'leaving', key: leaving.key, snapshot: leaving });
+  }
+  if (!isCurrentRoot) {
+    pushedPanes.push({ kind: 'active', key: currentKey });
+  }
+
   return (
     <div className="oc-mobile-shell" data-theme={theme}>
       <div className="oc-nav-stage">
         {Array.from(visitedTabs).map((tab) => renderTabPane(tab))}
 
-        {leaving && !leaving.isRoot && (
-          <div
-            key={`leaving:${leaving.id}`}
-            ref={setPaneRef(`leaving:${leaving.id}`)}
-            className={[
+        {pushedPanes.map((pane) => {
+          if (pane.kind === 'leaving') {
+            const snap = pane.snapshot;
+            const leavingClass = [
               'oc-nav-pane',
               'is-pushed',
               'is-leaving',
-              leaving.kind === 'push' ? 'is-leaving-push' : 'is-leaving-pop',
-              leaving.key.startsWith('puzzles:') ||
-              leaving.key === 'screen:guided' ||
-              leaving.key === 'screen:play-live' ||
-              leaving.key === 'screen:play-online-live' ||
-              leaving.key === 'screen:pass-and-play-live'
-                ? 'is-fixed-pane'
-                : '',
+              snap.kind === 'push' ? 'is-leaving-push' : 'is-leaving-pop',
+              isFixedPaneRoute(snap.route) ? 'is-fixed-pane' : '',
             ]
               .filter(Boolean)
-              .join(' ')}
-            aria-hidden="true"
-            inert
-          >
-            <LeavingPushedPane
-              route={leaving.route}
-              tabEnterToken={tabEnter.token}
-              renderRoute={renderRoute}
-            />
-          </div>
-        )}
+              .join(' ');
+            return (
+              <div
+                key={pane.key}
+                ref={setPaneRef(pane.key)}
+                className={leavingClass}
+                data-pane-key={pane.key}
+                aria-hidden="true"
+                inert
+                onAnimationEnd={(e) => {
+                  if (e.target !== e.currentTarget || !activeAnim) return;
+                  if (isPopping && isCurrentRoot) {
+                    finishAnim(activeAnim.id);
+                  }
+                }}
+              >
+                <PushedPaneContent
+                  route={snap.route}
+                  tabEnterToken={tabEnter.token}
+                  isLeaving
+                  renderRoute={renderRoute}
+                />
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={pane.key}
+              ref={setPaneRef(pane.key)}
+              className={pushedPaneClass}
+              data-pane-key={pane.key}
+              data-active="true"
+              onAnimationEnd={(e) => {
+                if (e.target !== e.currentTarget || !activeAnim) return;
+                if (isPushing || isPopping) {
+                  finishAnim(activeAnim.id);
+                }
+              }}
+              onScroll={(e) => {
+                if (!isFixedPaneRoute(route))
+                  handleScroll(pane.key, e.currentTarget);
+              }}
+            >
+              <PushedPaneContent
+                route={route}
+                tabEnterToken={tabEnter.token}
+                isLeaving={false}
+                renderRoute={renderRoute}
+              />
+            </div>
+          );
+        })}
 
         {activeAnim && (
           <div
@@ -525,31 +566,6 @@ export function MobileNavShell({
             className={`oc-nav-scrim ${activeAnim.kind === 'push' ? 'is-push' : 'is-pop'}`}
             aria-hidden="true"
           />
-        )}
-
-        {!isCurrentRoot && (
-          <div
-            key={currentKey}
-            ref={setPaneRef(currentKey)}
-            className={pushedPaneClass}
-            data-pane-key={currentKey}
-            data-active="true"
-            onAnimationEnd={(e) => {
-              if (e.target !== e.currentTarget || !activeAnim) return;
-              if (isPushing || isPopping) {
-                finishAnim(activeAnim.id);
-              }
-            }}
-            onScroll={(e) => {
-              if (!isFixedPaneRoute(route))
-                handleScroll(currentKey, e.currentTarget);
-            }}
-          >
-            {renderRoute(route, {
-              tabEnterToken: tabEnter.token,
-              isActive: true,
-            })}
-          </div>
         )}
       </div>
 
