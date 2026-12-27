@@ -1,5 +1,10 @@
 import { Chess } from 'chess.js';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createEngine } from '@openchess/engine-uci';
 import type { useBoardSounds } from '@/shared/board/boardSounds';
 import { db, type ImportedGame } from '@/shared/data';
@@ -1058,17 +1063,13 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
 }
 
 export function useBotGame(options: UseBotGameOptions = {}) {
-  const controllerRef = useRef<ReturnType<
-    typeof createBotGameController
-  > | null>(null);
-  if (!controllerRef.current) {
-    controllerRef.current = createBotGameController(options);
-  }
-  const controller = controllerRef.current;
+  const [controller] = useState(() => createBotGameController(options));
 
-  controller.updateCallbacks({
-    sounds: options.sounds,
-    onReviewGame: options.onReviewGame,
+  useLayoutEffect(() => {
+    controller.updateCallbacks({
+      sounds: options.sounds,
+      onReviewGame: options.onReviewGame,
+    });
   });
 
   useEffect(() => controller.mount(), [controller]);

@@ -1,5 +1,10 @@
 import { Chess } from 'chess.js';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { useBoardSounds } from '@/shared/board/boardSounds';
 import { db, type ImportedGame } from '@/shared/data';
 import {
@@ -1780,21 +1785,17 @@ export function createLichessGameController(
 }
 
 export function useLichessGame(options: UseLichessGameOptions = {}) {
-  const controllerRef = useRef<ReturnType<
-    typeof createLichessGameController
-  > | null>(null);
-  if (!controllerRef.current) {
-    controllerRef.current = createLichessGameController(options);
-  }
-  const controller = controllerRef.current;
+  const [controller] = useState(() => createLichessGameController(options));
 
-  controller.updateConfig({
-    token: options.token,
-    username: options.username,
-    sounds: options.sounds,
-    onReviewGame: options.onReviewGame,
-    onOnlineGameActiveChange: options.onOnlineGameActiveChange,
-    onUnauthorized: options.onUnauthorized,
+  useLayoutEffect(() => {
+    controller.updateConfig({
+      token: options.token,
+      username: options.username,
+      sounds: options.sounds,
+      onReviewGame: options.onReviewGame,
+      onOnlineGameActiveChange: options.onOnlineGameActiveChange,
+      onUnauthorized: options.onUnauthorized,
+    });
   });
 
   useEffect(() => {

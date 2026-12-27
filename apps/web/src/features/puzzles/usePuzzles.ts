@@ -1,4 +1,9 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { useBoardSounds } from '@/shared/board/boardSounds';
 import {
   STORM_DURATION_SECONDS,
@@ -1055,15 +1060,11 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
 }
 
 export function usePuzzles(options: UsePuzzlesOptions = {}) {
-  const controllerRef = useRef<ReturnType<
-    typeof createPuzzlesController
-  > | null>(null);
-  if (!controllerRef.current) {
-    controllerRef.current = createPuzzlesController(options);
-  }
-  const controller = controllerRef.current;
+  const [controller] = useState(() => createPuzzlesController(options));
 
-  controller.updateSounds(options.sounds);
+  useLayoutEffect(() => {
+    controller.updateSounds(options.sounds);
+  });
 
   useEffect(() => controller.mount(), [controller]);
 

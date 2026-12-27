@@ -115,11 +115,16 @@ export const ReviewBoard = memo(function ReviewBoard({
 }: Props) {
   const id = 'review-board-' + useId().replace(/[^a-z0-9-]/gi, '');
   const boardRef = useRef<HTMLDivElement>(null);
-  const drop = useRef<string | null>(null);
+  const [droppedMove, setDroppedMove] = useState<{
+    fen: string;
+    uci: string;
+  } | null>(null);
   const onSquareRef = useRef(onSquare);
-  onSquareRef.current = onSquare;
   const onDropRef = useRef(onDrop);
-  onDropRef.current = onDrop;
+  useLayoutEffect(() => {
+    onSquareRef.current = onSquare;
+    onDropRef.current = onDrop;
+  }, [onSquare, onDrop]);
   const [focusedSquare, setFocusedSquare] = useState<string>('e1');
   const activeTabSquare = selected ?? focusedSquare;
   const fen = chess.fen();
@@ -149,9 +154,6 @@ export const ReviewBoard = memo(function ReviewBoard({
     selected || visuals?.layers.best === false ? undefined : legalArrow;
   const focus = !selected && visuals?.focus;
   const direction = flipped ? -1 : 1;
-  useLayoutEffect(() => {
-    drop.current = null;
-  }, [fen]);
   const current = { fen, move, parentFen };
   const [frame, setFrame] = useState({
     position: current,
@@ -160,12 +162,15 @@ export const ReviewBoard = memo(function ReviewBoard({
   });
   if (frame.flipped !== flipped) {
     setFrame({ position: current, flipped, slides: [] });
+    if (droppedMove !== null) setDroppedMove(null);
   } else if (
     frame.position.fen !== fen ||
     frame.position.parentFen !== parentFen ||
     frame.position.move !== move
   ) {
-    const travel = moveTravel(frame.position, current, drop.current);
+    const dropUci =
+      droppedMove?.fen === frame.position.fen ? droppedMove.uci : null;
+    const travel = moveTravel(frame.position, current, dropUci);
     const arrivals =
       travel?.flatMap((step) => {
         const piece = chess.get(step.to as Square);
@@ -188,6 +193,7 @@ export const ReviewBoard = memo(function ReviewBoard({
       flipped,
       slides: [...continuing, ...arrivals],
     });
+    if (droppedMove !== null) setDroppedMove(null);
   }
 
   useEffect(() => {
@@ -210,12 +216,14 @@ export const ReviewBoard = memo(function ReviewBoard({
       targetSquare: string | null;
     }) => {
       if (locked || !targetSquare) return false;
-      drop.current = null;
-      if (!onDropRef.current(sourceSquare, targetSquare)) return false;
-      drop.current = sourceSquare + targetSquare;
+      if (!onDropRef.current(sourceSquare, targetSquare)) {
+        setDroppedMove((prev) => (prev ? null : prev));
+        return false;
+      }
+      setDroppedMove({ fen, uci: sourceSquare + targetSquare });
       return true;
     },
-    [locked],
+    [locked, fen],
   );
 
   const handleSquareClick = useCallback(

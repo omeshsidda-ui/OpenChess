@@ -62,22 +62,23 @@ export function MobilePlayLive({
   const optionsTriggerRef = useRef<HTMLButtonElement>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [confirmResign, setConfirmResign] = useState(false);
-  const [confirmRestart, setConfirmRestart] = useState(false);
-  const [confirmChangeBot, setConfirmChangeBot] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<{
+    matchId: string | null;
+    kind: 'resign' | 'restart' | 'change-bot';
+  } | null>(null);
 
   const browser = useLiveMoveBrowser({
     movesLength: botGame.moves.length,
     resetKey: botGame.matchId,
   });
 
-  useEffect(() => {
-    if (botGame.status !== 'playing') {
-      setConfirmResign(false);
-      setConfirmRestart(false);
-      setConfirmChangeBot(false);
-    }
-  }, [botGame.status]);
+  const activeConfirm =
+    botGame.status === 'playing' && confirmAction?.matchId === botGame.matchId
+      ? confirmAction.kind
+      : null;
+  const confirmResign = activeConfirm === 'resign';
+  const confirmRestart = activeConfirm === 'restart';
+  const confirmChangeBot = activeConfirm === 'change-bot';
 
   const premove = usePremovePreference();
   const board = usePlayBoardInteraction(
@@ -215,7 +216,7 @@ export function MobilePlayLive({
 
   const handleRestartRequest = () => {
     if (botGame.moves.length >= 2) {
-      setConfirmRestart(true);
+      setConfirmAction({ matchId: botGame.matchId, kind: 'restart' });
     } else {
       board.clearPremoves();
       botGame.rematch();
@@ -224,7 +225,7 @@ export function MobilePlayLive({
 
   const handleChangeBotRequest = () => {
     if (botGame.status === 'playing' && botGame.moves.length >= 2) {
-      setConfirmChangeBot(true);
+      setConfirmAction({ matchId: botGame.matchId, kind: 'change-bot' });
     } else {
       onNew();
     }
@@ -490,7 +491,9 @@ export function MobilePlayLive({
               type="button"
               className="guided-tool"
               disabled={botGame.status !== 'playing'}
-              onClick={() => setConfirmResign(true)}
+              onClick={() =>
+                setConfirmAction({ matchId: botGame.matchId, kind: 'resign' })
+              }
             >
               <Flag size={20} aria-hidden="true" />
               <span>Resign</span>
@@ -554,10 +557,10 @@ export function MobilePlayLive({
         confirmLabel="Confirm Resign"
         danger
         onConfirm={() => {
-          setConfirmResign(false);
+          setConfirmAction(null);
           botGame.resign();
         }}
-        onCancel={() => setConfirmResign(false)}
+        onCancel={() => setConfirmAction(null)}
       />
 
       <ConfirmActionDialog
@@ -567,11 +570,11 @@ export function MobilePlayLive({
         confirmLabel="Restart"
         danger
         onConfirm={() => {
-          setConfirmRestart(false);
+          setConfirmAction(null);
           board.clearPremoves();
           botGame.rematch();
         }}
-        onCancel={() => setConfirmRestart(false)}
+        onCancel={() => setConfirmAction(null)}
       />
 
       <ConfirmActionDialog
@@ -581,10 +584,10 @@ export function MobilePlayLive({
         confirmLabel="Change Bot"
         danger
         onConfirm={() => {
-          setConfirmChangeBot(false);
+          setConfirmAction(null);
           onNew();
         }}
-        onCancel={() => setConfirmChangeBot(false)}
+        onCancel={() => setConfirmAction(null)}
       />
     </main>
   );

@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { Chess } from 'chess.js';
 
@@ -147,7 +153,9 @@ export function useBoardSounds() {
     [attachUnlock, syncUnlockListeners],
   );
 
-  activateRef.current = activate;
+  useLayoutEffect(() => {
+    activateRef.current = activate;
+  }, [activate]);
 
   useEffect(() => {
     if (!enabled) {

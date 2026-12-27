@@ -175,6 +175,26 @@ export function useMobileFlow(): MobileFlowHandle {
   );
 
   useEffect(() => {
+    if (!narrow) return;
+    const onMediaChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) return;
+      if (initializedRef.current && history.state?.openChessScreen) {
+        const restored = normalizeRoute(history.state.openChessScreen);
+        const restoredIndex =
+          typeof history.state?.openChessNavIndex === 'number'
+            ? history.state.openChessNavIndex
+            : navIndexRef.current;
+        routeRef.current = restored;
+        navIndexRef.current = restoredIndex;
+        setRoute(restored);
+        setTransition({ id: 0, kind: 'none', from: restored, to: restored });
+      }
+    };
+    narrow.addEventListener('change', onMediaChange);
+    return () => narrow.removeEventListener('change', onMediaChange);
+  }, []);
+
+  useEffect(() => {
     if (!mobile) return;
     if (!initializedRef.current) {
       safeHistoryReplace({
@@ -184,19 +204,7 @@ export function useMobileFlow(): MobileFlowHandle {
       });
       routeRef.current = library;
       navIndexRef.current = 0;
-      setRoute(library);
-      setTransition({ id: 0, kind: 'none', from: library, to: library });
       initializedRef.current = true;
-    } else if (history.state?.openChessScreen) {
-      const restored = normalizeRoute(history.state.openChessScreen);
-      const restoredIndex =
-        typeof history.state?.openChessNavIndex === 'number'
-          ? history.state.openChessNavIndex
-          : navIndexRef.current;
-      routeRef.current = restored;
-      navIndexRef.current = restoredIndex;
-      setRoute(restored);
-      setTransition({ id: 0, kind: 'none', from: restored, to: restored });
     }
     const restore = () => {
       clearPendingBack();

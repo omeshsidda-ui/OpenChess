@@ -114,9 +114,9 @@ export function formatOutcomeHeadline(
 export function useCopyLink(active: boolean) {
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!active) setCopiedUrl(null);
-  }, [active]);
+  if (!active && copiedUrl !== null) {
+    setCopiedUrl(null);
+  }
 
   const copyLink = async (url: string) => {
     try {
@@ -128,7 +128,7 @@ export function useCopyLink(active: boolean) {
     }
   };
 
-  return { copiedUrl, copyLink };
+  return { copiedUrl: active ? copiedUrl : null, copyLink };
 }
 
 export function useOnlinePlayViewModel({

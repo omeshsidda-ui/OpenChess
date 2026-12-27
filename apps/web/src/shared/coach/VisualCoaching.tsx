@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import type { TeachingMark } from '@openchess/review-engine';
 import './visual-coaching.css';
 
@@ -60,18 +60,26 @@ export function useVisualLayers() {
 
 export function useVisualCoaching(position: string) {
   const { layers, toggle: toggleGlobal } = useVisualLayers();
-  const [focus, setFocus] = useState<string>();
-  useEffect(() => setFocus(undefined), [position]);
+  const [focusState, setFocusState] = useState<{
+    position: string;
+    square: string;
+  }>();
+  const focus =
+    focusState?.position === position ? focusState.square : undefined;
   function toggle(layer: Layer) {
     toggleGlobal(layer);
-    setFocus(undefined);
+    setFocusState(undefined);
   }
   return {
     layers,
     toggle,
     focus: layers.coach ? focus : undefined,
     select: (square: string) =>
-      setFocus((old) => (old === square ? undefined : square)),
+      setFocusState((old) =>
+        old?.position === position && old.square === square
+          ? undefined
+          : { position, square },
+      ),
   };
 }
 

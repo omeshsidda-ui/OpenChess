@@ -36,11 +36,24 @@ export function MobileGuided(p: Props) {
   const hideEvalBar = reviewPrefs.evalBarLocation === 'off';
   const bubble = React.useRef<HTMLDivElement>(null);
   const moveStrip = React.useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [promotion, setPromotion] = useState<{
-    from: string;
-    to: string;
+  const isExploringReplay = p.coachingReplay?.explore !== undefined;
+  const boardKey = `${p.currentId}:${isExploringReplay ? '1' : '0'}`;
+  const [selectionState, setSelectionState] = useState<{
+    key: string;
+    square: string | null;
+  }>({ key: boardKey, square: null });
+  const [promotionState, setPromotionState] = useState<{
+    key: string;
+    value: { from: string; to: string };
   } | null>(null);
+  const selected =
+    selectionState.key === boardKey ? selectionState.square : null;
+  const promotion =
+    promotionState?.key === boardKey ? promotionState.value : null;
+  const setSelected = (square: string | null) =>
+    setSelectionState({ key: boardKey, square });
+  const setPromotion = (next: { from: string; to: string } | null) =>
+    setPromotionState(next ? { key: boardKey, value: next } : null);
   const node = p.nodes[p.currentId] || p.nodes[p.mainline[0]];
   const chess = useMemo(() => {
     try {
@@ -53,7 +66,13 @@ export function MobileGuided(p: Props) {
   const review = p.review.moves[p.currentId];
   const verdict = review ? getMoveLabelMeta(review.label) : null;
   const temporary = Boolean(p.isRetrying || p.coachingReplay);
-  const [tools, setTools] = useState(false);
+  const toolsKey = `${p.currentId}:${p.notice}:${temporary ? '1' : '0'}`;
+  const [toolsState, setToolsState] = useState<{ key: string; open: boolean }>({
+    key: toolsKey,
+    open: false,
+  });
+  const tools = toolsState.key === toolsKey && toolsState.open;
+  const setTools = (open: boolean) => setToolsState({ key: toolsKey, open });
   const startY = React.useRef<number | null>(null);
   const lesson = useLesson(
     review?.coach,
@@ -95,14 +114,8 @@ export function MobileGuided(p: Props) {
         ? `${value > 0 ? '+' : ''}${value.toFixed(1)}`
         : '—';
   useEffect(() => {
-    setTools(false);
     bubble.current?.scrollTo(0, 0);
   }, [p.currentId, p.notice, temporary]);
-  const isExploringReplay = p.coachingReplay?.explore !== undefined;
-  useEffect(() => {
-    setSelected(null);
-    setPromotion(null);
-  }, [p.currentId, isExploringReplay]);
   const parentFenForAlt = node.parentId
     ? p.nodes[node.parentId]?.fen
     : undefined;

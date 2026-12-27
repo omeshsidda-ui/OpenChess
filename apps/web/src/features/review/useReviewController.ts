@@ -45,7 +45,10 @@ import type {
 } from '@/shared/lib/navigationTypes';
 import { playerColor, type RecentGames } from '@/shared/data/recentGames';
 import { useOpeningHistoryNarrative } from '@/shared/openings/useOpeningHistoryNarrative';
-import { isOnlineGameActive } from '@/shared/lib/onlineGameLock';
+import {
+  isOnlineGameActive,
+  subscribeOnlineGameLock,
+} from '@/shared/lib/onlineGameLock';
 import {
   exploreMove,
   historyTo,
@@ -159,6 +162,7 @@ function sanitizeCachedEvaluations(payload: unknown): Evaluations | null {
 }
 
 type Retry = {
+  originId: string;
   parentId: string;
   best: string;
   hints: string[];
@@ -200,8 +204,7 @@ export function useReviewController({
   const isGuided =
     (flow.mobile ? flow.route.screen : desktop.screen) === 'guided';
   const [desktopTab, setDesktopTab] = useState<'chess.com' | 'lichess'>();
-  const [pendingAnalysis, queueAnalysis] = useState<string>();
-  const retryOrigin = useRef<string | undefined>(undefined);
+  const pendingAutoAnalyzeRef = useRef<string | undefined>(undefined);
   const [tree, setTree] = useState<MoveTree>(demoTree);
   const [recordedNodes, setRecordedNodes] = useState(demoNodes);
   const [currentId, setCurrentId] = useState(() =>
@@ -261,15 +264,20 @@ export function useReviewController({
     activeScreen === 'guided' ||
     analysis.status !== 'idle' ||
     game.id !== demoId;
-  const { openingReady, book, historyText } = useOpeningHistoryNarrative({
-    game,
-    nodes,
-    saved,
-    audience,
-    username,
-    finished,
-    enabled: openingEnabled,
-  });
+  const { openingLookup, openingReady, book, historyText } =
+    useOpeningHistoryNarrative({
+      game,
+      nodes,
+      saved,
+      audience,
+      username,
+      finished,
+      enabled: openingEnabled,
+    });
+  const openingLookupRef = useRef(openingLookup);
+  useLayoutEffect(() => {
+    openingLookupRef.current = openingLookup;
+  }, [openingLookup]);
   const report = useMemo(
     () =>
       reviewGame(
@@ -364,14 +372,14 @@ export function useReviewController({
       evaluations: analysis.evaluations,
       complete: analysis.status === 'complete',
       restartAnalysis:
-        pendingAnalysis === game.id ||
+        pendingAutoAnalyzeRef.current === game.id ||
         analysis.status === 'sweeping' ||
         analysis.status === 'refining',
     });
     const screen = flow.mobile ? flow.route.screen : desktop.screen;
     if (screen !== 'summary' && screen !== 'guided') return;
     // Retry and exploration can show a different position from the review.
-    const move = retry ? retryOrigin.current : current.id;
+    const move = retry ? retry.originId : current.id;
     if (!move || !recordedNodes.some((node) => node.id === move)) return;
     const nextPosition = { session: reviewSession, move };
     const storedPosition: ReviewPosition | undefined =
@@ -430,10 +438,18 @@ export function useReviewController({
     setCurrentId(position.move);
     setRetry(undefined);
     setNotice('');
+    if (route?.screen === 'guided') {
+      syncResume(
+        snapshot.game.id,
+        snapshot.recordedNodes.findIndex((n) => n.id === position.move),
+      );
+    }
     if (position.session === reviewSession) return;
 
     shareVersion.current++;
-    activeGame.current = { id: snapshot.game.id };
+    const activation = { id: snapshot.game.id };
+    activeGame.current = activation;
+    pendingAutoAnalyzeRef.current = undefined;
     setReviewSession(position.session);
     setGame(snapshot.game);
     setTree(snapshot.tree);
@@ -445,7 +461,16 @@ export function useReviewController({
     previousLine.current = undefined;
     analysis.reset(snapshot.evaluations);
     if (snapshot.complete) analysis.restore(snapshot.evaluations);
-    queueAnalysis(snapshot.restartAnalysis ? snapshot.game.id : undefined);
+    if (snapshot.restartAnalysis) {
+      startAnalysisFor({
+        id: snapshot.game.id,
+        activation,
+        lineNodes: snapshot.recordedNodes,
+        focusId: position.move,
+        force: snapshot.complete || snapshot.game.id === demoId,
+        preferCloud: snapshot.game.source === 'lichess',
+      });
+    }
   });
 
   useEffect(() => {
@@ -454,14 +479,18 @@ export function useReviewController({
     return () => window.removeEventListener('popstate', restore);
   }, []);
 
-  useEffect(() => {
-    if (!isGuided || retry || lineReplay) return;
-    const ply = nodes.indexOf(current);
+  function syncResume(id: string, ply: number) {
     if (ply < 0) return;
-    const position = { id: game.id, ply };
-    setResume(position);
-    writeStorageItem('review-position', JSON.stringify(position));
-  }, [isGuided, game.id, current, nodes, retry, lineReplay]);
+    setResume((prev) =>
+      prev?.id === id && prev.ply === ply ? prev : { id, ply },
+    );
+  }
+
+  useEffect(() => {
+    if (resume) {
+      writeStorageItem('review-position', JSON.stringify(resume));
+    }
+  }, [resume]);
 
   useEffect(() => {
     if (analysis.status !== 'complete' || game.id === demoId || !openingReady)
@@ -558,7 +587,10 @@ export function useReviewController({
           depth: 0,
         };
     }
-    queueAnalysis(undefined);
+    pendingAutoAnalyzeRef.current = undefined;
+    if (!exploration && (mode === 'link' || mode === 'resume')) {
+      syncResume(id, line.indexOf(selected));
+    }
     if (
       flow.mobile &&
       exploreStart &&
@@ -626,9 +658,13 @@ export function useReviewController({
       } else {
         void db.games.put({ ...entry, savedAt: Date.now() }).catch(() => {});
       }
+      if (autoAnalyze) pendingAutoAnalyzeRef.current = id;
       void db.reviews
         .get(id)
         .then((review) => {
+          if (pendingAutoAnalyzeRef.current === id) {
+            pendingAutoAnalyzeRef.current = undefined;
+          }
           const cached =
             activeGame.current === activation && review
               ? sanitizeCachedEvaluations(review.payload)
@@ -636,16 +672,44 @@ export function useReviewController({
           if (cached) {
             const mateDecision = decisionBeforeMate(line);
             const decision = line.findIndex((node) => node.id === mateDecision);
-            if (decision > 0 && !cached[line[decision - 1].id]?.pv?.length)
-              queueAnalysis(id);
+            const needsReanalysis =
+              decision > 0 && !cached[line[decision - 1].id]?.pv?.length;
             analysis.restore(cached);
+            if (needsReanalysis) {
+              startAnalysisFor({
+                id,
+                activation,
+                lineNodes: line,
+                focusId: selected.id,
+                force: true,
+                preferCloud: entry?.source === 'lichess',
+              });
+            }
           } else if (activeGame.current === activation && autoAnalyze) {
-            queueAnalysis(id);
+            startAnalysisFor({
+              id,
+              activation,
+              lineNodes: line,
+              focusId: selected.id,
+              force: false,
+              preferCloud: entry?.source === 'lichess',
+            });
           }
         })
         .catch(() => {
-          if (activeGame.current === activation && autoAnalyze)
-            queueAnalysis(id);
+          if (pendingAutoAnalyzeRef.current === id) {
+            pendingAutoAnalyzeRef.current = undefined;
+          }
+          if (activeGame.current === activation && autoAnalyze) {
+            startAnalysisFor({
+              id,
+              activation,
+              lineNodes: line,
+              focusId: selected.id,
+              force: false,
+              preferCloud: entry?.source === 'lichess',
+            });
+          }
         });
     }
   }
@@ -680,7 +744,7 @@ export function useReviewController({
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  function navigate(id: string) {
+  function navigate(id: string, enteringGuided = false) {
     if (lineReplay) return;
     const next = tree.nodes[id];
     const moved =
@@ -700,6 +764,12 @@ export function useReviewController({
     setCurrentId(id);
     setRetry(undefined);
     setNotice('');
+    if (isGuided || enteringGuided) {
+      syncResume(
+        game.id,
+        nodes.findIndex((node) => node.id === id),
+      );
+    }
   }
 
   function navigateFromMoves(id: string) {
@@ -710,23 +780,58 @@ export function useReviewController({
 
   const { playMove: playBoardMove, stop: stopBoardSounds } = sounds;
   const { mobile: isMobileFlow, route: mobileRoute, back: mobileBack } = flow;
-  const currentIdRef = useRef(current.id);
+
+  const exitedRetryRoute =
+    Boolean(retry) &&
+    (isMobileFlow
+      ? mobileRoute.overlay !== 'retry'
+      : desktop.screen !== 'guided');
+  if (exitedRetryRoute && retry) {
+    setCurrentId(retry.originId);
+    setRetry(undefined);
+    setNotice('');
+  }
+
+  const exitedLineRoute =
+    Boolean(lineReplay) &&
+    (isMobileFlow
+      ? mobileRoute.overlay !== 'line'
+      : desktop.screen !== 'guided');
+  if (exitedLineRoute && lineReplay) {
+    if (lineReplay.exploring) setNotice('');
+    setLineReplay(undefined);
+  }
+
+  const retrySoundGuardRef = useRef({ active: false, session: reviewSession });
   useEffect(() => {
-    currentIdRef.current = current.id;
-  }, [current.id]);
+    const prev = retrySoundGuardRef.current;
+    if (prev.active && prev.session === reviewSession && !retry && !isGuided) {
+      stopBoardSounds();
+    }
+    retrySoundGuardRef.current = {
+      active: Boolean(retry),
+      session: reviewSession,
+    };
+  }, [retry, isGuided, reviewSession, stopBoardSounds]);
+
+  const pauseRetryCheckingOnLock = useEffectEvent(() => {
+    if (!isOnlineGameActive() || !retry?.checking) return;
+    setRetry((prev) =>
+      prev?.checking ? { ...prev, checking: undefined } : prev,
+    );
+    setNotice('Move checking is paused during an online game.');
+  });
+
+  useEffect(() => {
+    return subscribeOnlineGameLock(() => pauseRetryCheckingOnLock());
+  }, []);
 
   // Each attempt owns its worker. Leaving retry, revealing, or playing a
   // different move invalidates the entire comparison, including queued results.
   useLayoutEffect(() => {
     const checking = retry?.checking;
     if (!retry || !checking) return;
-    if (onlineLocked || isOnlineGameActive()) {
-      setRetry((prev) =>
-        prev?.checking ? { ...prev, checking: undefined } : prev,
-      );
-      setNotice('Move checking is paused during an online game.');
-      return;
-    }
+    if (onlineLocked || isOnlineGameActive()) return;
     if (
       current.id !== retry.parentId ||
       (isMobileFlow && mobileRoute.overlay !== 'retry')
@@ -759,7 +864,7 @@ export function useReviewController({
         if (verdict.accepted) {
           playBoardMove(san, fen);
           setRetry(undefined);
-          setCurrentId(retryOrigin.current ?? current.id);
+          setCurrentId(retry.originId);
           if (isMobileFlow) mobileBack('guided');
         } else {
           setRetry({
@@ -805,6 +910,10 @@ export function useReviewController({
       if (retry && retry.parentId === current.id) {
         const verdict = gradeRetry(current.fen, uci, retry.best);
         if (verdict.uncertain) {
+          if (onlineLocked || isOnlineGameActive()) {
+            setNotice('Move checking is paused during an online game.');
+            return false;
+          }
           setRetry({
             ...retry,
             checking: { uci, san, fen },
@@ -824,18 +933,22 @@ export function useReviewController({
           return false;
         }
         setRetry(undefined);
-        if (retryOrigin.current) {
-          sounds.playMove(san, fen);
-          setCurrentId(retryOrigin.current);
-          if (flow.mobile) flow.back('guided');
-          return false;
-        }
+        sounds.playMove(san, fen);
+        setCurrentId(retry.originId);
+        if (flow.mobile) flow.back('guided');
+        return false;
       } else {
         setNotice('');
       }
       sounds.playMove(san, fen);
       setTree(played.tree);
       setCurrentId(played.nodeId);
+      if (isGuided) {
+        syncResume(
+          game.id,
+          mainline(played.tree).findIndex((n) => n.id === played.nodeId),
+        );
+      }
       return true;
     } catch {
       setNotice('That move is not legal in this position.');
@@ -848,9 +961,9 @@ export function useReviewController({
     const best = report.moves[current.id]?.bestMove;
     if (!best || !current.parentId) return;
     sounds.stop();
-    retryOrigin.current = current.id;
     if (flow.mobile) flow.visit({ screen: 'guided', overlay: 'retry' });
     setRetry({
+      originId: current.id,
       parentId: current.parentId,
       best,
       hints: retryHints(tree.nodes[current.parentId].fen, best),
@@ -862,7 +975,7 @@ export function useReviewController({
   function exitRetry() {
     sounds.stop();
     if (flow.mobile) flow.back('guided');
-    else if (retryOrigin.current) navigate(retryOrigin.current);
+    else if (retry) navigate(retry.originId);
   }
 
   function stepPunishment() {
@@ -1043,13 +1156,30 @@ export function useReviewController({
     }
   }
 
-  function analyze() {
-    const id = game.id;
-    const activation = activeGame.current;
+  function startAnalysisFor({
+    id,
+    activation,
+    lineNodes,
+    focusId,
+    force,
+    preferCloud,
+  }: {
+    id: string;
+    activation: { id: string };
+    lineNodes: typeof nodes;
+    focusId: string;
+    force: boolean;
+    preferCloud: boolean;
+  }) {
+    const bookIds =
+      openingLookupRef.current?.traceOpening(
+        lineNodes,
+        decisionBeforeMate(lineNodes),
+      ).ids ?? new Set<string>();
     void analysis.start(
-      nodes,
-      book.ids,
-      current.id,
+      lineNodes,
+      bookIds,
+      focusId,
       (payload) => {
         if (activeGame.current === activation && id !== demoId) {
           void db.reviews
@@ -1061,37 +1191,24 @@ export function useReviewController({
             });
         }
       },
-      analysis.status === 'complete' || id === demoId,
-      game.source === 'lichess',
+      force,
+      preferCloud,
     );
   }
 
-  const runAnalyzeEvent = useEffectEvent(() => analyze());
+  function analyze() {
+    startAnalysisFor({
+      id: game.id,
+      activation: activeGame.current,
+      lineNodes: nodes,
+      focusId: current.id,
+      force: analysis.status === 'complete' || game.id === demoId,
+      preferCloud: game.source === 'lichess',
+    });
+  }
+
   const closeCoachingLineEvent = useEffectEvent(() => closeCoachingLine());
-  const exitRetryEvent = useEffectEvent(() => exitRetry());
   const seekEvent = useEffectEvent((cursor: number) => seek(cursor));
-
-  useEffect(() => {
-    if (pendingAnalysis !== game.id) return;
-    queueAnalysis(undefined);
-    runAnalyzeEvent();
-  }, [pendingAnalysis, game.id]);
-
-  useEffect(() => {
-    if (isMobileFlow && mobileRoute.overlay !== 'retry' && retry) {
-      stopBoardSounds();
-      setCurrentId(retryOrigin.current ?? currentIdRef.current);
-      setRetry(undefined);
-      setNotice('');
-    }
-  }, [mobileRoute, isMobileFlow, retry, stopBoardSounds]);
-
-  useEffect(() => {
-    if (flow.mobile && flow.route.overlay !== 'line') {
-      if (lineReplay?.exploring) setNotice('');
-      setLineReplay(undefined);
-    }
-  }, [flow.mobile, flow.route, lineReplay?.exploring]);
 
   useEffect(() => {
     if (!lineReplay) return;
@@ -1135,11 +1252,11 @@ export function useReviewController({
   }
   function showDesktopMove(id: string) {
     setShowTakeaways(false);
-    navigate(id);
+    navigate(id, true);
     desktop.visit('guided');
   }
   function showMove(id: string) {
-    navigate(id);
+    navigate(id, true);
     flow.visit({ screen: 'guided' }, flow.route.screen === 'guided');
   }
 
@@ -1177,19 +1294,19 @@ export function useReviewController({
       }
     : { label: 'Reveal move', onClick: reveal };
   const exploring = lineReplay?.exploring;
-  const explored = useExploration(exploring ? lineReplay : undefined);
+  const explored = useExploration(exploring ? lineReplay : undefined, {
+    paused: isImportOpen,
+    onEngineReply: (active, replyMove) => {
+      setLineReplay((currentLine) =>
+        currentLine && currentLine === active
+          ? exploreMove(currentLine, replyMove)
+          : currentLine,
+      );
+    },
+  });
   const practice = lineReplay?.practice;
   const suggestion = explored?.score?.pv[0];
   const terminal = explored?.terminal;
-
-  useEffect(() => {
-    if (practice !== 'engine' || !suggestion || isImportOpen) return;
-    setLineReplay((active) =>
-      active && active === lineReplay
-        ? exploreMove(active, suggestion)
-        : active,
-    );
-  }, [practice, suggestion, lineReplay, isImportOpen]);
 
   const displayTree = preview?.tree ?? tree;
   const displayNode = displayTree.nodes[preview?.nodeId ?? current.id];
@@ -1251,12 +1368,6 @@ export function useReviewController({
     if (flow.mobile) flow.back('summary');
     else desktop.back('summary');
   }
-
-  useEffect(() => {
-    if (isMobileFlow || desktop.screen === 'guided') return;
-    if (lineReplay) closeCoachingLineEvent();
-    if (retry) exitRetryEvent();
-  }, [isMobileFlow, desktop.screen, retry, lineReplay]);
 
   const startExplore = (mobile: boolean) => {
     if (mobile) {

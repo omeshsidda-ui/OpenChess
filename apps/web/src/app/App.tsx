@@ -7,7 +7,14 @@ import {
   onlineCallbackRoute,
   profileStatsRoute,
 } from '@/features/play-online/onlineEntry';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useBoardSounds } from '@/shared/board/boardSounds';
 import { CoachProvider } from '@/shared/coach/Coach';
@@ -259,7 +266,9 @@ export default function App() {
     onThemeChange: () =>
       setTheme((value) => (value === 'dark' ? 'light' : 'dark')),
   });
-  openRef.current = review.open;
+  useLayoutEffect(() => {
+    openRef.current = review.open;
+  }, [review.open]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -282,11 +291,6 @@ export default function App() {
       });
     }
     prevLichessStatus.current = lichessGame.status;
-    if (lichessGame.status === 'playing' || lichessGame.status === 'gameover') {
-      setOnlineSeekConfig((prev) =>
-        prev.subView === 'seek' ? prev : { ...prev, subView: 'seek' },
-      );
-    }
   }, [
     lichessGame.status,
     refreshLichessAccount,

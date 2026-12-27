@@ -404,6 +404,7 @@ function PlayOnlineLive({
   sentDrawOffer,
   canClaimVictory,
   onFinishedHistory,
+  onLeaveGame,
   onRequestAbort,
   onRequestResign,
 }: {
@@ -414,6 +415,7 @@ function PlayOnlineLive({
   sentDrawOffer: boolean;
   canClaimVictory: boolean;
   onFinishedHistory?: (entry: ImportedGame) => void;
+  onLeaveGame: () => void;
   onRequestAbort: () => void;
   onRequestResign: () => void;
 }) {
@@ -473,7 +475,7 @@ function PlayOnlineLive({
                 className={
                   game.savedGame ? 'desktop-secondary' : 'desktop-primary'
                 }
-                onClick={game.leaveGame}
+                onClick={onLeaveGame}
               >
                 New Game
               </button>
@@ -654,7 +656,9 @@ export function DesktopPlayOnlineView({
   onOpenSettings: () => void;
   onPlayBots: () => void;
 }) {
-  const { pool: selectedPool, subView, rated, colorPref } = seekConfig;
+  const { pool: selectedPool, rated, colorPref } = seekConfig;
+  const isLive = game.status === 'playing' || game.status === 'gameover';
+  const effectiveSubView = isLive ? 'seek' : seekConfig.subView;
   const setSelectedPool = (pool: LichessSeekPoolPreset) =>
     onSeekConfigChange({ ...seekConfig, pool });
   const setSubView = (nextSubView: 'seek' | 'friend') =>
@@ -663,37 +667,44 @@ export function DesktopPlayOnlineView({
     onSeekConfigChange({ ...seekConfig, rated: nextRated });
   const setColorPref = (nextColorPref: LichessColorPreference) =>
     onSeekConfigChange({ ...seekConfig, colorPref: nextColorPref });
-  const [modalDismissed, setModalDismissed] = useState(false);
-  const [confirmResign, setConfirmResign] = useState(false);
-  const [confirmAbort, setConfirmAbort] = useState(false);
+  const [dismissedOutcomeKey, setDismissedOutcomeKey] = useState<string | null>(
+    null,
+  );
+  const [confirmAction, setConfirmAction] = useState<{
+    gameId: string | null;
+    kind: 'resign' | 'abort';
+  } | null>(null);
   const outcomeModalRef = useRef<HTMLDialogElement>(null);
 
-  const isGameOver = game.status === 'gameover';
-  useEffect(() => {
-    setModalDismissed(false);
-  }, [game.gameId, isGameOver]);
+  const outcomeKey =
+    game.status === 'gameover' && game.outcome
+      ? `${game.gameId ?? ''}:${game.outcome.reason}`
+      : null;
+  const modalDismissed =
+    outcomeKey !== null && dismissedOutcomeKey === outcomeKey;
+  const outcomeOpen = outcomeKey !== null && !modalDismissed;
+  const confirmAbort =
+    game.status === 'playing' &&
+    confirmAction?.kind === 'abort' &&
+    confirmAction.gameId === game.gameId;
+  const confirmResign =
+    game.status === 'playing' &&
+    confirmAction?.kind === 'resign' &&
+    confirmAction.gameId === game.gameId;
 
-  useEffect(() => {
-    if (game.status !== 'playing') {
-      setConfirmResign(false);
-      setConfirmAbort(false);
-    }
-    if (
-      (game.status === 'playing' || game.status === 'gameover') &&
-      seekConfig.subView !== 'seek'
-    ) {
-      onSeekConfigChange({ ...seekConfig, subView: 'seek' });
-    }
-  }, [game.status, seekConfig, onSeekConfigChange]);
-
-  const outcomeOpen =
-    game.status === 'gameover' && Boolean(game.outcome) && !modalDismissed;
   const { requestClose: requestCloseOutcome } = useDialogMotion(
     outcomeModalRef,
     outcomeOpen,
-    () => setModalDismissed(true),
+    () => setDismissedOutcomeKey(outcomeKey),
     160,
   );
+
+  const handleLeaveGame = () => {
+    if (seekConfig.subView !== 'seek') {
+      onSeekConfigChange({ ...seekConfig, subView: 'seek' });
+    }
+    game.leaveGame();
+  };
 
   const vm = useOnlinePlayViewModel({
     account,
@@ -820,7 +831,7 @@ export function DesktopPlayOnlineView({
                       className={
                         game.savedGame ? 'desktop-secondary' : 'desktop-primary'
                       }
-                      onClick={game.leaveGame}
+                      onClick={handleLeaveGame}
                     >
                       New Game
                     </button>
@@ -883,7 +894,7 @@ export function DesktopPlayOnlineView({
                 game.cancelSeek();
               } else if (game.status === 'challenging') {
                 void game.cancelOutgoingChallenge();
-              } else if (!vm.inMatch && subView === 'friend') {
+              } else if (!vm.inMatch && effectiveSubView === 'friend') {
                 setSubView('seek');
               } else {
                 onBack();
@@ -919,14 +930,19 @@ export function DesktopPlayOnlineView({
             sentDrawOffer={Boolean(vm.sentDrawOffer)}
             canClaimVictory={Boolean(vm.canClaimVictory)}
             onFinishedHistory={onFinishedHistory}
-            onRequestAbort={() => setConfirmAbort(true)}
-            onRequestResign={() => setConfirmResign(true)}
+            onLeaveGame={handleLeaveGame}
+            onRequestAbort={() =>
+              setConfirmAction({ gameId: game.gameId, kind: 'abort' })
+            }
+            onRequestResign={() =>
+              setConfirmAction({ gameId: game.gameId, kind: 'resign' })
+            }
           />
         ) : (
           <PlayOnlineSetup
             account={account}
             game={game}
-            subView={subView}
+            subView={effectiveSubView}
             onSubViewChange={setSubView}
             selectedPool={selectedPool}
             onSelectPool={setSelectedPool}
@@ -945,10 +961,10 @@ export function DesktopPlayOnlineView({
         confirmLabel="Abort Game"
         danger
         onConfirm={() => {
-          setConfirmAbort(false);
+          setConfirmAction(null);
           void game.abort();
         }}
-        onCancel={() => setConfirmAbort(false)}
+        onCancel={() => setConfirmAction(null)}
       />
       <ConfirmActionDialog
         open={confirmResign && game.status === 'playing'}
@@ -957,10 +973,10 @@ export function DesktopPlayOnlineView({
         confirmLabel="Confirm Resign"
         danger
         onConfirm={() => {
-          setConfirmResign(false);
+          setConfirmAction(null);
           void game.resign();
         }}
-        onCancel={() => setConfirmResign(false)}
+        onCancel={() => setConfirmAction(null)}
       />
     </main>
   );

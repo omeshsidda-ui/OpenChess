@@ -178,11 +178,14 @@ export function DesktopShell(p: DesktopShellProps) {
     160,
   );
 
-  useEffect(() => {
-    setShowSkills(false);
-    setOpenMenu(null);
-    setSettingsOpen(false);
-  }, [p.screen, p.comingSoon]);
+  const routeKey = `${p.screen}:${p.comingSoon ?? ''}`;
+  const [lastRouteKey, setLastRouteKey] = useState(routeKey);
+  if (lastRouteKey !== routeKey) {
+    setLastRouteKey(routeKey);
+    if (showSkills) setShowSkills(false);
+    if (openMenu) setOpenMenu(null);
+    if (settingsOpen) setSettingsOpen(false);
+  }
 
   useEffect(() => {
     return () => {
