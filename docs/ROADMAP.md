@@ -10,10 +10,11 @@ The maintainer chooses scope. These milestones guide recommendations and do not 
 - **v1.3.0** shipped Mobile live gameplay UX parity across **Online Play**, **Play vs. Bots**, and **Pass & Play** (wordmark headers, captured pieces + `+N` badges, figurine move strips, live move browser, Options popovers, and modal-free king end badges).
 - **v1.4.0** shipped native iOS-style mobile navigation, push/pop transitions, persistent 5-tab bar with scroll memory, interruptible Puzzle Path arrival glide, animated native `<dialog>` sheets, and 120 Hz WebKit smoothness polish.
 - **v1.4.1** shipped stability, crash-recovery (`ErrorBoundary`, stale-chunk reload, Lichess online race/deadlock fixes, retryable lazy openings/puzzles, Stockfish `multipv 1` fallback), UI/a11y/120 Hz perf fixes, and hardened browser-test guards (`page-errors.cjs`).
+- **v1.4.2** shipped the Phases 1–4 engineering, CI, and `@playwright/test` foundation (pnpm `catalog:`, strict per-package TypeScript boundaries, 6-job parallel CI with WebKit and blame-safe Prettier, 5-tier one-way module DAG + 7-layer CSS cascade + CSS Modules convention, React 19 strict hooks with 0 disabled rules + monolith decomposition + scoped `ReviewWorkspaceContext`, parallel `@playwright/test` with failure traces, and OSS docs/hygiene) alongside stability fixes for Puzzles CSS scoping, mid-Retry keyboard guards, and WebKit mobile pane transitions.
 - **Next proposals:**
   - **Connected learning:** interactive Stockfish 19 Lite **Endgames** trainer, personal mistake drills, and linked opening/position practice.
   - **Mobile native gestures & offline shell (PR 2):** left-edge swipe-back (excluding board drags), drag-to-dismiss sheet detents, pull-to-refresh on synced feeds, and production-only offline app-shell Service Worker.
-  - **Desktop live gameplay parity & CI workflow hardening:** Desktop live move browsing, captured pieces, and king badges; `/OpenChess/` subpath + WebKit CI workflow updates.
+  - **Desktop live gameplay parity:** Desktop live move browsing, captured pieces, and king badges.
   - **Personalized local training plans.**
 
 Use patch releases for compatible fixes. Agree on migrations before incompatible changes to saves or links.

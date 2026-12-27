@@ -1,0 +1,129 @@
+# Changelog
+
+All notable changes to OpenChess are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.4.2] - 2026-12-27
+
+### Fixed
+
+- Scoped `.puzzle-path-coach` styles in Puzzles against lazy-loaded `mobile-guided.css` (PR #23).
+- Guarded `ReviewWorkspace` keyboard navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`) while mid-Retry or mid-Promotion, with unit and browser regression coverage (PR #31).
+- Eliminated lazy-loaded route stylesheet collisions across visits with a deterministic 7-layer CSS cascade (`@layer tokens, base, layout, shared, feature, shell, overrides;`) verified on Chromium and WebKit (PR #33).
+- Froze outgoing mobile pushed panes in place during WebKit slide transitions to prevent duplicate setup screen flicker on `New Setup` (PR #35).
+
+### Changed
+
+- **Phase 1 — Guardrails & CI Truth:** Aligned shared workspace dependencies via pnpm `catalog:`, enforced strict `ES2022` per-package TypeScript boundaries for `core` and `review-engine`, added a `/OpenChess/` subpath preview runner and WebKit mobile test suite, parallelized CI into 6 jobs (`checks`, `build`, `browser-desktop`, `browser-mobile`, `browser-webkit`, `verify`), enforced `import/no-cycle`, `react-hooks/exhaustive-deps`, and `unicorn/no-useless-spread`, and established a blame-safe Prettier baseline (`.git-blame-ignore-revs`) (PRs #25, #31, #32).
+- **Phase 2 — CSS & Module Boundaries:** Established a 5-tier one-way dependency DAG (`packages/*` ← `shared/*` ← 6 isolated peer features ← `features/home/*` ← `app/*`) enforced by `.oxlintrc.json` and `boundaries.test.ts`, promoted shared mobile/play stylesheets to `shared/styles/`, guarded the 7-layer cascade with `cssLayers.test.ts`, and adopted `*.module.css` + `@layer` for new UI (PR #33).
+- **Phase 3 — React 19 Strictness & Monolith Decomposition:** Enabled the final two disabled lint rules (`react/refs` and `react/set-state-in-effect`) with 0 disabled rules and 0 inline lint disables across the repo, decomposed feature monoliths (`useLichessGame`, `useReviewController`, `useBotGame`, `usePuzzles`, `App.tsx`), and introduced scoped memoized `ReviewWorkspaceContext` dropping 38 drilled props from `DesktopShell` (PRs #34, #36).
+- **Phase 4 — `@playwright/test` Parallel Runner & OSS Polish:** Migrated all 26 desktop, mobile Chromium, and mobile WebKit browser tests to parallel `@playwright/test` with automatic Trace Viewer `.zip` and failure PNG capture in CI, removed vendored third-party skill files and obsolete pre-v1 design studies, added `CHANGELOG.md`, and synced contributor documentation.
+
+## [1.4.1] - 2026-12-26
+
+### Added
+
+- Zero-wrapper `ErrorBoundary` around lazy route/overlay `<Suspense>` boundaries and one-time `vite:preloadError` stale-chunk recovery.
+- `page-errors.cjs` browser test guard catching `pageerror`, `console.error`, `requestfailed`, and same-origin HTTP `>=400` responses, plus pre-armed `MutationObserver` transition tests.
+- Confirmation dialogs for `Change Bot`, `Disconnect`, `Abort`, and `End Storm`, and native `<dialog>` outcome modal motion via `useDialogMotion`.
+
+### Fixed
+
+- Hardened Lichess online play against rejected-move rollback deadlocks, dead event streams, `429` reconnect locks, challenge cancel / premove rollback races, `401` token expiry, OAuth StrictMode double-runs, and replayed `gameStart` modal loops.
+- Made `openings/positions.json` and `puzzles.json` retryably lazy on load failure and added Stockfish `multipv 1` fallback, `onmessageerror` handling, and idle worker disposal.
+- Throttled `history.replaceState` with a sliding window (fixing `Moves` → `Skills` snap-back) and hardened `useMobileFlow` reload-vs-resize safety and double-tap `Back` guards.
+- Fixed `MobilePlay` Flip swap, wired `Eval Bar Location: Off`, `MobileSummary` sticky spacing, `MobilePuzzles` landscape layout, `MobilePassAndPlay` post-game move strip, and `MobileNavShell` hidden-pane scroll.
+- Improved 120 Hz WebKit performance and accessibility (`ReviewBoard` `React.memo`, roving `tabIndex`, full piece names, live blur removal, `PuzzlePath` `IntersectionObserver` + memoized scenery, `44px` touch targets, landscape safe areas, and CC0 attributions).
+
+## [1.4.0] - 2026-12-26
+
+### Added
+
+- Native iOS-style mobile navigation shell (`MobileNavShell`, `mobile-nav.css`, `mobilePrefetch.ts`, `nativeMotion.ts`) with GPU-composited push/pop horizontal slides (`290ms`/`250ms`), a persistent un-remounted 5-tab bar with kept-alive root tabs and scroll memory, and `hidesBottomBarWhenPushed` on drill-downs.
+- Interruptible `450ms` `PuzzlePath` arrival glide (`pathArrivalScroll.ts`) clamped to real scroll max while preserving manual scroll, paired with a `160ms` settle on the other root tabs.
+- Animated bottom sheets, modals, and popovers (`useDialogMotion.ts`, `sheet-motion.css`), iOS standalone PWA meta tags, and font preloading.
+
+### Changed
+
+- Applied `@media (hover: hover) and (pointer: fine)` guards, global tap/selection/overscroll hygiene, smooth compositor toggle switches, and WebKit blur/shadow/re-render optimizations while preserving `0 px` fixed-board settlement.
+
+## [1.3.0] - 2026-12-25
+
+### Added
+
+- Shared `shared/board/` live gameplay primitives (`capturedPieces.ts`, `CapturedPiecesRow.tsx`, `useLiveMoveBrowser.ts`, `EndGameKingBadges.tsx`, `renderSanFigurine.tsx`) and `base-board.css`.
+
+### Changed
+
+- Redesigned all three mobile live gameplay screens (**Online Play**, **Play vs. Bots**, and **Pass & Play** config + live) for native iOS parity without fake controls: OpenChess wordmark headers, board-diff captured pieces with net `+N` material badges, tappable figurine move strips with `< Back` / `> Forward` browsing and `Live` pills, bottom-left frosted `Options` popovers, modal-free post-game king badges, and green `Review` CTAs while preserving `0 px` fixed-board geometry at `375×667` and `390×844`.
+
+## [1.2.1] - 2026-12-25
+
+### Changed
+
+- Refined Mobile Game Review Summary (`MobileSummary`) with a native 4-column `Skills` row, balanced header, seamless sticky `Start Review` bar, and dark/light avatar borders.
+- Focused the Mobile Review Settings bottom sheet (`MobileSheet`) into 8 iOS-parity rows (`Voice`, `Skills`, `Show Coach Avatar`, unified `Arrows`, `Reviewing as`, `Eval Bar Location`, `Chess Engine`, `Strength`).
+
+## [1.2.0] - 2026-12-22
+
+### Added
+
+- Shared UI primitives (`TopHeader`, `SectionHeading`, `GroupedCard`, `UnifiedGameList`) merging synced public/Lichess feeds and saved device games into one deduplicated game list across Mobile and Desktop.
+- Live `[Online | Bots | Pass & Play]` Desktop Play mode switcher beside a stationary board.
+
+### Changed
+
+- Unified Mobile and Desktop around single-owner tabs: decluttered Mobile `Home` into a dashboard + 1-tap Quick Play launcher (moving Import tiles and Sample Games to `Review`), flattened `More` (`Accounts & Sync`, `Board & Gameplay`, `Review & Coach`, `About OpenChess`), decluttered `DesktopHome`, and hardened zero-specificity `:where(.library)` base resets.
+
+## [1.1.2] - 2026-12-22
+
+### Fixed
+
+- Resolved 30 Desktop and Mobile unification findings, including Desktop History share links (`#g=...`) and native `<dialog>` options menu, ephemeral Openings Explore → Return with preserved flip orientation, dismissible Pass & Play outcome modal + centered `592×592` Desktop board, Mobile Play Online draw-sent/reconnecting indicators, Desktop seek persistence, post-game `View in Games`/Rematch parity, Mobile Guided Best-move arrow and 1-decimal eval, Mobile Summary inline `Analyze`/`Cancel`, synced `Earn skill points`, Desktop Puzzles browser history + persistent Flip, Mobile Streak `Browse`, `16px` mobile `<select>` anti-zoom, `44×44px` touch targets, and unified Dark/Light theme tokens.
+
+## [1.1.1] - 2026-12-21
+
+### Added
+
+- Desktop/Mobile parity across Game History (`Copy Link`/`PGN`, `Delete`, `Clear filters`), Puzzles (Desktop Explore → Return, History Back, Streak Solution, Mobile Flip/Browse/Level-up/Storm stats), Review (Desktop Key Moments & Game Stats, Mobile Summary Skills, Mobile Guided `"Try X instead."`, shared `PromotionOverlay`), Openings board sounds, and Profile & Stats in Mobile `More`.
+
+## [1.1.0] - 2026-12-21
+
+### Added
+
+- Local match resume from Home for unfinished Bot and Pass & Play matches, plus finished-game handoffs to Review and Games.
+- Opt-in Chess.com-style multi-premove queue in Play Online and Play vs. Bots.
+- Unified Settings and Board preferences across Desktop and Mobile, with Resign confirmations, inspectable game-over modals, move-1 animation, and honest Rated seeks.
+
+## [1.0.1] - 2026-12-21
+
+### Fixed
+
+- Inlined piece SVGs and fixed position lag so board pieces stay visible and synced across moves, captures, takebacks, and mobile Safari animations.
+- Preserved mobile puzzle hub and exploration context on browser Back, and restored the selected Game Review game and move on Back and Forward.
+
+## [1.0.0] - 2026-12-16
+
+### Added
+
+- Initial public release of OpenChess under GPL-3.0-only (preserving prior MIT notices and bundled source archive):
+  - Free, unlimited, local-first Chess.com-style **Game Review** powered by on-demand **Stockfish 19 Lite** single-threaded WASM with 10 move grades, Lichess-calibrated accuracy, verified Brilliant sacrifices, Move Coach, line replay, Retry, Skills, Takeaways, and URL fragment sharing.
+  - **Play Online** via zero-dependency Lichess OAuth 2.0 PKCE with public seeks, `Play a Friend` links, strict anti-cheat engine lockout during live games, and **Profile & Stats** with rating history and per-speed records.
+  - **Play vs. Bots** with 10 illustrated personalities (600–2200 Elo), **Pass & Play** with clocks and 4 flip modes (including `rotate-top`), **Unlimited Puzzles** with isometric Wood-to-Legend Puzzle Path / Daily / Streak / Storm / Themes (Lichess CC0), and a searchable CC0 **Openings Explorer**.
+  - Approved Desktop 3-column workspace and Mobile fixed-board (`0 px` shift) layouts with Dark/Light themes and CC0 board sounds.
+
+[Unreleased]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.2.1...v1.3.0
+[1.2.1]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.1.2...v1.2.0
+[1.1.2]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/omeshsidda-ui/OpenChess/releases/tag/v1.0.0
