@@ -9,6 +9,23 @@
     isolation: isolate;
   }
 
+  /* Keep standalone/fullscreen iOS PWAs in document flow at full 100vh so
+   * WebKit cannot clip position: fixed short by env(safe-area-inset-top). */
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    .oc-mobile-shell {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      height: 100%;
+    }
+
+    .oc-nav-pane > .guided {
+      --room: calc(
+        100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+      );
+    }
+  }
+
   .oc-nav-stage {
     position: relative;
     width: 100%;
@@ -153,9 +170,9 @@
     }
   }
 
-  /* Persistent single 5-tab bottom bar (sits outside route panes) */
+  /* Persistent single 5-tab bottom bar (anchored to the mobile shell bottom) */
   .oc-mobile-tabbar.library-footer {
-    position: fixed;
+    position: absolute;
     bottom: 0;
     inset-inline: 0;
     z-index: 4;

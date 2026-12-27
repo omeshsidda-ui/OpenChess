@@ -321,6 +321,30 @@ async function checkNavMobile(browser, base) {
     );
     const homeFooterBox = await page.locator('.library-footer').boundingBox();
     assert.ok(homeFooterBox, 'Home renders bottom tab bar');
+    const tabBarAnchor = await page.evaluate(() => {
+      const shell = document.querySelector('.oc-mobile-shell');
+      const tabbar = document.querySelector('.oc-mobile-tabbar');
+      if (!shell || !tabbar) return null;
+      const shellRect = shell.getBoundingClientRect();
+      const tabRect = tabbar.getBoundingClientRect();
+      return {
+        position: getComputedStyle(tabbar).position,
+        shellBottom: Math.round(shellRect.bottom),
+        tabBottom: Math.round(tabRect.bottom),
+        viewportHeight: Math.round(window.innerHeight),
+      };
+    });
+    assert.ok(tabBarAnchor, 'Mobile shell and tab bar exist');
+    assert.equal(
+      tabBarAnchor.position,
+      'absolute',
+      'Tab bar anchors inside .oc-mobile-shell instead of iOS fixed viewport',
+    );
+    assert.ok(
+      Math.abs(tabBarAnchor.tabBottom - tabBarAnchor.shellBottom) <= 1 &&
+        Math.abs(tabBarAnchor.tabBottom - tabBarAnchor.viewportHeight) <= 1,
+      `Tab bar sits flush at viewport bottom (tab=${tabBarAnchor.tabBottom}, shell=${tabBarAnchor.shellBottom}, vh=${tabBarAnchor.viewportHeight})`,
+    );
 
     // Home enforces single-owner declutter: no Import tiles, no Sample Games, no About (i) icon, no stacked footer CTA
     assert.equal(
