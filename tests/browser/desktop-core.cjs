@@ -1,43 +1,27 @@
-// Run with: node tests/browser/smoke.cjs
-// Optionally set PLAYWRIGHT_CORE to a playwright-core module path and CHROMIUM to the browser executable.
-// Start the web dev server separately; BASE_URL defaults to http://localhost:3000.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const {
-  attachPageErrorGuard,
-  contextOptions,
-  launchBrowser,
-} = require('./page-errors.cjs');
+const { attachPageErrorGuard, contextOptions } = require('./page-errors.cjs');
 const { desktopSkills, credits } = require('./skills.cjs');
 const drawingRetry = require('./drawing-retry.cjs');
 const { checkCoachingLines } = require('./coaching-lines.cjs');
-const base = process.env.BASE_URL || 'http://localhost:3000';
+
 const pgn =
   '[Event "Browser smoke"]\n[White "Smoke White"]\n[Black "Smoke Black"]\n[WhiteElo "1400"]\n[BlackElo "1460"]\n[Result "0-1"]\n\n1. a3 a6 2. h3 h6 3. Nf3 Nf6 4. d4 d5 5. c4 e6 6. Nc3 Be7 7. Bf4 O-O 8. e3 c5 9. cxd5 exd5 10. dxc5 Bxc5 11. b4 Be7 12. e4 dxe4 0-1';
-(async () => {
-  const browser = await launchBrowser();
+
+module.exports = async function checkDesktopCore(browser, base) {
   const context = await browser.newContext(
     contextOptions(browser, {
       viewport: { width: 1440, height: 900 },
       permissions: ['clipboard-read', 'clipboard-write'],
     }),
   );
-  const page = await context.newPage();
-  const guard = attachPageErrorGuard(page, { base });
-  const button = (name) => page.getByRole('button', { name, exact: true });
-  const board = page.locator('.chessboard');
-  const start = () => button('Start review').click();
-  const current = () => page.locator('.current-move').innerText();
   try {
-    await require('./review-history.cjs')(browser, base, false);
-    await require('./pass-and-play.cjs').checkPassDesktop(browser, base);
-    await require('./nav-shell.cjs').checkNavDesktop(browser, base);
-    await require('./connected-home.cjs')(browser, base, false);
-    await require('./puzzles.cjs').checkPuzzlesDesktop(browser, base);
-    await require('./recent.cjs')(browser, base, false);
-    await require('./board-sounds.cjs')(browser, base, false);
-    await require('./play-bots.cjs').playDesktop(browser, base);
-    await require('./play-online.cjs').playOnlineDesktop(browser, base);
+    const page = await context.newPage();
+    const guard = attachPageErrorGuard(page, { base });
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    const board = page.locator('.chessboard');
+    const start = () => button('Start review').click();
+    const current = () => page.locator('.current-move').innerText();
+
     await page.goto(base);
     await page.getByRole('heading', { name: 'Home' }).waitFor();
     await page.getByRole('button', { name: /Review Sample/ }).click();
@@ -59,7 +43,6 @@ const pgn =
       return faces.every((matches) => matches.length > 0);
     });
     assert.ok(fontsLoaded, 'local interface fonts are available');
-    fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
     for (const width of [1280, 1366, 1440]) {
       const height = width === 1280 ? 720 : width === 1366 ? 768 : 900;
       await page.setViewportSize({ width, height });
@@ -373,7 +356,6 @@ const pgn =
     await button('Settings').click();
     assert.equal(await strength.inputValue(), 'deep');
     await button('Done').click();
-    fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
     await page.screenshot({
       path: '/tmp/openchess-qa/screenshots/desktop.png',
       fullPage: true,
@@ -410,21 +392,7 @@ const pgn =
     assert.equal(await strength.inputValue(), 'quick');
     await strength.selectOption('quick');
     guard.assertClean('desktop smoke page, console, and network errors');
-    console.log(
-      'PASS: demo navigation/retry, keyboard, PGN/FEN, promotion, opening, cancellation/restart, local analysis, saved review, share, theme, mobile width',
-    );
-  } catch (error) {
-    fs.mkdirSync('/tmp/openchess-qa/screenshots', { recursive: true });
-    await page
-      .screenshot({
-        path: '/tmp/openchess-qa/screenshots/failure.png',
-        fullPage: true,
-      })
-      .catch(() => {});
-    console.error(error);
-    console.error('Page errors:', guard.errors);
-    process.exitCode = 1;
   } finally {
-    await browser.close();
+    await context.close();
   }
-})();
+};
