@@ -1,6 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { db, importLichessGames, type ImportedGame } from '@/shared/data';
-import type { RecentGames } from '@/features/home/useRecentGames';
+import type { RecentGames } from '@/shared/data/recentGames';
 import {
   beginLichessLogin,
   clearStoredLichessSession,

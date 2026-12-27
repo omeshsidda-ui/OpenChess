@@ -7,7 +7,7 @@ import {
   isOnlineGameActive,
   resetOnlineGameLockForTests,
   setOnlineGameLock,
-} from '@/features/play-online/lichess/onlineGameLock';
+} from '@/shared/lib/onlineGameLock';
 
 const pgn = '1. e4 e5 2. Nf3 *';
 it('branches privately even after stepping back onto an existing game move', () => {

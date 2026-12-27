@@ -51,7 +51,14 @@ Fonts: Nunito Sans (title); IBM Plex Mono (notation)
 Spacing: small 8px, medium 12px, large 16px
 Radius: control 8px, action 13px, sheet 22px
 Map: src/shared/styles/design-tokens.css
-Map: src/features/review/mobile-guided.css
+Map: src/shared/styles/mobile-guided.css
 Full: .impeccable/design-full.md (read a section when you need its detail)
+
+## Cascade layers & CSS Modules
+
+- `src/shared/styles/design-tokens.css` declares the deterministic 7-layer cascade order on line 1:
+  `@layer tokens, base, layout, shared, feature, shell, overrides;`
+- Every `.css` and `*.module.css` file under `apps/web/src/` must place all rules inside its directory's approved named `@layer` block (`shared/styles/` → `tokens`/`base`/`layout`/`shared`/`overrides`; `shared/components/` & `shared/coach/` → `shared`; `features/` → `feature`/`tokens`; `app/` → `shell`), verified by `src/shared/styles/cssLayers.test.ts`.
+- New components and features (such as Endgames) must author styles as `*.module.css` wrapped in their approved `@layer` block (reference: `src/shared/components/ComingSoonCard.module.css`, typed via `src/css-modules.d.ts`).
 
 [Read the full design guide](.impeccable/design-full.md).

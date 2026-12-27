@@ -1,4 +1,10 @@
-import { Chess } from 'chess.js';
+import { Chess, type Square } from 'chess.js';
+import type { EvaluateOptions, PositionEval } from '@openchess/engine-uci';
+
+export interface ChessEngineAdapter {
+  evaluate(fen: string, options?: EvaluateOptions): Promise<PositionEval>;
+  dispose(): void;
+}
 
 export const START_FEN = new Chess().fen();
 
@@ -15,6 +21,25 @@ export interface ClockAnchor {
   snapshot: { w: number; b: number };
   turn: 'w' | 'b';
   startedAt: number;
+}
+
+export function formatClockMs(ms: number): string {
+  const clamped = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(clamped / 60);
+  const seconds = clamped % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+export function parseUciMove(uci: string): {
+  from: Square;
+  to: Square;
+  promotion?: 'q' | 'r' | 'b' | 'n';
+} {
+  return {
+    from: uci.slice(0, 2) as Square,
+    to: uci.slice(2, 4) as Square,
+    promotion: (uci.slice(4) || undefined) as 'q' | 'r' | 'b' | 'n' | undefined,
+  };
 }
 
 export function formatPgnDate(date: Date): string {

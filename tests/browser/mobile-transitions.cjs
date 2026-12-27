@@ -47,6 +47,8 @@ async function checkMobileTransitions(browser, base) {
     });
 
     // 2. Top-level 5-tab switches must NOT remount the tab bar and must NOT slide horizontally.
+    // Capture Puzzle Path coach layout before mobile-guided.css ever loads (lazy-CSS order baseline).
+    let puzzleCoachBeforeGuided = null;
     for (const tab of ['Puzzles', 'Review', 'Games', 'More', 'Home']) {
       await button(tab).tap();
       await page
@@ -55,6 +57,36 @@ async function checkMobileTransitions(browser, base) {
         })
         .waitFor();
       await waitTwoFrames(page);
+      if (tab === 'Puzzles') {
+        await page
+          .locator('.oc-nav-pane[data-active="true"] .puzzle-path-coach')
+          .waitFor();
+        puzzleCoachBeforeGuided = await page.evaluate(() => {
+          const coach = document.querySelector(
+            '.oc-nav-pane[data-active="true"] .puzzle-path-coach',
+          );
+          const trail = document.querySelector(
+            '.oc-nav-pane[data-active="true"] .puzzle-path-trail-scroll',
+          );
+          const coachRect = coach?.getBoundingClientRect();
+          const trailRect = trail?.getBoundingClientRect();
+          return {
+            position: coach ? getComputedStyle(coach).position : null,
+            coachTop: coachRect ? Math.round(coachRect.top) : -1,
+            coachHeight: coachRect ? Math.round(coachRect.height) : -1,
+            trailHeight: trailRect ? Math.round(trailRect.height) : -1,
+          };
+        });
+        assert.equal(
+          puzzleCoachBeforeGuided.position,
+          'absolute',
+          'Puzzle Path coach overlays trail with position: absolute before Guided Review loads',
+        );
+        assert.ok(
+          puzzleCoachBeforeGuided.trailHeight >= 500,
+          `Expected full-height Puzzle Path trail before Guided Review, got ${puzzleCoachBeforeGuided.trailHeight}px`,
+        );
+      }
       const result = await page.evaluate(() => ({
         sameNode:
           document.querySelector('.oc-mobile-tabbar') === window.__ocTabBarNode,
@@ -247,6 +279,73 @@ async function checkMobileTransitions(browser, base) {
       false,
       'Active pane is not inert after rapid navigation',
     );
+
+    // 7b. Lazy-CSS order regression: returning to Puzzle Path after Guided Review loaded
+    // mobile-guided.css must preserve .puzzle-path-coach overlay layout/height, and
+    // returning to Guided Review must preserve exact 0 px .guided-board geometry.
+    await button('Puzzles').tap();
+    await page
+      .locator('.oc-nav-pane[data-active="true"] .puzzle-path-coach')
+      .waitFor();
+    await waitTwoFrames(page);
+    const puzzleCoachAfterGuided = await page.evaluate(() => {
+      const coach = document.querySelector(
+        '.oc-nav-pane[data-active="true"] .puzzle-path-coach',
+      );
+      const trail = document.querySelector(
+        '.oc-nav-pane[data-active="true"] .puzzle-path-trail-scroll',
+      );
+      const coachRect = coach?.getBoundingClientRect();
+      const trailRect = trail?.getBoundingClientRect();
+      return {
+        position: coach ? getComputedStyle(coach).position : null,
+        coachTop: coachRect ? Math.round(coachRect.top) : -1,
+        coachHeight: coachRect ? Math.round(coachRect.height) : -1,
+        trailHeight: trailRect ? Math.round(trailRect.height) : -1,
+      };
+    });
+    assert.equal(
+      puzzleCoachAfterGuided.position,
+      'absolute',
+      'Puzzle Path coach stays position: absolute after mobile-guided.css loads',
+    );
+    assert.ok(
+      Math.abs(
+        puzzleCoachAfterGuided.coachHeight -
+          puzzleCoachBeforeGuided.coachHeight,
+      ) <= 1,
+      `Puzzle Path coach height preserved after mobile-guided.css loads (before=${puzzleCoachBeforeGuided.coachHeight}px, after=${puzzleCoachAfterGuided.coachHeight}px)`,
+    );
+    assert.ok(
+      Math.abs(
+        puzzleCoachAfterGuided.coachTop - puzzleCoachBeforeGuided.coachTop,
+      ) <= 1,
+      `Puzzle Path coach top preserved after mobile-guided.css loads (before=${puzzleCoachBeforeGuided.coachTop}px, after=${puzzleCoachAfterGuided.coachTop}px)`,
+    );
+    assert.ok(
+      Math.abs(
+        puzzleCoachAfterGuided.trailHeight -
+          puzzleCoachBeforeGuided.trailHeight,
+      ) <= 1,
+      `Puzzle Path trail height preserved after mobile-guided.css loads (before=${puzzleCoachBeforeGuided.trailHeight}px, after=${puzzleCoachAfterGuided.trailHeight}px)`,
+    );
+
+    // Resume Guided Review from Review tab and re-verify exact 0 px .guided-board geometry
+    await button('Review').tap();
+    await page.getByRole('button', { name: /Continue Review/ }).tap();
+    await page.locator('.guided-board').waitFor();
+    await settleNav(page);
+    assert.deepEqual(
+      await page.locator('.guided-board').boundingBox(),
+      boardA,
+      'Guided board keeps exact 0 px geometry after Puzzles -> Guided round-trip',
+    );
+    await button('Back').tap();
+    await settleNav(page);
+    await button('Go back').tap();
+    await settleNav(page);
+    await button('More').tap();
+    await page.getByRole('heading', { name: 'More', exact: true }).waitFor();
 
     // 8a. In-app data-motion="off" disables push/pop slides and dialog exit animation
     await button('Board & Gameplay').tap();

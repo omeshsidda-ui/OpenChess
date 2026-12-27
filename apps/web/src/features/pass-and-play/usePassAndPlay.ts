@@ -1,18 +1,19 @@
 import { Chess, type Color } from 'chess.js';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createEngine } from '@openchess/engine-uci';
-import { parseUciMove, type BotEngine } from '@/features/bots/bots';
 import {
   isOnlineGameActive,
   subscribeOnlineGameLock,
-} from '@/features/play-online/lichess/onlineGameLock';
+} from '@/shared/lib/onlineGameLock';
 import { db, type ImportedGame } from '@/shared/data';
 import type { useBoardSounds } from '@/shared/board/boardSounds';
 import {
   START_FEN,
   createClockTicker,
   formatPgnDate,
+  parseUciMove,
   remainingClockMs,
+  type ChessEngineAdapter,
   type ClockAnchor,
   type MoveLogEntry,
 } from '@/shared/board/playGameShared';
@@ -68,7 +69,7 @@ type Options = {
     'play' | 'playMove' | 'stop'
   >;
   onReviewGame?: (entry: ImportedGame) => void;
-  createEngine?: () => BotEngine;
+  createEngine?: () => ChessEngineAdapter;
   saveGame?: (entry: ImportedGame) => Promise<unknown>;
   recoverMatches?: boolean;
 };
@@ -145,7 +146,7 @@ export function createPassAndPlayController(options: Options = {}) {
         turn: chess.turn(),
       }
     : initial;
-  let engine: BotEngine | undefined;
+  let engine: ChessEngineAdapter | undefined;
   let hintRequest: AbortController | undefined;
   let callbacks = options;
   const save =

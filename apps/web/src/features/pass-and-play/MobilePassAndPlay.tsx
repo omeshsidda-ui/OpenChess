@@ -22,7 +22,7 @@ import {
   resolveDisplayedPosition,
   useLiveMoveBrowser,
 } from '@/shared/board/useLiveMoveBrowser';
-import { useOnlineGameActive } from '@/features/play-online/lichess/onlineGameLock';
+import { useOnlineGameActive } from '@/shared/lib/onlineGameLock';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { PassOptionsPopover } from './PassOptionsPopover';
 import {
@@ -32,7 +32,7 @@ import {
   type PassConfirmation,
 } from './passAndPlayUI';
 import type { PassAndPlayControl } from './usePassAndPlay';
-import '@/features/review/mobile-guided.css';
+import '@/shared/styles/mobile-guided.css';
 import './pass-and-play.css';
 
 export default function MobilePassAndPlay({

@@ -33,7 +33,7 @@ import {
 } from './reviewPreferences';
 import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import { SkillsPanel, SkillMarker } from './Skills';
-import './mobile-sheet.css';
+import '@/shared/styles/mobile-sheet.css';
 
 export type MobileSheetProps = ReviewWorkspaceProps & {
   kind: 'moves' | 'more' | 'skills';

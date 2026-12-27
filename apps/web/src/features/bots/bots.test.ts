@@ -15,7 +15,7 @@ import {
 import {
   lookupOpeningPosition,
   openingBookMoves,
-} from '@/features/openings/openings';
+} from '@/shared/openings/openings';
 
 describe('bots config & selection', () => {
   it('defines 10 bot presets spanning 600 to 2200 Elo across 4 tiers and expected time controls', () => {

@@ -8,7 +8,10 @@ import {
   Search,
   Undo2,
 } from 'lucide-react';
-import { loadOpeningIndex, type OpeningIndex } from '@/features/bots/bots';
+import {
+  loadOpeningIndex,
+  type OpeningIndex,
+} from '@/shared/openings/openings';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 

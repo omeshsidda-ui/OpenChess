@@ -11,7 +11,7 @@ import { fetchCloudEvaluation } from '@/shared/data/cloud-eval';
 import {
   isOnlineGameActive,
   subscribeOnlineGameLock,
-} from '@/features/play-online/lichess/onlineGameLock';
+} from '@/shared/lib/onlineGameLock';
 
 export type Evaluations = Record<string, PositionEval>;
 export type AnalysisStatus =

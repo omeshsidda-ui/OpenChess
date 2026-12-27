@@ -6,7 +6,7 @@ import type { ImportedGame } from '@/shared/data';
 import {
   resetOnlineGameLockForTests,
   setOnlineGameLock,
-} from '@/features/play-online/lichess';
+} from '@/shared/lib/onlineGameLock';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;

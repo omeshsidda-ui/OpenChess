@@ -45,7 +45,7 @@ import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
-import '@/features/bots/play-bots.css';
+import '@/shared/styles/play-workspace.css';
 import './lichess-online.css';
 
 export type { LichessGameControl } from './playOnlineShared';

@@ -1,4 +1,8 @@
-import { COMING_SOON_FEATURES, type ComingSoonFeatureId } from './navConfig';
+import {
+  COMING_SOON_FEATURES,
+  type ComingSoonFeatureId,
+} from '@/shared/lib/appCatalog';
+import styles from './ComingSoonCard.module.css';
 
 export function ComingSoonCard({
   featureId,
@@ -16,28 +20,24 @@ export function ComingSoonCard({
 
   return (
     <section
-      className={`oc-coming-soon oc-coming-soon-${variant}`}
+      className={`${styles.card} ${variant === 'desktop' ? styles.desktop : styles.mobile}`}
       aria-labelledby="coming-soon-title"
     >
-      <span className="oc-coming-soon-badge">Coming Soon</span>
+      <span className={styles.badge}>Coming Soon</span>
 
       <h2 id="coming-soon-title">{feature.title}</h2>
-      <p className="oc-coming-soon-subtitle">{feature.subtitle}</p>
-      <p className="oc-coming-soon-copy">{feature.description}</p>
+      <p className={styles.subtitle}>{feature.subtitle}</p>
+      <p className={styles.copy}>{feature.description}</p>
 
-      <div className="oc-coming-soon-source">
+      <div className={styles.source}>
         <span>Planned open-source integration</span>
         <strong>{feature.sourceLabel}</strong>
       </div>
 
-      <div className="oc-coming-soon-actions">
+      <div className={styles.actions}>
         <button
           type="button"
-          className={
-            variant === 'desktop'
-              ? 'desktop-primary'
-              : 'review-game oc-coming-soon-primary'
-          }
+          className={variant === 'desktop' ? 'desktop-primary' : styles.primary}
           onClick={primaryIsBots ? onPlayBots : onGameReview}
         >
           {primaryIsBots ? 'Play Bots' : 'Game Review'}
@@ -45,9 +45,7 @@ export function ComingSoonCard({
         <button
           type="button"
           className={
-            variant === 'desktop'
-              ? 'desktop-secondary'
-              : 'oc-coming-soon-secondary'
+            variant === 'desktop' ? 'desktop-secondary' : styles.secondary
           }
           onClick={primaryIsBots ? onGameReview : onPlayBots}
         >

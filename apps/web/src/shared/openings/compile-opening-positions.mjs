@@ -1,4 +1,4 @@
-// Usage: node apps/web/src/data/compile-opening-positions.mjs /path/to/chess-openings
+// Usage: node apps/web/src/shared/openings/compile-opening-positions.mjs /path/to/chess-openings
 // Source revision: 48a8c0e733facfdc9a3723fe882e51ec28014074, CC0.
 import { Chess } from 'chess.js';
 import { readFileSync, writeFileSync } from 'node:fs';

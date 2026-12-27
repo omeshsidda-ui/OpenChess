@@ -8,12 +8,9 @@ import {
   type Feed,
   type ImportedGame,
 } from '@/shared/data';
+import { playerColor, type RecentGames } from '@/shared/data/recentGames';
 
-export function playerColor(game: ImportedGame, username?: string) {
-  const name = username?.toLowerCase();
-  if (name === game.white.toLowerCase()) return 'white';
-  if (name === game.black.toLowerCase()) return 'black';
-}
+export { playerColor, type RecentGames };
 
 export interface RecentGamesDeps {
   loadGames?: (
@@ -163,7 +160,7 @@ export function createRecentGamesManager(deps: RecentGamesDeps = {}) {
   };
 }
 
-export function useRecentGames() {
+export function useRecentGames(): RecentGames {
   const feeds = useLiveQuery(
     async () => {
       try {
@@ -229,4 +226,3 @@ export function useRecentGames() {
     refresh,
   };
 }
-export type RecentGames = ReturnType<typeof useRecentGames>;

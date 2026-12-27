@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLAY_HUB_MODES } from '@/app/navConfig';
+import { PLAY_HUB_MODES } from '@/shared/lib/appCatalog';
 import {
   onlineCallbackRoute,
   onlineEntry,

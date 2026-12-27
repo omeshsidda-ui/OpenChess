@@ -10,7 +10,7 @@ import {
   useOpeningsExplorer,
   type OpeningsExplorerState,
 } from './OpeningsExplorer';
-import '@/features/bots/play-bots.css';
+import '@/shared/styles/play-workspace.css';
 import '@/shared/styles/library-shared.css';
 
 const OpeningsPanel = lazy(() =>

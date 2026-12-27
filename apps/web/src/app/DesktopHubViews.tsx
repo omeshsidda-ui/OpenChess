@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import { ComingSoonCard } from './ComingSoonCard';
+import { ComingSoonCard } from '@/shared/components/ComingSoonCard';
 import type { ComingSoonFeatureId } from './navConfig';
 import '@/shared/styles/library-shared.css';
 

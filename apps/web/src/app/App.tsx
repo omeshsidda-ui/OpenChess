@@ -18,10 +18,8 @@ import { readStorageItem, writeStorageItem } from '@/shared/lib/safeStorage';
 import { useBotGame } from '@/features/bots/useBotGame';
 import { PublicUsernamesManager } from '@/features/home/RecentGames';
 import { useRecentGames } from '@/features/home/useRecentGames';
-import {
-  LICHESS_SEEK_POOLS,
-  useOnlineGameActive,
-} from '@/features/play-online/lichess';
+import { useOnlineGameActive } from '@/shared/lib/onlineGameLock';
+import { LICHESS_SEEK_POOLS } from '@/features/play-online/lichess';
 import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import { useLichessAccount } from '@/features/play-online/useLichessAccount';
 import { useLichessGame } from '@/features/play-online/useLichessGame';

@@ -1,5 +1,5 @@
 import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
-import { prefetchMobileScreen } from '@/app/mobilePrefetch';
+import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import {
   ChevronLeft,
   ChevronRight,

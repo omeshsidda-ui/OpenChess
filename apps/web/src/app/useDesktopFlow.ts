@@ -1,34 +1,16 @@
-import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ComingSoonFeatureId } from './navConfig';
-import type { PuzzleMode, PuzzleView } from '@/features/puzzles/usePuzzles';
-import type { PuzzleThemeFilter } from '@/features/puzzles/puzzles';
+import type {
+  DesktopFlowHandle,
+  DesktopRoute,
+  DesktopScreen,
+  DesktopVisitOptions,
+} from '@/shared/lib/navigationTypes';
 
-export type DesktopScreen =
-  | 'home'
-  | 'play-bots'
-  | 'pass-and-play'
-  | 'stats'
-  | 'play-online'
-  | 'puzzles'
-  | 'history'
-  | 'openings'
-  | 'coming-soon'
-  | 'summary'
-  | 'guided';
-
-type DesktopRoute = {
-  screen: DesktopScreen;
-  comingSoon?: ComingSoonFeatureId;
-  puzzleMode?: PuzzleMode;
-  puzzleView?: PuzzleView;
-  puzzleTheme?: PuzzleThemeFilter;
-  puzzleReplayId?: string;
-  previous?: DesktopScreen;
-  statsPerf?: StatsPerf;
-  matchId?: string;
-  resumedFromHome?: boolean;
-  historyGameId?: string;
+export type {
+  DesktopFlowHandle,
+  DesktopRoute,
+  DesktopScreen,
+  DesktopVisitOptions,
 };
 
 const home: DesktopRoute = { screen: 'home' };
@@ -49,7 +31,7 @@ function safeHistoryPush(state: unknown) {
   }
 }
 
-export function useDesktopFlow(mobile: boolean) {
+export function useDesktopFlow(mobile: boolean): DesktopFlowHandle {
   const [route, setRoute] = useState(home);
   const routeRef = useRef(route);
   const initialized = useRef(false);
@@ -88,21 +70,7 @@ export function useDesktopFlow(mobile: boolean) {
   const visit = useCallback(
     (
       screen: DesktopScreen,
-      replaceOrOptions:
-        | boolean
-        | {
-            replace?: boolean;
-            newReview?: boolean;
-            comingSoon?: ComingSoonFeatureId;
-            puzzleMode?: PuzzleMode;
-            puzzleView?: PuzzleView;
-            puzzleTheme?: PuzzleThemeFilter;
-            puzzleReplayId?: string;
-            statsPerf?: StatsPerf;
-            matchId?: string;
-            resumedFromHome?: boolean;
-            historyGameId?: string;
-          } = false,
+      replaceOrOptions: boolean | DesktopVisitOptions = false,
     ) => {
       const options =
         typeof replaceOrOptions === 'boolean'

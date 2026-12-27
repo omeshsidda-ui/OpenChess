@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import type { LichessColorPreference, LichessSeekPoolPreset } from './lichess';
-import { formatClockMs } from '@/features/bots/useBotGame';
+import { formatClockMs } from '@/shared/board/playGameShared';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { computeCapturedPieces } from '@/shared/board/capturedPieces';
@@ -53,8 +53,8 @@ import {
 } from './playOnlineShared';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
-import '@/features/review/mobile-guided.css';
-import '@/features/bots/play-bots.css';
+import '@/shared/styles/mobile-guided.css';
+import '@/shared/styles/play-workspace.css';
 import './lichess-online.css';
 
 export interface OnlineSeekConfig {

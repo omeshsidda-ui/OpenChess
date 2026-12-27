@@ -6,11 +6,13 @@ import { db, type ImportedGame } from '@/shared/data';
 import {
   isOnlineGameActive,
   subscribeOnlineGameLock,
-} from '@/features/play-online/lichess';
+} from '@/shared/lib/onlineGameLock';
 import {
   START_FEN,
   createClockTicker,
+  formatClockMs,
   formatPgnDate,
+  parseUciMove,
   remainingClockMs,
   type ClockAnchor,
   type MoveLogEntry,
@@ -23,20 +25,21 @@ import {
   watchMatchClock,
 } from '@/shared/board/localMatchRecovery';
 import { randomId } from '@/shared/lib/randomId';
+import type { OpeningIndex } from '@/shared/openings/openings';
 import {
   BOT_PRESETS,
   TIME_CONTROLS,
   getBotPreset,
   getTimeControl,
-  parseUciMove,
   randomBotDelayMs,
   selectBotMove,
   type BotEngine,
   type BotPreset,
-  type OpeningIndex,
   type TimeControlId,
   type TimeControlPreset,
 } from './bots';
+
+export { formatClockMs };
 
 type BotSideChoice = 'white' | 'random' | 'black';
 type BotPlayMode = 'friendly' | 'challenge';
@@ -302,13 +305,6 @@ function detectBoardOutcome(
     termination: 'Fifty-move rule',
     message: 'Draw by the fifty-move rule.',
   };
-}
-
-export function formatClockMs(ms: number): string {
-  const clamped = Math.max(0, Math.ceil(ms / 1000));
-  const minutes = Math.floor(clamped / 60);
-  const seconds = clamped % 60;
-  return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
 export function createBotGameController(options: UseBotGameOptions = {}) {
@@ -1099,3 +1095,6 @@ export function useBotGame(options: UseBotGameOptions = {}) {
     reviewFinishedGame: controller.reviewFinishedGame,
   };
 }
+
+export type BotGameControl = ReturnType<typeof useBotGame>;
+export type PlayBotsStep = 'pick' | 'options';

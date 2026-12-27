@@ -31,14 +31,15 @@ import { BotOptionsPopover } from './BotOptionsPopover';
 import {
   BotClock,
   usePlayBoardInteraction,
-  type BotGameControl,
 } from '@/shared/board/playBoardShared';
+import type { BotGameControl } from './useBotGame';
 import { usePremovePreference } from '@/shared/board/premove';
 import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import '@/shared/styles/mobile-guided.css';
+import '@/shared/styles/play-workspace.css';
 import './play-bots.css';
-import '@/features/review/mobile-guided.css';
 
 export function MobilePlayLive({
   botGame,

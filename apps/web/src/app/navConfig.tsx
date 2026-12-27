@@ -2,129 +2,47 @@ import type { ReactNode } from 'react';
 import {
   BookOpen,
   Bot,
+  Calendar,
   ChartNoAxesCombined,
-  CircleStar,
-  ChevronRight,
   Compass,
   Crown,
-  FileText,
   History,
   Menu,
   Puzzle,
-  Route,
   Settings,
-  Share2,
   SlidersHorizontal,
-  Star,
   Swords,
-  Calendar,
   Upload,
   Users,
   Zap,
 } from 'lucide-react';
-import type { ImportedGame, Provider } from '@/shared/data';
-import type { LibraryPage } from './useMobileFlow';
-import { Piece } from '@/shared/board/Piece';
-import knight from '@/shared/assets/openchess-knight.webp';
+import { ChessComPawnIcon, KnightIcon } from '@/shared/components/BrandIcons';
+import {
+  COMING_SOON_FEATURES,
+  GUIDED_TOOL_ICONS,
+  IMPORT_SOURCES,
+  PLAY_HUB_MODES,
+  PlayModeLabel,
+  SAMPLE_GAMES,
+  type ComingSoonFeature,
+  type ComingSoonFeatureId,
+  type PlayHubMode,
+} from '@/shared/lib/appCatalog';
+import type { LibraryPage } from '@/shared/lib/navigationTypes';
 
-export function KnightIcon({
-  size,
-  className = 'library-knight',
-}: {
-  size?: number;
-  className?: string;
-}) {
-  return (
-    <img
-      className={className}
-      src={knight}
-      width={size ?? 26}
-      height={size ?? 30}
-      alt=""
-    />
-  );
-}
-
-export function ChessComPawnIcon({ size }: { size?: number }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 32 38"
-      width={size ?? 26}
-      height={size ? Math.round((size * 30) / 26) : 30}
-      fill="currentColor"
-    >
-      <circle cx="16" cy="8" r="7" />
-      <path d="M9 14h14q4 2 0 5H9q-4-3 0-5m3 5h8q0 7 7 11H5q7-4 7-11M5 31h22q3 0 3 5H2q0-5 3-5" />
-    </svg>
-  );
-}
-
-export type ComingSoonFeatureId = 'endgames';
-
-export type ComingSoonFeature = {
-  id: ComingSoonFeatureId;
-  title: string;
-  subtitle: string;
-  description: string;
-  sourceLabel: string;
-  primaryCta: 'play-bots' | 'game-review';
+export {
+  ChessComPawnIcon,
+  COMING_SOON_FEATURES,
+  GUIDED_TOOL_ICONS,
+  IMPORT_SOURCES,
+  KnightIcon,
+  PLAY_HUB_MODES,
+  PlayModeLabel,
+  SAMPLE_GAMES,
+  type ComingSoonFeature,
+  type ComingSoonFeatureId,
+  type PlayHubMode,
 };
-
-export const COMING_SOON_FEATURES: Record<
-  ComingSoonFeatureId,
-  ComingSoonFeature
-> = {
-  endgames: {
-    id: 'endgames',
-    title: 'Endgames',
-    subtitle: 'Practice essential king, pawn, and rook endings',
-    description:
-      'Interactive endgame drills powered by Stockfish 19 Lite so you can master Lucena, Philidor, opposition, and mating patterns.',
-    sourceLabel: 'Stockfish 19 Lite Endgame Drills',
-    primaryCta: 'game-review',
-  },
-};
-
-export type PlayHubMode = {
-  id: 'play-bots' | 'play-online' | 'pass-and-play';
-  title: string;
-  subtitle: string;
-  badge?: string;
-};
-
-export const PLAY_HUB_MODES: readonly PlayHubMode[] = [
-  {
-    id: 'play-online',
-    title: 'Play Online',
-    subtitle: 'Find an opponent on Lichess',
-  },
-  {
-    id: 'play-bots',
-    title: 'Play Bots',
-    subtitle: 'Practice offline, from beginner to master',
-  },
-  {
-    id: 'pass-and-play',
-    title: 'Pass & Play',
-    subtitle: 'Two-player chess on one device',
-  },
-];
-
-export function PlayModeLabel({ mode }: { mode: PlayHubMode }) {
-  return (
-    <>
-      <span className="play-mode-copy">
-        <span className="play-mode-title">
-          <strong>{mode.title}</strong>
-          {mode.badge && <small>{mode.badge}</small>}
-        </span>
-        <small>{mode.subtitle}</small>
-      </span>
-      <ChevronRight size={18} aria-hidden="true" />
-    </>
-  );
-}
 
 export const MOBILE_TABS: readonly [LibraryPage, string, () => ReactNode][] = [
   ['games', 'Home', () => <KnightIcon />],
@@ -235,63 +153,3 @@ export const DESKTOP_NAV = {
     Icon: Settings,
   },
 } as const;
-
-export const IMPORT_SOURCES: readonly {
-  id: Provider | 'paste';
-  label: string;
-  renderIcon: () => ReactNode;
-}[] = [
-  {
-    id: 'chess.com',
-    label: 'Chess.com',
-    renderIcon: () => <ChessComPawnIcon />,
-  },
-  {
-    id: 'lichess',
-    label: 'Lichess',
-    renderIcon: () => <Piece color="w" type="n" />,
-  },
-  {
-    id: 'paste',
-    label: 'PGN / FEN',
-    renderIcon: () => <FileText />,
-  },
-];
-
-export const GUIDED_TOOL_ICONS = {
-  skills: Star,
-  played: Route,
-  alternative: CircleStar,
-  share: Share2,
-  explore: Compass,
-} as const;
-
-export const SAMPLE_GAMES = [
-  ['Fool’s Mate', '1. f3 e5 2. g4 Qh4# 0-1'],
-  [
-    'Légal’s Mate',
-    '1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0',
-  ],
-  [
-    'Opera Game',
-    '1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0',
-  ],
-].map(([title, moves], index) => {
-  const white = index === 2 ? 'Morphy' : 'White';
-  const black = index === 2 ? 'Duke & Count' : 'Black';
-  const result = moves.split(' ').at(-1)!;
-  const game: ImportedGame = {
-    id: 'example-' + index,
-    source: 'paste',
-    white,
-    black,
-    result,
-    pgn: `[Event "${title}"]\n[White "${white}"]\n[Black "${black}"]\n[Result "${result}"]\n\n${moves}`,
-  };
-  return {
-    title,
-    game,
-    count: moves.split('.').length - 1,
-    piece: ['q', 'n', 'r'][index],
-  };
-});

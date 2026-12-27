@@ -6,7 +6,7 @@ import type { PositionEval } from '@openchess/engine-uci';
 import {
   resetOnlineGameLockForTests,
   setOnlineGameLock,
-} from '@/features/play-online/lichess/onlineGameLock';
+} from '@/shared/lib/onlineGameLock';
 import {
   createAnalysisController,
   mergeEvaluation,

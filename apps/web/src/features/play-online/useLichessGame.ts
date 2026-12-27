@@ -1,12 +1,12 @@
 import { Chess } from 'chess.js';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { useBoardSounds } from '@/shared/board/boardSounds';
-import { parseUciMove } from '@/features/bots/bots';
 import { db, type ImportedGame } from '@/shared/data';
 import {
   START_FEN,
   createClockTicker,
   formatPgnDate,
+  parseUciMove,
   type ClockAnchor as BaseClockAnchor,
   type MoveLogEntry,
 } from '@/shared/board/playGameShared';

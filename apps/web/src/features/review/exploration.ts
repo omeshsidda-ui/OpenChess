@@ -7,7 +7,7 @@ import type { LinePlayback } from './linePlayback';
 import {
   isOnlineGameActive,
   useOnlineGameActive,
-} from '@/features/play-online/lichess/onlineGameLock';
+} from '@/shared/lib/onlineGameLock';
 
 export function startExploration(tree: MoveTree, id: string): LinePlayback {
   return {

@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { Clock } from 'lucide-react';
-import {
-  formatClockMs,
-  type BotMoveEntry,
-  type useBotGame,
-} from '@/features/bots/useBotGame';
+import { formatClockMs, type MoveLogEntry } from './playGameShared';
 import {
   getPremoveDestinations,
   isPremovePromotion,
@@ -15,9 +11,6 @@ import {
   type QueuedPremove,
 } from './premove';
 
-export type BotGameControl = ReturnType<typeof useBotGame>;
-export type PlayBotsStep = 'pick' | 'options';
-
 export interface PremoveBoardOptions {
   enabled: boolean;
   active: boolean;
@@ -26,11 +19,11 @@ export interface PremoveBoardOptions {
   resetKey?: string | number;
 }
 
-export function pairBotMoves(moves: readonly BotMoveEntry[]) {
+export function pairBotMoves(moves: readonly MoveLogEntry[]) {
   const pairs: {
     number: number;
-    white?: BotMoveEntry;
-    black?: BotMoveEntry;
+    white?: MoveLogEntry;
+    black?: MoveLogEntry;
   }[] = [];
   for (let i = 0; i < moves.length; i += 2) {
     pairs.push({

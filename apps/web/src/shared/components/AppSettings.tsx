@@ -8,7 +8,7 @@ import {
   type BoardColorTheme,
 } from '@/shared/board/boardPreferences';
 import { usePremovePreference } from '@/shared/board/premove';
-import { useSkillEarningPreference } from '@/features/review/useSkills';
+import { useSkillEarningPreference } from '@/shared/lib/skillPreference';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { LayerOptions, type Visuals } from '@/shared/coach/VisualCoaching';
 import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';

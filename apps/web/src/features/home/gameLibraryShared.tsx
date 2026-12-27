@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import type { ImportedGame } from '@/shared/data';
-import { SAMPLE_GAMES } from '@/app/navConfig';
+import { SAMPLE_GAMES } from '@/shared/lib/appCatalog';
 import { Piece } from '@/shared/board/Piece';
 
 export function filterSavedGames(

@@ -37,7 +37,7 @@ import {
   buildPathNodes,
   getGroundPalette,
 } from './PuzzlePathScenery';
-import { KnightIcon } from '@/app/navConfig';
+import { KnightIcon } from '@/shared/components/BrandIcons';
 
 function computePathScrollTop(
   scroller: HTMLDivElement,
