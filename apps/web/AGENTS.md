@@ -1,6 +1,6 @@
 # Web app guide
 
-Follow the [root guide](../../AGENTS.md). For UI changes, use the [web design system](DESIGN.md) and the relevant [approved screen](../../docs/design/README.md). Look up [matching evidence](../../docs/game-review/parity/screens.md) as needed. Run the project launcher with `impeccable context --target apps/web` from the repository root for design work.
+Follow the [root guide](../../AGENTS.md). For UI changes, use the [web design system](DESIGN.md) and the relevant [approved screen](../../docs/design/README.md). Look up [matching evidence](../../docs/game-review/parity/screens.md) as needed. If you have Impeccable installed globally (`npx impeccable install -y --scope=global` or `npx skills add pbakaus/impeccable`), you can run `impeccable context --target apps/web` alongside `apps/web/.impeccable/design.json` for optional design audits.
 
 For chess data, analysis, coaching and assets, use the [open resource guide](../../docs/game-review/RESEARCH.md#what-to-use) before adding a dependency or external request. Reuse existing packages and keep offline benchmarks out of the app bundle.
 

@@ -13,4 +13,3 @@ Start with the root [AGENTS.md](../AGENTS.md) and [PROGRESS.md](../PROGRESS.md) 
 
 - [Game Review research & specs](game-review/README.md) — design spec, open-source resource inventory ([RESEARCH.md](game-review/RESEARCH.md)), parity evidence (`parity/`, `reference/`), and historical checkpoints (`STATUS.md`, `ROADMAP.md`, `NEXT-SESSION.md`).
 - [Archived session log](archive/SESSION_LOG.md) — historical session-by-session log from December 2026 (superseded by [PROGRESS.md](../PROGRESS.md)).
-- [iPhone design studies](design/iphone-studies/) — historical pre-fixed-reviewer studies.
