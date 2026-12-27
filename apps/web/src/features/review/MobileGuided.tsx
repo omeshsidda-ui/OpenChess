@@ -17,12 +17,13 @@ import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
+import { useResolvedReviewWorkspace } from './ReviewWorkspaceContext';
 import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import { useReviewPreferences } from './reviewPreferences';
 import '@/shared/styles/mobile-guided.css';
 
-type Props = ReviewWorkspaceProps & {
-  flipped: boolean;
+type Props = Partial<ReviewWorkspaceProps> & {
+  flipped?: boolean;
   onSkills: () => void;
   onBack: () => void;
   onMoves: () => void;
@@ -31,7 +32,20 @@ type Props = ReviewWorkspaceProps & {
   hasNextKey: boolean;
 };
 
-export function MobileGuided(p: Props) {
+export function MobileGuided(props: Props) {
+  const ws = useResolvedReviewWorkspace(props);
+  return (
+    <MobileGuidedContent
+      {...props}
+      {...ws}
+      flipped={Boolean(props.flipped ?? ws.flipped)}
+    />
+  );
+}
+
+function MobileGuidedContent(
+  p: Props & ReviewWorkspaceProps & { flipped: boolean },
+) {
   const { prefs: reviewPrefs } = useReviewPreferences();
   const hideEvalBar = reviewPrefs.evalBarLocation === 'off';
   const bubble = React.useRef<HTMLDivElement>(null);
@@ -168,13 +182,14 @@ export function MobileGuided(p: Props) {
   }, [centerStrip, p.currentId, p.isRetrying, p.coachingReplay]);
   const previous = node.parentId;
   const next = node.children[0];
+  const { isRetrying, coachingReplay, mainline, onNavigate } = p;
   useEffect(() => {
     function step(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       if (
         event.defaultPrevented ||
-        p.isRetrying ||
-        p.coachingReplay ||
+        isRetrying ||
+        coachingReplay ||
         promotion ||
         target?.closest(
           'input, textarea, select, [contenteditable=true], [role=dialog]',
@@ -185,18 +200,26 @@ export function MobileGuided(p: Props) {
       const targets: Record<string, string | undefined | null> = {
         ArrowLeft: previous,
         ArrowRight: next,
-        Home: p.mainline[0],
-        End: p.mainline.at(-1),
+        Home: mainline[0],
+        End: mainline.at(-1),
       };
       const id = targets[event.key];
       if (id) {
         event.preventDefault();
-        p.onNavigate(id);
+        onNavigate(id);
       }
     }
     window.addEventListener('keydown', step);
     return () => window.removeEventListener('keydown', step);
-  }, [p, previous, next, promotion]);
+  }, [
+    isRetrying,
+    coachingReplay,
+    mainline,
+    onNavigate,
+    previous,
+    next,
+    promotion,
+  ]);
   const attemptMove = (from: string, to: string) => {
     if (p.isReplaying || promotion) return false;
     const moves = chess.moves({ square: from as Square, verbose: true });

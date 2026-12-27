@@ -49,6 +49,7 @@ import {
   type ReviewMoveLabel,
 } from './moveLabels';
 import type { SkillsProgress } from './useSkills';
+import { useResolvedReviewWorkspace } from './ReviewWorkspaceContext';
 import './review.css';
 
 const EvalChart = lazy(() =>
@@ -137,7 +138,7 @@ const PRESET_FILTERS = [
 
 const formatEval = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
 
-export type DesktopReviewWorkspaceProps = ReviewWorkspaceProps & {
+export type DesktopReviewWorkspaceProps = Partial<ReviewWorkspaceProps> & {
   screen: 'summary' | 'guided';
   gameId: string;
   importOpen?: boolean;
@@ -152,7 +153,14 @@ export type DesktopReviewWorkspaceProps = ReviewWorkspaceProps & {
   showTakeaways: boolean;
 };
 
-export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
+export function ReviewWorkspace(props: DesktopReviewWorkspaceProps) {
+  const ws = useResolvedReviewWorkspace(props);
+  return <ReviewWorkspaceContent {...props} {...ws} />;
+}
+
+function ReviewWorkspaceContent(
+  p: DesktopReviewWorkspaceProps & ReviewWorkspaceProps,
+) {
   const guided = p.screen === 'guided';
   const isExploringReplay = p.coachingReplay?.explore !== undefined;
   const boardKey = `${p.currentId}:${isExploringReplay ? '1' : '0'}`;
