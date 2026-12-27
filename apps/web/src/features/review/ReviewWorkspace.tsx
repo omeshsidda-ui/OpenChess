@@ -154,11 +154,24 @@ export type DesktopReviewWorkspaceProps = ReviewWorkspaceProps & {
 
 export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
   const guided = p.screen === 'guided';
-  const [promotion, setPromotion] = useState<{
-    from: string;
-    to: string;
+  const isExploringReplay = p.coachingReplay?.explore !== undefined;
+  const boardKey = `${p.currentId}:${isExploringReplay ? '1' : '0'}`;
+  const [promotionState, setPromotionState] = useState<{
+    key: string;
+    value: { from: string; to: string };
   } | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selectionState, setSelectionState] = useState<{
+    key: string;
+    square: string | null;
+  }>({ key: boardKey, square: null });
+  const promotion =
+    promotionState?.key === boardKey ? promotionState.value : null;
+  const selected =
+    selectionState.key === boardKey ? selectionState.square : null;
+  const setPromotion = (next: { from: string; to: string } | null) =>
+    setPromotionState(next ? { key: boardKey, value: next } : null);
+  const setSelected = (square: string | null) =>
+    setSelectionState({ key: boardKey, square });
   const [filter, setFilter] = useState<MoveFilter>('All moves');
   const [playing, setPlaying] = useState(false);
   const internalTitleRef = useRef<HTMLHeadingElement>(null);
@@ -186,11 +199,21 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
     }
   }, [node?.fen]);
   const index = Math.max(0, p.mainline.indexOf(p.currentId));
+  const canAutoplay =
+    guided &&
+    !p.coachingReplay &&
+    !p.isRetrying &&
+    !p.importOpen &&
+    index < p.mainline.length - 1;
+  if (!canAutoplay && playing) {
+    setPlaying(false);
+  }
+  const isAutoplaying = playing && canAutoplay;
   const move = p.review.moves[p.currentId];
   const lesson = useLesson(
     move?.coach || (index === 0 ? p.recap : undefined),
     p.currentId,
-    !guided || playing || !!promotion,
+    !guided || isAutoplaying || !!promotion,
   );
   const moveMeta = getMoveLabelMeta(move?.label);
   const alternative = useMemo(() => {
@@ -234,27 +257,12 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
   );
 
   React.useEffect(() => {
-    if (!playing) return;
+    if (!isAutoplaying) return;
     const stopIfHidden = () => {
       if (document.hidden || document.querySelector('dialog[open]')) {
         setPlaying(false);
       }
     };
-    if (
-      !guided ||
-      p.coachingReplay ||
-      p.isRetrying ||
-      p.importOpen ||
-      document.hidden ||
-      document.querySelector('dialog[open]')
-    ) {
-      setPlaying(false);
-      return;
-    }
-    if (index >= p.mainline.length - 1) {
-      setPlaying(false);
-      return;
-    }
     document.addEventListener('visibilitychange', stopIfHidden);
     const timer = setTimeout(() => {
       if (document.hidden || document.querySelector('dialog[open]')) {
@@ -267,16 +275,7 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', stopIfHidden);
     };
-  }, [
-    playing,
-    guided,
-    index,
-    navigate,
-    p.mainline,
-    p.coachingReplay,
-    p.isRetrying,
-    p.importOpen,
-  ]);
+  }, [isAutoplaying, index, navigate]);
 
   const attemptMove = (from: string, to: string) => {
     if (p.isReplaying || promotion) return false;
@@ -299,12 +298,6 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
       setSelected(piece?.color === chess.turn() ? square : null);
     }
   };
-
-  const isExploringReplay = p.coachingReplay?.explore !== undefined;
-  React.useEffect(() => {
-    setSelected(null);
-    setPromotion(null);
-  }, [p.currentId, isExploringReplay]);
 
   React.useEffect(() => {
     if (!guided || p.importOpen) return;
@@ -761,10 +754,10 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                   <ChevronLeft />
                 </button>
                 <button
-                  aria-label={playing ? 'Pause' : 'Play moves'}
-                  onClick={() => setPlaying(!playing)}
+                  aria-label={isAutoplaying ? 'Pause' : 'Play moves'}
+                  onClick={() => setPlaying(!isAutoplaying)}
                 >
-                  {playing ? (
+                  {isAutoplaying ? (
                     <Pause size={16} aria-hidden="true" />
                   ) : (
                     <Play fill="currentColor" size={16} aria-hidden="true" />

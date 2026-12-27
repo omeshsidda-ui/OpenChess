@@ -1,6 +1,6 @@
 import {
+  memo,
   useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -25,13 +25,20 @@ type LeavingSnapshot = {
   kind: 'push' | 'pop';
   key: string;
   isRoot: boolean;
-  node: ReactNode;
-  scrollTop: number;
+  route: MobileRoute;
 };
 
 type RouteRenderMeta = {
   tabEnterToken: number;
   isActive: boolean;
+};
+
+type NavState = {
+  lastKey: string;
+  lastTransitionId: number;
+  leaving: LeavingSnapshot | null;
+  activeAnim: { id: number; kind: 'push' | 'pop' } | null;
+  tabEnter: { key: string | null; token: number };
 };
 
 type Props = {
@@ -42,6 +49,43 @@ type Props = {
   onSelectTab: (tab: RootTab) => void;
   renderRoute: (route: MobileRoute, meta?: RouteRenderMeta) => ReactNode;
 };
+
+type KeepAliveTabPaneProps = {
+  route: MobileRoute;
+  theme: 'dark' | 'light';
+  isActive: boolean;
+  tabEnterToken: number;
+  renderRoute: (route: MobileRoute, meta?: RouteRenderMeta) => ReactNode;
+};
+
+const KeepAliveTabPane = memo(
+  function KeepAliveTabPane({
+    route,
+    isActive,
+    tabEnterToken,
+    renderRoute,
+  }: KeepAliveTabPaneProps) {
+    return <>{renderRoute(route, { tabEnterToken, isActive })}</>;
+  },
+  (prev, next) => !next.isActive && prev.theme === next.theme,
+);
+
+type LeavingPushedPaneProps = {
+  route: MobileRoute;
+  tabEnterToken: number;
+  renderRoute: (route: MobileRoute, meta?: RouteRenderMeta) => ReactNode;
+};
+
+const LeavingPushedPane = memo(
+  function LeavingPushedPane({
+    route,
+    tabEnterToken,
+    renderRoute,
+  }: LeavingPushedPaneProps) {
+    return <>{renderRoute(route, { tabEnterToken, isActive: false })}</>;
+  },
+  () => true,
+);
 
 function isFixedPaneRoute(route: MobileRoute): boolean {
   if (route.screen === 'puzzles') return true;
@@ -99,42 +143,106 @@ export function MobileNavShell({
   const [visitedTabs, setVisitedTabs] = useState<Set<RootTab>>(() =>
     isCurrentRoot ? new Set([activeTab]) : new Set(['games']),
   );
+  if (isCurrentRoot && !visitedTabs.has(activeTab)) {
+    const next = new Set(visitedTabs);
+    next.add(activeTab);
+    setVisitedTabs(next);
+  }
+
+  const [lastPuzzleHubView, setLastPuzzleHubView] = useState<
+    'path' | 'browse' | 'themes' | 'history'
+  >(() =>
+    route.screen === 'puzzles' &&
+    route.puzzle?.view &&
+    route.puzzle.view !== 'solve'
+      ? route.puzzle.view
+      : 'path',
+  );
+  if (
+    route.screen === 'puzzles' &&
+    route.puzzle?.view &&
+    route.puzzle.view !== 'solve' &&
+    lastPuzzleHubView !== route.puzzle.view
+  ) {
+    setLastPuzzleHubView(route.puzzle.view);
+  }
+
+  const [nav, setNav] = useState<NavState>(() => ({
+    lastKey: currentKey,
+    lastTransitionId: transition.id,
+    leaving: null,
+    activeAnim: null,
+    tabEnter: { key: null, token: 0 },
+  }));
+
+  if (nav.lastKey !== currentKey || nav.lastTransitionId !== transition.id) {
+    const keyChanged = nav.lastKey !== currentKey;
+    if (
+      keyChanged &&
+      (transition.kind === 'push' || transition.kind === 'pop')
+    ) {
+      if (prefersReducedMotion()) {
+        setNav({
+          lastKey: currentKey,
+          lastTransitionId: transition.id,
+          leaving: null,
+          activeAnim: null,
+          tabEnter: nav.tabEnter,
+        });
+      } else {
+        const fromKey = routeIdentityKey(transition.from);
+        const fromRoot = isRootTabRoute(transition.from);
+        setNav({
+          lastKey: currentKey,
+          lastTransitionId: transition.id,
+          leaving: {
+            id: transition.id,
+            kind: transition.kind,
+            key: fromKey,
+            isRoot: fromRoot,
+            route: transition.from,
+          },
+          activeAnim: { id: transition.id, kind: transition.kind },
+          tabEnter: nav.tabEnter,
+        });
+      }
+    } else if (transition.kind === 'tab') {
+      const nextToken = keyChanged
+        ? nav.tabEnter.token + 1
+        : nav.tabEnter.token;
+      const shouldAnimateTab =
+        keyChanged && !prefersReducedMotion() && activeTab !== 'puzzles';
+      setNav({
+        lastKey: currentKey,
+        lastTransitionId: transition.id,
+        leaving: null,
+        activeAnim: null,
+        tabEnter: {
+          key: shouldAnimateTab ? currentKey : null,
+          token: nextToken,
+        },
+      });
+    } else {
+      setNav({
+        lastKey: currentKey,
+        lastTransitionId: transition.id,
+        leaving: null,
+        activeAnim: null,
+        tabEnter: nav.tabEnter,
+      });
+    }
+  }
+
+  const { leaving, activeAnim, tabEnter } = nav;
+
   const scrollMemoryRef = useRef<Map<string, number>>(new Map());
   const focusMemoryRef = useRef<Map<string, HTMLElement>>(new Map());
-  const cachedTabNodesRef = useRef<Map<RootTab, ReactNode>>(new Map());
-  const lastThemeRef = useRef(theme);
   const paneRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const prevRouteRef = useRef<MobileRoute>(route);
-  const lastPuzzleHubViewRef = useRef<'path' | 'browse' | 'themes' | 'history'>(
-    'path',
-  );
-  const prevNodeRef = useRef<ReactNode>(null);
-  const currentNodeRef = useRef<ReactNode>(null);
-  const transitionKindRef = useRef(transition.kind);
-  const isFixedRouteRef = useRef(isFixedPaneRoute(route));
-  const [leaving, setLeaving] = useState<LeavingSnapshot | null>(null);
-  const [activeAnim, setActiveAnim] = useState<{
-    id: number;
-    kind: 'push' | 'pop';
+  const prevKeyRef = useRef(currentKey);
+  const lastRestoredScrollRef = useRef<{
+    key: string;
+    historyGameId: string | undefined;
   } | null>(null);
-  const [tabEnter, setTabEnter] = useState<{
-    key: string | null;
-    token: number;
-  }>({ key: null, token: 0 });
-  const settleTimerRef = useRef<number | undefined>(undefined);
-  const tabEnterTimerRef = useRef<number | undefined>(undefined);
-  const tabEnterTokenRef = useRef(0);
-
-  // Sync visited tabs when landing on a root tab.
-  useEffect(() => {
-    if (!isCurrentRoot) return;
-    setVisitedTabs((prev) => {
-      if (prev.has(activeTab)) return prev;
-      const next = new Set(prev);
-      next.add(activeTab);
-      return next;
-    });
-  }, [isCurrentRoot, activeTab]);
 
   const setPaneRef = useCallback(
     (key: string) => (el: HTMLDivElement | null) => {
@@ -144,47 +252,30 @@ export function MobileNavShell({
     [],
   );
 
-  // Clear stale cached tab nodes synchronously during render when theme switches.
-  if (lastThemeRef.current !== theme) {
-    lastThemeRef.current = theme;
-    cachedTabNodesRef.current.clear();
-  }
-
-  const currentNode = renderRoute(route, {
-    tabEnterToken: tabEnter.token,
-    isActive: true,
-  });
-  currentNodeRef.current = currentNode;
-  transitionKindRef.current = transition.kind;
-  isFixedRouteRef.current = isFixedPaneRoute(route);
-  if (isCurrentRoot) {
-    cachedTabNodesRef.current.set(activeTab, currentNode);
-  }
-  if (
-    route.screen === 'puzzles' &&
-    route.puzzle?.view &&
-    route.puzzle.view !== 'solve'
-  ) {
-    lastPuzzleHubViewRef.current = route.puzzle.view;
-  }
-
   const finishAnim = useCallback(
     (id: number) => {
-      window.clearTimeout(settleTimerRef.current);
-      setLeaving((curr) => (curr?.id === id ? null : curr));
-      setActiveAnim((curr) => (curr?.id === id ? null : curr));
+      setNav((curr) =>
+        curr.activeAnim?.id === id || curr.leaving?.id === id
+          ? {
+              ...curr,
+              leaving: curr.leaving?.id === id ? null : curr.leaving,
+              activeAnim: curr.activeAnim?.id === id ? null : curr.activeAnim,
+            }
+          : curr,
+      );
       onClearTransition(id);
     },
     [onClearTransition],
   );
 
-  // Capture outgoing scroll/focus and kick off GPU transition when route or transition changes.
+  // Capture outgoing scroll/focus and manage keyboard focus when route changes.
   useLayoutEffect(() => {
-    const prevRoute = prevRouteRef.current;
-    const prevNode = prevNodeRef.current;
-    const prevKey = routeIdentityKey(prevRoute);
+    const prevKey = prevKeyRef.current;
+    if (prevKey === currentKey) return;
+    prevKeyRef.current = currentKey;
+
     const prevEl = paneRefs.current.get(prevKey);
-    if (prevEl && prevKey !== currentKey) {
+    if (prevEl) {
       // Do not overwrite saved scroll with 0 when hidden={true} collapsed layout before commit.
       if (!prevEl.hidden) {
         scrollMemoryRef.current.set(prevKey, prevEl.scrollTop);
@@ -195,134 +286,93 @@ export function MobileNavShell({
       }
     }
 
-    if (
-      prevKey !== currentKey &&
-      (transition.kind === 'push' || transition.kind === 'pop')
-    ) {
-      const reduced = prefersReducedMotion();
-      if (reduced) {
-        setLeaving(null);
-        setActiveAnim(null);
-        onClearTransition(transition.id);
-      } else {
-        const fromKey = routeIdentityKey(transition.from);
-        const fromRoot = isRootTabRoute(transition.from);
-        const fromEl = paneRefs.current.get(fromKey);
-        const fromScroll =
-          (fromEl && !fromEl.hidden ? fromEl.scrollTop : undefined) ??
-          scrollMemoryRef.current.get(fromKey) ??
-          0;
-        setLeaving(
-          fromRoot || !prevNode
-            ? {
-                id: transition.id,
-                kind: transition.kind,
-                key: fromKey,
-                isRoot: fromRoot,
-                node: null,
-                scrollTop: fromScroll,
-              }
-            : {
-                id: transition.id,
-                kind: transition.kind,
-                key: fromKey,
-                isRoot: false,
-                node: prevNode,
-                scrollTop: fromScroll,
-              },
-        );
-        setActiveAnim({ id: transition.id, kind: transition.kind });
-        window.clearTimeout(settleTimerRef.current);
-        const duration = transition.kind === 'push' ? PUSH_MS : POP_MS;
-        settleTimerRef.current = window.setTimeout(() => {
-          finishAnim(transition.id);
-        }, duration + 80);
+    const nextPane = paneRefs.current.get(currentKey);
+    if (transition.kind === 'pop') {
+      const savedFocus = focusMemoryRef.current.get(currentKey);
+      if (savedFocus?.isConnected && nextPane?.contains(savedFocus)) {
+        savedFocus.focus({ preventScroll: true });
       }
-    } else if (transition.kind === 'tab') {
-      setLeaving(null);
-      setActiveAnim(null);
-      if (prevKey !== currentKey) {
-        tabEnterTokenRef.current += 1;
-        const nextToken = tabEnterTokenRef.current;
-        window.clearTimeout(tabEnterTimerRef.current);
-        // Let Puzzle Path's soft downward arrival glide be the sole motion on Puzzles tab.
-        if (prefersReducedMotion() || activeTab === 'puzzles') {
-          setTabEnter({ key: null, token: nextToken });
-        } else {
-          setTabEnter({ key: currentKey, token: nextToken });
-          tabEnterTimerRef.current = window.setTimeout(() => {
-            setTabEnter((curr) =>
-              curr.token === nextToken ? { ...curr, key: null } : curr,
-            );
-          }, 180);
+    } else if (transition.kind === 'push') {
+      const activeEl = document.activeElement;
+      if (activeEl instanceof HTMLElement && prevEl?.contains(activeEl)) {
+        const wasKeyboardFocus = activeEl.matches(':focus-visible');
+        activeEl.blur();
+        if (wasKeyboardFocus && nextPane) {
+          const firstTarget = nextPane.querySelector<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex="0"]',
+          );
+          firstTarget?.focus({ preventScroll: true });
         }
       }
+    }
+  }, [currentKey, transition.kind]);
+
+  // Schedule push/pop fallback settle timer, or clear non-animated transitions immediately.
+  useLayoutEffect(() => {
+    if (activeAnim) {
+      const duration = activeAnim.kind === 'push' ? PUSH_MS : POP_MS;
+      const timer = window.setTimeout(() => {
+        finishAnim(activeAnim.id);
+      }, duration + 80);
+      return () => window.clearTimeout(timer);
+    }
+    if (transition.kind !== 'none') {
       onClearTransition(transition.id);
     }
-
-    if (prevKey !== currentKey) {
-      const nextPane = paneRefs.current.get(currentKey);
-      if (transition.kind === 'pop') {
-        const savedFocus = focusMemoryRef.current.get(currentKey);
-        if (savedFocus?.isConnected && nextPane?.contains(savedFocus)) {
-          savedFocus.focus({ preventScroll: true });
-        }
-      } else if (transition.kind === 'push') {
-        const activeEl = document.activeElement;
-        if (activeEl instanceof HTMLElement && prevEl?.contains(activeEl)) {
-          const wasKeyboardFocus = activeEl.matches(':focus-visible');
-          activeEl.blur();
-          if (wasKeyboardFocus && nextPane) {
-            const firstTarget = nextPane.querySelector<HTMLElement>(
-              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex="0"]',
-            );
-            firstTarget?.focus({ preventScroll: true });
-          }
-        }
-      }
-    }
-
-    prevRouteRef.current = route;
-    prevNodeRef.current = currentNodeRef.current;
   }, [
-    currentKey,
+    activeAnim,
     transition.id,
     transition.kind,
-    transition.from,
-    activeTab,
-    route,
     finishAnim,
     onClearTransition,
   ]);
 
+  // Clear tab-enter settle animation class after its short duration.
+  useLayoutEffect(() => {
+    if (!tabEnter.key) return;
+    const token = tabEnter.token;
+    const timer = window.setTimeout(() => {
+      setNav((curr) =>
+        curr.tabEnter.token === token
+          ? { ...curr, tabEnter: { ...curr.tabEnter, key: null } }
+          : curr,
+      );
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [tabEnter.key, tabEnter.token]);
+
   // Restore scroll position & scrolled header indicator when switching or returning to a pane.
   useLayoutEffect(() => {
+    const last = lastRestoredScrollRef.current;
+    if (
+      last &&
+      last.key === currentKey &&
+      last.historyGameId === route.historyGameId
+    ) {
+      return;
+    }
+    lastRestoredScrollRef.current = {
+      key: currentKey,
+      historyGameId: route.historyGameId,
+    };
     const el = paneRefs.current.get(currentKey);
     if (!el) return;
-    const isFreshPush =
-      transitionKindRef.current === 'push' && !route.historyGameId;
+    const isFreshPush = transition.kind === 'push' && !route.historyGameId;
     const saved = isFreshPush
       ? 0
       : (scrollMemoryRef.current.get(currentKey) ?? 0);
-    if (!isFixedRouteRef.current) {
+    if (!isFixedPaneRoute(route)) {
       el.scrollTop = saved;
     }
     el.dataset.scrolled = el.scrollTop > 4 ? 'true' : 'false';
-  }, [currentKey, route.historyGameId]);
+  }, [currentKey, route, transition.kind]);
 
   // Restore leaving snapshot scroll offset if rendering an off-root pushed outgoing pane.
   useLayoutEffect(() => {
     if (!leaving || leaving.isRoot) return;
     const el = paneRefs.current.get(`leaving:${leaving.id}`);
-    if (el) el.scrollTop = leaving.scrollTop;
+    if (el) el.scrollTop = scrollMemoryRef.current.get(leaving.key) ?? 0;
   }, [leaving]);
-
-  useEffect(() => {
-    return () => {
-      window.clearTimeout(settleTimerRef.current);
-      window.clearTimeout(tabEnterTimerRef.current);
-    };
-  }, []);
 
   const handleScroll = useCallback((key: string, el: HTMLDivElement) => {
     const top = el.scrollTop;
@@ -390,17 +440,9 @@ export function MobileNavShell({
     const tabRoute: MobileRoute = isActive
       ? route
       : tab === 'puzzles'
-        ? { screen: 'puzzles', puzzle: { view: lastPuzzleHubViewRef.current } }
+        ? { screen: 'puzzles', puzzle: { view: lastPuzzleHubView } }
         : { screen: tab };
 
-    let inactiveNode = cachedTabNodesRef.current.get(tab);
-    if (!isActive && !inactiveNode) {
-      inactiveNode = renderRoute(tabRoute, {
-        tabEnterToken: tabEnter.token,
-        isActive: false,
-      });
-      cachedTabNodesRef.current.set(tab, inactiveNode);
-    }
     return (
       <div
         key={paneKey}
@@ -421,7 +463,13 @@ export function MobileNavShell({
           if (tab !== 'puzzles') handleScroll(paneKey, e.currentTarget);
         }}
       >
-        {isActive ? currentNode : inactiveNode}
+        <KeepAliveTabPane
+          route={tabRoute}
+          theme={theme}
+          isActive={isActive}
+          tabEnterToken={tabEnter.token}
+          renderRoute={renderRoute}
+        />
       </div>
     );
   };
@@ -463,7 +511,11 @@ export function MobileNavShell({
             aria-hidden="true"
             inert
           >
-            {leaving.node}
+            <LeavingPushedPane
+              route={leaving.route}
+              tabEnterToken={tabEnter.token}
+              renderRoute={renderRoute}
+            />
           </div>
         )}
 
@@ -493,7 +545,10 @@ export function MobileNavShell({
                 handleScroll(currentKey, e.currentTarget);
             }}
           >
-            {currentNode}
+            {renderRoute(route, {
+              tabEnterToken: tabEnter.token,
+              isActive: true,
+            })}
           </div>
         )}
       </div>

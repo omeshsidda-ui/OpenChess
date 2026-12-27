@@ -63,18 +63,18 @@ export function DesktopPlayBots({
   onOpenSettings,
 }: DesktopPlayBotsProps) {
   const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
-  const [confirmResign, setConfirmResign] = useState(false);
+  const [confirmResignMatchId, setConfirmResignMatchId] = useState<
+    string | null
+  >(null);
   const playMovesRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (botGame.status !== 'playing') setConfirmResign(false);
-  }, [botGame.status]);
+  if (botGame.status !== 'setup' && playStep !== 'pick') {
+    setPlayStep('pick');
+  }
 
-  useEffect(() => {
-    if (botGame.status !== 'setup') {
-      setPlayStep('pick');
-    }
-  }, [botGame.status]);
+  const confirmResign =
+    botGame.status === 'playing' &&
+    confirmResignMatchId === (botGame.matchId ?? 'live');
 
   useEffect(() => {
     const el = playMovesRef.current;
@@ -385,7 +385,9 @@ export function DesktopPlayBots({
                 type="button"
                 className="danger"
                 disabled={botGame.status !== 'playing'}
-                onClick={() => setConfirmResign(true)}
+                onClick={() =>
+                  setConfirmResignMatchId(botGame.matchId ?? 'live')
+                }
               >
                 <Flag size={17} aria-hidden="true" />
                 <span>Resign</span>
@@ -401,10 +403,10 @@ export function DesktopPlayBots({
         confirmLabel="Confirm Resign"
         danger
         onConfirm={() => {
-          setConfirmResign(false);
+          setConfirmResignMatchId(null);
           botGame.resign();
         }}
-        onCancel={() => setConfirmResign(false)}
+        onCancel={() => setConfirmResignMatchId(null)}
       />
     </main>
   );

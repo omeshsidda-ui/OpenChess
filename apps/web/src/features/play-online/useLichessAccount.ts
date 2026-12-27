@@ -1,4 +1,9 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { db, importLichessGames, type ImportedGame } from '@/shared/data';
 import type { RecentGames } from '@/shared/data/recentGames';
 import {
@@ -443,17 +448,13 @@ export function createLichessAccountController(
 }
 
 export function useLichessAccount(options: UseLichessAccountOptions = {}) {
-  const controllerRef = useRef<ReturnType<
-    typeof createLichessAccountController
-  > | null>(null);
-  if (!controllerRef.current) {
-    controllerRef.current = createLichessAccountController(options);
-  }
-  const controller = controllerRef.current;
+  const [controller] = useState(() => createLichessAccountController(options));
 
-  controller.updateCallbacks({
-    recent: options.recent,
-    onSyncFeed: options.onSyncFeed,
+  useLayoutEffect(() => {
+    controller.updateCallbacks({
+      recent: options.recent,
+      onSyncFeed: options.onSyncFeed,
+    });
   });
 
   useEffect(() => {

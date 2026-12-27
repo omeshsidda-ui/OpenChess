@@ -77,13 +77,13 @@ function usePuzzleSolveState(puzzles: PuzzlesControl) {
     puzzles.boardLocked,
     puzzles.playMove,
   );
-  const [confirmEndStorm, setConfirmEndStorm] = useState(false);
-
-  useEffect(() => {
-    if (puzzles.mode !== 'storm' || puzzles.status === 'storm_over') {
-      setConfirmEndStorm(false);
-    }
-  }, [puzzles.mode, puzzles.status]);
+  const [confirmEndStormOpen, setConfirmEndStormOpen] = useState(false);
+  const stormActive =
+    puzzles.mode === 'storm' && puzzles.status !== 'storm_over';
+  if (!stormActive && confirmEndStormOpen) {
+    setConfirmEndStormOpen(false);
+  }
+  const confirmEndStorm = stormActive && confirmEndStormOpen;
 
   const visuals: Visuals | undefined = useMemo(() => {
     if (!puzzles.hintSquare) return undefined;
@@ -140,10 +140,10 @@ function usePuzzleSolveState(puzzles: PuzzlesControl) {
     stormLow: isStorm && puzzles.stormRemainingMs <= 20_000,
     solutionSteps: puzzles.steps.slice(1),
     confirmEndStorm,
-    requestEndStorm: () => setConfirmEndStorm(true),
-    cancelEndStorm: () => setConfirmEndStorm(false),
+    requestEndStorm: () => setConfirmEndStormOpen(true),
+    cancelEndStorm: () => setConfirmEndStormOpen(false),
     endStorm: () => {
-      setConfirmEndStorm(false);
+      setConfirmEndStormOpen(false);
       puzzles.stopStormClock();
       puzzles.setView('browse');
     },

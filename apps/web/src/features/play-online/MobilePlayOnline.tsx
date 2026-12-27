@@ -423,11 +423,15 @@ export function MobilePlayOnlineLive({
   const stripRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
   const optionsTriggerRef = useRef<HTMLButtonElement>(null);
-  const [modalDismissed, setModalDismissed] = useState(false);
+  const [dismissedOutcomeKey, setDismissedOutcomeKey] = useState<string | null>(
+    null,
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [optionsOpen, setOptionsOpen] = useState(false);
-  const [confirmResign, setConfirmResign] = useState(false);
-  const [confirmAbort, setConfirmAbort] = useState(false);
+  const [optionsOpenFor, setOptionsOpenFor] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{
+    gameId: string | null;
+    kind: 'resign' | 'abort';
+  } | null>(null);
   const { copiedUrl, copyLink } = useCopyLink(game.status === 'challenging');
 
   const browser = useLiveMoveBrowser({
@@ -435,20 +439,21 @@ export function MobilePlayOnlineLive({
     resetKey: game.gameId,
   });
 
-  const isGameOverStatus = game.status === 'gameover';
-  useEffect(() => {
-    setModalDismissed(false);
-  }, [game.gameId, isGameOverStatus]);
-
-  useEffect(() => {
-    if (game.status !== 'playing') {
-      setConfirmResign(false);
-      setConfirmAbort(false);
-    }
-    if (game.status !== 'playing' && game.status !== 'gameover') {
-      setOptionsOpen(false);
-    }
-  }, [game.status]);
+  const inMatchStatus = game.status === 'playing' || game.status === 'gameover';
+  const matchKey = inMatchStatus ? (game.gameId ?? 'live') : null;
+  const optionsOpen = matchKey !== null && optionsOpenFor === matchKey;
+  const confirmAbort =
+    game.status === 'playing' &&
+    confirmAction?.kind === 'abort' &&
+    confirmAction.gameId === game.gameId;
+  const confirmResign =
+    game.status === 'playing' &&
+    confirmAction?.kind === 'resign' &&
+    confirmAction.gameId === game.gameId;
+  const outcomeKey =
+    game.status === 'gameover' && game.outcome
+      ? `${game.gameId ?? ''}:${game.outcome.reason}`
+      : null;
 
   useEffect(() => {
     const strip = stripRef.current;
@@ -468,12 +473,11 @@ export function MobilePlayOnlineLive({
     rated: config.rated,
   });
 
-  const modalOpen =
-    game.status === 'gameover' && Boolean(game.outcome) && !modalDismissed;
+  const modalOpen = outcomeKey !== null && dismissedOutcomeKey !== outcomeKey;
   const { requestClose: requestCloseModal } = useDialogMotion(
     modalRef,
     modalOpen,
-    () => setModalDismissed(true),
+    () => setDismissedOutcomeKey(outcomeKey),
     160,
   );
 
@@ -1020,7 +1024,11 @@ export function MobilePlayOnlineLive({
               className={`guided-tool${optionsOpen ? ' is-open' : ''}`}
               aria-haspopup="menu"
               aria-expanded={optionsOpen}
-              onClick={() => setOptionsOpen((open) => !open)}
+              onClick={() =>
+                setOptionsOpenFor((current) =>
+                  current === matchKey ? null : matchKey,
+                )
+              }
             >
               <Menu size={21} aria-hidden="true" />
               <span>Options</span>
@@ -1075,10 +1083,14 @@ export function MobilePlayOnlineLive({
         game={game}
         boardSounds={boardSounds}
         triggerRef={optionsTriggerRef}
-        onClose={() => setOptionsOpen(false)}
+        onClose={() => setOptionsOpenFor(null)}
         onOpenSettings={() => setSettingsOpen(true)}
-        onRequestAbort={() => setConfirmAbort(true)}
-        onRequestResign={() => setConfirmResign(true)}
+        onRequestAbort={() =>
+          setConfirmAction({ gameId: game.gameId, kind: 'abort' })
+        }
+        onRequestResign={() =>
+          setConfirmAction({ gameId: game.gameId, kind: 'resign' })
+        }
         onNewGame={handleNewGame}
       />
 
@@ -1104,10 +1116,10 @@ export function MobilePlayOnlineLive({
         confirmLabel="Abort Game"
         danger
         onConfirm={() => {
-          setConfirmAbort(false);
+          setConfirmAction(null);
           void game.abort();
         }}
-        onCancel={() => setConfirmAbort(false)}
+        onCancel={() => setConfirmAction(null)}
       />
 
       <ConfirmActionDialog
@@ -1117,10 +1129,10 @@ export function MobilePlayOnlineLive({
         confirmLabel="Confirm Resign"
         danger
         onConfirm={() => {
-          setConfirmResign(false);
+          setConfirmAction(null);
           void game.resign();
         }}
-        onCancel={() => setConfirmResign(false)}
+        onCancel={() => setConfirmAction(null)}
       />
 
       <dialog

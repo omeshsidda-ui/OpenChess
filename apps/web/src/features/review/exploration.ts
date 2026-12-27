@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { playMove, type MoveTree } from '@openchess/core';
 import { createEngine, type PositionEval } from '@openchess/engine-uci';
 import { readReviewStrength, reviewBudgets } from '@/shared/lib/reviewStrength';
@@ -72,11 +72,29 @@ function describe(line: LinePlayback, score: PositionEval) {
   return { message: 'Engine line · ' + notation.join(' ') };
 }
 
-export function useExploration(active?: LinePlayback) {
+type ExplorationResult = {
+  line: LinePlayback;
+  score?: PositionEval;
+  message: string;
+  terminal?: boolean;
+};
+
+export function useExploration(
+  active?: LinePlayback,
+  options?: {
+    paused?: boolean;
+    onEngineReply?: (line: LinePlayback, move: string) => void;
+  },
+) {
   // Keep the compiled worker warm across a variation, including practice.
   const session = useRef<ReturnType<typeof createEngine> | null>(null);
   const onlineLocked = useOnlineGameActive();
   const exploring = !!active && !onlineLocked;
+  const paused = Boolean(options?.paused);
+  const notifyReply = useEffectEvent((line: LinePlayback, move: string) => {
+    options?.onEngineReply?.(line, move);
+  });
+
   useEffect(() => {
     if (!exploring) return;
     session.current = createEngine();
@@ -85,40 +103,37 @@ export function useExploration(active?: LinePlayback) {
       session.current = null;
     };
   }, [exploring]);
-  const [result, setResult] = useState<{
-    line: LinePlayback;
-    score?: PositionEval;
-    message: string;
-    terminal?: boolean;
-  }>();
-  useEffect(() => {
-    if (!active || onlineLocked || isOnlineGameActive()) {
-      setResult(undefined);
-      return;
-    }
+
+  const playerResult = useMemo<ExplorationResult | undefined>(() => {
+    if (!exploring || !active || active.practice !== 'player') return undefined;
     const { tree, ids, cursor } = active;
     const id = ids[cursor];
     const moves = historyTo(tree, id);
-    if (active.practice === 'player') {
-      const board = new Chess(tree.nodes[tree.rootId].fen);
-      for (const uci of moves) board.move(uci);
-      const terminal = board.isGameOver();
-      setResult({
-        line: active,
-        terminal,
-        message: terminal
-          ? board.isCheckmate()
-            ? 'Checkmate.'
-            : 'Draw.'
-          : 'Your move.',
-      });
-      return;
-    }
+    const board = new Chess(tree.nodes[tree.rootId].fen);
+    for (const uci of moves) board.move(uci);
+    const terminal = board.isGameOver();
+    return {
+      line: active,
+      terminal,
+      message: terminal
+        ? board.isCheckmate()
+          ? 'Checkmate.'
+          : 'Draw.'
+        : 'Your move.',
+    };
+  }, [active, exploring]);
+
+  const [result, setResult] = useState<ExplorationResult>();
+
+  useEffect(() => {
+    if (!exploring || !active || active.practice === 'player') return;
+    if (paused && active.practice === 'engine') return;
+    if (isOnlineGameActive()) return;
     const engine = session.current;
-    if (!engine) {
-      setResult(undefined);
-      return;
-    }
+    if (!engine) return;
+    const { tree, ids, cursor } = active;
+    const id = ids[cursor];
+    const moves = historyTo(tree, id);
     const controller = new AbortController();
     const { signal } = controller;
     void engine
@@ -130,8 +145,12 @@ export function useExploration(active?: LinePlayback) {
         signal,
       })
       .then((score) => {
-        if (!signal.aborted && !isOnlineGameActive())
+        if (!signal.aborted && !isOnlineGameActive()) {
           setResult({ line: active, score, ...describe(active, score) });
+          if (active.practice === 'engine' && score.pv[0]) {
+            notifyReply(active, score.pv[0]);
+          }
+        }
       })
       .catch(() => {
         if (!signal.aborted && !isOnlineGameActive())
@@ -141,8 +160,9 @@ export function useExploration(active?: LinePlayback) {
           });
       });
     return () => controller.abort();
-  }, [active, onlineLocked]);
-  return active && !onlineLocked && result?.line === active
-    ? result
-    : undefined;
+  }, [active, exploring, paused]);
+
+  if (!exploring || !active) return undefined;
+  if (active.practice === 'player') return playerResult;
+  return result?.line === active ? result : undefined;
 }

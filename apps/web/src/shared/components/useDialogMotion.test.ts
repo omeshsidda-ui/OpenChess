@@ -11,16 +11,8 @@ const hookState = vi.hoisted(() => ({
   effectIndex: 0,
 }));
 
-vi.mock('react', () => ({
-  useRef: <T>(initial: T) => {
-    const idx = hookState.refIndex++;
-    if (!hookState.refs[idx]) {
-      hookState.refs[idx] = { current: initial };
-    }
-    return hookState.refs[idx] as { current: T };
-  },
-  useCallback: <T extends (...args: never[]) => unknown>(fn: T) => fn,
-  useEffect: (fn: () => void | (() => void), deps?: unknown[]) => {
+vi.mock('react', () => {
+  const runEffect = (fn: () => void | (() => void), deps?: unknown[]) => {
     const idx = hookState.effectIndex++;
     const prev = hookState.effects[idx];
     const changed =
@@ -38,8 +30,20 @@ vi.mock('react', () => ({
         cleanup: typeof cleanup === 'function' ? cleanup : undefined,
       };
     }
-  },
-}));
+  };
+  return {
+    useRef: <T>(initial: T) => {
+      const idx = hookState.refIndex++;
+      if (!hookState.refs[idx]) {
+        hookState.refs[idx] = { current: initial };
+      }
+      return hookState.refs[idx] as { current: T };
+    },
+    useCallback: <T extends (...args: never[]) => unknown>(fn: T) => fn,
+    useEffect: runEffect,
+    useLayoutEffect: runEffect,
+  };
+});
 
 import { useDialogMotion } from './useDialogMotion';
 

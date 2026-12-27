@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   db,
@@ -173,16 +179,13 @@ export function useRecentGames(): RecentGames {
     [],
   );
 
-  const managerRef = useRef<ReturnType<typeof createRecentGamesManager> | null>(
-    null,
-  );
-  if (!managerRef.current) {
-    managerRef.current = createRecentGamesManager();
-  }
-  const manager = managerRef.current;
+  const [manager] = useState(() => createRecentGamesManager());
   const [messages, setMessages] = useState(manager.getMessages);
   const feedsRef = useRef(feeds);
-  feedsRef.current = feeds;
+
+  useLayoutEffect(() => {
+    feedsRef.current = feeds;
+  }, [feeds]);
 
   useEffect(() => {
     return manager.subscribe(() => setMessages(manager.getMessages()));

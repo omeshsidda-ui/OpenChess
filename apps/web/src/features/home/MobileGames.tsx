@@ -18,7 +18,7 @@ import {
   SectionHeading,
   TopHeader,
 } from '@/shared/components/LibraryPrimitives';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import {
@@ -391,11 +391,12 @@ export function MobileGames(p: Props) {
     [p.optionsGameId, unifiedGames],
   );
 
-  useEffect(() => {
-    if (page !== 'play-bots' || p.botGame.status !== 'setup') {
-      setPlayStep('pick');
-    }
-  }, [page, p.botGame.status]);
+  if (
+    (page !== 'play-bots' || p.botGame.status !== 'setup') &&
+    playStep !== 'pick'
+  ) {
+    setPlayStep('pick');
+  }
 
   const online = onlineEntry(
     p.lichessAccount.status,

@@ -38,6 +38,9 @@ export function OnlineOptionsPopover({
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
+  if (!open && copied) {
+    setCopied(false);
+  }
   const copiedTimerRef = useRef<number | null>(null);
   const wasOpenRef = useRef(false);
 
@@ -52,14 +55,19 @@ export function OnlineOptionsPopover({
   useEffect(() => {
     if (open) {
       wasOpenRef.current = true;
-      setCopied(false);
       const first = menuRef.current?.querySelector<HTMLElement>(
         '[role="menuitem"]:not(:disabled)',
       );
       first?.focus();
-    } else if (wasOpenRef.current) {
-      wasOpenRef.current = false;
-      triggerRef.current?.focus();
+    } else {
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+        copiedTimerRef.current = null;
+      }
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        triggerRef.current?.focus();
+      }
     }
   }, [open, triggerRef]);
 
