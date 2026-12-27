@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
+import { useResolvedReviewWorkspace } from './ReviewWorkspaceContext';
 import {
   REVIEW_STRENGTH_OPTIONS,
   normalizeReviewStrength,
@@ -35,7 +36,7 @@ import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import { SkillsPanel, SkillMarker } from './Skills';
 import '@/shared/styles/mobile-sheet.css';
 
-export type MobileSheetProps = ReviewWorkspaceProps & {
+export type MobileSheetProps = Partial<ReviewWorkspaceProps> & {
   kind: 'moves' | 'more' | 'skills';
   desktop?: boolean;
   onFlip?: () => void;
@@ -60,7 +61,9 @@ const EVAL_BAR_OPTIONS: readonly { value: EvalBarLocation; label: string }[] = [
   { value: 'off', label: 'Off' },
 ];
 
-export function MobileSheet(p: MobileSheetProps) {
+export function MobileSheet(props: MobileSheetProps) {
+  const ws = useResolvedReviewWorkspace(props);
+  const p = { ...props, ...ws };
   const dialog = useRef<HTMLDialogElement>(null);
   const { requestClose } = useDialogMotion(dialog, true, p.onClose);
   const {

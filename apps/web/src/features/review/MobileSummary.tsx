@@ -8,6 +8,7 @@ import {
   Star,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
+import { useResolvedReviewWorkspace } from './ReviewWorkspaceContext';
 import { EvalChart } from './EvalChart';
 import { PhaseAccuracy } from './PhaseAccuracy';
 import { SummaryComparison } from './SummaryComparison';
@@ -15,7 +16,7 @@ import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import { Takeaways } from './Skills';
 import './mobile-summary.css';
 
-type MobileSummaryProps = ReviewWorkspaceProps & {
+export type MobileSummaryProps = Partial<ReviewWorkspaceProps> & {
   onBack: () => void;
   onStart: () => void;
   onMore: () => void;
@@ -23,7 +24,9 @@ type MobileSummaryProps = ReviewWorkspaceProps & {
   showTakeaways?: boolean;
 };
 
-export function MobileSummary(p: MobileSummaryProps) {
+export function MobileSummary(props: MobileSummaryProps) {
+  const ws = useResolvedReviewWorkspace(props);
+  const p = { ...props, ...ws };
   const moves = p.mainline
     .slice(1)
     .map((id) => p.nodes[id])

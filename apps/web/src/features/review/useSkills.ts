@@ -120,17 +120,30 @@ export function useSkills({
       void claimSkills(game, earned).catch(() => setStorageError(true));
   }, [paused, enabled, game, current, claimed]);
 
-  return {
-    enabled,
-    toggle,
-    counts,
-    storageError,
-    byMove,
-    current,
-    moments,
-    claimed,
-    ready: finished,
-  };
+  return useMemo(
+    () => ({
+      enabled,
+      toggle,
+      counts,
+      storageError,
+      byMove,
+      current,
+      moments,
+      claimed,
+      ready: finished,
+    }),
+    [
+      enabled,
+      toggle,
+      counts,
+      storageError,
+      byMove,
+      current,
+      moments,
+      claimed,
+      finished,
+    ],
+  );
 }
 
 export type SkillsProgress = ReturnType<typeof useSkills>;

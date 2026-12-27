@@ -1,3 +1,4 @@
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import type { ImportedGame } from '@/shared/data';
 import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -21,7 +22,6 @@ import type {
   PuzzleView,
   PuzzlesControl,
 } from '@/features/puzzles/usePuzzles';
-import type { ReviewWorkspaceProps } from '@/features/review/ReviewWorkspace';
 import {
   DESKTOP_NAV,
   DESKTOP_NAV_GROUPS,
@@ -109,7 +109,12 @@ function prefetchDesktopItem(itemId: string) {
   }
 }
 
-export type DesktopShellProps = ReviewWorkspaceProps & {
+export type DesktopShellProps = {
+  theme: 'dark' | 'light';
+  onThemeChange: () => void;
+  boardSounds?: BoardSoundsControl;
+  notice?: string;
+  onImport: () => void;
   screen: DesktopScreen;
   comingSoon?: ComingSoonFeatureId;
   gameId: string;
@@ -450,7 +455,7 @@ export function DesktopShell(p: DesktopShellProps) {
             onThemeChange={p.onThemeChange}
           />
           <BoardSettingsSection showPreview />
-          <CoachReviewSettingsSection visuals={p.visuals} />
+          <CoachReviewSettingsSection />
           {p.settings(dismissSettings)}
           <details className="desktop-about-openchess">
             <summary>
@@ -468,7 +473,6 @@ export function DesktopShell(p: DesktopShellProps) {
         >
           <Suspense fallback={null}>
             <MobileSheet
-              {...p}
               desktop
               kind="skills"
               onClose={() => setShowSkills(false)}
@@ -590,11 +594,18 @@ export function DesktopShell(p: DesktopShellProps) {
         <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
           <Suspense fallback={null}>
             <ReviewWorkspace
-              {...p}
               screen={p.screen === 'guided' ? 'guided' : 'summary'}
+              gameId={p.gameId}
+              importOpen={p.importOpen}
               reviewTitleRef={reviewTitle}
               onOpenSettings={openSettings}
               onShowSkills={() => setShowSkills(true)}
+              onBack={p.onBack}
+              onStart={p.onStart}
+              onGuidedMove={p.onGuidedMove}
+              onNextKey={p.onNextKey}
+              hasNextKey={p.hasNextKey}
+              showTakeaways={p.showTakeaways}
             />
           </Suspense>
         </ErrorBoundary>
