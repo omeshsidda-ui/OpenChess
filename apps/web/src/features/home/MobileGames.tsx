@@ -73,6 +73,7 @@ import { MobileHomeHero } from './MobileHomeHero';
 import { MobileHomePlayDock } from './MobileHomePlayDock';
 import { MobileHomeRatings } from './MobileHomeRatings';
 import { MobileHomeSignedOut } from './MobileHomeSignedOut';
+import { MobilePlayHub } from './MobilePlayHub';
 import homeHistoryStyles from './MobileHomeHistory.module.css';
 import './mobile-games.css';
 import '@/shared/styles/library-shared.css';
@@ -143,6 +144,7 @@ type Props = {
 };
 
 const titles: Partial<Record<LibraryPage, string>> = {
+  play: 'Play',
   review: 'Review',
   'play-bots': 'Play Bots',
   'pass-and-play': 'Pass & Play',
@@ -652,19 +654,29 @@ export function MobileGames(p: Props) {
             )}
           </div>
 
-          <MobileHomePlayDock
-            onPlayOnline={() => {
-              p.onOnlineSeekConfigChange({
-                ...p.onlineSeekConfig,
-                subView: 'seek',
-              });
-              onPage('play-online');
-            }}
-            onPlayBots={() => onPage('play-bots')}
-            onPassAndPlay={() => onPage('pass-and-play')}
-            onPlayFriend={openFriendChallenge}
-          />
+          <MobileHomePlayDock onPlay={() => onPage('play')} />
         </>
+      )}
+
+      {page === 'play' && (
+        <MobilePlayHub
+          account={p.lichessAccount}
+          game={p.lichessGame}
+          config={p.onlineSeekConfig}
+          theme={p.theme}
+          onConfigChange={p.onOnlineSeekConfigChange}
+          onEnterOnlineLive={p.onEnterOnlineLive}
+          onConnectLichess={() => {
+            p.onOnlineSeekConfigChange({
+              ...p.onlineSeekConfig,
+              subView: 'seek',
+            });
+            onPage('play-online');
+          }}
+          onPlayFriend={openFriendChallenge}
+          onPlayBots={() => onPage('play-bots')}
+          onPassAndPlay={() => onPage('pass-and-play')}
+        />
       )}
 
       {history && (

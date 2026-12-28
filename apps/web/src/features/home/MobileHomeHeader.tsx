@@ -1,7 +1,6 @@
 import { Users } from 'lucide-react';
-import { Piece } from '@/shared/board/Piece';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
-import { StreakFlameIcon } from './MobileHomeArt';
+import { NeutralPawnAvatar, StreakFlameIcon } from './MobileHomeArt';
 import styles from './MobileHomeHeader.module.css';
 
 export function MobileHomeHeader({
@@ -28,14 +27,10 @@ export function MobileHomeHeader({
           <button
             type="button"
             className={styles.avatarBtn}
-            aria-label={
-              username ? `Profile for @${username}` : 'Profile & Stats'
-            }
+            aria-label={username ? `@${username}` : 'Profile & Stats'}
             onClick={onStats}
           >
-            <span className={styles.avatarTile} aria-hidden="true">
-              <Piece color="w" type="p" />
-            </span>
+            <NeutralPawnAvatar size={30} radius={6} />
           </button>
           <button
             type="button"
@@ -61,7 +56,7 @@ export function MobileHomeHeader({
       )}
 
       <h1 className={styles.brand}>
-        <img src={wordmark} width={128} height={38} alt="OpenChess" />
+        <img src={wordmark} width={124} height={37} alt="OpenChess" />
       </h1>
 
       <div className={styles.rightCluster}>

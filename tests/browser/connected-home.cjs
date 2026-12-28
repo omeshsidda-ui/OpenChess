@@ -245,9 +245,9 @@ module.exports = async function connectedHome(browser, base, mobile) {
       const openPlay = async () => {
         if (mobile) {
           await page.locator('.mobile-home-play-cta').click();
-          const modes = page.locator('.mobile-mode-list button');
-          assert.match(await modes.first().innerText(), /^Play Online/);
-          await modes.first().click();
+          await heading('Play').waitFor();
+          await settleMobile();
+          await button('Start Game').click();
         } else {
           await page.locator('.desktop-home-play-cta').click();
         }

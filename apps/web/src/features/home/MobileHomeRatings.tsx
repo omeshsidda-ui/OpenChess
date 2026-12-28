@@ -48,7 +48,7 @@ export function MobileHomeRatings({
   onStats: (perf?: StatsPerf) => void;
 }) {
   if (account.status !== 'signed_in' || !account.profile) return null;
-  const { profile, ratings, stats } = account;
+  const { ratings } = account;
 
   return (
     <section
@@ -56,21 +56,7 @@ export function MobileHomeRatings({
       aria-label="Lichess player stats"
     >
       <div className={styles.head}>
-        <div className={styles.headLeft}>
-          <h2 className={styles.heading}>Ratings</h2>
-          <button
-            type="button"
-            className={styles.profilePill}
-            onClick={() => onStats()}
-          >
-            @{profile.username}
-          </button>
-          {stats && (
-            <span className={styles.wdl} aria-label="Win draw loss record">
-              <b>{stats.win}W</b>·{stats.draw}D·<em>{stats.loss}L</em>
-            </span>
-          )}
-        </div>
+        <h2 className={styles.heading}>Ratings</h2>
         <button
           type="button"
           className={styles.viewAll}
@@ -97,37 +83,23 @@ export function MobileHomeRatings({
               data-perf={key}
               onClick={() => onStats(statsPerf)}
             >
+              {prog && (
+                <em
+                  className={
+                    prog.tone === 'pos' ? styles.progPos : styles.progNeg
+                  }
+                >
+                  {prog.text}
+                </em>
+              )}
               <span className={styles.icon} aria-hidden="true">
                 <RatingCategoryIcon kind={icon} size={26} />
               </span>
-              <span className={styles.valueRow}>
-                <strong className={styles.rating}>{ratingText}</strong>
-                {prog && (
-                  <em
-                    className={
-                      prog.tone === 'pos' ? styles.progPos : styles.progNeg
-                    }
-                  >
-                    {prog.text}
-                  </em>
-                )}
-              </span>
+              <strong className={styles.rating}>{ratingText}</strong>
               <span className={styles.label}>{label}</span>
             </button>
           );
         })}
-
-        <button
-          type="button"
-          className={`mobile-lichess-rating-card ${styles.tile}`}
-          onClick={() => onStats()}
-        >
-          <span className={styles.icon} aria-hidden="true">
-            <RatingCategoryIcon kind="all-stats" size={26} />
-          </span>
-          <strong className={styles.allStatsTitle}>All Stats</strong>
-          <span className={styles.label}>Charts</span>
-        </button>
       </div>
     </section>
   );

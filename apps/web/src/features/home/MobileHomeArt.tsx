@@ -9,8 +9,70 @@ export type RatingIconKind =
   | 'puzzle'
   | 'all-stats';
 
+/** Soft-shaded neutral pawn avatar tile matching Chess.com iOS default player avatar. */
+export function NeutralPawnAvatar({
+  size = 34,
+  radius = 7,
+  className,
+}: {
+  size?: number;
+  radius?: number;
+  className?: string;
+}) {
+  const uid = useId().replace(/:/g, '');
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#e4e3df" />
+          <stop offset="100%" stopColor="#cac8c3" />
+        </linearGradient>
+        <linearGradient id={`${uid}-p`} x1="0.25" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stopColor="#bab8b2" />
+          <stop offset="55%" stopColor="#9d9b95" />
+          <stop offset="100%" stopColor="#7f7d78" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx={radius * 1.6} fill={`url(#${uid}-bg)`} />
+      <ellipse
+        cx="32"
+        cy="53.5"
+        rx="16"
+        ry="3.2"
+        fill="#9a9892"
+        opacity="0.45"
+      />
+      <path
+        d="M 16 52 C 16 45 21 42 32 42 C 43 42 48 45 48 52 C 48 54.5 41 55.5 32 55.5 C 23 55.5 16 54.5 16 52 Z"
+        fill={`url(#${uid}-p)`}
+      />
+      <path
+        d="M 22 44 C 24 36 26 30 27 26 L 37 26 C 38 30 40 36 42 44 Z"
+        fill={`url(#${uid}-p)`}
+      />
+      <ellipse cx="32" cy="27" rx="9.5" ry="3.4" fill="#a8a6a0" />
+      <circle cx="32" cy="17.5" r="9.2" fill={`url(#${uid}-p)`} />
+      <ellipse
+        cx="28.5"
+        cy="14.5"
+        rx="2.6"
+        ry="3.6"
+        transform="rotate(-22 28.5 14.5)"
+        fill="#e5e4e0"
+        opacity="0.48"
+      />
+    </svg>
+  );
+}
+
 /**
- * Self-contained isometric woodland diorama for the signed-in Mobile Home Puzzles Hero.
+ * Self-contained high-resolution isometric woodland diorama for the signed-in Mobile Home Puzzles Hero.
  * Kept inside features/home so Home never downloads the lazy puzzles chunk.
  */
 export function PuzzlesWoodlandScene({ className }: { className?: string }) {
@@ -24,112 +86,113 @@ export function PuzzlesWoodlandScene({ className }: { className?: string }) {
     >
       <defs>
         <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#1e311a" />
-          <stop offset="55%" stopColor="#182a17" />
-          <stop offset="100%" stopColor="#0f1b10" />
+          <stop offset="0%" stopColor="#243a1f" />
+          <stop offset="50%" stopColor="#192e17" />
+          <stop offset="100%" stopColor="#101e11" />
         </linearGradient>
-        <radialGradient id={`${uid}-glow`} cx="78%" cy="32%" r="55%">
-          <stop offset="0%" stopColor="#85be58" stopOpacity="0.46" />
-          <stop offset="55%" stopColor="#4c7a30" stopOpacity="0.18" />
+        <radialGradient id={`${uid}-glow`} cx="75%" cy="30%" r="58%">
+          <stop offset="0%" stopColor="#9ad462" stopOpacity="0.48" />
+          <stop offset="52%" stopColor="#568734" stopOpacity="0.2" />
           <stop offset="100%" stopColor="#182a17" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${uid}-woodTop`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#d9aa68" />
-          <stop offset="100%" stopColor="#b07a3d" />
+          <stop offset="0%" stopColor="#e2b470" />
+          <stop offset="100%" stopColor="#b57d3e" />
         </linearGradient>
         <linearGradient id={`${uid}-woodBark`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#6c4120" />
-          <stop offset="100%" stopColor="#3f2310" />
+          <stop offset="0%" stopColor="#724420" />
+          <stop offset="100%" stopColor="#3e210e" />
         </linearGradient>
         <linearGradient id={`${uid}-leafTop`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#6ca144" />
-          <stop offset="100%" stopColor="#3c6626" />
+          <stop offset="0%" stopColor="#78b14c" />
+          <stop offset="100%" stopColor="#3e6b27" />
         </linearGradient>
-        <linearGradient id={`${uid}-pawn`} x1="0.2" y1="0" x2="0.85" y2="1">
-          <stop offset="0%" stopColor="#9cd366" />
-          <stop offset="48%" stopColor="#72ab42" />
-          <stop offset="100%" stopColor="#4a7926" />
+        <linearGradient id={`${uid}-pawn`} x1="0.18" y1="0" x2="0.86" y2="1">
+          <stop offset="0%" stopColor="#ace172" />
+          <stop offset="46%" stopColor="#76b244" />
+          <stop offset="100%" stopColor="#487724" />
         </linearGradient>
-        <linearGradient id={`${uid}-scrim`} x1="0" y1="0" x2="0.72" y2="0.15">
-          <stop offset="0%" stopColor="#0f1a0f" stopOpacity="0.62" />
-          <stop offset="55%" stopColor="#0f1a0f" stopOpacity="0.24" />
-          <stop offset="100%" stopColor="#0f1a0f" stopOpacity="0" />
+        <linearGradient id={`${uid}-scrim`} x1="0" y1="0" x2="0.65" y2="0.2">
+          <stop offset="0%" stopColor="#0d180d" stopOpacity="0.52" />
+          <stop offset="52%" stopColor="#0d180d" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#0d180d" stopOpacity="0" />
         </linearGradient>
       </defs>
 
       <rect width="292" height="141" fill={`url(#${uid}-bg)`} />
       <rect width="292" height="141" fill={`url(#${uid}-glow)`} />
 
-      {/* Subtle isometric meadow path */}
-      <g opacity="0.28">
+      {/* Subtle isometric meadow grid */}
+      <g opacity="0.26">
         <path
-          d="M 102 18 L 156 -10 L 210 18 L 156 46 Z"
-          fill="#4a7334"
-          stroke="#6d9c4b"
+          d="M 88 22 L 146 -8 L 204 22 L 146 52 Z"
+          fill="#4f7c37"
+          stroke="#75a650"
           strokeWidth="1"
         />
         <path
-          d="M 156 46 L 210 18 L 264 46 L 210 74 Z"
-          fill="#3a5e28"
-          stroke="#5c8a3d"
+          d="M 146 52 L 204 22 L 262 52 L 204 82 Z"
+          fill="#3d642a"
+          stroke="#619140"
           strokeWidth="1"
         />
         <path
-          d="M 210 74 L 264 46 L 318 74 L 264 102 Z"
-          fill="#4a7334"
-          stroke="#6d9c4b"
+          d="M 204 82 L 262 52 L 320 82 L 262 112 Z"
+          fill="#4f7c37"
+          stroke="#75a650"
           strokeWidth="1"
         />
       </g>
 
-      {/* Stylized woodland tree canopy on mid-left */}
-      <g transform="translate(52, 24)" opacity="0.78">
-        <rect x="28" y="42" width="12" height="36" rx="4" fill="#5e3e24" />
-        <ellipse cx="34" cy="36" rx="31" ry="24" fill="#2c4e21" />
+      {/* Lush woodland tree canopy */}
+      <g transform="translate(46, 26)" opacity="0.86">
+        <ellipse cx="36" cy="78" rx="22" ry="7" fill="#0b150b" opacity="0.45" />
+        <rect x="29" y="42" width="12" height="36" rx="4" fill="#634024" />
+        <ellipse cx="35" cy="36" rx="33" ry="25" fill="#294c1f" />
         <ellipse
           cx="26"
-          cy="24"
-          rx="26"
+          cy="23"
+          rx="27"
           ry="20"
           fill={`url(#${uid}-leafTop)`}
         />
-        <ellipse cx="44" cy="30" rx="21" ry="16" fill="#46732d" />
-        <circle cx="19" cy="18" r="10" fill="#82ba54" opacity="0.45" />
+        <ellipse cx="45" cy="29" rx="22" ry="16" fill="#4b7b30" />
+        <circle cx="19" cy="17" r="10.5" fill="#8ec95b" opacity="0.48" />
       </g>
 
-      {/* Little meadow wildflowers */}
-      <g opacity="0.75">
-        <circle cx="122" cy="74" r="2.2" fill="#f3f5d0" />
-        <circle cx="131" cy="80" r="1.8" fill="#d4eb9e" />
-        <circle cx="127" cy="86" r="2" fill="#f3f5d0" />
-        <circle cx="164" cy="108" r="2.2" fill="#d4eb9e" />
+      {/* Meadow wildflowers */}
+      <g opacity="0.82">
+        <circle cx="122" cy="74" r="2.2" fill="#f6f7d6" />
+        <circle cx="131" cy="80" r="1.8" fill="#d9ef9f" />
+        <circle cx="127" cy="87" r="2" fill="#f6f7d6" />
+        <circle cx="164" cy="109" r="2.2" fill="#d9ef9f" />
       </g>
 
-      {/* Stepping stone 1 (upper center-right) */}
-      <g transform="translate(148, 4)">
+      {/* Upper stepping stone */}
+      <g transform="translate(142, 4)">
         <path
-          d="M 26 26 L 52 13 L 52 24 L 26 37 L 0 24 L 0 13 Z"
-          fill="#4a6332"
+          d="M 28 28 L 56 14 L 56 26 L 28 40 L 0 26 L 0 14 Z"
+          fill="#4a6432"
         />
         <path
-          d="M 26 0 L 52 13 L 26 26 L 0 13 Z"
-          fill="#87ad58"
-          stroke="#b3d47f"
-          strokeWidth="1"
+          d="M 28 0 L 56 14 L 28 28 L 0 14 Z"
+          fill="#8eb55d"
+          stroke="#bce088"
+          strokeWidth="1.1"
         />
         <ellipse
-          cx="26"
-          cy="13"
-          rx="14"
-          ry="7"
+          cx="28"
+          cy="14"
+          rx="15"
+          ry="7.5"
           fill="none"
-          stroke="#6a8f41"
+          stroke="#6b9141"
           strokeWidth="1.2"
-          opacity="0.7"
+          opacity="0.72"
         />
       </g>
 
-      {/* Stepping stone 2 (foreground right) */}
+      {/* Foreground right stepping stone */}
       <g transform="translate(242, 74)">
         <path
           d="M 26 26 L 52 13 L 52 24 L 26 37 L 0 24 L 0 13 Z"
@@ -137,88 +200,82 @@ export function PuzzlesWoodlandScene({ className }: { className?: string }) {
         />
         <path
           d="M 26 0 L 52 13 L 26 26 L 0 13 Z"
-          fill="#89b159"
-          stroke="#b7d982"
+          fill="#8fb85e"
+          stroke="#bce088"
           strokeWidth="1"
         />
       </g>
 
-      {/* Hero carved wood-slice pedestal */}
-      <g transform="translate(182, 48)">
+      {/* Carved wood-slice plinth */}
+      <g transform="translate(178, 46)">
         <ellipse
-          cx="44"
-          cy="48"
-          rx="43"
+          cx="45"
+          cy="50"
+          rx="44"
           ry="22"
-          fill="#0b130a"
-          opacity="0.52"
+          fill="#091208"
+          opacity="0.55"
         />
         <path
-          d="M 44 50 L 82 31 L 82 46 Q 82 51 77 54 L 44 70 L 11 54 Q 6 51 6 46 L 6 31 Z"
+          d="M 45 51 L 84 31 L 84 47 Q 84 52 79 55 L 45 72 L 11 55 Q 6 52 6 47 L 6 31 Z"
           fill={`url(#${uid}-woodBark)`}
         />
         <path
-          d="M 44 10 L 82 29 L 44 48 L 6 29 Z"
+          d="M 45 10 L 84 30 L 45 49 L 6 30 Z"
           fill={`url(#${uid}-woodTop)`}
-          stroke="#f3d296"
-          strokeWidth="1.4"
+          stroke="#f7da9f"
+          strokeWidth="1.5"
         />
         <path
-          d="M 44 16 L 72 29 L 44 42 L 16 29 Z"
+          d="M 45 16 L 73 30 L 45 43 L 17 30 Z"
           fill="none"
-          stroke="#9d6830"
+          stroke="#9e6930"
           strokeWidth="1.1"
           opacity="0.65"
         />
       </g>
 
-      {/* 3D Green Chess Pawn perched on the hero tile */}
-      <g transform="translate(201, 4)">
-        <ellipse cx="25" cy="70" rx="18" ry="8" fill="#2d4c16" opacity="0.48" />
-        {/* Base */}
+      {/* Glossy 3D green chess pawn */}
+      <g transform="translate(198, 2)">
+        <ellipse cx="25" cy="72" rx="19" ry="8" fill="#2a4814" opacity="0.5" />
         <path
-          d="M 10 64 C 10 56 16 53 25 53 C 34 53 40 56 40 64 C 40 69 33 72 25 72 C 17 72 10 69 10 64 Z"
+          d="M 9.5 65 C 9.5 56.5 16 53 25 53 C 34 53 40.5 56.5 40.5 65 C 40.5 70 33.5 73 25 73 C 16.5 73 9.5 70 9.5 65 Z"
           fill={`url(#${uid}-pawn)`}
-          stroke="#3b631e"
+          stroke="#39601c"
           strokeWidth="1.2"
         />
-        {/* Stem */}
         <path
-          d="M 16 56 C 17 44 19 36 20 32 L 30 32 C 31 36 33 44 34 56 Z"
+          d="M 15.5 56 C 17 44 19 36 20 32 L 30 32 C 31 36 33 44 34.5 56 Z"
           fill={`url(#${uid}-pawn)`}
         />
-        {/* Collar */}
         <ellipse
           cx="25"
           cy="33"
-          rx="11"
-          ry="4.2"
-          fill="#8bc554"
-          stroke="#467223"
+          rx="11.2"
+          ry="4.3"
+          fill="#92ce5a"
+          stroke="#446f21"
           strokeWidth="1.1"
         />
-        {/* Head */}
         <circle
           cx="25"
-          cy="20"
-          r="12"
+          cy="19.5"
+          r="12.2"
           fill={`url(#${uid}-pawn)`}
-          stroke="#3f6920"
+          stroke="#3e681f"
           strokeWidth="1.2"
         />
-        {/* Specular highlight */}
         <ellipse
-          cx="20.5"
-          cy="15.5"
-          rx="3.8"
-          ry="5.2"
-          transform="rotate(-24 20.5 15.5)"
-          fill="#d9f7b5"
-          opacity="0.52"
+          cx="20"
+          cy="15"
+          rx="4"
+          ry="5.5"
+          transform="rotate(-24 20 15)"
+          fill="#e2fac3"
+          opacity="0.56"
         />
       </g>
 
-      {/* Left-side contrast scrim for crisp typography */}
       <rect width="292" height="141" fill={`url(#${uid}-scrim)`} />
     </svg>
   );
@@ -252,7 +309,6 @@ export function PuzzlePiece3DIcon({
           <stop offset="100%" stopColor="#8a380c" />
         </linearGradient>
       </defs>
-      {/* Extruded 3D bottom lip */}
       <g transform="translate(0, 5)">
         <path
           d="M 18 14 L 30 14 C 30 8 38 8 38 14 L 50 14 Q 54 14 54 18 L 54 30 C 48 30 48 38 54 38 L 54 50 Q 54 54 50 54 L 38 54 C 38 48 30 48 30 54 L 18 54 Q 14 54 14 50 L 14 38 C 8 38 8 30 14 30 L 14 18 Q 14 14 18 14 Z"
@@ -260,7 +316,6 @@ export function PuzzlePiece3DIcon({
           fill={`url(#${uid}-side)`}
         />
       </g>
-      {/* Glossy top face */}
       <path
         d="M 18 14 L 30 14 C 30 8 38 8 38 14 L 50 14 Q 54 14 54 18 L 54 30 C 48 30 48 38 54 38 L 54 50 Q 54 54 50 54 L 38 54 C 38 48 30 48 30 54 L 18 54 Q 14 54 14 50 L 14 38 C 8 38 8 30 14 30 L 14 18 Q 14 14 18 14 Z"
         transform="rotate(-45 32 32) scale(0.84) translate(6, 6)"
@@ -295,20 +350,16 @@ export function DailyPuzzleCalendarIcon({
           <stop offset="100%" stopColor="#699a3c" />
         </linearGradient>
       </defs>
-      {/* White paper bottom stack */}
       <rect x="11" y="18" width="42" height="38" rx="8" fill="#d9ded6" />
       <rect x="11" y="16" width="42" height="36" rx="8" fill="#f3f5f1" />
-      {/* Green front cover */}
       <path
         d="M 11 22 Q 11 14 19 14 L 45 14 Q 53 14 53 22 L 55 44 Q 55 49 49 49 L 15 49 Q 9 49 9 44 Z"
         fill={`url(#${uid}-cal)`}
       />
-      {/* Calendar rings */}
       <rect x="20" y="9" width="6" height="12" rx="3" fill="#527d2c" />
       <rect x="38" y="9" width="6" height="12" rx="3" fill="#527d2c" />
       <circle cx="23" cy="12" r="1.8" fill="#c7e89b" />
       <circle cx="41" cy="12" r="1.8" fill="#c7e89b" />
-      {/* Centered white puzzle piece cutout */}
       <path
         d="M 24 27 L 29 27 C 29 23 35 23 35 27 L 40 27 L 40 32 C 44 32 44 38 40 38 L 40 43 L 24 43 L 24 38 C 20 38 20 32 24 32 Z"
         fill="#ffffff"
@@ -317,7 +368,7 @@ export function DailyPuzzleCalendarIcon({
   );
 }
 
-/** 2x2 green/cream chessboard + target ring icon (Openings tile). */
+/** 2x2 green/cream chessboard + refined target ring icon (Openings tile). */
 export function OpeningsBoardTargetIcon({
   size = 60,
   className,
@@ -325,6 +376,7 @@ export function OpeningsBoardTargetIcon({
   size?: number;
   className?: string;
 }) {
+  const uid = useId().replace(/:/g, '');
   return (
     <svg
       width={size}
@@ -333,11 +385,11 @@ export function OpeningsBoardTargetIcon({
       className={className}
       aria-hidden="true"
     >
-      <clipPath id="oc-openings-clip">
+      <clipPath id={`${uid}-clip`}>
         <rect x="10" y="10" width="44" height="44" rx="10" />
       </clipPath>
       <rect x="10" y="13" width="44" height="44" rx="10" fill="#465e30" />
-      <g clipPath="url(#oc-openings-clip)">
+      <g clipPath={`url(#${uid}-clip)`}>
         <rect x="10" y="10" width="22" height="22" fill="#f0f0e0" />
         <rect x="32" y="10" width="22" height="22" fill="#7da356" />
         <rect x="10" y="32" width="22" height="22" fill="#7da356" />
@@ -346,15 +398,15 @@ export function OpeningsBoardTargetIcon({
       <circle
         cx="32"
         cy="32"
-        r="14"
+        r="13.5"
         fill="none"
         stroke="#ffffff"
-        strokeWidth="4.5"
+        strokeWidth="3.4"
       />
       <path
-        d="M 32 12 V 20 M 32 44 V 52 M 12 32 H 20 M 44 32 H 52"
+        d="M 32 13 V 20 M 32 44 V 51 M 13 32 H 20 M 44 32 H 51"
         stroke="#ffffff"
-        strokeWidth="4.2"
+        strokeWidth="3.2"
         strokeLinecap="round"
       />
     </svg>
@@ -468,7 +520,7 @@ export function RatingCategoryIcon({
   );
 }
 
-/** Crisp action illustrations for the Friends carousel utility cards. */
+/** Crisp action illustrations for the Friends carousel utility cards and Play page hero. */
 export function FriendActionIcon({
   kind,
   size = 54,
@@ -502,19 +554,44 @@ export function FriendActionIcon({
   if (kind === 'challenge') {
     return (
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-        {/* White chess pawn */}
-        <ellipse cx="30" cy="52" rx="14" ry="5" fill="#c7c5c0" />
-        <path
-          d="M 19 51 C 20 42 23 36 25 31 L 35 31 C 37 36 40 42 41 51 Z"
-          fill="#f2f1ed"
-        />
-        <circle cx="30" cy="25" r="8" fill="#ffffff" />
-        {/* Stylized hand gripping the pawn */}
-        <path
-          d="M 52 14 C 46 10 34 10 27 16 L 18 24 C 16 26 17 29 20 29 L 29 26 L 34 32 C 37 35 44 33 48 27 L 54 20 Z"
-          fill="#d9ad82"
-          stroke="#9b734e"
+        <ellipse
+          cx="30"
+          cy="53"
+          rx="15.5"
+          ry="4.8"
+          fill="#d9d6cf"
+          stroke="#7f7c76"
           strokeWidth="1.4"
+        />
+        <path
+          d="M 18 51.5 C 19 42 22.5 35.5 25 30.5 L 35 30.5 C 37.5 35.5 41 42 42 51.5 Z"
+          fill="#f4f2ec"
+          stroke="#7f7c76"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <ellipse
+          cx="30"
+          cy="31"
+          rx="7.5"
+          ry="2.6"
+          fill="#e7e4dc"
+          stroke="#7f7c76"
+          strokeWidth="1.3"
+        />
+        <circle
+          cx="30"
+          cy="24.2"
+          r="7.8"
+          fill="#ffffff"
+          stroke="#7f7c76"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M 54 14 C 48 9.5 35 9.5 27.5 15.5 L 18.5 23.5 C 16.5 25.5 17.5 28.8 20.5 28.5 L 29.5 26 L 34.5 32 C 37.5 35 44.5 33 49 27 L 55.5 19.5 Z"
+          fill="#dcb085"
+          stroke="#9c734d"
+          strokeWidth="1.5"
           strokeLinejoin="round"
         />
       </svg>
@@ -534,6 +611,66 @@ export function FriendActionIcon({
         <rect x="41" y="47" width="7" height="7" rx="1.5" />
         <rect x="50" y="47" width="4" height="7" rx="1.5" />
       </g>
+    </svg>
+  );
+}
+
+/** Play page centered-row icons matching Chess.com iOS Play screen. */
+export function PlayModeRowIcon({
+  kind,
+  size = 28,
+}: {
+  kind: 'friend' | 'bots' | 'person';
+  size?: number;
+}) {
+  if (kind === 'friend') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="20.5" cy="10.5" r="4.5" fill="#d9b489" />
+        <path d="M 14 25 C 14 19.5 27 19.5 27 25 Z" fill="#6d7c8d" />
+        <circle cx="12" cy="12" r="5" fill="#8f6343" />
+        <path d="M 4.5 26 C 4.5 20 19.5 20 19.5 26 Z" fill="#3f8cd6" />
+      </svg>
+    );
+  }
+  if (kind === 'bots') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="5" y="6" width="22" height="17" rx="4.5" fill="#d4e0ec" />
+        <rect x="8" y="9" width="16" height="11" rx="2.5" fill="#4f83b8" />
+        <circle cx="13" cy="14" r="1.6" fill="#ffffff" />
+        <circle cx="19" cy="14" r="1.6" fill="#ffffff" />
+        <path
+          d="M 13 17.3 Q 16 19.3 19 17.3"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <rect x="13" y="23" width="6" height="2.6" rx="1" fill="#9fb0c0" />
+        <rect x="10" y="25.5" width="12" height="2.4" rx="1.2" fill="#bac8d4" />
+      </svg>
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <rect
+        x="7"
+        y="3"
+        width="18"
+        height="26"
+        rx="3.5"
+        fill="#3a3936"
+        stroke="#6f6d68"
+        strokeWidth="1.4"
+      />
+      <rect x="9.5" y="8" width="13" height="16" rx="1.5" fill="#eeeed2" />
+      <rect x="9.5" y="8" width="4.3" height="4" fill="#779954" />
+      <rect x="18.1" y="8" width="4.4" height="4" fill="#779954" />
+      <rect x="13.8" y="12" width="4.3" height="4" fill="#779954" />
+      <rect x="9.5" y="16" width="4.3" height="4" fill="#779954" />
+      <rect x="18.1" y="16" width="4.4" height="4" fill="#779954" />
+      <rect x="13.8" y="20" width="4.3" height="4" fill="#779954" />
     </svg>
   );
 }

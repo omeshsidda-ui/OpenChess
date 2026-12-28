@@ -856,12 +856,9 @@ async function playOnlineMobile(browser, base) {
         .getByRole('heading', { name: 'OpenChess', exact: true })
         .waitFor();
 
-      // Home shows Resume Online Game banner, rating/form strip, and auto-synced Recent Games
+      // Home shows Resume Online Game banner, header profile avatar, rating strip, and auto-synced Game History
       await button('Resume Online Game').waitFor();
-      await page
-        .locator('.mobile-lichess-home')
-        .getByText('@Alice', { exact: true })
-        .waitFor();
+      await button('@Alice').waitFor();
       await page
         .locator('.mobile-lichess-home')
         .getByText('1755', { exact: true })
@@ -930,12 +927,9 @@ async function playOnlineMobile(browser, base) {
         await button('Home').tap();
       }
 
-      // 3. Floating Play CTA -> Play Online -> full-screen push (tab bar hidden) + Choose Time + Play a Friend
+      // 3. Floating Play CTA -> full-screen Play page (tab bar hidden) + Choose Time sheet + Play a Friend
       await page.locator('.mobile-home-play-cta').tap();
-      await page.getByRole('button', { name: /Play Online/ }).tap();
-      await page
-        .getByRole('heading', { name: 'Play Online', exact: true })
-        .waitFor();
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
       await page
         .locator('.oc-mobile-tabbar[hidden]')
         .waitFor({ state: 'attached' });
@@ -945,11 +939,11 @@ async function playOnlineMobile(browser, base) {
         await page.screenshot({
           path: `${out}/mobile-play-online-setup-dark.png`,
         });
-        await page.locator('.mobile-online-tc-btn').tap();
-        const sheet = page.locator('.mobile-online-time-sheet[open]');
+        await page.locator('.mobile-play-tc-trigger').tap();
+        const sheet = page.locator('.mobile-play-time-sheet[open]');
         await sheet.waitFor();
         await page.waitForFunction((vh) => {
-          const el = document.querySelector('.mobile-online-time-sheet[open]');
+          const el = document.querySelector('.mobile-play-time-sheet[open]');
           if (!el) return false;
           const r = el.getBoundingClientRect();
           return Math.abs(r.y + r.height - vh) < 1;
@@ -965,7 +959,7 @@ async function playOnlineMobile(browser, base) {
         });
         await button('Done').tap();
         await page
-          .locator('.mobile-online-time-sheet[open]')
+          .locator('.mobile-play-time-sheet[open]')
           .waitFor({ state: 'detached' });
       }
 
@@ -1196,7 +1190,7 @@ async function playOnlineMobile(browser, base) {
         .waitFor();
       await page.locator('.ms-players').getByText('Bob').waitFor();
 
-      // Back from Review -> lands cleanly on Play Online without re-entering finished live game
+      // Back from Review -> lands cleanly on Play Online / Play without re-entering finished live game
       await button('Go back').tap();
       await page.waitForFunction(
         () =>
@@ -1214,17 +1208,27 @@ async function playOnlineMobile(browser, base) {
             '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
           ),
       );
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
+      await button('Go back').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
       await page
         .getByRole('heading', { name: 'OpenChess', exact: true })
         .waitFor();
 
-      // Light mode capture of Setup & Live Game at 390x844
+      // Light mode capture of Play Setup & Live Game at 390x844
       if (viewport.width === 390) {
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
         await page.locator('.mobile-home-play-cta').tap();
-        await page.getByRole('button', { name: /Play Online/ }).tap();
+        await page
+          .getByRole('heading', { name: 'Play', exact: true })
+          .waitFor();
         await page.waitForFunction(
           () =>
             !document.querySelector(
@@ -1295,9 +1299,8 @@ async function playOnlineMobile(browser, base) {
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
         await page.locator('.mobile-home-play-cta').tap();
-        await page.getByRole('button', { name: /Play Online/ }).tap();
         await page
-          .getByRole('heading', { name: 'Play Online', exact: true })
+          .getByRole('heading', { name: 'Play', exact: true })
           .waitFor();
         await page.waitForFunction(
           () =>

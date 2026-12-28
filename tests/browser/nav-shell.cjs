@@ -368,17 +368,25 @@ async function checkNavMobile(browser, base) {
     assert.equal(await page.locator('.library-footer > button').count(), 0);
     await page.screenshot({ path: `${out}/mobile-home-390x844.png` });
 
-    // Signed-out 2x2 grid + floating Play CTA sheet launch Play modes cleanly
+    // Signed-out 2x2 grid + floating Play CTA -> dedicated full-screen Play page -> Choose Time sheet & modes
     await page.getByRole('button', { name: /Play Bots/ }).waitFor();
     await page.locator('.mobile-home-play-cta').tap();
-    await page.getByRole('button', { name: /Play Online/ }).waitFor();
+    await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
+    await page
+      .locator('.oc-mobile-tabbar[hidden]')
+      .waitFor({ state: 'attached' });
+    await page.locator('.mobile-play-tc-trigger').tap();
+    await page
+      .getByRole('heading', { name: 'Choose Time', exact: true })
+      .waitFor();
+    await button('Done').tap();
     await page.getByRole('button', { name: /Pass & Play/ }).tap();
     await button('Start Game').waitFor();
     await button('Go back').tap();
+    await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
 
-    // Tapping Play -> Play Online while signed out pushes full-screen Connect Lichess (tab bar hidden like Chess.com iOS)
-    await page.locator('.mobile-home-play-cta').tap();
-    await page.getByRole('button', { name: /Play Online/ }).tap();
+    // Tapping Start Game on Play while signed out pushes full-screen Connect Lichess
+    await button('Start Game').tap();
     await page
       .getByRole('heading', { name: 'Connect Lichess', exact: true })
       .waitFor();
@@ -388,6 +396,8 @@ async function checkNavMobile(browser, base) {
     await page
       .locator('.oc-mobile-tabbar[hidden]')
       .waitFor({ state: 'attached' });
+    await button('Go back').tap();
+    await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
     await button('Go back').tap();
     await page
       .getByRole('heading', { name: 'OpenChess', exact: true })

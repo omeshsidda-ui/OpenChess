@@ -18,6 +18,7 @@ async function withGame(browser, base, viewport, theme, task) {
     const button = (name) => page.getByRole('button', { name, exact: true });
     if (mobile) {
       await page.locator('.mobile-home-play-cta').tap();
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
       await page.getByRole('button', { name: /^Pass & Play/ }).tap();
     } else {
       await button('Play').click();

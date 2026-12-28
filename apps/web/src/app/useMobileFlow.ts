@@ -89,7 +89,6 @@ export function classifyTransition(
 function normalizeRoute(raw: MobileRoute | undefined): MobileRoute {
   if (!raw) return { screen: 'games' };
   const legacyScreen = raw.screen as string;
-  if (legacyScreen === 'play') return { ...raw, screen: 'games' };
   if (legacyScreen === 'settings') return { ...raw, screen: 'more' };
   if (legacyScreen === 'usernames') return { ...raw, screen: 'accounts' };
   return raw;

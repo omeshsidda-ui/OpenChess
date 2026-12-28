@@ -13,10 +13,10 @@ import {
 } from 'lucide-react';
 import { BotAvatar } from '@/features/bots/avatars/BotAvatar';
 import { BOT_PRESETS } from '@/features/bots/bots';
-import { Piece } from '@/shared/board/Piece';
 import { encodeShare, type ImportedGame, type Provider } from '@/shared/data';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
+import { NeutralPawnAvatar } from './MobileHomeArt';
 import type { RecentGames } from './useRecentGames';
 import { SavedGameAccuracy } from './gameLibraryShared';
 import type { UnifiedGameItem } from './unifiedGames';
@@ -192,10 +192,7 @@ export function UnifiedGameList({
                       className={homeHistoryStyles.avatarBot}
                     />
                   ) : (
-                    <Piece
-                      color={item.selfColor === 'white' ? 'b' : 'w'}
-                      type="p"
-                    />
+                    <NeutralPawnAvatar size={34} radius={6} />
                   )}
                 </span>
                 <span className={homeHistoryStyles.copy}>
@@ -239,18 +236,20 @@ export function UnifiedGameList({
                     {item.outcomeLabel}
                   </span>
                 </span>
-                {item.selfAccuracy != null ? (
-                  <span className={homeHistoryStyles.accuracyBadge}>
-                    {item.selfAccuracy.toFixed(1)}%
-                  </span>
-                ) : (
-                  <span
-                    className={homeHistoryStyles.reviewAction}
-                    aria-hidden="true"
-                  >
-                    <Star size={18} fill="currentColor" strokeWidth={1.6} />
-                  </span>
-                )}
+                <span className={homeHistoryStyles.rightSlot}>
+                  {item.selfAccuracy != null ? (
+                    <span className={homeHistoryStyles.accuracyBadge}>
+                      {item.selfAccuracy.toFixed(1)}%
+                    </span>
+                  ) : (
+                    <span
+                      className={homeHistoryStyles.reviewAction}
+                      aria-hidden="true"
+                    >
+                      <Star size={17} fill="currentColor" strokeWidth={1.6} />
+                    </span>
+                  )}
+                </span>
               </button>
             </div>
           );

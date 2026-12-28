@@ -8,8 +8,8 @@
     background: linear-gradient(
       180deg,
       transparent 0%,
-      color-mix(in srgb, var(--canvas) 94%, transparent) 14%,
-      color-mix(in srgb, var(--canvas) 98%, var(--surface)) 24%,
+      color-mix(in srgb, var(--canvas) 94%, transparent) 16%,
+      color-mix(in srgb, var(--canvas) 98%, var(--surface)) 26%,
       color-mix(in srgb, var(--canvas) 98%, var(--surface)) 100%
     );
     pointer-events: none;
@@ -29,18 +29,17 @@
     width: 100%;
     height: 50px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 11px;
     background: var(--primary);
     color: var(--on-action);
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 900;
     letter-spacing: -0.2px;
     box-shadow:
-      inset 0 1px 1px color-mix(in srgb, var(--on-action) 38%, transparent),
-      0 3px 0 var(--action-edge),
-      0 6px 14px color-mix(in srgb, var(--well) 58%, transparent);
+      inset 0 1px 1px color-mix(in srgb, var(--on-action) 36%, transparent),
+      0 3px 0 var(--action-edge);
     text-shadow: 0 1px 2px
-      color-mix(in srgb, var(--action-edge) 60%, transparent);
+      color-mix(in srgb, var(--action-edge) 55%, transparent);
     cursor: pointer;
     transition: transform var(--dur-press) var(--ease-ios-press);
   }
@@ -48,77 +47,5 @@
   .playBtn:active {
     transform: translateY(2px);
     box-shadow: 0 1px 0 var(--action-edge);
-  }
-
-  .sheetContent {
-    display: grid;
-    gap: 10px;
-  }
-
-  .modeList {
-    display: grid;
-    gap: 8px;
-  }
-
-  .modeBtn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 60px;
-    padding: 10px 14px;
-    border-radius: 13px;
-    border: 1px solid var(--line);
-    background: var(--canvas);
-    color: var(--ink);
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .modePrimary {
-    border-color: transparent;
-    background: var(--primary);
-    color: var(--on-action);
-    box-shadow:
-      inset 0 1px 1px color-mix(in srgb, var(--on-action) 34%, transparent),
-      0 3px 0 var(--action-edge);
-  }
-
-  .modeIcon {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--ink) 10%, transparent);
-    flex: none;
-  }
-
-  .modePrimary .modeIcon {
-    background: rgba(255, 255, 255, 0.18);
-    color: var(--on-action);
-  }
-
-  .modeCopy {
-    display: grid;
-    gap: 2px;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .modeCopy strong {
-    font-size: 16px;
-    font-weight: 850;
-    letter-spacing: -0.2px;
-  }
-
-  .modeCopy small {
-    font-size: 13px;
-    font-weight: 640;
-    color: var(--ink-muted);
-  }
-
-  .modePrimary .modeCopy small {
-    color: rgba(255, 255, 255, 0.9);
   }
 }

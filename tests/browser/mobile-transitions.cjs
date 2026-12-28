@@ -145,9 +145,16 @@ async function checkMobileTransitions(browser, base) {
       .getByRole('heading', { name: 'OpenChess', exact: true })
       .waitFor();
 
-    // 4. Push transition triggers animation & hides tab bar on drill-down (e.g. Pass & Play),
+    // 4. Push transition triggers animation & hides tab bar on drill-down (e.g. Play -> Pass & Play),
     // then settles cleanly with transform === 'none' and Back pops smoothly.
     await page.locator('.mobile-home-play-cta').tap();
+    await page.waitForFunction(
+      () => Boolean(document.querySelector('.oc-nav-pane.is-entering-push')),
+      undefined,
+      { timeout: 1000 },
+    );
+    await settleNav(page);
+    await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
     await page.getByRole('button', { name: /Pass & Play/ }).tap();
     await page.waitForFunction(
       () => Boolean(document.querySelector('.oc-nav-pane.is-entering-push')),
@@ -186,7 +193,14 @@ async function checkMobileTransitions(browser, base) {
       path: `${out}/mobile-pass-setup-no-tabbar-390x844.png`,
     });
 
-    // Back triggers pop animation and returns to Home with tab bar visible
+    // Back triggers pop animation and returns to Play, then Home with tab bar visible
+    await button('Go back').tap();
+    await page.waitForFunction(
+      () => Boolean(document.querySelector('.oc-nav-pane.is-leaving-pop')),
+      undefined,
+      { timeout: 1000 },
+    );
+    await settleNav(page);
     await button('Go back').tap();
     await page.waitForFunction(
       () => Boolean(document.querySelector('.oc-nav-pane.is-leaving-pop')),

@@ -33,8 +33,8 @@
 
   .brand img {
     display: block;
-    width: 126px;
-    height: 38px;
+    width: 124px;
+    height: 37px;
     object-fit: contain;
   }
 
@@ -61,25 +61,6 @@
     padding: 0;
     width: auto;
     min-width: 36px;
-  }
-
-  .avatarTile {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 7px;
-    background: color-mix(in srgb, var(--ink) 14%, var(--surface));
-    border: 1px solid var(--line);
-    box-shadow: inset 0 1px 0
-      color-mix(in srgb, var(--on-action) 16%, transparent);
-    overflow: hidden;
-  }
-
-  .avatarTile img {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
   }
 
   .header .streakBtn {
@@ -134,7 +115,7 @@
     justify-content: center;
     height: 36px;
     padding: 0 15px;
-    border-radius: 9px;
+    border-radius: 8px;
     font-size: 14px;
     font-weight: 840;
     letter-spacing: -0.15px;
@@ -142,12 +123,16 @@
   }
 
   .secondaryAction > b {
-    background: var(--raised);
+    background: var(--surface);
     color: var(--ink);
+  }
+
+  :global(:root[data-theme='dark']) .secondaryAction > b {
+    background: #3a3937;
+  }
+
+  :global(:root[data-theme='light']) .secondaryAction > b {
     border: 1px solid var(--line);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--on-action) 10%, transparent),
-      0 2px 4px color-mix(in srgb, var(--well) 36%, transparent);
   }
 
   .primaryAction > span {
@@ -155,9 +140,9 @@
     color: var(--on-action);
     box-shadow:
       inset 0 1px 1px color-mix(in srgb, var(--on-action) 34%, transparent),
-      0 3px 0 var(--action-edge);
+      0 2.5px 0 var(--action-edge);
     text-shadow: 0 1px 1px
-      color-mix(in srgb, var(--action-edge) 60%, transparent);
+      color-mix(in srgb, var(--action-edge) 55%, transparent);
   }
 
   .primaryAction:active > span,

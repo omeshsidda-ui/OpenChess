@@ -21,6 +21,7 @@ describe('useMobileFlow navigation classification', () => {
     }
 
     const pushed: MobileRoute[] = [
+      { screen: 'play' },
       { screen: 'play-online' },
       { screen: 'play-bots' },
       { screen: 'pass-and-play' },

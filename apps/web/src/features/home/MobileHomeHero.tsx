@@ -27,13 +27,13 @@ export function MobileHomeHero({
   onOpenings: () => void;
 }) {
   const pct = Math.max(
-    6,
+    8,
     Math.min(100, Math.round((progress.levelProgress || 0) * 100)),
   );
   const reviewSubtitle =
     resume && resumeGame
       ? `${resumeGame.white} vs ${resumeGame.black}`
-      : 'Leo · Free coach';
+      : 'Leo · Coach';
 
   return (
     <section
@@ -47,10 +47,7 @@ export function MobileHomeHero({
           <span className={styles.tierBadge} aria-hidden="true">
             {progress.level}
           </span>
-          <span className={styles.puzzlesHeading}>
-            <strong>Puzzles</strong>
-            <small>{progress.tier} Path</small>
-          </span>
+          <strong className={styles.puzzlesTitle}>Puzzles</strong>
         </span>
         <span className={styles.puzzlesBottom}>
           <span className={styles.progressTrack} aria-hidden="true">
@@ -92,9 +89,7 @@ export function MobileHomeHero({
             className={styles.coachAvatar}
           />
         </span>
-        <strong className={styles.cardTitle}>
-          {resume ? 'Continue' : 'Game Review'}
-        </strong>
+        <strong className={styles.cardTitle}>Game Review</strong>
         <small className={styles.cardSub}>{reviewSubtitle}</small>
       </button>
 
