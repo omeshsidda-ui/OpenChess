@@ -1339,12 +1339,6 @@
     }
   }
 
-  .mobile-lichess-home-wrap {
-    display: grid;
-    gap: 10px;
-    margin: 2px 0 12px;
-  }
-
   .lichess-resume-banner.is-mobile {
     flex-wrap: nowrap;
     gap: 10px;
@@ -1377,149 +1371,6 @@
     align-items: center;
     justify-content: center;
     white-space: nowrap;
-  }
-
-  .mobile-lichess-home {
-    display: grid;
-    gap: 10px;
-    padding: 12px;
-    border-radius: 12px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-  }
-
-  :root[data-theme='dark'] .mobile-lichess-home {
-    background: #302e2b;
-    border-color: rgba(255, 255, 255, 0.06);
-  }
-
-  .mobile-lichess-home .lichess-home-avatar {
-    width: 38px;
-    height: 38px;
-    display: grid;
-    place-items: center;
-    flex: none;
-  }
-
-  .mobile-lichess-home .lichess-home-avatar .piece {
-    width: 28px;
-    height: 28px;
-    filter: none;
-  }
-
-  .mobile-lichess-identity-copy {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  .mobile-lichess-name-line {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .mobile-lichess-ratings-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--ink);
-    margin-top: 2px;
-  }
-
-  .mobile-lichess-ratings {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .mobile-lichess-rating-card {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 3px;
-    min-height: 84px;
-    padding: 8px 4px;
-    border-radius: 10px;
-    background: var(--canvas);
-    border: 0;
-    text-align: center;
-    min-width: 0;
-  }
-
-  :root[data-theme='dark'] .mobile-lichess-rating-card {
-    background: #383735;
-  }
-
-  .mobile-lichess-rating-icon {
-    display: grid;
-    place-items: center;
-    color: #81b64c;
-  }
-
-  .mobile-lichess-rating-card[data-perf='blitz'] .mobile-lichess-rating-icon {
-    color: #f0b429;
-  }
-
-  .mobile-lichess-rating-card[data-perf='classical']
-    .mobile-lichess-rating-icon {
-    color: #e8912a;
-  }
-
-  .mobile-lichess-rating-card[data-perf='puzzle'] .mobile-lichess-rating-icon {
-    color: #d88a3b;
-  }
-
-  .mobile-lichess-rating-num {
-    display: inline-flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 3px;
-    font-variant-numeric: tabular-nums;
-    max-width: 100%;
-  }
-
-  .mobile-lichess-rating-num strong {
-    font-size: 15px;
-    font-weight: 900;
-    letter-spacing: -0.02em;
-  }
-
-  .mobile-lichess-rating-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--ink-muted);
-  }
-
-  :root[data-theme='dark'] .library:has(.mobile-lichess-home-wrap) .game-line {
-    background: #302e2b;
-    min-height: 54px;
-  }
-
-  :root[data-theme='dark']
-    .library:has(.mobile-lichess-home-wrap)
-    .game-line
-    button:first-child {
-    min-height: 52px;
-  }
-
-  :root[data-theme='dark']
-    .library:has(.mobile-lichess-home-wrap)
-    .recent-rows {
-    background: #302e2b;
-    border-color: rgba(255, 255, 255, 0.06);
-    border-radius: 10px;
-  }
-
-  :root[data-theme='dark']
-    .library:has(.mobile-lichess-home-wrap)
-    .recent-rows
-    button
-    + button {
-    border-top-color: rgba(255, 255, 255, 0.06);
   }
 
   .mobile-settings-recent-wrap {
@@ -1731,10 +1582,6 @@
     padding-block: 8px;
   }
 
-  .mobile-online-seek {
-    gap: 8px;
-  }
-
   .library .mobile-online-cta {
     margin-bottom: 3px;
     gap: 8px;
@@ -1746,104 +1593,6 @@
       0 3px #4b782e;
     font-size: 18px;
     font-weight: 850;
-  }
-
-  .library .mobile-online-tc-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 56px;
-    padding: 0 14px;
-    border-radius: 10px;
-    background: var(--surface);
-    border: 0;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  }
-
-  :root[data-theme='dark'] .library .mobile-online-tc-btn {
-    background: #363533;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 2px rgba(0, 0, 0, 0.25);
-  }
-
-  .library .mobile-online-tc-btn .play-online-tc-trigger-left {
-    flex: 1;
-    justify-content: center;
-    gap: 10px;
-    padding-left: 22px;
-  }
-
-  .mobile-online-tc-copy {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .mobile-online-tc-copy strong {
-    font-size: 16px;
-    font-weight: 850;
-  }
-
-  .mobile-online-tc-copy small {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink-muted);
-  }
-
-  .mobile-online-seek .play-online-quick-row .play-pill {
-    min-height: 44px;
-    border-radius: 8px;
-    background: var(--surface);
-    font-size: 14px;
-    font-weight: 750;
-  }
-
-  :root[data-theme='dark']
-    .mobile-online-seek
-    .play-online-quick-row
-    .play-pill {
-    background: #353432;
-  }
-
-  .mobile-online-seek .play-online-quick-row .play-pill.selected {
-    outline: 2px solid #81b64c;
-    outline-offset: -2px;
-  }
-
-  .library .mobile-online-friend-btn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 55px;
-    padding: 10px 14px;
-    border-radius: 10px;
-    background: var(--surface);
-    border: 0;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  }
-
-  :root[data-theme='dark'] .library .mobile-online-friend-btn {
-    background: #3a3937;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 2px rgba(0, 0, 0, 0.22);
-  }
-
-  .mobile-online-friend-btn .mobile-mode-copy {
-    text-align: left;
-  }
-
-  .mobile-online-friend-btn .mobile-mode-copy strong {
-    font-size: 15px;
-    font-weight: 800;
-  }
-
-  .mobile-online-friend-btn .mobile-mode-copy small {
-    font-size: 12px;
   }
 
   .mobile-sheet.mobile-online-time-sheet {

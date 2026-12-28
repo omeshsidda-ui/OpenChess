@@ -486,6 +486,42 @@ module.exports = async function connectedHome(browser, base, mobile) {
         .click();
       await page.getByRole('img', { name: 'Blitz rating history' }).waitFor();
       assert.equal(await button('Blitz').getAttribute('aria-pressed'), 'true');
+      if (mobile) {
+        await page.goBack();
+        await settleMobile();
+        await page
+          .locator('[data-perf="bullet"]')
+          .filter({ visible: true })
+          .first()
+          .click();
+        await page
+          .getByRole('img', { name: 'Bullet rating history' })
+          .waitFor();
+        assert.equal(
+          await button('Bullet').getAttribute('aria-pressed'),
+          'true',
+        );
+        await page.goBack();
+        await settleMobile();
+        await button('Friends').click();
+        const friendsDialog = page.getByRole('dialog', {
+          name: 'Manage friends',
+        });
+        await friendsDialog.waitFor();
+        await friendsDialog.getByText('@santhoshchinni').waitFor();
+        await button('Close friends').click();
+        await friendsDialog.waitFor({ state: 'detached' });
+        await button('Challenge santhoshchinni').click();
+        await heading('Play a Friend').waitFor();
+        await settleMobile();
+        assert.equal(
+          await page.getByLabel('Lichess username').inputValue(),
+          'santhoshchinni',
+          'Challenge friend pre-fills username in Play a Friend',
+        );
+        await page.goBack();
+        await settleMobile();
+      }
       assert.deepEqual(
         errors,
         [],

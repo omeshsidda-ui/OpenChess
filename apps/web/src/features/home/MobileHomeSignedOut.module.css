@@ -45,12 +45,6 @@
     margin-bottom: 7px;
   }
 
-  .botPortrait {
-    width: 66px;
-    height: 72px;
-    object-fit: contain;
-  }
-
   .coachPortrait {
     width: 62px;
     height: 62px;

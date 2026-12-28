@@ -1,37 +1,12 @@
 import { useId } from 'react';
 import {
-  BotMonitorIcon,
   ChallengeHandPawnIcon,
-  DailyPuzzleCalendarIcon,
   FindFriendsIcon,
-  FriendsDuoIcon,
   NeutralPawnAvatar,
-  OpeningsBoardIcon,
-  PassAndPlayPhoneIcon,
-  PlayBotsCharacterIcon,
-  Puzzles3DIcon,
-  RatingCategoryIcon,
   ShareQrIcon,
-  StreakFlameIcon,
-  WoodTierPuzzleBadge,
-  type RatingIconKind,
 } from '@/shared/icons';
 
-export {
-  ChallengeHandPawnIcon,
-  DailyPuzzleCalendarIcon,
-  FindFriendsIcon,
-  FriendsDuoIcon,
-  NeutralPawnAvatar,
-  OpeningsBoardIcon,
-  PlayBotsCharacterIcon,
-  Puzzles3DIcon,
-  RatingCategoryIcon,
-  ShareQrIcon,
-  StreakFlameIcon,
-  WoodTierPuzzleBadge,
-  type RatingIconKind,
-};
+export { NeutralPawnAvatar };
 
 /**
  * Rich isometric woodland diorama for the Signed-In Puzzles Hero card.
@@ -279,17 +254,4 @@ export function FriendActionIcon({
   if (kind === 'add') return <FindFriendsIcon size={size} />;
   if (kind === 'challenge') return <ChallengeHandPawnIcon size={size} />;
   return <ShareQrIcon size={size} />;
-}
-
-/** Adapter for Play page centered-row icons (backed by shared 3D icon pack). */
-export function PlayModeRowIcon({
-  kind,
-  size = 28,
-}: {
-  kind: 'friend' | 'bots' | 'person';
-  size?: number;
-}) {
-  if (kind === 'friend') return <FriendsDuoIcon size={size} />;
-  if (kind === 'bots') return <BotMonitorIcon size={size} />;
-  return <PassAndPlayPhoneIcon size={size} />;
 }

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { IconProps } from './timeControlIcons';
+import type { IconProps } from './types';
 
 /** Crisp neutral chess-pawn avatar tile (Chess.com default player avatar). */
 export function NeutralPawnAvatar({
@@ -32,10 +32,14 @@ export function NeutralPawnAvatar({
         </linearGradient>
       </defs>
       <rect
-        width="64"
-        height="64"
+        x="0.75"
+        y="0.75"
+        width="62.5"
+        height="62.5"
         rx={Math.round((radius / size) * 64)}
         fill={`url(#${uid}-bg)`}
+        stroke="rgba(41, 40, 37, 0.14)"
+        strokeWidth="1.5"
       />
       {/* Soft pawn shadow */}
       <ellipse
@@ -244,8 +248,8 @@ export function ChallengeHandPawnIcon({ size = 72, className }: IconProps) {
       <path
         d="M 34.5 64 H 49.5 C 51.5 70.5 55.5 74 60.5 77.5 C 63.8 79.8 65.5 83 65.5 86.2 Q 65.5 89 62 89 H 22 Q 18.5 89 18.5 86.2 C 18.5 83 20.2 79.8 23.5 77.5 C 28.5 74 32.5 70.5 34.5 64 Z"
         fill="none"
-        stroke="rgba(55, 52, 45, 0.16)"
-        strokeWidth="1"
+        stroke="rgba(55, 52, 45, 0.28)"
+        strokeWidth="1.2"
       />
 
       {/* Pawn collar lip */}
@@ -257,8 +261,8 @@ export function ChallengeHandPawnIcon({ size = 72, className }: IconProps) {
       <path
         d="M 32.5 56 H 51.5 L 56.5 60 Q 57.2 61 56.8 62.5 L 55.5 64.5 H 28.5 L 27.2 62.5 Q 26.8 61 27.5 60 Z"
         fill="none"
-        stroke="rgba(55, 52, 45, 0.16)"
-        strokeWidth="1"
+        stroke="rgba(55, 52, 45, 0.28)"
+        strokeWidth="1.2"
       />
 
       {/* Pawn spherical head */}
@@ -281,8 +285,8 @@ export function ChallengeHandPawnIcon({ size = 72, className }: IconProps) {
         cy="45.5"
         r="14.2"
         fill="none"
-        stroke="rgba(55, 52, 45, 0.16)"
-        strokeWidth="1"
+        stroke="rgba(55, 52, 45, 0.28)"
+        strokeWidth="1.2"
       />
 
       {/* === HAND ARCHING OVER PAWN === */}

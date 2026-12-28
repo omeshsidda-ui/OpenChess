@@ -7,6 +7,14 @@ import {
 import { playerColor, type RecentGames } from './useRecentGames';
 
 export type UnifiedOutcomeTone = 'win' | 'loss' | 'draw' | 'neutral';
+export type SpeedIconBucket =
+  | 'bot'
+  | 'pass-and-play'
+  | 'bullet'
+  | 'blitz'
+  | 'rapid'
+  | 'classical'
+  | 'daily';
 
 export type UnifiedGameItem = {
   key: string;
@@ -26,6 +34,7 @@ export type UnifiedGameItem = {
   timeControlLabel: string;
   compactTimeControl: string;
   isFast: boolean;
+  speedBucket: SpeedIconBucket;
   dateLabel: string;
   shortDateLabel: string;
   sortTimestamp: number;
@@ -67,6 +76,28 @@ export function formatShortTimeControl(raw?: string): string {
 export function isFastControl(raw?: string): boolean {
   const match = raw ? /^(\d+)/.exec(raw.trim()) : null;
   return match ? Number(match[1]) < 600 : false;
+}
+
+export function classifySpeedBucket(
+  source: GameSource,
+  rawTimeControl?: string,
+): SpeedIconBucket {
+  if (source === 'bot') return 'bot';
+  if (source === 'pass-and-play') return 'pass-and-play';
+  const trimmed = rawTimeControl?.trim() ?? '';
+  if (!trimmed) return 'rapid';
+  if (trimmed.includes('/') || /day|correspondence|daily/i.test(trimmed)) {
+    return 'daily';
+  }
+  const match = /^(\d+)(?:\+(\d+))?$/.exec(trimmed);
+  if (!match) return 'rapid';
+  const baseSeconds = Number(match[1]);
+  const incSeconds = Number(match[2] || 0);
+  const estimated = baseSeconds + incSeconds * 40;
+  if (estimated < 180) return 'bullet';
+  if (estimated < 480) return 'blitz';
+  if (estimated >= 1500) return 'classical';
+  return 'rapid';
 }
 
 function parsePlayedTimestamp(game: ImportedGame): number {
@@ -261,6 +292,7 @@ function buildItem(
     timeControlLabel,
     compactTimeControl,
     isFast: isFastControl(rawTc),
+    speedBucket: classifySpeedBucket(game.source, rawTc),
     dateLabel,
     shortDateLabel,
     sortTimestamp,

@@ -18,7 +18,11 @@ import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import {
   BlitzBoltIcon,
   BotMonitorIcon,
+  BulletIcon,
+  ClassicalCrownIcon,
+  DailySunIcon,
   NeutralPawnAvatar,
+  PassAndPlayPhoneIcon,
   RapidStopwatchIcon,
 } from '@/shared/icons';
 import type { RecentGames } from './useRecentGames';
@@ -146,11 +150,20 @@ export function UnifiedGameList({
             isBot && item.opponent
               ? BOT_ID_BY_NAME.get(item.opponent.toLowerCase())
               : undefined;
-          const SpeedIcon = isBot
-            ? BotMonitorIcon
-            : item.isFast
-              ? BlitzBoltIcon
-              : RapidStopwatchIcon;
+          const SpeedIcon =
+            item.speedBucket === 'bot'
+              ? BotMonitorIcon
+              : item.speedBucket === 'pass-and-play'
+                ? PassAndPlayPhoneIcon
+                : item.speedBucket === 'bullet'
+                  ? BulletIcon
+                  : item.speedBucket === 'blitz'
+                    ? BlitzBoltIcon
+                    : item.speedBucket === 'classical'
+                      ? ClassicalCrownIcon
+                      : item.speedBucket === 'daily'
+                        ? DailySunIcon
+                        : RapidStopwatchIcon;
           const speedClass = isBot
             ? homeHistoryStyles.speedBot
             : item.isFast

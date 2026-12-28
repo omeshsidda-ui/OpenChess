@@ -347,6 +347,7 @@ export function MobileGames(p: Props) {
   const [homeFeedFilter, setHomeFeedFilter] = useState('all');
   const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
   const [openingsSettingsOpen, setOpeningsSettingsOpen] = useState(false);
+  const [friendsSheetOpen, setFriendsSheetOpen] = useState(false);
 
   const home = page === 'games';
   const history = page === 'history';
@@ -525,7 +526,7 @@ export function MobileGames(p: Props) {
           onStats={() => p.onStats()}
           onSignIn={() => onPage('play-online')}
           onPuzzles={() => onPage('puzzles')}
-          onAccounts={() => onPage('accounts')}
+          onFriends={() => setFriendsSheetOpen(true)}
         />
       ) : (
         <TopHeader
@@ -585,6 +586,8 @@ export function MobileGames(p: Props) {
                     account={p.lichessAccount}
                     recentGames={unifiedGames}
                     onChallengeFriend={openFriendChallenge}
+                    sheetOpen={friendsSheetOpen}
+                    onSheetOpenChange={setFriendsSheetOpen}
                   />
                 </>
               ) : (

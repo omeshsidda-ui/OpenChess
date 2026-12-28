@@ -1,18 +1,5 @@
 import { useId } from 'react';
-
-export interface IconProps {
-  size?: number;
-  className?: string;
-}
-
-export type RatingIconKind =
-  | 'rapid'
-  | 'bullet'
-  | 'blitz'
-  | 'correspondence'
-  | 'classical'
-  | 'puzzle'
-  | 'stats';
+import type { IconProps } from './types';
 
 /** Crisp flat-cel-shaded green stopwatch with green crown & teardrop needle (Rapid). */
 export function RapidStopwatchIcon({ size = 28, className }: IconProps) {
@@ -309,8 +296,8 @@ export function BotMonitorIcon({ size = 28, className }: IconProps) {
         height="36"
         rx="10"
         fill={`url(#${uid}-shell)`}
-        stroke="#ffffff"
-        strokeWidth="1"
+        stroke="#8fa6bf"
+        strokeWidth="1.2"
       />
       {/* Recessed screen */}
       <rect
@@ -400,71 +387,6 @@ export function StatsBarsIcon({ size = 28, className }: IconProps) {
         rx="1.4"
         fill="#7ac5ff"
         opacity="0.65"
-      />
-    </svg>
-  );
-}
-
-/** Unified dispatcher for Rating / Time-Control icons. */
-export function RatingCategoryIcon({
-  kind,
-  size = 28,
-  className,
-}: {
-  kind: RatingIconKind;
-  size?: number;
-  className?: string;
-}) {
-  if (kind === 'rapid')
-    return <RapidStopwatchIcon size={size} className={className} />;
-  if (kind === 'bullet')
-    return <BulletIcon size={size} className={className} />;
-  if (kind === 'blitz')
-    return <BlitzBoltIcon size={size} className={className} />;
-  if (kind === 'correspondence')
-    return <DailySunIcon size={size} className={className} />;
-  if (kind === 'classical')
-    return <ClassicalCrownIcon size={size} className={className} />;
-  if (kind === 'stats')
-    return <StatsBarsIcon size={size} className={className} />;
-  return <PuzzlePieceIconInline size={size} className={className} />;
-}
-
-/** Compact inline 3D orange puzzle piece for Rating tile (avoids circular import). */
-function PuzzlePieceIconInline({ size = 28, className }: IconProps) {
-  const uid = useId().replace(/:/g, '');
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      className={className}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={`${uid}-top`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ffb766" />
-          <stop offset="52%" stopColor="#ee7a28" />
-          <stop offset="100%" stopColor="#cf5714" />
-        </linearGradient>
-        <linearGradient id={`${uid}-side`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#a8410c" />
-          <stop offset="100%" stopColor="#772c06" />
-        </linearGradient>
-      </defs>
-      <g transform="translate(0, 5.5)">
-        <path
-          d="M 18 14 L 30 14 C 30 7.5 38 7.5 38 14 L 50 14 Q 54 14 54 18 L 54 30 C 47.5 30 47.5 38 54 38 L 54 50 Q 54 54 50 54 L 38 54 C 38 47.5 30 47.5 30 54 L 18 54 Q 14 54 14 50 L 14 38 C 7.5 38 7.5 30 14 30 L 14 18 Q 14 14 18 14 Z"
-          transform="rotate(-45 32 32) scale(0.84) translate(6, 6)"
-          fill={`url(#${uid}-side)`}
-        />
-      </g>
-      <path
-        d="M 18 14 L 30 14 C 30 7.5 38 7.5 38 14 L 50 14 Q 54 14 54 18 L 54 30 C 47.5 30 47.5 38 54 38 L 54 50 Q 54 54 50 54 L 38 54 C 38 47.5 30 47.5 30 54 L 18 54 Q 14 54 14 50 L 14 38 C 7.5 38 7.5 30 14 30 L 14 18 Q 14 14 18 14 Z"
-        transform="rotate(-45 32 32) scale(0.84) translate(6, 6)"
-        fill={`url(#${uid}-top)`}
-        stroke="#ffd199"
-        strokeWidth="1.2"
       />
     </svg>
   );

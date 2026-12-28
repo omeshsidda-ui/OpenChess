@@ -13,7 +13,7 @@ export function MobileHomeHeader({
   onStats,
   onSignIn,
   onPuzzles,
-  onAccounts,
+  onFriends,
 }: {
   signedIn: boolean;
   username?: string;
@@ -21,7 +21,7 @@ export function MobileHomeHeader({
   onStats: () => void;
   onSignIn: () => void;
   onPuzzles: () => void;
-  onAccounts: () => void;
+  onFriends: () => void;
 }) {
   return (
     <header className={`library-header ${styles.header}`}>
@@ -67,8 +67,8 @@ export function MobileHomeHeader({
           <button
             type="button"
             className={styles.iconBtn}
-            aria-label="Accounts"
-            onClick={onAccounts}
+            aria-label="Friends"
+            onClick={onFriends}
           >
             <FriendsDuoIcon size={26} />
           </button>

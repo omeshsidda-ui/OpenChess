@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { IconProps } from './timeControlIcons';
+import type { IconProps } from './types';
 
 /** Isometric 3D extruded tangerine puzzle piece (Chess.com Signed-Out Puzzles tile). */
 export function Puzzles3DIcon({ size = 68, className }: IconProps) {

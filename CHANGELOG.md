@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **Single-Owner Mobile `Play` Flow & Back-Stack Hardening:** Retired the duplicate legacy signed-in `Play Online` seek screen (`MobilePlayOnlineSetup` `subView: 'seek'`), routed mobile Lichess OAuth callbacks and active-game fallbacks directly to `MobilePlayHub` (`Play`), enabled the Lichess event stream and incoming challenge / resume banners on `Play`, fixed `Online Game Over → View in Games → < Back` so it never returns to an idle `"Preparing match…"` screen, wired the `Daily Puzzle` Home card straight to the Daily Puzzle solver, and popped cleanly from `Coming Soon → Game Review`.
+- **iOS Touch/Scroll, Tap Targets & Safe-Area Polish:** Updated `usePreventTopPull` to ignore nested `<dialog>` sheets and axis-lock horizontal carousel swipes, applied `.is-fixed-pane` (`overflow: hidden`) to the Mobile Home root tab pane, raised all Signed-In Home controls (`@username`, friend `Challenge`, `View All Games`) to `>= 44×44px`, restored `12px` horizontal header padding, and added notched landscape safe-area & short-landscape (`max-height: 450px`) adjustments.
+- **Lichess Friends, Ratings & History Parity:** Streamed `GET /api/rel/following` with early cancel and `403` scope detection, added debounced/TTL-cached `/api/users/status` presence for both followed and saved friends, listed all friends with 1-tap `Challenge` inside `Friends → View All` (and opened it from the header `Friends` icon), pre-filled friend usernames into `Play a Friend`, extended `Profile & Stats` with `Bullet` and `Daily` (`correspondence`) tabs + consistent `—` display for unplayed (`games === 0`) pools, and merged per-side game accuracy safely across saved and synced feeds.
+- **Icons, Light-Mode Contrast & Cleanup:** Eliminated the duplicated puzzle-piece SVG via `shared/icons/types.ts`, improved Light Mode edge contrast on `NeutralPawnAvatar`, `ChallengeHandPawnIcon`, and `BotMonitorIcon`, mapped all 7 compact Home speed icons (`Bullet`, `Blitz`, `Rapid`, `Classical`, `Daily`, `Bot`, `Pass & Play`), and removed dead `MobileLichessHomeHeader` and legacy seek CSS.
+
 ## [1.5.0] - 2026-12-28
 
 ### Added
