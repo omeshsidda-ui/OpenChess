@@ -459,7 +459,11 @@ describe('lichessAuth', () => {
       { id: 'cara', username: 'Cara', title: 'FM', seenAt: 1700000000000 },
     ]);
 
+    let forbiddenCalled = false;
     const denied = await fetchLichessFollowing('lip_legacy', {
+      onForbidden: () => {
+        forbiddenCalled = true;
+      },
       fetchFn: vi
         .fn()
         .mockResolvedValue(
@@ -467,5 +471,6 @@ describe('lichessAuth', () => {
         ) as unknown as typeof fetch,
     });
     expect(denied).toEqual([]);
+    expect(forbiddenCalled).toBe(true);
   });
 });

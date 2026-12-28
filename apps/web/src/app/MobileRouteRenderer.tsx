@@ -145,7 +145,7 @@ export function createMobileRouteRenderer(deps: MobileRouteRendererDeps) {
           boardSounds={sounds}
           theme={theme}
           onThemeChange={onThemeChange}
-          onBack={() => flow.back('play-online')}
+          onBack={() => flow.back('play')}
           onFinishedHistory={lifecycle.openFinishedHistory}
         />
       ) : activeRoute.screen === 'puzzles' &&
@@ -228,6 +228,15 @@ export function createMobileRouteRenderer(deps: MobileRouteRendererDeps) {
             flow.back('history');
           }}
           onPage={(screen) => flow.visit({ screen })}
+          onDailyPuzzle={() =>
+            flow.visit({
+              screen: 'puzzles',
+              puzzle: { view: 'solve', mode: 'daily' },
+            })
+          }
+          onPopToReview={() =>
+            flow.visit({ screen: 'review' }, { transition: 'pop' })
+          }
           onComingSoon={(comingSoon) =>
             flow.visit({ screen: 'coming-soon', comingSoon })
           }

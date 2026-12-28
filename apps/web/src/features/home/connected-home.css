@@ -188,7 +188,7 @@
 
   .profile-perf-switcher {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 4px;
     margin: 10px 0;
   }
@@ -309,6 +309,11 @@
 
     .profile-stats-grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-perf-switcher {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
     }
 
     .profile-chart-heading select,

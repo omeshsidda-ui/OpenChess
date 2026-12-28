@@ -5,11 +5,9 @@ export {
   ClassicalCrownIcon,
   DailySunIcon,
   RapidStopwatchIcon,
-  RatingCategoryIcon,
   StatsBarsIcon,
-  type IconProps,
-  type RatingIconKind,
 } from './timeControlIcons';
+export { RatingCategoryIcon } from './RatingCategoryIcon';
 export {
   DailyPuzzleCalendarIcon,
   FriendsDuoIcon,
@@ -26,3 +24,4 @@ export {
   StreakFlameIcon,
   WoodTierPuzzleBadge,
 } from './socialIcons';
+export type { IconProps, RatingIconKind } from './types';

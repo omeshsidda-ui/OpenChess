@@ -5,6 +5,7 @@ import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
 import {
   CLASSICAL_POOLS,
+  OnlineIncomingBanners,
   RAPID_POOLS,
 } from '@/features/play-online/playOnlineShared';
 import { Piece } from '@/shared/board/Piece';
@@ -75,6 +76,20 @@ export function MobilePlayHub({
       <div className={styles.heroStage} aria-hidden="true">
         <ChallengeHandPawnIcon size={82} />
       </div>
+
+      {signedIn && game.error && (
+        <p className="lichess-inline-error" role="alert">
+          {game.error}
+        </p>
+      )}
+
+      {signedIn && (
+        <OnlineIncomingBanners
+          account={account}
+          game={game}
+          onEnterLive={onEnterOnlineLive}
+        />
+      )}
 
       <div className={styles.controls}>
         <button

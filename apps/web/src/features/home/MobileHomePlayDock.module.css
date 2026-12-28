@@ -4,7 +4,8 @@
     flex: none;
     z-index: 3;
     margin: 0;
-    padding: 8px 11px 8px;
+    padding: 8px max(11px, env(safe-area-inset-right)) 8px
+      max(11px, env(safe-area-inset-left));
     background: color-mix(in srgb, var(--canvas) 98%, var(--surface));
     touch-action: none;
   }
@@ -34,5 +35,16 @@
   .playBtn:active {
     transform: translateY(2px);
     box-shadow: 0 1px 0 var(--action-edge);
+  }
+
+  @media (max-height: 450px) and (orientation: landscape) {
+    .dock {
+      padding-block: 4px;
+    }
+
+    .playBtn {
+      height: 44px;
+      font-size: 16px;
+    }
   }
 }

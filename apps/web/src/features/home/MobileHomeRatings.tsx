@@ -13,9 +13,14 @@ type RatingTileDef = {
 
 const RATING_TILES: readonly RatingTileDef[] = [
   { key: 'rapid', label: 'Rapid', statsPerf: 'rapid', icon: 'rapid' },
-  { key: 'bullet', label: 'Bullet', icon: 'bullet' },
+  { key: 'bullet', label: 'Bullet', statsPerf: 'bullet', icon: 'bullet' },
   { key: 'blitz', label: 'Blitz', statsPerf: 'blitz', icon: 'blitz' },
-  { key: 'correspondence', label: 'Daily', icon: 'correspondence' },
+  {
+    key: 'correspondence',
+    label: 'Daily',
+    statsPerf: 'correspondence',
+    icon: 'correspondence',
+  },
   {
     key: 'classical',
     label: 'Classical',

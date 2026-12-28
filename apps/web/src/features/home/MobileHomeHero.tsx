@@ -15,6 +15,7 @@ export function MobileHomeHero({
   resume,
   resumeGame,
   onPuzzles,
+  onDailyPuzzle,
   onPlayBots,
   onReview,
   onOpenings,
@@ -23,6 +24,7 @@ export function MobileHomeHero({
   resume: { id: string; ply: number } | null;
   resumeGame?: ImportedGame;
   onPuzzles: () => void;
+  onDailyPuzzle: () => void;
   onPlayBots: () => void;
   onReview: () => void;
   onOpenings: () => void;
@@ -63,7 +65,7 @@ export function MobileHomeHero({
         </span>
       </button>
 
-      <button type="button" className={styles.card} onClick={onPuzzles}>
+      <button type="button" className={styles.card} onClick={onDailyPuzzle}>
         <span className={styles.cardArt}>
           <DailyPuzzleCalendarIcon size={60} />
         </span>

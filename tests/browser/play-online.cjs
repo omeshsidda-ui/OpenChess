@@ -1002,7 +1002,28 @@ async function playOnlineMobile(browser, base) {
         });
       }
       await button('Cancel Challenge').tap();
-      await button('Public Seeks').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
+      await page
+        .getByRole('heading', { name: 'Play a Friend', level: 1, exact: true })
+        .waitFor();
+      assert.equal(
+        await page.getByRole('button', { name: 'Public Seeks' }).count(),
+        0,
+        'mobile Play a Friend omits duplicate Public Seeks back link',
+      );
+      await button('Go back').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
 
       // 4. Start Game -> Searching overlay -> Live Game -> Fixed Board Contract
       await button('Start Game').tap();
@@ -1206,17 +1227,7 @@ async function playOnlineMobile(browser, base) {
         .waitFor();
       await page.locator('.ms-players').getByText('Bob').waitFor();
 
-      // Back from Review -> lands cleanly on Play Online / Play without re-entering finished live game
-      await button('Go back').tap();
-      await page.waitForFunction(
-        () =>
-          !document.querySelector(
-            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
-          ),
-      );
-      await page
-        .getByRole('heading', { name: 'Play Online', exact: true })
-        .waitFor();
+      // Back from Review -> lands cleanly on Play without re-entering finished live game or legacy Play Online
       await button('Go back').tap();
       await page.waitForFunction(
         () =>
@@ -1289,16 +1300,23 @@ async function playOnlineMobile(browser, base) {
         await page.screenshot({
           path: `${out}/mobile-play-online-gameover-light.png`,
         });
+        // Verify View in Games -> Go back returns cleanly to Play (never idle "Preparing match…")
+        state.gameStarted = false;
+        await button('View in Games').tap();
+        await page.waitForFunction(
+          () =>
+            document.querySelector('.oc-nav-pane[data-active="true"] h1')
+              ?.textContent === 'Games',
+        );
+        await page.waitForFunction(
+          () =>
+            !document.querySelector(
+              '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push',
+            ),
+        );
         await page
-          .getByRole('button', { name: 'Close game result', exact: true })
-          .tap();
-        await page.locator('.mobile-online-modal').waitFor({ state: 'hidden' });
-        await page.screenshot({
-          path: `${out}/mobile-play-online-gameover-bar-light.png`,
-        });
-        await button('Options').tap();
-        await page
-          .getByRole('menuitem', { name: 'New Game', exact: true })
+          .locator('.oc-nav-pane[data-active="true"]')
+          .getByRole('button', { name: 'Go back', exact: true })
           .tap();
         await page.waitForFunction(
           () =>
@@ -1306,6 +1324,9 @@ async function playOnlineMobile(browser, base) {
               '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
             ),
         );
+        await page
+          .getByRole('heading', { name: 'Play', exact: true })
+          .waitFor();
         await button('Go back').tap();
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();

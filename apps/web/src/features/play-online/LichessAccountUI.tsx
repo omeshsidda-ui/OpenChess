@@ -113,7 +113,7 @@ function formatProg(
 }
 
 function formatRating(perf: LichessPerf | undefined): string {
-  if (!perf || typeof perf.rating !== 'number') return '—';
+  if (!perf || typeof perf.rating !== 'number' || perf.games <= 0) return '—';
   return `${perf.rating}${perf.prov ? '?' : ''}`;
 }
 
@@ -348,90 +348,6 @@ export function LichessHomeHeader({
         </div>
       </section>
     </>
-  );
-}
-
-export function MobileLichessHomeHeader({
-  account,
-  onResumeGame,
-  onStats,
-}: {
-  account: LichessAccountControl;
-  onStats: (perf?: StatsPerf) => void;
-  onResumeGame: (game: LichessNowPlayingGame | null) => void;
-}) {
-  if (account.status !== 'signed_in' || !account.profile) return null;
-
-  const { profile, ratings, stats, activeGame } = account;
-
-  return (
-    <div className="mobile-lichess-home-wrap">
-      <LichessResumeBanner
-        stats={stats}
-        activeGame={activeGame}
-        variant="mobile"
-        onResumeGame={onResumeGame}
-      />
-
-      <section
-        className="mobile-lichess-home"
-        aria-label="Lichess player stats"
-      >
-        <div className="lichess-home-strip-top">
-          <div className="lichess-user-identity">
-            <span className="lichess-home-avatar" aria-hidden="true">
-              <Piece color="w" type="p" />
-            </span>
-            <div className="mobile-lichess-identity-copy">
-              <div className="mobile-lichess-name-line">
-                {profile.title && (
-                  <span className="lichess-title-tag">{profile.title}</span>
-                )}
-                <button
-                  type="button"
-                  className="lichess-username lichess-profile-link"
-                  onClick={() => onStats()}
-                >
-                  @{profile.username}
-                </button>
-              </div>
-              {stats && <LichessWdlRecord stats={stats} />}
-            </div>
-          </div>
-        </div>
-
-        <div className="mobile-lichess-ratings-head">
-          <span>Ratings</span>
-        </div>
-
-        <div className="mobile-lichess-ratings" aria-label="Ratings">
-          {HOME_RATING_CATEGORIES.map(({ key, label, Icon }) => {
-            const perf = ratings?.[key];
-            const prog = formatProg(perf?.prog);
-            return (
-              <button
-                type="button"
-                onClick={() => onStats(key)}
-                className="mobile-lichess-rating-card"
-                data-perf={key}
-                key={key}
-              >
-                <span className="mobile-lichess-rating-icon" aria-hidden="true">
-                  <Icon size={18} />
-                </span>
-                <span className="mobile-lichess-rating-num">
-                  <strong>{formatRating(perf)}</strong>
-                  {prog && (
-                    <em className={`lichess-prog ${prog.tone}`}>{prog.text}</em>
-                  )}
-                </span>
-                <span className="mobile-lichess-rating-label">{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-    </div>
   );
 }
 

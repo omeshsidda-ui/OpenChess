@@ -46,22 +46,31 @@ describe('useLocalFriends helpers', () => {
     expect(readStoredLocalFriends()).toEqual(['Alice', 'bob']);
   });
 
-  it('merges Lichess following with local friends and sorts playing/online first', () => {
+  it('merges Lichess following with local friends, overlays live presence, and sorts playing/online first', () => {
     const merged = mergeHomeFriends(
       [
-        { id: 'carlos', username: 'Carlos', online: false, seenAt: 1000 },
-        { id: 'dana', username: 'Dana', online: true, playing: true },
+        { id: 'carlos', username: 'Carlos', seenAt: 1000 },
+        { id: 'dana', username: 'Dana', seenAt: 2000 },
       ],
       ['carlos', 'erin'],
-      new Map([['erin', { id: 'erin', username: 'Erin', online: true }]]),
+      new Map([
+        ['dana', { id: 'dana', username: 'Dana', online: true, playing: true }],
+        ['erin', { id: 'erin', username: 'Erin', online: true }],
+      ]),
     );
 
     expect(
-      merged.map((f) => [f.username, f.source, Boolean(f.online)]),
+      merged.map((f) => [
+        f.username,
+        f.source,
+        Boolean(f.online),
+        Boolean(f.playing),
+        f.seenAt,
+      ]),
     ).toEqual([
-      ['Dana', 'lichess', true],
-      ['Erin', 'local', true],
-      ['Carlos', 'lichess', false],
+      ['Dana', 'lichess', true, true, 2000],
+      ['Erin', 'local', true, false, undefined],
+      ['Carlos', 'lichess', false, false, 1000],
     ]);
   });
 

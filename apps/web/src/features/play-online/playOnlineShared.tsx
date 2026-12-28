@@ -453,12 +453,14 @@ export function OnlineIncomingBanners({
 export function OnlineFriendSetup({
   variant,
   game,
+  initialUsername = '',
   onBackToSeek,
   onEnterLive,
 }: {
   variant: 'desktop' | 'mobile';
   game: LichessGameControl;
-  onBackToSeek: () => void;
+  initialUsername?: string;
+  onBackToSeek?: () => void;
   onEnterLive?: () => void;
 }) {
   const [friendPreset, setFriendPreset] = useState<FriendTimePreset>(
@@ -467,7 +469,7 @@ export function OnlineFriendSetup({
   const [friendRated, setFriendRated] = useState(false);
   const [friendColor, setFriendColor] =
     useState<LichessColorPreference>('random');
-  const [friendUsername, setFriendUsername] = useState('');
+  const [friendUsername, setFriendUsername] = useState(initialUsername);
 
   const isMobile = variant === 'mobile';
 
@@ -479,17 +481,19 @@ export function OnlineFriendSetup({
           : 'play-online-setup play-online-friend-setup'
       }
     >
-      <div className="play-online-subview-header">
-        <button
-          type="button"
-          className="play-online-subview-back"
-          onClick={onBackToSeek}
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-          <span>Public Seeks</span>
-        </button>
-        <h2>Play a Friend</h2>
-      </div>
+      {!isMobile && onBackToSeek && (
+        <div className="play-online-subview-header">
+          <button
+            type="button"
+            className="play-online-subview-back"
+            onClick={onBackToSeek}
+          >
+            <ArrowLeft size={18} aria-hidden="true" />
+            <span>Public Seeks</span>
+          </button>
+          <h2>Play a Friend</h2>
+        </div>
+      )}
 
       <div className="play-online-pool-group">
         <span className="play-online-pool-label">
