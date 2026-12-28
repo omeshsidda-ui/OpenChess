@@ -185,14 +185,39 @@
     -webkit-backface-visibility: hidden;
   }
 
-  .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-theme='dark'] {
-    background: #2a3a24;
+  .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-puzzle-view='path'][data-theme='dark'] {
+    background: #2b3626;
   }
 
-  .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-theme='dark']
+  .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-puzzle-view='path'][data-theme='light'] {
+    background: #e8f0e4;
+  }
+
+  .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-puzzle-view='path'][data-theme='dark']
+    nav
+    button[aria-current] {
+    color: #ffffff;
+  }
+
+  .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-puzzle-view='path'][data-theme='dark']
+    nav
+    button[aria-current]
+    svg {
+    fill: currentColor;
+  }
+
+  .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-puzzle-view='path'][data-theme='dark']
     nav
     button:not([aria-current]) {
-    color: rgba(242, 246, 238, 0.72);
+    color: rgba(230, 236, 228, 0.68);
+  }
+
+  .oc-mobile-tabbar.library-footer[data-active-tab='puzzles'][data-puzzle-view='path']
+    nav
+    button:not([aria-current])
+    .library-knight {
+    filter: grayscale(1) brightness(0.92);
+    opacity: 0.72;
   }
 
   /* Keep transitions purely transform-based for locked 120 Hz on iOS WebKit */

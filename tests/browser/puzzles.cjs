@@ -529,14 +529,62 @@ async function checkPuzzlesMobile(browser, base) {
     });
     await toggleMobileTheme(page, 'dark');
 
-    // Scroll up to next-tier cloud horizon -> verify ↓ button appears & capture dark/light
+    // Verify seamless woodland stage background (no grey overscroll void) and Wood Lv 2 XP badge
+    const pathVisualState = await page.evaluate(() => {
+      const stage = document.querySelector('.puzzle-path-stage');
+      const xpBadge = document.querySelector(
+        '.puzzle-xp-scrim .puzzle-tier-badge',
+      );
+      const tabbar = document.querySelector('.oc-mobile-tabbar');
+      return {
+        stageBg: stage ? getComputedStyle(stage).backgroundColor : null,
+        xpBadgeWood: xpBadge?.classList.contains('tier-wood') ?? false,
+        xpBadgeText: xpBadge?.textContent?.trim() ?? '',
+        tabPuzzleView: tabbar?.getAttribute('data-puzzle-view') ?? null,
+      };
+    });
+    assert.notEqual(
+      pathVisualState.stageBg,
+      'rgb(48, 47, 44)',
+      'Puzzle Path stage never falls back to flat dark grey surface',
+    );
+    assert.equal(
+      pathVisualState.xpBadgeWood,
+      true,
+      'XP bar right badge shows current Wood tier for level 1 -> 2',
+    );
+    assert.equal(
+      pathVisualState.xpBadgeText,
+      '2',
+      'XP bar right badge shows next level 2 at Wood level 1',
+    );
+    assert.equal(
+      pathVisualState.tabPuzzleView,
+      'path',
+      'Tab bar marks active puzzle subview as path',
+    );
+
+    // Scroll up to next-tier cloud horizon -> verify coach hides & ↓ button appears
     await page.locator('.puzzle-path-trail-scroll').evaluate((el) => {
       el.scrollTop = 180;
       el.dispatchEvent(new Event('scroll'));
     });
-    await page
-      .getByRole('button', { name: 'Scroll to current level', exact: true })
-      .waitFor();
+    const returnBtn = page.getByRole('button', {
+      name: 'Scroll to current level',
+      exact: true,
+    });
+    await returnBtn.waitFor();
+    assert.equal(
+      await returnBtn.getAttribute('data-direction'),
+      'down',
+      'Scrolled above active tile shows down return arrow',
+    );
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('.puzzle-path-mobile .puzzle-path-coach')
+          ?.getAttribute('aria-hidden') === 'true',
+    );
     await page.screenshot({
       path: `${out}/mobile-puzzle-path-clouds-dark-390x844.png`,
     });
@@ -546,13 +594,27 @@ async function checkPuzzlesMobile(browser, base) {
     });
     await toggleMobileTheme(page, 'dark');
 
-    // Tap ↓ quick-scroll button to return to active Knight tile
-    await page
-      .getByRole('button', { name: 'Scroll to current level', exact: true })
-      .tap();
-    await page
-      .getByRole('button', { name: 'Scroll to current level', exact: true })
-      .waitFor({ state: 'hidden' });
+    // Scroll down into bottom meadow apron -> verify ↑ return arrow & hidden coach
+    await page.locator('.puzzle-path-trail-scroll').evaluate((el) => {
+      el.scrollTop = el.scrollHeight - el.clientHeight;
+      el.dispatchEvent(new Event('scroll'));
+    });
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('.puzzle-scroll-return-btn')
+          ?.getAttribute('data-direction') === 'up',
+    );
+
+    // Tap quick-scroll button to return to active Knight tile & restore coach
+    await returnBtn.tap();
+    await returnBtn.waitFor({ state: 'hidden' });
+    await page.waitForFunction(
+      () =>
+        !document
+          .querySelector('.puzzle-path-mobile .puzzle-path-coach')
+          ?.hasAttribute('aria-hidden'),
+    );
 
     // Tap bottom-left Browse (≡) -> in-place Quick Mode Drawer (≡ morphs to ✕)
     await page.getByRole('button', { name: 'Browse', exact: true }).tap();
