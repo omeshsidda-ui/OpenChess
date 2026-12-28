@@ -59,6 +59,7 @@ export interface GroundPalette {
   dark: string;
   solidBottom: string;
   skyTop: string;
+  skyScrim: string;
   border: string;
   scrimTop: string;
   scrimBottom: string;
@@ -69,7 +70,8 @@ const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#3a5735',
     dark: '#324c2e',
     solidBottom: '#324c2e',
-    skyTop: '#d4e4ea',
+    skyTop: '#9cb0c3',
+    skyScrim: '#94aec4',
     border: '#233820',
     scrimTop: 'rgba(50, 76, 46, 0.88)',
     scrimBottom: '#2b3626',
@@ -78,7 +80,8 @@ const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#b4b5b0',
     dark: '#a2a19d',
     solidBottom: '#a2a19d',
-    skyTop: '#d7e3e8',
+    skyTop: '#9cb0c3',
+    skyScrim: '#94aec4',
     border: '#767874',
     scrimTop: 'rgba(42, 46, 48, 0.84)',
     scrimBottom: '#2b3033',
@@ -87,7 +90,8 @@ const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#7d4d2c',
     dark: '#6d4124',
     solidBottom: '#6d4124',
-    skyTop: '#d4e2e8',
+    skyTop: '#9cb0c3',
+    skyScrim: '#94aec4',
     border: '#502d16',
     scrimTop: 'rgba(42, 24, 14, 0.86)',
     scrimBottom: '#291a10',
@@ -96,7 +100,8 @@ const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#6c7986',
     dark: '#5e6b78',
     solidBottom: '#5e6b78',
-    skyTop: '#d8e6ee',
+    skyTop: '#9cb4c8',
+    skyScrim: '#94aec4',
     border: '#44505c',
     scrimTop: 'rgba(28, 34, 40, 0.86)',
     scrimBottom: '#21282e',
@@ -105,7 +110,8 @@ const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#246885',
     dark: '#1d5872',
     solidBottom: '#1d5872',
-    skyTop: '#d4edf5',
+    skyTop: '#8db9d2',
+    skyScrim: '#8ab4ce',
     border: '#123e52',
     scrimTop: 'rgba(14, 38, 50, 0.86)',
     scrimBottom: '#102836',
@@ -114,7 +120,8 @@ const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#4f3484',
     dark: '#422972',
     solidBottom: '#422972',
-    skyTop: '#dfdcf0',
+    skyTop: '#a6a4c8',
+    skyScrim: '#9fa2c4',
     border: '#2d1a52',
     scrimTop: 'rgba(24, 14, 44, 0.86)',
     scrimBottom: '#1c1232',
@@ -123,7 +130,8 @@ const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#85561c',
     dark: '#744915',
     solidBottom: '#744915',
-    skyTop: '#ece7da',
+    skyTop: '#b8b4a4',
+    skyScrim: '#a6b2bc',
     border: '#54330b',
     scrimTop: 'rgba(44, 28, 10, 0.86)',
     scrimBottom: '#2c1d0c',
@@ -132,7 +140,8 @@ const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#7d2439',
     dark: '#6b1c2f',
     solidBottom: '#6b1c2f',
-    skyTop: '#ebd9df',
+    skyTop: '#b4a2ae',
+    skyScrim: '#a4a4b4',
     border: '#4c1120',
     scrimTop: 'rgba(40, 12, 20, 0.86)',
     scrimBottom: '#2a0e16',
@@ -144,7 +153,8 @@ const TIER_GROUND_LIGHT: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#477a3f',
     dark: '#3e6e37',
     solidBottom: '#3e6e37',
-    skyTop: '#e7f3f7',
+    skyTop: '#b4d0e4',
+    skyScrim: '#82a9c6',
     border: '#2c5326',
     scrimTop: 'rgba(46, 84, 40, 0.78)',
     scrimBottom: 'rgba(34, 62, 30, 0.94)',
@@ -153,7 +163,8 @@ const TIER_GROUND_LIGHT: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#b9bbb6',
     dark: '#a8a9a4',
     solidBottom: '#a8a9a4',
-    skyTop: '#e6f1f5',
+    skyTop: '#b4d0e4',
+    skyScrim: '#aecce2',
     border: '#7d807b',
     scrimTop: 'rgba(54, 60, 64, 0.72)',
     scrimBottom: 'rgba(42, 48, 52, 0.9)',
@@ -162,7 +173,8 @@ const TIER_GROUND_LIGHT: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#925c36',
     dark: '#804e2b',
     solidBottom: '#804e2b',
-    skyTop: '#e6f1f5',
+    skyTop: '#b4d0e4',
+    skyScrim: '#aecce2',
     border: '#5f381d',
     scrimTop: 'rgba(48, 28, 16, 0.76)',
     scrimBottom: 'rgba(42, 24, 14, 0.9)',
@@ -171,7 +183,8 @@ const TIER_GROUND_LIGHT: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#7a8896',
     dark: '#6c7a88',
     solidBottom: '#6c7a88',
-    skyTop: '#e8f3f8',
+    skyTop: '#b6d2e6',
+    skyScrim: '#aecce2',
     border: '#4d5966',
     scrimTop: 'rgba(34, 42, 50, 0.74)',
     scrimBottom: 'rgba(28, 36, 44, 0.9)',
@@ -180,7 +193,8 @@ const TIER_GROUND_LIGHT: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#2f7b9b',
     dark: '#266c8a',
     solidBottom: '#266c8a',
-    skyTop: '#e4f5fa',
+    skyTop: '#a6d4ea',
+    skyScrim: '#a2cfe6',
     border: '#194f66',
     scrimTop: 'rgba(16, 44, 58, 0.76)',
     scrimBottom: 'rgba(12, 36, 48, 0.9)',
@@ -189,7 +203,8 @@ const TIER_GROUND_LIGHT: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#61439d',
     dark: '#53378b',
     solidBottom: '#53378b',
-    skyTop: '#ece9f8',
+    skyTop: '#c2c0e6',
+    skyScrim: '#babae0',
     border: '#3b2469',
     scrimTop: 'rgba(30, 18, 54, 0.76)',
     scrimBottom: 'rgba(24, 14, 44, 0.9)',
@@ -198,7 +213,8 @@ const TIER_GROUND_LIGHT: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#9c6824',
     dark: '#8a591c',
     solidBottom: '#8a591c',
-    skyTop: '#f5f0e4',
+    skyTop: '#ccd6dc',
+    skyScrim: '#b8ccda',
     border: '#654010',
     scrimTop: 'rgba(50, 32, 10, 0.76)',
     scrimBottom: 'rgba(42, 26, 8, 0.9)',
@@ -207,7 +223,8 @@ const TIER_GROUND_LIGHT: Record<PuzzleTier['id'], GroundPalette> = {
     light: '#942e47',
     dark: '#81243b',
     solidBottom: '#81243b',
-    skyTop: '#f5e8ec',
+    skyTop: '#ccb8c6',
+    skyScrim: '#b8bcc8',
     border: '#5e1628',
     scrimTop: 'rgba(46, 14, 24, 0.76)',
     scrimBottom: 'rgba(38, 10, 18, 0.9)',
@@ -310,26 +327,26 @@ export function IsometricGroundSvg({
           />
         </pattern>
 
-        {/* Soft misty sky wash over the upper next-tier preview zone */}
+        {/* Dreamy cerulean sky wash over the upper next-tier preview zone (matching Chess.com's misty blue horizon) */}
         <linearGradient id="oc-ground-mist-wash" x1="0" y1="0" x2="0" y2="1">
           <stop
             offset="0%"
-            stopColor={isLight ? '#e4f2f7' : '#d5e4ec'}
-            stopOpacity={isLight ? 0.56 : 0.4}
+            stopColor={isLight ? '#8ec0de' : '#7baed0'}
+            stopOpacity={isLight ? 0.86 : 0.84}
           />
           <stop
-            offset="44%"
-            stopColor={isLight ? '#dcecf3' : '#c6d8e2'}
-            stopOpacity={isLight ? 0.28 : 0.18}
+            offset="48%"
+            stopColor={isLight ? '#a6cee6' : '#94b8d0'}
+            stopOpacity={isLight ? 0.76 : 0.74}
           />
           <stop
-            offset="78%"
-            stopColor={isLight ? '#d6e9f0' : '#bacdd8'}
-            stopOpacity={isLight ? 0.08 : 0.05}
+            offset="82%"
+            stopColor={isLight ? '#c2dce9' : '#a8c2d2'}
+            stopOpacity={isLight ? 0.34 : 0.32}
           />
           <stop
             offset="100%"
-            stopColor={isLight ? '#d6e9f0' : '#bacdd8'}
+            stopColor={isLight ? '#d0e2ea' : '#b2c4ce'}
             stopOpacity="0"
           />
         </linearGradient>
@@ -1102,6 +1119,7 @@ function CloudBank({
   scaleY = 1,
   flip = false,
   opacity = 0.96,
+  driftClass,
 }: {
   x: number;
   y: number;
@@ -1109,41 +1127,48 @@ function CloudBank({
   scaleY?: number;
   flip?: boolean;
   opacity?: number;
+  driftClass?: string;
 }) {
   return (
-    <g
-      transform={`translate(${x}, ${y}) scale(${flip ? -scaleX : scaleX}, ${scaleY})`}
-      opacity={opacity}
-    >
-      <path
-        d="M-112,32 Q-122,4 -90,-18 Q-84,-58 -40,-64 Q-10,-94 42,-68 Q84,-74 102,-32 Q128,-12 112,26 Q92,54 44,50 Q0,66 -54,52 Q-94,54 -112,32 Z"
-        fill="#bddae6"
-        opacity="0.34"
-      />
-      <path
-        d="M-104,24 Q-114,-6 -82,-24 Q-78,-62 -34,-66 Q-6,-94 42,-68 Q82,-72 94,-30 Q118,-10 100,24 Q82,48 36,46 Q-2,60 -50,48 Q-88,48 -104,24 Z"
-        fill="#cfe6ef"
-      />
-      <path
-        d="M-93,16 Q-102,-10 -72,-25 Q-68,-56 -28,-59 Q-2,-82 40,-58 Q74,-60 82,-24 Q102,-8 86,17 Q68,38 30,36 Q-4,48 -44,38 Q-76,38 -93,16 Z"
-        fill="#f6faf2"
-      />
-      <path
-        d="M-58,-28 Q-44,-52 -16,-48 M-4,-62 Q22,-70 42,-50 M52,-46 Q74,-44 80,-20"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-        opacity="0.72"
-      />
-      <path
-        d="M-64,-8 Q-38,-30 -4,-20 M14,-38 Q46,-44 64,-18 M-70,12 Q-36,26 6,16 M22,14 Q52,20 72,2"
-        fill="none"
-        stroke="#cfe6ef"
-        strokeWidth="5.2"
-        strokeLinecap="round"
-        opacity="0.9"
-      />
+    <g transform={`translate(${x}, ${y})`} opacity={opacity}>
+      <g className={driftClass}>
+        <g transform={`scale(${flip ? -scaleX : scaleX}, ${scaleY})`}>
+          {/* Soft cool cerulean-slate depth shadow under the cloud mass */}
+          <path
+            d="M-112,34 Q-122,4 -90,-18 Q-84,-58 -40,-64 Q-10,-94 42,-68 Q84,-74 102,-32 Q128,-12 112,26 Q92,56 44,52 Q0,68 -54,54 Q-94,56 -112,34 Z"
+            fill="#8baac2"
+            opacity="0.4"
+          />
+          {/* Cool sky-blue cloud belly contour */}
+          <path
+            d="M-104,24 Q-114,-6 -82,-24 Q-78,-62 -34,-66 Q-6,-94 42,-68 Q82,-72 94,-30 Q118,-10 100,24 Q82,48 36,46 Q-2,60 -50,48 Q-88,48 -104,24 Z"
+            fill="#c2e0ec"
+          />
+          {/* Warm cream-white billowing crown matching Chess.com's storybook clouds */}
+          <path
+            d="M-93,15 Q-102,-10 -72,-25 Q-68,-56 -28,-59 Q-2,-82 40,-58 Q74,-60 82,-24 Q102,-8 86,17 Q68,37 30,35 Q-4,47 -44,37 Q-76,37 -93,15 Z"
+            fill="#f4f8ec"
+          />
+          {/* Inner billowing cream-white puff loops */}
+          <path
+            d="M-58,-28 Q-44,-52 -16,-48 M-4,-62 Q22,-70 42,-50 M52,-46 Q74,-44 80,-20"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="4.6"
+            strokeLinecap="round"
+            opacity="0.78"
+          />
+          {/* Soft robin's-egg under-puff sculpting arcs */}
+          <path
+            d="M-64,-8 Q-38,-30 -4,-20 M14,-38 Q46,-44 64,-18 M-70,12 Q-36,26 6,16 M22,14 Q52,20 72,2"
+            fill="none"
+            stroke="#bfe0ec"
+            strokeWidth="5.4"
+            strokeLinecap="round"
+            opacity="0.92"
+          />
+        </g>
+      </g>
     </g>
   );
 }
@@ -1162,22 +1187,22 @@ export function PuzzlePathCloudsSvg() {
     >
       <defs>
         <linearGradient id="oc-clouds-horizon-mist" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#eff8fa" stopOpacity="0.88" />
-          <stop offset="22%" stopColor="#e2f2f7" stopOpacity="0.62" />
-          <stop offset="56%" stopColor="#d6ecf4" stopOpacity="0.28" />
-          <stop offset="84%" stopColor="#cbe7f0" stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#cbe7f0" stopOpacity="0" />
+          <stop offset="0%" stopColor="#8bb7d5" stopOpacity="0.54" />
+          <stop offset="28%" stopColor="#9ec2dc" stopOpacity="0.4" />
+          <stop offset="62%" stopColor="#b8d4e6" stopOpacity="0.22" />
+          <stop offset="86%" stopColor="#c6deec" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#c6deec" stopOpacity="0" />
         </linearGradient>
 
         <linearGradient id="oc-clouds-side-mist-l" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#e6f4f8" stopOpacity="0.72" />
-          <stop offset="65%" stopColor="#dff0f5" stopOpacity="0.34" />
-          <stop offset="100%" stopColor="#dff0f5" stopOpacity="0" />
+          <stop offset="0%" stopColor="#a6c8df" stopOpacity="0.52" />
+          <stop offset="65%" stopColor="#bcd6e8" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="#bcd6e8" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="oc-clouds-side-mist-r" x1="1" y1="0" x2="0" y2="0">
-          <stop offset="0%" stopColor="#e6f4f8" stopOpacity="0.72" />
-          <stop offset="65%" stopColor="#dff0f5" stopOpacity="0.34" />
-          <stop offset="100%" stopColor="#dff0f5" stopOpacity="0" />
+          <stop offset="0%" stopColor="#a6c8df" stopOpacity="0.52" />
+          <stop offset="65%" stopColor="#bcd6e8" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="#bcd6e8" stopOpacity="0" />
         </linearGradient>
       </defs>
 
@@ -1203,7 +1228,15 @@ export function PuzzlePathCloudsSvg() {
         fill="url(#oc-clouds-side-mist-r)"
       />
 
-      <CloudBank x={-148} y={136} scaleX={1.24} scaleY={1.08} opacity={0.97} />
+      {/* Crown billowing cloud bank across the upper sky */}
+      <CloudBank
+        x={-148}
+        y={136}
+        scaleX={1.24}
+        scaleY={1.08}
+        opacity={0.97}
+        driftClass="puzzle-cloud-drift"
+      />
       <CloudBank
         x={152}
         y={142}
@@ -1211,17 +1244,26 @@ export function PuzzlePathCloudsSvg() {
         scaleY={1.06}
         flip
         opacity={0.97}
+        driftClass="puzzle-cloud-drift-slow"
       />
-      <CloudBank x={-6} y={64} scaleX={1.12} scaleY={0.88} opacity={0.92} />
+      <CloudBank
+        x={6}
+        y={92}
+        scaleX={1.16}
+        scaleY={0.94}
+        opacity={0.96}
+        driftClass="puzzle-cloud-drift-slow"
+      />
 
       <CloudBank x={-180} y={292} scaleX={1.22} scaleY={1.12} opacity={0.96} />
       <CloudBank
-        x={-162}
-        y={440}
-        scaleX={1.08}
-        scaleY={0.96}
+        x={-158}
+        y={442}
+        scaleX={1.1}
+        scaleY={0.98}
         flip
-        opacity={0.94}
+        opacity={0.95}
+        driftClass="puzzle-cloud-drift"
       />
       <CloudBank x={-190} y={584} scaleX={1.14} scaleY={1.0} opacity={0.95} />
       <CloudBank
@@ -1241,7 +1283,14 @@ export function PuzzlePathCloudsSvg() {
         flip
         opacity={0.96}
       />
-      <CloudBank x={188} y={414} scaleX={1.12} scaleY={0.98} opacity={0.94} />
+      <CloudBank
+        x={184}
+        y={414}
+        scaleX={1.14}
+        scaleY={0.98}
+        opacity={0.95}
+        driftClass="puzzle-cloud-drift-slow"
+      />
       <CloudBank
         x={165}
         y={550}

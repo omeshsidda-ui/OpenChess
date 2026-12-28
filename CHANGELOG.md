@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-28
+
+### Changed
+
+- **Cerulean Sky-Blue Cloud Horizon & Scroll-Adaptive Bottom Scrim:** Upgraded the Puzzle Path upper horizon (`PondTreeAndClouds.tsx`, `PuzzlePath.tsx`, `puzzles.css`) to a misty cerulean sky checkerboard (`#7baed0 → #94b8d0`) with painterly cream-white/sky-blue billowing clouds and gentle cloud drift, paired with a masked bottom scrim (`data-zone="meadow" | "sky"`) that smoothly cross-fades over `300ms` between woodland green (`#2b3626`) and misty sky blue (`#94aec4` dark / `#aecce2` light) as players scroll into the clouds on both Mobile and Desktop.
+- **Golden Streak XP Bar, Multi-Layer 3D Buttons & Translucent Glass Chrome:** Added the bright gold streak flame (`#fad541`) beside the XP total and shifted the enlarged `14px`/`16px` XP progress bar into vibrant streak gold when a daily puzzle streak is active; upgraded `Solve Puzzles` to multi-layer beveled green lighting (`#81b64c → #5d9948`), converted `≡` Browse, the floating `↑`/`↓` return button (`46px`/`48px`), and the Quick Mode Drawer to adaptive translucent glass (with desktop `backdrop-filter: blur` and 120 Hz-safe mobile tint), and refined the top coach vignette.
+- **Hero Scenery Micro-Animations:** Fixed the cottage chimney smoke puff classes (`puzzle-smoke-puff`) so smoke rises continuously from the stone flue, and added subtle GPU-composited micro-life (sleepy ginger cat eye blink + floating `z`s, roof-bird perch bob, slow cloud drift, and gentle coach idle breath) guarded by `prefers-reduced-motion`, `:root[data-motion='off']`, and glide/pane-transition pause rules.
+
 ## [1.5.2] - 2026-12-28
 
 ### Changed

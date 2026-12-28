@@ -23,3 +23,13 @@ The build downloads the embedded network. It can also be saved under src/
 as nn-61e7af4bb97d.nnue from
 https://tests.stockfishchess.org/api/nn/nn-61e7af4bb97d.nnue
 SHA-256 61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b
+
+Optional Local Neural Coach Voice · Apache-2.0 / MIT
+Pinned runtime: kokoro-js 1.2.1 (Apache-2.0), @huggingface/transformers (Apache-2.0),
+phonemizer 1.2.1 (Apache-2.0), onnxruntime-web 1.22.0-dev.20250409-89f8206ba4 (MIT).
+No ONNX model weights are bundled in apps/web/public or OpenChess-source.tar.gz.
+When Coach Voice is enabled on a capable device, the browser fetches either:
+- Desktop WebGPU: onnx-community/Kokoro-82M-v1.0-ONNX (Apache-2.0, fp32)
+- CPU / Mobile WASM: KittenML/kitten-tts-nano-0.8-int8 (Apache-2.0, rev 84781d74e29ee25217551556398b42f80593a813,
+  kitten_tts_nano_v0_8.onnx SHA-256 f7b0afcbee92870b32b8e0276d855b954dc25470c9f051b376ac7eee537c76fc)
+on demand and caches the weights locally in browser CacheStorage.

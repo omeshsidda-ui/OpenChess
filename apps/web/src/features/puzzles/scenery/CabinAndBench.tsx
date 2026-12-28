@@ -638,11 +638,13 @@ export function LogCabinProp({ x, y }: PropPos) {
               strokeWidth="1.1"
               strokeLinecap="round"
             />
-            {/* Sleepy sage-mint eyes, pink nose & cozy smile */}
-            <ellipse cx="-0.2" cy="-3.8" rx="1.6" ry="1.15" fill="#89b59e" />
-            <ellipse cx="4.8" cy="-3.8" rx="1.6" ry="1.15" fill="#89b59e" />
-            <circle cx="-0.2" cy="-3.8" r="0.65" fill="#2c332e" />
-            <circle cx="4.8" cy="-3.8" r="0.65" fill="#2c332e" />
+            {/* Sleepy sage-mint eyes (with periodic gentle blink), pink nose & cozy smile */}
+            <g className="puzzle-cat-blink">
+              <ellipse cx="-0.2" cy="-3.8" rx="1.6" ry="1.15" fill="#89b59e" />
+              <ellipse cx="4.8" cy="-3.8" rx="1.6" ry="1.15" fill="#89b59e" />
+              <circle cx="-0.2" cy="-3.8" r="0.65" fill="#2c332e" />
+              <circle cx="4.8" cy="-3.8" r="0.65" fill="#2c332e" />
+            </g>
             <polygon points="1.6,-2.0 3.2,-2.0 2.4,-1.0" fill="#d98782" />
             <path
               d="M1.0,-0.4 Q2.4,0.4 3.8,-0.4"
@@ -659,6 +661,7 @@ export function LogCabinProp({ x, y }: PropPos) {
 
         {/* Crisp tiny white floating sleep "z"s right outside the window corner */}
         <text
+          className="puzzle-cat-zzz-1"
           x={cw10.x + 1.2}
           y={cw10.y + 11.5}
           fill="#ffffff"
@@ -670,6 +673,7 @@ export function LogCabinProp({ x, y }: PropPos) {
           z
         </text>
         <text
+          className="puzzle-cat-zzz-2"
           x={cw10.x + 4.8}
           y={cw10.y + 6.5}
           fill="#ffffff"
@@ -972,7 +976,7 @@ export function LogCabinProp({ x, y }: PropPos) {
         {/* Animated gentle chimney smoke puffs */}
         <g>
           <circle
-            className="puzzle-smoke-puff-1"
+            className="puzzle-smoke-puff"
             cx="37"
             cy="-155"
             r="5.0"
@@ -980,7 +984,7 @@ export function LogCabinProp({ x, y }: PropPos) {
             opacity="0.54"
           />
           <circle
-            className="puzzle-smoke-puff-2"
+            className="puzzle-smoke-puff puff-2"
             cx="40"
             cy="-165"
             r="6.4"
@@ -988,7 +992,7 @@ export function LogCabinProp({ x, y }: PropPos) {
             opacity="0.42"
           />
           <circle
-            className="puzzle-smoke-puff-3"
+            className="puzzle-smoke-puff puff-3"
             cx="37"
             cy="-177"
             r="7.6"
@@ -1069,25 +1073,27 @@ export function LogCabinProp({ x, y }: PropPos) {
           strokeWidth="0.95"
           strokeLinecap="round"
         />
-        {/* Chubby rounded snowy body & cute upturned tail */}
-        <path
-          d="M-5.0,-0.4 C-5.2,-4.2 -2.2,-6.0 0.8,-4.2 C3.4,-2.8 5.2,-3.4 6.6,-5.0 C7.0,-1.8 5.6,2.2 1.2,3.4 C-2.8,4.0 -5.2,2.4 -5.0,-0.4 Z"
-          fill="#ffffff"
-        />
-        {/* Soft cool-pearl belly shading */}
-        <path
-          d="M-4.2,1.4 C-2.0,3.6 2.2,3.6 4.8,0.8 C2.8,1.8 -1.4,2.2 -4.2,1.4 Z"
-          fill="#d2dae0"
-        />
-        {/* Delicate folded wing crescent */}
-        <path
-          d="M-0.4,-0.8 C1.6,-1.4 3.4,-0.4 4.2,1.0 C2.2,1.6 0.4,1.2 -0.4,-0.8 Z"
-          fill="#e2e8ec"
-        />
-        {/* Little head tuft, dark bead eye & neat orange beak facing LEFT */}
-        <path d="M-2.2,-4.9 L-2.8,-6.5 L-1.0,-5.3 Z" fill="#ffffff" />
-        <polygon points="-4.6,-2.1 -6.6,-1.4 -4.5,-0.5" fill="#ea9a38" />
-        <circle cx="-2.8" cy="-2.4" r="0.82" fill="#282d32" />
+        <g className="puzzle-bird-bob">
+          {/* Chubby rounded snowy body & cute upturned tail */}
+          <path
+            d="M-5.0,-0.4 C-5.2,-4.2 -2.2,-6.0 0.8,-4.2 C3.4,-2.8 5.2,-3.4 6.6,-5.0 C7.0,-1.8 5.6,2.2 1.2,3.4 C-2.8,4.0 -5.2,2.4 -5.0,-0.4 Z"
+            fill="#ffffff"
+          />
+          {/* Soft cool-pearl belly shading */}
+          <path
+            d="M-4.2,1.4 C-2.0,3.6 2.2,3.6 4.8,0.8 C2.8,1.8 -1.4,2.2 -4.2,1.4 Z"
+            fill="#d2dae0"
+          />
+          {/* Delicate folded wing crescent */}
+          <path
+            d="M-0.4,-0.8 C1.6,-1.4 3.4,-0.4 4.2,1.0 C2.2,1.6 0.4,1.2 -0.4,-0.8 Z"
+            fill="#e2e8ec"
+          />
+          {/* Little head tuft, dark bead eye & neat orange beak facing LEFT */}
+          <path d="M-2.2,-4.9 L-2.8,-6.5 L-1.0,-5.3 Z" fill="#ffffff" />
+          <polygon points="-4.6,-2.1 -6.6,-1.4 -4.5,-0.5" fill="#ea9a38" />
+          <circle cx="-2.8" cy="-2.4" r="0.82" fill="#282d32" />
+        </g>
       </g>
 
       {/* ================================================================

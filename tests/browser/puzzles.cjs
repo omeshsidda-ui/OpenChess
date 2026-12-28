@@ -600,7 +600,10 @@ async function checkPuzzlesMobile(browser, base) {
       () =>
         document
           .querySelector('.puzzle-path-mobile .puzzle-path-coach')
-          ?.getAttribute('aria-hidden') === 'true',
+          ?.getAttribute('aria-hidden') === 'true' &&
+        document
+          .querySelector('.puzzle-path-mobile')
+          ?.getAttribute('data-zone') === 'sky',
     );
     await page.screenshot({
       path: `${out}/mobile-puzzle-path-clouds-dark-390x844.png`,
@@ -611,14 +614,17 @@ async function checkPuzzlesMobile(browser, base) {
     });
     await toggleMobileTheme(page, 'dark');
 
-    // Tap quick-scroll button to return to active Knight tile & restore coach
+    // Tap quick-scroll button to return to active Knight tile & restore coach + meadow zone
     await returnBtn.tap();
     await returnBtn.waitFor({ state: 'hidden' });
     await page.waitForFunction(
       () =>
         !document
           .querySelector('.puzzle-path-mobile .puzzle-path-coach')
-          ?.hasAttribute('aria-hidden'),
+          ?.hasAttribute('aria-hidden') &&
+        document
+          .querySelector('.puzzle-path-mobile')
+          ?.getAttribute('data-zone') === 'meadow',
     );
 
     // Tap bottom-left Browse (≡) -> in-place Quick Mode Drawer (≡ morphs to ✕)

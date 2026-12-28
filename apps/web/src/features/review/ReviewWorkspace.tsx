@@ -30,7 +30,7 @@ import {
 import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
-import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
+import { CoachAvatar, CoachVoiceButton, useLesson } from '@/shared/coach/Coach';
 import { CoachText, type Visuals } from '@/shared/coach/VisualCoaching';
 import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
 import { GUIDED_TOOL_ICONS } from '@/shared/lib/appCatalog';
@@ -218,10 +218,26 @@ function ReviewWorkspaceContent(
   }
   const isAutoplaying = playing && canAutoplay;
   const move = p.review.moves[p.currentId];
+  const nextMoveId =
+    index + 1 < p.mainline.length ? p.mainline[index + 1] : undefined;
+  const nextCoachText = nextMoveId
+    ? p.review.moves[nextMoveId]?.coach
+    : undefined;
+  const headlineMeta = getMoveLabelMeta(move?.label);
+  const spokenHeadline =
+    move?.coach &&
+    headlineMeta &&
+    node.san &&
+    !p.coachingReplay &&
+    !p.isRetrying
+      ? `${node.san} is ${headlineMeta.verdict}`
+      : undefined;
   const lesson = useLesson(
     move?.coach || (index === 0 ? p.recap : undefined),
     p.currentId,
     !guided || isAutoplaying || !!promotion,
+    nextCoachText,
+    spokenHeadline,
   );
   const moveMeta = getMoveLabelMeta(move?.label);
   const alternative = useMemo(() => {
@@ -601,7 +617,7 @@ function ReviewWorkspaceContent(
                 className="desktop-coach"
                 data-verdict={!p.coachingReplay ? moveMeta?.key : undefined}
               >
-                <CoachAvatar />
+                <CoachAvatar interactive />
                 <div className="desktop-coach-bubble">
                   <div className="desktop-coach-title">
                     {moveMeta && !p.coachingReplay && !p.isRetrying && (
@@ -619,6 +635,12 @@ function ReviewWorkspaceContent(
                     </h2>
                     {!p.coachingReplay && (
                       <strong className="desktop-eval-pill">{evalLabel}</strong>
+                    )}
+                    {!p.coachingReplay && !p.isRetrying && (
+                      <CoachVoiceButton
+                        text={lesson}
+                        headline={spokenHeadline}
+                      />
                     )}
                   </div>
                   <p className="current-move">{currentNotation}</p>

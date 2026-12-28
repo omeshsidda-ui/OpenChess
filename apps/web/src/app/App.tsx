@@ -186,7 +186,14 @@ export default function App() {
   });
 
   return (
-    <CoachProvider game={review.gameId} paused={review.pausedForCoach}>
+    <CoachProvider
+      game={review.gameId}
+      paused={review.pausedForCoach}
+      engineBusy={
+        review.workspaceProps.analysisStatus === 'sweeping' ||
+        review.workspaceProps.analysisStatus === 'refining'
+      }
+    >
       <ReviewWorkspaceProvider value={review.workspaceProps}>
         {!flow.mobile ? (
           <ErrorBoundary

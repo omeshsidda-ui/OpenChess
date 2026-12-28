@@ -69,7 +69,8 @@ export function MobileSheet(props: MobileSheetProps) {
   const {
     prefs: coachPrefs,
     change: changeCoach,
-    voice,
+    statusText: voiceStatusText,
+    unlockAudio,
   } = useCoachPreferences();
   const fallbackLayers = useVisualLayers();
   const activeLayers = p.visuals?.layers ?? fallbackLayers.layers;
@@ -215,16 +216,15 @@ export function MobileSheet(props: MobileSheetProps) {
                 role="switch"
                 className="oc-switch review-settings-switch"
                 checked={coachPrefs.voice}
-                onChange={(event) =>
-                  changeCoach({ voice: event.target.checked })
-                }
+                onChange={(event) => {
+                  unlockAudio();
+                  changeCoach({ voice: event.target.checked });
+                }}
               />
             </label>
             {coachPrefs.voice && (
               <small className="review-settings-hint" role="status">
-                {voice
-                  ? `On-device voice · ${voice.name}`
-                  : 'No local English voice available. Text only.'}
+                {voiceStatusText}
               </small>
             )}
             <label className="review-settings-row">

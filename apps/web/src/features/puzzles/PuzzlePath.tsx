@@ -100,6 +100,7 @@ export function PuzzlePathView({
   const cancelGlideRef = useRef<(() => void) | null>(null);
   const [returnDir, setReturnDir] = useState<'up' | 'down' | null>(null);
   const [coachHidden, setCoachHidden] = useState(false);
+  const [inSkyZone, setInSkyZone] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const nodes = useMemo(() => buildPathNodes(tier.levels), [tier.levels]);
@@ -125,6 +126,8 @@ export function PuzzlePathView({
         : targetScrollRef.current;
       targetScrollRef.current = target;
       const delta = scroller.scrollTop - target;
+      const skyActive = scroller.scrollTop < 480;
+      setInSkyZone((prev) => (prev === skyActive ? prev : skyActive));
 
       if (variant === 'mobile') {
         const hideCoach = Math.abs(delta) > 28;
@@ -170,6 +173,7 @@ export function PuzzlePathView({
     if (!scroller || !active || !isActive) {
       setReturnDir(null);
       setCoachHidden(false);
+      setInSkyZone(false);
       return;
     }
     if (typeof IntersectionObserver === 'undefined') return;
@@ -352,6 +356,7 @@ export function PuzzlePathView({
     0,
     Math.min(100, Math.round(levelProgress * 100)),
   );
+  const hasActiveStreak = stats.dailyStreak > 0;
 
   const drawerItems = [
     {
@@ -437,10 +442,12 @@ export function PuzzlePathView({
     <div
       className={`puzzle-path-root puzzle-path-${variant} ${theme}`}
       data-tier={tier.id}
+      data-zone={inSkyZone ? 'sky' : 'meadow'}
       style={
         {
           '--path-ground-solid': groundPal.solidBottom,
           '--path-sky-top': groundPal.skyTop,
+          '--path-sky-scrim': groundPal.skyScrim,
           '--path-scrim-mid': groundPal.scrimTop,
           '--path-scrim-end': groundPal.scrimBottom,
         } as React.CSSProperties
@@ -598,13 +605,29 @@ export function PuzzlePathView({
               >
                 <div className="puzzle-xp-hud">
                   <div className="puzzle-xp-left">
-                    <span
-                      className="puzzle-xp-points"
-                      data-testid="puzzle-points"
-                      title={`${totalPoints} total points · ${levelPoints}/${levelPointsRequired} to next level`}
-                    >
-                      <strong>{totalPoints}</strong>
-                    </span>
+                    <div className="puzzle-xp-meta">
+                      <span
+                        className="puzzle-xp-points"
+                        data-testid="puzzle-points"
+                        title={`${totalPoints} total points · ${levelPoints}/${levelPointsRequired} to next level`}
+                      >
+                        <strong>{totalPoints}</strong>
+                      </span>
+                      {hasActiveStreak && (
+                        <span
+                          className="puzzle-xp-streak"
+                          aria-label={`${stats.dailyStreak} day puzzle streak`}
+                        >
+                          <Flame
+                            size={14}
+                            fill="currentColor"
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <strong>{stats.dailyStreak}</strong>
+                        </span>
+                      )}
+                    </div>
                     <div
                       className="puzzle-xp-bar"
                       role="progressbar"
@@ -614,7 +637,7 @@ export function PuzzlePathView({
                       aria-label={`${levelPoints} of ${levelPointsRequired} points to next level`}
                     >
                       <div
-                        className={`puzzle-xp-fill ${mobileStyles.xpFillCap}`}
+                        className={`puzzle-xp-fill ${mobileStyles.xpFillCap}${hasActiveStreak ? ' is-streak' : ''}`}
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>

@@ -14,7 +14,10 @@
     "chess.js": "catalog:",
     "dexie": "^4.2.1",
     "dexie-react-hooks": "^4.2.0",
+    "kokoro-js": "1.2.1",
     "lucide-react": "^0.577.0",
+    "onnxruntime-web": "1.22.0-dev.20250409-89f8206ba4",
+    "phonemizer": "1.2.1",
     "react": "^19.2.0",
     "react-chessboard": "5.12.4",
     "react-dom": "^19.2.0"
