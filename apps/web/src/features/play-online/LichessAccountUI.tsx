@@ -25,7 +25,7 @@ const HOME_RATING_CATEGORIES = [
   { key: 'puzzle', label: 'Puzzles', Icon: Puzzle },
 ] as const;
 
-function LichessResumeBanner({
+export function LichessResumeBanner({
   stats,
   activeGame,
   variant,

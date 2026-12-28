@@ -6,7 +6,15 @@ import {
 
 export const LICHESS_ORIGIN = 'https://lichess.org';
 const LICHESS_DEFAULT_CLIENT_ID = 'openchess';
-const LICHESS_OAUTH_SCOPE = 'board:play';
+const LICHESS_OAUTH_SCOPE = 'board:play follow:read';
+
+export function hasLichessScope(
+  scope: string | null | undefined,
+  needed: string,
+): boolean {
+  if (!scope) return false;
+  return scope.split(/\s+/).includes(needed);
+}
 
 const AUTH_STORAGE_KEY = 'openchess-lichess-auth';
 const PROFILE_STORAGE_KEY = 'openchess-lichess-profile';
@@ -34,7 +42,17 @@ export interface LichessPerfs {
   blitz?: LichessPerf;
   classical?: LichessPerf;
   bullet?: LichessPerf;
+  correspondence?: LichessPerf;
   puzzle?: LichessPerf;
+}
+
+export interface LichessFollowedUser {
+  id: string;
+  username: string;
+  title?: string;
+  online?: boolean;
+  playing?: boolean;
+  seenAt?: number;
 }
 
 export interface LichessAccountCount {
@@ -423,6 +441,7 @@ function normalizeAccountProfile(
     'blitz',
     'classical',
     'bullet',
+    'correspondence',
     'puzzle',
   ] as const) {
     const perf = normalizePerf(rawPerfs[key]);
@@ -566,6 +585,115 @@ export async function fetchLichessPlaying(
     nowPlaying?: LichessNowPlayingGame[];
   };
   return Array.isArray(data?.nowPlaying) ? data.nowPlaying : [];
+}
+
+function normalizeFollowedUser(raw: unknown): LichessFollowedUser | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const data = raw as Record<string, unknown>;
+  const username =
+    typeof data.username === 'string' && data.username
+      ? data.username
+      : typeof data.name === 'string' && data.name
+        ? data.name
+        : null;
+  if (!username) return null;
+  const id =
+    typeof data.id === 'string' && data.id ? data.id : username.toLowerCase();
+  return {
+    id,
+    username,
+    ...(typeof data.title === 'string' && data.title
+      ? { title: data.title }
+      : {}),
+    ...(typeof data.online === 'boolean' ? { online: data.online } : {}),
+    ...(typeof data.playing === 'boolean' || typeof data.playing === 'string'
+      ? { playing: Boolean(data.playing) }
+      : {}),
+    ...(typeof data.seenAt === 'number' && Number.isFinite(data.seenAt)
+      ? { seenAt: data.seenAt }
+      : {}),
+  };
+}
+
+/**
+ * Fetch followed users via `GET /api/rel/following` (NDJSON, requires `follow:read`).
+ * Non-fatal on 403/404 so tokens with only `board:play` continue working cleanly.
+ */
+export async function fetchLichessFollowing(
+  accessToken: string,
+  options: {
+    limit?: number;
+    signal?: AbortSignal;
+    fetchFn?: typeof fetch;
+  } = {},
+): Promise<LichessFollowedUser[]> {
+  const limit = Math.max(1, Math.min(50, options.limit ?? 20));
+  const response = await fetchWithRateLimit(
+    `${LICHESS_ORIGIN}/api/rel/following`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/x-ndjson',
+      },
+      signal: options.signal,
+    },
+    options.fetchFn,
+  );
+  if (!response.ok) return [];
+  const text = await response.text();
+  const users: LichessFollowedUser[] = [];
+  const seen = new Set<string>();
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = normalizeFollowedUser(JSON.parse(trimmed));
+      if (parsed && !seen.has(parsed.id)) {
+        seen.add(parsed.id);
+        users.push(parsed);
+        if (users.length >= limit) break;
+      }
+    } catch {
+      /* Ignore malformed NDJSON lines. */
+    }
+  }
+  return users;
+}
+
+/**
+ * Fetch public online/playing status for up to 50 usernames via `GET /api/users/status`.
+ */
+export async function fetchLichessUsersStatus(
+  ids: readonly string[],
+  options: { signal?: AbortSignal; fetchFn?: typeof fetch } = {},
+): Promise<LichessFollowedUser[]> {
+  const cleaned = [
+    ...new Set(
+      ids
+        .map((id) => id.trim().toLowerCase())
+        .filter((id) => /^[a-z0-9_-]{1,50}$/.test(id)),
+    ),
+  ].slice(0, 50);
+  if (!cleaned.length) return [];
+  const response = await fetchWithRateLimit(
+    `${LICHESS_ORIGIN}/api/users/status?ids=${encodeURIComponent(cleaned.join(','))}`,
+    {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: options.signal,
+    },
+    options.fetchFn,
+  );
+  if (!response.ok) return [];
+  const raw = (await response.json()) as unknown;
+  if (!Array.isArray(raw)) return [];
+  const result: LichessFollowedUser[] = [];
+  for (const item of raw) {
+    const parsed = normalizeFollowedUser(item);
+    if (parsed) result.push(parsed);
+  }
+  return result;
 }
 
 export function persistLichessToken(token: LichessAuthToken): void {

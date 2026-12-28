@@ -259,6 +259,17 @@ async function playOnlineDesktop(browser, base) {
         return route.fulfill({ status: 200, headers, json: { ok: true } });
       }
 
+      if (url.endsWith('/api/rel/following')) {
+        return route.fulfill({
+          status: 200,
+          headers: {
+            'access-control-allow-origin': '*',
+            'content-type': 'application/x-ndjson',
+          },
+          body: '',
+        });
+      }
+
       if (url.endsWith('/api/token') && method === 'DELETE') {
         return route.fulfill({ status: 204, headers });
       }
@@ -747,6 +758,17 @@ async function setupLichessRoutes(page, state) {
       return route.fulfill({ status: 200, headers, json: { ok: true } });
     }
 
+    if (url.endsWith('/api/rel/following')) {
+      return route.fulfill({
+        status: 200,
+        headers: {
+          'access-control-allow-origin': '*',
+          'content-type': 'application/x-ndjson',
+        },
+        body: '',
+      });
+    }
+
     if (url.endsWith('/api/token') && method === 'DELETE') {
       return route.fulfill({ status: 204, headers });
     }
@@ -908,7 +930,8 @@ async function playOnlineMobile(browser, base) {
         await button('Home').tap();
       }
 
-      // 3. Inline Play Online on Home -> full-screen push (tab bar hidden) + Choose Time + Play a Friend
+      // 3. Floating Play CTA -> Play Online -> full-screen push (tab bar hidden) + Choose Time + Play a Friend
+      await page.locator('.mobile-home-play-cta').tap();
       await page.getByRole('button', { name: /Play Online/ }).tap();
       await page
         .getByRole('heading', { name: 'Play Online', exact: true })
@@ -1200,6 +1223,7 @@ async function playOnlineMobile(browser, base) {
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
+        await page.locator('.mobile-home-play-cta').tap();
         await page.getByRole('button', { name: /Play Online/ }).tap();
         await page.waitForFunction(
           () =>
@@ -1270,6 +1294,7 @@ async function playOnlineMobile(browser, base) {
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
+        await page.locator('.mobile-home-play-cta').tap();
         await page.getByRole('button', { name: /Play Online/ }).tap();
         await page
           .getByRole('heading', { name: 'Play Online', exact: true })

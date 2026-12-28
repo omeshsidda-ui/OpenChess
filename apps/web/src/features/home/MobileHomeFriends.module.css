@@ -1,0 +1,299 @@
+@layer feature {
+  .section {
+    display: grid;
+    gap: 8px;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 28px;
+    margin-inline: -4px;
+  }
+
+  .headLeft {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .heading {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 850;
+    letter-spacing: -0.3px;
+    color: var(--ink);
+  }
+
+  .count {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .viewAll {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    margin-block: -10px;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: var(--ink-muted);
+    font-size: 14px;
+    font-weight: 760;
+    cursor: pointer;
+  }
+
+  .rail {
+    display: flex;
+    gap: 10px;
+    margin-inline: -16px;
+    padding: 2px 12px 4px;
+    scroll-padding-inline-start: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .friendCard,
+  .actionCard {
+    flex: none;
+    scroll-snap-align: start;
+    width: 138px;
+    min-height: 180px;
+    padding: 12px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--on-action) 8%, transparent),
+      0 2px 6px color-mix(in srgb, var(--well) 38%, transparent);
+  }
+
+  .friendCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .avatarWrap {
+    position: relative;
+    margin-bottom: 4px;
+  }
+
+  .avatarBox {
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 66px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ink) 12%, var(--surface));
+    border: 1px solid var(--line);
+  }
+
+  .avatarBox img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+  }
+
+  .onlineDot {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--action-top);
+    border: 2.5px solid var(--surface);
+  }
+
+  .name {
+    font-size: 13px;
+    font-weight: 830;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--ink-muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-bottom: auto;
+  }
+
+  .challengeBtn {
+    width: 100%;
+    min-height: 38px;
+    margin-top: 6px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--ink) 10%, var(--surface));
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .challengeBtn:active {
+    transform: scale(0.97);
+  }
+
+  .actionCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform var(--dur-press) var(--ease-ios-press);
+  }
+
+  .actionCard:active {
+    transform: scale(0.975);
+  }
+
+  .actionArt {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+  }
+
+  .actionLabel {
+    font-size: 13px;
+    font-weight: 820;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .sheetBody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .addForm {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .addForm input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--touch-target);
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  .addSubmit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: var(--touch-target);
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--primary);
+    color: var(--on-action);
+    font-size: 15px;
+    font-weight: 850;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .sheetError {
+    margin: 0;
+    color: var(--warning-ink);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .suggestions,
+  .savedList {
+    display: grid;
+    gap: 8px;
+  }
+
+  .suggestions small,
+  .savedList small,
+  .scopeHint {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .suggestionChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .suggestionChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--touch-target);
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .savedRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: var(--canvas);
+    font-size: 14px;
+    font-weight: 760;
+  }
+
+  .removeBtn {
+    display: grid;
+    place-items: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border: 0;
+    background: none;
+    color: var(--warning-ink);
+    cursor: pointer;
+  }
+}

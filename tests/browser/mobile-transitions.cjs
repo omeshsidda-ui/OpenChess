@@ -147,6 +147,7 @@ async function checkMobileTransitions(browser, base) {
 
     // 4. Push transition triggers animation & hides tab bar on drill-down (e.g. Pass & Play),
     // then settles cleanly with transform === 'none' and Back pops smoothly.
+    await page.locator('.mobile-home-play-cta').tap();
     await page.getByRole('button', { name: /Pass & Play/ }).tap();
     await page.waitForFunction(
       () => Boolean(document.querySelector('.oc-nav-pane.is-entering-push')),

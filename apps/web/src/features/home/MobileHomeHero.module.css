@@ -1,0 +1,211 @@
+@layer feature {
+  .rail {
+    display: flex;
+    gap: 11px;
+    margin-inline: -16px;
+    padding: 2px 12px 4px;
+    scroll-padding-inline-start: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .puzzlesHero,
+  .card {
+    flex: none;
+    scroll-snap-align: start;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    text-align: left;
+    transition: transform var(--dur-press) var(--ease-ios-press);
+  }
+
+  .puzzlesHero:active,
+  .card:active {
+    transform: scale(0.98);
+  }
+
+  .puzzlesHero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 292px;
+    height: 141px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #182a17;
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 3px 10px color-mix(in srgb, var(--well) 48%, transparent);
+  }
+
+  .puzzlesArt {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .puzzlesTop {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .tierBadge {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #d79a56, #a86b2f);
+    border: 1px solid #f2c88e;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    flex: none;
+  }
+
+  .puzzlesHeading {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .puzzlesHeading strong {
+    font-size: 20px;
+    font-weight: 890;
+    letter-spacing: -0.45px;
+    line-height: 1.1;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+
+  .puzzlesHeading small {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(242, 248, 236, 0.84);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+
+  .puzzlesBottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .progressTrack {
+    flex: 1;
+    height: 13px;
+    border-radius: 999px;
+    background: rgba(15, 26, 15, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    padding: 2px;
+  }
+
+  .progressFill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #8ac552, #b8e878);
+  }
+
+  .solveBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 82px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: var(--on-action);
+    font-size: 14px;
+    font-weight: 890;
+    letter-spacing: -0.15px;
+    box-shadow:
+      inset 0 1px 1px color-mix(in srgb, var(--on-action) 38%, transparent),
+      0 3px 0 var(--action-edge),
+      0 3px 6px rgba(0, 0, 0, 0.36);
+    text-shadow: 0 1px 1px
+      color-mix(in srgb, var(--action-edge) 60%, transparent);
+    flex: none;
+  }
+
+  .card {
+    width: 140px;
+    height: 141px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: var(--raised);
+    color: var(--ink);
+    text-align: center;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--on-action) 8%, transparent),
+      0 2px 6px color-mix(in srgb, var(--well) 40%, transparent);
+  }
+
+  .cardArt {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 4px;
+  }
+
+  .botAvatar {
+    width: 54px;
+    height: 58px;
+    object-fit: contain;
+    filter: drop-shadow(
+      0 2px 4px color-mix(in srgb, var(--well) 44%, transparent)
+    );
+  }
+
+  .coachAvatar {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
+  .cardTitle {
+    font-size: 14px;
+    font-weight: 840;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cardSub {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink-muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

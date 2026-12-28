@@ -710,8 +710,17 @@
     margin-top: 8px;
   }
   .mobile-home-stack {
-    display: grid;
-    gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1 0 auto;
+    padding-top: 6px;
+    padding-bottom: 16px;
+  }
+  .library.is-mobile-home {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
   }
   .mobile-home-stack .oc-section-head {
     margin-top: 4px;

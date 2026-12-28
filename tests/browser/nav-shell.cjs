@@ -368,14 +368,16 @@ async function checkNavMobile(browser, base) {
     assert.equal(await page.locator('.library-footer > button').count(), 0);
     await page.screenshot({ path: `${out}/mobile-home-390x844.png` });
 
-    // Inline Quick Play modes launch directly from Home in 1 tap
+    // Signed-out 2x2 grid + floating Play CTA sheet launch Play modes cleanly
     await page.getByRole('button', { name: /Play Bots/ }).waitFor();
+    await page.locator('.mobile-home-play-cta').tap();
     await page.getByRole('button', { name: /Play Online/ }).waitFor();
     await page.getByRole('button', { name: /Pass & Play/ }).tap();
     await button('Start Game').waitFor();
     await button('Go back').tap();
 
-    // Tapping Play Online while signed out pushes full-screen Connect Lichess (tab bar hidden like Chess.com iOS)
+    // Tapping Play -> Play Online while signed out pushes full-screen Connect Lichess (tab bar hidden like Chess.com iOS)
+    await page.locator('.mobile-home-play-cta').tap();
     await page.getByRole('button', { name: /Play Online/ }).tap();
     await page
       .getByRole('heading', { name: 'Connect Lichess', exact: true })

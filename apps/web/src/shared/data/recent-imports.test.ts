@@ -506,4 +506,33 @@ describe('abort handling', () => {
     ).rejects.toThrow(/Aborted|aborted/);
     expect(onGame).not.toHaveBeenCalled();
   });
+
+  it('requests accuracy=true and maps Lichess player accuracy percentages onto ImportedGame', async () => {
+    providerFetchMock.mockResolvedValueOnce(
+      ndjsonResponse([
+        {
+          id: 'acc1',
+          status: 'mate',
+          lastMoveAt: Date.UTC(2026, 11, 20),
+          players: {
+            white: { accuracy: 92.4 },
+            black: { accuracy: 78.1 },
+          },
+          pgn: makePgn({
+            site: 'https://lichess.org/acc1',
+            white: 'Alice',
+            black: 'Bob',
+            result: '1-0',
+          }),
+        },
+      ]),
+    );
+
+    const games = await importLichessGames('Alice', { limit: 1 });
+    expect(String(providerFetchMock.mock.calls[0]?.[0])).toContain(
+      'accuracy=true',
+    );
+    expect(games).toHaveLength(1);
+    expect(games[0].accuracy).toEqual({ white: 92.4, black: 78.1 });
+  });
 });
