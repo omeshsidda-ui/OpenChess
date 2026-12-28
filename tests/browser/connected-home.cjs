@@ -281,7 +281,7 @@ module.exports = async function connectedHome(browser, base, mobile) {
       await heading('Connect Lichess').waitFor();
       await button('Connect Lichess').click();
 
-      await heading('Play Online').waitFor();
+      await heading(mobile ? 'Play' : 'Play Online').waitFor();
       await button('Start Game').waitFor();
       await settleMobile();
       assert.equal(

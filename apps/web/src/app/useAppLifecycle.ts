@@ -126,15 +126,22 @@ export function useAppLifecycle({
     visitDesktop,
   ]);
 
-  const [onlineReturn] = useState(() => onlineCallbackRoute(location.search));
+  const [onlineReturn] = useState(() =>
+    onlineCallbackRoute(location.search, undefined, flow.mobile),
+  );
   const handledOnlineReturn = useRef(false);
 
   useEffect(() => {
     if (!onlineReturn || handledOnlineReturn.current) return;
     handledOnlineReturn.current = true;
     clearOnlineReturn();
-    if (flow.mobile) visitMobile({ screen: onlineReturn });
-    else visitDesktop(onlineReturn);
+    if (flow.mobile) {
+      visitMobile({
+        screen: onlineReturn === 'play-online' ? 'play' : onlineReturn,
+      });
+    } else {
+      visitDesktop('play-online');
+    }
   }, [onlineReturn, flow.mobile, visitMobile, visitDesktop]);
 
   useEffect(() => {
@@ -174,7 +181,8 @@ export function useAppLifecycle({
       return;
     }
     const inPlayOnline = flow.mobile
-      ? flow.route.screen === 'play-online' ||
+      ? flow.route.screen === 'play' ||
+        flow.route.screen === 'play-online' ||
         flow.route.screen === 'play-online-live'
       : desktop.screen === 'play-online';
     if (inPlayOnline) {
@@ -265,7 +273,7 @@ export function useAppLifecycle({
       else desktop.visit('play-online');
     } else {
       void lichessAccount.refresh();
-      if (mobile) flow.visit({ screen: 'play-online' });
+      if (mobile) flow.visit({ screen: 'play' });
       else desktop.visit('play-online');
     }
   };
@@ -339,8 +347,17 @@ export function useAppLifecycle({
     }));
 
   const openFinishedHistory = (entry: ImportedGame) => {
-    if (flow.mobile) flow.visit({ screen: 'history', historyGameId: entry.id });
-    else desktop.visit('history', { historyGameId: entry.id });
+    if (flow.mobile) {
+      flow.visit(
+        { screen: 'history', historyGameId: entry.id },
+        {
+          replace: flow.route.screen === 'play-online-live',
+          transition: 'push',
+        },
+      );
+    } else {
+      desktop.visit('history', { historyGameId: entry.id });
+    }
   };
 
   const newMobileMatch = (mode: 'play-bots' | 'pass-and-play') => {

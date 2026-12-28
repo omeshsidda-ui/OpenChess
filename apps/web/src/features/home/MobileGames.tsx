@@ -131,6 +131,8 @@ type Props = {
   onDelete(gameId: string): Promise<void>;
   saved: ImportedGame[];
   onPage(page: LibraryPage): void;
+  onDailyPuzzle(): void;
+  onPopToReview(): void;
   onComingSoon(feature: ComingSoonFeatureId): void;
   onExploreMode(): void;
   onExploreOpeningLine(pgn: string, ply: number, flipped?: boolean): void;
@@ -409,10 +411,6 @@ export function MobileGames(p: Props) {
     p.lichessAccount.status,
     !!p.lichessAccount.profile,
   );
-  const choosingFriend =
-    page === 'play-online' &&
-    !online.gate &&
-    p.onlineSeekConfig.subView === 'friend';
 
   function goBack() {
     p.onBack();
@@ -422,9 +420,9 @@ export function MobileGames(p: Props) {
     page === 'coming-soon'
       ? COMING_SOON_FEATURES[p.comingSoon ?? 'endgames'].title
       : page === 'play-online'
-        ? choosingFriend
-          ? 'Play a Friend'
-          : online.heading
+        ? online.gate
+          ? online.heading
+          : 'Play a Friend'
         : titles[page];
 
   const linkedAccountSummary = useMemo(() => {
@@ -486,8 +484,12 @@ export function MobileGames(p: Props) {
     p.lichessAccount.status === 'signed_in' &&
     p.lichessAccount.profile !== null;
 
-  function openFriendChallenge() {
-    p.onOnlineSeekConfigChange({ ...p.onlineSeekConfig, subView: 'friend' });
+  function openFriendChallenge(friendUsername?: string) {
+    p.onOnlineSeekConfigChange({
+      ...p.onlineSeekConfig,
+      subView: 'friend',
+      friendUsername: friendUsername ?? '',
+    });
     onPage('play-online');
   }
 
@@ -570,6 +572,7 @@ export function MobileGames(p: Props) {
                     resume={resume}
                     resumeGame={resumeGame}
                     onPuzzles={() => onPage('puzzles')}
+                    onDailyPuzzle={p.onDailyPuzzle}
                     onPlayBots={() => onPage('play-bots')}
                     onReview={openHomeReview}
                     onOpenings={() => onPage('openings')}
@@ -684,14 +687,8 @@ export function MobileGames(p: Props) {
           theme={p.theme}
           onConfigChange={p.onOnlineSeekConfigChange}
           onEnterOnlineLive={p.onEnterOnlineLive}
-          onConnectLichess={() => {
-            p.onOnlineSeekConfigChange({
-              ...p.onlineSeekConfig,
-              subView: 'seek',
-            });
-            onPage('play-online');
-          }}
-          onPlayFriend={openFriendChallenge}
+          onConnectLichess={() => onPage('play-online')}
+          onPlayFriend={() => openFriendChallenge()}
           onPlayBots={() => onPage('play-bots')}
           onPassAndPlay={() => onPage('pass-and-play')}
         />
@@ -824,7 +821,7 @@ export function MobileGames(p: Props) {
           featureId={p.comingSoon ?? 'endgames'}
           variant="mobile"
           onPlayBots={() => onPage('play-bots')}
-          onGameReview={() => onPage('review')}
+          onGameReview={p.onPopToReview}
         />
       )}
 
