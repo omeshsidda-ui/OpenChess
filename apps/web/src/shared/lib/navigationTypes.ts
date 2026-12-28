@@ -1,6 +1,7 @@
 import type { ComingSoonFeatureId } from './appCatalog';
 
-export type NavStatsPerf = 'rapid' | 'blitz' | 'classical' | 'puzzle';
+export type NavStatsPerf =
+  'rapid' | 'bullet' | 'blitz' | 'correspondence' | 'classical' | 'puzzle';
 export type NavPuzzleThemeFilter =
   'all' | 'mate' | 'fork' | 'pin' | 'skewer' | 'discoveredAttack' | 'endgame';
 export type NavPuzzleMode =

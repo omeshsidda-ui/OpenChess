@@ -113,7 +113,7 @@ function formatProg(
 }
 
 function formatRating(perf: LichessPerf | undefined): string {
-  if (!perf || typeof perf.rating !== 'number') return '—';
+  if (!perf || typeof perf.rating !== 'number' || perf.games <= 0) return '—';
   return `${perf.rating}${perf.prov ? '?' : ''}`;
 }
 

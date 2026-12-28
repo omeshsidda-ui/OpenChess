@@ -20,6 +20,7 @@ export type UnifiedGameItem = {
   whiteElo?: string;
   blackElo?: string;
   selfAccuracy?: number;
+  compactAccuracy?: number;
   outcomeLabel: string;
   outcomeTone: UnifiedOutcomeTone;
   timeControlLabel: string;
@@ -189,6 +190,17 @@ function buildItem(
     selfColor && game.accuracy?.[selfColor] != null
       ? (game.accuracy[selfColor] ?? undefined)
       : undefined;
+  let compactAccuracy = selfAccuracy;
+  if (compactAccuracy === undefined && game.accuracy) {
+    const scores = [game.accuracy.white, game.accuracy.black].filter(
+      (value): value is number =>
+        typeof value === 'number' && Number.isFinite(value),
+    );
+    if (scores.length > 0) {
+      compactAccuracy =
+        scores.reduce((sum, score) => sum + score, 0) / scores.length;
+    }
+  }
   const { label: outcomeLabel, tone: outcomeTone } = formatOutcome(
     game.result,
     selfColor,
@@ -243,6 +255,7 @@ function buildItem(
     whiteElo,
     blackElo,
     selfAccuracy,
+    compactAccuracy,
     outcomeLabel,
     outcomeTone,
     timeControlLabel,
@@ -288,11 +301,20 @@ export function mergeUnifiedGames({
 
       if (existingIndex !== undefined) {
         const current = merged[existingIndex];
+        const mergedWhiteAcc =
+          current.game.accuracy?.white ?? feedGame.accuracy?.white ?? null;
+        const mergedBlackAcc =
+          current.game.accuracy?.black ?? feedGame.accuracy?.black ?? null;
+        const mergedAccuracy =
+          mergedWhiteAcc !== null || mergedBlackAcc !== null
+            ? { white: mergedWhiteAcc, black: mergedBlackAcc }
+            : undefined;
         merged[existingIndex] = {
           isSaved: current.isSaved,
           game: {
             ...feedGame,
             ...current.game,
+            ...(mergedAccuracy ? { accuracy: mergedAccuracy } : {}),
             playedAt: current.game.playedAt ?? feedGame.playedAt,
             timeControl: current.game.timeControl ?? feedGame.timeControl,
             url: current.game.url ?? feedGame.url,

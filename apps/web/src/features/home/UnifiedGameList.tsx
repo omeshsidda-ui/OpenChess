@@ -245,9 +245,9 @@ export function UnifiedGameList({
                   </span>
                 </span>
                 <span className={homeHistoryStyles.rightSlot}>
-                  {item.selfAccuracy != null ? (
+                  {item.compactAccuracy != null ? (
                     <span className={homeHistoryStyles.accuracyBadge}>
-                      {item.selfAccuracy.toFixed(1)}%
+                      {item.compactAccuracy.toFixed(1)}%
                     </span>
                   ) : (
                     <span

@@ -111,10 +111,13 @@ export function createLichessAccountController(
   let refreshAbort: AbortController | null = null;
   let syncAbort: AbortController | null = null;
 
+  let followScopeDenied = false;
+
   let state: LichessAccountState = buildState({
     status: 'signed_out',
     token: null,
     tokenScope: null,
+    followScopeDenied: false,
     profile: null,
     nowPlaying: [],
     following: [],
@@ -130,6 +133,7 @@ export function createLichessAccountController(
     status: LichessAccountStatus;
     token: string | null;
     tokenScope: string | null;
+    followScopeDenied: boolean;
     profile: LichessAccountProfile | null;
     nowPlaying: readonly LichessNowPlayingGame[];
     following: readonly LichessFollowedUser[];
@@ -142,7 +146,9 @@ export function createLichessAccountController(
       status: raw.status,
       token: raw.token,
       tokenScope: raw.tokenScope,
-      hasFollowScope: hasLichessScope(raw.tokenScope, 'follow:read'),
+      hasFollowScope:
+        !raw.followScopeDenied &&
+        hasLichessScope(raw.tokenScope, 'follow:read'),
       profile: raw.profile,
       ratings: raw.profile?.perfs ?? null,
       stats: raw.profile?.count ?? null,
@@ -158,11 +164,15 @@ export function createLichessAccountController(
 
   function emit(patch: Partial<Parameters<typeof buildState>[0]>) {
     if (disposed) return;
+    if (patch.followScopeDenied !== undefined) {
+      followScopeDenied = patch.followScopeDenied;
+    }
     state = buildState({
       status: patch.status ?? state.status,
       token: patch.token !== undefined ? patch.token : state.token,
       tokenScope:
         patch.tokenScope !== undefined ? patch.tokenScope : state.tokenScope,
+      followScopeDenied,
       profile: patch.profile !== undefined ? patch.profile : state.profile,
       nowPlaying: patch.nowPlaying ?? state.nowPlaying,
       following: patch.following ?? state.following,
@@ -258,7 +268,9 @@ export function createLichessAccountController(
     const controller = new AbortController();
     refreshAbort = controller;
     try {
-      const canFollow = hasLichessScope(state.tokenScope, 'follow:read');
+      const canFollow =
+        !followScopeDenied && hasLichessScope(state.tokenScope, 'follow:read');
+      let nextFollowDenied = followScopeDenied;
       const [profile, nowPlaying, following] = await Promise.all([
         fetchLichessAccount(token, { signal: controller.signal, fetchFn }),
         fetchLichessPlaying(token, { signal: controller.signal, fetchFn }),
@@ -266,6 +278,9 @@ export function createLichessAccountController(
           ? fetchLichessFollowing(token, {
               signal: controller.signal,
               fetchFn,
+              onForbidden: () => {
+                nextFollowDenied = true;
+              },
             }).catch(() => state.following)
           : Promise.resolve(state.following),
       ]);
@@ -275,6 +290,7 @@ export function createLichessAccountController(
         profile,
         nowPlaying,
         following,
+        followScopeDenied: nextFollowDenied,
         error: null,
       });
       if (state.autoSync) {
@@ -335,6 +351,7 @@ export function createLichessAccountController(
               status: 'signed_in',
               token: session.token.accessToken,
               tokenScope: session.token.scope,
+              followScopeDenied: false,
               profile: session.profile,
               nowPlaying: [],
               following: [],
@@ -345,6 +362,7 @@ export function createLichessAccountController(
                 session.token.scope,
                 'follow:read',
               );
+              let nextFollowDenied = false;
               const [nowPlaying, following] = await Promise.all([
                 fetchLichessPlaying(session.token.accessToken, {
                   signal: controller.signal,
@@ -354,11 +372,18 @@ export function createLichessAccountController(
                   ? fetchLichessFollowing(session.token.accessToken, {
                       signal: controller.signal,
                       fetchFn,
+                      onForbidden: () => {
+                        nextFollowDenied = true;
+                      },
                     }).catch(() => [])
                   : Promise.resolve([]),
               ]);
               if (!disposed && !controller.signal.aborted) {
-                emit({ nowPlaying, following });
+                emit({
+                  nowPlaying,
+                  following,
+                  followScopeDenied: nextFollowDenied,
+                });
               }
             } catch {
               /* Account is already signed in; active game list can refresh later. */
@@ -423,6 +448,7 @@ export function createLichessAccountController(
       status: 'signed_out',
       token: null,
       tokenScope: null,
+      followScopeDenied: false,
       profile: null,
       nowPlaying: [],
       following: [],
@@ -438,6 +464,7 @@ export function createLichessAccountController(
       status: 'signed_out',
       token: null,
       tokenScope: null,
+      followScopeDenied: false,
       profile: null,
       nowPlaying: [],
       following: [],

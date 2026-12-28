@@ -37,6 +37,7 @@ describe('public Lichess stats', () => {
           { date: Date.UTC(2026, 0, 4), rating: 1510 },
           { date: Date.UTC(2026, 1, 2), rating: 1520 },
         ],
+        bullet: [],
         puzzle: [{ date: Date.UTC(2026, 0, 5), rating: 1873 }],
       },
       unavailable: false,

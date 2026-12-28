@@ -4,24 +4,39 @@ import type { LichessAccountControl } from '@/features/play-online/LichessAccoun
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { FriendActionIcon, NeutralPawnAvatar } from './MobileHomeArt';
 import type { UnifiedGameItem } from './unifiedGames';
-import { formatFriendStatus, useLocalFriends } from './useLocalFriends';
+import {
+  formatFriendStatus,
+  sanitizeFriendUsername,
+  useLocalFriends,
+} from './useLocalFriends';
 import styles from './MobileHomeFriends.module.css';
 
 export function MobileHomeFriends({
   account,
   recentGames,
   onChallengeFriend,
+  sheetOpen: controlledOpen,
+  onSheetOpenChange,
 }: {
   account: LichessAccountControl;
   recentGames: readonly UnifiedGameItem[];
-  onChallengeFriend: () => void;
+  onChallengeFriend: (username?: string) => void;
+  sheetOpen?: boolean;
+  onSheetOpenChange?: (open: boolean) => void;
 }) {
   const signedIn = account.status === 'signed_in' && account.profile !== null;
-  const { friends, localNames, addFriend, removeFriend } = useLocalFriends(
+  const selfUsername = account.profile?.username;
+  const { friends, addFriend, removeFriend } = useLocalFriends(
     account.following,
     signedIn,
+    selfUsername,
   );
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const sheetOpen = controlledOpen ?? internalOpen;
+  const setSheetOpen = (next: boolean) => {
+    setInternalOpen(next);
+    onSheetOpenChange?.(next);
+  };
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
   const [shareNote, setShareNote] = useState('');
@@ -34,14 +49,21 @@ export function MobileHomeFriends({
   if (!signedIn) return null;
 
   const existingIds = new Set(friends.map((f) => f.id));
-  const recentOpponents = [
-    ...new Set(
-      recentGames
-        .filter((g) => g.source === 'lichess' && g.opponent)
-        .map((g) => g.opponent!)
-        .filter((name) => !existingIds.has(name.toLowerCase())),
-    ),
-  ].slice(0, 5);
+  const selfKey = selfUsername?.trim().toLowerCase();
+  const recentOpponents: string[] = [];
+  const seenRecent = new Set<string>();
+  for (const game of recentGames) {
+    if (game.source !== 'lichess' || !game.opponent) continue;
+    const valid = sanitizeFriendUsername(game.opponent);
+    if (!valid) continue;
+    const key = valid.toLowerCase();
+    if (key === selfKey || existingIds.has(key) || seenRecent.has(key)) {
+      continue;
+    }
+    seenRecent.add(key);
+    recentOpponents.push(valid);
+    if (recentOpponents.length >= 5) break;
+  }
 
   function handleAddSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -51,6 +73,15 @@ export function MobileHomeFriends({
       return;
     }
     setInput('');
+    setError('');
+  }
+
+  function handleAddChip(name: string) {
+    const result = addFriend(name);
+    if (!result.ok) {
+      setError(result.error ?? 'Invalid username.');
+      return;
+    }
     setError('');
   }
 
@@ -120,7 +151,7 @@ export function MobileHomeFriends({
               type="button"
               className={styles.challengeBtn}
               aria-label={`Challenge ${friend.username}`}
-              onClick={onChallengeFriend}
+              onClick={() => onChallengeFriend(friend.username)}
             >
               Challenge
             </button>
@@ -141,7 +172,7 @@ export function MobileHomeFriends({
         <button
           type="button"
           className={styles.actionCard}
-          onClick={onChallengeFriend}
+          onClick={() => onChallengeFriend()}
         >
           <span className={styles.actionArt}>
             <FriendActionIcon kind="challenge" size={74} />
@@ -217,6 +248,58 @@ export function MobileHomeFriends({
               </p>
             )}
 
+            {friends.length > 0 ? (
+              <div className={styles.savedList}>
+                <small>All friends ({friends.length})</small>
+                {friends.map((friend) => (
+                  <div className={styles.savedRow} key={friend.id}>
+                    <div className={styles.savedIdentity}>
+                      <span className={styles.savedName}>
+                        {friend.online && (
+                          <span
+                            className={styles.savedOnlineDot}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <strong>
+                          {friend.title ? `${friend.title} ` : ''}@
+                          {friend.username}
+                        </strong>
+                      </span>
+                      <small>{formatFriendStatus(friend)}</small>
+                    </div>
+                    <div className={styles.savedActions}>
+                      <button
+                        type="button"
+                        className={styles.sheetChallengeBtn}
+                        onClick={() => {
+                          setSheetOpen(false);
+                          onChallengeFriend(friend.username);
+                        }}
+                      >
+                        Challenge
+                      </button>
+                      {friend.source === 'local' && (
+                        <button
+                          type="button"
+                          className={styles.removeBtn}
+                          aria-label={`Remove ${friend.username}`}
+                          onClick={() => removeFriend(friend.username)}
+                        >
+                          <Trash2 size={16} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className={styles.scopeHint}>
+                No friends yet. Add a Lichess username above or follow players
+                on Lichess to see them here.
+              </p>
+            )}
+
             {recentOpponents.length > 0 && (
               <div className={styles.suggestions}>
                 <small>Recent Lichess opponents</small>
@@ -226,32 +309,13 @@ export function MobileHomeFriends({
                       key={name}
                       type="button"
                       className={styles.suggestionChip}
-                      onClick={() => addFriend(name)}
+                      onClick={() => handleAddChip(name)}
                     >
                       <Plus size={14} aria-hidden="true" />
                       {name}
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
-
-            {localNames.length > 0 && (
-              <div className={styles.savedList}>
-                <small>Saved on this device</small>
-                {localNames.map((name) => (
-                  <div className={styles.savedRow} key={name}>
-                    <span>@{name}</span>
-                    <button
-                      type="button"
-                      className={styles.removeBtn}
-                      aria-label={`Remove ${name}`}
-                      onClick={() => removeFriend(name)}
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  </div>
-                ))}
               </div>
             )}
 

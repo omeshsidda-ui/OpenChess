@@ -617,7 +617,8 @@ function normalizeFollowedUser(raw: unknown): LichessFollowedUser | null {
 
 /**
  * Fetch followed users via `GET /api/rel/following` (NDJSON, requires `follow:read`).
- * Non-fatal on 403/404 so tokens with only `board:play` continue working cleanly.
+ * Streams and cancels once `limit` entries are read; non-fatal on 403/404 so tokens
+ * without `follow:read` continue working cleanly.
  */
 export async function fetchLichessFollowing(
   accessToken: string,
@@ -625,6 +626,7 @@ export async function fetchLichessFollowing(
     limit?: number;
     signal?: AbortSignal;
     fetchFn?: typeof fetch;
+    onForbidden?: () => void;
   } = {},
 ): Promise<LichessFollowedUser[]> {
   const limit = Math.max(1, Math.min(50, options.limit ?? 20));
@@ -640,23 +642,70 @@ export async function fetchLichessFollowing(
     },
     options.fetchFn,
   );
-  if (!response.ok) return [];
-  const text = await response.text();
+  if (response.status === 403) {
+    options.onForbidden?.();
+    await response.body?.cancel().catch(() => {});
+    return [];
+  }
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    return [];
+  }
+
   const users: LichessFollowedUser[] = [];
   const seen = new Set<string>();
-  for (const line of text.split('\n')) {
+  const consumeLine = (line: string) => {
     const trimmed = line.trim();
-    if (!trimmed) continue;
+    if (!trimmed || users.length >= limit) return;
     try {
       const parsed = normalizeFollowedUser(JSON.parse(trimmed));
       if (parsed && !seen.has(parsed.id)) {
         seen.add(parsed.id);
         users.push(parsed);
-        if (users.length >= limit) break;
       }
     } catch {
       /* Ignore malformed NDJSON lines. */
     }
+  };
+
+  if (!response.body) {
+    const text = await response.text();
+    for (const line of text.split('\n')) {
+      consumeLine(line);
+      if (users.length >= limit) break;
+    }
+    return users;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = '';
+  let streamDone = false;
+  try {
+    while (users.length < limit) {
+      if (options.signal?.aborted) break;
+      const { value, done } = await reader.read();
+      if (done) {
+        streamDone = true;
+        break;
+      }
+      pending += decoder.decode(value, { stream: true });
+      const lines = pending.split('\n');
+      pending = lines.pop() ?? '';
+      for (const line of lines) {
+        consumeLine(line);
+        if (users.length >= limit) break;
+      }
+    }
+    if (users.length < limit && !options.signal?.aborted) {
+      pending += decoder.decode();
+      if (pending) consumeLine(pending);
+    }
+  } finally {
+    if (!streamDone) {
+      await reader.cancel().catch(() => {});
+    }
+    reader.releaseLock();
   }
   return users;
 }

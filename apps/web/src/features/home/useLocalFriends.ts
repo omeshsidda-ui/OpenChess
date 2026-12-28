@@ -6,6 +6,18 @@ import {
 
 const STORAGE_KEY = 'openchess-local-friends';
 const USERNAME_RE = /^[a-zA-Z0-9_-]{2,30}$/;
+const STATUS_CACHE_TTL_MS = 60_000;
+const STATUS_DEBOUNCE_MS = 250;
+const EMPTY_STATUS_MAP: ReadonlyMap<string, LichessFollowedUser> = new Map();
+
+const statusCache = new Map<
+  string,
+  { user: LichessFollowedUser; fetchedAt: number }
+>();
+
+export function clearFriendStatusCacheForTests(): void {
+  statusCache.clear();
+}
 
 export interface HomeFriend {
   id: string;
@@ -66,13 +78,14 @@ export function mergeHomeFriends(
     const key = user.id.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
+    const live = liveStatuses.get(key);
     merged.push({
       id: key,
-      username: user.username,
-      title: user.title,
-      online: user.online,
-      playing: user.playing,
-      seenAt: user.seenAt,
+      username: live?.username ?? user.username,
+      title: live?.title ?? user.title,
+      online: live?.online ?? user.online,
+      playing: live?.playing ?? user.playing,
+      seenAt: user.seenAt ?? live?.seenAt,
       source: 'lichess',
     });
   }
@@ -119,12 +132,13 @@ export function formatFriendStatus(
 export function useLocalFriends(
   following: readonly LichessFollowedUser[],
   active: boolean,
+  selfUsername?: string,
 ) {
   const [localNames, setLocalNames] = useState<string[]>(() =>
     readStoredLocalFriends(),
   );
   const [liveStatuses, setLiveStatuses] = useState<
-    Map<string, LichessFollowedUser>
+    ReadonlyMap<string, LichessFollowedUser>
   >(() => new Map());
 
   const followingIds = useMemo(
@@ -132,32 +146,72 @@ export function useLocalFriends(
     [following],
   );
 
-  const localOnlyIds = useMemo(
-    () =>
-      localNames
-        .map((n) => n.toLowerCase())
-        .filter((id) => !followingIds.has(id)),
-    [localNames, followingIds],
-  );
+  const allFriendIds = useMemo(() => {
+    const ids: string[] = [];
+    const seen = new Set<string>();
+    for (const user of following) {
+      const key = user.id.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        ids.push(key);
+      }
+    }
+    for (const name of localNames) {
+      const key = name.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        ids.push(key);
+      }
+    }
+    return ids.slice(0, 50);
+  }, [following, localNames]);
 
-  const localOnlyKey = localOnlyIds.join(',');
+  const allFriendKey = allFriendIds.join(',');
 
   useEffect(() => {
-    if (!active || !localOnlyKey) return;
-    const ids = localOnlyKey.split(',').filter(Boolean);
+    if (!active || !allFriendKey) return;
+    const ids = allFriendKey.split(',').filter(Boolean);
+    const now = Date.now();
+    const staleIds = ids.filter((id) => {
+      const cached = statusCache.get(id);
+      return !cached || now - cached.fetchedAt >= STATUS_CACHE_TTL_MS;
+    });
+
     const controller = new AbortController();
-    void fetchLichessUsersStatus(ids, { signal: controller.signal })
-      .then((users) => {
-        if (controller.signal.aborted) return;
-        const map = new Map<string, LichessFollowedUser>();
-        for (const u of users) map.set(u.id.toLowerCase(), u);
-        setLiveStatuses(map);
-      })
-      .catch(() => {
-        /* Status lookup is optional; ignore offline or rate-limit failures. */
-      });
-    return () => controller.abort();
-  }, [active, localOnlyKey]);
+    const timer = window.setTimeout(() => {
+      if (!staleIds.length) {
+        const fromCache = new Map<string, LichessFollowedUser>();
+        for (const id of ids) {
+          const cached = statusCache.get(id);
+          if (cached) fromCache.set(id, cached.user);
+        }
+        setLiveStatuses(fromCache);
+        return;
+      }
+      void fetchLichessUsersStatus(staleIds, { signal: controller.signal })
+        .then((users) => {
+          if (controller.signal.aborted) return;
+          const fetchedAt = Date.now();
+          for (const u of users) {
+            statusCache.set(u.id.toLowerCase(), { user: u, fetchedAt });
+          }
+          const map = new Map<string, LichessFollowedUser>();
+          for (const id of ids) {
+            const cached = statusCache.get(id);
+            if (cached) map.set(id, cached.user);
+          }
+          setLiveStatuses(map);
+        })
+        .catch(() => {
+          /* Status lookup is optional; ignore offline or rate-limit failures. */
+        });
+    }, STATUS_DEBOUNCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [active, allFriendKey]);
 
   const addFriend = useCallback(
     (raw: string): { ok: boolean; error?: string } => {
@@ -169,16 +223,34 @@ export function useLocalFriends(
             'Enter a valid Lichess username (2–30 letters, numbers, _ or -).',
         };
       }
+      const key = valid.toLowerCase();
+      if (selfUsername && key === selfUsername.trim().toLowerCase()) {
+        return {
+          ok: false,
+          error: 'You cannot add your own username as a friend.',
+        };
+      }
+      if (followingIds.has(key)) {
+        return {
+          ok: false,
+          error: `You already follow @${valid} on Lichess.`,
+        };
+      }
+      if (localNames.some((n) => n.toLowerCase() === key)) {
+        return {
+          ok: false,
+          error: `@${valid} is already in your friends list.`,
+        };
+      }
       setLocalNames((prev) => {
-        if (prev.some((n) => n.toLowerCase() === valid.toLowerCase()))
-          return prev;
+        if (prev.some((n) => n.toLowerCase() === key)) return prev;
         const next = [valid, ...prev].slice(0, 20);
         writeStoredLocalFriends(next);
         return next;
       });
       return { ok: true };
     },
-    [],
+    [followingIds, localNames, selfUsername],
   );
 
   const removeFriend = useCallback((username: string) => {
@@ -190,9 +262,12 @@ export function useLocalFriends(
     });
   }, []);
 
+  const effectiveStatuses =
+    active && allFriendKey ? liveStatuses : EMPTY_STATUS_MAP;
+
   const friends = useMemo(
-    () => mergeHomeFriends(following, localNames, liveStatuses),
-    [following, localNames, liveStatuses],
+    () => mergeHomeFriends(following, localNames, effectiveStatuses),
+    [following, localNames, effectiveStatuses],
   );
 
   return { friends, localNames, addFriend, removeFriend };

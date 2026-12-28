@@ -2,7 +2,9 @@ import { providerFetch } from '@/shared/data/provider-fetch';
 
 export const STATS_PERFS = {
   rapid: 'Rapid',
+  bullet: 'Bullet',
   blitz: 'Blitz',
+  correspondence: 'Daily',
   classical: 'Classical',
   puzzle: 'Puzzles',
 } as const;
