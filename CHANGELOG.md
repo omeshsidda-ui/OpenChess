@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
 ### Fixed
 
 - **Single-Owner Mobile `Play` Flow & Back-Stack Hardening:** Retired the duplicate legacy signed-in `Play Online` seek screen (`MobilePlayOnlineSetup` `subView: 'seek'`), routed mobile Lichess OAuth callbacks and active-game fallbacks directly to `MobilePlayHub` (`Play`), enabled the Lichess event stream and incoming challenge / resume banners on `Play`, fixed `Online Game Over → View in Games → < Back` so it never returns to an idle `"Preparing match…"` screen, wired the `Daily Puzzle` Home card straight to the Daily Puzzle solver, and popped cleanly from `Coming Soon → Game Review`.
@@ -143,7 +145,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - **Play vs. Bots** with 10 illustrated personalities (600–2200 Elo), **Pass & Play** with clocks and 4 flip modes (including `rotate-top`), **Unlimited Puzzles** with isometric Wood-to-Legend Puzzle Path / Daily / Streak / Storm / Themes (Lichess CC0), and a searchable CC0 **Openings Explorer**.
   - Approved Desktop 3-column workspace and Mobile fixed-board (`0 px` shift) layouts with Dark/Light themes and CC0 board sounds.
 
-[Unreleased]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.1...v1.4.2
