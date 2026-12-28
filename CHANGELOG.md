@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-28
+
+### Changed
+
+- **Mobile Puzzle Path iOS Visual Parity Redesign (`<= 680px`):** Rebuilt the Mobile Puzzle Path world and chrome (`PondTreeAndClouds.tsx`, `TilesAndBadges.tsx`, `CabinAndBench.tsx`, `PuzzlePathScenery.tsx`, `PuzzlePath.tsx`, `PuzzlePathMobile.module.css`, `puzzles.css`, `MobileNavShell.tsx`, `mobile-nav.css`) around a unified `40.24°` (`52×44`) isometric projection calibrated to Chess.com iOS across Dark and Light modes while leaving Desktop Puzzles, puzzle rules/data, Home chunk isolation, and `0 px` fixed-board geometry untouched (PR #42).
+- **1:1 OpenChess Logo Knight & Completed Checkmark Tiles:** Replaced the active Tile 1 avatar (`ActivePathKnightSvg`) with a faithful 1:1 cel-shaded vector rendition of the official OpenChess logo Knight (`openchess-knight.webp`) with proper `.puzzle-stone.current` stacking (`z-index`) above adjacent stepping stones, and upgraded completed stepping stones to lush green-wood slabs with centered bold white checkmarks.
+- **Handcrafted Isometric Scenery & High-Angle Storybook Cottage:** Re-illustrated the cottage to Chess.com's steep fairytale gable pitch (`44.2°` left / `59.9°` right) with warm sunlit honey clapboards, tall arched door rising into the gable, stepped cream-framed green-pawn stained glass, snug wooden doorstep, walnut corner posts & plinths, 11 staggered rows of scalloped cocoa shingles, stout ashlar stone chimney, sleepy ginger tabby cat in the side window, left-facing roof bird, and scalloped bush — alongside the scrolled walnut park bench (`40.24°` mini chessboard + matte-white propeller-beanie pawn), cerulean lily-pad pond (lotus blossoms + perched frog), 4-tier apple tree, chess-piece boxwood topiaries, and thick-bark scalloped wooden stepping stones with sharp vector-outlined numerals.
+- **120 Hz GPU-Composited World & UI Animations:** Added smooth `transform`/`opacity`-only ambient animations (floating Knight + synchronized shadow breath, spinning bench-pawn propeller blades, pond water shimmer & lily-pad drift, rising chimney smoke, hide-on-scroll coach transitions, spring pop-ins for the bidirectional `↑`/`↓` return button and Quick Mode Drawer, and tactile button presses) — all paused during scroll glides/pane transitions and honoring `prefers-reduced-motion` and `:root[data-motion='off']`.
+
+### Fixed
+
+- **Zero Empty Void Below Tile 1 & Seamless iOS Overscroll:** Clamped `CANVAS_HEIGHT` (`1774px`) so Tile 1 sits directly above the bottom XP bar (`0 px` scrollable empty dead zone at rest across `375×667` and `390×844`) while tier-matched woodland green backdrop paint keeps deliberate iOS rubber-band overscroll drags seamless with zero flat-grey void.
+- **Wood-Tier XP Badge & Zero-Seam Bottom Chrome:** Fixed the XP bar's right-side next-level badge to show the current tier's next level (`Wood 2` at Lv 1), refined the `12 px` XP pill bar, and fused the `#2b3626` / `#e8f0e4` bottom CTA dock seamlessly into the steady 5-tab bar strictly when `data-puzzle-view="path"`.
+
 ## [1.5.1] - 2026-12-28
 
 ### Fixed

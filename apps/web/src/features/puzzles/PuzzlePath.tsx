@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowLeft,
+  ArrowUp,
   BookOpen,
   Calendar,
-  Check,
   ChevronRight,
   Flame,
   History,
@@ -27,6 +27,7 @@ import './puzzles.css';
 import type { PuzzlesControl } from './usePuzzles';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import {
+  ActivePathKnightSvg,
   CANVAS_HEIGHT,
   IsometricGroundSvg,
   IsometricTileSvg,
@@ -37,14 +38,14 @@ import {
   buildPathNodes,
   getGroundPalette,
 } from './PuzzlePathScenery';
-import { KnightIcon } from '@/shared/components/BrandIcons';
+import mobileStyles from './PuzzlePathMobile.module.css';
 
 function computePathScrollTop(
   scroller: HTMLDivElement,
   node: HTMLButtonElement,
   variant: 'mobile' | 'desktop',
 ): number {
-  const focusRatio = variant === 'desktop' ? 0.72 : 0.78;
+  const focusRatio = variant === 'desktop' ? 0.72 : 0.82;
   const raw =
     node.offsetTop - scroller.clientHeight * focusRatio + node.offsetHeight / 2;
   const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
@@ -93,10 +94,12 @@ export function PuzzlePathView({
   const wasDrawerOpenRef = useRef(false);
   const hasArrivedRef = useRef(false);
   const savedScrollRef = useRef<number | null>(null);
+  const targetScrollRef = useRef<number>(0);
   const lastArrivalTokenRef = useRef<number | undefined>(undefined);
   const lastLevelKeyRef = useRef<string>('');
   const cancelGlideRef = useRef<(() => void) | null>(null);
-  const [showReturnBtn, setShowReturnBtn] = useState(false);
+  const [returnDir, setReturnDir] = useState<'up' | 'down' | null>(null);
+  const [coachHidden, setCoachHidden] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const nodes = useMemo(() => buildPathNodes(tier.levels), [tier.levels]);
@@ -104,20 +107,69 @@ export function PuzzlePathView({
   const previewTier = nextTier ?? PUZZLE_TIERS[0];
   const groundPal = getGroundPalette(tier.id, theme);
 
+  const xpTargetBadge =
+    level < tier.levels
+      ? { tier, level: level + 1 }
+      : nextTier
+        ? { tier: nextTier, level: 1 }
+        : { tier, level: tier.levels };
+
+  const syncScrollChrome = useCallback(
+    (scroller: HTMLDivElement) => {
+      if (scroller.clientHeight === 0 || scroller.dataset.gliding === 'true') {
+        return;
+      }
+      const active = activeNodeRef.current;
+      const target = active
+        ? computePathScrollTop(scroller, active, variant)
+        : targetScrollRef.current;
+      targetScrollRef.current = target;
+      const delta = scroller.scrollTop - target;
+
+      if (variant === 'mobile') {
+        const hideCoach = Math.abs(delta) > 28;
+        setCoachHidden((prev) => (prev === hideCoach ? prev : hideCoach));
+      } else {
+        setCoachHidden(false);
+      }
+
+      if (!active) {
+        setReturnDir(null);
+        return;
+      }
+
+      const nodeTop = active.offsetTop;
+      const nodeBottom = nodeTop + active.offsetHeight;
+      const viewTop = scroller.scrollTop;
+      const viewBottom = viewTop + scroller.clientHeight;
+
+      let nextDir: 'up' | 'down' | null = null;
+      if (nodeTop > viewBottom - 62 || delta < -140) {
+        nextDir = 'down';
+      } else if (nodeBottom < viewTop + 68 || delta > 68) {
+        nextDir = 'up';
+      }
+      setReturnDir((prev) => (prev === nextDir ? prev : nextDir));
+    },
+    [variant],
+  );
+
   const handleTrailScroll = useCallback(
     (event: React.UIEvent<HTMLDivElement>) => {
       const scroller = event.currentTarget;
       if (scroller.dataset.gliding === 'true') return;
       savedScrollRef.current = scroller.scrollTop;
+      syncScrollChrome(scroller);
     },
-    [],
+    [syncScrollChrome],
   );
 
   useEffect(() => {
     const scroller = scrollRef.current;
     const active = activeNodeRef.current;
     if (!scroller || !active || !isActive) {
-      setShowReturnBtn(false);
+      setReturnDir(null);
+      setCoachHidden(false);
       return;
     }
     if (typeof IntersectionObserver === 'undefined') return;
@@ -125,7 +177,7 @@ export function PuzzlePathView({
       (entries) => {
         const entry = entries[0];
         if (!entry || scroller.dataset.gliding === 'true') return;
-        setShowReturnBtn(!entry.isIntersecting);
+        syncScrollChrome(scroller);
       },
       {
         root: scroller,
@@ -135,21 +187,17 @@ export function PuzzlePathView({
     );
     observer.observe(active);
     return () => observer.disconnect();
-  }, [level, tier.id, isActive]);
+  }, [level, tier.id, isActive, syncScrollChrome]);
 
   const syncReturnAfterGlide = useCallback(() => {
     const scroller = scrollRef.current;
-    const active = activeNodeRef.current;
-    if (!scroller || !active || scroller.clientHeight === 0) {
-      setShowReturnBtn(false);
+    if (!scroller || scroller.clientHeight === 0) {
+      setReturnDir(null);
+      setCoachHidden(false);
       return;
     }
-    const nodeTop = active.offsetTop;
-    const nodeBottom = nodeTop + active.offsetHeight;
-    const viewTop = scroller.scrollTop;
-    const viewBottom = viewTop + scroller.clientHeight;
-    setShowReturnBtn(nodeBottom < viewTop + 68 || nodeTop > viewBottom - 62);
-  }, []);
+    syncScrollChrome(scroller);
+  }, [syncScrollChrome]);
 
   useEffect(() => {
     const node = activeNodeRef.current;
@@ -159,7 +207,9 @@ export function PuzzlePathView({
     const levelKey = `${tier.id}:${level}`;
 
     if (variant === 'desktop') {
-      scroller.scrollTop = computePathScrollTop(scroller, node, variant);
+      const target = computePathScrollTop(scroller, node, variant);
+      targetScrollRef.current = target;
+      scroller.scrollTop = target;
       const id = requestAnimationFrame(syncReturnAfterGlide);
       return () => cancelAnimationFrame(id);
     }
@@ -173,6 +223,7 @@ export function PuzzlePathView({
     let frameId = 0;
     const run = () => {
       const target = computePathScrollTop(scroller, node, variant);
+      targetScrollRef.current = target;
       const isFirstVisit = !hasArrivedRef.current;
       const isTabReentry =
         arrivalToken !== undefined &&
@@ -298,7 +349,7 @@ export function PuzzlePathView({
   const accuracy = puzzleAccuracyPct(stats.solvedCount, stats.attemptedCount);
 
   const progressPct = Math.max(
-    4,
+    0,
     Math.min(100, Math.round(levelProgress * 100)),
   );
 
@@ -388,6 +439,8 @@ export function PuzzlePathView({
       data-tier={tier.id}
       style={
         {
+          '--path-ground-solid': groundPal.solidBottom,
+          '--path-sky-top': groundPal.skyTop,
           '--path-scrim-mid': groundPal.scrimTop,
           '--path-scrim-end': groundPal.scrimBottom,
         } as React.CSSProperties
@@ -423,7 +476,10 @@ export function PuzzlePathView({
       <div className="puzzle-path-body">
         <div className="puzzle-path-stage">
           <div className="puzzle-path-world">
-            <section className="guided-coach puzzle-path-coach">
+            <section
+              className={`guided-coach puzzle-path-coach${coachHidden ? ` ${mobileStyles.coachHidden}` : ''}`}
+              aria-hidden={coachHidden || undefined}
+            >
               <CoachAvatar />
               <div className="coach-bubble puzzle-path-bubble">
                 <p>{coachMessage}</p>
@@ -462,8 +518,8 @@ export function PuzzlePathView({
                       tierId={previewTier.id}
                       isDarkChecker={node.lvl % 2 === 0}
                       isPreview
+                      label={node.lvl}
                     />
-                    <span className="puzzle-next-stone-num">{node.lvl}</span>
                   </div>
                 ))}
 
@@ -499,25 +555,16 @@ export function PuzzlePathView({
                         isDarkChecker={node.lvl % 2 === 0}
                         isCurrent={isCurrent}
                         isCompleted={isCompleted}
+                        label={node.lvl}
                       />
-                      <span className="puzzle-stone-face">
-                        {isCurrent ? (
+                      {isCurrent && (
+                        <span className="puzzle-stone-face">
                           <span
                             className="puzzle-stone-knight"
                             aria-hidden="true"
                           >
-                            <KnightIcon
-                              size={46}
-                              className="puzzle-knight-img"
-                            />
+                            <ActivePathKnightSvg className="puzzle-knight-img" />
                           </span>
-                        ) : (
-                          <span className="puzzle-stone-num">{node.lvl}</span>
-                        )}
-                      </span>
-                      {isCompleted && (
-                        <span className="puzzle-stone-check" aria-hidden="true">
-                          <Check size={11} strokeWidth={3.5} />
                         </span>
                       )}
                     </button>
@@ -528,14 +575,19 @@ export function PuzzlePathView({
               </div>
             </div>
 
-            {showReturnBtn && !drawerOpen && (
+            {returnDir && !drawerOpen && (
               <button
                 type="button"
-                className="puzzle-scroll-return-btn"
+                className={`puzzle-scroll-return-btn ${mobileStyles.returnBtn}${theme === 'light' ? ` ${mobileStyles.returnBtnLight}` : ''}`}
+                data-direction={returnDir}
                 aria-label="Scroll to current level"
                 onClick={scrollToCurrent}
               >
-                <ArrowDown size={20} strokeWidth={2.6} aria-hidden="true" />
+                {returnDir === 'up' ? (
+                  <ArrowUp size={20} strokeWidth={2.6} aria-hidden="true" />
+                ) : (
+                  <ArrowDown size={20} strokeWidth={2.6} aria-hidden="true" />
+                )}
               </button>
             )}
 
@@ -562,14 +614,14 @@ export function PuzzlePathView({
                       aria-label={`${levelPoints} of ${levelPointsRequired} points to next level`}
                     >
                       <div
-                        className="puzzle-xp-fill"
+                        className={`puzzle-xp-fill ${mobileStyles.xpFillCap}`}
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>
                   </div>
                   <TierBadge
-                    tier={nextTier ?? tier}
-                    level={nextTier ? pathProgress.tierIndex + 2 : tier.levels}
+                    tier={xpTargetBadge.tier}
+                    level={xpTargetBadge.level}
                     size="sm"
                   />
                 </div>
@@ -624,9 +676,9 @@ export function PuzzlePathView({
                 onClick={() => setDrawerOpen((prev) => !prev)}
               >
                 {drawerOpen ? (
-                  <X size={22} strokeWidth={2.7} aria-hidden="true" />
+                  <X size={23} strokeWidth={2.7} aria-hidden="true" />
                 ) : (
-                  <List size={22} aria-hidden="true" />
+                  <List size={24} strokeWidth={2.4} aria-hidden="true" />
                 )}
               </button>
               <button

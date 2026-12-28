@@ -575,6 +575,11 @@ export function MobileNavShell({
       <footer
         className={tabBarClass}
         data-active-tab={activeTab}
+        data-puzzle-view={
+          route.screen === 'puzzles'
+            ? (route.puzzle?.view ?? 'path')
+            : undefined
+        }
         data-theme={theme}
         hidden={!showTabBar}
         aria-hidden={!showTabBar || undefined}

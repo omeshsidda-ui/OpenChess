@@ -1,0 +1,48 @@
+@layer feature {
+  .coachHidden {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+    pointer-events: none;
+  }
+
+  .coachHidden :global(.puzzle-path-bubble) {
+    pointer-events: none;
+  }
+
+  .xpFillCap {
+    min-width: 12px;
+  }
+
+  .returnBtn {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(46, 58, 43, 0.86);
+    color: #e4ebe2;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    transition:
+      transform var(--dur-press) var(--ease-ios-press),
+      opacity 160ms ease;
+  }
+
+  .returnBtn:active {
+    transform: scale(0.95);
+  }
+
+  .returnBtnLight {
+    border: 1px solid rgba(30, 56, 28, 0.14);
+    background: rgba(255, 255, 255, 0.92);
+    color: #263822;
+    box-shadow: 0 3px 10px rgba(18, 36, 16, 0.18);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .coachHidden,
+    .returnBtn {
+      transition: none;
+    }
+  }
+
+  :global(:root[data-motion='off']) .coachHidden,
+  :global(:root[data-motion='off']) .returnBtn {
+    transition: none;
+  }
+}
