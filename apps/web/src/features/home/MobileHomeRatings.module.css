@@ -16,15 +16,16 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 26px;
+    min-height: 22px;
     margin-inline: -4px;
   }
 
-  .heading {
+  .head .heading {
     margin: 0;
     font-size: 15.5px;
     font-weight: 840;
     letter-spacing: -0.25px;
+    line-height: 1.2;
     color: var(--ink);
   }
 
@@ -32,7 +33,7 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--touch-target);
-    margin-block: -10px;
+    margin-block: -11px;
     padding: 0 2px;
     border: 0;
     background: none;
@@ -46,9 +47,9 @@
 
   .rail {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     margin-inline: -16px;
-    padding: 0 12px 2px;
+    padding: 0 12px;
     scroll-padding-inline-start: 12px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
@@ -64,9 +65,9 @@
     position: relative;
     flex: none;
     scroll-snap-align: start;
-    width: 104px;
-    height: 84px;
-    padding: 9px 8px 8px;
+    width: 108px;
+    height: 92px;
+    padding: 10px 8px 9px;
     border-radius: 10px;
     border: 0;
     background: var(--surface);
@@ -75,7 +76,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     text-align: center;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -98,12 +99,12 @@
   .icon {
     display: grid;
     place-items: center;
-    height: 28px;
+    height: 30px;
     margin-bottom: 1px;
   }
 
   .rating {
-    font-size: 16.5px;
+    font-size: 16px;
     font-weight: 860;
     letter-spacing: -0.3px;
     line-height: 1.15;
@@ -113,10 +114,10 @@
   .progPos,
   .progNeg {
     position: absolute;
-    top: 6px;
-    right: 7px;
+    top: 7px;
+    right: 8px;
     font-style: normal;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 830;
     line-height: 1;
   }

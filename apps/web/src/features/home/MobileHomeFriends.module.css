@@ -9,7 +9,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 26px;
+    min-height: 22px;
     margin-inline: -4px;
   }
 
@@ -19,11 +19,12 @@
     gap: 7px;
   }
 
-  .heading {
+  .head .heading {
     margin: 0;
     font-size: 15.5px;
     font-weight: 840;
     letter-spacing: -0.25px;
+    line-height: 1.2;
     color: var(--ink);
   }
 
@@ -45,7 +46,7 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--touch-target);
-    margin-block: -10px;
+    margin-block: -11px;
     padding: 0 2px;
     border: 0;
     background: none;
@@ -59,7 +60,7 @@
     display: flex;
     gap: 10px;
     margin-inline: -16px;
-    padding: 0 12px 2px;
+    padding: 0 12px;
     scroll-padding-inline-start: 12px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
@@ -75,8 +76,8 @@
   .actionCard {
     flex: none;
     scroll-snap-align: start;
-    width: 138px;
-    height: 178px;
+    width: 142px;
+    height: 184px;
     padding: 12px 10px 10px;
     border-radius: 12px;
     border: 0;
@@ -176,7 +177,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     text-align: center;
     cursor: pointer;
     transition: transform var(--dur-press) var(--ease-ios-press);
@@ -189,12 +190,12 @@
   .actionArt {
     display: grid;
     place-items: center;
-    width: 64px;
-    height: 64px;
+    width: 72px;
+    height: 72px;
   }
 
   .actionLabel {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 820;
     color: var(--ink);
     line-height: 1.25;

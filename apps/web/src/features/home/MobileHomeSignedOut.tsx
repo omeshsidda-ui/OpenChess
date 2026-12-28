@@ -1,7 +1,10 @@
-import { BotAvatar } from '@/features/bots/avatars/BotAvatar';
 import coachAvatar from '@/shared/coach/coach.svg';
 import type { ImportedGame } from '@/shared/data';
-import { OpeningsBoardTargetIcon, PuzzlePiece3DIcon } from './MobileHomeArt';
+import {
+  OpeningsBoardIcon,
+  PlayBotsCharacterIcon,
+  Puzzles3DIcon,
+} from '@/shared/icons';
 import type { TrainingProgress } from './TrainingProgress';
 import styles from './MobileHomeSignedOut.module.css';
 
@@ -35,7 +38,7 @@ export function MobileHomeSignedOut({
     <section className={styles.grid} aria-label="Quick start modes">
       <button type="button" className={styles.tile} onClick={onPuzzles}>
         <span className={styles.art}>
-          <PuzzlePiece3DIcon size={64} />
+          <Puzzles3DIcon size={72} />
         </span>
         <strong className={styles.title}>Puzzles</strong>
         <small className={styles.subtitle}>{puzzleSubtitle}</small>
@@ -43,7 +46,7 @@ export function MobileHomeSignedOut({
 
       <button type="button" className={styles.tile} onClick={onPlayBots}>
         <span className={styles.art}>
-          <BotAvatar botId="pip" className={styles.botPortrait} />
+          <PlayBotsCharacterIcon size={72} />
         </span>
         <strong className={styles.title}>Play Bots</strong>
         <small className={styles.subtitle}>Pip · 800</small>
@@ -55,8 +58,8 @@ export function MobileHomeSignedOut({
             src={coachAvatar}
             alt=""
             aria-hidden="true"
-            width={62}
-            height={62}
+            width={64}
+            height={64}
             className={styles.coachPortrait}
           />
         </span>
@@ -66,7 +69,7 @@ export function MobileHomeSignedOut({
 
       <button type="button" className={styles.tile} onClick={onOpenings}>
         <span className={styles.art}>
-          <OpeningsBoardTargetIcon size={60} />
+          <OpeningsBoardIcon size={66} />
         </span>
         <strong className={styles.title}>Openings</strong>
         <small className={styles.subtitle}>ECO Explorer</small>

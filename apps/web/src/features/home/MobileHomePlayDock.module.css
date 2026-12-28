@@ -1,28 +1,15 @@
 @layer feature {
   .dock {
-    position: sticky;
-    bottom: 0;
+    position: relative;
+    flex: none;
     z-index: 3;
-    margin: auto -16px calc(-84px - env(safe-area-inset-bottom));
-    padding: 12px 11px calc(76px + env(safe-area-inset-bottom));
-    background: linear-gradient(
-      180deg,
-      transparent 0%,
-      color-mix(in srgb, var(--canvas) 94%, transparent) 16%,
-      color-mix(in srgb, var(--canvas) 98%, var(--surface)) 26%,
-      color-mix(in srgb, var(--canvas) 98%, var(--surface)) 100%
-    );
-    pointer-events: none;
-  }
-
-  @media (max-height: 740px) {
-    .dock {
-      padding-bottom: calc(70px + env(safe-area-inset-bottom));
-    }
+    margin: 0;
+    padding: 8px 11px 8px;
+    background: color-mix(in srgb, var(--canvas) 98%, var(--surface));
+    touch-action: none;
   }
 
   .playBtn {
-    pointer-events: auto;
     display: flex;
     align-items: center;
     justify-content: center;

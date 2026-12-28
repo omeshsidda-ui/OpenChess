@@ -74,6 +74,7 @@ import { MobileHomePlayDock } from './MobileHomePlayDock';
 import { MobileHomeRatings } from './MobileHomeRatings';
 import { MobileHomeSignedOut } from './MobileHomeSignedOut';
 import { MobilePlayHub } from './MobilePlayHub';
+import { usePreventTopPull } from './usePreventTopPull';
 import homeHistoryStyles from './MobileHomeHistory.module.css';
 import './mobile-games.css';
 import '@/shared/styles/library-shared.css';
@@ -478,6 +479,10 @@ export function MobileGames(p: Props) {
     </>
   ) : undefined;
 
+  const homeMainRef = useRef<HTMLElement>(null);
+  const homeScrollRef = useRef<HTMLDivElement>(null);
+  usePreventTopPull(homeScrollRef);
+
   const isRootView = isTopTab && !p.focusedGameId;
   const isSignedInLichess =
     p.lichessAccount.status === 'signed_in' &&
@@ -501,6 +506,7 @@ export function MobileGames(p: Props) {
 
   return (
     <main
+      ref={homeMainRef}
       className={[
         'library',
         home ? 'is-mobile-home' : '',
@@ -509,6 +515,7 @@ export function MobileGames(p: Props) {
       ]
         .filter(Boolean)
         .join(' ')}
+      data-scrolled={home ? 'false' : undefined}
     >
       {home ? (
         <MobileHomeHeader
@@ -530,26 +537,57 @@ export function MobileGames(p: Props) {
 
       {home && (
         <>
-          <div className="mobile-home-stack">
-            {isSignedInLichess && (
-              <LichessResumeBanner
-                stats={p.lichessAccount.stats}
-                activeGame={p.lichessAccount.activeGame}
-                variant="mobile"
-                onResumeGame={p.onResumeOnlineGame}
-              />
-            )}
-            <LocalMatchResume actions={p.localResume} />
-            {resume && (
-              <MobileResumeReviewBanner
-                resumeGame={resumeGame}
-                onResume={() => p.onResume(resumeGame, resume.ply)}
-              />
-            )}
+          <div
+            ref={homeScrollRef}
+            className="mobile-home-scroll"
+            data-pane-scroll="true"
+            onScroll={(event) => {
+              const main = homeMainRef.current;
+              if (!main) return;
+              const next = event.currentTarget.scrollTop > 4 ? 'true' : 'false';
+              if (main.dataset.scrolled !== next) main.dataset.scrolled = next;
+            }}
+          >
+            <div className="mobile-home-stack">
+              {isSignedInLichess && (
+                <LichessResumeBanner
+                  stats={p.lichessAccount.stats}
+                  activeGame={p.lichessAccount.activeGame}
+                  variant="mobile"
+                  onResumeGame={p.onResumeOnlineGame}
+                />
+              )}
+              <LocalMatchResume actions={p.localResume} />
+              {resume && (
+                <MobileResumeReviewBanner
+                  resumeGame={resumeGame}
+                  onResume={() => p.onResume(resumeGame, resume.ply)}
+                />
+              )}
 
-            {isSignedInLichess ? (
-              <>
-                <MobileHomeHero
+              {isSignedInLichess ? (
+                <>
+                  <MobileHomeHero
+                    progress={p.progress}
+                    resume={resume}
+                    resumeGame={resumeGame}
+                    onPuzzles={() => onPage('puzzles')}
+                    onPlayBots={() => onPage('play-bots')}
+                    onReview={openHomeReview}
+                    onOpenings={() => onPage('openings')}
+                  />
+                  <MobileHomeRatings
+                    account={p.lichessAccount}
+                    onStats={p.onStats}
+                  />
+                  <MobileHomeFriends
+                    account={p.lichessAccount}
+                    recentGames={unifiedGames}
+                    onChallengeFriend={openFriendChallenge}
+                  />
+                </>
+              ) : (
+                <MobileHomeSignedOut
                   progress={p.progress}
                   resume={resume}
                   resumeGame={resumeGame}
@@ -558,100 +596,82 @@ export function MobileGames(p: Props) {
                   onReview={openHomeReview}
                   onOpenings={() => onPage('openings')}
                 />
-                <MobileHomeRatings
-                  account={p.lichessAccount}
-                  onStats={p.onStats}
-                />
-                <MobileHomeFriends
-                  account={p.lichessAccount}
-                  recentGames={unifiedGames}
-                  onChallengeFriend={openFriendChallenge}
-                />
-              </>
-            ) : (
-              <MobileHomeSignedOut
-                progress={p.progress}
-                resume={resume}
-                resumeGame={resumeGame}
-                onPuzzles={() => onPage('puzzles')}
-                onPlayBots={() => onPage('play-bots')}
-                onReview={openHomeReview}
-                onOpenings={() => onPage('openings')}
-              />
-            )}
+              )}
 
-            {showHomeHistory && (
-              <section aria-labelledby="mobile-recent-heading">
-                <div className={homeHistoryStyles.sectionHead}>
-                  <div className={homeHistoryStyles.sectionTitle}>
-                    <h2 id="mobile-recent-heading">Game History</h2>
-                    {unifiedGames.length > 0 && (
-                      <small>{unifiedGames.length}</small>
-                    )}
+              {showHomeHistory && (
+                <section aria-labelledby="mobile-recent-heading">
+                  <div className={homeHistoryStyles.sectionHead}>
+                    <div className={homeHistoryStyles.sectionTitle}>
+                      <h2 id="mobile-recent-heading">Game History</h2>
+                      {unifiedGames.length > 0 && (
+                        <small>{unifiedGames.length}</small>
+                      )}
+                    </div>
+                    <div className={homeHistoryStyles.sectionRight}>
+                      {p.recent.feeds.length > 0 && (
+                        <button
+                          type="button"
+                          className={homeHistoryStyles.toolBtn}
+                          aria-label="Refresh games"
+                          onClick={() => p.recent.refresh()}
+                        >
+                          <RefreshCw size={16} aria-hidden="true" />
+                        </button>
+                      )}
+                      {p.recent.feeds.length > 0 && !isSignedInLichess && (
+                        <button
+                          type="button"
+                          className={homeHistoryStyles.toolBtn}
+                          onClick={() => onPage('accounts')}
+                        >
+                          Accounts
+                        </button>
+                      )}
+                      <span className={homeHistoryStyles.accuracyLabel}>
+                        Accuracy
+                      </span>
+                    </div>
                   </div>
-                  <div className={homeHistoryStyles.sectionRight}>
-                    {p.recent.feeds.length > 0 && (
+                  <FeedFilterBar
+                    recent={p.recent}
+                    activeFilter={homeFeedFilter}
+                    onFilterChange={setHomeFeedFilter}
+                  />
+                  {homeFilteredGames.length > 0 ? (
+                    <>
+                      <UnifiedGameList
+                        items={homeFilteredGames}
+                        variant="mobile"
+                        compactHome
+                        onOpen={p.onOpen}
+                      />
                       <button
                         type="button"
-                        className={homeHistoryStyles.toolBtn}
-                        aria-label="Refresh games"
-                        onClick={() => p.recent.refresh()}
+                        className={homeHistoryStyles.viewAllBtn}
+                        onClick={() => onPage('history')}
                       >
-                        <RefreshCw size={16} aria-hidden="true" />
+                        View All Games
                       </button>
-                    )}
-                    {p.recent.feeds.length > 0 && !isSignedInLichess && (
+                    </>
+                  ) : (
+                    <GroupedCard className="oc-empty-card">
+                      <p>
+                        Your played and reviewed games appear here on this
+                        device.
+                      </p>
                       <button
                         type="button"
-                        className={homeHistoryStyles.toolBtn}
-                        onClick={() => onPage('accounts')}
+                        className="oc-inline-link"
+                        onClick={() => onPage('review')}
                       >
-                        Accounts
+                        Import or try a sample in Review
+                        <ChevronRight size={16} aria-hidden="true" />
                       </button>
-                    )}
-                    <span className={homeHistoryStyles.accuracyLabel}>
-                      Accuracy
-                    </span>
-                  </div>
-                </div>
-                <FeedFilterBar
-                  recent={p.recent}
-                  activeFilter={homeFeedFilter}
-                  onFilterChange={setHomeFeedFilter}
-                />
-                {homeFilteredGames.length > 0 ? (
-                  <>
-                    <UnifiedGameList
-                      items={homeFilteredGames}
-                      variant="mobile"
-                      compactHome
-                      onOpen={p.onOpen}
-                    />
-                    <button
-                      type="button"
-                      className={homeHistoryStyles.viewAllBtn}
-                      onClick={() => onPage('history')}
-                    >
-                      View All Games
-                    </button>
-                  </>
-                ) : (
-                  <GroupedCard className="oc-empty-card">
-                    <p>
-                      Your played and reviewed games appear here on this device.
-                    </p>
-                    <button
-                      type="button"
-                      className="oc-inline-link"
-                      onClick={() => onPage('review')}
-                    >
-                      Import or try a sample in Review
-                      <ChevronRight size={16} aria-hidden="true" />
-                    </button>
-                  </GroupedCard>
-                )}
-              </section>
-            )}
+                    </GroupedCard>
+                  )}
+                </section>
+              )}
+            </div>
           </div>
 
           <MobileHomePlayDock onPlay={() => onPage('play')} />

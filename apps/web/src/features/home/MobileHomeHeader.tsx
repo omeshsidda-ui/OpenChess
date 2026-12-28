@@ -1,6 +1,9 @@
-import { Users } from 'lucide-react';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
-import { NeutralPawnAvatar, StreakFlameIcon } from './MobileHomeArt';
+import {
+  FriendsDuoIcon,
+  NeutralPawnAvatar,
+  StreakFlameIcon,
+} from '@/shared/icons';
 import styles from './MobileHomeHeader.module.css';
 
 export function MobileHomeHeader({
@@ -38,7 +41,7 @@ export function MobileHomeHeader({
             aria-label={`Puzzle streak: ${streak} days`}
             onClick={onPuzzles}
           >
-            <StreakFlameIcon active={streak > 0} size={18} />
+            <StreakFlameIcon active={streak > 0} size={20} />
             <span className={styles.streakCount}>{streak}</span>
           </button>
         </div>
@@ -67,7 +70,7 @@ export function MobileHomeHeader({
             aria-label="Accounts"
             onClick={onAccounts}
           >
-            <Users size={20} aria-hidden="true" />
+            <FriendsDuoIcon size={26} />
           </button>
         ) : (
           <button

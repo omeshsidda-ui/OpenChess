@@ -39,7 +39,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: none;
     background: var(--screen-background);
     contain: layout style;
     z-index: 1;
@@ -246,11 +246,22 @@
     padding-bottom: calc(55px + max(13px, env(safe-area-inset-bottom)));
   }
 
+  /* Embedded Mobile Home uses its own fixed header + inner scroll + fixed Play dock
+   * so iOS Safari cannot rubber-band or pull down the header. */
+  .oc-nav-pane > .library.is-mobile-home {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding-inline: 0;
+    padding-bottom: calc(55px + max(13px, env(safe-area-inset-bottom)));
+  }
+
   @media (max-height: 740px) {
     .oc-mobile-tabbar.library-footer {
       padding-block: 6px max(8px, env(safe-area-inset-bottom));
     }
-    .oc-nav-pane > .mobile-puzzle-hub {
+    .oc-nav-pane > .mobile-puzzle-hub,
+    .oc-nav-pane > .library.is-mobile-home {
       padding-bottom: calc(55px + max(8px, env(safe-area-inset-bottom)));
     }
   }
@@ -332,8 +343,18 @@
     padding-top: 0;
   }
 
-  .oc-nav-pane[data-scrolled='true'] .library-header {
+  .oc-nav-pane[data-scrolled='true'] .library-header,
+  .oc-nav-pane .library.is-mobile-home[data-scrolled='true'] .library-header {
     border-bottom-color: var(--row-divider);
+  }
+
+  .oc-nav-pane > .library.is-mobile-home .library-header {
+    position: relative;
+    top: auto;
+    flex: none;
+    margin-inline: 0;
+    height: calc(52px + env(safe-area-inset-top));
+    touch-action: none;
   }
 
   .oc-nav-pane[data-scrolled='true'] .ms-header {

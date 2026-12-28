@@ -90,7 +90,7 @@ const PushedPaneContent = memo(
 );
 
 function isFixedPaneRoute(route: MobileRoute): boolean {
-  if (route.screen === 'puzzles') return true;
+  if (route.screen === 'games' || route.screen === 'puzzles') return true;
   if (
     route.screen === 'guided' ||
     route.screen === 'play-live' ||
@@ -407,7 +407,9 @@ export function MobileNavShell({
         return;
       }
       const el = paneRefs.current.get(currentKey);
-      el?.scrollTo({ top: 0, behavior: getScrollBehavior() });
+      const scroller =
+        el?.querySelector<HTMLElement>('[data-pane-scroll="true"]') ?? el;
+      scroller?.scrollTo({ top: 0, behavior: getScrollBehavior() });
       return;
     }
     onSelectTab(target as RootTab);

@@ -1,7 +1,7 @@
 import type { LichessPerf } from '@/features/play-online/lichess';
 import type { LichessAccountControl } from '@/features/play-online/LichessAccountUI';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
-import { RatingCategoryIcon, type RatingIconKind } from './MobileHomeArt';
+import { RatingCategoryIcon, type RatingIconKind } from '@/shared/icons';
 import styles from './MobileHomeRatings.module.css';
 
 type RatingTileDef = {
@@ -25,15 +25,30 @@ const RATING_TILES: readonly RatingTileDef[] = [
   { key: 'puzzle', label: 'Puzzles', statsPerf: 'puzzle', icon: 'puzzle' },
 ];
 
-function formatRating(perf: LichessPerf | undefined): string {
-  if (!perf || typeof perf.rating !== 'number') return '—';
-  return `${perf.rating}${perf.prov ? '?' : ''}`;
+export function formatRatingTileDisplay(
+  perf: LichessPerf | undefined,
+  label: string,
+): { primary: string; secondary: string; played: boolean } {
+  const hasGames =
+    perf !== undefined &&
+    typeof perf.rating === 'number' &&
+    typeof perf.games === 'number' &&
+    perf.games > 0;
+  if (!hasGames) {
+    return { primary: label, secondary: '–', played: false };
+  }
+  return {
+    primary: `${perf.rating}${perf.prov ? '?' : ''}`,
+    secondary: label,
+    played: true,
+  };
 }
 
 function formatProg(
   prog: number | undefined,
+  played: boolean,
 ): { text: string; tone: 'pos' | 'neg' } | null {
-  if (!prog) return null;
+  if (!played || !prog) return null;
   return {
     text: prog > 0 ? `+${prog}` : String(prog),
     tone: prog > 0 ? 'pos' : 'neg',
@@ -73,8 +88,8 @@ export function MobileHomeRatings({
       >
         {RATING_TILES.map(({ key, label, statsPerf, icon }) => {
           const perf = ratings?.[key];
-          const prog = formatProg(perf?.prog);
-          const ratingText = formatRating(perf);
+          const display = formatRatingTileDisplay(perf, label);
+          const prog = formatProg(perf?.prog, display.played);
           return (
             <button
               key={key}
@@ -93,10 +108,10 @@ export function MobileHomeRatings({
                 </em>
               )}
               <span className={styles.icon} aria-hidden="true">
-                <RatingCategoryIcon kind={icon} size={26} />
+                <RatingCategoryIcon kind={icon} size={28} />
               </span>
-              <strong className={styles.rating}>{ratingText}</strong>
-              <span className={styles.label}>{label}</span>
+              <strong className={styles.rating}>{display.primary}</strong>
+              <span className={styles.label}>{display.secondary}</span>
             </button>
           );
         })}

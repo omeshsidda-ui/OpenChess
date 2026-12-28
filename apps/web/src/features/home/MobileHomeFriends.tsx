@@ -101,7 +101,7 @@ export function MobileHomeFriends({
           <div className={styles.friendCard} key={friend.id}>
             <div className={styles.avatarWrap}>
               <NeutralPawnAvatar
-                size={68}
+                size={72}
                 radius={8}
                 className={styles.avatarImg}
               />
@@ -133,7 +133,7 @@ export function MobileHomeFriends({
           onClick={() => setSheetOpen(true)}
         >
           <span className={styles.actionArt}>
-            <FriendActionIcon kind="add" size={56} />
+            <FriendActionIcon kind="add" size={68} />
           </span>
           <strong className={styles.actionLabel}>Find Friends</strong>
         </button>
@@ -144,7 +144,7 @@ export function MobileHomeFriends({
           onClick={onChallengeFriend}
         >
           <span className={styles.actionArt}>
-            <FriendActionIcon kind="challenge" size={56} />
+            <FriendActionIcon kind="challenge" size={68} />
           </span>
           <strong className={styles.actionLabel}>Challenge</strong>
         </button>
@@ -155,7 +155,7 @@ export function MobileHomeFriends({
           onClick={() => void handleShareProfile()}
         >
           <span className={styles.actionArt}>
-            <FriendActionIcon kind="share" size={56} />
+            <FriendActionIcon kind="share" size={68} />
           </span>
           <strong className={styles.actionLabel}>
             {shareNote || 'Share Profile'}

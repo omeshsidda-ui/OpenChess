@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import {
-  Bot,
   ChevronRight,
   Copy,
   Ellipsis,
@@ -16,7 +15,12 @@ import { BOT_PRESETS } from '@/features/bots/bots';
 import { encodeShare, type ImportedGame, type Provider } from '@/shared/data';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
-import { NeutralPawnAvatar } from './MobileHomeArt';
+import {
+  BlitzBoltIcon,
+  BotMonitorIcon,
+  NeutralPawnAvatar,
+  RapidStopwatchIcon,
+} from '@/shared/icons';
 import type { RecentGames } from './useRecentGames';
 import { SavedGameAccuracy } from './gameLibraryShared';
 import type { UnifiedGameItem } from './unifiedGames';
@@ -142,7 +146,11 @@ export function UnifiedGameList({
             isBot && item.opponent
               ? BOT_ID_BY_NAME.get(item.opponent.toLowerCase())
               : undefined;
-          const SpeedIcon = isBot ? Bot : item.isFast ? Zap : Timer;
+          const SpeedIcon = isBot
+            ? BotMonitorIcon
+            : item.isFast
+              ? BlitzBoltIcon
+              : RapidStopwatchIcon;
           const speedClass = isBot
             ? homeHistoryStyles.speedBot
             : item.isFast
@@ -183,7 +191,7 @@ export function UnifiedGameList({
                   className={`${homeHistoryStyles.speedIcon} ${speedClass}`}
                   aria-hidden="true"
                 >
-                  <SpeedIcon size={18} />
+                  <SpeedIcon size={21} />
                 </span>
                 <span className={homeHistoryStyles.avatar} aria-hidden="true">
                   {botId ? (

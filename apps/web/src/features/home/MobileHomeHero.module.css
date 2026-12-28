@@ -3,7 +3,7 @@
     display: flex;
     gap: 10px;
     margin-inline: -16px;
-    padding: 0 12px 2px;
+    padding: 0 12px;
     scroll-padding-inline-start: 12px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
@@ -57,22 +57,14 @@
   .puzzlesTop {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
 
   .tierBadge {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    background: linear-gradient(180deg, #df9f58, #a96a2c);
-    border: 1px solid #f4cd92;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.32);
+    display: block;
+    width: 32px;
+    height: 32px;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.36));
     flex: none;
   }
 
@@ -155,8 +147,8 @@
   .cardArt {
     display: grid;
     place-items: center;
-    width: 58px;
-    height: 58px;
+    width: 62px;
+    height: 62px;
     margin-bottom: 4px;
   }
 

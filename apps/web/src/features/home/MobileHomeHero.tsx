@@ -1,11 +1,12 @@
-import { BotAvatar } from '@/features/bots/avatars/BotAvatar';
 import coachAvatar from '@/shared/coach/coach.svg';
 import type { ImportedGame } from '@/shared/data';
 import {
   DailyPuzzleCalendarIcon,
-  OpeningsBoardTargetIcon,
-  PuzzlesWoodlandScene,
-} from './MobileHomeArt';
+  OpeningsBoardIcon,
+  PlayBotsCharacterIcon,
+  WoodTierPuzzleBadge,
+} from '@/shared/icons';
+import { PuzzlesWoodlandScene } from './MobileHomeArt';
 import type { TrainingProgress } from './TrainingProgress';
 import styles from './MobileHomeHero.module.css';
 
@@ -44,9 +45,11 @@ export function MobileHomeHero({
       <button type="button" className={styles.puzzlesHero} onClick={onPuzzles}>
         <PuzzlesWoodlandScene className={styles.puzzlesArt} />
         <span className={styles.puzzlesTop}>
-          <span className={styles.tierBadge} aria-hidden="true">
-            {progress.level}
-          </span>
+          <WoodTierPuzzleBadge
+            level={progress.level}
+            size={32}
+            className={styles.tierBadge}
+          />
           <strong className={styles.puzzlesTitle}>Puzzles</strong>
         </span>
         <span className={styles.puzzlesBottom}>
@@ -62,7 +65,7 @@ export function MobileHomeHero({
 
       <button type="button" className={styles.card} onClick={onPuzzles}>
         <span className={styles.cardArt}>
-          <DailyPuzzleCalendarIcon size={54} />
+          <DailyPuzzleCalendarIcon size={60} />
         </span>
         <strong className={styles.cardTitle}>Daily Puzzle</strong>
         <small className={styles.cardSub}>
@@ -72,7 +75,7 @@ export function MobileHomeHero({
 
       <button type="button" className={styles.card} onClick={onPlayBots}>
         <span className={styles.cardArt}>
-          <BotAvatar botId="pip" className={styles.botAvatar} />
+          <PlayBotsCharacterIcon size={60} />
         </span>
         <strong className={styles.cardTitle}>Play Bots</strong>
         <small className={styles.cardSub}>Pip · 800</small>
@@ -84,8 +87,8 @@ export function MobileHomeHero({
             src={coachAvatar}
             alt=""
             aria-hidden="true"
-            width={52}
-            height={52}
+            width={54}
+            height={54}
             className={styles.coachAvatar}
           />
         </span>
@@ -95,7 +98,7 @@ export function MobileHomeHero({
 
       <button type="button" className={styles.card} onClick={onOpenings}>
         <span className={styles.cardArt}>
-          <OpeningsBoardTargetIcon size={52} />
+          <OpeningsBoardIcon size={58} />
         </span>
         <strong className={styles.cardTitle}>Openings</strong>
         <small className={styles.cardSub}>ECO Explorer</small>

@@ -11,10 +11,12 @@ import { Piece } from '@/shared/board/Piece';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import {
-  FriendActionIcon,
-  PlayModeRowIcon,
+  BotMonitorIcon,
+  ChallengeHandPawnIcon,
+  FriendsDuoIcon,
+  PassAndPlayPhoneIcon,
   RatingCategoryIcon,
-} from './MobileHomeArt';
+} from '@/shared/icons';
 import styles from './MobilePlayHub.module.css';
 
 function shortPoolLabel(id: string): string {
@@ -71,7 +73,7 @@ export function MobilePlayHub({
   return (
     <div className={styles.page}>
       <div className={styles.heroStage} aria-hidden="true">
-        <FriendActionIcon kind="challenge" size={68} />
+        <ChallengeHandPawnIcon size={72} />
       </div>
 
       <div className={styles.controls}>
@@ -85,7 +87,7 @@ export function MobilePlayHub({
           <span className={styles.timeCenter}>
             <RatingCategoryIcon
               kind={config.pool.speed === 'classical' ? 'classical' : 'rapid'}
-              size={22}
+              size={24}
             />
             <strong>{shortPoolLabel(config.pool.id)}</strong>
           </span>
@@ -113,7 +115,7 @@ export function MobilePlayHub({
             onClick={onPlayFriend}
           >
             <span className={styles.modeIcon} aria-hidden="true">
-              <PlayModeRowIcon kind="friend" size={28} />
+              <FriendsDuoIcon size={28} />
             </span>
             <strong>Play a Friend</strong>
           </button>
@@ -125,7 +127,7 @@ export function MobilePlayHub({
             onClick={onPlayBots}
           >
             <span className={styles.modeIcon} aria-hidden="true">
-              <PlayModeRowIcon kind="bots" size={28} />
+              <BotMonitorIcon size={28} />
             </span>
             <strong>Play Bots</strong>
           </button>
@@ -137,7 +139,7 @@ export function MobilePlayHub({
             onClick={onPassAndPlay}
           >
             <span className={styles.modeIcon} aria-hidden="true">
-              <PlayModeRowIcon kind="person" size={28} />
+              <PassAndPlayPhoneIcon size={28} />
             </span>
             <strong>Pass &amp; Play</strong>
           </button>
