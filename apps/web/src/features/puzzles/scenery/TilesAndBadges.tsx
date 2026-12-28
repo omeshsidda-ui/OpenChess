@@ -531,8 +531,9 @@ export function IsometricTileSvg({
 }
 
 // ============================================================================
-// ActivePathKnightSvg — Soft 3D Blender-finish pistachio-emerald OpenChess
-// Knight (zero dark comic ink outline, plush Chess.com toy-piece lighting)
+// ActivePathKnightSvg — Plush 3D sculpted version of the iconic OpenChess logo
+// Knight (3-tier Staunton pedestal, graceful S-neck with carved mane slashes,
+// sleek angled muzzle, recessed almond eye, zero harsh dark cartoon outline)
 // ============================================================================
 
 export function ActivePathKnightSvg({
@@ -543,152 +544,222 @@ export function ActivePathKnightSvg({
   return (
     <svg
       className={className}
-      viewBox="0 0 64 76"
+      viewBox="0 0 64 78"
       width="62"
-      height="74"
+      height="76"
       aria-hidden="true"
     >
       <defs>
-        {/* Soft matte-glossy 3D volume gradients matching Chess.com's green path piece */}
-        <radialGradient id="oc-path-knight-head" cx="30%" cy="26%" r="74%">
-          <stop offset="0%" stopColor="#b5df86" />
-          <stop offset="40%" stopColor="#89ba5b" />
-          <stop offset="80%" stopColor="#65943f" />
-          <stop offset="100%" stopColor="#4c782d" />
+        {/* Soft matte-glossy 3D shading faithful to OpenChess logo Knight */}
+        <radialGradient id="oc-path-knight-head" cx="28%" cy="24%" r="76%">
+          <stop offset="0%" stopColor="#b9e97e" />
+          <stop offset="38%" stopColor="#90cb58" />
+          <stop offset="76%" stopColor="#69a33f" />
+          <stop offset="100%" stopColor="#4c802b" />
         </radialGradient>
         <linearGradient
-          id="oc-path-knight-base"
-          x1="0.08"
-          y1="0.08"
+          id="oc-path-knight-neck"
+          x1="0.1"
+          y1="0.15"
           x2="0.92"
-          y2="0.92"
+          y2="0.85"
         >
-          <stop offset="0%" stopColor="#9cc86c" />
-          <stop offset="44%" stopColor="#77a94b" />
-          <stop offset="82%" stopColor="#568434" />
-          <stop offset="100%" stopColor="#689843" />
+          <stop offset="0%" stopColor="#9fd764" />
+          <stop offset="48%" stopColor="#7eb94c" />
+          <stop offset="86%" stopColor="#5a9234" />
+          <stop offset="100%" stopColor="#4c7f2a" />
         </linearGradient>
-        <linearGradient id="oc-path-knight-mane" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#6d9d45" />
-          <stop offset="100%" stopColor="#477129" />
+        <linearGradient
+          id="oc-path-knight-base"
+          x1="0.06"
+          y1="0.15"
+          x2="0.94"
+          y2="0.85"
+        >
+          <stop offset="0%" stopColor="#a7de6b" />
+          <stop offset="36%" stopColor="#86c252" />
+          <stop offset="78%" stopColor="#5e9637" />
+          <stop offset="100%" stopColor="#6ea644" />
+        </linearGradient>
+        <linearGradient
+          id="oc-path-knight-collar"
+          x1="0.08"
+          y1="0.1"
+          x2="0.92"
+          y2="0.9"
+        >
+          <stop offset="0%" stopColor="#b7e77c" />
+          <stop offset="48%" stopColor="#8cc756" />
+          <stop offset="100%" stopColor="#5c9335" />
         </linearGradient>
         <radialGradient id="oc-path-knight-shadow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#452f14" stopOpacity="0.48" />
-          <stop offset="62%" stopColor="#583d1b" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#6e5026" stopOpacity="0" />
+          <stop offset="0%" stopColor="#442d12" stopOpacity="0.5" />
+          <stop offset="62%" stopColor="#573b1a" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#6d4f25" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* Soft grounded pedestal shadow directly on the warm light wood bullseye */}
+      {/* Soft warm pedestal shadow resting squarely on Tile 1's wood bullseye */}
       <ellipse
-        cx="32"
-        cy="67.2"
-        rx="24.5"
-        ry="11.4"
+        cx="32.4"
+        cy="69.2"
+        rx="25.5"
+        ry="11.2"
         fill="url(#oc-path-knight-shadow)"
       />
 
-      {/* Plump 3D sculpted circular Staunton pedestal base (no harsh dark ink stroke) */}
+      {/* Tier 1 (bottom): Wide flared Staunton foot plinth */}
       <path
-        d="M 12.6 57.4 C 12.6 52.0 21.3 48.0 32 48.0 C 42.7 48.0 51.4 52.0 51.4 57.4 L 51.4 62.6 C 51.4 68.0 42.7 72.0 32 72.0 C 21.3 72.0 12.6 68.0 12.6 62.6 Z"
+        d="M 10.6 64.2 C 10.6 59.8 20.2 56.6 32.0 56.6 C 43.8 56.6 53.4 59.8 53.4 64.2 L 53.4 66.8 C 53.4 71.2 43.8 74.4 32.0 74.4 C 20.2 74.4 10.6 71.2 10.6 66.8 Z"
         fill="url(#oc-path-knight-base)"
       />
-      {/* Lower pedestal ambient shadow rim */}
+      {/* Bottom foot underside bounce-shadow */}
       <path
-        d="M 15.6 64.6 C 21.0 69.4 43.0 69.4 48.4 64.6"
+        d="M 12.6 68.4 C 18.6 73.2 45.4 73.2 51.4 68.4"
         fill="none"
-        stroke="#467028"
+        stroke="#487928"
+        strokeWidth="2.0"
+        strokeLinecap="round"
+        opacity="0.62"
+      />
+      {/* Left specular glint on bottom foot rim (signature OpenChess logo highlight) */}
+      <path
+        d="M 13.8 64.8 C 17.6 67.2 26.8 68.4 35.8 68.2"
+        fill="none"
+        stroke="#c4ee8b"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        opacity="0.62"
+      />
+
+      {/* Crisp recessed groove between foot & bell dome */}
+      <path
+        d="M 13.2 61.6 C 19.6 65.2 44.4 65.2 50.8 61.6"
+        fill="none"
+        stroke="#497b28"
         strokeWidth="2.2"
         strokeLinecap="round"
+        opacity="0.72"
+      />
+
+      {/* Tier 2 (middle): Plump curved Staunton bell dome */}
+      <path
+        d="M 12.8 61.0 C 13.0 55.6 17.2 52.0 20.8 50.6 L 43.2 50.6 C 46.8 52.0 51.0 55.6 51.2 61.0 C 45.6 64.6 18.4 64.6 12.8 61.0 Z"
+        fill="url(#oc-path-knight-base)"
+      />
+      {/* Signature OpenChess logo rounded pale-lime highlight lobe on left bell flank */}
+      <path
+        d="M 15.8 59.4 C 16.4 55.8 19.4 54.0 22.8 54.4 C 26.2 54.8 28.4 57.0 27.6 59.8 C 26.8 61.4 17.6 61.4 15.8 59.4 Z"
+        fill="#c2ec8a"
         opacity="0.58"
       />
-      {/* Soft top collar bevel of base */}
-      <ellipse cx="32" cy="56.0" rx="18.2" ry="7.6" fill="#90be62" />
-      <ellipse
-        cx="32"
-        cy="55.4"
-        rx="14.6"
-        ry="5.8"
-        fill="#689841"
-        opacity="0.54"
+      {/* Shaded right bell curve */}
+      <path
+        d="M 41.2 51.2 C 45.2 52.4 49.4 55.8 49.8 60.4 C 46.8 62.2 42.8 63.0 38.8 63.2 C 42.4 60.2 43.2 55.6 41.2 51.2 Z"
+        fill="#4c7e2b"
+        opacity="0.45"
+      />
+
+      {/* Crisp shadow groove directly beneath collar torus */}
+      <path
+        d="M 18.6 51.4 C 24.0 54.0 40.0 54.0 45.4 51.4"
+        fill="none"
+        stroke="#467626"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity="0.75"
+      />
+
+      {/* Tier 3 (top pedestal): Rounded collar torus ring */}
+      <path
+        d="M 17.2 49.0 C 17.2 46.0 23.6 43.8 32.0 43.8 C 40.4 43.8 46.8 46.0 46.8 49.0 C 46.8 51.8 40.4 53.6 32.0 53.6 C 23.6 53.6 17.2 51.8 17.2 49.0 Z"
+        fill="url(#oc-path-knight-collar)"
       />
       <path
-        d="M 17.0 54.8 Q 26 50.2 38.2 51.6"
+        d="M 19.6 48.2 C 23.2 49.8 29.8 50.2 35.0 49.8"
         fill="none"
-        stroke="#c0e593"
-        strokeWidth="1.9"
+        stroke="#d0f49c"
+        strokeWidth="2.0"
         strokeLinecap="round"
         opacity="0.68"
       />
 
-      {/* Soft sculpted back mane crest */}
+      {/* Iconic OpenChess Logo Knight head, graceful S-neck, pointed ear & blunt-angled muzzle */}
       <path
-        d="M 33.2 10.6 C 43.0 13.4 48.8 22.4 49.0 34.8 C 49.2 43.8 46.2 51.0 43.2 56.0 L 35.0 56.0 C 38.2 48.0 40.4 39.0 39.2 30.0 C 38.2 22.4 35.4 16.0 31.0 12.2 Z"
-        fill="url(#oc-path-knight-mane)"
-      />
-
-      {/* Far ear peeking smoothly behind near ear */}
-      <path
-        d="M 29.4 12.6 L 33.0 7.6 C 34.0 6.5 35.6 7.6 35.2 9.4 L 33.6 14.0 Z"
-        fill="#6e9e46"
-      />
-
-      {/* Main plush 3D sculpted Knight head, muzzle, chest & neck (zero cartoon stroke) */}
-      <path
-        d="M 21.4 55.8 C 21.4 48.0 24.2 41.6 29.8 35.6 C 26.2 35.2 22.8 36.6 18.6 39.4 C 15.8 41.2 12.6 39.6 12.0 36.6 C 11.4 33.8 13.0 31.0 15.6 28.4 L 23.6 20.0 C 24.0 17.2 25.0 13.8 26.8 10.4 C 28.0 8.4 30.4 8.8 31.2 11.2 L 32.0 13.4 C 39.6 14.8 45.4 21.8 46.0 32.4 C 46.6 42.0 43.6 49.8 41.6 56.0 C 37.8 58.6 25.6 58.6 21.4 55.8 Z"
+        d="M 21.8 47.6 C 23.0 40.8 26.8 35.2 32.2 30.8 C 35.6 28.0 36.8 25.0 34.4 23.0 C 31.6 24.4 28.2 27.6 24.6 29.6 C 22.8 30.6 20.6 30.4 19.4 29.0 L 17.0 32.2 C 15.2 34.4 12.6 34.6 10.6 32.8 C 8.4 30.8 7.8 28.2 9.4 25.6 L 16.4 15.4 C 17.6 12.2 19.4 9.6 21.8 8.0 L 23.2 3.8 C 23.6 2.6 25.2 2.4 26.4 3.6 L 31.4 8.6 C 41.8 9.8 49.8 18.6 50.6 31.6 C 51.0 38.2 49.2 44.0 46.6 48.2 C 40.8 50.6 27.2 50.6 21.8 47.6 Z"
         fill="url(#oc-path-knight-head)"
       />
 
-      {/* Soft core shadow along lower jaw & right neck flank for true 3D roundness */}
+      {/* Right-flank volumetric core shadow along sweeping mane & back of neck */}
       <path
-        d="M 38.2 16.6 C 43.4 21.2 45.8 28.4 45.6 36.8 C 45.4 44.2 43.4 50.4 41.6 56.0 C 39.0 57.4 36.2 58.0 34.0 57.8 C 37.6 50.2 39.8 41.4 39.6 32.4 C 39.4 25.2 37.6 19.8 35.2 15.6 Z"
-        fill="#4a772b"
-        opacity="0.48"
+        d="M 32.8 9.2 C 42.4 10.8 49.6 19.2 50.4 31.6 C 50.8 38.0 49.0 43.8 46.4 48.0 C 43.2 49.2 39.6 49.6 36.8 49.6 C 40.8 43.0 43.6 35.4 43.4 27.4 C 43.2 19.2 39.2 12.6 32.8 9.2 Z"
+        fill="url(#oc-path-knight-neck)"
+        opacity="0.72"
       />
       <path
-        d="M 16.6 38.4 C 20.6 35.8 25.2 34.4 29.8 35.6 C 27.6 38.0 25.8 40.6 24.4 43.4 C 24.8 39.8 25.6 38.2 27.0 36.8 C 23.6 36.8 20.4 38.2 16.6 39.6 Z"
-        fill="#48742a"
-        opacity="0.5"
-      />
-
-      {/* Plush matte-glossy top-left specular highlight along forehead, muzzle & chest */}
-      <path
-        d="M 15.0 34.0 C 16.8 30.0 21.4 25.0 25.6 20.6 C 26.6 17.4 27.6 14.4 28.8 12.2"
-        fill="none"
-        stroke="#c8eb9d"
-        strokeWidth="2.9"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      <ellipse
-        cx="21.0"
-        cy="30.2"
-        rx="4.4"
-        ry="2.3"
-        transform="rotate(-38 21.0 30.2)"
-        fill="#d0f0a8"
-        opacity="0.42"
-      />
-      <path
-        d="M 24.8 53.2 C 25.4 46.4 28.0 40.4 32.4 35.6"
-        fill="none"
-        stroke="#b5df86"
-        strokeWidth="2.5"
-        strokeLinecap="round"
+        d="M 38.8 11.4 C 45.6 15.0 50.0 22.4 50.4 31.8 C 50.8 38.2 49.0 43.8 46.4 48.0 C 44.4 48.8 42.4 49.2 40.6 49.2 C 44.6 42.0 46.4 34.4 45.6 26.2 C 44.8 19.4 42.2 14.4 38.8 11.4 Z"
+        fill="#4d822b"
         opacity="0.52"
       />
 
-      {/* Subtle sculpted eye & nostril indentations (soft shaded, not harsh black) */}
-      <ellipse
-        cx="24.2"
-        cy="25.2"
-        rx="2.1"
-        ry="2.2"
-        fill="#3a6121"
-        opacity="0.86"
+      {/* Deep concave throat shadow under jaw (signature OpenChess logo contour!) */}
+      <path
+        d="M 19.4 29.0 C 21.8 29.8 25.4 28.4 29.6 25.0 C 32.4 22.6 34.4 20.6 36.2 18.6 C 38.6 21.2 38.6 25.4 35.8 29.2 C 33.4 32.4 29.8 34.8 26.8 37.8 C 29.2 33.4 32.0 30.2 33.8 27.6 C 35.0 25.8 34.8 24.0 33.2 23.6 C 29.8 25.4 26.0 28.6 22.4 30.4 C 20.8 31.0 19.8 30.4 19.4 29.0 Z"
+        fill="#4e822b"
+        opacity="0.62"
       />
-      <circle cx="23.6" cy="24.5" r="0.75" fill="#ddf4be" />
-      <circle cx="15.8" cy="35.4" r="1.15" fill="#467029" opacity="0.65" />
+      {/* Chin shadow along muzzle underside */}
+      <path
+        d="M 11.4 33.2 C 13.4 34.2 15.6 33.6 17.2 31.4 L 20.0 27.8 C 21.8 28.6 23.8 28.2 26.2 26.8 C 23.6 29.8 20.8 31.0 19.0 29.8 L 17.0 32.4 C 15.4 34.4 13.0 34.6 11.4 33.2 Z"
+        fill="#578d33"
+        opacity="0.55"
+      />
+
+      {/* Signature 4 carved diagonal dark-emerald mane notches along back arch (OpenChess logo!) */}
+      <g fill="#467a26" opacity="0.72">
+        <path d="M 45.6 17.2 L 42.2 20.8 L 43.2 22.0 L 46.8 18.8 Z" />
+        <path d="M 48.2 22.6 L 43.6 27.0 L 44.6 28.4 L 49.2 24.4 Z" />
+        <path d="M 49.8 28.6 L 44.2 33.8 L 45.0 35.2 L 50.4 30.6 Z" />
+        <path d="M 50.0 35.2 L 44.2 40.4 L 44.8 41.8 L 49.8 37.4 Z" />
+      </g>
+
+      {/* Signature bright pale-lime specular highlight down ear, bridge of nose & chest */}
+      <path
+        d="M 24.4 4.8 C 25.0 7.0 25.4 8.6 24.2 10.6 C 21.6 13.8 19.8 16.6 18.6 19.2 L 12.2 28.2 C 11.0 29.8 10.4 28.6 11.2 26.8 L 17.6 16.4 C 19.0 13.0 20.8 10.4 23.0 8.6 Z"
+        fill="#cef39a"
+        opacity="0.72"
+      />
+      {/* Curved chest highlight sweep (signature OpenChess logo highlight!) */}
+      <path
+        d="M 24.8 46.2 C 26.4 41.2 29.6 36.8 33.8 33.0 C 31.8 38.2 29.8 42.4 28.6 46.4 C 27.2 47.0 25.8 46.8 24.8 46.2 Z"
+        fill="#c5ee8e"
+        opacity="0.62"
+      />
+
+      {/* Signature recessed carved almond eye of the OpenChess logo (zero cartoon black dot) */}
+      <path
+        d="M 22.4 17.8 C 23.6 14.8 27.2 13.8 29.6 15.2 C 28.4 17.8 25.2 19.0 22.4 17.8 Z"
+        fill="#4d822b"
+        opacity="0.92"
+      />
+      <path
+        d="M 23.4 17.2 C 24.6 15.4 27.0 14.8 28.6 15.4"
+        fill="none"
+        stroke="#3e6c21"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+
+      {/* Soft pedestal neck-seat seam */}
+      <path
+        d="M 21.4 47.4 C 26.8 49.8 41.0 49.8 46.6 47.6"
+        fill="none"
+        stroke="#4b7d2a"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity="0.62"
+      />
     </svg>
   );
 }

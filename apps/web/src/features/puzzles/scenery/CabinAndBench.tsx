@@ -1,12 +1,14 @@
 /**
- * 40.24° isometric vector props for the Wood-tier Puzzle Path scenery,
+ * Handcrafted 40.24° isometric vector props for the Wood-tier Puzzle Path scenery,
  * mathematically locked to the exact 52:44 (ISO_SLOPE = 0.84615) meadow grid:
- * - LogCabinProp: Cozy golden-cedar log cabin with scalloped cedar shingles,
- *   chimney smoke, stained-glass green-pawn door, peeking orange tabby cat
- *   at the sunlit side window, roof-peak white bird, corner bush & wildflowers.
- * - ParkBenchProp: Shady woodland tree, carved warm-wood park bench (aligned
- *   parallel to Tiles 5..8), 40.24° green-and-cream mini chessboard, and a
- *   plump propeller-beanie white chess pawn spectator.
+ * - LogCabinProp: Timber-framed storybook cottage with warm clapboard walls,
+ *   vertical dark-walnut corner posts & base plinths, 9 tightly-staggered rows
+ *   of scalloped cocoa shingles, stout warm-stone chimney with curling smoke,
+ *   tall arched cottage door with cream-trimmed green-pawn stained glass,
+ *   sleepy sandy-ginger cat in the side window, plump white roof bird & bush.
+ * - ParkBenchProp: Ornate scrolled walnut park bench with muted honey-oak slats,
+ *   framed 40.24° mini chessboard, plump outline-free 3D white porcelain pawn
+ *   with colorful propeller beanie, shady multi-tier oak tree & garden shrub.
  */
 
 interface PropPos {
@@ -21,8 +23,6 @@ interface Pt {
 
 const ISO_SLOPE = 44 / 52; // 0.8461538 (~40.24° matching meadow checkerboard & tiles)
 
-// Project (u = up-right diamond axis, v = down-right diamond axis, z = vertical up)
-// into 2D SVG coordinates.
 function isoPt(u: number, v: number, z = 0, oy = 24): Pt {
   return {
     x: u + v,
@@ -46,26 +46,31 @@ function polyPts(pts: readonly Pt[]): string {
 }
 
 // ============================================================================
-// LogCabinProp — aligned strictly to the 40.24° meadow diamond axes
+// LogCabinProp — handcrafted Chess.com-grade storybook timber cottage
 // ============================================================================
 
-const CABIN_W = 36; // Front-left door wall width (v in [-CABIN_W, 0])
-const CABIN_L = 40; // Front-right cat-window wall length (u in [0, CABIN_L])
-const CABIN_H = 36; // 5 cedar log courses x 7.2
-const CABIN_GABLE_H = 30;
-const CABIN_LOG_LEVELS = [0, 1, 2, 3, 4] as const;
+const CABIN_W = 38; // Front-left door wall width (v in [-CABIN_W, 0])
+const CABIN_L = 42; // Front-right cat-window wall length (u in [0, CABIN_L])
+const CABIN_H = 38; // 8 fine warm timber plank courses
+const CABIN_GABLE_H = 31;
+const CABIN_PLANK_COUNT = 8;
+const CABIN_PLANKS = Array.from({ length: CABIN_PLANK_COUNT }, (_, i) => i);
 
-// Roof slope corners (overhanging both eaves & gable)
-const ROOF_RIDGE_START = isoPt(-5, -CABIN_W / 2, CABIN_H + CABIN_GABLE_H + 1);
-const ROOF_RIDGE_END = isoPt(
-  CABIN_L + 5,
+// Generous overhanging eaves & gable ridge matching Chess.com's silhouette
+const ROOF_RIDGE_START = isoPt(
+  -6.5,
   -CABIN_W / 2,
-  CABIN_H + CABIN_GABLE_H + 1,
+  CABIN_H + CABIN_GABLE_H + 1.5,
 );
-const ROOF_EAVE_START = isoPt(-5, 4.5, CABIN_H - 3.5);
-const ROOF_EAVE_END = isoPt(CABIN_L + 5, 4.5, CABIN_H - 3.5);
-const ROOF_BACK_EAVE_START = isoPt(-5, -CABIN_W - 4.5, CABIN_H - 3.5);
-const ROOF_BACK_EAVE_END = isoPt(CABIN_L + 5, -CABIN_W - 4.5, CABIN_H - 3.5);
+const ROOF_RIDGE_END = isoPt(
+  CABIN_L + 6.5,
+  -CABIN_W / 2,
+  CABIN_H + CABIN_GABLE_H + 1.5,
+);
+const ROOF_EAVE_START = isoPt(-6.5, 6.2, CABIN_H - 5.2);
+const ROOF_EAVE_END = isoPt(CABIN_L + 6.5, 6.2, CABIN_H - 5.2);
+const ROOF_BACK_EAVE_START = isoPt(-6.5, -CABIN_W - 6.2, CABIN_H - 5.2);
+const ROOF_BACK_EAVE_END = isoPt(CABIN_L + 6.5, -CABIN_W - 6.2, CABIN_H - 5.2);
 
 interface ShingleRowSpec {
   rowIdx: number;
@@ -77,60 +82,88 @@ interface ShingleRowSpec {
   highlight: string;
 }
 
+// 9 dense, cozy staggered rows of small plump scalloped shingles
 const SHINGLE_ROWS: ShingleRowSpec[] = [
   {
-    rowIdx: 5,
-    sTop: 0.8,
+    rowIdx: 8,
+    sTop: 0.86,
     sBot: 0.99,
-    count: 7,
+    count: 10,
+    stagger: 0.0,
+    fill: '#694732',
+    highlight: '#855c42',
+  },
+  {
+    rowIdx: 7,
+    sTop: 0.75,
+    sBot: 0.89,
+    count: 10,
     stagger: 0.5,
-    fill: '#6d4a30',
-    highlight: '#8d6242',
+    fill: '#704c36',
+    highlight: '#8e6347',
+  },
+  {
+    rowIdx: 6,
+    sTop: 0.64,
+    sBot: 0.78,
+    count: 10,
+    stagger: 0.0,
+    fill: '#76513a',
+    highlight: '#94684b',
+  },
+  {
+    rowIdx: 5,
+    sTop: 0.53,
+    sBot: 0.67,
+    count: 10,
+    stagger: 0.5,
+    fill: '#7c563e',
+    highlight: '#9a6e50',
   },
   {
     rowIdx: 4,
-    sTop: 0.64,
-    sBot: 0.83,
-    count: 7,
+    sTop: 0.42,
+    sBot: 0.56,
+    count: 10,
     stagger: 0.0,
-    fill: '#755034',
-    highlight: '#966948',
+    fill: '#825b42',
+    highlight: '#a17455',
   },
   {
     rowIdx: 3,
-    sTop: 0.48,
-    sBot: 0.67,
-    count: 7,
+    sTop: 0.31,
+    sBot: 0.45,
+    count: 10,
     stagger: 0.5,
-    fill: '#7d5639',
-    highlight: '#a0714d',
+    fill: '#78523b',
+    highlight: '#96694c',
   },
   {
     rowIdx: 2,
-    sTop: 0.32,
-    sBot: 0.51,
-    count: 7,
+    sTop: 0.2,
+    sBot: 0.34,
+    count: 10,
     stagger: 0.0,
-    fill: '#865c3e',
-    highlight: '#a97954',
+    fill: '#865e44',
+    highlight: '#a57758',
   },
   {
     rowIdx: 1,
-    sTop: 0.16,
-    sBot: 0.35,
-    count: 7,
+    sTop: 0.09,
+    sBot: 0.23,
+    count: 10,
     stagger: 0.5,
-    fill: '#8e6243',
-    highlight: '#b3825b',
+    fill: '#8c6348',
+    highlight: '#ac7d5d',
   },
   {
     rowIdx: 0,
     sTop: 0.01,
-    sBot: 0.19,
-    count: 7,
+    sBot: 0.12,
+    count: 10,
     stagger: 0.0,
-    fill: '#976948',
-    highlight: '#bd8b63',
+    fill: '#92674c',
+    highlight: '#b48362',
   },
 ];
 
@@ -146,7 +179,7 @@ function buildScallopRowPath(spec: ShingleRowSpec): {
 
   const step = 1 / spec.count;
   const offset = spec.stagger * step;
-  const scallopDrop = { x: 1.5, y: 2.7 };
+  const scallopDrop = { x: 1.25, y: 2.35 };
 
   const spans: Array<{ u0: number; u1: number }> = [];
   if (offset > 0.001) spans.push({ u0: 0, u1: Math.min(1, offset) });
@@ -157,7 +190,7 @@ function buildScallopRowPath(spec: ShingleRowSpec): {
   }
 
   let bodyD = `M ${fmtPt(topL)} L ${fmtPt(topR)} L ${fmtPt(botR)}`;
-  let shadowD = `M ${botR.x.toFixed(1)},${(botR.y + 1.4).toFixed(1)}`;
+  let shadowD = `M ${botR.x.toFixed(1)},${(botR.y + 1.2).toFixed(1)}`;
   const dividers: string[] = [];
 
   for (let i = spans.length - 1; i >= 0; i--) {
@@ -170,7 +203,7 @@ function buildScallopRowPath(spec: ShingleRowSpec): {
     const ctrlY = mid.y + scallopDrop.y * dropScale;
 
     bodyD += ` Q ${ctrlX.toFixed(1)},${ctrlY.toFixed(1)} ${fmtPt(pStart)}`;
-    shadowD += ` Q ${ctrlX.toFixed(1)},${(ctrlY + 1.5).toFixed(1)} ${pStart.x.toFixed(1)},${(pStart.y + 1.4).toFixed(1)}`;
+    shadowD += ` Q ${ctrlX.toFixed(1)},${(ctrlY + 1.35).toFixed(1)} ${pStart.x.toFixed(1)},${(pStart.y + 1.2).toFixed(1)}`;
 
     if (i > 0) {
       const tDiv = lerpPt(topL, topR, u0);
@@ -187,57 +220,68 @@ const CABIN_SHINGLE_PATHS = SHINGLE_ROWS.map((row) => ({
   ...buildScallopRowPath(row),
 }));
 
-// Stone chimney helper aligned to 40.24° isometric axes
-interface ChimneyBlock {
-  face: 'left' | 'right';
-  row: number;
-  t0: number;
-  t1: number;
-  fill: string;
-}
-
-const CHIMNEY_BLOCKS: ChimneyBlock[] = [
-  { face: 'left', row: 0, t0: 0.04, t1: 0.54, fill: '#88929b' },
-  { face: 'left', row: 0, t0: 0.58, t1: 0.96, fill: '#9aa4ad' },
-  { face: 'left', row: 1, t0: 0.04, t1: 0.38, fill: '#949ea7' },
-  { face: 'left', row: 1, t0: 0.42, t1: 0.96, fill: '#7f8992' },
-  { face: 'left', row: 2, t0: 0.04, t1: 0.62, fill: '#8d97a0' },
-  { face: 'left', row: 2, t0: 0.66, t1: 0.96, fill: '#9ea8b1' },
-  { face: 'left', row: 3, t0: 0.04, t1: 0.45, fill: '#828c95' },
-  { face: 'left', row: 3, t0: 0.49, t1: 0.96, fill: '#959fa8' },
-  { face: 'right', row: 0, t0: 0.04, t1: 0.46, fill: '#adb7bf' },
-  { face: 'right', row: 0, t0: 0.5, t1: 0.96, fill: '#bec7cf' },
-  { face: 'right', row: 1, t0: 0.04, t1: 0.62, fill: '#b8c1c9' },
-  { face: 'right', row: 1, t0: 0.66, t1: 0.96, fill: '#a4aeb7' },
-  { face: 'right', row: 2, t0: 0.04, t1: 0.4, fill: '#aab4bc' },
-  { face: 'right', row: 2, t0: 0.44, t1: 0.96, fill: '#c1cad2' },
-  { face: 'right', row: 3, t0: 0.04, t1: 0.56, fill: '#b2bcc4' },
-  { face: 'right', row: 3, t0: 0.6, t1: 0.96, fill: '#a2acb5' },
-];
-
-function chimneyBlockPts(b: ChimneyBlock): string {
-  const half = 8.4;
-  const rowH = 3.9;
-  const zTop = 15.2 - b.row * rowH;
-  const zBot = zTop - rowH + 0.6;
-  if (b.face === 'left') {
-    const v0 = -half + b.t0 * half;
-    const v1 = -half + b.t1 * half;
-    return polyPts([
-      isoPt(0, v0, zTop, 0),
-      isoPt(0, v1, zTop, 0),
-      isoPt(0, v1, zBot, 0),
-      isoPt(0, v0, zBot, 0),
-    ]);
-  }
-  const u0 = b.t0 * half;
-  const u1 = b.t1 * half;
-  return polyPts([
-    isoPt(u0, 0, zTop, 0),
-    isoPt(u1, 0, zTop, 0),
-    isoPt(u1, 0, zBot, 0),
-    isoPt(u0, 0, zBot, 0),
+// Helper to draw a vertical dark-walnut corner beam with chunky warm plinth block
+function CornerTimberPost({ u, v, h }: { u: number; v: number; h: number }) {
+  const pw = 2.6;
+  const plinthH = 11.5;
+  const plinthBaseH = 4.6;
+  const postL = polyPts([
+    isoPt(u, v - pw, plinthH),
+    isoPt(u, v, plinthH),
+    isoPt(u, v, h),
+    isoPt(u, v - pw, h),
   ]);
+  const postR = polyPts([
+    isoPt(u, v, plinthH),
+    isoPt(u + pw, v, plinthH),
+    isoPt(u + pw, v, h),
+    isoPt(u, v, h),
+  ]);
+  // Stout warm honey-wood plinth block
+  const pl = pw + 0.9;
+  const plinthL = polyPts([
+    isoPt(u - 0.5, v - pl, plinthBaseH),
+    isoPt(u - 0.5, v + 0.5, plinthBaseH),
+    isoPt(u - 0.5, v + 0.5, plinthH),
+    isoPt(u - 0.5, v - pl, plinthH),
+  ]);
+  const plinthR = polyPts([
+    isoPt(u - 0.5, v + 0.5, plinthBaseH),
+    isoPt(u + pl, v + 0.5, plinthBaseH),
+    isoPt(u + pl, v + 0.5, plinthH),
+    isoPt(u - 0.5, v + 0.5, plinthH),
+  ]);
+  const plinthTop = polyPts([
+    isoPt(u - 0.5, v - pl, plinthH),
+    isoPt(u + pl, v - pl, plinthH),
+    isoPt(u + pl, v + 0.5, plinthH),
+    isoPt(u - 0.5, v + 0.5, plinthH),
+  ]);
+  // Dark espresso foot block at base
+  const footL = polyPts([
+    isoPt(u - 0.6, v - pl, 0),
+    isoPt(u - 0.6, v + 0.6, 0),
+    isoPt(u - 0.6, v + 0.6, plinthBaseH),
+    isoPt(u - 0.6, v - pl, plinthBaseH),
+  ]);
+  const footR = polyPts([
+    isoPt(u - 0.6, v + 0.6, 0),
+    isoPt(u + pl, v + 0.6, 0),
+    isoPt(u + pl, v + 0.6, plinthBaseH),
+    isoPt(u - 0.6, v + 0.6, plinthBaseH),
+  ]);
+
+  return (
+    <g>
+      <polygon points={postL} fill="#5c3c27" />
+      <polygon points={postR} fill="#6f4a31" />
+      <polygon points={footL} fill="#4c311f" />
+      <polygon points={footR} fill="#5d3d28" />
+      <polygon points={plinthL} fill="#b9905d" />
+      <polygon points={plinthR} fill="#d4ab77" />
+      <polygon points={plinthTop} fill="#e5c391" />
+    </g>
+  );
 }
 
 export function LogCabinProp({ x, y }: PropPos) {
@@ -260,98 +304,117 @@ export function LogCabinProp({ x, y }: PropPos) {
   ]);
 
   const groundShadowPts = polyPts([
-    isoPt(-4, -CABIN_W - 4, 0),
-    isoPt(-4, 5, 0),
-    isoPt(CABIN_L + 5, 5, 0),
+    isoPt(-6, -CABIN_W - 4, 0),
+    isoPt(-6, 6, 0),
+    isoPt(CABIN_L + 5, 6, 0),
     isoPt(CABIN_L + 5, -CABIN_W - 4, 0),
   ]);
 
-  // Front-left door geometry (v in [-26.5, -9.5], z in [0, 27.5])
-  const doorFrame = polyPts([
-    isoPt(0, -27.5, 0),
-    isoPt(0, -8.5, 0),
-    isoPt(0, -8.5, 28.8),
-    isoPt(0, -27.5, 28.8),
+  // Tall, grand cottage door with arched top surround (matching Chess.com's cottage!)
+  const doorOuterPts = polyPts([
+    isoPt(0, -29.2, 0),
+    isoPt(0, -8.6, 0),
+    isoPt(0, -8.6, 33.4),
+    isoPt(0, -11.4, 36.2),
+    isoPt(0, -26.4, 36.2),
+    isoPt(0, -29.2, 33.4),
   ]);
-  const doorLeaf = polyPts([
-    isoPt(0, -26, 0.5),
-    isoPt(0, -10, 0.5),
-    isoPt(0, -10, 27.2),
-    isoPt(0, -26, 27.2),
+  const doorLeafPts = polyPts([
+    isoPt(0, -27.2, 0.5),
+    isoPt(0, -10.6, 0.5),
+    isoPt(0, -10.6, 32.0),
+    isoPt(0, -13.0, 34.4),
+    isoPt(0, -24.8, 34.4),
+    isoPt(0, -27.2, 32.0),
   ]);
-  const doorGlassOuter = polyPts([
-    isoPt(0, -23.6, 12.6),
-    isoPt(0, -12.4, 12.6),
-    isoPt(0, -12.4, 24.4),
-    isoPt(0, -23.6, 24.4),
+  // Tall cream-trimmed stained-glass plaque with stepped dark-wood inner frame
+  const doorGlassCream = polyPts([
+    isoPt(0, -24.8, 13.6),
+    isoPt(0, -13.0, 13.6),
+    isoPt(0, -13.0, 30.8),
+    isoPt(0, -24.8, 30.8),
   ]);
-  const doorGlassInner = polyPts([
-    isoPt(0, -22.5, 13.7),
-    isoPt(0, -13.5, 13.7),
-    isoPt(0, -13.5, 23.3),
-    isoPt(0, -22.5, 23.3),
+  const doorGlassRim = polyPts([
+    isoPt(0, -23.4, 15.0),
+    isoPt(0, -14.4, 15.0),
+    isoPt(0, -14.4, 29.4),
+    isoPt(0, -23.4, 29.4),
   ]);
-  const doorPawnCenter = isoPt(0, -18, 18.5);
-  const doorKnob = isoPt(0, -12.2, 10.2);
+  const doorGlassPane = polyPts([
+    isoPt(0, -22.2, 16.2),
+    isoPt(0, -15.6, 16.2),
+    isoPt(0, -15.6, 28.2),
+    isoPt(0, -22.2, 28.2),
+  ]);
+  const doorPawnCenter = isoPt(0, -18.9, 22.0);
+  const doorKnob = isoPt(0, -12.6, 12.6);
 
-  // Subtle low timber doorstep (clean, matches Chess.com threshold)
-  const stepTop = polyPts([
-    isoPt(-4.2, -26.8, 1.8),
-    isoPt(-4.2, -9.2, 1.8),
-    isoPt(0, -9.2, 1.8),
-    isoPt(0, -26.8, 1.8),
+  // Generous warm honey-sandstone porch slab spanning smoothly under the cottage front
+  const porchTop = polyPts([
+    isoPt(-7.0, -32.2, 2.2),
+    isoPt(-7.0, -5.8, 2.2),
+    isoPt(0, -5.8, 2.2),
+    isoPt(0, -32.2, 2.2),
   ]);
-  const stepFront = polyPts([
-    isoPt(-4.2, -26.8, 1.8),
-    isoPt(-4.2, -9.2, 1.8),
-    isoPt(-4.2, -9.2, 0),
-    isoPt(-4.2, -26.8, 0),
+  const porchFront = polyPts([
+    isoPt(-7.0, -32.2, 2.2),
+    isoPt(-7.0, -5.8, 2.2),
+    isoPt(-7.0, -5.8, 0),
+    isoPt(-7.0, -32.2, 0),
+  ]);
+  const porchRight = polyPts([
+    isoPt(-7.0, -5.8, 2.2),
+    isoPt(0, -5.8, 2.2),
+    isoPt(0, -5.8, 0),
+    isoPt(-7.0, -5.8, 0),
   ]);
 
-  // Front-right sunlit window + peeking orange tabby cat (u in [11, 30], z in [9, 25])
+  // Cozy recessed right-wall window with sleepy pale-ginger tabby cat
   const winFrame = polyPts([
-    isoPt(10, 0, 8.2),
-    isoPt(31, 0, 8.2),
-    isoPt(31, 0, 26),
-    isoPt(10, 0, 26),
+    isoPt(11.0, 0, 8.8),
+    isoPt(31.5, 0, 8.8),
+    isoPt(31.5, 0, 26.8),
+    isoPt(11.0, 0, 26.8),
   ]);
   const winInterior = polyPts([
-    isoPt(11.6, 0, 9.6),
-    isoPt(29.4, 0, 9.6),
-    isoPt(29.4, 0, 24.4),
-    isoPt(11.6, 0, 24.4),
+    isoPt(13.0, 0, 10.6),
+    isoPt(29.5, 0, 10.6),
+    isoPt(29.5, 0, 25.0),
+    isoPt(13.0, 0, 25.0),
   ]);
   const winSillTop = polyPts([
-    isoPt(9.2, 0, 8.6),
-    isoPt(31.8, 0, 8.6),
-    isoPt(31.8, 2.6, 8.6),
-    isoPt(9.2, 2.6, 8.6),
+    isoPt(10.0, 0, 9.2),
+    isoPt(32.5, 0, 9.2),
+    isoPt(32.5, 2.6, 9.2),
+    isoPt(10.0, 2.6, 9.2),
   ]);
   const winSillFront = polyPts([
-    isoPt(9.2, 2.6, 8.6),
-    isoPt(31.8, 2.6, 8.6),
-    isoPt(31.8, 2.6, 6.4),
-    isoPt(9.2, 2.6, 6.4),
+    isoPt(10.0, 2.6, 9.2),
+    isoPt(32.5, 2.6, 9.2),
+    isoPt(32.5, 2.6, 7.0),
+    isoPt(10.0, 2.6, 7.0),
   ]);
-  const catAnchor = isoPt(20.5, 0.5, 13.8);
+  const catAnchor = isoPt(21.4, 0.3, 14.8);
 
-  const chimneyAnchor = isoPt(31, -8, 52);
-  const birdAnchor = isoPt(-1.5, -CABIN_W / 2, CABIN_H + CABIN_GABLE_H + 2.5);
-  const bushAnchor = isoPt(10, 9.5, 0);
+  // Stout warm stone chimney perched on the upper-right roof slope
+  const chimneyAnchor = isoPt(31.5, -7.2, 50.5);
+  const birdAnchor = isoPt(-3.2, -CABIN_W / 2, CABIN_H + CABIN_GABLE_H + 3.6);
+  const bushAnchor = isoPt(8.5, 11.2, 0);
 
   const wildflowers = [
-    { p: isoPt(-7, -30, 0), petal: '#ff96b0', center: '#fff08a', r: 1.3 },
-    { p: isoPt(-9, -20, 0), petal: '#ffffff', center: '#f5c038', r: 1.4 },
-    { p: isoPt(-6, -7, 0), petal: '#fff2a6', center: '#e5921e', r: 1.2 },
-    { p: isoPt(36, 9, 0), petal: '#ffffff', center: '#f5c038', r: 1.25 },
+    { p: isoPt(-12, -31, 0), petal: '#ee9cb2', center: '#fae686', r: 1.2 },
+    { p: isoPt(-13, -18, 0), petal: '#eef2ee', center: '#e3bb58', r: 1.6 },
+    { p: isoPt(-9, -40, 0), petal: '#ffffff', center: '#f2c852', r: 1.15 },
   ];
+
+  const plankH = CABIN_H / CABIN_PLANK_COUNT;
 
   return (
     <g transform={`translate(${x}, ${y})`}>
       <defs>
         <radialGradient id="oc-cabin-ground-shadow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#0a1c0b" stopOpacity="0.4" />
-          <stop offset="68%" stopColor="#0e2610" stopOpacity="0.2" />
+          <stop offset="0%" stopColor="#0a1c0b" stopOpacity="0.38" />
+          <stop offset="70%" stopColor="#0e2610" stopOpacity="0.18" />
           <stop offset="100%" stopColor="#123015" stopOpacity="0" />
         </radialGradient>
         <linearGradient
@@ -361,9 +424,9 @@ export function LogCabinProp({ x, y }: PropPos) {
           x2="100%"
           y2="100%"
         >
-          <stop offset="0%" stopColor="#c48f57" />
-          <stop offset="55%" stopColor="#ab7641" />
-          <stop offset="100%" stopColor="#8d5d30" />
+          <stop offset="0%" stopColor="#e2c28d" />
+          <stop offset="56%" stopColor="#cea971" />
+          <stop offset="100%" stopColor="#b58d56" />
         </linearGradient>
         <linearGradient
           id="oc-cabin-wall-r"
@@ -372,28 +435,23 @@ export function LogCabinProp({ x, y }: PropPos) {
           x2="100%"
           y2="100%"
         >
-          <stop offset="0%" stopColor="#e2b479" />
-          <stop offset="55%" stopColor="#cb995f" />
-          <stop offset="100%" stopColor="#ae7d47" />
+          <stop offset="0%" stopColor="#ebd09e" />
+          <stop offset="55%" stopColor="#d9b780" />
+          <stop offset="100%" stopColor="#c09b64" />
         </linearGradient>
         <linearGradient id="oc-cabin-gable" x1="20%" y1="0%" x2="80%" y2="100%">
-          <stop offset="0%" stopColor="#d29d63" />
-          <stop offset="100%" stopColor="#9e6b3a" />
+          <stop offset="0%" stopColor="#e4c591" />
+          <stop offset="100%" stopColor="#c49e68" />
         </linearGradient>
-        <radialGradient id="oc-cabin-log-end" cx="38%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#f5d5a3" />
-          <stop offset="65%" stopColor="#ddb178" />
-          <stop offset="100%" stopColor="#af7e49" />
-        </radialGradient>
         <linearGradient id="oc-cabin-door" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#724829" />
-          <stop offset="58%" stopColor="#5c381e" />
-          <stop offset="100%" stopColor="#462814" />
+          <stop offset="0%" stopColor="#724b31" />
+          <stop offset="60%" stopColor="#5c3b25" />
+          <stop offset="100%" stopColor="#482c1a" />
         </linearGradient>
         <linearGradient id="oc-cabin-glass" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#f7fded" />
-          <stop offset="60%" stopColor="#e3f3d2" />
-          <stop offset="100%" stopColor="#cbe2b3" />
+          <stop offset="0%" stopColor="#faf7e2" />
+          <stop offset="60%" stopColor="#ece6c6" />
+          <stop offset="100%" stopColor="#d8d1ab" />
         </linearGradient>
         <linearGradient
           id="oc-cabin-win-in"
@@ -402,9 +460,9 @@ export function LogCabinProp({ x, y }: PropPos) {
           x2="100%"
           y2="100%"
         >
-          <stop offset="0%" stopColor="#6b3e1f" />
-          <stop offset="60%" stopColor="#4f2b14" />
-          <stop offset="100%" stopColor="#381d0c" />
+          <stop offset="0%" stopColor="#6c4529" />
+          <stop offset="62%" stopColor="#52311b" />
+          <stop offset="100%" stopColor="#3c2110" />
         </linearGradient>
         <linearGradient
           id="oc-cabin-roof-back"
@@ -413,8 +471,8 @@ export function LogCabinProp({ x, y }: PropPos) {
           x2="100%"
           y2="100%"
         >
-          <stop offset="0%" stopColor="#704a2e" />
-          <stop offset="100%" stopColor="#4c301b" />
+          <stop offset="0%" stopColor="#69462f" />
+          <stop offset="100%" stopColor="#4d3220" />
         </linearGradient>
         <linearGradient
           id="oc-cabin-roof-front"
@@ -423,62 +481,46 @@ export function LogCabinProp({ x, y }: PropPos) {
           x2="80%"
           y2="100%"
         >
-          <stop offset="0%" stopColor="#9a6b48" />
-          <stop offset="60%" stopColor="#7d5436" />
-          <stop offset="100%" stopColor="#613e25" />
+          <stop offset="0%" stopColor="#8d6245" />
+          <stop offset="58%" stopColor="#755037" />
+          <stop offset="100%" stopColor="#5d3d28" />
         </linearGradient>
         <radialGradient id="oc-cabin-smoke" cx="45%" cy="45%" r="55%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-          <stop offset="65%" stopColor="#eef4f7" stopOpacity="0.52" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
+          <stop offset="60%" stopColor="#e8f0f2" stopOpacity="0.34" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="oc-cabin-bush" cx="34%" cy="28%" r="68%">
-          <stop offset="0%" stopColor="#7ec459" />
-          <stop offset="58%" stopColor="#589b3c" />
-          <stop offset="100%" stopColor="#3c7327" />
         </radialGradient>
       </defs>
 
       {/* Soft grounded isometric shadow */}
       <ellipse
-        cx="3"
-        cy="6"
-        rx="64"
+        cx="2"
+        cy="8"
+        rx="66"
         ry="38"
         fill="url(#oc-cabin-ground-shadow)"
       />
       <polygon points={groundShadowPts} fill="rgba(10, 24, 12, 0.22)" />
 
-      {/* Front-left & front-right golden cedar timber walls */}
+      {/* Warm sunlit horizontal clapboard walls */}
       <polygon points={wallLeftPts} fill="url(#oc-cabin-wall-l)" />
       <polygon points={wallRightPts} fill="url(#oc-cabin-wall-r)" />
 
-      {/* Horizontal rounded cedar log courses (5 chunky courses) */}
-      {CABIN_LOG_LEVELS.map((idx) => {
-        const zBot = idx * 7.2;
-        const zTop = zBot + 7.2;
+      {/* Subtle warm horizontal clapboard siding bevels (8 refined courses) */}
+      {CABIN_PLANKS.map((idx) => {
+        const zBot = idx * plankH;
+        const zTop = zBot + plankH;
         return (
           <g key={idx}>
-            {/* Left wall log highlight & seam */}
             <polygon
               points={polyPts([
-                isoPt(0, -CABIN_W, zTop - 1.2),
-                isoPt(0, 0, zTop - 1.2),
-                isoPt(0, 0, zTop - 3.3),
-                isoPt(0, -CABIN_W, zTop - 3.3),
+                isoPt(0, -CABIN_W, zTop - 0.6),
+                isoPt(0, 0, zTop - 0.6),
+                isoPt(0, 0, zTop - 2.0),
+                isoPt(0, -CABIN_W, zTop - 2.0),
               ])}
-              fill="#e2b47c"
-              opacity="0.34"
-            />
-            <polygon
-              points={polyPts([
-                isoPt(0, -CABIN_W, zBot + 2.0),
-                isoPt(0, 0, zBot + 2.0),
-                isoPt(0, 0, zBot),
-                isoPt(0, -CABIN_W, zBot),
-              ])}
-              fill="#5a3418"
-              opacity="0.24"
+              fill="#f3dcb0"
+              opacity="0.36"
             />
             {idx > 0 && (
               <line
@@ -486,32 +528,20 @@ export function LogCabinProp({ x, y }: PropPos) {
                 y1={isoPt(0, -CABIN_W, zBot).y}
                 x2={isoPt(0, 0, zBot).x}
                 y2={isoPt(0, 0, zBot).y}
-                stroke="#6b3f1e"
-                strokeWidth="1.1"
-                opacity="0.78"
+                stroke="#9c7444"
+                strokeWidth="0.9"
+                opacity="0.65"
               />
             )}
-
-            {/* Right wall log highlight & seam */}
             <polygon
               points={polyPts([
-                isoPt(0, 0, zTop - 1.2),
-                isoPt(CABIN_L, 0, zTop - 1.2),
-                isoPt(CABIN_L, 0, zTop - 3.3),
-                isoPt(0, 0, zTop - 3.3),
+                isoPt(0, 0, zTop - 0.6),
+                isoPt(CABIN_L, 0, zTop - 0.6),
+                isoPt(CABIN_L, 0, zTop - 2.0),
+                isoPt(0, 0, zTop - 2.0),
               ])}
-              fill="#f4d2a2"
-              opacity="0.38"
-            />
-            <polygon
-              points={polyPts([
-                isoPt(0, 0, zBot + 2.0),
-                isoPt(CABIN_L, 0, zBot + 2.0),
-                isoPt(CABIN_L, 0, zBot),
-                isoPt(0, 0, zBot),
-              ])}
-              fill="#6e4321"
-              opacity="0.22"
+              fill="#fae6be"
+              opacity="0.4"
             />
             {idx > 0 && (
               <line
@@ -519,18 +549,18 @@ export function LogCabinProp({ x, y }: PropPos) {
                 y1={isoPt(0, 0, zBot).y}
                 x2={isoPt(CABIN_L, 0, zBot).x}
                 y2={isoPt(CABIN_L, 0, zBot).y}
-                stroke="#7d4d27"
-                strokeWidth="1.1"
-                opacity="0.75"
+                stroke="#a67e4c"
+                strokeWidth="0.9"
+                opacity="0.62"
               />
             )}
           </g>
         );
       })}
 
-      {/* Front gable triangle with horizontal cedar log lines */}
+      {/* Warm clapboard front gable triangle */}
       <polygon points={gablePts} fill="url(#oc-cabin-gable)" />
-      {[0.25, 0.5, 0.75].map((t) => {
+      {[0.18, 0.36, 0.54, 0.72].map((t) => {
         const vL = -CABIN_W * (1 - t * 0.5);
         const vR = -CABIN_W * (t * 0.5);
         const z = CABIN_H + t * CABIN_GABLE_H;
@@ -543,69 +573,29 @@ export function LogCabinProp({ x, y }: PropPos) {
             y1={pL.y}
             x2={pR.x}
             y2={pR.y}
-            stroke="#734522"
-            strokeWidth="1.05"
-            opacity="0.72"
+            stroke="#a27a48"
+            strokeWidth="0.85"
+            opacity="0.6"
           />
         );
       })}
 
-      {/* Chunky corner log-end notches */}
-      {CABIN_LOG_LEVELS.map((idx) => {
-        const z = idx * 7.2 + 3.6;
-        const leftEnd = isoPt(0, -CABIN_W - 1.5, z);
-        const frontEnd = isoPt(-1.2, 1.2, z);
-        const rightEnd = isoPt(CABIN_L + 1.5, 0, z);
-        return (
-          <g key={idx}>
-            {[leftEnd, frontEnd, rightEnd].map((pt, ci) => (
-              <g
-                key={ci}
-                transform={`translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`}
-              >
-                <ellipse cx="0" cy="0" rx="2.9" ry="3.3" fill="#6b4222" />
-                <ellipse
-                  cx="0"
-                  cy="0"
-                  rx="2.35"
-                  ry="2.7"
-                  fill="url(#oc-cabin-log-end)"
-                  stroke="#5d371a"
-                  strokeWidth="0.65"
-                />
-                <circle cx="0" cy="0" r="0.65" fill="#8b5a30" opacity="0.7" />
-              </g>
-            ))}
-          </g>
-        );
-      })}
+      {/* Warm sandstone/oak front porch slab */}
+      <polygon points={porchFront} fill="#9c7648" />
+      <polygon points={porchRight} fill="#87633a" />
+      <polygon points={porchTop} fill="#d7b27d" />
 
-      {/* Clean low wooden threshold step */}
-      <polygon
-        points={stepTop}
-        fill="#b98652"
-        stroke="#694121"
-        strokeWidth="0.7"
-      />
-      <polygon
-        points={stepFront}
-        fill="#7e502a"
-        stroke="#533116"
-        strokeWidth="0.7"
-      />
+      {/* Structural vertical timber corner beams with stout plinth blocks */}
+      <CornerTimberPost u={-0.6} v={-CABIN_W + 2.4} h={CABIN_H - 0.8} />
+      <CornerTimberPost u={-0.6} v={0.2} h={CABIN_H - 0.8} />
 
-      {/* Front-left wooden door with brass knob & green-pawn stained glass */}
+      {/* Tall arched cottage door with ornate cream-framed green-pawn stained glass */}
       <g>
-        <polygon points={doorFrame} fill="#4d2c15" />
-        <polygon
-          points={doorLeaf}
-          fill="url(#oc-cabin-door)"
-          stroke="#3a200d"
-          strokeWidth="0.8"
-        />
-        {/* Vertical plank lines */}
-        {[-20.6, -15.4].map((v) => {
-          const pTop = isoPt(0, v, 27);
+        <polygon points={doorOuterPts} fill="#533420" />
+        <polygon points={doorLeafPts} fill="url(#oc-cabin-door)" />
+        {/* Recessed vertical timber door planks */}
+        {[-22.6, -18.9, -15.2].map((v) => {
+          const pTop = isoPt(0, v, 13.4);
           const pBot = isoPt(0, v, 0.8);
           return (
             <line
@@ -614,157 +604,119 @@ export function LogCabinProp({ x, y }: PropPos) {
               y1={pTop.y}
               x2={pBot.x}
               y2={pBot.y}
-              stroke="#3c210e"
-              strokeWidth="0.75"
-              opacity="0.8"
+              stroke="#3d2414"
+              strokeWidth="0.8"
+              opacity="0.78"
             />
           );
         })}
-        {/* Cream-trimmed stained-glass plaque with green chess pawn */}
-        <polygon
-          points={doorGlassOuter}
-          fill="#f2e6c8"
-          stroke="#4c2c14"
-          strokeWidth="0.85"
-        />
-        <polygon points={doorGlassInner} fill="url(#oc-cabin-glass)" />
+        {/* Ornate cream stained-glass frame & recessed dark mullion accents */}
+        <polygon points={doorGlassCream} fill="#efe3be" />
+        <polygon points={doorGlassRim} fill="#5a3822" />
+        <polygon points={doorGlassPane} fill="url(#oc-cabin-glass)" />
+        {/* Tiny decorative cream corner notches matching Chess.com's door window */}
+        {[
+          isoPt(0, -23.8, 22.2),
+          isoPt(0, -14.0, 22.2),
+          isoPt(0, -18.9, 29.8),
+          isoPt(0, -18.9, 14.6),
+        ].map((pt, ci) => (
+          <circle key={ci} cx={pt.x} cy={pt.y} r="0.9" fill="#efe3be" />
+        ))}
+        {/* Crisp green chess pawn stained-glass emblem */}
         <g
           transform={`translate(${doorPawnCenter.x.toFixed(1)}, ${doorPawnCenter.y.toFixed(1)}) skewY(40.24)`}
         >
-          <ellipse cx="0" cy="4.0" rx="2.6" ry="0.9" fill="#3a7428" />
-          <path d="M-2.2,3.7 L2.2,3.7 L1.1,-0.3 L-1.1,-0.3 Z" fill="#4f9438" />
-          <ellipse cx="0" cy="-0.5" rx="1.6" ry="0.65" fill="#63ad49" />
-          <circle cx="0" cy="-2.2" r="1.75" fill="#539a3b" />
-          <circle cx="-0.5" cy="-2.7" r="0.5" fill="#a8ea85" opacity="0.82" />
+          <ellipse cx="0" cy="4.4" rx="2.7" ry="0.95" fill="#478533" />
+          <path d="M-2.2,4.1 L2.2,4.1 L1.1,-0.4 L-1.1,-0.4 Z" fill="#599d41" />
+          <ellipse cx="0" cy="-0.6" rx="1.65" ry="0.65" fill="#6fb654" />
+          <circle cx="0" cy="-2.4" r="1.8" fill="#5da444" />
+          <circle cx="-0.5" cy="-2.9" r="0.5" fill="#b4ec96" opacity="0.8" />
         </g>
-        {/* Warm brass doorknob */}
-        <circle
-          cx={doorKnob.x}
-          cy={doorKnob.y}
-          r="1.45"
-          fill="#f0c85a"
-          stroke="#6b4a10"
-          strokeWidth="0.45"
-        />
+        {/* Warm round brass doorknob */}
+        <circle cx={doorKnob.x} cy={doorKnob.y} r="1.55" fill="#d8b064" />
         <circle
           cx={doorKnob.x - 0.35}
           cy={doorKnob.y - 0.35}
-          r="0.45"
-          fill="#fff8cc"
+          r="0.55"
+          fill="#f7e3a8"
         />
       </g>
 
-      {/* Cozy right-wall open window with adorable orange tabby cat peeking out */}
+      {/* Cozy recessed right-wall window with sleepy pale-ginger tabby cat */}
       <g>
-        <polygon
-          points={winFrame}
-          fill="#6b4020"
-          stroke="#472811"
-          strokeWidth="0.75"
-        />
+        <polygon points={winFrame} fill="#5e3b24" />
         <polygon points={winInterior} fill="url(#oc-cabin-win-in)" />
-        {/* Warm interior window-corner highlight */}
-        <polygon
-          points={polyPts([
-            isoPt(11.6, 0, 24.4),
-            isoPt(29.4, 0, 24.4),
-            isoPt(29.4, 0, 19.2),
-            isoPt(11.6, 0, 19.2),
-          ])}
-          fill="#9e622f"
-          opacity="0.28"
-        />
 
-        {/* Peeking orange tabby cat (leaning out over sill, matching Chess.com!) */}
+        {/* Cute sandy-ginger tabby cat resting snugly on the windowsill */}
         <g
-          transform={`translate(${catAnchor.x.toFixed(1)}, ${catAnchor.y.toFixed(1)}) skewY(-40.24) scale(1.18)`}
+          transform={`translate(${catAnchor.x.toFixed(1)}, ${catAnchor.y.toFixed(1)}) skewY(-40.24) scale(1.16)`}
         >
-          {/* Cat torso & warm cream chest */}
-          <ellipse cx="-0.4" cy="3.4" rx="5.2" ry="4.4" fill="#e8a15c" />
-          <ellipse cx="-0.6" cy="4.2" rx="3.1" ry="3.2" fill="#fbe0b5" />
-          {/* Striped back arches */}
+          {/* Cat warm pale-ginger body & curved tail */}
+          <ellipse cx="-1.0" cy="3.6" rx="5.6" ry="4.4" fill="#dfae7b" />
+          <ellipse cx="-0.4" cy="4.4" rx="3.4" ry="3.0" fill="#f5d9b5" />
           <path
-            d="M2.2,1.0 Q4.2,2.0 3.8,3.8 M1.2,-0.8 Q3.4,0.0 3.2,1.8"
+            d="M-5.2,2.2 Q-7.0,4.6 -4.8,6.0"
             fill="none"
-            stroke="#c1702c"
+            stroke="#c8925d"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          {/* Subtle ginger tabby back stripes */}
+          <path
+            d="M-3.4,1.2 Q-2.2,2.6 -2.6,4.0 M-1.4,0.4 Q-0.4,1.8 -0.8,3.2"
+            fill="none"
+            stroke="#bc814b"
             strokeWidth="0.85"
             strokeLinecap="round"
           />
-          {/* Cat round head */}
-          <circle cx="-1.6" cy="-1.6" r="4.0" fill="#f2ad65" />
-          {/* Pointed orange ears with pink inner triangles */}
-          <polygon points="-4.6,-3.6 -4.0,-7.5 -1.6,-4.8" fill="#f2ad65" />
-          <polygon points="-4.0,-4.2 -3.7,-6.4 -2.3,-4.8" fill="#f7bbb0" />
-          <polygon points="1.4,-3.6 1.8,-7.5 -0.4,-4.8" fill="#f2ad65" />
-          <polygon points="1.0,-4.2 1.3,-6.4 0.1,-4.8" fill="#f7bbb0" />
-          {/* Forehead tabby stripes */}
+          {/* Round cat head peeking rightward */}
+          <circle cx="1.8" cy="-1.2" r="3.9" fill="#e7b988" />
+          {/* Soft pointed ears */}
+          <polygon points="-0.8,-3.4 -0.4,-7.0 1.8,-4.5" fill="#e7b988" />
+          <polygon points="-0.3,-4.0 -0.1,-6.0 1.2,-4.5" fill="#f2beb4" />
+          <polygon points="4.4,-3.4 4.8,-7.0 2.6,-4.5" fill="#e7b988" />
+          <polygon points="4.0,-4.0 4.2,-6.0 3.0,-4.5" fill="#f2beb4" />
+          {/* Soft cream cheeks, sleepy eyes & tiny pink nose */}
+          <ellipse cx="2.0" cy="0.0" rx="2.2" ry="1.5" fill="#f7e2c5" />
           <path
-            d="M-2.2,-4.9 L-2.0,-3.7 M-1.2,-5.0 L-1.2,-3.6 M-0.2,-4.9 L-0.4,-3.7"
-            stroke="#bd6b28"
-            strokeWidth="0.65"
+            d="M0.4,-1.4 Q1.0,-2.0 1.6,-1.4 M2.6,-1.4 Q3.2,-2.0 3.8,-1.4"
+            fill="none"
+            stroke="#4c311e"
+            strokeWidth="0.7"
             strokeLinecap="round"
           />
-          {/* Cream muzzle, cute eyes & tiny pink nose */}
-          <ellipse cx="-1.7" cy="-0.4" rx="2.1" ry="1.45" fill="#fce6c5" />
-          <circle cx="-3.0" cy="-1.9" r="0.62" fill="#2b1a10" />
-          <circle cx="-0.4" cy="-1.9" r="0.62" fill="#2b1a10" />
-          <polygon points="-2.1,-0.9 -1.3,-0.9 -1.7,-0.3" fill="#eb828c" />
-          {/* Cute little front paws resting on the windowsill */}
-          <ellipse
-            cx="-4.2"
-            cy="5.5"
-            rx="1.65"
-            ry="1.2"
-            fill="#fae0b8"
-            stroke="#c07b3e"
-            strokeWidth="0.4"
-          />
-          <ellipse
-            cx="1.6"
-            cy="5.5"
-            rx="1.65"
-            ry="1.2"
-            fill="#fae0b8"
-            stroke="#c07b3e"
-            strokeWidth="0.4"
-          />
+          <polygon points="1.6,-0.5 2.4,-0.5 2.0,0.0" fill="#df888e" />
+          {/* Tucked little cream paws on sill */}
+          <ellipse cx="-1.2" cy="5.4" rx="1.6" ry="1.1" fill="#f7e2c5" />
+          <ellipse cx="3.2" cy="5.2" rx="1.6" ry="1.1" fill="#f7e2c5" />
         </g>
 
         {/* Projecting warm cedar windowsill */}
-        <polygon
-          points={winSillTop}
-          fill="#d4a064"
-          stroke="#69401f"
-          strokeWidth="0.65"
-        />
-        <polygon
-          points={winSillFront}
-          fill="#8a562c"
-          stroke="#573417"
-          strokeWidth="0.6"
-        />
+        <polygon points={winSillTop} fill="#cfb082" />
+        <polygon points={winSillFront} fill="#8b623c" />
       </g>
 
-      {/* Under-eave cast shadows */}
+      {/* Deep under-eave cast shadows */}
       <polygon
         points={polyPts([
           isoPt(0, -CABIN_W, CABIN_H),
           isoPt(0, 0, CABIN_H),
-          isoPt(0, 0, CABIN_H - 3.6),
-          isoPt(0, -CABIN_W, CABIN_H - 3.6),
+          isoPt(0, 0, CABIN_H - 4.4),
+          isoPt(0, -CABIN_W, CABIN_H - 4.4),
         ])}
-        fill="#2b1507"
-        opacity="0.3"
+        fill="#2b1709"
+        opacity="0.34"
       />
       <polygon
         points={polyPts([
           isoPt(0, 0, CABIN_H),
           isoPt(CABIN_L, 0, CABIN_H),
-          isoPt(CABIN_L, 0, CABIN_H - 3.6),
-          isoPt(0, 0, CABIN_H - 3.6),
+          isoPt(CABIN_L, 0, CABIN_H - 4.4),
+          isoPt(0, 0, CABIN_H - 4.4),
         ])}
-        fill="#2b1507"
-        opacity="0.24"
+        fill="#2b1709"
+        opacity="0.28"
       />
 
       {/* Overhanging back-left roof slope */}
@@ -776,8 +728,6 @@ export function LogCabinProp({ x, y }: PropPos) {
           ROOF_BACK_EAVE_END,
         ])}
         fill="url(#oc-cabin-roof-back)"
-        stroke="#432814"
-        strokeWidth="1.05"
       />
 
       {/* Overhanging front-right roof slope */}
@@ -789,61 +739,54 @@ export function LogCabinProp({ x, y }: PropPos) {
           ROOF_EAVE_START,
         ])}
         fill="url(#oc-cabin-roof-front)"
-        stroke="#4c2e18"
-        strokeWidth="1.15"
       />
 
-      {/* Scalloped overlapping cedar shingle courses */}
+      {/* 9 dense handcrafted overlapping scalloped shingle courses */}
       <g>
         {CABIN_SHINGLE_PATHS.map(({ row, shadowD, bodyD, dividers }) => (
           <g key={row.rowIdx}>
             <path
               d={shadowD}
               fill="none"
-              stroke="#3f2411"
-              strokeWidth="2"
+              stroke="#3b2213"
+              strokeWidth="1.9"
               strokeLinecap="round"
-              opacity="0.55"
+              opacity="0.6"
             />
-            <path
-              d={bodyD}
-              fill={row.fill}
-              stroke="#54331b"
-              strokeWidth="0.75"
-            />
+            <path d={bodyD} fill={row.fill} />
             <path
               d={bodyD}
               fill="none"
               stroke={row.highlight}
-              strokeWidth="0.6"
-              opacity="0.5"
+              strokeWidth="0.55"
+              opacity="0.45"
             />
             {dividers.map((d, di) => (
               <path
                 key={di}
                 d={d}
-                stroke="#503018"
+                stroke="#4a2e1c"
                 strokeWidth="0.7"
-                opacity="0.6"
+                opacity="0.58"
               />
             ))}
           </g>
         ))}
       </g>
 
-      {/* Chunky warm timber gable fascia & ridge cap */}
+      {/* Chunky warm espresso-walnut roof fascia, eave trim & ridge beam */}
       <path
         d={`M ${fmtPt(ROOF_BACK_EAVE_START)} L ${fmtPt(ROOF_RIDGE_START)} L ${fmtPt(ROOF_EAVE_START)}`}
         fill="none"
-        stroke="#754927"
-        strokeWidth="3.6"
+        stroke="#4f311e"
+        strokeWidth="4.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d={`M ${fmtPt(ROOF_BACK_EAVE_START)} L ${fmtPt(ROOF_RIDGE_START)} L ${fmtPt(ROOF_EAVE_START)}`}
         fill="none"
-        stroke="#b57d4b"
+        stroke="#7e5539"
         strokeWidth="2.0"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -853,8 +796,17 @@ export function LogCabinProp({ x, y }: PropPos) {
         y1={ROOF_EAVE_START.y}
         x2={ROOF_EAVE_END.x}
         y2={ROOF_EAVE_END.y}
-        stroke="#a36e40"
-        strokeWidth="2.4"
+        stroke="#573723"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+      />
+      <line
+        x1={ROOF_EAVE_START.x}
+        y1={ROOF_EAVE_START.y - 0.6}
+        x2={ROOF_EAVE_END.x}
+        y2={ROOF_EAVE_END.y - 0.6}
+        stroke="#865b3d"
+        strokeWidth="1.5"
         strokeLinecap="round"
       />
       <line
@@ -862,197 +814,230 @@ export function LogCabinProp({ x, y }: PropPos) {
         y1={ROOF_RIDGE_START.y}
         x2={ROOF_RIDGE_END.x}
         y2={ROOF_RIDGE_END.y}
-        stroke="#523119"
-        strokeWidth="5.2"
+        stroke="#50321f"
+        strokeWidth="5.4"
         strokeLinecap="round"
       />
       <line
         x1={ROOF_RIDGE_START.x}
-        y1={ROOF_RIDGE_START.y - 0.3}
+        y1={ROOF_RIDGE_START.y - 0.5}
         x2={ROOF_RIDGE_END.x}
-        y2={ROOF_RIDGE_END.y - 0.3}
-        stroke="#b88150"
-        strokeWidth="3.4"
+        y2={ROOF_RIDGE_END.y - 0.5}
+        stroke="#8a5f40"
+        strokeWidth="2.8"
         strokeLinecap="round"
       />
 
-      {/* 40.24°-aligned chunky bevelled stone chimney + gentle rising smoke */}
+      {/* Stout matte warm-stone chimney (soft natural masonry, no metallic grid) */}
       <g
         transform={`translate(${chimneyAnchor.x.toFixed(1)}, ${chimneyAnchor.y.toFixed(1)})`}
       >
-        {/* Core faces */}
+        {/* Base cast shadow on roof shingles */}
         <polygon
           points={polyPts([
-            isoPt(0, -8.4, 15.6, 0),
-            isoPt(0, 0, 15.6, 0),
-            isoPt(0, 0, -2, 0),
-            isoPt(0, -8.4, -2, 0),
+            isoPt(-1.5, -9.2, 0, 0),
+            isoPt(9.5, -9.2, 0, 0),
+            isoPt(9.5, 1.8, 0, 0),
+            isoPt(-1.5, 1.8, 0, 0),
           ])}
-          fill="#68727b"
+          fill="rgba(34, 18, 8, 0.34)"
+        />
+        {/* Left & right warm stone shaft faces */}
+        <polygon
+          points={polyPts([
+            isoPt(0, -8.2, 11.4, 0),
+            isoPt(0, 0, 11.4, 0),
+            isoPt(0, 0, -1.6, 0),
+            isoPt(0, -8.2, -1.6, 0),
+          ])}
+          fill="#85898a"
         />
         <polygon
           points={polyPts([
-            isoPt(0, 0, 15.6, 0),
-            isoPt(8.4, 0, 15.6, 0),
-            isoPt(8.4, 0, -2, 0),
-            isoPt(0, 0, -2, 0),
+            isoPt(0, 0, 11.4, 0),
+            isoPt(8.2, 0, 11.4, 0),
+            isoPt(8.2, 0, -1.6, 0),
+            isoPt(0, 0, -1.6, 0),
           ])}
-          fill="#7c8690"
+          fill="#989c9d"
         />
-        {CHIMNEY_BLOCKS.map((b, idx) => (
-          <polygon
-            key={idx}
-            points={chimneyBlockPts(b)}
-            fill={b.fill}
-            stroke="#5b646d"
-            strokeWidth="0.45"
-          />
-        ))}
-        {/* Overhanging stone chimney crown */}
+        {/* Soft mottled stone facets (subtle handmade warmth) */}
         <polygon
           points={polyPts([
-            isoPt(-1.4, -9.8, 18.4, 0),
-            isoPt(-1.4, 1.4, 18.4, 0),
-            isoPt(-1.4, 1.4, 15.2, 0),
-            isoPt(-1.4, -9.8, 15.2, 0),
+            isoPt(0, -7.8, 9.6, 0),
+            isoPt(0, -3.4, 9.6, 0),
+            isoPt(0, -3.4, 5.4, 0),
+            isoPt(0, -7.8, 5.4, 0),
           ])}
-          fill="#929ca6"
-          stroke="#59626b"
-          strokeWidth="0.55"
+          fill="#949899"
         />
         <polygon
           points={polyPts([
-            isoPt(-1.4, 1.4, 18.4, 0),
-            isoPt(9.8, 1.4, 18.4, 0),
-            isoPt(9.8, 1.4, 15.2, 0),
-            isoPt(-1.4, 1.4, 15.2, 0),
+            isoPt(0, -4.4, 4.6, 0),
+            isoPt(0, -0.4, 4.6, 0),
+            isoPt(0, -0.4, 0.4, 0),
+            isoPt(0, -4.4, 0.4, 0),
           ])}
-          fill="#b1bbc4"
-          stroke="#59626b"
-          strokeWidth="0.55"
+          fill="#797d7e"
         />
         <polygon
           points={polyPts([
-            isoPt(-1.4, -9.8, 18.4, 0),
-            isoPt(9.8, -9.8, 18.4, 0),
-            isoPt(9.8, 1.4, 18.4, 0),
-            isoPt(-1.4, 1.4, 18.4, 0),
+            isoPt(0.5, 0, 9.8, 0),
+            isoPt(4.8, 0, 9.8, 0),
+            isoPt(4.8, 0, 5.6, 0),
+            isoPt(0.5, 0, 5.6, 0),
           ])}
-          fill="#d9e1e7"
-          stroke="#7f8a94"
-          strokeWidth="0.6"
+          fill="#a6aaa9"
         />
         <polygon
           points={polyPts([
-            isoPt(1.0, -7.4, 18.4, 0),
-            isoPt(7.4, -7.4, 18.4, 0),
-            isoPt(7.4, -1.0, 18.4, 0),
-            isoPt(1.0, -1.0, 18.4, 0),
+            isoPt(3.6, 0, 4.8, 0),
+            isoPt(7.8, 0, 4.8, 0),
+            isoPt(7.8, 0, 0.6, 0),
+            isoPt(3.6, 0, 0.6, 0),
           ])}
-          fill="#373d42"
+          fill="#8c9091"
         />
 
-        {/* Soft animated rising smoke wisps */}
+        {/* Chunky matte pale-stone overhanging crown */}
+        <polygon
+          points={polyPts([
+            isoPt(-1.5, -9.7, 14.4, 0),
+            isoPt(-1.5, 1.5, 14.4, 0),
+            isoPt(-1.5, 1.5, 11.0, 0),
+            isoPt(-1.5, -9.7, 11.0, 0),
+          ])}
+          fill="#a5a9aa"
+        />
+        <polygon
+          points={polyPts([
+            isoPt(-1.5, 1.5, 14.4, 0),
+            isoPt(9.7, 1.5, 14.4, 0),
+            isoPt(9.7, 1.5, 11.0, 0),
+            isoPt(-1.5, 1.5, 11.0, 0),
+          ])}
+          fill="#b9bdbd"
+        />
+        <polygon
+          points={polyPts([
+            isoPt(-1.5, -9.7, 14.4, 0),
+            isoPt(9.7, -9.7, 14.4, 0),
+            isoPt(9.7, 1.5, 14.4, 0),
+            isoPt(-1.5, 1.5, 14.4, 0),
+          ])}
+          fill="#d3d6d5"
+        />
+        {/* Recessed dark flue */}
+        <polygon
+          points={polyPts([
+            isoPt(1.2, -7.0, 14.4, 0),
+            isoPt(7.0, -7.0, 14.4, 0),
+            isoPt(7.0, -1.2, 14.4, 0),
+            isoPt(1.2, -1.2, 14.4, 0),
+          ])}
+          fill="#414647"
+        />
+
+        {/* Delicate rising smoke wisps */}
         <circle
           className="puzzle-smoke-puff puff-1"
-          cx="4.5"
-          cy="-23"
-          r="4.2"
+          cx="4.2"
+          cy="-19"
+          r="3.8"
           fill="url(#oc-cabin-smoke)"
-          opacity="0.54"
+          opacity="0.62"
         />
         <circle
           className="puzzle-smoke-puff puff-2"
-          cx="7.5"
-          cy="-32"
-          r="5.6"
+          cx="7.0"
+          cy="-26"
+          r="5.2"
           fill="url(#oc-cabin-smoke)"
-          opacity="0.44"
+          opacity="0.48"
         />
         <circle
           className="puzzle-smoke-puff puff-3"
-          cx="5.8"
-          cy="-41"
-          r="7.0"
+          cx="5.4"
+          cy="-34"
+          r="6.2"
           fill="url(#oc-cabin-smoke)"
-          opacity="0.3"
+          opacity="0.32"
         />
         <circle
           className="puzzle-smoke-puff puff-4"
-          cx="9.2"
-          cy="-50"
-          r="8.2"
+          cx="8.6"
+          cy="-42"
+          r="7.0"
           fill="url(#oc-cabin-smoke)"
           opacity="0.18"
         />
       </g>
 
-      {/* Cute little white bird/chicken perched on the front roof peak */}
+      {/* Cute chubby outline-free white bird perched right on the roof peak */}
       <g
         transform={`translate(${birdAnchor.x.toFixed(1)}, ${birdAnchor.y.toFixed(1)})`}
       >
         <path
-          d="M-1.2,1.5 L-1.4,3.6 M1.2,1.3 L1.2,3.4"
-          stroke="#e5881a"
-          strokeWidth="0.9"
+          d="M-1.0,1.2 L-1.2,2.8 M1.0,1.1 L1.1,2.7"
+          stroke="#d99642"
+          strokeWidth="0.85"
           strokeLinecap="round"
         />
+        {/* Little upturned white tail feathers */}
         <path
-          d="M2.2,-1.5 Q6.2,-4.6 5.4,-1.2 Q6.6,-2.2 4.6,0.2 Z"
-          fill="#e2e8f0"
-          stroke="#9aa7b5"
-          strokeWidth="0.5"
+          d="M-2.2,-1.6 Q-5.2,-4.6 -4.6,-1.4 Q-5.6,-2.4 -4.0,-0.2 Z"
+          fill="#e6eae8"
         />
-        <ellipse
-          cx="0.2"
-          cy="-0.8"
-          rx="4.2"
-          ry="2.9"
-          fill="#ffffff"
-          stroke="#95a2b0"
-          strokeWidth="0.6"
-        />
-        <circle
-          cx="-2.8"
-          cy="-3.4"
-          r="2.25"
-          fill="#ffffff"
-          stroke="#95a2b0"
-          strokeWidth="0.55"
-        />
+        {/* Soft chubby white body */}
+        <ellipse cx="0.0" cy="-0.8" rx="3.8" ry="2.7" fill="#f7f8f6" />
         <path
-          d="M-3.9,-5.3 Q-3.5,-7 -2.6,-5.7 Q-1.8,-7.1 -1.5,-5.2 Z"
-          fill="#e63b3b"
+          d="M-3.2,-0.2 C-1.8,1.6 2.2,1.6 3.4,-0.4 C 2.0,2.2 -2.2,2.2 -3.2,-0.2 Z"
+          fill="#d6dcda"
         />
-        <polygon points="-4.9,-3.6 -6.7,-3.1 -4.9,-2.5" fill="#f5a623" />
-        <circle cx="-3.4" cy="-3.7" r="0.55" fill="#1e242b" />
+        {/* Soft head + subtle wing tuft */}
+        <circle cx="2.0" cy="-2.8" r="2.0" fill="#ffffff" />
+        <ellipse cx="-0.4" cy="-0.9" rx="1.8" ry="1.0" fill="#e3e7e5" />
+        <polygon points="3.7,-2.9 5.0,-2.4 3.6,-2.0" fill="#e59d38" />
+        <circle cx="2.4" cy="-3.0" r="0.48" fill="#2c3032" />
       </g>
 
-      {/* Plush green garden bush tucked snugly against the front-right cabin corner */}
+      {/* Lush scalloped multi-lobe olive-sage garden bush tucked at front-right corner */}
       <g
         transform={`translate(${bushAnchor.x.toFixed(1)}, ${bushAnchor.y.toFixed(1)})`}
       >
-        <ellipse cx="1" cy="5.5" rx="18" ry="9" fill="rgba(10, 24, 10, 0.24)" />
+        <ellipse
+          cx="1"
+          cy="7.5"
+          rx="20"
+          ry="9.8"
+          fill="rgba(10, 24, 10, 0.24)"
+        />
+        {/* Back shaded foliage lobes */}
         <path
-          d="M-14,4 C-18,-2 -14,-11 -6,-11 C-3,-17 8,-17 11,-10 C18,-9 20,0 14,5 C8,10 -8,10 -14,4 Z"
-          fill="#6ea04c"
+          d="M-16,4 C-21,-2 -17,-12 -8,-13 C-6,-21 7,-22 12,-14 C20,-13 22,-3 16,4 C19,10 10,14 2,12 C-6,15 -18,11 -16,4 Z"
+          fill="#5c8a3e"
+        />
+        {/* Mid leafy scalloped cluster */}
+        <path
+          d="M-14,1 C-18,-5 -14,-13 -6,-13 C-3,-20 8,-20 11,-12 C18,-11 19,-2 13,3 C14,8 7,11 0,9 C-7,11 -15,8 -14,1 Z"
+          fill="#71a34e"
+        />
+        {/* Sunlit upper leafy puffs */}
+        <path
+          d="M-9,-6 C-11,-12 -4,-17 3,-15 C9,-16 14,-10 11,-4 C7,-1 -5,-1 -9,-6 Z"
+          fill="#82b55b"
         />
         <path
-          d="M2,-14 C9,-14 14,-8 12,-2 C18,0 18,5 12,8 C6,10 -2,10 -6,8 C2,6 6,1 5,-5 C6,-9 5,-13 2,-14 Z"
-          fill="#528036"
-          opacity="0.55"
-        />
-        <path
-          d="M-9,-4 Q-4,-10 3,-8 M-11,2 Q-5,-2 2,0"
+          d="M-8,-6 Q-2,-11 5,-9 M-10,2 Q-3,-3 5,0"
           fill="none"
-          stroke="#92c268"
-          strokeWidth="1.9"
+          stroke="#97c86d"
+          strokeWidth="1.6"
           strokeLinecap="round"
-          opacity="0.55"
+          opacity="0.52"
         />
       </g>
 
-      {/* Dainty meadow wildflowers beside the door & bush */}
+      {/* Delicate meadow wildflowers beside the cottage */}
       {wildflowers.map((fl, idx) => (
         <g
           key={idx}
@@ -1070,21 +1055,21 @@ export function LogCabinProp({ x, y }: PropPos) {
 }
 
 // ============================================================================
-// ParkBenchProp — carved warm-wood bench aligned to 40.24°, crisp 40.24°
-// mini chessboard, plump white propeller-beanie pawn & shady leafy tree
+// ParkBenchProp — scrolled carved walnut bench, framed 40.24° chessboard,
+// plump outline-free matte-white propeller pawn & shady woodland oak tree
 // ============================================================================
 
-const BENCH_U0 = -25;
-const BENCH_U1 = 25;
+const BENCH_U0 = -26;
+const BENCH_U1 = 26;
 const BENCH_V0 = -8.5;
 const BENCH_V1 = 9.5;
-const BENCH_SEAT_Z = 14;
-const BOARD_DIM = 6;
+const BENCH_SEAT_Z = 14.5;
+const BOARD_DIM = 8;
 
 function benchBoardPt(bu: number, bv: number): Pt {
-  const u = -20 + bu * 20;
-  const v = -5.5 + bv * 13.5;
-  return isoPt(u, v, BENCH_SEAT_Z + 0.6, 12);
+  const u = -19.5 + bu * 20.5;
+  const v = -5.8 + bv * 14.2;
+  return isoPt(u, v, BENCH_SEAT_Z + 0.7, 12);
 }
 
 function buildMiniBoardSquares(): Array<{
@@ -1118,117 +1103,121 @@ export function ParkBenchProp({ x, y }: PropPos) {
   const b11 = benchBoardPt(1, 1);
   const b01 = benchBoardPt(0, 1);
 
-  const treeBase = isoPt(-4, -22, 0, oy);
+  const treeBase = isoPt(-5, -24, 0, oy);
   const bushBase = isoPt(27, -14, 0, oy);
-  const pawnAnchor = isoPt(11, 1.2, BENCH_SEAT_Z + 0.5, oy);
+  const pawnAnchor = isoPt(11.5, 1.0, BENCH_SEAT_Z + 0.8, oy);
 
-  // Carved warm wooden frame helper for left (u=BENCH_U0) or right (u=BENCH_U1) end
+  // Scrolled vintage carved walnut side frame matching Chess.com's graceful bench
   const renderWoodEndFrame = (u: number, isFar: boolean) => {
-    const legStroke = isFar ? '#5d381e' : '#7a4b29';
-    const legHi = isFar ? '#7d502d' : '#a97244';
-    const topBack = isoPt(u, BENCH_V0 - 2.5, 34, oy);
+    const bodyCol = isFar ? '#5d3d28' : '#6f4a31';
+    const hiCol = isFar ? '#8a6042' : '#be9263';
+    const topBack = isoPt(u, BENCH_V0 - 2.6, 34.5, oy);
     const seatBack = isoPt(u, BENCH_V0, BENCH_SEAT_Z, oy);
-    const footBack = isoPt(u, BENCH_V0 - 1.2, 0, oy);
+    const footBack = isoPt(u, BENCH_V0 - 2.6, 0, oy);
     const seatFront = isoPt(u, BENCH_V1, BENCH_SEAT_Z, oy);
-    const footFront = isoPt(u, BENCH_V1 + 1.5, 0, oy);
-    const armBack = isoPt(u, BENCH_V0 - 0.8, BENCH_SEAT_Z + 9.5, oy);
-    const armFront = isoPt(u, BENCH_V1 - 0.5, BENCH_SEAT_Z + 8.5, oy);
+    const footFront = isoPt(u, BENCH_V1 + 3.2, 0, oy);
+    const armBack = isoPt(u, BENCH_V0 - 0.5, BENCH_SEAT_Z + 8.6, oy);
+    const armFront = isoPt(u, BENCH_V1 - 0.4, BENCH_SEAT_Z + 7.2, oy);
 
     return (
       <g strokeLinecap="round" strokeLinejoin="round">
-        {/* Foot shadows */}
+        {/* Soft foot contact shadows */}
         <ellipse
           cx={footBack.x}
           cy={footBack.y + 1.2}
           rx="4.2"
-          ry="2.4"
-          fill="rgba(10, 24, 10, 0.34)"
+          ry="2.2"
+          fill="rgba(10, 24, 10, 0.3)"
         />
         <ellipse
           cx={footFront.x}
           cy={footFront.y + 1.2}
           rx="4.6"
-          ry="2.6"
-          fill="rgba(10, 24, 10, 0.38)"
+          ry="2.4"
+          fill="rgba(10, 24, 10, 0.34)"
         />
-        {/* Carved rear leg & backrest post */}
+        {/* Graceful sweeping rear backrest post & flared S-curve back leg */}
         <path
-          d={`M ${fmtPt(topBack)} L ${fmtPt(seatBack)} Q ${(seatBack.x - 1).toFixed(1)},${((seatBack.y + footBack.y) / 2).toFixed(1)} ${fmtPt(footBack)}`}
+          d={`M ${(topBack.x - 1.2).toFixed(1)},${(topBack.y - 0.8).toFixed(1)} C ${(topBack.x + 1.2).toFixed(1)},${(topBack.y + 3.2).toFixed(1)} ${fmtPt(seatBack)} ${seatBack.x.toFixed(1)},${(seatBack.y + 4.5).toFixed(1)} Q ${(seatBack.x - 2.4).toFixed(1)},${((seatBack.y + footBack.y) / 2 + 2).toFixed(1)} ${fmtPt(footBack)}`}
           fill="none"
-          stroke="#462814"
-          strokeWidth="5.0"
+          stroke={bodyCol}
+          strokeWidth="3.8"
+        />
+        {/* Under-seat curved brace */}
+        <path
+          d={`M ${seatBack.x.toFixed(1)},${(seatBack.y + 2.6).toFixed(1)} Q ${((seatBack.x + seatFront.x) / 2).toFixed(1)},${((seatBack.y + seatFront.y) / 2 + 5.2).toFixed(1)} ${seatFront.x.toFixed(1)},${(seatFront.y + 2.6).toFixed(1)}`}
+          fill="none"
+          stroke="#533522"
+          strokeWidth="2.8"
+        />
+        {/* Flared vintage S-curve front leg */}
+        <path
+          d={`M ${armFront.x.toFixed(1)},${(armFront.y + 2.0).toFixed(1)} Q ${(seatFront.x + 1.0).toFixed(1)},${(seatFront.y + 3.2).toFixed(1)} ${fmtPt(footFront)}`}
+          fill="none"
+          stroke={bodyCol}
+          strokeWidth="3.8"
+        />
+        {/* Scrolled decorative volute spiral under front armrest */}
+        <circle
+          cx={armFront.x - 1.2}
+          cy={armFront.y + 3.4}
+          r="2.4"
+          fill="none"
+          stroke={bodyCol}
+          strokeWidth="1.9"
+        />
+        {/* Sculpted arched wooden armrest with warm sunlit top edge */}
+        <path
+          d={`M ${fmtPt(armBack)} Q ${((armBack.x + armFront.x) / 2).toFixed(1)},${((armBack.y + armFront.y) / 2 - 2.2).toFixed(1)} ${fmtPt(armFront)}`}
+          fill="none"
+          stroke={bodyCol}
+          strokeWidth="4.4"
         />
         <path
-          d={`M ${fmtPt(topBack)} L ${fmtPt(seatBack)} Q ${(seatBack.x - 1).toFixed(1)},${((seatBack.y + footBack.y) / 2).toFixed(1)} ${fmtPt(footBack)}`}
+          d={`M ${armBack.x.toFixed(1)},${(armBack.y - 0.8).toFixed(1)} Q ${((armBack.x + armFront.x) / 2).toFixed(1)},${((armBack.y + armFront.y) / 2 - 3.0).toFixed(1)} ${armFront.x.toFixed(1)},${(armFront.y - 0.8).toFixed(1)}`}
           fill="none"
-          stroke={legStroke}
-          strokeWidth="3.4"
+          stroke={hiCol}
+          strokeWidth="1.8"
+          opacity="0.88"
         />
-        {/* Under-seat wooden stretcher */}
-        <line
-          x1={seatBack.x}
-          y1={seatBack.y + 2}
-          x2={seatFront.x}
-          y2={seatFront.y + 2}
-          stroke="#4b2b15"
-          strokeWidth="3.2"
+        {/* Scrolled backrest finial curl */}
+        <circle
+          cx={topBack.x - 1.6}
+          cy={topBack.y - 0.6}
+          r="2.2"
+          fill={bodyCol}
         />
-        {/* Sculpted curved wooden armrest & S-curve front leg */}
-        <path
-          d={`M ${fmtPt(armBack)} Q ${((armBack.x + armFront.x) / 2).toFixed(1)},${(armBack.y - 1.5).toFixed(1)} ${fmtPt(armFront)} Q ${(seatFront.x + 1.2).toFixed(1)},${seatFront.y.toFixed(1)} ${fmtPt(footFront)}`}
-          fill="none"
-          stroke="#462814"
-          strokeWidth="5.2"
-        />
-        <path
-          d={`M ${fmtPt(armBack)} Q ${((armBack.x + armFront.x) / 2).toFixed(1)},${(armBack.y - 1.5).toFixed(1)} ${fmtPt(armFront)} Q ${(seatFront.x + 1.2).toFixed(1)},${seatFront.y.toFixed(1)} ${fmtPt(footFront)}`}
-          fill="none"
-          stroke={legStroke}
-          strokeWidth="3.6"
-        />
-        {/* Warm sunlit rim highlight along top of carved armrest */}
-        <path
-          d={`M ${armBack.x.toFixed(1)},${(armBack.y - 0.8).toFixed(1)} Q ${((armBack.x + armFront.x) / 2).toFixed(1)},${(armBack.y - 2.3).toFixed(1)} ${armFront.x.toFixed(1)},${(armFront.y - 0.8).toFixed(1)}`}
-          fill="none"
-          stroke={legHi}
-          strokeWidth="1.2"
-          opacity="0.78"
+        <circle
+          cx={topBack.x - 1.9}
+          cy={topBack.y - 1.0}
+          r="0.9"
+          fill={hiCol}
+          opacity="0.7"
         />
       </g>
     );
   };
 
   const wildflowers = [
-    { p: isoPt(36, 10, 0, oy), petal: '#ffd84d', center: '#d97b14', r: 1.5 },
-    { p: isoPt(42, 16, 0, oy), petal: '#ffffff', center: '#f2b728', r: 1.35 },
-    { p: isoPt(18, -28, 0, oy), petal: '#ffffff', center: '#f2b728', r: 1.35 },
-    { p: isoPt(24, -24, 0, oy), petal: '#ffe366', center: '#d97b14', r: 1.25 },
-    { p: isoPt(-28, 22, 0, oy), petal: '#fff2a6', center: '#e59a1e', r: 1.25 },
+    { p: isoPt(36, 10, 0, oy), petal: '#f6d85a', center: '#d6881c', r: 1.4 },
+    { p: isoPt(42, 16, 0, oy), petal: '#f8f9f5', center: '#eab838', r: 1.3 },
+    { p: isoPt(20, -32, 0, oy), petal: '#f8f9f5', center: '#eab838', r: 1.35 },
+    { p: isoPt(26, -28, 0, oy), petal: '#f8f9f5', center: '#eab838', r: 1.25 },
   ];
 
   return (
     <g transform={`translate(${x}, ${y})`}>
       <defs>
         <radialGradient id="oc-bench-tree-shadow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#0a1c0b" stopOpacity="0.38" />
-          <stop offset="70%" stopColor="#0e2410" stopOpacity="0.18" />
+          <stop offset="0%" stopColor="#0a1c0b" stopOpacity="0.34" />
+          <stop offset="70%" stopColor="#0e2410" stopOpacity="0.16" />
           <stop offset="100%" stopColor="#123015" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="oc-bench-bark" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#bd8a52" />
-          <stop offset="55%" stopColor="#996839" />
-          <stop offset="100%" stopColor="#6f4622" />
+          <stop offset="0%" stopColor="#c99c68" />
+          <stop offset="56%" stopColor="#ad7e4c" />
+          <stop offset="100%" stopColor="#895e33" />
         </linearGradient>
-        <radialGradient id="oc-bench-canopy-dark" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="#62a144" />
-          <stop offset="65%" stopColor="#498130" />
-          <stop offset="100%" stopColor="#356422" />
-        </radialGradient>
-        <radialGradient id="oc-bench-canopy-lit" cx="32%" cy="26%" r="68%">
-          <stop offset="0%" stopColor="#89ca60" />
-          <stop offset="58%" stopColor="#68aa47" />
-          <stop offset="100%" stopColor="#4c8733" />
-        </radialGradient>
         <linearGradient
           id="oc-bench-wood-back"
           x1="0%"
@@ -1236,9 +1225,9 @@ export function ParkBenchProp({ x, y }: PropPos) {
           x2="100%"
           y2="100%"
         >
-          <stop offset="0%" stopColor="#cf975d" />
-          <stop offset="58%" stopColor="#b07741" />
-          <stop offset="100%" stopColor="#8e5b2e" />
+          <stop offset="0%" stopColor="#c4986a" />
+          <stop offset="58%" stopColor="#ac8054" />
+          <stop offset="100%" stopColor="#916840" />
         </linearGradient>
         <linearGradient
           id="oc-bench-wood-seat"
@@ -1247,23 +1236,19 @@ export function ParkBenchProp({ x, y }: PropPos) {
           x2="100%"
           y2="100%"
         >
-          <stop offset="0%" stopColor="#dca76d" />
-          <stop offset="58%" stopColor="#c0874e" />
-          <stop offset="100%" stopColor="#9d6837" />
+          <stop offset="0%" stopColor="#d1a676" />
+          <stop offset="58%" stopColor="#ba8e5f" />
+          <stop offset="100%" stopColor="#9f7448" />
         </linearGradient>
-        <radialGradient id="oc-bench-pawn" cx="34%" cy="26%" r="68%">
+        <radialGradient id="oc-bench-pawn" cx="30%" cy="24%" r="74%">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="60%" stopColor="#eef2f6" />
-          <stop offset="100%" stopColor="#bfc9d6" />
-        </radialGradient>
-        <radialGradient id="oc-bench-bush" cx="35%" cy="28%" r="68%">
-          <stop offset="0%" stopColor="#7cc458" />
-          <stop offset="60%" stopColor="#56983b" />
-          <stop offset="100%" stopColor="#3c7227" />
+          <stop offset="54%" stopColor="#eef0f2" />
+          <stop offset="86%" stopColor="#cfd4d9" />
+          <stop offset="100%" stopColor="#bcc2c8" />
         </radialGradient>
       </defs>
 
-      {/* Lush tall leafy tree rising directly behind the bench */}
+      {/* Stately woodland oak tree rising behind the bench with root grass tufts */}
       <g
         transform={`translate(${treeBase.x.toFixed(1)}, ${(treeBase.y - 46).toFixed(1)})`}
       >
@@ -1275,59 +1260,75 @@ export function ParkBenchProp({ x, y }: PropPos) {
           fill="url(#oc-bench-tree-shadow)"
         />
         <path
-          d="M-9.5,48 Q-6,34 -6.5,4 L6.5,4 Q6.5,34 11,48 Q1,51.5 -9.5,48 Z"
+          d="M-10,48 Q-7,33 -6.5,2 L6.5,2 Q7,33 11,48 Q1,51.5 -10,48 Z"
           fill="url(#oc-bench-bark)"
         />
         <path
           d="M-3,12 L-16,-4 M3,10 L15,-5"
-          stroke="#7e5129"
-          strokeWidth="4.4"
+          stroke="#966a3d"
+          strokeWidth="4.2"
           strokeLinecap="round"
         />
         <path
-          d="M-2.5,42 Q-2.8,28 -2.2,16 M2.8,43 Q2.4,30 3,19"
-          stroke="#5c381a"
-          strokeWidth="0.95"
-          opacity="0.52"
+          d="M-2.8,43 Q-3.0,28 -2.2,14 M2.6,44 Q2.2,30 2.8,17"
+          stroke="#7c532b"
+          strokeWidth="1.0"
+          opacity="0.45"
           fill="none"
         />
-        {/* Painterly scalloped olive-woodland canopy matching Chess.com */}
+        {/* Grass tufts hugging the tree base */}
         <path
-          d="M-24,4 C-36,2 -42,-9 -36,-18 C-40,-27 -32,-38 -21,-38 C-18,-49 -6,-56 5,-52 C17,-55 28,-46 27,-35 C37,-32 42,-20 35,-11 C39,-1 30,8 19,7 C12,13 3,13 -3,10 C-10,13 -19,11 -24,4 Z"
-          fill="#558038"
+          d="M-14,48 Q-15,40 -10,44 Q-9,37 -6,46 Q-3,40 0,48 Z"
+          fill="#5f8f43"
+        />
+        <path d="M4,48 Q7,40 10,45 Q13,38 15,47 Z" fill="#6e9e4e" />
+        {/* Multi-tier billowing olive-sage scalloped canopy */}
+        <path
+          d="M-24,4 C-37,2 -43,-9 -36,-19 C-41,-29 -32,-40 -20,-40 C-18,-51 -5,-58 6,-54 C18,-56 29,-47 28,-36 C38,-33 43,-20 36,-11 C40,-1 30,9 19,8 C12,14 3,14 -3,11 C-11,14 -19,12 -24,4 Z"
+          fill="#5b873c"
         />
         <path
-          d="M-26,-5 C-35,-9 -37,-21 -29,-28 C-32,-37 -23,-46 -13,-44 C-9,-54 6,-57 15,-49 C25,-49 32,-40 28,-30 C35,-24 34,-12 25,-8 C19,0 7,1 -1,-3 C-10,2 -21,0 -26,-5 Z"
-          fill="#6e9a4b"
+          d="M-26,-5 C-36,-10 -38,-22 -29,-29 C-33,-38 -23,-48 -12,-46 C-9,-56 7,-59 16,-50 C26,-50 33,-40 29,-30 C36,-24 35,-11 26,-7 C19,1 7,2 -1,-2 C-11,3 -22,1 -26,-5 Z"
+          fill="#719f4e"
         />
         <path
-          d="M-18,-23 C-24,-30 -21,-41 -12,-44 C-8,-54 7,-56 15,-48 C23,-47 27,-37 22,-29 C25,-21 17,-13 9,-15 C3,-10 -8,-11 -13,-16 C-18,-16 -21,-19 -18,-23 Z"
-          fill="#7fa957"
+          d="M-19,-24 C-25,-31 -22,-42 -12,-46 C-8,-56 8,-58 16,-49 C24,-48 28,-38 23,-29 C26,-21 18,-13 9,-15 C3,-10 -8,-11 -13,-16 C-18,-16 -21,-20 -19,-24 Z"
+          fill="#82b15a"
         />
         <path
-          d="M-26,-18 Q-18,-26 -8,-23 M-12,-43 Q-1,-51 11,-45 M10,-36 Q20,-38 24,-28"
+          d="M-26,-19 Q-18,-27 -8,-24 M-12,-44 Q-1,-52 11,-46 M10,-37 Q20,-39 24,-29"
           fill="none"
-          stroke="#98c46a"
-          strokeWidth="2.3"
+          stroke="#98c76c"
+          strokeWidth="2.0"
           strokeLinecap="round"
-          opacity="0.48"
+          opacity="0.44"
         />
       </g>
 
-      {/* Rounded garden bush behind-right of bench */}
+      {/* Lush scalloped garden shrub behind-right of bench (with tiny pink berry blossom) */}
       <g
         transform={`translate(${bushBase.x.toFixed(1)}, ${bushBase.y.toFixed(1)})`}
       >
-        <ellipse cx="0" cy="7" rx="16" ry="7.5" fill="rgba(10, 24, 10, 0.24)" />
-        <path
-          d="M-13,4 C-17,-2 -13,-11 -5,-11 C-2,-17 8,-17 11,-10 C17,-9 18,0 13,5 C7,9 -7,9 -13,4 Z"
-          fill="#6d994a"
+        <ellipse
+          cx="0"
+          cy="7.5"
+          rx="18"
+          ry="8.5"
+          fill="rgba(10, 24, 10, 0.24)"
         />
         <path
-          d="M2,-14 C9,-14 14,-8 12,-2 C17,0 17,5 12,8 C6,10 -2,9 -6,8 C2,6 6,1 5,-5 Z"
-          fill="#527b36"
-          opacity="0.52"
+          d="M-15,4 C-20,-2 -16,-12 -7,-13 C-4,-20 9,-20 13,-12 C20,-10 21,0 15,5 C10,10 -9,11 -15,4 Z"
+          fill="#5c8a3e"
         />
+        <path
+          d="M-13,1 C-16,-4 -13,-12 -5,-12 C-2,-18 8,-18 11,-11 C17,-9 18,-1 12,4 C7,8 -8,8 -13,1 Z"
+          fill="#73a450"
+        />
+        <path
+          d="M-8,-6 C-10,-11 -3,-16 4,-14 C10,-14 13,-9 10,-4 C6,-1 -4,-1 -8,-6 Z"
+          fill="#84b65c"
+        />
+        <circle cx="8" cy="3" r="1.4" fill="#e6788e" />
       </g>
 
       {/* Bench soft ambient shadow on meadow */}
@@ -1338,252 +1339,220 @@ export function ParkBenchProp({ x, y }: PropPos) {
           isoPt(BENCH_U1 + 3, BENCH_V1 + 3, 0, oy),
           isoPt(BENCH_U0 - 2, BENCH_V1 + 3, 0, oy),
         ])}
-        fill="rgba(10, 24, 10, 0.26)"
+        fill="rgba(10, 24, 10, 0.25)"
       />
 
-      {/* Far carved wooden side frame */}
+      {/* Far carved walnut side frame */}
       {renderWoodEndFrame(BENCH_U1, true)}
 
-      {/* Backrest cedar slats (2 warm planks aligned to 40.24°) */}
+      {/* 4 refined honey-oak backrest slats */}
       {[
-        { z0: 25.5, z1: 32.5, v: BENCH_V0 - 2.2 },
-        { z0: 17.5, z1: 24.0, v: BENCH_V0 - 1.2 },
+        { z0: 29.4, z1: 33.4, v: BENCH_V0 - 2.3 },
+        { z0: 24.4, z1: 28.2, v: BENCH_V0 - 1.8 },
+        { z0: 19.4, z1: 23.2, v: BENCH_V0 - 1.3 },
       ].map((slat, idx) => (
         <g key={idx}>
           <polygon
             points={polyPts([
-              isoPt(BENCH_U0 - 1, slat.v, slat.z1, oy),
-              isoPt(BENCH_U1 + 1, slat.v, slat.z1, oy),
-              isoPt(BENCH_U1 + 1, slat.v + 1.4, slat.z1, oy),
-              isoPt(BENCH_U0 - 1, slat.v + 1.4, slat.z1, oy),
+              isoPt(BENCH_U0 - 0.6, slat.v, slat.z1, oy),
+              isoPt(BENCH_U1 + 0.6, slat.v, slat.z1, oy),
+              isoPt(BENCH_U1 + 0.6, slat.v + 1.2, slat.z1, oy),
+              isoPt(BENCH_U0 - 0.6, slat.v + 1.2, slat.z1, oy),
             ])}
-            fill="#e5bc89"
-            stroke="#734722"
-            strokeWidth="0.55"
+            fill="#d9b485"
           />
           <polygon
             points={polyPts([
-              isoPt(BENCH_U0 - 1, slat.v + 1.4, slat.z1, oy),
-              isoPt(BENCH_U1 + 1, slat.v + 1.4, slat.z1, oy),
-              isoPt(BENCH_U1 + 1, slat.v + 1.4, slat.z0, oy),
-              isoPt(BENCH_U0 - 1, slat.v + 1.4, slat.z0, oy),
+              isoPt(BENCH_U0 - 0.6, slat.v + 1.2, slat.z1, oy),
+              isoPt(BENCH_U1 + 0.6, slat.v + 1.2, slat.z1, oy),
+              isoPt(BENCH_U1 + 0.6, slat.v + 1.2, slat.z0, oy),
+              isoPt(BENCH_U0 - 0.6, slat.v + 1.2, slat.z0, oy),
             ])}
             fill="url(#oc-bench-wood-back)"
-            stroke="#633b1c"
-            strokeWidth="0.85"
+          />
+          <line
+            x1={isoPt(BENCH_U0 - 0.5, slat.v + 1.2, slat.z0, oy).x}
+            y1={isoPt(BENCH_U0 - 0.5, slat.v + 1.2, slat.z0, oy).y}
+            x2={isoPt(BENCH_U1 + 0.5, slat.v + 1.2, slat.z0, oy).x}
+            y2={isoPt(BENCH_U1 + 0.5, slat.v + 1.2, slat.z0, oy).y}
+            stroke="#5a3a23"
+            strokeWidth="0.9"
+            opacity="0.7"
           />
         </g>
       ))}
 
-      {/* Seat cedar planks (3 parallel 40.24° slats with bevelled front lip) */}
+      {/* 3 warm muted-oak seat slats */}
       {[
         { v0: BENCH_V0 + 0.5, v1: BENCH_V0 + 5.6 },
-        { v0: BENCH_V0 + 6.4, v1: BENCH_V0 + 11.6 },
-        { v0: BENCH_V0 + 12.4, v1: BENCH_V1 },
+        { v0: BENCH_V0 + 6.3, v1: BENCH_V0 + 11.6 },
+        { v0: BENCH_V0 + 12.3, v1: BENCH_V1 },
       ].map((band, idx) => (
         <g key={idx}>
           <polygon
             points={polyPts([
-              isoPt(BENCH_U0 - 1, band.v0, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U1 + 1, band.v0, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U1 + 1, band.v1, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U0 - 1, band.v1, BENCH_SEAT_Z, oy),
+              isoPt(BENCH_U0 - 0.6, band.v0, BENCH_SEAT_Z, oy),
+              isoPt(BENCH_U1 + 0.6, band.v0, BENCH_SEAT_Z, oy),
+              isoPt(BENCH_U1 + 0.6, band.v1, BENCH_SEAT_Z, oy),
+              isoPt(BENCH_U0 - 0.6, band.v1, BENCH_SEAT_Z, oy),
             ])}
             fill="url(#oc-bench-wood-seat)"
-            stroke="#69401f"
-            strokeWidth="0.8"
           />
           <polygon
             points={polyPts([
-              isoPt(BENCH_U0 - 1, band.v1, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U1 + 1, band.v1, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U1 + 1, band.v1, BENCH_SEAT_Z - 2.3, oy),
-              isoPt(BENCH_U0 - 1, band.v1, BENCH_SEAT_Z - 2.3, oy),
+              isoPt(BENCH_U0 - 0.6, band.v1, BENCH_SEAT_Z, oy),
+              isoPt(BENCH_U1 + 0.6, band.v1, BENCH_SEAT_Z, oy),
+              isoPt(BENCH_U1 + 0.6, band.v1, BENCH_SEAT_Z - 2.1, oy),
+              isoPt(BENCH_U0 - 0.6, band.v1, BENCH_SEAT_Z - 2.1, oy),
             ])}
-            fill="#88552b"
-            stroke="#593518"
-            strokeWidth="0.65"
+            fill="#89603c"
           />
         </g>
       ))}
 
-      {/* Near carved wooden side frame */}
+      {/* Near carved walnut side frame */}
       {renderWoodEndFrame(BENCH_U0, false)}
 
-      {/* Crisp 40.24° mini 6x6 green-and-cream chessboard flat on bench seat */}
+      {/* Crisp 8x8 40.24° mini chessboard resting flat on the left half of the bench */}
       <g>
         <polygon
           points={polyPts([
-            { x: b00.x - 0.5, y: b00.y + 1.8 },
-            { x: b10.x + 1.0, y: b10.y + 1.8 },
-            { x: b11.x + 1.2, y: b11.y + 2.2 },
-            { x: b01.x - 0.4, y: b01.y + 2.2 },
+            { x: b00.x - 0.6, y: b00.y + 2.0 },
+            { x: b10.x + 1.2, y: b10.y + 2.0 },
+            { x: b11.x + 1.4, y: b11.y + 2.4 },
+            { x: b01.x - 0.4, y: b01.y + 2.4 },
           ])}
-          fill="rgba(26, 14, 5, 0.3)"
+          fill="rgba(26, 14, 5, 0.34)"
         />
         <polygon
-          points={`${fmtPt(b01)} ${fmtPt(b11)} ${b11.x.toFixed(1)},${(b11.y + 1.8).toFixed(1)} ${b01.x.toFixed(1)},${(b01.y + 1.8).toFixed(1)}`}
-          fill="#4b6335"
+          points={`${fmtPt(b01)} ${fmtPt(b11)} ${b11.x.toFixed(1)},${(b11.y + 2.0).toFixed(1)} ${b01.x.toFixed(1)},${(b01.y + 2.0).toFixed(1)}`}
+          fill="#555248"
         />
         <polygon
-          points={`${fmtPt(b10)} ${fmtPt(b11)} ${b11.x.toFixed(1)},${(b11.y + 1.8).toFixed(1)} ${b10.x.toFixed(1)},${(b10.y + 1.8).toFixed(1)}`}
-          fill="#374b26"
+          points={`${fmtPt(b10)} ${fmtPt(b11)} ${b11.x.toFixed(1)},${(b11.y + 2.0).toFixed(1)} ${b10.x.toFixed(1)},${(b10.y + 2.0).toFixed(1)}`}
+          fill="#3f3d35"
         />
         {MINI_BOARD_SQUARES.map((sq) => (
           <polygon
             key={sq.key}
             points={sq.points}
-            fill={sq.isDark ? '#739552' : '#eeeed2'}
+            fill={sq.isDark ? '#76955a' : '#e9e8d3'}
           />
         ))}
         <polygon
           points={polyPts([b00, b10, b11, b01])}
           fill="none"
-          stroke="#465e30"
-          strokeWidth="0.95"
+          stroke="#4b4a40"
+          strokeWidth="1.05"
           strokeLinejoin="round"
         />
       </g>
 
-      {/* Plump glossy white chess pawn wearing a colorful propeller beanie */}
+      {/* Plump outline-free 3D porcelain white chess pawn with colorful propeller beanie */}
       <g
-        transform={`translate(${pawnAnchor.x.toFixed(1)}, ${pawnAnchor.y.toFixed(1)})`}
+        transform={`translate(${pawnAnchor.x.toFixed(1)}, ${pawnAnchor.y.toFixed(1)}) scale(1.16)`}
       >
         <ellipse
           cx="0.6"
-          cy="2.6"
-          rx="8.2"
-          ry="4.0"
-          fill="rgba(24, 12, 4, 0.34)"
+          cy="2.8"
+          rx="9.4"
+          ry="4.6"
+          fill="rgba(34, 18, 6, 0.3)"
         />
-        {/* Pawn base */}
-        <ellipse
-          cx="0"
-          cy="1.8"
-          rx="7.6"
-          ry="3.7"
-          fill="#ccd6e0"
-          stroke="#7e8d9c"
-          strokeWidth="0.85"
-        />
-        <ellipse
-          cx="0"
-          cy="0.4"
-          rx="6.8"
-          ry="3.1"
-          fill="url(#oc-bench-pawn)"
-          stroke="#8998a7"
-          strokeWidth="0.75"
-        />
-        {/* Sculpted body */}
+        {/* Plump circular Staunton base */}
         <path
-          d="M-5.8,0.1 Q-4.1,-5.5 -2.8,-10.8 L2.8,-10.8 Q4.1,-5.5 5.8,0.1 Q0,2.4 -5.8,0.1 Z"
+          d="M-8.4,0.8 C-8.4,-1.8 -4.6,-3.6 0,-3.6 C4.6,-3.6 8.4,-1.8 8.4,0.8 L8.4,2.4 C8.4,5.0 4.6,6.8 0,6.8 C-4.6,6.8 -8.4,5.0 -8.4,2.4 Z"
           fill="url(#oc-bench-pawn)"
-          stroke="#8392a2"
-          strokeWidth="0.8"
         />
-        {/* Collar */}
-        <ellipse
-          cx="0"
-          cy="-11"
-          rx="4.8"
-          ry="2.0"
+        <path
+          d="M-7.2,3.4 C-4.0,6.2 4.0,6.2 7.2,3.4"
+          fill="none"
+          stroke="#adb5be"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+        {/* Smooth sculpted torso */}
+        <path
+          d="M-6.4,0.6 Q-5.2,-6.4 -3.8,-11.2 L3.8,-11.2 Q5.2,-6.4 6.4,0.6 Q0,3.2 -6.4,0.6 Z"
           fill="url(#oc-bench-pawn)"
-          stroke="#8392a2"
-          strokeWidth="0.8"
         />
+        {/* Soft collar ring */}
+        <ellipse cx="0" cy="-11.4" rx="5.4" ry="2.2" fill="#dfe3e7" />
+        <ellipse cx="0" cy="-12.0" rx="5.0" ry="1.9" fill="#f5f7f8" />
         {/* Plump spherical head */}
-        <circle
-          cx="0"
-          cy="-16.8"
-          r="5.6"
-          fill="url(#oc-bench-pawn)"
-          stroke="#8392a2"
-          strokeWidth="0.85"
+        <circle cx="0" cy="-18.0" r="6.4" fill="url(#oc-bench-pawn)" />
+        <path
+          d="M3.2,-23.0 C6.2,-21.0 7.0,-16.8 4.8,-13.4 C3.2,-11.6 0.6,-11.2 -1.4,-11.8 C2.4,-13.2 4.6,-17.8 3.2,-23.0 Z"
+          fill="#c4cad0"
+          opacity="0.52"
         />
         <ellipse
-          cx="-2.0"
-          cy="-18.3"
-          rx="1.7"
-          ry="1.1"
-          transform="rotate(-25 -2.0 -18.3)"
+          cx="-2.4"
+          cy="-19.8"
+          rx="2.0"
+          ry="1.2"
+          transform="rotate(-24 -2.4 -19.8)"
           fill="#ffffff"
           opacity="0.92"
         />
 
-        {/* Red / Blue / Yellow propeller beanie hat */}
-        <g transform="translate(0.2, -21.0) rotate(5)">
+        {/* Cheerful sky-blue / coral-red / butter-yellow propeller beanie with white spinning blades */}
+        <g transform="translate(0.2, -22.2) rotate(-8)">
           <path
-            d="M-5.2,0.8 Q-5.0,-5.4 0,-5.8 Q5.0,-5.4 5.2,0.8 Q0,2.2 -5.2,0.8 Z"
-            fill="#f7c427"
-            stroke="#5b4310"
-            strokeWidth="0.7"
+            d="M-6.4,1.2 C-6.4,-4.6 -3.4,-6.8 0,-6.8 C3.4,-6.8 6.4,-4.6 6.4,1.2 C2.8,2.8 -2.8,2.8 -6.4,1.2 Z"
+            fill="#e35b49"
           />
           <path
-            d="M-5.2,0.8 Q-5.0,-5.2 0,-5.8 Q-1.8,-2.6 -1.8,1.4 Q-3.8,1.3 -5.2,0.8 Z"
-            fill="#e63b35"
+            d="M-6.4,1.2 C-6.4,-4.4 -3.6,-6.6 -0.2,-6.8 C-1.8,-3.2 -2.0,-0.4 -2.0,2.0 C-4.0,1.9 -5.4,1.6 -6.4,1.2 Z"
+            fill="#4d9ee2"
           />
           <path
-            d="M5.2,0.8 Q5.0,-5.2 0,-5.8 Q1.8,-2.6 1.8,1.4 Q3.8,1.3 5.2,0.8 Z"
-            fill="#2779e6"
+            d="M6.4,1.2 C6.4,-4.4 3.6,-6.6 0.2,-6.8 C1.8,-3.2 2.0,-0.4 2.0,2.0 C4.0,1.9 5.4,1.6 6.4,1.2 Z"
+            fill="#f2c94c"
           />
+          {/* Beanie brim rim */}
           <path
-            d="M-5.2,0.8 Q-5.0,-5.4 0,-5.8 Q5.0,-5.4 5.2,0.8 Q0,2.2 -5.2,0.8 Z"
+            d="M-6.5,1.1 C-2.8,2.8 2.8,2.8 6.5,1.1"
             fill="none"
-            stroke="#362814"
-            strokeWidth="0.65"
+            stroke="#5a6570"
+            strokeWidth="0.9"
+            opacity="0.35"
           />
-          <circle
-            cx="0"
-            cy="-6.0"
-            r="1.15"
-            fill="#e63b35"
-            stroke="#362814"
-            strokeWidth="0.45"
-          />
-          <line
-            x1="0"
-            y1="-6.8"
-            x2="0"
-            y2="-8.3"
-            stroke="#c8931a"
-            strokeWidth="1.05"
-            strokeLinecap="round"
+          {/* White spinning propeller & knob matching Chess.com */}
+          <circle cx="0" cy="-7.2" r="1.25" fill="#d9dfe6" />
+          <ellipse
+            cx="-3.6"
+            cy="-8.4"
+            rx="3.8"
+            ry="1.25"
+            transform="rotate(-8 -3.6 -8.4)"
+            fill="#ffffff"
+            opacity="0.92"
           />
           <ellipse
-            cx="-3.2"
+            cx="3.6"
             cy="-8.4"
-            rx="3.3"
-            ry="0.95"
-            transform="rotate(-10 -3.2 -8.4)"
-            fill="#ffd84d"
-            stroke="#a87611"
-            strokeWidth="0.45"
+            rx="3.8"
+            ry="1.25"
+            transform="rotate(8 3.6 -8.4)"
+            fill="#eef2f6"
+            opacity="0.9"
           />
-          <ellipse
-            cx="3.2"
-            cy="-8.4"
-            rx="3.3"
-            ry="0.95"
-            transform="rotate(10 3.2 -8.4)"
-            fill="#ffe478"
-            stroke="#a87611"
-            strokeWidth="0.45"
-          />
-          <circle cx="0" cy="-8.4" r="0.9" fill="#e63b35" />
+          <circle cx="0" cy="-8.4" r="1.0" fill="#ffffff" />
         </g>
       </g>
 
-      {/* Meadow wildflowers beside the bench */}
+      {/* Delicate meadow wildflowers */}
       {wildflowers.map((fl, idx) => (
         <g
           key={idx}
           transform={`translate(${fl.p.x.toFixed(1)}, ${fl.p.y.toFixed(1)})`}
         >
-          <circle cx="-1.4" cy="0" r={fl.r} fill={fl.petal} />
-          <circle cx="1.4" cy="0" r={fl.r} fill={fl.petal} />
-          <circle cx="0" cy="-1.3" r={fl.r} fill={fl.petal} />
-          <circle cx="0" cy="1.3" r={fl.r} fill={fl.petal} />
+          <circle cx="-1.3" cy="0" r={fl.r} fill={fl.petal} />
+          <circle cx="1.3" cy="0" r={fl.r} fill={fl.petal} />
+          <circle cx="0" cy="-1.2" r={fl.r} fill={fl.petal} />
+          <circle cx="0" cy="1.2" r={fl.r} fill={fl.petal} />
           <circle cx="0" cy="0" r={fl.r * 0.65} fill={fl.center} />
         </g>
       ))}
