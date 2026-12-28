@@ -1,5 +1,5 @@
 import { LocalMatchResume, type LocalResumeAction } from './LocalMatchResume';
-import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
+import type { TrainingProgress } from './TrainingProgress';
 import type { PassAndPlayControl } from '@/features/pass-and-play/usePassAndPlay';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { onlineEntry } from '@/features/play-online/onlineEntry';
@@ -47,7 +47,7 @@ import { encodeShare, type ImportedGame } from '@/shared/data';
 import type { LichessNowPlayingGame } from '@/features/play-online/lichess';
 import type { LibraryPage } from '@/shared/lib/navigationTypes';
 import {
-  MobileLichessHomeHeader,
+  LichessResumeBanner,
   MobileLichessSettingsGroup,
   type LichessAccountControl,
 } from '@/features/play-online/LichessAccountUI';
@@ -59,8 +59,6 @@ import { KnightIcon } from '@/shared/components/BrandIcons';
 import {
   COMING_SOON_FEATURES,
   IMPORT_SOURCES,
-  PLAY_HUB_MODES,
-  PlayModeLabel,
   type ComingSoonFeatureId,
 } from '@/shared/lib/appCatalog';
 import { SampleGamesItems, resolveResumableGame } from './gameLibraryShared';
@@ -69,7 +67,15 @@ import { FeedFilterBar, UnifiedGameList } from './UnifiedGameList';
 import { ComingSoonCard } from '@/shared/components/ComingSoonCard';
 import type { BotGameControl, PlayBotsStep } from '@/features/bots/useBotGame';
 import { AboutOpenChess } from '@/shared/components/AboutOpenChess';
-import wordmark from '@/shared/assets/openchess-wordmark.webp';
+import { MobileHomeFriends } from './MobileHomeFriends';
+import { MobileHomeHeader } from './MobileHomeHeader';
+import { MobileHomeHero } from './MobileHomeHero';
+import { MobileHomePlayDock } from './MobileHomePlayDock';
+import { MobileHomeRatings } from './MobileHomeRatings';
+import { MobileHomeSignedOut } from './MobileHomeSignedOut';
+import { MobilePlayHub } from './MobilePlayHub';
+import { usePreventTopPull } from './usePreventTopPull';
+import homeHistoryStyles from './MobileHomeHistory.module.css';
 import './mobile-games.css';
 import '@/shared/styles/library-shared.css';
 import '@/shared/styles/mobile-sheet.css';
@@ -139,6 +145,7 @@ type Props = {
 };
 
 const titles: Partial<Record<LibraryPage, string>> = {
+  play: 'Play',
   review: 'Review',
   'play-bots': 'Play Bots',
   'pass-and-play': 'Pass & Play',
@@ -408,18 +415,16 @@ export function MobileGames(p: Props) {
     p.onlineSeekConfig.subView === 'friend';
 
   function goBack() {
-    if (choosingFriend) {
-      p.onOnlineSeekConfigChange({ ...p.onlineSeekConfig, subView: 'seek' });
-    } else {
-      p.onBack();
-    }
+    p.onBack();
   }
 
   const pageTitle =
     page === 'coming-soon'
       ? COMING_SOON_FEATURES[p.comingSoon ?? 'endgames'].title
       : page === 'play-online'
-        ? online.heading
+        ? choosingFriend
+          ? 'Play a Friend'
+          : online.heading
         : titles[page];
 
   const linkedAccountSummary = useMemo(() => {
@@ -472,129 +477,224 @@ export function MobileGames(p: Props) {
     </>
   ) : undefined;
 
+  const homeMainRef = useRef<HTMLElement>(null);
+  const homeScrollRef = useRef<HTMLDivElement>(null);
+  usePreventTopPull(homeScrollRef);
+
   const isRootView = isTopTab && !p.focusedGameId;
+  const isSignedInLichess =
+    p.lichessAccount.status === 'signed_in' &&
+    p.lichessAccount.profile !== null;
+
+  function openFriendChallenge() {
+    p.onOnlineSeekConfigChange({ ...p.onlineSeekConfig, subView: 'friend' });
+    onPage('play-online');
+  }
+
+  function openHomeReview() {
+    if (resume) {
+      p.onResume(resumeGame, resume.ply);
+    } else {
+      onPage('review');
+    }
+  }
+
+  const showHomeHistory =
+    isSignedInLichess || unifiedGames.length > 0 || p.recent.feeds.length > 0;
 
   return (
     <main
+      ref={homeMainRef}
       className={[
         'library',
+        home ? 'is-mobile-home' : '',
         page === 'pass-and-play' ? 'pass-library' : '',
         isRootView ? 'is-root-tab' : 'is-drilldown',
       ]
         .filter(Boolean)
         .join(' ')}
+      data-scrolled={home ? 'false' : undefined}
     >
-      <TopHeader
-        onBack={isRootView ? undefined : goBack}
-        title={
-          home ? (
-            <img src={wordmark} width={134} height={40} alt="OpenChess" />
-          ) : (
-            pageTitle
-          )
-        }
-        right={headerRight}
-      />
+      {home ? (
+        <MobileHomeHeader
+          signedIn={isSignedInLichess}
+          username={lichessUsername}
+          streak={p.progress.streak}
+          onStats={() => p.onStats()}
+          onSignIn={() => onPage('play-online')}
+          onPuzzles={() => onPage('puzzles')}
+          onAccounts={() => onPage('accounts')}
+        />
+      ) : (
+        <TopHeader
+          onBack={isRootView ? undefined : goBack}
+          title={pageTitle}
+          right={headerRight}
+        />
+      )}
 
       {home && (
-        <div className="mobile-home-stack">
-          <MobileLichessHomeHeader
-            account={p.lichessAccount}
-            onStats={p.onStats}
-            onResumeGame={p.onResumeOnlineGame}
-          />
-          <LocalMatchResume actions={p.localResume} />
-          {resume && (
-            <MobileResumeReviewBanner
-              resumeGame={resumeGame}
-              onResume={() => p.onResume(resumeGame, resume.ply)}
-            />
-          )}
+        <>
+          <div
+            ref={homeScrollRef}
+            className="mobile-home-scroll"
+            data-pane-scroll="true"
+            onScroll={(event) => {
+              const main = homeMainRef.current;
+              if (!main) return;
+              const next = event.currentTarget.scrollTop > 4 ? 'true' : 'false';
+              if (main.dataset.scrolled !== next) main.dataset.scrolled = next;
+            }}
+          >
+            <div className="mobile-home-stack">
+              {isSignedInLichess && (
+                <LichessResumeBanner
+                  stats={p.lichessAccount.stats}
+                  activeGame={p.lichessAccount.activeGame}
+                  variant="mobile"
+                  onResumeGame={p.onResumeOnlineGame}
+                />
+              )}
+              <LocalMatchResume actions={p.localResume} />
+              {resume && (
+                <MobileResumeReviewBanner
+                  resumeGame={resumeGame}
+                  onResume={() => p.onResume(resumeGame, resume.ply)}
+                />
+              )}
 
-          <section aria-label="Play modes" className="mobile-home-play-section">
-            <div className="mobile-mode-list">
-              {PLAY_HUB_MODES.map((mode) => (
-                <button
-                  key={mode.id}
-                  type="button"
-                  className={
-                    mode.id === 'play-online'
-                      ? 'play-mode is-primary'
-                      : 'play-mode'
-                  }
-                  onPointerDown={() => void prefetchMobileScreen(mode.id)}
-                  onFocus={() => void prefetchMobileScreen(mode.id)}
-                  onClick={() => {
-                    if (mode.id === 'play-bots') onPage('play-bots');
-                    else if (mode.id === 'play-online') onPage('play-online');
-                    else onPage('pass-and-play');
-                  }}
-                >
-                  <PlayModeLabel mode={mode} />
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <TrainingSummary progress={p.progress} onStats={() => p.onStats()} />
-
-          <section aria-labelledby="mobile-recent-heading">
-            <SectionHeading
-              id="mobile-recent-heading"
-              title="Recent Games"
-              count={unifiedGames.length}
-              actions={
+              {isSignedInLichess ? (
                 <>
-                  {p.recent.feeds.length > 0 && (
-                    <button
-                      type="button"
-                      aria-label="Refresh games"
-                      onClick={() => p.recent.refresh()}
-                    >
-                      <RefreshCw size={16} aria-hidden="true" />
-                    </button>
-                  )}
-                  {p.recent.feeds.length > 0 && (
-                    <button type="button" onClick={() => onPage('accounts')}>
-                      Accounts
-                    </button>
-                  )}
-                  {unifiedGames.length > 0 && (
-                    <button type="button" onClick={() => onPage('history')}>
-                      View All
-                    </button>
-                  )}
+                  <MobileHomeHero
+                    progress={p.progress}
+                    resume={resume}
+                    resumeGame={resumeGame}
+                    onPuzzles={() => onPage('puzzles')}
+                    onPlayBots={() => onPage('play-bots')}
+                    onReview={openHomeReview}
+                    onOpenings={() => onPage('openings')}
+                  />
+                  <MobileHomeRatings
+                    account={p.lichessAccount}
+                    onStats={p.onStats}
+                  />
+                  <MobileHomeFriends
+                    account={p.lichessAccount}
+                    recentGames={unifiedGames}
+                    onChallengeFriend={openFriendChallenge}
+                  />
                 </>
-              }
-            />
-            <FeedFilterBar
-              recent={p.recent}
-              activeFilter={homeFeedFilter}
-              onFilterChange={setHomeFeedFilter}
-            />
-            {homeFilteredGames.length > 0 ? (
-              <UnifiedGameList
-                items={homeFilteredGames}
-                variant="mobile"
-                onOpen={p.onOpen}
-              />
-            ) : (
-              <GroupedCard className="oc-empty-card">
-                <p>
-                  Your played and reviewed games appear here on this device.
-                </p>
-                <button
-                  type="button"
-                  className="oc-inline-link"
-                  onClick={() => onPage('review')}
-                >
-                  Import or try a sample in Review
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
-              </GroupedCard>
-            )}
-          </section>
-        </div>
+              ) : (
+                <MobileHomeSignedOut
+                  progress={p.progress}
+                  resume={resume}
+                  resumeGame={resumeGame}
+                  onPuzzles={() => onPage('puzzles')}
+                  onPlayBots={() => onPage('play-bots')}
+                  onReview={openHomeReview}
+                  onOpenings={() => onPage('openings')}
+                />
+              )}
+
+              {showHomeHistory && (
+                <section aria-labelledby="mobile-recent-heading">
+                  <div className={homeHistoryStyles.sectionHead}>
+                    <div className={homeHistoryStyles.sectionTitle}>
+                      <h2 id="mobile-recent-heading">Game History</h2>
+                      {unifiedGames.length > 0 && (
+                        <small>{unifiedGames.length}</small>
+                      )}
+                    </div>
+                    <div className={homeHistoryStyles.sectionRight}>
+                      {p.recent.feeds.length > 0 && (
+                        <button
+                          type="button"
+                          className={homeHistoryStyles.toolBtn}
+                          aria-label="Refresh games"
+                          onClick={() => p.recent.refresh()}
+                        >
+                          <RefreshCw size={16} aria-hidden="true" />
+                        </button>
+                      )}
+                      {p.recent.feeds.length > 0 && !isSignedInLichess && (
+                        <button
+                          type="button"
+                          className={homeHistoryStyles.toolBtn}
+                          onClick={() => onPage('accounts')}
+                        >
+                          Accounts
+                        </button>
+                      )}
+                      <span className={homeHistoryStyles.accuracyLabel}>
+                        Accuracy
+                      </span>
+                    </div>
+                  </div>
+                  <FeedFilterBar
+                    recent={p.recent}
+                    activeFilter={homeFeedFilter}
+                    onFilterChange={setHomeFeedFilter}
+                  />
+                  {homeFilteredGames.length > 0 ? (
+                    <>
+                      <UnifiedGameList
+                        items={homeFilteredGames}
+                        variant="mobile"
+                        compactHome
+                        onOpen={p.onOpen}
+                      />
+                      <button
+                        type="button"
+                        className={homeHistoryStyles.viewAllBtn}
+                        onClick={() => onPage('history')}
+                      >
+                        View All Games
+                      </button>
+                    </>
+                  ) : (
+                    <GroupedCard className="oc-empty-card">
+                      <p>
+                        Your played and reviewed games appear here on this
+                        device.
+                      </p>
+                      <button
+                        type="button"
+                        className="oc-inline-link"
+                        onClick={() => onPage('review')}
+                      >
+                        Import or try a sample in Review
+                        <ChevronRight size={16} aria-hidden="true" />
+                      </button>
+                    </GroupedCard>
+                  )}
+                </section>
+              )}
+            </div>
+          </div>
+
+          <MobileHomePlayDock onPlay={() => onPage('play')} />
+        </>
+      )}
+
+      {page === 'play' && (
+        <MobilePlayHub
+          account={p.lichessAccount}
+          game={p.lichessGame}
+          config={p.onlineSeekConfig}
+          theme={p.theme}
+          onConfigChange={p.onOnlineSeekConfigChange}
+          onEnterOnlineLive={p.onEnterOnlineLive}
+          onConnectLichess={() => {
+            p.onOnlineSeekConfigChange({
+              ...p.onlineSeekConfig,
+              subView: 'seek',
+            });
+            onPage('play-online');
+          }}
+          onPlayFriend={openFriendChallenge}
+          onPlayBots={() => onPage('play-bots')}
+          onPassAndPlay={() => onPage('pass-and-play')}
+        />
       )}
 
       {history && (

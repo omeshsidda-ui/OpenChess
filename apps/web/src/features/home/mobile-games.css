@@ -709,9 +709,28 @@
   .mobile-more-menu h2:first-child {
     margin-top: 8px;
   }
+  .mobile-home-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: none;
+    overscroll-behavior-x: none;
+    padding: 6px 16px 14px;
+  }
   .mobile-home-stack {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 14px;
+    min-height: 100%;
+  }
+  .library.is-mobile-home {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
   }
   .mobile-home-stack .oc-section-head {
     margin-top: 4px;

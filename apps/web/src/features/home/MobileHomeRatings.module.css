@@ -1,0 +1,139 @@
+@layer feature {
+  .section.section,
+  :global(:root[data-theme='dark']) .section.section {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 22px;
+    margin-inline: -4px;
+  }
+
+  .head .heading {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 840;
+    letter-spacing: -0.25px;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .viewAll {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    margin-block: -11px;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: var(--ink-muted);
+    font-size: 13.5px;
+    font-weight: 760;
+    white-space: nowrap;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .rail {
+    display: flex;
+    gap: 8px;
+    margin-inline: -16px;
+    padding: 0 12px;
+    scroll-padding-inline-start: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tile {
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    width: 108px;
+    height: 92px;
+    padding: 10px 8px 9px;
+    border-radius: 10px;
+    border: 0;
+    background: var(--surface);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: transform var(--dur-press) var(--ease-ios-press);
+  }
+
+  :global(:root[data-theme='dark']) .tile {
+    background: #333230;
+  }
+
+  :global(:root[data-theme='light']) .tile {
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+
+  .tile:active {
+    transform: scale(0.975);
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    height: 30px;
+    margin-bottom: 1px;
+  }
+
+  .rating {
+    font-size: 16px;
+    font-weight: 860;
+    letter-spacing: -0.3px;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .progPos,
+  .progNeg {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    font-style: normal;
+    font-size: 10.5px;
+    font-weight: 830;
+    line-height: 1;
+  }
+
+  .progPos {
+    color: var(--accent-ink);
+  }
+
+  .progNeg {
+    color: var(--warning-ink);
+  }
+
+  .label {
+    font-size: 12px;
+    font-weight: 680;
+    color: var(--ink-muted);
+    line-height: 1.15;
+  }
+}

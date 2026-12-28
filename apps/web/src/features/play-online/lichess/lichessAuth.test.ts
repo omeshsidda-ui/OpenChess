@@ -10,9 +10,11 @@ import {
   computeRedirectUri,
   createPkcePair,
   fetchLichessAccount,
+  fetchLichessFollowing,
   fetchLichessPlaying,
   getStoredLichessSession,
   handleOAuthCallback,
+  hasLichessScope,
   persistLichessToken,
   signOutLichess,
 } from './lichessAuth';
@@ -110,7 +112,7 @@ describe('lichessAuth', () => {
     expect(parsed.origin).toBe('https://lichess.org');
     expect(parsed.pathname).toBe('/oauth');
     expect(parsed.searchParams.get('response_type')).toBe('code');
-    expect(parsed.searchParams.get('scope')).toBe('board:play');
+    expect(parsed.searchParams.get('scope')).toBe('board:play follow:read');
     expect(parsed.searchParams.get('code_challenge_method')).toBe('S256');
     expect(parsed.searchParams.get('redirect_uri')).toBe(
       'https://example.github.io/OpenChess/',
@@ -416,5 +418,54 @@ describe('lichessAuth', () => {
       }),
     );
     expect(getStoredLichessSession()).toBeNull();
+  });
+
+  it('parses correspondence perf, checks OAuth scopes, and reads NDJSON following non-fatally', async () => {
+    expect(hasLichessScope('board:play follow:read', 'follow:read')).toBe(true);
+    expect(hasLichessScope('board:play', 'follow:read')).toBe(false);
+
+    const account = await fetchLichessAccount('lip_live', {
+      fetchFn: vi.fn().mockResolvedValue(
+        Response.json({
+          id: 'alice',
+          username: 'Alice',
+          perfs: {
+            rapid: { rating: 1755, games: 55, prog: 22 },
+            correspondence: { rating: 1820, games: 12, prog: 5 },
+          },
+          count: { all: 67, win: 40, loss: 20, draw: 7 },
+        }),
+      ) as unknown as typeof fetch,
+    });
+    expect(account.perfs.correspondence?.rating).toBe(1820);
+
+    const following = await fetchLichessFollowing('lip_live', {
+      fetchFn: vi.fn().mockResolvedValue(
+        new Response(
+          [
+            JSON.stringify({ id: 'bob', username: 'Bob', online: true }),
+            JSON.stringify({
+              id: 'cara',
+              username: 'Cara',
+              title: 'FM',
+              seenAt: 1700000000000,
+            }),
+          ].join('\n'),
+        ),
+      ) as unknown as typeof fetch,
+    });
+    expect(following).toEqual([
+      { id: 'bob', username: 'Bob', online: true },
+      { id: 'cara', username: 'Cara', title: 'FM', seenAt: 1700000000000 },
+    ]);
+
+    const denied = await fetchLichessFollowing('lip_legacy', {
+      fetchFn: vi
+        .fn()
+        .mockResolvedValue(
+          new Response('', { status: 403 }),
+        ) as unknown as typeof fetch,
+    });
+    expect(denied).toEqual([]);
   });
 });

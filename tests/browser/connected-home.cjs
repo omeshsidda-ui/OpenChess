@@ -11,7 +11,9 @@ const profile = {
   username: 'Alice',
   perfs: {
     rapid: { rating: 1755, games: 55, prog: 22 },
+    bullet: { rating: 1640, games: 40, prog: 8 },
     blitz: { rating: 1680, games: 80, prog: -4 },
+    correspondence: { rating: 1830, games: 10, prog: 6 },
     classical: { rating: 1810, games: 20, prog: 11 },
     puzzle: { rating: 1945, games: 120, prog: 15 },
   },
@@ -60,6 +62,24 @@ async function mockLichess(page, base) {
     }
     if (pathname === '/api/account') return json(profile);
     if (pathname === '/api/account/playing') return json({ nowPlaying: [] });
+    if (pathname === '/api/rel/following') {
+      return route.fulfill({
+        headers,
+        body: [
+          JSON.stringify({
+            id: 'santhoshchinni',
+            username: 'santhoshchinni',
+            online: true,
+          }),
+          JSON.stringify({
+            id: 'fortunatealig',
+            username: 'FortunateAlig',
+            seenAt: Date.now() - 9 * 60_000,
+          }),
+        ].join('\n'),
+      });
+    }
+    if (pathname === '/api/users/status') return json([]);
     if (pathname === '/api/stream/event')
       return route.fulfill({ headers, body: '\n' });
     if (pathname.toLowerCase() === '/api/games/user/alice') {
@@ -151,8 +171,10 @@ async function capture(page, name, primary) {
         getComputedStyle(el).visibility === 'hidden'
       )
         return [];
-      return rect.x < -1 ||
-        rect.right > innerWidth + 1 ||
+      const inCarousel = Boolean(el.closest('[data-home-carousel="true"]'));
+      const outOfViewport =
+        !inCarousel && (rect.x < -1 || rect.right > innerWidth + 1);
+      return outOfViewport ||
         el.scrollWidth > el.clientWidth + 1 ||
         el.scrollHeight > el.clientHeight + 1
         ? [
@@ -222,9 +244,10 @@ module.exports = async function connectedHome(browser, base, mobile) {
         `${mobile ? 'mobile' : 'desktop'}-${screen}-${theme}`;
       const openPlay = async () => {
         if (mobile) {
-          const modes = page.locator('.mobile-mode-list button');
-          assert.match(await modes.first().innerText(), /^Play Online/);
-          await modes.first().click();
+          await page.locator('.mobile-home-play-cta').click();
+          await heading('Play').waitFor();
+          await settleMobile();
+          await button('Start Game').click();
         } else {
           await page.locator('.desktop-home-play-cta').click();
         }
@@ -294,9 +317,106 @@ module.exports = async function connectedHome(browser, base, mobile) {
         await row.getByText('Review', { exact: true }).waitFor();
       }
       const homeCta = mobile
-        ? page.locator('.play-mode.is-primary')
+        ? page.locator('.mobile-home-play-cta')
         : page.locator('.desktop-home-play-cta');
-      if (!mobile) {
+      if (mobile) {
+        await page.getByText('Solve!', { exact: true }).waitFor();
+        await page
+          .getByRole('heading', { name: 'Friends', exact: true })
+          .waitFor();
+        await page.getByText('santhoshchinni', { exact: true }).waitFor();
+        await button('View All Games').waitFor();
+        const layout = await page.evaluate(() => {
+          const pane = document.querySelector(
+            '.oc-nav-pane[data-active="true"]',
+          );
+          const scroller = pane?.querySelector('.mobile-home-scroll');
+          const header = pane?.querySelector('.library-header');
+          const playCta = pane?.querySelector('.mobile-home-play-cta');
+          const hero = pane?.querySelector(
+            '[aria-label="Featured activities"]',
+          );
+          const ratingsHead = pane?.querySelector(
+            '[aria-label="Lichess player stats"] h2',
+          );
+          const ratingsCard = pane?.querySelector(
+            '.mobile-lichess-rating-card',
+          );
+          const headerBefore = header?.getBoundingClientRect().y ?? -1;
+          const playBefore = playCta?.getBoundingClientRect().y ?? -1;
+          if (scroller) {
+            scroller.scrollTop = 140;
+            scroller.dispatchEvent(new Event('scroll'));
+          }
+          const headerAfter = header?.getBoundingClientRect().y ?? -1;
+          const playAfter = playCta?.getBoundingClientRect().y ?? -1;
+          const scrolledAttr = pane
+            ?.querySelector('.library.is-mobile-home')
+            ?.getAttribute('data-scrolled');
+          if (scroller) {
+            scroller.scrollTop = 0;
+            scroller.dispatchEvent(new Event('scroll'));
+          }
+          return {
+            paneOverscrollY: pane
+              ? getComputedStyle(pane).overscrollBehaviorY
+              : null,
+            scrollOverscrollY: scroller
+              ? getComputedStyle(scroller).overscrollBehaviorY
+              : null,
+            headerLocked: headerBefore === 0 && headerAfter === 0,
+            playLocked: playBefore === playAfter && playBefore > 0,
+            scrolledAttr,
+            heroToRatings:
+              hero && ratingsHead
+                ? Math.round(
+                    ratingsHead.getBoundingClientRect().y -
+                      hero.getBoundingClientRect().bottom,
+                  )
+                : 999,
+            ratingsHeadToCards:
+              ratingsHead && ratingsCard
+                ? Math.round(
+                    ratingsCard.getBoundingClientRect().y -
+                      ratingsHead.getBoundingClientRect().bottom,
+                  )
+                : 999,
+          };
+        });
+        assert.equal(
+          layout.paneOverscrollY,
+          'none',
+          'Mobile nav pane disables vertical rubber-band overscroll',
+        );
+        assert.equal(
+          layout.scrollOverscrollY,
+          'none',
+          'Home scroll viewport disables vertical rubber-band overscroll',
+        );
+        assert.equal(
+          layout.headerLocked,
+          true,
+          'Home header stays locked at y=0 while content scrolls',
+        );
+        assert.equal(
+          layout.playLocked,
+          true,
+          'Home Play CTA stays locked above the tab bar while content scrolls',
+        );
+        assert.equal(
+          layout.scrolledAttr,
+          'true',
+          'Home scroll viewport toggles data-scrolled="true" for header divider',
+        );
+        assert.ok(
+          layout.heroToRatings <= 20,
+          `Expected tight Hero->Ratings gap <= 20px, got ${layout.heroToRatings}`,
+        );
+        assert.ok(
+          layout.ratingsHeadToCards <= 12,
+          `Expected tight Ratings heading->cards gap <= 12px, got ${layout.ratingsHeadToCards}`,
+        );
+      } else {
         const hero = await page.locator('.desktop-home-hero').boundingBox();
         assert.ok(
           hero.height >= 230 && hero.height < 450,

@@ -9,6 +9,7 @@ export type NavPuzzleView = 'path' | 'browse' | 'themes' | 'history' | 'solve';
 
 export type LibraryPage =
   | 'games'
+  | 'play'
   | 'puzzles'
   | 'review'
   | 'history'

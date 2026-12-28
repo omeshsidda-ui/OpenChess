@@ -5,16 +5,30 @@ import {
   Ellipsis,
   Play,
   Share2,
+  Star,
   Timer,
   Trash2,
   Zap,
 } from 'lucide-react';
+import { BotAvatar } from '@/features/bots/avatars/BotAvatar';
+import { BOT_PRESETS } from '@/features/bots/bots';
 import { encodeShare, type ImportedGame, type Provider } from '@/shared/data';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
+import {
+  BlitzBoltIcon,
+  BotMonitorIcon,
+  NeutralPawnAvatar,
+  RapidStopwatchIcon,
+} from '@/shared/icons';
 import type { RecentGames } from './useRecentGames';
 import { SavedGameAccuracy } from './gameLibraryShared';
 import type { UnifiedGameItem } from './unifiedGames';
+import homeHistoryStyles from './MobileHomeHistory.module.css';
+
+const BOT_ID_BY_NAME = new Map(
+  BOT_PRESETS.map((b) => [b.name.toLowerCase(), b.id]),
+);
 
 const PROVIDER_NAMES: Record<Provider, string> = {
   'chess.com': 'Chess.com',
@@ -83,6 +97,7 @@ export function FeedFilterBar({
 export function UnifiedGameList({
   items,
   variant,
+  compactHome = false,
   focusedGameId,
   showOptions = false,
   onOpen,
@@ -91,6 +106,7 @@ export function UnifiedGameList({
 }: {
   items: readonly UnifiedGameItem[];
   variant: 'mobile' | 'desktop';
+  compactHome?: boolean;
   focusedGameId?: string;
   showOptions?: boolean;
   onOpen: (game: ImportedGame) => void;
@@ -115,6 +131,139 @@ export function UnifiedGameList({
     } catch {
       setStatusNote(`Could not copy ${label.toLowerCase()}.`);
     }
+  }
+
+  if (variant === 'mobile' && compactHome) {
+    return (
+      <div
+        className={`oc-game-group oc-unified-mobile-list ${homeHistoryStyles.list}`}
+        role="region"
+        aria-label="Games"
+      >
+        {items.map((item) => {
+          const isBot = item.source === 'bot';
+          const botId =
+            isBot && item.opponent
+              ? BOT_ID_BY_NAME.get(item.opponent.toLowerCase())
+              : undefined;
+          const SpeedIcon = isBot
+            ? BotMonitorIcon
+            : item.isFast
+              ? BlitzBoltIcon
+              : RapidStopwatchIcon;
+          const speedClass = isBot
+            ? homeHistoryStyles.speedBot
+            : item.isFast
+              ? homeHistoryStyles.speedFast
+              : homeHistoryStyles.speedRapid;
+          const compactMeta = [item.compactTimeControl, item.shortDateLabel]
+            .filter(Boolean)
+            .join(' · ');
+          const outcomeSymbol =
+            item.outcomeTone === 'win'
+              ? '+'
+              : item.outcomeTone === 'loss'
+                ? '−'
+                : item.outcomeTone === 'draw'
+                  ? '='
+                  : '•';
+          const outcomeClass =
+            item.outcomeTone === 'win'
+              ? homeHistoryStyles.outcomeWin
+              : item.outcomeTone === 'loss'
+                ? homeHistoryStyles.outcomeLoss
+                : item.outcomeTone === 'draw'
+                  ? homeHistoryStyles.outcomeDraw
+                  : homeHistoryStyles.outcomeNeutral;
+
+          return (
+            <div
+              className={`game-line oc-unified-mobile-row ${homeHistoryStyles.row}`}
+              key={item.key}
+            >
+              <button
+                type="button"
+                className={homeHistoryStyles.rowBtn}
+                autoFocus={item.game.id === focusedGameId}
+                onClick={() => onOpen(item.game)}
+              >
+                <span
+                  className={`${homeHistoryStyles.speedIcon} ${speedClass}`}
+                  aria-hidden="true"
+                >
+                  <SpeedIcon size={21} />
+                </span>
+                <span className={homeHistoryStyles.avatar} aria-hidden="true">
+                  {botId ? (
+                    <BotAvatar
+                      botId={botId}
+                      className={homeHistoryStyles.avatarBot}
+                    />
+                  ) : (
+                    <NeutralPawnAvatar size={34} radius={6} />
+                  )}
+                </span>
+                <span className={homeHistoryStyles.copy}>
+                  {item.opponent ? (
+                    <>
+                      <span className={homeHistoryStyles.nameLine}>
+                        <strong>
+                          {item.opponent}
+                          {item.opponentRating
+                            ? ` (${item.opponentRating})`
+                            : ''}
+                        </strong>
+                      </span>
+                      {compactMeta && (
+                        <small className={homeHistoryStyles.meta}>
+                          {compactMeta}
+                        </small>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span className={homeHistoryStyles.nameLine}>
+                        <strong>
+                          {item.game.white} vs {item.game.black}
+                        </strong>
+                      </span>
+                      {compactMeta && (
+                        <small className={homeHistoryStyles.meta}>
+                          {compactMeta}
+                        </small>
+                      )}
+                    </>
+                  )}
+                </span>
+                <span
+                  className={`${homeHistoryStyles.outcomeBox} ${outcomeClass}`}
+                  data-result={item.outcomeLabel}
+                >
+                  <span aria-hidden="true">{outcomeSymbol}</span>
+                  <span className={homeHistoryStyles.srOnly}>
+                    {item.outcomeLabel}
+                  </span>
+                </span>
+                <span className={homeHistoryStyles.rightSlot}>
+                  {item.selfAccuracy != null ? (
+                    <span className={homeHistoryStyles.accuracyBadge}>
+                      {item.selfAccuracy.toFixed(1)}%
+                    </span>
+                  ) : (
+                    <span
+                      className={homeHistoryStyles.reviewAction}
+                      aria-hidden="true"
+                    >
+                      <Star size={17} fill="currentColor" strokeWidth={1.6} />
+                    </span>
+                  )}
+                </span>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    );
   }
 
   if (variant === 'mobile') {

@@ -1,0 +1,188 @@
+@layer feature {
+  .rail {
+    display: flex;
+    gap: 10px;
+    margin-inline: -16px;
+    padding: 0 12px;
+    scroll-padding-inline-start: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .puzzlesHero,
+  .card {
+    flex: none;
+    scroll-snap-align: start;
+    border-radius: 12px;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    transition: transform var(--dur-press) var(--ease-ios-press);
+  }
+
+  .puzzlesHero:active,
+  .card:active {
+    transform: scale(0.98);
+  }
+
+  .puzzlesHero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 292px;
+    height: 141px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #182a17;
+    color: #ffffff;
+  }
+
+  .puzzlesArt {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .puzzlesTop {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tierBadge {
+    display: block;
+    width: 32px;
+    height: 32px;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.36));
+    flex: none;
+  }
+
+  .puzzlesTitle {
+    font-size: 19px;
+    font-weight: 890;
+    letter-spacing: -0.4px;
+    line-height: 1.1;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+
+  .puzzlesBottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .progressTrack {
+    flex: 1;
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(14, 24, 14, 0.56);
+    overflow: hidden;
+    padding: 2px;
+  }
+
+  .progressFill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #8ac552, #b8e878);
+  }
+
+  .solveBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 82px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--on-action);
+    font-size: 14px;
+    font-weight: 890;
+    letter-spacing: -0.15px;
+    box-shadow:
+      inset 0 1px 1px color-mix(in srgb, var(--on-action) 38%, transparent),
+      0 2.5px 0 var(--action-edge);
+    text-shadow: 0 1px 1px
+      color-mix(in srgb, var(--action-edge) 55%, transparent);
+    flex: none;
+  }
+
+  .card {
+    width: 138px;
+    height: 141px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: var(--surface);
+    color: var(--ink);
+    text-align: center;
+  }
+
+  :global(:root[data-theme='dark']) .card {
+    background: #333230;
+  }
+
+  :global(:root[data-theme='light']) .card {
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+
+  .cardArt {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    margin-bottom: 4px;
+  }
+
+  .botAvatar {
+    width: 54px;
+    height: 58px;
+    object-fit: contain;
+  }
+
+  .coachAvatar {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
+  .cardTitle {
+    font-size: 13.5px;
+    font-weight: 840;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cardSub {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink-muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
