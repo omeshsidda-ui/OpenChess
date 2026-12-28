@@ -49,7 +49,8 @@
     --puzzle-card-shadow: inset 0 1px 0 var(--line), 0 2px 6px #0002;
     --puzzle-bubble-ink: #292825;
     --path-ground-solid: #324c2e;
-    --path-sky-top: #d4e4ea;
+    --path-sky-top: #9cb0c3;
+    --path-sky-scrim: #94aec4;
     --path-scrim-mid: rgba(50, 76, 46, 0.88);
     --path-scrim-end: #2b3626;
     display: flex;
@@ -224,10 +225,11 @@
     display: flex;
     align-items: flex-end;
     gap: 8px;
-    padding: 10px 14px 12px 10px;
+    padding: 10px 14px 16px 10px;
     background: linear-gradient(
       180deg,
-      rgba(26, 40, 24, 0.32) 0%,
+      rgba(0, 0, 0, 0.36) 0%,
+      rgba(0, 0, 0, 0.16) 64%,
       transparent 100%
     );
     pointer-events: none;
@@ -240,7 +242,8 @@
   .puzzle-path-mobile.light .puzzle-path-body .puzzle-path-coach {
     background: linear-gradient(
       180deg,
-      rgba(232, 240, 228, 0.34) 0%,
+      rgba(232, 240, 228, 0.42) 0%,
+      rgba(232, 240, 228, 0.14) 64%,
       transparent 100%
     );
   }
@@ -250,6 +253,8 @@
     height: 72px;
     max-height: none;
     flex: none;
+    transform-origin: 50% 85%;
+    animation: puzzle-coach-idle 4.8s ease-in-out infinite;
   }
 
   .puzzle-path-body .puzzle-path-coach:has(.coach-avatar):after {
@@ -418,48 +423,84 @@
     opacity: 0.86;
   }
 
-  /* Floating quick-scroll return button */
+  /* Floating quick-scroll return button (translucent glass readable over meadow or sky) */
   .puzzle-scroll-return-btn {
     position: absolute;
     right: 14px;
-    bottom: 66px;
+    bottom: 70px;
     z-index: 5;
-    width: 44px;
-    height: 44px;
-    border-radius: 11px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(46, 58, 43, 0.88);
-    color: #e4ebe2;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    border: 0;
+    background-color: rgba(0, 0, 0, 0.34);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+    color: rgba(255, 255, 255, 0.88);
     display: grid;
     place-items: center;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 2px 6px rgba(0, 0, 0, 0.24),
+      0 4px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .puzzle-path-desktop .puzzle-scroll-return-btn {
+    width: 48px;
+    height: 48px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .puzzle-scroll-return-btn:hover {
-      background: rgba(58, 72, 54, 0.94);
+      background-color: rgba(0, 0, 0, 0.46);
     }
   }
 
-  /* Seamless bottom XP gradient scrim */
+  /* Seamless adaptive bottom XP gradient scrim (smoothly cross-fades meadow green <-> cerulean sky) */
   .puzzle-xp-scrim {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 5;
-    padding: 34px 14px 10px;
-    background: linear-gradient(
-      180deg,
-      transparent 0%,
-      var(--path-scrim-mid) 56%,
-      var(--path-scrim-end) 100%
-    );
+    padding: 42px 14px 10px;
     pointer-events: none;
   }
 
+  .puzzle-xp-scrim::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--path-scrim-end);
+    -webkit-mask-image: linear-gradient(
+      to top,
+      #000 44%,
+      rgba(0, 0, 0, 0.72) 72%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to top,
+      #000 44%,
+      rgba(0, 0, 0, 0.72) 72%,
+      transparent 100%
+    );
+    transition: background-color 300ms ease-in-out;
+    pointer-events: none;
+  }
+
+  .puzzle-path-root[data-zone='sky'] .puzzle-xp-scrim::before {
+    background-color: var(--path-sky-scrim);
+  }
+
   .puzzle-xp-hud {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: flex-end;
     gap: 10px;
@@ -476,12 +517,18 @@
     gap: 6px;
   }
 
+  .puzzle-xp-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   .puzzle-xp-points {
     color: #ffffff;
     font-size: 16px;
     font-weight: 900;
     line-height: 1;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.42);
+    text-shadow: 0 1px 4px rgba(10, 22, 34, 0.54);
     font-variant-numeric: tabular-nums;
   }
 
@@ -490,26 +537,50 @@
     font-weight: 950;
   }
 
+  .puzzle-xp-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: #fad541;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 0 1px 4px rgba(10, 22, 34, 0.58);
+    font-variant-numeric: tabular-nums;
+  }
+
   .puzzle-xp-bar {
-    height: 12px;
-    border-radius: 999px;
-    background: rgba(82, 108, 76, 0.78);
+    height: 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.15);
     overflow: hidden;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+  }
+
+  .puzzle-path-desktop .puzzle-xp-bar {
+    height: 16px;
   }
 
   .puzzle-path-mobile.light .puzzle-xp-bar {
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.34);
   }
 
   .puzzle-xp-fill {
     height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #74ac4c 0%, #89c25b 100%);
-    transition: width 240ms ease;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #74ac4c 0%, #8bc65c 100%);
+    box-shadow: inset 0 1px 0 rgba(212, 245, 165, 0.38);
+    transition:
+      width 240ms cubic-bezier(0, 0, 0.4, 1),
+      background 220ms ease;
   }
 
-  /* In-place quick mode drawer */
+  .puzzle-xp-fill.is-streak {
+    background: linear-gradient(90deg, #f3c232 0%, #fad541 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 248, 198, 0.62);
+  }
+
+  /* In-place quick mode drawer (frosted dark glass matching Chess.com's menu container) */
   .puzzle-path-drawer-backdrop {
     position: absolute;
     inset: 0;
@@ -520,10 +591,15 @@
     padding: 14px 14px 12px;
     background: linear-gradient(
       180deg,
-      rgba(18, 22, 18, 0.62) 0%,
-      rgba(18, 22, 18, 0.88) 60%,
-      rgba(18, 22, 18, 0.96) 100%
+      rgba(22, 24, 21, 0.56) 0%,
+      rgba(26, 26, 24, 0.84) 56%,
+      rgba(28, 28, 26, 0.94) 100%
     );
+  }
+
+  .puzzle-path-desktop .puzzle-path-drawer-backdrop {
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
   }
 
   .puzzle-path-drawer {
@@ -539,12 +615,17 @@
   .puzzle-drawer-item {
     position: relative;
     width: 100%;
-    min-height: 46px;
+    min-height: 48px;
     padding: 10px 16px;
-    border-radius: 13px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(52, 54, 49, 0.94);
-    color: #faf9f5;
+    border-radius: 11px;
+    border: 0;
+    background-color: rgba(48, 50, 46, 0.9);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+    color: rgba(255, 255, 255, 0.92);
     font-size: 15px;
     font-weight: 850;
     letter-spacing: -0.2px;
@@ -553,14 +634,31 @@
     justify-content: center;
     gap: 10px;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 2px 6px rgba(0, 0, 0, 0.24),
+      0 4px 12px rgba(0, 0, 0, 0.18);
+    transition:
+      transform var(--dur-press) var(--ease-ios-press),
+      background-color 140ms ease;
+  }
+
+  .puzzle-drawer-item:active {
+    transform: scale(0.985);
   }
 
   .puzzle-path-root.light .puzzle-drawer-item {
-    background: rgba(255, 255, 255, 0.96);
-    border-color: rgba(0, 0, 0, 0.08);
+    background-color: rgba(255, 255, 255, 0.95);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(244, 248, 242, 0.92) 100%
+    );
+    border: 1px solid rgba(0, 0, 0, 0.08);
     color: var(--ink);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 4px 14px rgba(0, 0, 0, 0.14);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -628,6 +726,7 @@
     background: var(--surface);
     border-top: 1px solid var(--line);
     flex: none;
+    transition: background-color 300ms ease-in-out;
   }
 
   .puzzle-path-mobile.light .puzzle-path-bottom {
@@ -640,6 +739,11 @@
     border-top: 0;
   }
 
+  .puzzle-path-desktop[data-zone='sky'] .puzzle-path-bottom {
+    background: var(--path-sky-scrim);
+    border-top-color: transparent;
+  }
+
   .puzzle-path-cta-row {
     display: flex;
     align-items: center;
@@ -650,28 +754,45 @@
     flex: none;
     width: 52px;
     height: 52px;
-    border-radius: 12px;
+    border-radius: 11px;
     border: 1px solid var(--line);
     background: color-mix(in srgb, var(--canvas) 45%, var(--surface));
     color: var(--ink);
     display: grid;
     place-items: center;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 var(--line);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 2px 4px rgba(0, 0, 0, 0.14);
   }
 
   .puzzle-path-mobile.light .puzzle-path-list-btn {
-    background: #d6e4d0;
+    background-color: #d6e4d0;
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.45) 0%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
     border-color: rgba(40, 72, 34, 0.14);
     color: #243620;
-    box-shadow: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      0 2px 4px rgba(18, 36, 16, 0.1);
   }
 
   .puzzle-path-root.dark .puzzle-path-list-btn {
-    background: #3f4a3c;
+    background-color: rgba(255, 255, 255, 0.1);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
     border: 0;
     color: #eef3ec;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 1px 2px rgba(0, 0, 0, 0.18),
+      0 2px 4px rgba(0, 0, 0, 0.12);
   }
 
   /* Soft rising cabin chimney smoke & subtle 120Hz ambient world animations */
@@ -804,6 +925,101 @@
     }
   }
 
+  /* Subtle hero scenery micro-life: sleepy cat blink & zzz, roof bird perch bob, slow cloud drift, coach breath */
+  .puzzle-cat-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: puzzle-cat-blink-anim 5.6s ease-in-out infinite;
+  }
+
+  @keyframes puzzle-cat-blink-anim {
+    0%,
+    88%,
+    96%,
+    100% {
+      transform: scaleY(1);
+    }
+    92% {
+      transform: scaleY(0.14);
+    }
+  }
+
+  .puzzle-cat-zzz-1,
+  .puzzle-cat-zzz-2 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: puzzle-cat-zzz-float 3.4s ease-in-out infinite;
+  }
+
+  .puzzle-cat-zzz-2 {
+    animation-delay: -1.4s;
+  }
+
+  @keyframes puzzle-cat-zzz-float {
+    0% {
+      transform: translate3d(0, 1.5px, 0) scale(0.86);
+      opacity: 0;
+    }
+    30% {
+      opacity: 0.9;
+    }
+    75% {
+      opacity: 0.72;
+    }
+    100% {
+      transform: translate3d(3px, -5px, 0) scale(1.08);
+      opacity: 0;
+    }
+  }
+
+  .puzzle-bird-bob {
+    transform-box: fill-box;
+    transform-origin: 50% 90%;
+    animation: puzzle-bird-perch 4.4s ease-in-out infinite;
+  }
+
+  @keyframes puzzle-bird-perch {
+    0%,
+    74%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    82% {
+      transform: translate3d(0, -1.2px, 0) rotate(-3deg);
+    }
+    90% {
+      transform: translate3d(0, 0, 0) rotate(1.5deg);
+    }
+  }
+
+  .puzzle-cloud-drift {
+    animation: puzzle-cloud-sway 14s ease-in-out infinite;
+  }
+
+  .puzzle-cloud-drift-slow {
+    animation: puzzle-cloud-sway 19s ease-in-out infinite reverse;
+  }
+
+  @keyframes puzzle-cloud-sway {
+    0%,
+    100% {
+      transform: translate3d(-5px, 0, 0);
+    }
+    50% {
+      transform: translate3d(5px, 0, 0);
+    }
+  }
+
+  @keyframes puzzle-coach-idle {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -1.4px, 0);
+    }
+  }
+
   /* Smooth spring entrance for floating return button & quick mode drawer */
   .puzzle-scroll-return-btn {
     animation: puzzle-return-pop 200ms var(--ease-ios-spring) both;
@@ -842,9 +1058,21 @@
     .puzzle-propeller-blades,
     .puzzle-pond-shimmer,
     .puzzle-lily-sway,
+    .puzzle-cat-blink,
+    .puzzle-cat-zzz-1,
+    .puzzle-cat-zzz-2,
+    .puzzle-bird-bob,
+    .puzzle-cloud-drift,
+    .puzzle-cloud-drift-slow,
+    .puzzle-path-body .puzzle-path-coach .coach-avatar,
     .puzzle-scroll-return-btn,
     .puzzle-path-drawer {
       animation: none;
+    }
+
+    .puzzle-xp-scrim::before,
+    .puzzle-path-bottom {
+      transition: none;
     }
   }
 
@@ -854,9 +1082,21 @@
   :root[data-motion='off'] .puzzle-propeller-blades,
   :root[data-motion='off'] .puzzle-pond-shimmer,
   :root[data-motion='off'] .puzzle-lily-sway,
+  :root[data-motion='off'] .puzzle-cat-blink,
+  :root[data-motion='off'] .puzzle-cat-zzz-1,
+  :root[data-motion='off'] .puzzle-cat-zzz-2,
+  :root[data-motion='off'] .puzzle-bird-bob,
+  :root[data-motion='off'] .puzzle-cloud-drift,
+  :root[data-motion='off'] .puzzle-cloud-drift-slow,
+  :root[data-motion='off'] .puzzle-path-body .puzzle-path-coach .coach-avatar,
   :root[data-motion='off'] .puzzle-scroll-return-btn,
   :root[data-motion='off'] .puzzle-path-drawer {
     animation: none;
+  }
+
+  :root[data-motion='off'] .puzzle-xp-scrim::before,
+  :root[data-motion='off'] .puzzle-path-bottom {
+    transition: none;
   }
 
   .puzzle-path-trail-scroll[data-gliding='true']
@@ -866,7 +1106,13 @@
       .puzzle-knight-shadow,
       .puzzle-propeller-blades,
       .puzzle-pond-shimmer,
-      .puzzle-lily-sway
+      .puzzle-lily-sway,
+      .puzzle-cat-blink,
+      .puzzle-cat-zzz-1,
+      .puzzle-cat-zzz-2,
+      .puzzle-bird-bob,
+      .puzzle-cloud-drift,
+      .puzzle-cloud-drift-slow
     ),
   .oc-nav-pane:is(
       .is-entering-push,
@@ -881,7 +1127,14 @@
       .puzzle-knight-shadow,
       .puzzle-propeller-blades,
       .puzzle-pond-shimmer,
-      .puzzle-lily-sway
+      .puzzle-lily-sway,
+      .puzzle-cat-blink,
+      .puzzle-cat-zzz-1,
+      .puzzle-cat-zzz-2,
+      .puzzle-bird-bob,
+      .puzzle-cloud-drift,
+      .puzzle-cloud-drift-slow,
+      .puzzle-path-coach .coach-avatar
     ) {
     animation-play-state: paused;
   }
@@ -910,8 +1163,8 @@
     min-height: 52px;
     padding: 0 18px;
     border: 0;
-    border-radius: 12px;
-    background: linear-gradient(180deg, #8ab359 0%, #77a24f 100%);
+    border-radius: 11px;
+    background: linear-gradient(180deg, #81b64c 0%, #5d9948 100%);
     color: #ffffff;
     font-size: 18px;
     font-weight: 900;
@@ -923,8 +1176,12 @@
     cursor: pointer;
     text-shadow: 0 1px 1px rgba(24, 42, 12, 0.34);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 4px 0 #587d37;
+      inset 0 1px 0 rgba(178, 224, 104, 0.48),
+      inset 0 2px 4px rgba(178, 224, 104, 0.36),
+      inset 0 -1px 0 #45753c,
+      inset 0 -2px 4px rgba(48, 86, 40, 0.45),
+      0 4px 0 #45753c,
+      0 5px 10px rgba(0, 0, 0, 0.22);
     transition:
       transform var(--dur-press) var(--ease-ios-press),
       box-shadow var(--dur-press) var(--ease-ios-press),
@@ -933,7 +1190,11 @@
 
   .puzzle-path-solve-btn:active {
     transform: translateY(2px);
-    box-shadow: 0 2px 0 #587d37;
+    box-shadow:
+      inset 0 1px 0 rgba(178, 224, 104, 0.34),
+      inset 0 -1px 0 #45753c,
+      0 2px 0 #45753c,
+      0 2px 6px rgba(0, 0, 0, 0.18);
     filter: brightness(0.97);
   }
 
