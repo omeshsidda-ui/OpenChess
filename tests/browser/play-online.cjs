@@ -964,11 +964,27 @@ async function playOnlineMobile(browser, base) {
       }
 
       await page.getByRole('button', { name: /Play a Friend/ }).tap();
+      await page
+        .getByRole('heading', { name: 'Play a Friend', exact: true })
+        .waitFor();
       await button('Go back').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
       await button('Start Game').waitFor();
 
       // Play a Friend: check >= 16px input & challenge link flow
       await page.getByRole('button', { name: /Play a Friend/ }).tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push',
+          ),
+      );
       const inputFontSize = await page
         .getByLabel('Lichess username')
         .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));

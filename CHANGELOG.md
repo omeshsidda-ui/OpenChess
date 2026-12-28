@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
+### Added
+
+- **Chess.com iOS Parity Mobile Home (`<= 680px`):** Redesigned both Signed-Out (`Stats` / `Sign In` header + `2×2` matte feature grid) and Signed-In (`NeutralPawnAvatar` + streak flame + filled `FriendsDuoIcon` header, full-bleed horizontal peek carousels for `Puzzles` woodland diorama, `Ratings`, and `Friends`, plus `54px` `Game History` rows with accuracy / green Review Star and `View All Games`) while leaving Desktop Home, `0 px` fixed-board geometry, and the steady 5-tab bar untouched (PR #40).
+- **Dedicated Full-Screen `Play` Page → `Choose Time` Sheet:** Floating 3D green **`Play`** CTA docked above the 5-tab bar pushes the full-screen `Play` screen (`MobilePlayHub`: arched hand-pawn hero, `10 min ⌄` → centered-header `Choose Time` bottom sheet, `Start Game`, `Play a Friend`, `Play Bots`, `Pass & Play`).
+- **Reusable OpenChess 3D SVG Icon Pack (`apps/web/src/shared/icons/`):** 18 Tier-2 flat-cel-shaded & 3D SVG icons (`Rapid`, `Bullet`, `Blitz`, `Daily`, `Classical`, `Stats`, `Puzzles`, `Daily Puzzle`, `Play Bots`, `Bot Monitor`, `Openings`, `Pass & Play`, `Friends Duo`, `Find Friends`, `Challenge` hand-pawn, `Share QR`, `NeutralPawnAvatar`, `StreakFlame`, `WoodTierPuzzleBadge`) with `useId()` collision safety and unit coverage.
+- **Extended Lichess API Support:** Expanded OAuth scope to `board:play follow:read` (non-fatal fallback for legacy tokens), added public `GET /api/users/status` presence for local saved friends, enabled `accuracy=true` on Lichess game imports, and parsed `correspondence` (`Daily`) ratings.
+
+### Fixed
+
+- **iOS Pull-Down / Rubber-Band Lock:** Switched `.oc-nav-pane` to `overscroll-behavior-y: none` and converted Mobile Home to a rigid 3-band shell (fixed `52px` header + inner `.mobile-home-scroll` with `usePreventTopPull` top-pull guard + fixed `Play` dock) so pulling down hard on iOS Safari never drags the header down.
+- **Home Section Spacing & Unplayed Lichess Ratings:** Eliminated `.library h2` margin bleed (`16px` / `9px` / `16px` vertical spacing) and displayed bold pool name + `–` instead of default `1500?` for unplayed (`games === 0`) Lichess rating pools.
+- **`Play a Friend` Back Navigation:** Fixed `< Back` from `Play a Friend` to return directly to `Play` (or `Home`) instead of stranding players on the older duplicate `Play Online` setup screen.
+
 ## [1.4.3] - 2026-12-27
 
 ### Fixed
@@ -121,7 +136,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - **Play vs. Bots** with 10 illustrated personalities (600–2200 Elo), **Pass & Play** with clocks and 4 flip modes (including `rotate-top`), **Unlimited Puzzles** with isometric Wood-to-Legend Puzzle Path / Daily / Streak / Storm / Themes (Lichess CC0), and a searchable CC0 **Openings Explorer**.
   - Approved Desktop 3-column workspace and Mobile fixed-board (`0 px` shift) layouts with Dark/Light themes and CC0 board sounds.
 
-[Unreleased]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.3...HEAD
+[Unreleased]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/omeshsidda-ui/OpenChess/compare/v1.4.0...v1.4.1

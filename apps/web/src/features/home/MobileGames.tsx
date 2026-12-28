@@ -415,18 +415,16 @@ export function MobileGames(p: Props) {
     p.onlineSeekConfig.subView === 'friend';
 
   function goBack() {
-    if (choosingFriend) {
-      p.onOnlineSeekConfigChange({ ...p.onlineSeekConfig, subView: 'seek' });
-    } else {
-      p.onBack();
-    }
+    p.onBack();
   }
 
   const pageTitle =
     page === 'coming-soon'
       ? COMING_SOON_FEATURES[p.comingSoon ?? 'endgames'].title
       : page === 'play-online'
-        ? online.heading
+        ? choosingFriend
+          ? 'Play a Friend'
+          : online.heading
         : titles[page];
 
   const linkedAccountSummary = useMemo(() => {
