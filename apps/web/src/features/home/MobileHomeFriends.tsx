@@ -144,7 +144,7 @@ export function MobileHomeFriends({
           onClick={onChallengeFriend}
         >
           <span className={styles.actionArt}>
-            <FriendActionIcon kind="challenge" size={68} />
+            <FriendActionIcon kind="challenge" size={74} />
           </span>
           <strong className={styles.actionLabel}>Challenge</strong>
         </button>

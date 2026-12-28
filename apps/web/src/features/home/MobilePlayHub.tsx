@@ -73,7 +73,7 @@ export function MobilePlayHub({
   return (
     <div className={styles.page}>
       <div className={styles.heroStage} aria-hidden="true">
-        <ChallengeHandPawnIcon size={72} />
+        <ChallengeHandPawnIcon size={82} />
       </div>
 
       <div className={styles.controls}>

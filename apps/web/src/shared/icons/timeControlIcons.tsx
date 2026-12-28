@@ -14,7 +14,7 @@ export type RatingIconKind =
   | 'puzzle'
   | 'stats';
 
-/** 3D glossy emerald stopwatch with metallic silver crown & angled pusher (Rapid). */
+/** Crisp flat-cel-shaded green stopwatch with green crown & teardrop needle (Rapid). */
 export function RapidStopwatchIcon({ size = 28, className }: IconProps) {
   const uid = useId().replace(/:/g, '');
   return (
@@ -26,96 +26,47 @@ export function RapidStopwatchIcon({ size = 28, className }: IconProps) {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={`${uid}-ring`} x1="0" y1="0" x2="0.85" y2="1">
-          <stop offset="0%" stopColor="#9ad85c" />
-          <stop offset="52%" stopColor="#77b43e" />
-          <stop offset="100%" stopColor="#4c7d20" />
-        </linearGradient>
-        <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#eef2f6" />
-          <stop offset="55%" stopColor="#b8c1ca" />
-          <stop offset="100%" stopColor="#7f8a94" />
-        </linearGradient>
-        <radialGradient id={`${uid}-face`} cx="40%" cy="32%" r="68%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="78%" stopColor="#eef2ea" />
-          <stop offset="100%" stopColor="#d7dfd1" />
-        </radialGradient>
+        <clipPath id={`${uid}-dial`}>
+          <circle cx="32" cy="36.5" r="15.8" />
+        </clipPath>
       </defs>
-      {/* Top stem & crown */}
-      <rect
-        x="27.5"
-        y="9.5"
-        width="9"
-        height="7.5"
-        rx="2"
-        fill={`url(#${uid}-metal)`}
-      />
-      <rect
-        x="22.5"
-        y="5"
-        width="19"
-        height="6"
-        rx="3"
-        fill={`url(#${uid}-metal)`}
-        stroke="#6b757e"
-        strokeWidth="1"
-      />
-      {/* Angled right pusher */}
-      <rect
-        x="45.5"
-        y="12.5"
-        width="8.5"
-        height="5.5"
-        rx="2.4"
-        transform="rotate(38 49.5 15.2)"
-        fill={`url(#${uid}-metal)`}
-        stroke="#6b757e"
-        strokeWidth="0.9"
-      />
-      {/* Bottom 3D rim depth */}
-      <circle cx="32" cy="38.2" r="22.2" fill="#3a6317" />
-      {/* Main glossy emerald body */}
-      <circle cx="32" cy="36.2" r="22.2" fill={`url(#${uid}-ring)`} />
-      {/* Subtle top bezel gloss */}
+      {/* Green top stem & crown button */}
+      <rect x="28.5" y="10.5" width="7" height="6.5" fill="#639632" />
+      <rect x="23" y="5" width="18" height="6.5" rx="3" fill="#88c24f" />
       <path
-        d="M 15.5 27 A 18.5 18.5 0 0 1 48.5 27"
-        fill="none"
-        stroke="#c5f192"
-        strokeWidth="1.6"
-        strokeLinecap="round"
+        d="M 35 5 H 38 Q 41 5 41 8.25 Q 41 11.5 38 11.5 H 35 Z"
+        fill="#6ca038"
+      />
+      {/* Main emerald stopwatch body */}
+      <circle cx="32" cy="36.5" r="22.5" fill="#85bc4d" />
+      {/* Subtle lower-right ring cel shade */}
+      <path
+        d="M 48 20.8 A 22.5 22.5 0 0 1 16.2 52.2 A 22.5 22.5 0 0 0 48 20.8 Z"
+        fill="#669935"
         opacity="0.55"
       />
-      {/* Recessed white dial face */}
-      <circle
-        cx="32"
-        cy="36.2"
-        r="16.4"
-        fill={`url(#${uid}-face)`}
-        stroke="#4f8222"
-        strokeWidth="1.6"
-      />
-      {/* Quarter ticks */}
-      <g stroke="#7a8c6c" strokeWidth="2.1" strokeLinecap="round">
-        <line x1="32" y1="22.8" x2="32" y2="25.4" />
-        <line x1="32" y1="47" x2="32" y2="49.6" />
-        <line x1="18.6" y1="36.2" x2="21.2" y2="36.2" />
-        <line x1="42.8" y1="36.2" x2="45.4" y2="36.2" />
+      {/* Crisp white dial face with subtle inner crescent shade */}
+      <g clipPath={`url(#${uid}-dial)`}>
+        <circle cx="32" cy="36.5" r="16" fill="#ffffff" />
+        <path
+          d="M 43.5 24 C 46.2 29.5 46 37.5 41 43.5 C 36 49.2 28.5 51.5 21 50.2 L 48 53 V 23 Z"
+          fill="#e2e5df"
+        />
       </g>
-      {/* Crisp clock hands */}
+      {/* Iconic dark teardrop pointer needle at 12 o'clock */}
       <path
-        d="M 32 36.2 L 32 26.8 M 32 36.2 L 39.2 31.8"
-        stroke="#2f3a25"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M 32 23.5 L 36.2 37.2 A 4.4 4.4 0 1 1 27.8 37.2 Z"
+        fill="#4d4c49"
       />
-      <circle cx="32" cy="36.2" r="2.7" fill="#599128" />
+      <path
+        d="M 32 23.5 L 27.8 37.2 A 4.4 4.4 0 0 0 32 41.6 Z"
+        fill="#6c6a66"
+      />
     </svg>
   );
 }
 
-/** Tilted 3D metallic gold/brass bullet shell with specular sheen & speed lines (Bullet). */
+/** Chunky flat-cel-shaded golden bullet with speed streaks (Bullet). */
 export function BulletIcon({ size = 28, className }: IconProps) {
   const uid = useId().replace(/:/g, '');
   return (
@@ -127,70 +78,55 @@ export function BulletIcon({ size = 28, className }: IconProps) {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={`${uid}-tip`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fff3b5" />
-          <stop offset="42%" stopColor="#f2b942" />
-          <stop offset="100%" stopColor="#b06a14" />
-        </linearGradient>
-        <linearGradient id={`${uid}-casing`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fae084" />
-          <stop offset="55%" stopColor="#d49326" />
-          <stop offset="100%" stopColor="#8e580e" />
-        </linearGradient>
+        <clipPath id={`${uid}-shell`}>
+          <path d="M 21 38 L 21 26 C 21 13.5 26.5 4.5 33 3.5 C 39.5 4.5 45 13.5 45 26 L 45 38 Q 45 43.5 39.5 44.5 L 39.5 48.5 Q 39.5 51 33 51 Q 26.5 51 26.5 48.5 L 26.5 44.5 Q 21 43.5 21 38 Z" />
+        </clipPath>
       </defs>
-      {/* Motion trails */}
+      {/* Subtle diagonal speed streaks */}
       <g
-        stroke="#c99330"
-        strokeWidth="2.8"
+        stroke="#8d8b85"
+        strokeWidth="2.4"
         strokeLinecap="round"
-        opacity="0.62"
+        opacity="0.65"
       >
-        <line x1="10" y1="45" x2="18" y2="37" />
-        <line x1="16" y1="53" x2="24" y2="45" />
+        <line x1="11" y1="36" x2="18.5" y2="28.5" />
+        <line x1="13" y1="50" x2="24" y2="39" />
+        <line x1="25" y1="53" x2="32.5" y2="45.5" />
       </g>
-      <g transform="rotate(42 34 30)">
-        {/* Rim base */}
-        <rect x="22.5" y="46" width="23" height="5.5" rx="2.4" fill="#8f5910" />
-        <rect
-          x="23.5"
-          y="45"
-          width="21"
-          height="4.2"
-          rx="1.8"
-          fill={`url(#${uid}-casing)`}
-        />
-        {/* Main brass casing */}
-        <rect
-          x="24.2"
-          y="25"
-          width="19.6"
-          height="20.5"
-          rx="1.8"
-          fill={`url(#${uid}-casing)`}
-        />
-        {/* Recessed neck collar */}
-        <rect x="24.2" y="25" width="19.6" height="3.2" fill="#996111" />
-        {/* Ogive bullet tip */}
-        <path
-          d="M 24.5 25.5 C 24.5 14 29 5.5 34 4.5 C 39 5.5 43.5 14 43.5 25.5 Z"
-          fill={`url(#${uid}-tip)`}
-        />
-        {/* Specular gloss streak */}
-        <path
-          d="M 29.5 10.5 C 28 15 27.8 20 27.8 41.5"
-          stroke="#fff9d6"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          opacity="0.72"
-        />
+      <g transform="rotate(42 35 28)">
+        <g clipPath={`url(#${uid}-shell)`}>
+          {/* Main bright gold fill */}
+          <rect x="18" y="2" width="30" height="52" fill="#f5cc4c" />
+          {/* Right-side warm amber cel shade */}
+          <path
+            d="M 35 3 C 39 10 39 24 38 45 L 37 52 H 47 V 3 Z"
+            fill="#d99c22"
+          />
+          {/* Left specular highlight band */}
+          <path
+            d="M 27.5 9 C 25.8 14 25.5 22 25.5 42"
+            stroke="#fff1a6"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            opacity="0.78"
+          />
+          {/* Casing ring separator line */}
+          <path
+            d="M 20 34 Q 33 37.5 46 34"
+            fill="none"
+            stroke="#c98d1a"
+            strokeWidth="2.4"
+          />
+          {/* Darker bronze base */}
+          <rect x="20" y="43.5" width="26" height="9" fill="#c78b18" />
+        </g>
       </g>
     </svg>
   );
 }
 
-/** Faceted 3D electric yellow-gold lightning bolt (Blitz). */
+/** Smooth plump cel-shaded yellow lightning bolt (Blitz). */
 export function BlitzBoltIcon({ size = 28, className }: IconProps) {
-  const uid = useId().replace(/:/g, '');
   return (
     <svg
       width={size}
@@ -199,39 +135,29 @@ export function BlitzBoltIcon({ size = 28, className }: IconProps) {
       className={className}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={`${uid}-bolt`} x1="0.2" y1="0" x2="0.8" y2="1">
-          <stop offset="0%" stopColor="#fff37a" />
-          <stop offset="48%" stopColor="#f9c823" />
-          <stop offset="100%" stopColor="#df8f0c" />
-        </linearGradient>
-      </defs>
-      {/* Subtle bottom extrusion */}
+      {/* Warm amber 3D bevel edge */}
       <path
-        d="M 38 7 L 15 36.5 L 30.2 36.5 L 25.8 59.5 L 50 28.5 L 34.4 28.5 Z"
-        fill="#a86407"
+        d="M 24.5 7.5 H 44.5 Q 47.2 7.5 45.8 10.5 L 38 25.5 H 49.5 Q 52.5 25.5 50.2 28.5 L 25.8 58 Q 22.8 61.2 23.8 56.5 L 28.5 36.5 H 18.5 Q 15.5 36.5 16.5 33.2 L 22.2 10.2 Q 22.8 7.5 24.5 7.5 Z"
+        transform="translate(1.5, 1.5)"
+        fill="#d79b18"
       />
-      {/* Main beveled bolt */}
+      {/* Main bright yellow bolt */}
       <path
-        d="M 37.5 5 L 14.5 34.5 L 29.8 34.5 L 25.2 57.5 L 49.5 26.5 L 34 26.5 Z"
-        fill={`url(#${uid}-bolt)`}
-        stroke="#ffe978"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
+        d="M 24.5 7.5 H 44.5 Q 47.2 7.5 45.8 10.5 L 38 25.5 H 49.5 Q 52.5 25.5 50.2 28.5 L 25.8 58 Q 22.8 61.2 23.8 56.5 L 28.5 36.5 H 18.5 Q 15.5 36.5 16.5 33.2 L 22.2 10.2 Q 22.8 7.5 24.5 7.5 Z"
+        fill="#fde054"
       />
-      {/* Inner facet highlight */}
+      {/* Crisp warm inner highlight */}
       <path
-        d="M 35.8 9.5 L 19.2 31.8 L 31.4 31.8 L 33.4 22.8 Z"
-        fill="#fff8b0"
-        opacity="0.52"
+        d="M 25.2 10.5 H 35.5 L 28 33 H 20.2 Z"
+        fill="#fff29c"
+        opacity="0.55"
       />
     </svg>
   );
 }
 
-/** Glowing 3D golden sun with symmetrical sculpted rays (Daily / Correspondence). */
+/** Radiant scalloped golden sun with glowing creamy-white core (Daily / Correspondence). */
 export function DailySunIcon({ size = 28, className }: IconProps) {
-  const uid = useId().replace(/:/g, '');
   return (
     <svg
       width={size}
@@ -240,45 +166,22 @@ export function DailySunIcon({ size = 28, className }: IconProps) {
       className={className}
       aria-hidden="true"
     >
-      <defs>
-        <radialGradient id={`${uid}-sun`} cx="38%" cy="32%" r="68%">
-          <stop offset="0%" stopColor="#fff49a" />
-          <stop offset="55%" stopColor="#f8c82f" />
-          <stop offset="100%" stopColor="#dc8f10" />
-        </radialGradient>
-      </defs>
-      {/* 8 sculpted sun rays */}
-      <g fill="#f0ab1b" stroke="#c87e0c" strokeWidth="1.1">
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+      {/* 10 smooth scalloped golden sun rays */}
+      <g fill="#e4a823">
+        {[0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map((deg) => (
           <path
             key={deg}
-            d="M 32 4.5 L 36.2 14.5 L 27.8 14.5 Z"
+            d="M 32 4.5 C 34.2 10.2 37.5 14 40 15.5 L 24 15.5 C 26.5 14 29.8 10.2 32 4.5 Z"
             transform={`rotate(${deg} 32 32)`}
-            strokeLinejoin="round"
           />
         ))}
       </g>
-      {/* Core depth */}
-      <circle cx="32" cy="33.5" r="15.2" fill="#ba7309" />
-      {/* Sun orb */}
-      <circle
-        cx="32"
-        cy="32"
-        r="15.2"
-        fill={`url(#${uid}-sun)`}
-        stroke="#ffe887"
-        strokeWidth="1.2"
-      />
-      {/* Specular highlight */}
-      <ellipse
-        cx="27.2"
-        cy="26.5"
-        rx="5"
-        ry="3.2"
-        transform="rotate(-28 27.2 26.5)"
-        fill="#fffbe0"
-        opacity="0.65"
-      />
+      {/* Outer golden ring */}
+      <circle cx="32" cy="32" r="18.2" fill="#f7ca44" />
+      {/* Inner warm glow */}
+      <circle cx="32" cy="32" r="13.2" fill="#ffe67a" />
+      {/* Luminous creamy-white center orb */}
+      <circle cx="32" cy="32" r="9.6" fill="#fff9d6" />
     </svg>
   );
 }
@@ -438,9 +341,8 @@ export function BotMonitorIcon({ size = 28, className }: IconProps) {
   );
 }
 
-/** Compact 3D stats bar chart icon. */
+/** Crisp beveled sky-blue stats bar chart icon. */
 export function StatsBarsIcon({ size = 28, className }: IconProps) {
-  const uid = useId().replace(/:/g, '');
   return (
     <svg
       width={size}
@@ -449,35 +351,55 @@ export function StatsBarsIcon({ size = 28, className }: IconProps) {
       className={className}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={`${uid}-bar`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#65b8ff" />
-          <stop offset="100%" stopColor="#2673c4" />
-        </linearGradient>
-      </defs>
+      {/* Bar 1 */}
+      <rect x="8" y="34" width="13.5" height="22" rx="3.2" fill="#2d7ec7" />
+      <rect x="8" y="34" width="11.2" height="20.5" rx="2.8" fill="#4aa0ec" />
       <rect
-        x="8"
-        y="34"
-        width="13"
-        height="22"
-        rx="3.5"
-        fill={`url(#${uid}-bar)`}
+        x="9.5"
+        y="35.5"
+        width="8"
+        height="3.2"
+        rx="1.4"
+        fill="#7ac5ff"
+        opacity="0.65"
       />
+      {/* Bar 2 */}
+      <rect x="25.2" y="22" width="13.5" height="34" rx="3.2" fill="#2d7ec7" />
       <rect
-        x="25.5"
+        x="25.2"
         y="22"
-        width="13"
-        height="34"
-        rx="3.5"
-        fill={`url(#${uid}-bar)`}
+        width="11.2"
+        height="32.5"
+        rx="2.8"
+        fill="#4aa0ec"
       />
       <rect
-        x="43"
+        x="26.7"
+        y="23.5"
+        width="8"
+        height="3.2"
+        rx="1.4"
+        fill="#7ac5ff"
+        opacity="0.65"
+      />
+      {/* Bar 3 */}
+      <rect x="42.5" y="10" width="13.5" height="46" rx="3.2" fill="#2d7ec7" />
+      <rect
+        x="42.5"
         y="10"
-        width="13"
-        height="46"
-        rx="3.5"
-        fill={`url(#${uid}-bar)`}
+        width="11.2"
+        height="44.5"
+        rx="2.8"
+        fill="#4aa0ec"
+      />
+      <rect
+        x="44"
+        y="11.5"
+        width="8"
+        height="3.2"
+        rx="1.4"
+        fill="#7ac5ff"
+        opacity="0.65"
       />
     </svg>
   );

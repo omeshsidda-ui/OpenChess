@@ -197,85 +197,109 @@ export function FindFriendsIcon({ size = 72, className }: IconProps) {
   );
 }
 
-/** High-resolution 3D hand gripping a crisp white chess pawn (Friends Challenge & Play Page Hero). */
+/**
+ * Crisp flat-cel-shaded hand arching over and gripping a white Staunton pawn
+ * (Friends Challenge card & Play page hero — matches Chess.com's iconic Play emblem).
+ */
 export function ChallengeHandPawnIcon({ size = 72, className }: IconProps) {
   const uid = useId().replace(/:/g, '');
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="0 0 100 100"
       className={className}
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={`${uid}-pawn`} x1="0.1" y1="0" x2="0.9" y2="1">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="58%" stopColor="#efede7" />
-          <stop offset="100%" stopColor="#cbc7be" />
-        </linearGradient>
-        <linearGradient id={`${uid}-skin`} x1="0.1" y1="0" x2="0.9" y2="1">
-          <stop offset="0%" stopColor="#f4cfa9" />
-          <stop offset="58%" stopColor="#dfa979" />
-          <stop offset="100%" stopColor="#bc8455" />
-        </linearGradient>
+        <clipPath id={`${uid}-head`}>
+          <circle cx="42" cy="45.5" r="14.2" />
+        </clipPath>
+        <clipPath id={`${uid}-body`}>
+          <path d="M 34.5 64 H 49.5 C 51.5 70.5 55.5 74 60.5 77.5 C 63.8 79.8 65.5 83 65.5 86.2 Q 65.5 89 62 89 H 22 Q 18.5 89 18.5 86.2 C 18.5 83 20.2 79.8 23.5 77.5 C 28.5 74 32.5 70.5 34.5 64 Z" />
+        </clipPath>
+        <clipPath id={`${uid}-collar`}>
+          <path d="M 32.5 56 H 51.5 L 56.5 60 Q 57.2 61 56.8 62.5 L 55.5 64.5 H 28.5 L 27.2 62.5 Q 26.8 61 27.5 60 Z" />
+        </clipPath>
+        <clipPath id={`${uid}-hand`}>
+          <path d="M 91 21.5 C 79 16.2 64.5 13 51.5 14.5 C 39.5 16 29.5 22 24.5 29 C 21.2 33.6 19.5 39 18.2 44.2 C 17.7 46.2 19.2 47.4 22.5 47.4 C 25.5 47.4 27.5 46.6 28.6 44.2 C 30.2 40.5 32.2 36.2 35.2 34 C 39.2 31.2 46 30.2 55.5 30.6 C 60.8 30.8 64.2 33.8 64.2 37.8 C 64.2 40.5 61.5 43.2 56.8 46.4 L 50.8 50.6 C 47.2 53.2 46.8 57.8 49.8 60 C 52.2 61.8 55.8 61.4 59.5 59.6 L 87 46.2 C 89.8 44.8 91 42.8 91 39.5 Z" />
+        </clipPath>
       </defs>
-      {/* Soft shadow under pawn */}
-      <ellipse cx="29.5" cy="56" rx="17" ry="4" fill="#000000" opacity="0.22" />
-      {/* Pawn beveled base */}
-      <ellipse
-        cx="29.5"
-        cy="53.2"
-        rx="15.5"
-        ry="4.8"
-        fill="#d5d2ca"
-        stroke="#6f6c66"
-        strokeWidth="1.4"
-      />
-      {/* Pawn tapered body */}
+
+      {/* === PAWN === */}
+      {/* Pawn tapered body + flat-bottomed Staunton base */}
+      <g clipPath={`url(#${uid}-body)`}>
+        <rect x="16" y="63" width="52" height="28" fill="#eeede2" />
+        {/* Right/neck cast shadow */}
+        <path
+          d="M 36 64 H 52 L 66 79 V 90 H 54 C 52 80 46 72 36 64 Z"
+          fill="#cac7b8"
+        />
+        {/* Crisp white left shoulder highlight */}
+        <path
+          d="M 18 89 C 18.5 82 22 77.5 27.5 74.5 C 31.2 72.5 33.8 69.2 35.5 64 H 32 C 30.2 69 27 72.8 22 76.2 C 18.5 78.6 17 82.5 17 89 Z"
+          fill="#ffffff"
+        />
+      </g>
       <path
-        d="M 17 51.8 C 18.2 42 21.8 35.8 24.5 31 H 34.5 C 37.2 35.8 40.8 42 42 51.8 Z"
-        fill={`url(#${uid}-pawn)`}
-        stroke="#6f6c66"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      {/* Pawn collar ring */}
-      <ellipse
-        cx="29.5"
-        cy="31"
-        rx="7.8"
-        ry="2.6"
-        fill="#e5e2da"
-        stroke="#6f6c66"
-        strokeWidth="1.3"
-      />
-      {/* Pawn head */}
-      <circle
-        cx="29.5"
-        cy="24.2"
-        r="7.8"
-        fill={`url(#${uid}-pawn)`}
-        stroke="#6f6c66"
-        strokeWidth="1.5"
-      />
-      {/* Sculpted hand gripping pawn from top-right */}
-      <path
-        d="M 55.5 14.5 C 48.5 9.2 35.2 9.2 26.8 15.2 L 18 22.8 C 16 24.8 17.2 28.4 20.5 28 L 28.8 25.5 C 31.2 24.8 33.4 25.8 34 28.5 C 34.8 31.8 38.2 34.2 42.5 33 C 46.8 31.8 51.2 26.5 56.5 20.5 Z"
-        fill={`url(#${uid}-skin)`}
-        stroke="#8c5f3b"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      {/* Thumb curve highlight */}
-      <path
-        d="M 24 22.5 C 29.5 16.8 40.5 14.8 48 16.5"
+        d="M 34.5 64 H 49.5 C 51.5 70.5 55.5 74 60.5 77.5 C 63.8 79.8 65.5 83 65.5 86.2 Q 65.5 89 62 89 H 22 Q 18.5 89 18.5 86.2 C 18.5 83 20.2 79.8 23.5 77.5 C 28.5 74 32.5 70.5 34.5 64 Z"
         fill="none"
-        stroke="#fbe1c4"
-        strokeWidth="2"
-        strokeLinecap="round"
-        opacity="0.65"
+        stroke="rgba(55, 52, 45, 0.16)"
+        strokeWidth="1"
       />
+
+      {/* Pawn collar lip */}
+      <g clipPath={`url(#${uid}-collar)`}>
+        <rect x="26" y="55" width="32" height="11" fill="#eeede2" />
+        <path d="M 45 55 H 58 V 66 H 50 Z" fill="#c7c4b5" />
+        <path d="M 27 60.5 H 35 L 33 56 H 27 Z" fill="#ffffff" />
+      </g>
+      <path
+        d="M 32.5 56 H 51.5 L 56.5 60 Q 57.2 61 56.8 62.5 L 55.5 64.5 H 28.5 L 27.2 62.5 Q 26.8 61 27.5 60 Z"
+        fill="none"
+        stroke="rgba(55, 52, 45, 0.16)"
+        strokeWidth="1"
+      />
+
+      {/* Pawn spherical head */}
+      <g clipPath={`url(#${uid}-head)`}>
+        <circle cx="42" cy="45.5" r="14.5" fill="#f1f0e6" />
+        {/* Right-side crescent cel shadow */}
+        <path
+          d="M 49 32 C 53 36.5 53.5 44.5 49.5 51.5 C 46.8 56 42.5 58.2 38.5 59.5 H 58 V 31 Z"
+          fill="#cac7b8"
+        />
+        {/* Crisp white left rim highlight */}
+        <path
+          d="M 38 31.5 C 31.5 33.2 28.2 39.2 28.5 46 C 28.8 51.2 31.5 55.5 35.5 57.8 C 32.5 53.8 31.2 48.5 32 42.8 C 32.8 37.5 35.2 33.8 38 31.5 Z"
+          fill="#ffffff"
+          opacity="0.9"
+        />
+      </g>
+      <circle
+        cx="42"
+        cy="45.5"
+        r="14.2"
+        fill="none"
+        stroke="rgba(55, 52, 45, 0.16)"
+        strokeWidth="1"
+      />
+
+      {/* === HAND ARCHING OVER PAWN === */}
+      <g clipPath={`url(#${uid}-hand)`}>
+        {/* Warm sand-beige main hand fill */}
+        <rect x="16" y="12" width="78" height="54" fill="#e5c7a1" />
+        {/* Inner palm arch & finger shadow */}
+        <path
+          d="M 24.5 47.4 C 26.5 41 29.8 33 36 29.2 C 42.5 25.4 53.5 24 62 25.5 C 67.5 26.5 69.8 31.5 68.5 38.2 L 62.5 43.2 C 62 35.2 58.2 31.8 51 31.5 C 42.5 31.2 35.5 34 31.5 41 L 28.2 47.4 Z"
+          fill="#c9a57e"
+        />
+        {/* Underside thumb & heel-of-hand cel shadow */}
+        <path
+          d="M 48 58.5 C 52.5 59.2 57.5 57.2 63.5 54 L 83.5 44 C 87.2 42 89.2 38.8 90.5 32.5 L 92 48 L 51 64 Z"
+          fill="#c9a57e"
+        />
+      </g>
     </svg>
   );
 }
