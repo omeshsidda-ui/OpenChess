@@ -7,7 +7,7 @@ export const ISO_TILE_W = ISO_STEP_X * 2; // 104
 export const ISO_TILE_H = ISO_STEP_Y * 2; // 88
 export const ISO_SLOPE = ISO_STEP_Y / ISO_STEP_X; // 0.8461538
 export const PATH_ORIGIN_Y = 1660;
-export const CANVAS_HEIGHT = 1980; // +320px below Tile 1 for seamless solid meadow apron
+export const CANVAS_HEIGHT = 1774; // Ends cleanly right below Tile 1 + XP bar; plain green shows only on iOS rubber-band pull
 export const SVG_WIDTH = 960;
 
 export interface PathCoord {

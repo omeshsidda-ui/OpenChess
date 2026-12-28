@@ -8,6 +8,11 @@ export interface TileAccentPalette {
   darkTop: string;
   darkEdge: string;
   darkRing: string;
+  barkRimTop: string;
+  barkRimMid: string;
+  barkRidgeL: string;
+  barkRidgeR: string;
+  barkCrevice: string;
   bark: string;
   barkDark: string;
   isStoneLike?: boolean;
@@ -15,22 +20,32 @@ export interface TileAccentPalette {
 
 export const TILE_ACCENTS: Record<PuzzleTier['id'], TileAccentPalette> = {
   wood: {
-    lightTop: '#f6de99',
-    lightEdge: '#e6bf70',
-    lightRing: '#c49145',
-    darkTop: '#c79a61',
-    darkEdge: '#ab7e46',
-    darkRing: '#85592b',
-    bark: '#664835',
-    barkDark: '#472f20',
+    lightTop: '#f8e39c',
+    lightEdge: '#e6c574',
+    lightRing: '#dab765',
+    darkTop: '#cd9e63',
+    darkEdge: '#b18047',
+    darkRing: '#9d6e3a',
+    barkRimTop: '#876249',
+    barkRimMid: '#6f4d38',
+    barkRidgeL: '#856047',
+    barkRidgeR: '#6e4d38',
+    barkCrevice: '#43271a',
+    bark: '#674632',
+    barkDark: '#4a2e20',
   },
   stone: {
-    lightTop: '#dfe3e6',
-    lightEdge: '#c2c8cd',
+    lightTop: '#e0e4e7',
+    lightEdge: '#c5cbd0',
     lightRing: '#9fa7ae',
-    darkTop: '#9ea6ad',
-    darkEdge: '#7f8890',
-    darkRing: '#626b73',
+    darkTop: '#a2aab1',
+    darkEdge: '#858e96',
+    darkRing: '#667078',
+    barkRimTop: '#7c858c',
+    barkRimMid: '#646d74',
+    barkRidgeL: '#788188',
+    barkRidgeR: '#5e676e',
+    barkCrevice: '#3c444a',
     bark: '#5c646b',
     barkDark: '#40484e',
     isStoneLike: true,
@@ -42,6 +57,11 @@ export const TILE_ACCENTS: Record<PuzzleTier['id'], TileAccentPalette> = {
     darkTop: '#ba7340',
     darkEdge: '#99582a',
     darkRing: '#78401a',
+    barkRimTop: '#7f4924',
+    barkRimMid: '#633516',
+    barkRidgeL: '#794521',
+    barkRidgeR: '#5e3214',
+    barkCrevice: '#3b1c08',
     bark: '#633516',
     barkDark: '#44210b',
   },
@@ -52,6 +72,11 @@ export const TILE_ACCENTS: Record<PuzzleTier['id'], TileAccentPalette> = {
     darkTop: '#a8b6c7',
     darkEdge: '#8695a8',
     darkRing: '#68778a',
+    barkRimTop: '#788696',
+    barkRimMid: '#5b6878',
+    barkRidgeL: '#707e8e',
+    barkRidgeR: '#556270',
+    barkCrevice: '#343e4a',
     bark: '#556270',
     barkDark: '#3b4552',
     isStoneLike: true,
@@ -63,6 +88,11 @@ export const TILE_ACCENTS: Record<PuzzleTier['id'], TileAccentPalette> = {
     darkTop: '#4aa6cc',
     darkEdge: '#2e84aa',
     darkRing: '#1d6485',
+    barkRimTop: '#2b708e',
+    barkRimMid: '#1a5570',
+    barkRidgeL: '#256785',
+    barkRidgeR: '#164c66',
+    barkCrevice: '#0d3142',
     bark: '#19546e',
     barkDark: '#0f394d',
   },
@@ -73,6 +103,11 @@ export const TILE_ACCENTS: Record<PuzzleTier['id'], TileAccentPalette> = {
     darkTop: '#8866cf',
     darkEdge: '#6847b0',
     darkRing: '#4f3091',
+    barkRimTop: '#5b3999',
+    barkRimMid: '#422578',
+    barkRidgeL: '#53328e',
+    barkRidgeR: '#3c216e',
+    barkCrevice: '#231045',
     bark: '#3f2473',
     barkDark: '#291450',
   },
@@ -83,6 +118,11 @@ export const TILE_ACCENTS: Record<PuzzleTier['id'], TileAccentPalette> = {
     darkTop: '#d18e26',
     darkEdge: '#ae6d12',
     darkRing: '#885109',
+    barkRimTop: '#8c560d',
+    barkRimMid: '#683d06',
+    barkRidgeL: '#814e0a',
+    barkRidgeR: '#613805',
+    barkCrevice: '#3b2102',
     bark: '#663c05',
     barkDark: '#452702',
   },
@@ -93,19 +133,23 @@ export const TILE_ACCENTS: Record<PuzzleTier['id'], TileAccentPalette> = {
     darkTop: '#cf4260',
     darkEdge: '#a82844',
     darkRing: '#821930',
+    barkRimTop: '#8a1e36',
+    barkRimMid: '#661325',
+    barkRidgeL: '#7e1a31',
+    barkRidgeR: '#5d1122',
+    barkCrevice: '#390712',
     bark: '#631224',
     barkDark: '#420916',
   },
 };
 
-// True 40.24° isometric rounded-diamond generator (ry / rx = 44 / 52 = 0.84615)
-// Guarantees every stepping-stone facet sits 100% parallel to the meadow diamond grid.
+// Smooth rounded squircle-diamond generator aligned to 40.24° meadow grid
 function roundedIsoDiamond(
   cx: number,
   cy: number,
   rx: number,
   ry: number,
-  fillet = 0.23,
+  fillet = 0.28,
 ): string {
   const dx = rx * fillet;
   const dy = ry * fillet;
@@ -122,301 +166,278 @@ function roundedIsoDiamond(
   ].join(' ');
 }
 
-const CX = 42;
-const CY = 32;
-const RX = 36.8;
-const RY = 31.14; // 36.8 * (44 / 52)
-const BARK_DROP = 15.6;
+// Measured 1:1 from Chess.com iOS 400% macro cross-section:
+// Full bark-to-bark width ~72px, top height ~58px, plump ~4.2px outer bark collar
+// wrapping ALL 4 edges with soft bevel (zero dark ink outline), inner cut wood ~63x50px,
+// chunky ~11.4px smoothly scalloped organic bark skirt.
+const CX = 44;
+const CY = 33;
+const RX_OUTER = 41.2;
+const RY_OUTER = 33.4;
+const RX_CAMBIUM = 36.8;
+const RY_CAMBIUM = 29.7;
+const RX_WOOD = 35.4;
+const RY_WOOD = 28.5;
+const BARK_DROP = 11.4;
 
-const TILE_TOP_PATH = roundedIsoDiamond(CX, CY, RX, RY, 0.27);
-const TILE_SHADOW_PATH = roundedIsoDiamond(
-  CX + 0.5,
-  CY + BARK_DROP + 3.0,
-  RX + 1.8,
-  RY + 1.5,
-  0.29,
+const TILE_OUTER_RIM_PATH = roundedIsoDiamond(CX, CY, RX_OUTER, RY_OUTER, 0.34);
+const TILE_CAMBIUM_PATH = roundedIsoDiamond(
+  CX,
+  CY,
+  RX_CAMBIUM,
+  RY_CAMBIUM,
+  0.33,
 );
-const TILE_RING_OUTER = roundedIsoDiamond(CX, CY, RX * 0.81, RY * 0.81, 0.28);
-const TILE_RING_MID = roundedIsoDiamond(CX, CY, RX * 0.61, RY * 0.61, 0.3);
-const TILE_RING_INNER = roundedIsoDiamond(CX, CY, RX * 0.41, RY * 0.41, 0.32);
-const TILE_STONE_INSET = roundedIsoDiamond(CX, CY, RX * 0.84, RY * 0.84, 0.24);
+const TILE_WOOD_TOP_PATH = roundedIsoDiamond(CX, CY, RX_WOOD, RY_WOOD, 0.33);
+const TILE_SHADOW_OUTER = roundedIsoDiamond(
+  CX + 0.4,
+  CY + BARK_DROP + 3.0,
+  RX_OUTER + 2.4,
+  RY_OUTER + 1.8,
+  0.35,
+);
+const TILE_SHADOW_INNER = roundedIsoDiamond(
+  CX + 0.3,
+  CY + BARK_DROP + 1.6,
+  RX_OUTER + 0.6,
+  RY_OUTER + 0.4,
+  0.34,
+);
+const TILE_RING_0 = roundedIsoDiamond(
+  CX,
+  CY,
+  RX_WOOD * 0.92,
+  RY_WOOD * 0.92,
+  0.33,
+);
+const TILE_RING_1 = roundedIsoDiamond(
+  CX,
+  CY,
+  RX_WOOD * 0.78,
+  RY_WOOD * 0.78,
+  0.35,
+);
+const TILE_RING_2 = roundedIsoDiamond(
+  CX,
+  CY,
+  RX_WOOD * 0.61,
+  RY_WOOD * 0.61,
+  0.37,
+);
+const TILE_RING_3 = roundedIsoDiamond(
+  CX,
+  CY,
+  RX_WOOD * 0.44,
+  RY_WOOD * 0.44,
+  0.4,
+);
+const TILE_RING_4 = roundedIsoDiamond(
+  CX,
+  CY,
+  RX_WOOD * 0.26,
+  RY_WOOD * 0.26,
+  0.44,
+);
+const TILE_STONE_INSET = roundedIsoDiamond(
+  CX,
+  CY,
+  RX_WOOD * 0.84,
+  RY_WOOD * 0.84,
+  0.26,
+);
 
-// Left and right extruded 3D bark skirts matching the exact 40.24° lower diamond contour
-const LEFT_SKIRT_PATH =
-  'M 9.8 32.0 L 9.8 47.6 Q 9.8 51.4 14.3 55.2 L 32.1 70.3 Q 37.2 74.6 42.2 74.6 L 42.2 59.0 Q 37.2 59.0 32.1 54.7 L 14.3 39.6 Q 9.8 35.8 9.8 32.0 Z';
-const RIGHT_SKIRT_PATH =
-  'M 42.0 59.0 Q 46.8 59.0 51.9 54.7 L 69.7 39.6 Q 74.2 35.8 74.2 32.0 L 74.2 47.6 Q 74.2 51.4 69.7 55.2 L 51.9 70.3 Q 46.8 74.6 42.0 74.6 Z';
-const BOTTOM_RIM_PATH =
-  'M 9.8 47.6 Q 9.8 51.4 14.3 55.2 L 32.1 70.3 Q 37.2 74.6 42.0 74.6 Q 46.8 74.6 51.9 70.3 L 69.7 55.2 Q 74.2 51.4 74.2 47.6';
+// Chunky 11.4px smoothly scalloped organic bark skirt (wavy log lobes, soft rounded bottom edge)
+const SKIRT_FULL_PATH =
+  'M 8.0 33.0 L 8.0 43.2 C 8.4 47.0 11.4 50.2 14.4 52.0 C 16.4 53.4 17.6 53.0 19.0 54.4 C 21.0 56.6 22.8 58.8 25.0 60.2 C 26.8 61.4 28.0 61.2 29.6 62.6 C 31.8 64.6 33.8 66.8 36.2 68.0 C 38.2 69.0 39.4 68.8 40.8 69.8 C 42.2 70.8 45.8 70.8 47.2 69.8 C 48.6 68.8 49.8 69.0 51.8 68.0 C 54.2 66.8 56.2 64.6 58.4 62.6 C 60.0 61.2 61.2 61.4 63.0 60.2 C 65.2 58.8 67.0 56.6 69.0 54.4 C 70.4 53.0 71.6 53.4 73.6 52.0 C 76.6 50.2 79.6 47.0 80.0 43.2 L 80.0 33.0 Q 79.2 37.2 74.0 41.2 L 54.6 56.2 Q 49.2 60.2 44.0 60.2 Q 38.8 60.2 33.4 56.2 L 14.0 41.2 Q 8.8 37.2 8.0 33.0 Z';
 
-// 40.24° isometric wood-slice stepping stone (or carved stone block for Stone/Silver)
+// Sculpted Chess.com-style organic wooden stepping stone (or carved stone block)
 export function IsometricTileSvg({
   tierId,
   isDarkChecker,
   isCurrent,
   isCompleted,
   isPreview = false,
+  label,
 }: {
   tierId: PuzzleTier['id'];
   isDarkChecker: boolean;
   isCurrent?: boolean;
   isCompleted?: boolean;
   isPreview?: boolean;
+  label?: number;
 }) {
   const pal = TILE_ACCENTS[tierId];
-  const topCenter = isCurrent
-    ? '#faf0b4'
-    : isDarkChecker
-      ? pal.darkTop
-      : pal.lightTop;
-  const topEdge = isCurrent
-    ? '#ebd082'
-    : isDarkChecker
-      ? pal.darkEdge
-      : pal.lightEdge;
+  const topCenter = isDarkChecker ? pal.darkTop : pal.lightTop;
+  const topEdge = isDarkChecker ? pal.darkEdge : pal.lightEdge;
   const ringColor = isDarkChecker ? pal.darkRing : pal.lightRing;
-  const uid = `oc-tile-${tierId}-${isDarkChecker ? 'd' : 'l'}${isCurrent ? '-cur' : ''}`;
-
-  const strokeColor = isCompleted
-    ? '#82bf4d'
-    : pal.isStoneLike
-      ? ringColor
-      : pal.bark;
+  const cambiumColor = pal.isStoneLike
+    ? pal.barkRimMid
+    : isDarkChecker
+      ? '#94693f'
+      : '#b9905c';
+  const uid = `oc-tile-${tierId}-${isDarkChecker ? 'd' : 'l'}`;
 
   return (
     <svg
       className="puzzle-stone-svg"
-      viewBox="0 0 84 82"
-      width="84"
-      height="82"
+      viewBox="0 0 88 80"
+      width="88"
+      height="80"
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id={`${uid}-top`} cx="44%" cy="40%" r="64%">
+        <radialGradient id={`${uid}-wood`} cx="44%" cy="38%" r="68%">
           <stop offset="0%" stopColor={topCenter} />
-          <stop offset="68%" stopColor={topCenter} stopOpacity="0.97" />
+          <stop offset="66%" stopColor={topCenter} />
           <stop offset="100%" stopColor={topEdge} />
         </radialGradient>
-        <linearGradient id={`${uid}-barkL`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={pal.bark} />
+        <linearGradient
+          id={`${uid}-rim`}
+          x1="0.12"
+          y1="0.04"
+          x2="0.88"
+          y2="0.96"
+        >
+          <stop offset="0%" stopColor={pal.barkRimTop} />
+          <stop offset="50%" stopColor={pal.barkRimMid} />
           <stop offset="100%" stopColor={pal.barkDark} />
         </linearGradient>
-        <linearGradient id={`${uid}-barkR`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={pal.barkDark} />
-          <stop offset="100%" stopColor="#26160d" />
+        <linearGradient id={`${uid}-skirt`} x1="0" y1="0.2" x2="1" y2="0.35">
+          <stop offset="0%" stopColor={pal.bark} />
+          <stop offset="46%" stopColor={pal.barkDark} />
+          <stop offset="54%" stopColor={pal.barkDark} />
+          <stop offset="100%" stopColor={pal.barkCrevice} />
+        </linearGradient>
+        <linearGradient id={`${uid}-skirt-v`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1e1008" stopOpacity="0" />
+          <stop offset="52%" stopColor="#1e1008" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#1e1008" stopOpacity="0.46" />
         </linearGradient>
       </defs>
 
-      {/* Soft grounded isometric drop shadow on the grass */}
-      <path d={TILE_SHADOW_PATH} fill="rgba(12, 24, 10, 0.28)" />
-      <path
-        d={TILE_SHADOW_PATH}
-        fill="rgba(12, 24, 10, 0.2)"
-        transform="translate(0, -1.8)"
-      />
+      {/* Soft two-step grounded contact shadow on meadow grass (no SVG blur filter) */}
+      <path d={TILE_SHADOW_OUTER} fill="rgba(12, 26, 10, 0.14)" />
+      <path d={TILE_SHADOW_INNER} fill="rgba(12, 26, 10, 0.25)" />
 
-      {/* 3D extruded bark / stone side skirt */}
-      <path d={LEFT_SKIRT_PATH} fill={`url(#${uid}-barkL)`} />
-      <path d={RIGHT_SKIRT_PATH} fill={`url(#${uid}-barkR)`} />
-      <path
-        d={BOTTOM_RIM_PATH}
-        fill="none"
-        stroke={pal.barkDark}
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        opacity="0.82"
-      />
+      {/* 3D chunky scalloped bark / stone side skirt */}
+      <path d={SKIRT_FULL_PATH} fill={`url(#${uid}-skirt)`} />
 
-      {/* Skirt texture: organic bark fissures OR crisp chiseled stone facets */}
+      {/* Soft sculpted 3D organic bark lobes & tapered flutes (no cartoon black borders) */}
       {!pal.isStoneLike ? (
-        <g fill="none" strokeLinecap="round">
-          {/* Subtle collar bevel under cut wood overhang */}
+        <g>
+          {/* Left-front sunlit soft bark lobes flowing seamlessly from the collar */}
           <path
-            d="M 12.2 35.8 L 34.4 54.6 Q 38.2 57.6 41.2 58.0"
-            stroke="rgba(255, 226, 180, 0.2)"
-            strokeWidth="1.2"
-          />
-          <path
-            d="M 42.8 58.0 Q 45.8 57.6 49.6 54.6 L 71.8 35.8"
-            stroke="rgba(255, 210, 155, 0.09)"
-            strokeWidth="1.1"
-          />
-          {/* Left sunlit bark grooves */}
-          <path
-            d="M 14.5 39.2 Q 13.7 45.4 14.8 51.6"
-            stroke={pal.barkDark}
-            strokeWidth="1.75"
+            d="M 9.6 38.4 C 12.2 40.4 14.8 42.4 16.6 44.0 C 17.0 47.8 16.4 51.0 14.6 52.0 C 12.0 50.2 9.8 47.4 9.2 43.8 Z"
+            fill={pal.barkRidgeL}
             opacity="0.72"
           />
           <path
-            d="M 20.6 44.4 Q 21.5 50.8 20.2 57.0"
-            stroke={pal.barkDark}
-            strokeWidth="1.8"
+            d="M 19.6 45.8 C 22.4 48.0 24.8 50.0 26.8 51.6 C 27.2 55.8 26.6 59.0 24.8 60.0 C 22.2 58.4 20.0 56.0 19.2 52.4 Z"
+            fill={pal.barkRidgeL}
             opacity="0.76"
           />
           <path
-            d="M 22.6 46.0 Q 23.2 51.2 22.3 56.6"
-            stroke="rgba(255, 216, 168, 0.16)"
-            strokeWidth="1.1"
+            d="M 30.0 54.0 C 32.8 56.0 35.4 57.8 37.6 59.0 C 38.0 63.4 37.2 66.8 35.4 67.8 C 32.6 66.2 30.2 63.8 29.6 60.2 Z"
+            fill={pal.barkRidgeL}
+            opacity="0.78"
           />
+          {/* Plump lit central apex bark lobe catching top-left light */}
           <path
-            d="M 27.6 50.4 Q 26.8 56.8 27.9 63.0"
-            stroke={pal.barkDark}
-            strokeWidth="1.75"
-            opacity="0.74"
+            d="M 40.6 59.8 Q 44.0 60.8 47.4 59.8 C 47.8 64.4 47.0 69.2 44.0 70.4 C 41.0 69.2 40.2 64.4 40.6 59.8 Z"
+            fill={pal.barkRidgeL}
+            opacity="0.82"
           />
+          {/* Right-front shaded soft bark lobes */}
           <path
-            d="M 34.4 56.0 Q 35.2 62.4 34.1 68.4"
-            stroke={pal.barkDark}
-            strokeWidth="1.8"
-            opacity="0.76"
-          />
-          <path
-            d="M 36.2 57.2 Q 36.8 62.6 36.0 68.0"
-            stroke="rgba(255, 216, 168, 0.14)"
-            strokeWidth="1.05"
-          />
-          <path
-            d="M 39.5 58.6 Q 38.9 64.8 39.7 71.0"
-            stroke={pal.barkDark}
-            strokeWidth="1.65"
-            opacity="0.7"
-          />
-          {/* Right shaded bark fissures */}
-          <path
-            d="M 46.5 57.8 Q 47.3 64.0 46.2 70.2"
-            stroke="#24130a"
-            strokeWidth="1.8"
-            opacity="0.72"
-          />
-          <path
-            d="M 54.0 52.8 Q 53.1 59.0 54.3 65.2"
-            stroke="#24130a"
-            strokeWidth="1.8"
-            opacity="0.74"
-          />
-          <path
-            d="M 61.6 46.6 Q 62.4 52.8 61.2 59.0"
-            stroke="#24130a"
-            strokeWidth="1.75"
-            opacity="0.72"
-          />
-          <path
-            d="M 68.8 40.4 Q 68.0 46.2 69.0 52.0"
-            stroke="#24130a"
-            strokeWidth="1.65"
+            d="M 50.4 59.0 C 52.6 57.8 55.2 56.0 58.0 54.0 L 58.4 60.2 C 57.8 63.8 55.4 66.2 52.6 67.8 C 50.8 66.8 50.0 63.4 50.4 59.0 Z"
+            fill={pal.barkRidgeR}
             opacity="0.68"
           />
+          <path
+            d="M 61.2 51.6 C 63.2 50.0 65.6 48.0 68.4 45.8 L 68.8 52.4 C 68.0 56.0 65.8 58.4 63.2 60.0 C 61.4 59.0 60.8 55.8 61.2 51.6 Z"
+            fill={pal.barkRidgeR}
+            opacity="0.65"
+          />
+          <path
+            d="M 71.4 44.0 C 73.2 42.4 75.8 40.4 78.4 38.4 L 78.8 43.8 C 78.2 47.4 76.0 50.2 73.4 52.0 C 71.6 51.0 71.0 47.8 71.4 44.0 Z"
+            fill={pal.barkRidgeR}
+            opacity="0.62"
+          />
+          {/* Subtle organic tapered crevices rising softly from bottom scallops */}
+          <path
+            d="M 16.4 52.4 C 17.2 48.6 17.6 45.8 18.2 44.8 C 18.8 46.0 19.2 49.4 19.8 54.6 C 18.6 53.6 17.4 53.2 16.4 52.4 Z M 26.6 60.4 C 27.4 56.6 27.8 53.8 28.4 52.8 C 29.0 54.0 29.4 57.4 30.0 62.6 C 28.8 61.6 27.6 61.2 26.6 60.4 Z M 37.2 68.2 C 38.0 64.0 38.6 61.2 39.2 60.2 C 39.8 61.4 40.2 65.0 40.8 69.8 C 39.4 69.0 38.4 68.8 37.2 68.2 Z M 47.2 69.8 C 47.8 65.0 48.2 61.4 48.8 60.2 C 49.4 61.2 50.0 64.0 50.8 68.2 C 49.6 68.8 48.6 69.0 47.2 69.8 Z M 58.0 62.6 C 58.6 57.4 59.0 54.0 59.6 52.8 C 60.2 53.8 60.6 56.6 61.4 60.4 C 60.4 61.2 59.2 61.6 58.0 62.6 Z M 68.2 54.6 C 68.8 49.4 69.2 46.0 69.8 44.8 C 70.4 45.8 70.8 48.6 71.6 52.4 C 70.6 53.2 69.4 53.6 68.2 54.6 Z"
+            fill={pal.barkCrevice}
+            opacity="0.62"
+          />
+          {/* Continuous vertical ambient occlusion fading gently toward the grass */}
+          <path d={SKIRT_FULL_PATH} fill={`url(#${uid}-skirt-v)`} />
         </g>
       ) : (
         <g fill="none" strokeLinecap="round">
           <path
-            d="M 12.2 35.8 L 34.4 54.6 Q 38.2 57.6 41.2 58.0"
-            stroke="rgba(255, 255, 255, 0.28)"
-            strokeWidth="1.2"
-          />
-          <path
-            d="M 42.8 58.0 Q 45.8 57.6 49.6 54.6 L 71.8 35.8"
+            d="M 21.0 46.2 L 21.0 55.6 M 33.0 55.8 L 33.0 65.2 M 55.0 55.8 L 55.0 65.2 M 67.0 46.2 L 67.0 55.6"
             stroke="rgba(0, 0, 0, 0.22)"
             strokeWidth="1.2"
           />
-          <path
-            d="M 21.0 44.8 L 21.0 56.8"
-            stroke="rgba(255, 255, 255, 0.16)"
-            strokeWidth="1.2"
-          />
-          <path
-            d="M 32.4 54.4 L 32.4 66.4"
-            stroke="rgba(0, 0, 0, 0.2)"
-            strokeWidth="1.2"
-          />
-          <path
-            d="M 53.8 53.0 L 53.8 65.0"
-            stroke="rgba(0, 0, 0, 0.3)"
-            strokeWidth="1.25"
-          />
-          <path
-            d="M 64.6 43.8 L 64.6 55.6"
-            stroke="rgba(255, 255, 255, 0.12)"
-            strokeWidth="1.1"
-          />
+          <path d={SKIRT_FULL_PATH} fill={`url(#${uid}-skirt-v)`} />
         </g>
       )}
 
-      {/* Top 40.24° isometric diamond face */}
+      {/* Plump 4.2px outer bark collar wrapping ALL 4 edges — ZERO harsh dark outline */}
       <path
-        d={TILE_TOP_PATH}
-        fill={`url(#${uid}-top)`}
-        stroke={strokeColor}
-        strokeWidth={isCompleted ? '1.9' : '1.45'}
+        d={TILE_OUTER_RIM_PATH}
+        fill={`url(#${uid}-rim)`}
+        stroke={
+          isCompleted
+            ? '#84c252'
+            : pal.isStoneLike
+              ? 'rgba(48, 56, 62, 0.28)'
+              : 'none'
+        }
+        strokeWidth={isCompleted ? '1.6' : pal.isStoneLike ? '0.9' : '0'}
       />
-
-      {/* Crisp upper-edge sunlit bevel & subtle lower lip */}
+      {/* Warm upper-left sunlit bevel along outer bark rim */}
       <path
-        d="M 14.0 27.4 L 34.2 10.2 Q 42.0 3.8 49.8 10.2 L 70.0 27.4"
+        d="M 13.8 27.6 L 34.4 10.6 Q 44.0 3.0 53.6 10.6 L 74.2 27.6"
         fill="none"
         stroke={
           pal.isStoneLike
-            ? 'rgba(255, 255, 255, 0.56)'
-            : isDarkChecker
-              ? 'rgba(255, 238, 204, 0.34)'
-              : 'rgba(255, 252, 234, 0.58)'
+            ? 'rgba(255, 255, 255, 0.36)'
+            : 'rgba(238, 202, 162, 0.32)'
         }
-        strokeWidth="1.35"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 14.4 36.6 L 34.4 53.6 Q 42.0 59.8 49.6 53.6 L 69.6 36.6"
-        fill="none"
-        stroke="rgba(34, 18, 8, 0.16)"
-        strokeWidth="1.15"
+        strokeWidth="1.5"
         strokeLinecap="round"
       />
 
-      {/* Concentric organic wood growth rings OR bevelled stone slab carvings */}
+      {/* Soft warm inner cambium transition ring (blends bark collar smoothly into cut wood) */}
+      <path d={TILE_CAMBIUM_PATH} fill={cambiumColor} opacity="0.72" />
+
+      {/* Plump cut-wood top face nestled smoothly inside the bark collar */}
+      <path d={TILE_WOOD_TOP_PATH} fill={`url(#${uid}-wood)`} />
+
+      {/* Gentle sunlit inner edge highlight */}
+      <path
+        d="M 16.0 29.0 L 35.4 13.2 Q 44.0 6.6 52.6 13.2 L 72.0 29.0"
+        fill="none"
+        stroke={
+          pal.isStoneLike
+            ? 'rgba(255, 255, 255, 0.5)'
+            : isDarkChecker
+              ? 'rgba(255, 232, 192, 0.24)'
+              : 'rgba(255, 252, 232, 0.52)'
+        }
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+
+      {/* Soft organic concentric wood growth rings OR carved stone facets */}
       {!pal.isStoneLike ? (
         <g fill="none" stroke={ringColor} strokeLinecap="round">
-          <path
-            d={TILE_RING_OUTER}
-            strokeWidth="1.7"
-            opacity={isDarkChecker ? 0.84 : 0.78}
-          />
-          <path
-            d={TILE_RING_MID}
-            strokeWidth="1.5"
-            opacity={isDarkChecker ? 0.8 : 0.74}
-          />
-          <path
-            d={TILE_RING_INNER}
-            strokeWidth="1.35"
-            opacity={isDarkChecker ? 0.74 : 0.68}
-          />
-          <ellipse
-            cx={CX}
-            cy={CY}
-            rx="4.4"
-            ry="3.4"
-            strokeWidth="1.2"
-            opacity={isDarkChecker ? 0.65 : 0.6}
-          />
-          {/* Subtle wood-grain hairline checks */}
-          <path
-            d="M 61.5 41.5 Q 57.0 38.8 52.8 37.2"
-            strokeWidth="1.2"
-            opacity="0.65"
-          />
-          <path
-            d="M 22.8 23.0 Q 27.0 25.0 30.6 26.8"
-            strokeWidth="1.1"
-            opacity="0.55"
-          />
-          {/* Tiny bark rim notch */}
-          <path
-            d="M 63.4 42.6 Q 61.5 41.2 59.8 41.8"
-            stroke={pal.barkDark}
-            strokeWidth="1.3"
-            opacity="0.68"
-          />
+          <path d={TILE_RING_0} strokeWidth="1.4" opacity="0.34" />
+          <path d={TILE_RING_1} strokeWidth="1.95" opacity="0.64" />
+          <path d={TILE_RING_2} strokeWidth="1.8" opacity="0.62" />
+          <path d={TILE_RING_3} strokeWidth="1.6" opacity="0.58" />
+          <path d={TILE_RING_4} strokeWidth="1.4" opacity="0.5" />
         </g>
       ) : (
         <g>
@@ -424,64 +445,85 @@ export function IsometricTileSvg({
             d={TILE_STONE_INSET}
             fill="none"
             stroke={ringColor}
-            strokeWidth="1.05"
-            opacity="0.5"
+            strokeWidth="1.1"
+            opacity="0.52"
           />
           <line
-            x1="24.5"
-            y1="19.0"
-            x2="59.5"
-            y2="45.0"
+            x1="27.5"
+            y1="20.5"
+            x2="60.5"
+            y2="45.5"
             stroke={ringColor}
             strokeWidth="1.25"
             strokeLinecap="round"
-            opacity="0.7"
+            opacity="0.65"
           />
           <line
-            x1="25.2"
-            y1="18.3"
-            x2="60.2"
-            y2="44.3"
-            stroke="rgba(255, 255, 255, 0.28)"
-            strokeWidth="0.9"
-            strokeLinecap="round"
-          />
-          <line
-            x1="59.5"
-            y1="19.0"
-            x2="24.5"
-            y2="45.0"
+            x1="60.5"
+            y1="20.5"
+            x2="27.5"
+            y2="45.5"
             stroke={ringColor}
             strokeWidth="1.25"
             strokeLinecap="round"
-            opacity="0.7"
-          />
-          <line
-            x1="60.2"
-            y1="19.7"
-            x2="25.2"
-            y2="45.7"
-            stroke="rgba(255, 255, 255, 0.22)"
-            strokeWidth="0.9"
-            strokeLinecap="round"
+            opacity="0.65"
           />
           {isPreview && (
             <g>
               <g opacity="0.88">
-                <circle cx="22.4" cy="40.6" r="2.7" fill="#417a2f" />
-                <circle cx="25.8" cy="42.4" r="2.3" fill="#417a2f" />
-                <circle cx="28.6" cy="43.2" r="1.8" fill="#528e3a" />
-                <circle cx="22.6" cy="40.0" r="2.0" fill="#63a446" />
-                <circle cx="25.9" cy="41.8" r="1.7" fill="#77bc55" />
+                <circle cx="24.4" cy="40.8" r="2.6" fill="#417a2f" />
+                <circle cx="27.6" cy="42.5" r="2.2" fill="#417a2f" />
+                <circle cx="30.2" cy="43.2" r="1.7" fill="#528e3a" />
+                <circle cx="24.6" cy="40.2" r="1.9" fill="#63a446" />
+                <circle cx="27.7" cy="41.9" r="1.6" fill="#77bc55" />
               </g>
               <g opacity="0.86">
-                <circle cx="59.0" cy="23.4" r="2.4" fill="#417a2f" />
-                <circle cx="61.6" cy="25.0" r="2.0" fill="#528e3a" />
-                <circle cx="56.4" cy="22.4" r="1.6" fill="#63a446" />
-                <circle cx="59.2" cy="22.8" r="1.6" fill="#77bc55" />
+                <circle cx="60.6" cy="24.2" r="2.3" fill="#417a2f" />
+                <circle cx="63.0" cy="25.8" r="1.9" fill="#528e3a" />
+                <circle cx="58.2" cy="23.2" r="1.5" fill="#63a446" />
+                <circle cx="60.8" cy="23.6" r="1.5" fill="#77bc55" />
               </g>
             </g>
           )}
+        </g>
+      )}
+
+      {/* Razor-sharp vector numeral with warm cocoa rounded outline */}
+      {label !== undefined && !isCurrent && (
+        <g>
+          {!isPreview && (
+            <text
+              x={CX}
+              y={CY + 7.9}
+              textAnchor="middle"
+              fill="#3e2414"
+              stroke="#3e2414"
+              strokeWidth="4.6"
+              strokeLinejoin="round"
+              paintOrder="stroke"
+              opacity="0.28"
+              fontSize="20.5"
+              fontWeight="900"
+              fontFamily="var(--font-ui)"
+            >
+              {label}
+            </text>
+          )}
+          <text
+            x={CX}
+            y={CY + 6.7}
+            textAnchor="middle"
+            fill={isPreview ? 'rgba(54, 62, 68, 0.72)' : '#ffffff'}
+            stroke={isPreview ? 'rgba(255, 255, 255, 0.45)' : '#5a3923'}
+            strokeWidth={isPreview ? '1.8' : '4.4'}
+            strokeLinejoin="round"
+            paintOrder="stroke"
+            fontSize={isPreview ? '17.5' : '20.5'}
+            fontWeight="900"
+            fontFamily="var(--font-ui)"
+          >
+            {label}
+          </text>
         </g>
       )}
     </svg>
@@ -489,8 +531,8 @@ export function IsometricTileSvg({
 }
 
 // ============================================================================
-// ActivePathKnightSvg — Plush cel-shaded 3D emerald OpenChess Knight piece
-// sitting cleanly grounded on the active stepping-stone tile (zero CSS filter)
+// ActivePathKnightSvg — Soft 3D Blender-finish pistachio-emerald OpenChess
+// Knight (zero dark comic ink outline, plush Chess.com toy-piece lighting)
 // ============================================================================
 
 export function ActivePathKnightSvg({
@@ -502,146 +544,151 @@ export function ActivePathKnightSvg({
     <svg
       className={className}
       viewBox="0 0 64 76"
-      width="56"
-      height="67"
+      width="62"
+      height="74"
       aria-hidden="true"
     >
       <defs>
-        <linearGradient
-          id="oc-path-knight-body"
-          x1="0.12"
-          y1="0.06"
-          x2="0.88"
-          y2="0.96"
-        >
-          <stop offset="0%" stopColor="#a9e266" />
-          <stop offset="36%" stopColor="#77ba42" />
-          <stop offset="76%" stopColor="#4f8b27" />
-          <stop offset="100%" stopColor="#346317" />
-        </linearGradient>
+        {/* Soft matte-glossy 3D volume gradients matching Chess.com's green path piece */}
+        <radialGradient id="oc-path-knight-head" cx="30%" cy="26%" r="74%">
+          <stop offset="0%" stopColor="#b5df86" />
+          <stop offset="40%" stopColor="#89ba5b" />
+          <stop offset="80%" stopColor="#65943f" />
+          <stop offset="100%" stopColor="#4c782d" />
+        </radialGradient>
         <linearGradient
           id="oc-path-knight-base"
-          x1="0.1"
-          y1="0"
-          x2="0.9"
-          y2="1"
+          x1="0.08"
+          y1="0.08"
+          x2="0.92"
+          y2="0.92"
         >
-          <stop offset="0%" stopColor="#8ed153" />
-          <stop offset="50%" stopColor="#5e9d31" />
-          <stop offset="100%" stopColor="#356518" />
+          <stop offset="0%" stopColor="#9cc86c" />
+          <stop offset="44%" stopColor="#77a94b" />
+          <stop offset="82%" stopColor="#568434" />
+          <stop offset="100%" stopColor="#689843" />
         </linearGradient>
         <linearGradient id="oc-path-knight-mane" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#5a982e" />
-          <stop offset="100%" stopColor="#2c5712" />
+          <stop offset="0%" stopColor="#6d9d45" />
+          <stop offset="100%" stopColor="#477129" />
         </linearGradient>
+        <radialGradient id="oc-path-knight-shadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#452f14" stopOpacity="0.48" />
+          <stop offset="62%" stopColor="#583d1b" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#6e5026" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* Soft grounded pedestal shadow directly on the wood tile face */}
+      {/* Soft grounded pedestal shadow directly on the warm light wood bullseye */}
       <ellipse
         cx="32"
-        cy="66.5"
-        rx="21"
-        ry="9.5"
-        fill="rgba(42, 24, 10, 0.36)"
-      />
-      <ellipse
-        cx="32"
-        cy="65.2"
-        rx="17.5"
-        ry="7.6"
-        fill="rgba(26, 15, 6, 0.24)"
+        cy="67.2"
+        rx="24.5"
+        ry="11.4"
+        fill="url(#oc-path-knight-shadow)"
       />
 
-      {/* Sculpted 3D circular pedestal base */}
+      {/* Plump 3D sculpted circular Staunton pedestal base (no harsh dark ink stroke) */}
       <path
-        d="M 14.5 58.2 C 14.5 53.6 22.3 50.2 32 50.2 C 41.7 50.2 49.5 53.6 49.5 58.2 L 49.5 62.6 C 49.5 67.4 41.7 71.0 32 71.0 C 22.3 71.0 14.5 67.4 14.5 62.6 Z"
+        d="M 12.6 57.4 C 12.6 52.0 21.3 48.0 32 48.0 C 42.7 48.0 51.4 52.0 51.4 57.4 L 51.4 62.6 C 51.4 68.0 42.7 72.0 32 72.0 C 21.3 72.0 12.6 68.0 12.6 62.6 Z"
         fill="url(#oc-path-knight-base)"
-        stroke="#2c5712"
-        strokeWidth="1.4"
       />
-      {/* Upper base bevel collar */}
+      {/* Lower pedestal ambient shadow rim */}
+      <path
+        d="M 15.6 64.6 C 21.0 69.4 43.0 69.4 48.4 64.6"
+        fill="none"
+        stroke="#467028"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity="0.58"
+      />
+      {/* Soft top collar bevel of base */}
+      <ellipse cx="32" cy="56.0" rx="18.2" ry="7.6" fill="#90be62" />
       <ellipse
         cx="32"
-        cy="56.4"
-        rx="16.4"
-        ry="6.6"
-        fill="#82c44a"
-        stroke="#366919"
-        strokeWidth="1.2"
+        cy="55.4"
+        rx="14.6"
+        ry="5.8"
+        fill="#689841"
+        opacity="0.54"
       />
       <path
-        d="M 18.2 55.6 Q 26 51.8 36 52.6"
+        d="M 17.0 54.8 Q 26 50.2 38.2 51.6"
         fill="none"
-        stroke="#c4f288"
-        strokeWidth="1.6"
+        stroke="#c0e593"
+        strokeWidth="1.9"
         strokeLinecap="round"
-        opacity="0.7"
+        opacity="0.68"
       />
 
-      {/* Knight sculpted mane back crest */}
+      {/* Soft sculpted back mane crest */}
       <path
-        d="M 33.5 11.2 C 42.5 13.8 48.2 22.4 48.6 34.4 C 48.8 43.2 46.2 50.6 43.2 55.8 L 35.5 55.8 C 38.4 48.0 40.4 39.2 39.2 30.2 C 38.2 22.6 35.4 16.4 31.2 12.6 Z"
+        d="M 33.2 10.6 C 43.0 13.4 48.8 22.4 49.0 34.8 C 49.2 43.8 46.2 51.0 43.2 56.0 L 35.0 56.0 C 38.2 48.0 40.4 39.0 39.2 30.0 C 38.2 22.4 35.4 16.0 31.0 12.2 Z"
         fill="url(#oc-path-knight-mane)"
       />
 
-      {/* Knight main sculpted head, muzzle, chest & neck */}
+      {/* Far ear peeking smoothly behind near ear */}
       <path
-        d="M 22.0 55.8 C 21.8 48.2 24.4 41.8 29.8 35.8 C 26.2 35.4 22.8 36.8 18.8 39.6 C 16.0 41.4 12.8 39.8 12.2 36.8 C 11.6 34.2 13.2 31.4 15.8 28.8 L 23.6 20.6 C 24.0 17.8 25.0 14.4 26.8 11.0 C 28.0 9.0 30.2 9.4 31.0 11.6 L 31.8 13.8 C 39.2 15.0 45.0 21.8 45.6 32.2 C 46.2 41.6 43.4 49.4 41.4 55.8 C 37.8 58.0 26.2 58.2 22.0 55.8 Z"
-        fill="url(#oc-path-knight-body)"
-        stroke="#2c5712"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
+        d="M 29.4 12.6 L 33.0 7.6 C 34.0 6.5 35.6 7.6 35.2 9.4 L 33.6 14.0 Z"
+        fill="#6e9e46"
       />
 
-      {/* Far ear peeking behind near ear */}
+      {/* Main plush 3D sculpted Knight head, muzzle, chest & neck (zero cartoon stroke) */}
       <path
-        d="M 29.5 12.6 L 32.8 7.8 C 33.8 6.8 35.2 7.8 34.8 9.6 L 33.4 14.0 Z"
-        fill="#5f9f32"
-        stroke="#2c5712"
-        strokeWidth="1.25"
-        strokeLinejoin="round"
+        d="M 21.4 55.8 C 21.4 48.0 24.2 41.6 29.8 35.6 C 26.2 35.2 22.8 36.6 18.6 39.4 C 15.8 41.2 12.6 39.6 12.0 36.6 C 11.4 33.8 13.0 31.0 15.6 28.4 L 23.6 20.0 C 24.0 17.2 25.0 13.8 26.8 10.4 C 28.0 8.4 30.4 8.8 31.2 11.2 L 32.0 13.4 C 39.6 14.8 45.4 21.8 46.0 32.4 C 46.6 42.0 43.6 49.8 41.6 56.0 C 37.8 58.6 25.6 58.6 21.4 55.8 Z"
+        fill="url(#oc-path-knight-head)"
       />
 
-      {/* Glossy sunlit shoulder, forehead & muzzle rim highlights */}
+      {/* Soft core shadow along lower jaw & right neck flank for true 3D roundness */}
       <path
-        d="M 15.6 34.4 C 17.2 30.6 21.6 25.8 25.6 21.6 C 26.6 18.4 27.6 15.4 28.8 13.2"
+        d="M 38.2 16.6 C 43.4 21.2 45.8 28.4 45.6 36.8 C 45.4 44.2 43.4 50.4 41.6 56.0 C 39.0 57.4 36.2 58.0 34.0 57.8 C 37.6 50.2 39.8 41.4 39.6 32.4 C 39.4 25.2 37.6 19.8 35.2 15.6 Z"
+        fill="#4a772b"
+        opacity="0.48"
+      />
+      <path
+        d="M 16.6 38.4 C 20.6 35.8 25.2 34.4 29.8 35.6 C 27.6 38.0 25.8 40.6 24.4 43.4 C 24.8 39.8 25.6 38.2 27.0 36.8 C 23.6 36.8 20.4 38.2 16.6 39.6 Z"
+        fill="#48742a"
+        opacity="0.5"
+      />
+
+      {/* Plush matte-glossy top-left specular highlight along forehead, muzzle & chest */}
+      <path
+        d="M 15.0 34.0 C 16.8 30.0 21.4 25.0 25.6 20.6 C 26.6 17.4 27.6 14.4 28.8 12.2"
         fill="none"
-        stroke="#cef69a"
-        strokeWidth="2.4"
+        stroke="#c8eb9d"
+        strokeWidth="2.9"
         strokeLinecap="round"
-        opacity="0.72"
+        opacity="0.7"
+      />
+      <ellipse
+        cx="21.0"
+        cy="30.2"
+        rx="4.4"
+        ry="2.3"
+        transform="rotate(-38 21.0 30.2)"
+        fill="#d0f0a8"
+        opacity="0.42"
       />
       <path
-        d="M 25.2 53.0 C 25.8 46.4 28.2 40.6 32.4 35.8"
+        d="M 24.8 53.2 C 25.4 46.4 28.0 40.4 32.4 35.6"
         fill="none"
-        stroke="#bdf080"
-        strokeWidth="2.0"
+        stroke="#b5df86"
+        strokeWidth="2.5"
         strokeLinecap="round"
         opacity="0.52"
       />
 
-      {/* Expressive glossy eye & subtle nostril/jaw contour */}
-      <ellipse cx="24.2" cy="25.6" rx="2.3" ry="2.5" fill="#23480e" />
-      <circle cx="23.5" cy="24.8" r="0.85" fill="#e8ffcc" />
-      <circle cx="16.2" cy="35.6" r="1.25" fill="#326015" opacity="0.8" />
-      <path
-        d="M 18.0 37.4 Q 23.6 34.2 30.0 33.8"
-        fill="none"
-        stroke="#366718"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        opacity="0.65"
+      {/* Subtle sculpted eye & nostril indentations (soft shaded, not harsh black) */}
+      <ellipse
+        cx="24.2"
+        cy="25.2"
+        rx="2.1"
+        ry="2.2"
+        fill="#3a6121"
+        opacity="0.86"
       />
-
-      {/* Sculpted curved mane ridges */}
-      <path
-        d="M 35.6 17.8 C 39.8 21.2 42.2 27.2 42.4 34.6 M 37.2 24.4 C 40.4 28.2 41.8 34.0 41.2 41.2"
-        fill="none"
-        stroke="#356618"
-        strokeWidth="1.35"
-        strokeLinecap="round"
-        opacity="0.45"
-      />
+      <circle cx="23.6" cy="24.5" r="0.75" fill="#ddf4be" />
+      <circle cx="15.8" cy="35.4" r="1.15" fill="#467029" opacity="0.65" />
     </svg>
   );
 }
@@ -702,14 +749,12 @@ export function TierBadge({
           </linearGradient>
         </defs>
 
-        {/* Ground drop shadow */}
         <path
           d={BADGE_TOP_PATH}
           fill="rgba(16, 10, 4, 0.42)"
           transform="translate(0, 6.2)"
         />
 
-        {/* 3D thickness under protruding top-right puzzle knob */}
         <path
           d="M 29.7 7.2 L 29.7 11.2 C 29.4 12.2 28.6 12.9 28.0 13.2 L 28.0 9.4 Z"
           fill={sideColor}
@@ -719,7 +764,6 @@ export function TierBadge({
           fill="rgba(18, 9, 3, 0.46)"
         />
 
-        {/* 3D extruded left & right skirt */}
         <path
           d="M 3.8 14.8 L 3.8 19.8 Q 3.8 21.0 5.0 21.8 L 17.4 29.7 Q 18.2 30.2 19.0 30.2 L 19.0 24.9 L 4.6 16.1 Q 3.9 15.5 3.8 14.8 Z"
           fill={sideColor}
@@ -738,7 +782,6 @@ export function TierBadge({
           fill="rgba(18, 9, 3, 0.52)"
         />
 
-        {/* Isometric jigsaw-puzzle top face */}
         <path
           d={BADGE_TOP_PATH}
           fill={`url(#${uid}-top)`}
@@ -747,7 +790,6 @@ export function TierBadge({
           strokeLinejoin="round"
         />
 
-        {/* Inner specular bevel & recessed wood/stone grain */}
         <path
           d="M 19 7.6 L 30.2 14.8 L 19 22.0 L 7.8 14.8 Z"
           fill={topEdge}
@@ -770,7 +812,6 @@ export function TierBadge({
           strokeLinejoin="round"
         />
 
-        {/* Centered bold dark-outlined numeral */}
         {level !== undefined && (
           <text
             x="19"

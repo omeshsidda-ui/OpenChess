@@ -194,7 +194,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--path-ground-solid);
+    background-color: var(--path-ground-solid);
   }
 
   .puzzle-path-desktop .puzzle-path-stage {
@@ -210,11 +210,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: linear-gradient(
-      180deg,
-      var(--path-sky-top) 0% 34%,
-      var(--path-ground-solid) 34% 100%
-    );
+    background-color: var(--path-ground-solid);
   }
 
   /* Scope under .puzzle-path-body so lazy-loaded mobile-guided.css (.guided-coach)
@@ -302,11 +298,7 @@
     overscroll-behavior: contain;
     contain: layout style;
     scrollbar-width: none;
-    background: linear-gradient(
-      180deg,
-      var(--path-sky-top) 0% 34%,
-      var(--path-ground-solid) 34% 100%
-    );
+    background-color: var(--path-ground-solid);
   }
 
   .puzzle-path-trail-scroll::-webkit-scrollbar {
@@ -317,6 +309,7 @@
     position: relative;
     width: 100%;
     margin: 0 auto;
+    background-color: var(--path-ground-solid);
   }
 
   .puzzle-path-ground-svg,
@@ -345,7 +338,7 @@
     z-index: 3;
     transform: translate(-50%, -50%);
     width: 88px;
-    height: 86px;
+    height: 80px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -383,29 +376,10 @@
   .puzzle-stone-face {
     position: relative;
     z-index: 1;
-    transform: translateY(-10px);
+    transform: translateY(-8px);
     display: grid;
     place-items: center;
     pointer-events: none;
-  }
-
-  .puzzle-stone-num {
-    font-size: 19px;
-    font-weight: 950;
-    line-height: 1;
-    color: #ffffff;
-    text-shadow:
-      0 1.6px 0 #3d210f,
-      0 -1.2px 0 #3d210f,
-      1.4px 0 0 #3d210f,
-      -1.4px 0 0 #3d210f,
-      1px 1.2px 0 #3d210f,
-      -1px 1.2px 0 #3d210f,
-      0 2px 3px rgba(0, 0, 0, 0.36);
-  }
-
-  .puzzle-stone.completed .puzzle-stone-num {
-    opacity: 0.94;
   }
 
   .puzzle-stone-check {
@@ -429,13 +403,13 @@
     display: grid;
     place-items: center;
     pointer-events: none;
-    transform: translateY(-18px);
+    transform: translateY(-16px);
   }
 
   .puzzle-knight-img {
     display: block;
-    width: 56px;
-    height: 67px;
+    width: 62px;
+    height: 74px;
     object-fit: contain;
   }
 
@@ -445,22 +419,11 @@
     z-index: 2;
     transform: translate(-50%, -50%);
     width: 88px;
-    height: 86px;
+    height: 80px;
     display: grid;
     place-items: center;
     pointer-events: none;
     opacity: 0.86;
-  }
-
-  .puzzle-next-stone-num {
-    position: relative;
-    z-index: 1;
-    transform: translateY(-10px);
-    font-size: 17px;
-    font-weight: 900;
-    line-height: 1;
-    color: rgba(46, 52, 56, 0.72);
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
   }
 
   /* Floating quick-scroll return button */

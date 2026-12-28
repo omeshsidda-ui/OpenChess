@@ -529,15 +529,23 @@ async function checkPuzzlesMobile(browser, base) {
     });
     await toggleMobileTheme(page, 'dark');
 
-    // Verify seamless woodland stage background (no grey overscroll void) and Wood Lv 2 XP badge
+    // Verify seamless woodland overscroll backdrop (no grey void), zero scrollable dead zone below Tile 1, and Wood Lv 2 XP badge
     const pathVisualState = await page.evaluate(() => {
       const stage = document.querySelector('.puzzle-path-stage');
+      const scroller = document.querySelector('.puzzle-path-trail-scroll');
       const xpBadge = document.querySelector(
         '.puzzle-xp-scrim .puzzle-tier-badge',
       );
       const tabbar = document.querySelector('.oc-mobile-tabbar');
+      const maxScroll = scroller
+        ? Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+        : 0;
       return {
         stageBg: stage ? getComputedStyle(stage).backgroundColor : null,
+        scrollerBg: scroller
+          ? getComputedStyle(scroller).backgroundColor
+          : null,
+        remainingBelowTile1: scroller ? maxScroll - scroller.scrollTop : 999,
         xpBadgeWood: xpBadge?.classList.contains('tier-wood') ?? false,
         xpBadgeText: xpBadge?.textContent?.trim() ?? '',
         tabPuzzleView: tabbar?.getAttribute('data-puzzle-view') ?? null,
@@ -547,6 +555,15 @@ async function checkPuzzlesMobile(browser, base) {
       pathVisualState.stageBg,
       'rgb(48, 47, 44)',
       'Puzzle Path stage never falls back to flat dark grey surface',
+    );
+    assert.equal(
+      pathVisualState.scrollerBg,
+      pathVisualState.stageBg,
+      'Puzzle Path scroller matches woodland green backdrop for iOS rubber-band overscroll',
+    );
+    assert.ok(
+      pathVisualState.remainingBelowTile1 <= 16,
+      `No empty scrollable plain green void below Tile 1 (got ${pathVisualState.remainingBelowTile1}px)`,
     );
     assert.equal(
       pathVisualState.xpBadgeWood,
@@ -593,18 +610,6 @@ async function checkPuzzlesMobile(browser, base) {
       path: `${out}/mobile-puzzle-path-clouds-light-390x844.png`,
     });
     await toggleMobileTheme(page, 'dark');
-
-    // Scroll down into bottom meadow apron -> verify ↑ return arrow & hidden coach
-    await page.locator('.puzzle-path-trail-scroll').evaluate((el) => {
-      el.scrollTop = el.scrollHeight - el.clientHeight;
-      el.dispatchEvent(new Event('scroll'));
-    });
-    await page.waitForFunction(
-      () =>
-        document
-          .querySelector('.puzzle-scroll-return-btn')
-          ?.getAttribute('data-direction') === 'up',
-    );
 
     // Tap quick-scroll button to return to active Knight tile & restore coach
     await returnBtn.tap();

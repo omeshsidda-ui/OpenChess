@@ -46,7 +46,7 @@ function computePathScrollTop(
   node: HTMLButtonElement,
   variant: 'mobile' | 'desktop',
 ): number {
-  const focusRatio = variant === 'desktop' ? 0.72 : 0.83;
+  const focusRatio = variant === 'desktop' ? 0.72 : 0.82;
   const raw =
     node.offsetTop - scroller.clientHeight * focusRatio + node.offsetHeight / 2;
   const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
@@ -519,8 +519,8 @@ export function PuzzlePathView({
                       tierId={previewTier.id}
                       isDarkChecker={node.lvl % 2 === 0}
                       isPreview
+                      label={node.lvl}
                     />
-                    <span className="puzzle-next-stone-num">{node.lvl}</span>
                   </div>
                 ))}
 
@@ -556,19 +556,18 @@ export function PuzzlePathView({
                         isDarkChecker={node.lvl % 2 === 0}
                         isCurrent={isCurrent}
                         isCompleted={isCompleted}
+                        label={node.lvl}
                       />
-                      <span className="puzzle-stone-face">
-                        {isCurrent ? (
+                      {isCurrent && (
+                        <span className="puzzle-stone-face">
                           <span
                             className="puzzle-stone-knight"
                             aria-hidden="true"
                           >
                             <ActivePathKnightSvg className="puzzle-knight-img" />
                           </span>
-                        ) : (
-                          <span className="puzzle-stone-num">{node.lvl}</span>
-                        )}
-                      </span>
+                        </span>
+                      )}
                       {isCompleted && (
                         <span className="puzzle-stone-check" aria-hidden="true">
                           <Check size={11} strokeWidth={3.5} />
