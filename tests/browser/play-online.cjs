@@ -965,7 +965,7 @@ async function playOnlineMobile(browser, base) {
 
       await page.getByRole('button', { name: /Play a Friend/ }).tap();
       await page
-        .getByRole('heading', { name: 'Play a Friend', exact: true })
+        .getByRole('heading', { name: 'Play a Friend', level: 1, exact: true })
         .waitFor();
       await button('Go back').tap();
       await page.waitForFunction(
