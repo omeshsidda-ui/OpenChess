@@ -501,8 +501,9 @@ export function LilyPondProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
         fill="#2b7bc4"
         opacity="0.38"
       />
-      {/* Gentle curved shoreline water ripples */}
+      {/* Gentle curved shoreline water ripples with soft shimmer animation */}
       <path
+        className="puzzle-pond-shimmer"
         d="M-33,-12 Q-22,-25 -5,-26 M-34,12 Q-25,28 -6,32 M12,-14 Q15,-3 26,4"
         fill="none"
         stroke="#70bff4"
@@ -511,33 +512,35 @@ export function LilyPondProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
         opacity="0.4"
       />
 
-      {/* Large V-notched lily pad (lower-right lagoon basin — zero dark cartoon outline) */}
+      {/* Large V-notched lily pad (lower-right lagoon basin — subtle water sway) */}
       <g transform="translate(17, 19) rotate(-8)">
-        <ellipse
-          cx="0.6"
-          cy="2.8"
-          rx="18.2"
-          ry="13.4"
-          fill="rgba(16, 62, 112, 0.28)"
-        />
-        <path
-          d="M 0,0 L 16.4,-4.4 A 18 13.2 0 1 0 16.2,4.4 Z"
-          fill="url(#oc-pond-pad)"
-        />
-        <path
-          d="M 0,0 L 14.8,-3.8 A 16.2 11.8 0 1 0 14.6,3.8 Z"
-          fill="none"
-          stroke="#98cb6e"
-          strokeWidth="1.2"
-          opacity="0.52"
-        />
-        <path
-          d="M0,0 L-13.2,-2.2 M0,0 L-8.6,8.4 M0,0 L-7.4,-8.2 M0,0 L4.6,9.8 M0,0 L6.0,-9.2"
-          stroke="#558436"
-          strokeWidth="1.0"
-          strokeLinecap="round"
-          opacity="0.52"
-        />
+        <g className="puzzle-lily-sway">
+          <ellipse
+            cx="0.6"
+            cy="2.8"
+            rx="18.2"
+            ry="13.4"
+            fill="rgba(16, 62, 112, 0.28)"
+          />
+          <path
+            d="M 0,0 L 16.4,-4.4 A 18 13.2 0 1 0 16.2,4.4 Z"
+            fill="url(#oc-pond-pad)"
+          />
+          <path
+            d="M 0,0 L 14.8,-3.8 A 16.2 11.8 0 1 0 14.6,3.8 Z"
+            fill="none"
+            stroke="#98cb6e"
+            strokeWidth="1.2"
+            opacity="0.52"
+          />
+          <path
+            d="M0,0 L-13.2,-2.2 M0,0 L-8.6,8.4 M0,0 L-7.4,-8.2 M0,0 L4.6,9.8 M0,0 L6.0,-9.2"
+            stroke="#558436"
+            strokeWidth="1.0"
+            strokeLinecap="round"
+            opacity="0.52"
+          />
+        </g>
       </g>
 
       {/* Medium V-notched lily pad (center-left) */}

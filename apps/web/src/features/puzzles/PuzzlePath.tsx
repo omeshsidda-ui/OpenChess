@@ -5,7 +5,6 @@ import {
   ArrowUp,
   BookOpen,
   Calendar,
-  Check,
   ChevronRight,
   Flame,
   History,
@@ -566,11 +565,6 @@ export function PuzzlePathView({
                           >
                             <ActivePathKnightSvg className="puzzle-knight-img" />
                           </span>
-                        </span>
-                      )}
-                      {isCompleted && (
-                        <span className="puzzle-stone-check" aria-hidden="true">
-                          <Check size={11} strokeWidth={3.5} />
                         </span>
                       )}
                     </button>

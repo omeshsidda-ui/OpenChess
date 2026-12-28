@@ -329,7 +329,7 @@
     z-index: 1;
   }
   .puzzle-path-clouds-svg {
-    z-index: 4;
+    z-index: 5;
   }
 
   /* 40.24° isometric wood-slice & tier stepping-stone tiles */
@@ -347,6 +347,10 @@
     place-items: center;
     transition: transform 140ms ease;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .puzzle-stone.current {
+    z-index: 4;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -376,26 +380,9 @@
   .puzzle-stone-face {
     position: relative;
     z-index: 1;
-    transform: translateY(-8px);
+    transform: translateY(-10px);
     display: grid;
     place-items: center;
-    pointer-events: none;
-  }
-
-  .puzzle-stone-check {
-    position: absolute;
-    right: 6px;
-    top: 3px;
-    z-index: 2;
-    width: 18px;
-    height: 18px;
-    border-radius: 999px;
-    background: var(--primary);
-    color: #ffffff;
-    border: 1.5px solid #ffffff;
-    display: grid;
-    place-items: center;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
     pointer-events: none;
   }
 
@@ -403,13 +390,18 @@
     display: grid;
     place-items: center;
     pointer-events: none;
-    transform: translateY(-16px);
+    transform: translateY(-20px);
+    transition: transform 160ms var(--ease-ios-spring);
+  }
+
+  .puzzle-stone.current:active .puzzle-stone-knight {
+    transform: translateY(-17px) scale(0.95, 0.92);
   }
 
   .puzzle-knight-img {
     display: block;
-    width: 62px;
-    height: 76px;
+    width: 56px;
+    height: 83px;
     object-fit: contain;
   }
 
@@ -682,7 +674,7 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
-  /* Soft rising cabin chimney smoke */
+  /* Soft rising cabin chimney smoke & subtle 120Hz ambient world animations */
   .puzzle-smoke-puff {
     transform-box: fill-box;
     transform-origin: center;
@@ -706,29 +698,176 @@
 
   @keyframes puzzle-chimney-smoke {
     0% {
-      transform: translate(0, 2px) scale(0.86);
-      opacity: 0.65;
+      transform: translate3d(0, 2px, 0) scale(0.84);
+      opacity: 0.68;
     }
     55% {
-      transform: translate(2.5px, -8px) scale(1.08);
+      transform: translate3d(3px, -10px, 0) scale(1.1);
       opacity: 0.42;
     }
     100% {
-      transform: translate(5px, -16px) scale(1.26);
+      transform: translate3d(6px, -20px, 0) scale(1.3);
       opacity: 0;
     }
   }
 
+  /* Gentle idle float & synchronized shadow breath on active OpenChess Knight */
+  .puzzle-knight-body {
+    transform-box: fill-box;
+    transform-origin: 50% 88%;
+    will-change: transform;
+    animation: puzzle-knight-float 3.1s ease-in-out infinite;
+  }
+
+  .puzzle-knight-shadow {
+    transform-box: fill-box;
+    transform-origin: center;
+    will-change: transform, opacity;
+    animation: puzzle-knight-shadow-breath 3.1s ease-in-out infinite;
+  }
+
+  @keyframes puzzle-knight-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(0, -3.4px, 0) scale(1.015);
+    }
+  }
+
+  @keyframes puzzle-knight-shadow-breath {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(0.92);
+      opacity: 0.8;
+    }
+  }
+
+  /* Joyful spinning propeller on park-bench white pawn beanie */
+  .puzzle-propeller-blades {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: puzzle-propeller-spin 1.45s linear infinite;
+  }
+
+  @keyframes puzzle-propeller-spin {
+    0% {
+      transform: scaleX(1);
+    }
+    25% {
+      transform: scaleX(0.18);
+    }
+    50% {
+      transform: scaleX(-1);
+    }
+    75% {
+      transform: scaleX(0.18);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Subtle storybook water ripple shimmer & lily-pad micro-sway */
+  .puzzle-pond-shimmer {
+    animation: puzzle-pond-ripple 5.2s ease-in-out infinite;
+  }
+
+  @keyframes puzzle-pond-ripple {
+    0%,
+    100% {
+      opacity: 0.34;
+    }
+    50% {
+      opacity: 0.56;
+    }
+  }
+
+  .puzzle-lily-sway {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: puzzle-lily-drift 4.6s ease-in-out infinite;
+  }
+
+  @keyframes puzzle-lily-drift {
+    0%,
+    100% {
+      transform: rotate(-1.2deg);
+    }
+    50% {
+      transform: rotate(1.2deg);
+    }
+  }
+
+  /* Smooth spring entrance for floating return button & quick mode drawer */
+  .puzzle-scroll-return-btn {
+    animation: puzzle-return-pop 200ms var(--ease-ios-spring) both;
+  }
+
+  @keyframes puzzle-return-pop {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.88);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .puzzle-path-drawer {
+    animation: puzzle-drawer-rise 220ms var(--ease-ios-spring) both;
+  }
+
+  @keyframes puzzle-drawer-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .puzzle-smoke-puff {
+    .puzzle-smoke-puff,
+    .puzzle-knight-body,
+    .puzzle-knight-shadow,
+    .puzzle-propeller-blades,
+    .puzzle-pond-shimmer,
+    .puzzle-lily-sway,
+    .puzzle-scroll-return-btn,
+    .puzzle-path-drawer {
       animation: none;
     }
   }
-  :root[data-motion='off'] .puzzle-smoke-puff {
+
+  :root[data-motion='off'] .puzzle-smoke-puff,
+  :root[data-motion='off'] .puzzle-knight-body,
+  :root[data-motion='off'] .puzzle-knight-shadow,
+  :root[data-motion='off'] .puzzle-propeller-blades,
+  :root[data-motion='off'] .puzzle-pond-shimmer,
+  :root[data-motion='off'] .puzzle-lily-sway,
+  :root[data-motion='off'] .puzzle-scroll-return-btn,
+  :root[data-motion='off'] .puzzle-path-drawer {
     animation: none;
   }
 
-  .puzzle-path-trail-scroll[data-gliding='true'] .puzzle-smoke-puff,
+  .puzzle-path-trail-scroll[data-gliding='true']
+    :is(
+      .puzzle-smoke-puff,
+      .puzzle-knight-body,
+      .puzzle-knight-shadow,
+      .puzzle-propeller-blades,
+      .puzzle-pond-shimmer,
+      .puzzle-lily-sway
+    ),
   .oc-nav-pane:is(
       .is-entering-push,
       .is-leaving-push,
@@ -736,8 +875,25 @@
       .is-leaving-pop,
       .is-tab-entering
     )
-    .puzzle-smoke-puff {
+    :is(
+      .puzzle-smoke-puff,
+      .puzzle-knight-body,
+      .puzzle-knight-shadow,
+      .puzzle-propeller-blades,
+      .puzzle-pond-shimmer,
+      .puzzle-lily-sway
+    ) {
     animation-play-state: paused;
+  }
+
+  .puzzle-path-list-btn {
+    transition:
+      transform var(--dur-press) var(--ease-ios-press),
+      background-color 140ms ease;
+  }
+
+  .puzzle-path-list-btn:active {
+    transform: scale(0.94);
   }
 
   .puzzle-path-list-btn.is-open {
@@ -769,11 +925,16 @@
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.24),
       0 4px 0 #587d37;
+    transition:
+      transform var(--dur-press) var(--ease-ios-press),
+      box-shadow var(--dur-press) var(--ease-ios-press),
+      filter 140ms ease;
   }
 
   .puzzle-path-solve-btn:active {
     transform: translateY(2px);
     box-shadow: 0 2px 0 #587d37;
+    filter: brightness(0.97);
   }
 
   .puzzle-path-sidebar-card {

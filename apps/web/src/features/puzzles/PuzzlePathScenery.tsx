@@ -49,8 +49,8 @@ export const PuzzlePathScenerySvg = memo(function PuzzlePathScenerySvg() {
       style={{ width: SVG_WIDTH, height: CANVAS_HEIGHT }}
       aria-hidden="true"
     >
-      {/* 1. Cozy 40.24° handcrafted timber cottage with peeking cat near tiles 1-4 */}
-      <g transform="translate(96, 1526) scale(1.38)">
+      {/* 1. Cozy handcrafted timber cottage measured 1:1 to Chess.com's high-angle gable near tiles 1-4 */}
+      <g transform="translate(89, 1544)">
         <LogCabinProp x={0} y={0} />
       </g>
 

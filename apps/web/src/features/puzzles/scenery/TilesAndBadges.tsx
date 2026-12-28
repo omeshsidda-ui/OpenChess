@@ -267,15 +267,36 @@ export function IsometricTileSvg({
   label?: number;
 }) {
   const pal = TILE_ACCENTS[tierId];
-  const topCenter = isDarkChecker ? pal.darkTop : pal.lightTop;
-  const topEdge = isDarkChecker ? pal.darkEdge : pal.lightEdge;
-  const ringColor = isDarkChecker ? pal.darkRing : pal.lightRing;
-  const cambiumColor = pal.isStoneLike
-    ? pal.barkRimMid
+  const topCenter = isCompleted
+    ? '#87c454'
     : isDarkChecker
-      ? '#94693f'
-      : '#b9905c';
-  const uid = `oc-tile-${tierId}-${isDarkChecker ? 'd' : 'l'}`;
+      ? pal.darkTop
+      : pal.lightTop;
+  const topEdge = isCompleted
+    ? '#6aa93b'
+    : isDarkChecker
+      ? pal.darkEdge
+      : pal.lightEdge;
+  const ringColor = isCompleted
+    ? '#629d35'
+    : isDarkChecker
+      ? pal.darkRing
+      : pal.lightRing;
+  const rimTopColor = isCompleted ? '#5e9933' : pal.barkRimTop;
+  const rimMidColor = isCompleted ? '#4c8027' : pal.barkRimMid;
+  const barkCol = isCompleted ? '#467824' : pal.bark;
+  const barkDarkCol = isCompleted ? '#345c1a' : pal.barkDark;
+  const barkRidgeL = isCompleted ? '#558d2e' : pal.barkRidgeL;
+  const barkRidgeR = isCompleted ? '#457623' : pal.barkRidgeR;
+  const barkCrevice = isCompleted ? '#274713' : pal.barkCrevice;
+  const cambiumColor = isCompleted
+    ? '#6aa53b'
+    : pal.isStoneLike
+      ? pal.barkRimMid
+      : isDarkChecker
+        ? '#94693f'
+        : '#b9905c';
+  const uid = `oc-tile-${tierId}-${isCompleted ? 'c' : isDarkChecker ? 'd' : 'l'}`;
 
   return (
     <svg
@@ -298,15 +319,15 @@ export function IsometricTileSvg({
           x2="0.88"
           y2="0.96"
         >
-          <stop offset="0%" stopColor={pal.barkRimTop} />
-          <stop offset="50%" stopColor={pal.barkRimMid} />
-          <stop offset="100%" stopColor={pal.barkDark} />
+          <stop offset="0%" stopColor={rimTopColor} />
+          <stop offset="50%" stopColor={rimMidColor} />
+          <stop offset="100%" stopColor={barkDarkCol} />
         </linearGradient>
         <linearGradient id={`${uid}-skirt`} x1="0" y1="0.2" x2="1" y2="0.35">
-          <stop offset="0%" stopColor={pal.bark} />
-          <stop offset="46%" stopColor={pal.barkDark} />
-          <stop offset="54%" stopColor={pal.barkDark} />
-          <stop offset="100%" stopColor={pal.barkCrevice} />
+          <stop offset="0%" stopColor={barkCol} />
+          <stop offset="46%" stopColor={barkDarkCol} />
+          <stop offset="54%" stopColor={barkDarkCol} />
+          <stop offset="100%" stopColor={barkCrevice} />
         </linearGradient>
         <linearGradient id={`${uid}-skirt-v`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#1e1008" stopOpacity="0" />
@@ -328,45 +349,45 @@ export function IsometricTileSvg({
           {/* Left-front sunlit soft bark lobes flowing seamlessly from the collar */}
           <path
             d="M 9.6 38.4 C 12.2 40.4 14.8 42.4 16.6 44.0 C 17.0 47.8 16.4 51.0 14.6 52.0 C 12.0 50.2 9.8 47.4 9.2 43.8 Z"
-            fill={pal.barkRidgeL}
+            fill={barkRidgeL}
             opacity="0.72"
           />
           <path
             d="M 19.6 45.8 C 22.4 48.0 24.8 50.0 26.8 51.6 C 27.2 55.8 26.6 59.0 24.8 60.0 C 22.2 58.4 20.0 56.0 19.2 52.4 Z"
-            fill={pal.barkRidgeL}
+            fill={barkRidgeL}
             opacity="0.76"
           />
           <path
             d="M 30.0 54.0 C 32.8 56.0 35.4 57.8 37.6 59.0 C 38.0 63.4 37.2 66.8 35.4 67.8 C 32.6 66.2 30.2 63.8 29.6 60.2 Z"
-            fill={pal.barkRidgeL}
+            fill={barkRidgeL}
             opacity="0.78"
           />
           {/* Plump lit central apex bark lobe catching top-left light */}
           <path
             d="M 40.6 59.8 Q 44.0 60.8 47.4 59.8 C 47.8 64.4 47.0 69.2 44.0 70.4 C 41.0 69.2 40.2 64.4 40.6 59.8 Z"
-            fill={pal.barkRidgeL}
+            fill={barkRidgeL}
             opacity="0.82"
           />
           {/* Right-front shaded soft bark lobes */}
           <path
             d="M 50.4 59.0 C 52.6 57.8 55.2 56.0 58.0 54.0 L 58.4 60.2 C 57.8 63.8 55.4 66.2 52.6 67.8 C 50.8 66.8 50.0 63.4 50.4 59.0 Z"
-            fill={pal.barkRidgeR}
+            fill={barkRidgeR}
             opacity="0.68"
           />
           <path
             d="M 61.2 51.6 C 63.2 50.0 65.6 48.0 68.4 45.8 L 68.8 52.4 C 68.0 56.0 65.8 58.4 63.2 60.0 C 61.4 59.0 60.8 55.8 61.2 51.6 Z"
-            fill={pal.barkRidgeR}
+            fill={barkRidgeR}
             opacity="0.65"
           />
           <path
             d="M 71.4 44.0 C 73.2 42.4 75.8 40.4 78.4 38.4 L 78.8 43.8 C 78.2 47.4 76.0 50.2 73.4 52.0 C 71.6 51.0 71.0 47.8 71.4 44.0 Z"
-            fill={pal.barkRidgeR}
+            fill={barkRidgeR}
             opacity="0.62"
           />
           {/* Subtle organic tapered crevices rising softly from bottom scallops */}
           <path
             d="M 16.4 52.4 C 17.2 48.6 17.6 45.8 18.2 44.8 C 18.8 46.0 19.2 49.4 19.8 54.6 C 18.6 53.6 17.4 53.2 16.4 52.4 Z M 26.6 60.4 C 27.4 56.6 27.8 53.8 28.4 52.8 C 29.0 54.0 29.4 57.4 30.0 62.6 C 28.8 61.6 27.6 61.2 26.6 60.4 Z M 37.2 68.2 C 38.0 64.0 38.6 61.2 39.2 60.2 C 39.8 61.4 40.2 65.0 40.8 69.8 C 39.4 69.0 38.4 68.8 37.2 68.2 Z M 47.2 69.8 C 47.8 65.0 48.2 61.4 48.8 60.2 C 49.4 61.2 50.0 64.0 50.8 68.2 C 49.6 68.8 48.6 69.0 47.2 69.8 Z M 58.0 62.6 C 58.6 57.4 59.0 54.0 59.6 52.8 C 60.2 53.8 60.6 56.6 61.4 60.4 C 60.4 61.2 59.2 61.6 58.0 62.6 Z M 68.2 54.6 C 68.8 49.4 69.2 46.0 69.8 44.8 C 70.4 45.8 70.8 48.6 71.6 52.4 C 70.6 53.2 69.4 53.6 68.2 54.6 Z"
-            fill={pal.barkCrevice}
+            fill={barkCrevice}
             opacity="0.62"
           />
           {/* Continuous vertical ambient occlusion fading gently toward the grass */}
@@ -388,13 +409,9 @@ export function IsometricTileSvg({
         d={TILE_OUTER_RIM_PATH}
         fill={`url(#${uid}-rim)`}
         stroke={
-          isCompleted
-            ? '#84c252'
-            : pal.isStoneLike
-              ? 'rgba(48, 56, 62, 0.28)'
-              : 'none'
+          pal.isStoneLike && !isCompleted ? 'rgba(48, 56, 62, 0.28)' : 'none'
         }
-        strokeWidth={isCompleted ? '1.6' : pal.isStoneLike ? '0.9' : '0'}
+        strokeWidth={pal.isStoneLike && !isCompleted ? '0.9' : '0'}
       />
       {/* Warm upper-left sunlit bevel along outer bark rim */}
       <path
@@ -488,8 +505,32 @@ export function IsometricTileSvg({
         </g>
       )}
 
+      {/* Completed bold centered white checkmark (matching Chess.com completed green tiles!) */}
+      {isCompleted && !isCurrent && (
+        <g>
+          <path
+            d="M 29.5 32.8 L 39.6 42.4 L 59.2 24.2"
+            fill="none"
+            stroke="#36621c"
+            strokeWidth="8.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.34"
+            transform="translate(0, 1.8)"
+          />
+          <path
+            d="M 29.5 32.8 L 39.6 42.4 L 59.2 24.2"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="7.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      )}
+
       {/* Razor-sharp vector numeral with warm cocoa rounded outline */}
-      {label !== undefined && !isCurrent && (
+      {label !== undefined && !isCurrent && !isCompleted && (
         <g>
           {!isPreview && (
             <text
@@ -531,9 +572,11 @@ export function IsometricTileSvg({
 }
 
 // ============================================================================
-// ActivePathKnightSvg — Plush 3D sculpted version of the iconic OpenChess logo
-// Knight (3-tier Staunton pedestal, graceful S-neck with carved mane slashes,
-// sleek angled muzzle, recessed almond eye, zero harsh dark cartoon outline)
+// ActivePathKnightSvg — 1:1 pixel-traced vector reproduction of the iconic
+// OpenChess logo Knight (openchess-knight.webp / icon-512.png), rendered in
+// crisp infinite-Retina SVG with vibrant OpenChess grass-lime shading, bold
+// chubby 3-tier Staunton base, 4 carved mane slashes, and synchronized idle
+// float + pedestal contact shadow animation on Tile 1
 // ============================================================================
 
 export function ActivePathKnightSvg({
@@ -544,222 +587,147 @@ export function ActivePathKnightSvg({
   return (
     <svg
       className={className}
-      viewBox="0 0 64 78"
-      width="62"
-      height="76"
+      viewBox="-6 -4 89 132"
+      width="56"
+      height="83"
       aria-hidden="true"
     >
       <defs>
-        {/* Soft matte-glossy 3D shading faithful to OpenChess logo Knight */}
-        <radialGradient id="oc-path-knight-head" cx="28%" cy="24%" r="76%">
-          <stop offset="0%" stopColor="#b9e97e" />
-          <stop offset="38%" stopColor="#90cb58" />
-          <stop offset="76%" stopColor="#69a33f" />
-          <stop offset="100%" stopColor="#4c802b" />
-        </radialGradient>
-        <linearGradient
-          id="oc-path-knight-neck"
-          x1="0.1"
-          y1="0.15"
-          x2="0.92"
-          y2="0.85"
-        >
-          <stop offset="0%" stopColor="#9fd764" />
-          <stop offset="48%" stopColor="#7eb94c" />
-          <stop offset="86%" stopColor="#5a9234" />
-          <stop offset="100%" stopColor="#4c7f2a" />
-        </linearGradient>
-        <linearGradient
-          id="oc-path-knight-base"
-          x1="0.06"
-          y1="0.15"
-          x2="0.94"
-          y2="0.85"
-        >
-          <stop offset="0%" stopColor="#a7de6b" />
-          <stop offset="36%" stopColor="#86c252" />
-          <stop offset="78%" stopColor="#5e9637" />
-          <stop offset="100%" stopColor="#6ea644" />
-        </linearGradient>
-        <linearGradient
-          id="oc-path-knight-collar"
-          x1="0.08"
-          y1="0.1"
-          x2="0.92"
-          y2="0.9"
-        >
-          <stop offset="0%" stopColor="#b7e77c" />
-          <stop offset="48%" stopColor="#8cc756" />
-          <stop offset="100%" stopColor="#5c9335" />
-        </linearGradient>
         <radialGradient id="oc-path-knight-shadow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#442d12" stopOpacity="0.5" />
-          <stop offset="62%" stopColor="#573b1a" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#6d4f25" stopOpacity="0" />
+          <stop offset="0%" stopColor="#3e280e" stopOpacity="0.52" />
+          <stop offset="62%" stopColor="#523717" stopOpacity="0.3" />
+          <stop offset="100%" stopColor="#6b4d23" stopOpacity="0" />
         </radialGradient>
+        <linearGradient
+          id="oc-path-knight-body"
+          x1="0.12"
+          y1="0.06"
+          x2="0.88"
+          y2="0.94"
+        >
+          <stop offset="0%" stopColor="#94dc54" />
+          <stop offset="52%" stopColor="#85ce4a" />
+          <stop offset="100%" stopColor="#72bc3d" />
+        </linearGradient>
+        <linearGradient
+          id="oc-path-knight-shade"
+          x1="0.2"
+          y1="0"
+          x2="0.8"
+          y2="1"
+        >
+          <stop offset="0%" stopColor="#62b243" />
+          <stop offset="100%" stopColor="#529e38" />
+        </linearGradient>
       </defs>
 
-      {/* Soft warm pedestal shadow resting squarely on Tile 1's wood bullseye */}
+      {/* Soft grounded pedestal contact shadow (breathes in sync with knight idle lift) */}
       <ellipse
-        cx="32.4"
-        cy="69.2"
-        rx="25.5"
-        ry="11.2"
+        className="puzzle-knight-shadow"
+        cx="40"
+        cy="117"
+        rx="37"
+        ry="11.5"
         fill="url(#oc-path-knight-shadow)"
       />
 
-      {/* Tier 1 (bottom): Wide flared Staunton foot plinth */}
-      <path
-        d="M 10.6 64.2 C 10.6 59.8 20.2 56.6 32.0 56.6 C 43.8 56.6 53.4 59.8 53.4 64.2 L 53.4 66.8 C 53.4 71.2 43.8 74.4 32.0 74.4 C 20.2 74.4 10.6 71.2 10.6 66.8 Z"
-        fill="url(#oc-path-knight-base)"
-      />
-      {/* Bottom foot underside bounce-shadow */}
-      <path
-        d="M 12.6 68.4 C 18.6 73.2 45.4 73.2 51.4 68.4"
-        fill="none"
-        stroke="#487928"
-        strokeWidth="2.0"
-        strokeLinecap="round"
-        opacity="0.62"
-      />
-      {/* Left specular glint on bottom foot rim (signature OpenChess logo highlight) */}
-      <path
-        d="M 13.8 64.8 C 17.6 67.2 26.8 68.4 35.8 68.2"
-        fill="none"
-        stroke="#c4ee8b"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        opacity="0.62"
-      />
+      {/* Exact 1:1 OpenChess Logo Knight body (subtly breathing idle motion) */}
+      <g className="puzzle-knight-body">
+        {/* Main chubby iconic OpenChess logo silhouette (exact 0..77 x 0..120 grid) */}
+        <path
+          d="M 25.5 0.8 C 29.0 1.2 33.2 8.4 38.4 9.0 C 56.2 10.6 70.8 25.4 70.5 48.0 C 70.3 60.0 67.6 69.6 64.2 77.2 C 68.4 77.5 70.6 79.6 70.6 82.4 C 70.6 85.4 68.2 87.2 65.4 87.6 C 69.0 90.2 75.5 95.6 75.2 101.6 C 75.0 104.2 73.2 105.6 72.2 106.4 C 75.8 107.8 76.8 110.2 76.4 113.0 C 75.8 117.4 62.2 119.8 39.8 119.8 C 17.2 119.8 4.4 117.2 3.8 112.8 C 3.4 110.0 4.6 107.6 7.4 106.2 C 5.2 104.8 4.6 102.0 5.0 99.4 C 5.8 94.2 11.2 90.2 14.4 87.6 C 11.4 86.6 10.8 84.4 10.8 82.2 C 10.8 79.0 13.8 77.2 18.0 77.2 C 20.6 69.0 27.0 60.5 34.0 53.5 C 39.8 47.6 41.2 42.2 38.6 39.6 C 36.8 39.4 33.4 42.8 29.8 45.6 C 26.2 48.2 21.4 48.8 18.8 47.6 C 17.6 49.4 15.6 53.0 13.0 54.6 C 10.8 56.0 7.6 55.2 4.6 52.8 C 1.2 50.2 0.2 47.2 0.6 44.2 C 1.0 41.2 4.4 36.6 8.2 31.0 C 12.2 25.0 13.8 22.8 14.6 19.2 C 15.6 14.8 18.8 11.6 22.6 9.6 C 24.4 7.4 24.2 3.2 25.5 0.8 Z"
+          fill="url(#oc-path-knight-body)"
+        />
 
-      {/* Crisp recessed groove between foot & bell dome */}
-      <path
-        d="M 13.2 61.6 C 19.6 65.2 44.4 65.2 50.8 61.6"
-        fill="none"
-        stroke="#497b28"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        opacity="0.72"
-      />
+        {/* Signature broad deep-emerald right-flank cel shadow band (exact logo curves) */}
+        <path
+          d="M 41.0 9.4 C 57.0 11.8 70.6 26.2 70.4 48.0 C 70.2 60.0 67.6 69.6 64.2 77.2 L 46.2 77.2 C 47.2 68.0 51.6 59.6 56.8 50.4 C 61.4 42.2 62.6 31.8 58.2 22.4 C 54.2 14.4 47.8 10.8 41.0 9.4 Z"
+          fill="url(#oc-path-knight-shade)"
+        />
+        {/* Shaded right side of collar, bell & foot plinth */}
+        <path
+          d="M 59.0 77.2 L 64.2 77.2 C 68.4 77.5 70.6 79.6 70.6 82.4 C 70.6 85.4 68.2 87.2 65.4 87.6 C 69.0 90.2 75.5 95.6 75.2 101.6 C 75.0 104.2 73.2 105.6 72.2 106.4 C 75.8 107.8 76.8 110.2 76.4 113.0 C 75.8 117.4 62.2 119.8 39.8 119.8 C 24.0 119.8 12.8 118.4 7.6 116.2 C 20.0 117.4 44.0 117.4 58.2 115.6 C 60.2 113.6 60.0 110.2 58.4 108.4 C 60.4 105.8 60.2 98.2 57.6 93.0 C 56.2 90.4 56.6 88.6 58.8 87.2 C 60.4 84.8 60.4 80.2 59.0 77.2 Z"
+          fill="url(#oc-path-knight-shade)"
+        />
 
-      {/* Tier 2 (middle): Plump curved Staunton bell dome */}
-      <path
-        d="M 12.8 61.0 C 13.0 55.6 17.2 52.0 20.8 50.6 L 43.2 50.6 C 46.8 52.0 51.0 55.6 51.2 61.0 C 45.6 64.6 18.4 64.6 12.8 61.0 Z"
-        fill="url(#oc-path-knight-base)"
-      />
-      {/* Signature OpenChess logo rounded pale-lime highlight lobe on left bell flank */}
-      <path
-        d="M 15.8 59.4 C 16.4 55.8 19.4 54.0 22.8 54.4 C 26.2 54.8 28.4 57.0 27.6 59.8 C 26.8 61.4 17.6 61.4 15.8 59.4 Z"
-        fill="#c2ec8a"
-        opacity="0.58"
-      />
-      {/* Shaded right bell curve */}
-      <path
-        d="M 41.2 51.2 C 45.2 52.4 49.4 55.8 49.8 60.4 C 46.8 62.2 42.8 63.0 38.8 63.2 C 42.4 60.2 43.2 55.6 41.2 51.2 Z"
-        fill="#4c7e2b"
-        opacity="0.45"
-      />
+        {/* Signature concave throat & under-jaw shadow (exact OpenChess logo contour!) */}
+        <path
+          d="M 41.0 30.8 C 46.2 35.0 46.8 42.6 41.4 49.4 C 36.2 55.6 29.8 60.8 25.0 68.8 C 28.6 60.4 35.0 54.0 39.4 48.2 C 42.6 44.0 42.0 39.6 38.4 39.4 C 34.4 42.6 29.6 47.6 23.6 48.2 C 20.6 48.4 18.8 47.6 18.8 47.6 C 17.6 49.4 15.6 53.0 13.0 54.6 C 10.6 56.0 7.4 55.2 4.6 52.8 C 8.4 54.2 12.0 53.6 14.2 50.4 L 18.0 44.2 C 20.8 45.2 24.4 45.0 28.4 43.2 C 33.4 40.8 37.8 36.2 41.0 30.8 Z"
+          fill="#5ca93e"
+        />
 
-      {/* Crisp shadow groove directly beneath collar torus */}
-      <path
-        d="M 18.6 51.4 C 24.0 54.0 40.0 54.0 45.4 51.4"
-        fill="none"
-        stroke="#467626"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        opacity="0.75"
-      />
+        {/* Iconic 4 bold diagonal dark-emerald mane slashes (exact logo placement!) */}
+        <g fill="#428627">
+          <path d="M 62.0 23.0 L 65.4 26.8 L 62.6 29.8 L 60.8 27.6 Z" />
+          <path d="M 67.6 33.8 L 69.2 37.4 L 63.8 42.6 L 62.6 39.4 Z" />
+          <path d="M 70.2 44.2 L 70.4 48.0 L 62.0 55.6 L 61.4 52.2 Z" />
+          <path d="M 69.6 55.2 L 68.8 59.0 L 60.6 66.8 L 60.4 63.4 Z" />
+        </g>
 
-      {/* Tier 3 (top pedestal): Rounded collar torus ring */}
-      <path
-        d="M 17.2 49.0 C 17.2 46.0 23.6 43.8 32.0 43.8 C 40.4 43.8 46.8 46.0 46.8 49.0 C 46.8 51.8 40.4 53.6 32.0 53.6 C 23.6 53.6 17.2 51.8 17.2 49.0 Z"
-        fill="url(#oc-path-knight-collar)"
-      />
-      <path
-        d="M 19.6 48.2 C 23.2 49.8 29.8 50.2 35.0 49.8"
-        fill="none"
-        stroke="#d0f49c"
-        strokeWidth="2.0"
-        strokeLinecap="round"
-        opacity="0.68"
-      />
+        {/* Crisp horizontal 3-tier pedestal shadow seams (exact logo bands!) */}
+        <path
+          d="M 18.0 77.4 C 28.0 79.2 52.0 79.2 64.2 77.4"
+          fill="none"
+          stroke="#4c9632"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 14.4 87.6 C 24.0 90.4 55.0 90.4 65.4 87.6"
+          fill="none"
+          stroke="#4c9632"
+          strokeWidth="3.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 7.4 106.2 C 20.0 109.8 58.0 109.8 72.2 106.4"
+          fill="none"
+          stroke="#4c9632"
+          strokeWidth="3.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 5.6 114.6 C 18.0 119.2 61.0 119.2 74.8 114.6"
+          fill="none"
+          stroke="#478e2d"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          opacity="0.72"
+        />
 
-      {/* Iconic OpenChess Logo Knight head, graceful S-neck, pointed ear & blunt-angled muzzle */}
-      <path
-        d="M 21.8 47.6 C 23.0 40.8 26.8 35.2 32.2 30.8 C 35.6 28.0 36.8 25.0 34.4 23.0 C 31.6 24.4 28.2 27.6 24.6 29.6 C 22.8 30.6 20.6 30.4 19.4 29.0 L 17.0 32.2 C 15.2 34.4 12.6 34.6 10.6 32.8 C 8.4 30.8 7.8 28.2 9.4 25.6 L 16.4 15.4 C 17.6 12.2 19.4 9.6 21.8 8.0 L 23.2 3.8 C 23.6 2.6 25.2 2.4 26.4 3.6 L 31.4 8.6 C 41.8 9.8 49.8 18.6 50.6 31.6 C 51.0 38.2 49.2 44.0 46.6 48.2 C 40.8 50.6 27.2 50.6 21.8 47.6 Z"
-        fill="url(#oc-path-knight-head)"
-      />
+        {/* Iconic OpenChess logo bright pale-lime cel highlights (#c5f782) */}
+        {/* 1. Continuous ear-to-nose-bridge bright highlight */}
+        <path
+          d="M 25.4 2.2 C 26.8 4.4 28.4 7.6 28.6 10.6 C 24.4 13.8 20.6 18.2 18.8 23.0 C 16.4 29.2 9.4 39.2 5.4 44.4 C 3.4 46.6 1.8 45.2 2.4 43.0 C 5.8 36.8 12.2 27.6 14.4 21.8 C 15.8 16.6 18.8 12.6 23.0 10.2 C 24.6 7.8 24.6 4.4 25.4 2.2 Z"
+          fill="#c5f782"
+        />
+        {/* 2. Curved sweeping chest specular highlight */}
+        <path
+          d="M 37.2 56.6 C 34.4 61.6 31.2 66.8 29.0 72.4 C 27.6 74.4 23.6 74.0 23.8 71.2 C 26.2 65.4 31.2 59.8 37.2 56.6 Z"
+          fill="#c5f782"
+        />
+        {/* 3. Collar bright highlight pill */}
+        <path
+          d="M 14.4 80.6 C 17.8 83.2 26.0 83.8 35.8 83.4 C 34.6 84.8 24.8 85.4 17.2 84.4 C 14.0 83.8 12.8 82.0 14.4 80.6 Z"
+          fill="#c8f888"
+        />
+        {/* 4. Signature plump bright lime highlight lobe on left bell flank */}
+        <path
+          d="M 8.2 99.0 C 8.8 94.8 13.4 93.2 18.0 94.8 C 21.6 96.0 24.0 98.2 23.2 100.8 C 21.2 102.6 10.4 102.0 8.2 99.0 Z"
+          fill="#c5f782"
+        />
+        {/* 5. Bottom foot crisp highlight ribbon */}
+        <path
+          d="M 7.0 109.2 C 11.0 111.6 18.6 112.4 26.4 112.2 C 25.2 113.8 15.8 114.0 9.6 112.6 C 6.6 112.0 5.6 110.4 7.0 109.2 Z"
+          fill="#c8f888"
+        />
 
-      {/* Right-flank volumetric core shadow along sweeping mane & back of neck */}
-      <path
-        d="M 32.8 9.2 C 42.4 10.8 49.6 19.2 50.4 31.6 C 50.8 38.0 49.0 43.8 46.4 48.0 C 43.2 49.2 39.6 49.6 36.8 49.6 C 40.8 43.0 43.6 35.4 43.4 27.4 C 43.2 19.2 39.2 12.6 32.8 9.2 Z"
-        fill="url(#oc-path-knight-neck)"
-        opacity="0.72"
-      />
-      <path
-        d="M 38.8 11.4 C 45.6 15.0 50.0 22.4 50.4 31.8 C 50.8 38.2 49.0 43.8 46.4 48.0 C 44.4 48.8 42.4 49.2 40.6 49.2 C 44.6 42.0 46.4 34.4 45.6 26.2 C 44.8 19.4 42.2 14.4 38.8 11.4 Z"
-        fill="#4d822b"
-        opacity="0.52"
-      />
-
-      {/* Deep concave throat shadow under jaw (signature OpenChess logo contour!) */}
-      <path
-        d="M 19.4 29.0 C 21.8 29.8 25.4 28.4 29.6 25.0 C 32.4 22.6 34.4 20.6 36.2 18.6 C 38.6 21.2 38.6 25.4 35.8 29.2 C 33.4 32.4 29.8 34.8 26.8 37.8 C 29.2 33.4 32.0 30.2 33.8 27.6 C 35.0 25.8 34.8 24.0 33.2 23.6 C 29.8 25.4 26.0 28.6 22.4 30.4 C 20.8 31.0 19.8 30.4 19.4 29.0 Z"
-        fill="#4e822b"
-        opacity="0.62"
-      />
-      {/* Chin shadow along muzzle underside */}
-      <path
-        d="M 11.4 33.2 C 13.4 34.2 15.6 33.6 17.2 31.4 L 20.0 27.8 C 21.8 28.6 23.8 28.2 26.2 26.8 C 23.6 29.8 20.8 31.0 19.0 29.8 L 17.0 32.4 C 15.4 34.4 13.0 34.6 11.4 33.2 Z"
-        fill="#578d33"
-        opacity="0.55"
-      />
-
-      {/* Signature 4 carved diagonal dark-emerald mane notches along back arch (OpenChess logo!) */}
-      <g fill="#467a26" opacity="0.72">
-        <path d="M 45.6 17.2 L 42.2 20.8 L 43.2 22.0 L 46.8 18.8 Z" />
-        <path d="M 48.2 22.6 L 43.6 27.0 L 44.6 28.4 L 49.2 24.4 Z" />
-        <path d="M 49.8 28.6 L 44.2 33.8 L 45.0 35.2 L 50.4 30.6 Z" />
-        <path d="M 50.0 35.2 L 44.2 40.4 L 44.8 41.8 L 49.8 37.4 Z" />
+        {/* Signature carved dark-emerald almond eye (exact logo shape!) */}
+        <path
+          d="M 22.4 24.4 C 22.4 20.6 28.0 18.8 31.6 21.8 C 30.4 25.4 25.2 26.8 22.4 24.4 Z"
+          fill="#4e9429"
+        />
       </g>
-
-      {/* Signature bright pale-lime specular highlight down ear, bridge of nose & chest */}
-      <path
-        d="M 24.4 4.8 C 25.0 7.0 25.4 8.6 24.2 10.6 C 21.6 13.8 19.8 16.6 18.6 19.2 L 12.2 28.2 C 11.0 29.8 10.4 28.6 11.2 26.8 L 17.6 16.4 C 19.0 13.0 20.8 10.4 23.0 8.6 Z"
-        fill="#cef39a"
-        opacity="0.72"
-      />
-      {/* Curved chest highlight sweep (signature OpenChess logo highlight!) */}
-      <path
-        d="M 24.8 46.2 C 26.4 41.2 29.6 36.8 33.8 33.0 C 31.8 38.2 29.8 42.4 28.6 46.4 C 27.2 47.0 25.8 46.8 24.8 46.2 Z"
-        fill="#c5ee8e"
-        opacity="0.62"
-      />
-
-      {/* Signature recessed carved almond eye of the OpenChess logo (zero cartoon black dot) */}
-      <path
-        d="M 22.4 17.8 C 23.6 14.8 27.2 13.8 29.6 15.2 C 28.4 17.8 25.2 19.0 22.4 17.8 Z"
-        fill="#4d822b"
-        opacity="0.92"
-      />
-      <path
-        d="M 23.4 17.2 C 24.6 15.4 27.0 14.8 28.6 15.4"
-        fill="none"
-        stroke="#3e6c21"
-        strokeWidth="0.9"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-
-      {/* Soft pedestal neck-seat seam */}
-      <path
-        d="M 21.4 47.4 C 26.8 49.8 41.0 49.8 46.6 47.6"
-        fill="none"
-        stroke="#4b7d2a"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        opacity="0.62"
-      />
     </svg>
   );
 }
