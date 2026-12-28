@@ -357,13 +357,29 @@ module.exports = async function connectedHome(browser, base, mobile) {
             scroller.scrollTop = 0;
             scroller.dispatchEvent(new Event('scroll'));
           }
+          const smallTargets = [
+            ...(pane?.querySelectorAll('button, a') ?? []),
+          ].flatMap((el) => {
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return [];
+            const s = getComputedStyle(el);
+            if (s.visibility === 'hidden' || s.display === 'none') return [];
+            return r.width < 44 || r.height < 44
+              ? [
+                  `${(el.innerText || el.getAttribute('aria-label') || '').trim()} (${Math.round(r.width)}x${Math.round(r.height)})`,
+                ]
+              : [];
+          });
           return {
             paneOverscrollY: pane
               ? getComputedStyle(pane).overscrollBehaviorY
               : null,
+            paneOverflowY: pane ? getComputedStyle(pane).overflowY : null,
             scrollOverscrollY: scroller
               ? getComputedStyle(scroller).overscrollBehaviorY
               : null,
+            headerPadL: header ? getComputedStyle(header).paddingLeft : null,
+            smallTargets,
             headerLocked: headerBefore === 0 && headerAfter === 0,
             playLocked: playBefore === playAfter && playBefore > 0,
             scrolledAttr,
@@ -387,6 +403,21 @@ module.exports = async function connectedHome(browser, base, mobile) {
           layout.paneOverscrollY,
           'none',
           'Mobile nav pane disables vertical rubber-band overscroll',
+        );
+        assert.equal(
+          layout.paneOverflowY,
+          'hidden',
+          'Mobile Home nav pane uses fixed-pane overflow: hidden',
+        );
+        assert.equal(
+          layout.headerPadL,
+          '12px',
+          'Mobile Home header preserves 12px horizontal padding',
+        );
+        assert.deepEqual(
+          layout.smallTargets,
+          [],
+          'All Mobile Home controls satisfy >= 44x44px tap target',
         );
         assert.equal(
           layout.scrollOverscrollY,

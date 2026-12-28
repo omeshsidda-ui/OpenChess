@@ -423,7 +423,7 @@ export function MobileNavShell({
     const isTabEntering = isActive && tabEnter.key === paneKey;
     const paneClass = [
       'oc-nav-pane',
-      tab === 'puzzles' ? 'is-fixed-pane' : '',
+      tab === 'puzzles' || tab === 'games' ? 'is-fixed-pane' : '',
       isActive && isPopping && leaving && !leaving.isRoot
         ? 'is-entering-pop'
         : '',
@@ -457,7 +457,8 @@ export function MobileNavShell({
           }
         }}
         onScroll={(e) => {
-          if (tab !== 'puzzles') handleScroll(paneKey, e.currentTarget);
+          if (tab !== 'puzzles' && tab !== 'games')
+            handleScroll(paneKey, e.currentTarget);
         }}
       >
         <KeepAliveTabPane

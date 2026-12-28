@@ -477,7 +477,7 @@ export function MobileGames(p: Props) {
 
   const homeMainRef = useRef<HTMLElement>(null);
   const homeScrollRef = useRef<HTMLDivElement>(null);
-  usePreventTopPull(homeScrollRef);
+  usePreventTopPull(homeScrollRef, home);
 
   const isRootView = isTopTab && !p.focusedGameId;
   const isSignedInLichess =

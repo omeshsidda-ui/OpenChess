@@ -717,7 +717,8 @@
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: none;
     overscroll-behavior-x: none;
-    padding: 6px 16px 14px;
+    padding: 6px max(16px, env(safe-area-inset-right)) 14px
+      max(16px, env(safe-area-inset-left));
   }
   .mobile-home-stack {
     display: flex;
