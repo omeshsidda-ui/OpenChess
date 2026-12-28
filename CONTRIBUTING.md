@@ -25,6 +25,7 @@ Start with [current progress](PROGRESS.md). Look up feature evidence as needed. 
 ## Verify changes
 
 ```sh
+pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test
@@ -32,11 +33,19 @@ pnpm check:licenses
 pnpm build
 ```
 
-For browser checks, install Chromium with `pnpm exec playwright-core install chromium`, or set `CHROMIUM` to an existing Chromium executable. To match hosted subpath deployments (`/OpenChess/`), serve `apps/web/dist` under `/OpenChess/` (for example on port `4173`) and run:
+For browser checks, install Chromium and WebKit with `pnpm exec playwright install chromium webkit` (via `@playwright/test`), or set `CHROMIUM` to an existing Chromium executable. After `pnpm build`, run any project directly (Playwright auto-starts `scripts/serve-preview.mjs` under `/OpenChess/` when `BASE_URL` is unset):
 
 ```sh
-BASE_URL=http://127.0.0.1:4173/OpenChess/ pnpm test:browser
-BASE_URL=http://127.0.0.1:4173/OpenChess/ pnpm test:browser:mobile
+pnpm test:browser
+pnpm test:browser:mobile
+pnpm test:browser:webkit
+pnpm test:browser:all
 ```
 
-Both runners accept `BASE_URL` for an alternate origin or hosted subpath. The desktop suite covers navigation, puzzles, bots, online play, import, analysis, retry, sharing, and persistence. The mobile suite covers library navigation, imports, chart selection, fixed board geometry, flipping, replay, retry, and browser Back at `375 × 667` and `390 × 844`. CI runs both browser suites against the built bundle under `/OpenChess/` and uploads `apps/web/dist` as an artifact.
+Or run the built bundle through the shared ephemeral preview runner (exact CI parity):
+
+```sh
+node scripts/run-browser-tests.mjs test:browser test:browser:mobile test:browser:webkit
+```
+
+You can also pass `BASE_URL` to test an already-running server or preview deployment, set `CAPTURE_SCREENSHOTS=1` to save QA screenshots under `/tmp/openchess-qa/<project>/`, and inspect failure traces locally or from CI artifacts with `pnpm exec playwright show-trace <trace.zip>`. The desktop suite (`desktop-chromium`, 10 parallel tests) covers navigation, puzzles, bots, online play, import, analysis, retry, sharing, and persistence. The mobile Chromium suite (`mobile-chromium`, 12 parallel tests) covers library navigation, imports, chart selection, transitions, lazy CSS cascade, fixed board geometry, flipping, replay, retry, and browser Back at `375 × 667` and `390 × 844`, while `mobile-webkit` (4 parallel tests) verifies WebKit mobile transitions, navigation, Pass & Play, and bots at `390 × 844`. CI runs all three `@playwright/test` projects in parallel against the built bundle under `/OpenChess/` and uploads `test-results/` and `playwright-report/` traces on failure.

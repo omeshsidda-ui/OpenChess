@@ -14,8 +14,8 @@ Run from the repository root with Node 24 and the pnpm version pinned in package
 - Start with `git status -sb` and [PROGRESS.md](PROGRESS.md). Open detailed docs only as needed.
 - Follow the [openchess-dev](.agents/skills/openchess-dev/SKILL.md) skill for end-to-end execution, context syncing, and preview-gated shipping (plus [chesscom-ui-parity](.agents/skills/chesscom-ui-parity/SKILL.md) for UI/layout work).
 - Install with `pnpm install --frozen-lockfile` and run locally with `pnpm dev`.
-- Before pushing, run `pnpm lint && pnpm typecheck && pnpm test && pnpm check:licenses && pnpm build`.
-- For UI or navigation, serve the production build under `/OpenChess/` and run `pnpm test:browser && pnpm test:browser:mobile`. See [setup](CONTRIBUTING.md#verify-changes).
+- Before pushing, run `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm check:licenses && pnpm build`.
+- For UI or navigation, run the parallel `@playwright/test` suites against the `/OpenChess/` production build via `pnpm test:browser && pnpm test:browser:mobile && pnpm test:browser:webkit` (or `pnpm test:browser:all`, or `node scripts/run-browser-tests.mjs test:browser test:browser:mobile test:browser:webkit` for CI parity). Inspect failure traces with `pnpm exec playwright show-trace <zip>` and opt into QA screenshots with `CAPTURE_SCREENSHOTS=1`. See [setup](CONTRIBUTING.md#verify-changes).
 - Verify both `gh api repos/{owner}/{repo}/commits/<sha>/check-runs` and `gh api repos/{owner}/{repo}/commits/<sha>/status` for the pushed SHA.
 
 ## Repo map

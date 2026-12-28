@@ -30,10 +30,10 @@ import {
   BotClock,
   pairBotMoves,
   usePlayBoardInteraction,
-  type BotGameControl,
-  type PlayBotsStep,
 } from '@/shared/board/playBoardShared';
+import type { BotGameControl, PlayBotsStep } from './useBotGame';
 import { usePremovePreference } from '@/shared/board/premove';
+import '@/shared/styles/play-workspace.css';
 import './play-bots.css';
 
 const PlayBotsSetup = lazy(() =>
@@ -63,18 +63,18 @@ export function DesktopPlayBots({
   onOpenSettings,
 }: DesktopPlayBotsProps) {
   const [playStep, setPlayStep] = useState<PlayBotsStep>('pick');
-  const [confirmResign, setConfirmResign] = useState(false);
+  const [confirmResignMatchId, setConfirmResignMatchId] = useState<
+    string | null
+  >(null);
   const playMovesRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (botGame.status !== 'playing') setConfirmResign(false);
-  }, [botGame.status]);
+  if (botGame.status !== 'setup' && playStep !== 'pick') {
+    setPlayStep('pick');
+  }
 
-  useEffect(() => {
-    if (botGame.status !== 'setup') {
-      setPlayStep('pick');
-    }
-  }, [botGame.status]);
+  const confirmResign =
+    botGame.status === 'playing' &&
+    confirmResignMatchId === (botGame.matchId ?? 'live');
 
   useEffect(() => {
     const el = playMovesRef.current;
@@ -106,10 +106,7 @@ export function DesktopPlayBots({
     botGame.status === 'setup'
       ? botGame.sideChoice === 'black'
       : botGame.flipped;
-  const playPairs = useMemo(
-    () => pairBotMoves(botGame.moves),
-    [botGame.moves],
-  );
+  const playPairs = useMemo(() => pairBotMoves(botGame.moves), [botGame.moves]);
   const playTopColor: 'w' | 'b' = playFlipped ? 'w' : 'b';
   const playBottomColor: 'w' | 'b' = playFlipped ? 'b' : 'w';
   const playTopIsPlayer =
@@ -279,9 +276,15 @@ export function DesktopPlayBots({
                   >
                     Review Game
                   </button>
-                  {botGame.saveError && <p role="status">Could not save this game to history.</p>}
+                  {botGame.saveError && (
+                    <p role="status">Could not save this game to history.</p>
+                  )}
                   {entry && (
-                    <button type="button" className="desktop-secondary" onClick={() => onFinishedHistory(entry)}>
+                    <button
+                      type="button"
+                      className="desktop-secondary"
+                      onClick={() => onFinishedHistory(entry)}
+                    >
                       View in Games
                     </button>
                   )}
@@ -382,7 +385,9 @@ export function DesktopPlayBots({
                 type="button"
                 className="danger"
                 disabled={botGame.status !== 'playing'}
-                onClick={() => setConfirmResign(true)}
+                onClick={() =>
+                  setConfirmResignMatchId(botGame.matchId ?? 'live')
+                }
               >
                 <Flag size={17} aria-hidden="true" />
                 <span>Resign</span>
@@ -398,10 +403,10 @@ export function DesktopPlayBots({
         confirmLabel="Confirm Resign"
         danger
         onConfirm={() => {
-          setConfirmResign(false);
+          setConfirmResignMatchId(null);
           botGame.resign();
         }}
-        onCancel={() => setConfirmResign(false)}
+        onCancel={() => setConfirmResignMatchId(null)}
       />
     </main>
   );

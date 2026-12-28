@@ -89,7 +89,9 @@ function initialDeviceProfile(): DeviceProfile {
 
 function tonePrefix(prefs: Preferences): string {
   if (prefs.tone !== 'Encouraging') return '';
-  return prefs.name === 'Pip' ? 'Take your time. ' : 'Let’s work through this together. ';
+  return prefs.name === 'Pip'
+    ? 'Take your time. '
+    : 'Let’s work through this together. ';
 }
 
 /** What the player reads. Never contains the spoken-only headline. */
@@ -111,7 +113,8 @@ function composeSpoken(
 ): string {
   if (!headline) return lesson;
   const prefix = tonePrefix(prefs);
-  const body = prefix && lesson.startsWith(prefix) ? lesson.slice(prefix.length) : lesson;
+  const body =
+    prefix && lesson.startsWith(prefix) ? lesson.slice(prefix.length) : lesson;
   const lead = /[.!?]$/.test(headline) ? headline : headline + '.';
   return `${prefix}${lead} ${body}`;
 }
@@ -138,7 +141,11 @@ type CoachContextValue = {
   consumeManualSpeech: (text: string) => boolean;
 };
 
-const idleNeural: NeuralSnapshot = { status: 'idle', progress: 0, engine: null };
+const idleNeural: NeuralSnapshot = {
+  status: 'idle',
+  progress: 0,
+  engine: null,
+};
 
 const Context = createContext<CoachContextValue>({
   prefs: { name: 'Leo', tone: 'Direct', avatar: true, voice: false },
@@ -172,9 +179,8 @@ export function CoachProvider({
   engineBusy?: boolean;
 }) {
   const [prefs, setPrefs] = useState(read);
-  const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>(
-    readVoicePreferences,
-  );
+  const [voicePrefs, setVoicePrefs] =
+    useState<VoicePreferences>(readVoicePreferences);
   const [localVoice, setLocalVoice] = useState<SpeechSynthesisVoice>();
   const [profile, setProfile] = useState<DeviceProfile>(initialDeviceProfile);
   const [neural, setNeural] = useState<NeuralSnapshot>(idleNeural);
@@ -182,13 +188,9 @@ export function CoachProvider({
   const [retry, setRetry] = useState(0);
 
   const prefsRef = useRef(prefs);
-  prefsRef.current = prefs;
   const voicePrefsRef = useRef(voicePrefs);
-  voicePrefsRef.current = voicePrefs;
   const localVoiceRef = useRef(localVoice);
-  localVoiceRef.current = localVoice;
   const engineBusyRef = useRef(engineBusy);
-  engineBusyRef.current = engineBusy;
   const manualRef = useRef<string | null>(null);
 
   const effectiveTier = useMemo(
@@ -201,11 +203,17 @@ export function CoachProvider({
     [voicePrefs.quality, profile, voicePrefs.downgradedTo],
   );
   const effectiveTierRef = useRef(effectiveTier);
-  effectiveTierRef.current = effectiveTier;
+
+  useEffect(() => {
+    prefsRef.current = prefs;
+    voicePrefsRef.current = voicePrefs;
+    localVoiceRef.current = localVoice;
+    engineBusyRef.current = engineBusy;
+    effectiveTierRef.current = effectiveTier;
+  }, [prefs, voicePrefs, localVoice, engineBusy, effectiveTier]);
 
   useEffect(() => speechRuntime.subscribe(setPlayback), []);
   useEffect(() => neuralVoiceClient.subscribe(setNeural), []);
-
   useEffect(() => {
     let active = true;
     void detectDeviceProfile(voicePrefs.downgradedTo).then((detected) => {
@@ -482,32 +490,49 @@ export function CoachProvider({
     return true;
   }, []);
 
-  return (
-    <Context.Provider
-      value={{
-        prefs,
-        change,
-        voicePrefs,
-        changeVoicePrefs,
-        setCoachVoiceId,
-        localVoice,
-        effectiveTier,
-        neural,
-        playback,
-        paused,
-        game,
-        engineBusy,
-        speakNow,
-        stopSpeech,
-        prefetchText,
-        clearVoiceCache,
-        markManualSpeech,
-        consumeManualSpeech,
-      }}
-    >
-      {children}
-    </Context.Provider>
+  const value = useMemo<CoachContextValue>(
+    () => ({
+      prefs,
+      change,
+      voicePrefs,
+      changeVoicePrefs,
+      setCoachVoiceId,
+      localVoice,
+      effectiveTier,
+      neural,
+      playback,
+      paused,
+      game,
+      engineBusy,
+      speakNow,
+      stopSpeech,
+      prefetchText,
+      clearVoiceCache,
+      markManualSpeech,
+      consumeManualSpeech,
+    }),
+    [
+      prefs,
+      change,
+      voicePrefs,
+      changeVoicePrefs,
+      setCoachVoiceId,
+      localVoice,
+      effectiveTier,
+      neural,
+      playback,
+      paused,
+      game,
+      engineBusy,
+      speakNow,
+      stopSpeech,
+      prefetchText,
+      clearVoiceCache,
+      markManualSpeech,
+      consumeManualSpeech,
+    ],
   );
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
 export function useLesson(
@@ -539,14 +564,22 @@ export function useLesson(
     (effectiveTier !== 'local' && neural.status === 'ready' && !engineBusy);
 
   useEffect(() => {
-    if (!prefs.voice || !canSpeak || !spoken || paused || silent || document.hidden) {
+    if (
+      !prefs.voice ||
+      !canSpeak ||
+      !spoken ||
+      paused ||
+      silent ||
+      document.hidden
+    ) {
       return;
     }
 
+    let started = false;
     let timer = 0;
     const cancelAll = () => {
       window.clearTimeout(timer);
-      stopSpeech(true);
+      if (started) stopSpeech(true);
     };
     const onVisibility = () => {
       if (document.hidden) cancelAll();
@@ -554,6 +587,7 @@ export function useLesson(
 
     timer = window.setTimeout(() => {
       if (document.hidden) return;
+      started = true;
       // The 1-tap button already spoke this exact line a moment ago.
       if (!consumeManualSpeech(spoken)) speakNow(spoken);
     }, AUTO_SPEAK_DEBOUNCE_MS);
@@ -653,11 +687,16 @@ export function CoachVoiceButton({
       ) : playback === 'speaking' ? (
         <>
           <span className="coach-voice-bars" aria-hidden="true">
-            <i />
-            <i />
-            <i />
+            <span />
+            <span />
+            <span />
           </span>
-          <Square className="coach-voice-stop" size={10} fill="currentColor" aria-hidden="true" />
+          <Square
+            className="coach-voice-stop"
+            size={10}
+            fill="currentColor"
+            aria-hidden="true"
+          />
         </>
       ) : prefs.voice ? (
         <Volume2 size={14} aria-hidden="true" />
@@ -696,7 +735,10 @@ function CoachQuickMenu({
   }, [onClose]);
 
   const width = 212;
-  const left = Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8));
+  const left = Math.max(
+    8,
+    Math.min(anchor.left, window.innerWidth - width - 8),
+  );
   const above = anchor.top > window.innerHeight / 2;
   const style = above
     ? { left, bottom: window.innerHeight - anchor.top + 8, width }
@@ -740,7 +782,11 @@ function CoachQuickMenu({
   );
 }
 
-export function CoachAvatar({ interactive = false }: { interactive?: boolean }) {
+export function CoachAvatar({
+  interactive = false,
+}: {
+  interactive?: boolean;
+}) {
   const { prefs, playback } = useContext(Context);
   const ref = useRef<HTMLImageElement>(null);
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
@@ -783,6 +829,72 @@ export function CoachAvatar({ interactive = false }: { interactive?: boolean }) 
   );
 }
 
+export function formatVoiceStatusText(
+  effectiveTier: VoiceTier,
+  neural: NeuralSnapshot,
+  localVoice: SpeechSynthesisVoice | undefined,
+  voiceLabel: string,
+): string {
+  const device = localVoice
+    ? `On-device voice · ${localVoice.name}`
+    : 'No local English voice available. Text only.';
+  if (effectiveTier === 'local') return device;
+  const size = formatMegabytes(neuralDownloadBytes(effectiveTier));
+  if (neural.status === 'ready' && neural.engine) {
+    return `${ENGINE_LABEL[neural.engine]} · ${voiceLabel}`;
+  }
+  if (neural.status === 'loading') {
+    const pct = Math.round(neural.progress * 100);
+    return localVoice
+      ? `Using ${localVoice.name} while downloading ${size} voice (${pct}%)`
+      : `No local English voice · downloading ${size} voice (${pct}%)`;
+  }
+  return device;
+}
+
+export function useCoachPreferences() {
+  const {
+    prefs,
+    change,
+    localVoice,
+    voicePrefs,
+    changeVoicePrefs,
+    setCoachVoiceId,
+    effectiveTier,
+    neural,
+    speakNow,
+    clearVoiceCache,
+  } = useContext(Context);
+  const selectedVoiceId = voicePrefs.voices[prefs.name];
+  const selectedVoiceMeta =
+    CURATED_KOKORO_VOICES.find((v) => v.id === selectedVoiceId) ??
+    CURATED_KOKORO_VOICES[0];
+  const statusText = useMemo(
+    () =>
+      formatVoiceStatusText(
+        effectiveTier,
+        neural,
+        localVoice,
+        selectedVoiceMeta.label,
+      ),
+    [effectiveTier, neural, localVoice, selectedVoiceMeta.label],
+  );
+  return {
+    prefs,
+    change,
+    voice: localVoice,
+    voicePrefs,
+    changeVoicePrefs,
+    setCoachVoiceId,
+    effectiveTier,
+    neural,
+    statusText,
+    speakNow,
+    clearVoiceCache,
+    unlockAudio: () => speechRuntime.unlockAudioOnGesture(),
+  };
+}
+
 export function CoachSettings() {
   const {
     prefs,
@@ -803,23 +915,16 @@ export function CoachSettings() {
     CURATED_KOKORO_VOICES.find((v) => v.id === selectedVoiceId) ??
     CURATED_KOKORO_VOICES[0];
 
-  const statusText = useMemo(() => {
-    const device = localVoice
-      ? `On-device voice · ${localVoice.name}`
-      : 'No local English voice available. Text only.';
-    if (effectiveTier === 'local') return device;
-    const size = formatMegabytes(neuralDownloadBytes(effectiveTier));
-    if (neural.status === 'ready' && neural.engine) {
-      return `${ENGINE_LABEL[neural.engine]} · ${selectedVoiceMeta.label}`;
-    }
-    if (neural.status === 'loading') {
-      const pct = Math.round(neural.progress * 100);
-      return localVoice
-        ? `Using ${localVoice.name} while downloading ${size} voice (${pct}%)`
-        : `No local English voice · downloading ${size} voice (${pct}%)`;
-    }
-    return device;
-  }, [effectiveTier, neural, localVoice, selectedVoiceMeta.label]);
+  const statusText = useMemo(
+    () =>
+      formatVoiceStatusText(
+        effectiveTier,
+        neural,
+        localVoice,
+        selectedVoiceMeta.label,
+      ),
+    [effectiveTier, neural, localVoice, selectedVoiceMeta.label],
+  );
 
   return (
     <details className="coach-settings">

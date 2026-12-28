@@ -6,7 +6,7 @@ import type { PositionEval } from '@openchess/engine-uci';
 import {
   resetOnlineGameLockForTests,
   setOnlineGameLock,
-} from '@/features/play-online/lichess/onlineGameLock';
+} from '@/shared/lib/onlineGameLock';
 import {
   createAnalysisController,
   mergeEvaluation,
@@ -68,11 +68,17 @@ it('locks Stockfish analysis whenever an online Lichess game is active', () => {
     return createElement('span', null, analysis.locked ? 'locked' : 'unlocked');
   }
 
-  expect(renderToStaticMarkup(createElement(Probe))).toBe('<span>unlocked</span>');
+  expect(renderToStaticMarkup(createElement(Probe))).toBe(
+    '<span>unlocked</span>',
+  );
   setOnlineGameLock('test-game', true);
-  expect(renderToStaticMarkup(createElement(Probe))).toBe('<span>locked</span>');
+  expect(renderToStaticMarkup(createElement(Probe))).toBe(
+    '<span>locked</span>',
+  );
   setOnlineGameLock('test-game', false);
-  expect(renderToStaticMarkup(createElement(Probe))).toBe('<span>unlocked</span>');
+  expect(renderToStaticMarkup(createElement(Probe))).toBe(
+    '<span>unlocked</span>',
+  );
 });
 
 it('aborts sweeping analysis immediately on onlineGameLock and blocks start/restore while locked', async () => {

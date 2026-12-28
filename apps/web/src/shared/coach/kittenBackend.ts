@@ -21,7 +21,7 @@ import type { SynthesizedAudio, TtsBackend } from './ttsBackend';
 import type { KokoroVoiceId } from './voicePreferences';
 
 const CACHE_NAME = 'kitten-tts-nano-0.8-int8';
-type Ort = typeof import('onnxruntime-web/wasm');
+type Ort = typeof import('onnxruntime-web');
 
 function fileUrl(file: string): string {
   return `https://huggingface.co/${KITTEN_REPO}/resolve/${KITTEN_REVISION}/${file}`;
@@ -79,7 +79,9 @@ async function fetchCached(
     at += part.length;
   }
   if (loaded !== expectedBytes) {
-    throw new Error(`Voice download was incomplete (${loaded}/${expectedBytes})`);
+    throw new Error(
+      `Voice download was incomplete (${loaded}/${expectedBytes})`,
+    );
   }
   if (expectedSha256) {
     const actual = await sha256Hex(bytes.buffer);
@@ -103,12 +105,10 @@ export class KittenTtsBackend implements TtsBackend {
   readonly engine = 'kitten' as const;
   readonly id = 'kitten-tts-nano-0.8-int8';
   private ort: Ort | null = null;
-  private session: import('onnxruntime-web/wasm').InferenceSession | null =
-    null;
+  private session: import('onnxruntime-web').InferenceSession | null = null;
   private voices: Map<string, VoiceMatrix> | null = null;
   private phonemize:
-    | ((text: string, language?: string) => Promise<string[]>)
-    | null = null;
+    ((text: string, language?: string) => Promise<string[]>) | null = null;
 
   async init(
     _config: NeuralBackendConfig,
@@ -128,7 +128,7 @@ export class KittenTtsBackend implements TtsBackend {
       );
 
     const [ort, phonemizer, modelBytes, voiceBytes] = await Promise.all([
-      import('onnxruntime-web/wasm'),
+      import('onnxruntime-web'),
       import('phonemizer'),
       fetchCached(
         KITTEN_MODEL_FILE,

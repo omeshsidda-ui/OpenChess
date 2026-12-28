@@ -8,7 +8,10 @@ import {
   Search,
   Undo2,
 } from 'lucide-react';
-import { loadOpeningIndex, type OpeningIndex } from '@/features/bots/bots';
+import {
+  loadOpeningIndex,
+  type OpeningIndex,
+} from '@/shared/openings/openings';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 
@@ -20,19 +23,79 @@ type OpeningDirectoryEntry = {
 };
 
 const POPULAR_OPENINGS: readonly OpeningDirectoryEntry[] = [
-  { name: 'Italian Game', eco: 'C50', family: '1. e4', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'] },
-  { name: 'Ruy Lopez', eco: 'C60', family: '1. e4', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5'] },
-  { name: 'Sicilian Defense', eco: 'B20', family: '1. e4', moves: ['e4', 'c5'] },
-  { name: 'French Defense', eco: 'C00', family: '1. e4', moves: ['e4', 'e6', 'd4', 'd5'] },
-  { name: 'Caro-Kann Defense', eco: 'B10', family: '1. e4', moves: ['e4', 'c6', 'd4', 'd5'] },
-  { name: 'Scotch Game', eco: 'C44', family: '1. e4', moves: ['e4', 'e5', 'Nf3', 'Nc6', 'd4'] },
-  { name: 'Queen’s Gambit', eco: 'D06', family: '1. d4', moves: ['d4', 'd5', 'c4'] },
-  { name: 'London System', eco: 'D02', family: '1. d4', moves: ['d4', 'd5', 'Nf3', 'Nf6', 'Bf4'] },
-  { name: 'Slav Defense', eco: 'D10', family: '1. d4', moves: ['d4', 'd5', 'c4', 'c6'] },
-  { name: 'King’s Indian', eco: 'E60', family: '1. d4', moves: ['d4', 'Nf6', 'c4', 'g6'] },
-  { name: 'Nimzo-Indian', eco: 'E20', family: '1. d4', moves: ['d4', 'Nf6', 'c4', 'e6', 'Nc3', 'Bb4'] },
+  {
+    name: 'Italian Game',
+    eco: 'C50',
+    family: '1. e4',
+    moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'],
+  },
+  {
+    name: 'Ruy Lopez',
+    eco: 'C60',
+    family: '1. e4',
+    moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5'],
+  },
+  {
+    name: 'Sicilian Defense',
+    eco: 'B20',
+    family: '1. e4',
+    moves: ['e4', 'c5'],
+  },
+  {
+    name: 'French Defense',
+    eco: 'C00',
+    family: '1. e4',
+    moves: ['e4', 'e6', 'd4', 'd5'],
+  },
+  {
+    name: 'Caro-Kann Defense',
+    eco: 'B10',
+    family: '1. e4',
+    moves: ['e4', 'c6', 'd4', 'd5'],
+  },
+  {
+    name: 'Scotch Game',
+    eco: 'C44',
+    family: '1. e4',
+    moves: ['e4', 'e5', 'Nf3', 'Nc6', 'd4'],
+  },
+  {
+    name: 'Queen’s Gambit',
+    eco: 'D06',
+    family: '1. d4',
+    moves: ['d4', 'd5', 'c4'],
+  },
+  {
+    name: 'London System',
+    eco: 'D02',
+    family: '1. d4',
+    moves: ['d4', 'd5', 'Nf3', 'Nf6', 'Bf4'],
+  },
+  {
+    name: 'Slav Defense',
+    eco: 'D10',
+    family: '1. d4',
+    moves: ['d4', 'd5', 'c4', 'c6'],
+  },
+  {
+    name: 'King’s Indian',
+    eco: 'E60',
+    family: '1. d4',
+    moves: ['d4', 'Nf6', 'c4', 'g6'],
+  },
+  {
+    name: 'Nimzo-Indian',
+    eco: 'E20',
+    family: '1. d4',
+    moves: ['d4', 'Nf6', 'c4', 'e6', 'Nc3', 'Bb4'],
+  },
   { name: 'English Opening', eco: 'A10', family: 'Flank', moves: ['c4'] },
-  { name: 'Réti Opening', eco: 'A04', family: 'Flank', moves: ['Nf3', 'd5', 'c4'] },
+  {
+    name: 'Réti Opening',
+    eco: 'A04',
+    family: 'Flank',
+    moves: ['Nf3', 'd5', 'c4'],
+  },
 ];
 
 function formatMovesLine(moves: readonly string[]) {
@@ -41,8 +104,7 @@ function formatMovesLine(moves: readonly string[]) {
     .join(' ');
 }
 
-const START_FEN =
-  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 type OpeningStep = {
   san: string;
@@ -69,7 +131,9 @@ export function useOpeningsExplorer(
     };
   }, []);
 
-  const currentFen = steps.at(-1)?.fen ?? 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const currentFen =
+    steps.at(-1)?.fen ??
+    'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
   function playUci(uci: string): boolean {
     try {
@@ -83,7 +147,11 @@ export function useOpeningsExplorer(
       boardSounds?.playMove?.(move.san, nextFen, probe.isGameOver());
       setSteps((prev) => [
         ...prev,
-        { san: move.san, uci: move.from + move.to + (move.promotion ?? ''), fen: nextFen },
+        {
+          san: move.san,
+          uci: move.from + move.to + (move.promotion ?? ''),
+          fen: nextFen,
+        },
       ]);
       return true;
     } catch {
@@ -198,7 +266,9 @@ export function OpeningsPanel({
   onExploreLine: (pgn: string, ply: number, flipped?: boolean) => void;
 }) {
   const [query, setQuery] = useState('');
-  const [family, setFamily] = useState<'all' | OpeningDirectoryEntry['family']>('all');
+  const [family, setFamily] = useState<'all' | OpeningDirectoryEntry['family']>(
+    'all',
+  );
 
   const lineText = state.steps.length
     ? formatMovesLine(state.steps.map((s) => s.san))
@@ -315,7 +385,9 @@ export function OpeningsPanel({
                 >
                   <strong className="oc-openings-san">{move.san}</strong>
                   <span className="oc-openings-move-name">
-                    {move.label ? move.label.split(' · ')[1] : 'Book continuation'}
+                    {move.label
+                      ? move.label.split(' · ')[1]
+                      : 'Book continuation'}
                   </span>
                   {move.label && (
                     <small className="oc-openings-move-eco">
@@ -328,8 +400,8 @@ export function OpeningsPanel({
             </div>
           ) : (
             <p className="oc-openings-empty">
-              No further CC0 book moves from this position. Explore with Stockfish
-              to continue.
+              No further CC0 book moves from this position. Explore with
+              Stockfish to continue.
             </p>
           )}
         </div>
@@ -349,7 +421,11 @@ export function OpeningsPanel({
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          <div className="oc-openings-families" role="group" aria-label="Opening family">
+          <div
+            className="oc-openings-families"
+            role="group"
+            aria-label="Opening family"
+          >
             {(['all', '1. e4', '1. d4', 'Flank'] as const).map((item) => (
               <button
                 key={item}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLAY_HUB_MODES } from '@/app/navConfig';
+import { PLAY_HUB_MODES } from '@/shared/lib/appCatalog';
 import {
   onlineCallbackRoute,
   onlineEntry,
@@ -30,9 +30,15 @@ describe('connected navigation', () => {
     expect(onlineCallbackRoute('?code=test&state=gate', 'gate')).toBe(
       'play-online',
     );
+    expect(onlineCallbackRoute('?code=test&state=gate', 'gate', true)).toBe(
+      'play',
+    );
     expect(onlineCallbackRoute('?error=access_denied&state=gate', 'gate')).toBe(
       'play-online',
     );
+    expect(
+      onlineCallbackRoute('?error=access_denied&state=gate', 'gate', true),
+    ).toBe('play');
     expect(onlineCallbackRoute('?code=test&state=other', 'gate')).toBeNull();
     expect(onlineCallbackRoute('?state=gate', 'gate')).toBeNull();
     expect(onlineCallbackRoute('?code=test&state=gate', null)).toBeNull();

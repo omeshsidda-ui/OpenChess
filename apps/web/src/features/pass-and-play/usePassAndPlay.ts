@@ -1,24 +1,30 @@
 import { Chess, type Color } from 'chess.js';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createEngine } from '@openchess/engine-uci';
-import { parseUciMove, type BotEngine } from '@/features/bots/bots';
 import {
   isOnlineGameActive,
   subscribeOnlineGameLock,
-} from '@/features/play-online/lichess/onlineGameLock';
+} from '@/shared/lib/onlineGameLock';
 import { db, type ImportedGame } from '@/shared/data';
 import type { useBoardSounds } from '@/shared/board/boardSounds';
 import {
   START_FEN,
   createClockTicker,
   formatPgnDate,
+  parseUciMove,
   remainingClockMs,
+  type ChessEngineAdapter,
   type ClockAnchor,
   type MoveLogEntry,
 } from '@/shared/board/playGameShared';
 import {
-  createMatchRecovery, replayLocalMatch, saveLocalResult, validMatchClocks, watchMatchClock,
+  createMatchRecovery,
+  replayLocalMatch,
+  saveLocalResult,
+  validMatchClocks,
+  watchMatchClock,
 } from '@/shared/board/localMatchRecovery';
+import { randomId } from '@/shared/lib/randomId';
 import {
   detectPassAndPlayOutcome,
   flipModes,
@@ -63,7 +69,7 @@ type Options = {
     'play' | 'playMove' | 'stop'
   >;
   onReviewGame?: (entry: ImportedGame) => void;
-  createEngine?: () => BotEngine;
+  createEngine?: () => ChessEngineAdapter;
   saveGame?: (entry: ImportedGame) => Promise<unknown>;
   recoverMatches?: boolean;
 };
@@ -74,7 +80,10 @@ const cleanName = (name: string, fallback: string) =>
     .trim()
     .slice(0, 24) || fallback;
 
-type PassMatch = Pick<State, 'matchId' | 'settings' | 'moves' | 'clocks' | 'flipped'>;
+type PassMatch = Pick<
+  State,
+  'matchId' | 'settings' | 'moves' | 'clocks' | 'flipped'
+>;
 
 function restorePassMatch(snapshot: Partial<PassMatch> | null) {
   if (!snapshot) return null;
@@ -91,7 +100,8 @@ function restorePassMatch(snapshot: Partial<PassMatch> | null) {
     typeof settings.hints !== 'boolean' ||
     typeof flipped !== 'boolean' ||
     !validMatchClocks(clocks, time.initialMs !== null)
-  ) return null;
+  )
+    return null;
   const replay = replayLocalMatch(settings.fen, moves, time.initialMs !== null);
   if (!replay || replay.board.isGameOver()) return null;
   return { matchId, settings, clocks, flipped, time, ...replay };
@@ -115,23 +125,28 @@ export function createPassAndPlayController(options: Options = {}) {
     saveError: false,
     hintLoading: false,
   };
-  const recovery = createMatchRecovery<PassMatch>('pass-and-play', options.recoverMatches);
+  const recovery = createMatchRecovery<PassMatch>(
+    'pass-and-play',
+    options.recoverMatches,
+  );
   const restored = restorePassMatch(recovery.read());
   let chess = restored?.board ?? new Chess();
   let anchor: ClockAnchor | null = null;
   let time = restored?.time ?? timePresets[0];
-  let state: State = restored ? {
-    ...initial,
-    matchId: restored.matchId,
-    settings: restored.settings,
-    moves: restored.history,
-    clocks: restored.clocks,
-    flipped: restored.flipped,
-    canContinue: true,
-    fen: chess.fen(),
-    turn: chess.turn(),
-  } : initial;
-  let engine: BotEngine | undefined;
+  let state: State = restored
+    ? {
+        ...initial,
+        matchId: restored.matchId,
+        settings: restored.settings,
+        moves: restored.history,
+        clocks: restored.clocks,
+        flipped: restored.flipped,
+        canContinue: true,
+        fen: chess.fen(),
+        turn: chess.turn(),
+      }
+    : initial;
+  let engine: ChessEngineAdapter | undefined;
   let hintRequest: AbortController | undefined;
   let callbacks = options;
   const save =
@@ -148,7 +163,10 @@ export function createPassAndPlayController(options: Options = {}) {
     if (patch.status === 'gameover' || patch.matchId === null) recovery.clear();
     else if (patch.status || patch.moves || patch.flipped !== undefined) {
       // Move and setup updates supply the next clock before the ticker is re-anchored.
-      saveMatch(typeof patch.matchId === 'string', patch.clocks === undefined ? currentClocks() : patch.clocks);
+      saveMatch(
+        typeof patch.matchId === 'string',
+        patch.clocks === undefined ? currentClocks() : patch.clocks,
+      );
     }
     listeners.forEach((listener) => listener());
   }
@@ -158,11 +176,15 @@ export function createPassAndPlayController(options: Options = {}) {
     hintRequest = undefined;
   }
 
+  function disposeEngine() {
+    engine?.dispose();
+    engine = undefined;
+  }
+
   function syncOnlineLock() {
     if (!isOnlineGameActive()) return;
     cancelHint();
-    engine?.dispose();
-    engine = undefined;
+    disposeEngine();
     if (state.hint || state.hintLoading)
       emit({ hint: undefined, hintLoading: false });
   }
@@ -199,6 +221,7 @@ export function createPassAndPlayController(options: Options = {}) {
   ) {
     stopClock();
     cancelHint();
+    disposeEngine();
     const { white, black } = state.settings;
     const now = new Date();
     let entry: ImportedGame | null = null;
@@ -216,7 +239,7 @@ export function createPassAndPlayController(options: Options = {}) {
       for (const [key, value] of Object.entries(tags))
         chess.setHeader(key, value);
       entry = {
-        id: `pass-and-play-${crypto.randomUUID()}`,
+        id: `pass-and-play-${randomId()}`,
         source: 'pass-and-play',
         white,
         black,
@@ -227,9 +250,11 @@ export function createPassAndPlayController(options: Options = {}) {
         timeControl: time.pgn !== '-' ? time.pgn : undefined,
       };
       const savedEntry = entry;
-      void saveLocalResult(savedEntry, save, options.recoverMatches).catch(() => {
-        if (state.entry === savedEntry) emit({ saveError: true });
-      });
+      void saveLocalResult(savedEntry, save, options.recoverMatches).catch(
+        () => {
+          if (state.entry === savedEntry) emit({ saveError: true });
+        },
+      );
     }
     emit({
       status: 'gameover',
@@ -290,7 +315,7 @@ export function createPassAndPlayController(options: Options = {}) {
     const black = cleanName(settings.black, 'Black');
     emit({
       ...initial,
-      matchId: crypto.randomUUID(),
+      matchId: randomId(),
       round: state.round + 1,
       settings: {
         ...settings,
@@ -428,6 +453,7 @@ export function createPassAndPlayController(options: Options = {}) {
     } finally {
       if (hintRequest === request) {
         hintRequest = undefined;
+        disposeEngine();
         emit({ hintLoading: false });
       }
     }
@@ -439,6 +465,7 @@ export function createPassAndPlayController(options: Options = {}) {
     if (checkFlag(clocks)) return;
     stopClock();
     cancelHint();
+    disposeEngine();
     callbacks.sounds?.stop();
     emit({
       status: 'setup',
@@ -460,15 +487,16 @@ export function createPassAndPlayController(options: Options = {}) {
     mount() {
       const unsubscribe = subscribeOnlineGameLock(syncOnlineLock);
       syncOnlineLock();
-      const unwatch = watchMatchClock(options.recoverMatches, () => saveMatch());
+      const unwatch = watchMatchClock(options.recoverMatches, () =>
+        saveMatch(),
+      );
       return () => {
         unwatch();
         unsubscribe();
         pausePlay();
         stopClock();
         cancelHint();
-        engine?.dispose();
-        engine = undefined;
+        disposeEngine();
       };
     },
     updateCallbacks(next: Options) {
@@ -488,6 +516,7 @@ export function createPassAndPlayController(options: Options = {}) {
     leavePlay() {
       stopClock();
       cancelHint();
+      disposeEngine();
       callbacks.sounds?.stop();
       emit({
         ...initial,
@@ -527,7 +556,10 @@ export function createPassAndPlayController(options: Options = {}) {
       );
     },
     reviewFinishedGame() {
-      if (state.entry) callbacks.onReviewGame?.(state.entry);
+      if (state.entry) {
+        disposeEngine();
+        callbacks.onReviewGame?.(state.entry);
+      }
     },
   };
 }

@@ -85,7 +85,10 @@ export function defaultVoicePreferences(): VoicePreferences {
   };
 }
 
-function normalizeVoiceId(value: unknown, fallback: KokoroVoiceId): KokoroVoiceId {
+function normalizeVoiceId(
+  value: unknown,
+  fallback: KokoroVoiceId,
+): KokoroVoiceId {
   return typeof value === 'string' && VALID_VOICE_IDS.has(value)
     ? (value as KokoroVoiceId)
     : fallback;

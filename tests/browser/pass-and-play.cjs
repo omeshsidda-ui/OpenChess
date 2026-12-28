@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { attachPageErrorGuard } = require('./page-errors.cjs');
 
 const out = '/tmp/openchess-qa/screenshots/pass-and-play';
 
@@ -12,14 +13,12 @@ async function withGame(browser, base, viewport, theme, task) {
       theme,
     );
     const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (message) => {
-      if (message.type() === 'error') errors.push(message.text());
-    });
+    const guard = attachPageErrorGuard(page, { base });
     await page.goto(base);
     const button = (name) => page.getByRole('button', { name, exact: true });
     if (mobile) {
+      await page.locator('.mobile-home-play-cta').tap();
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
       await page.getByRole('button', { name: /^Pass & Play/ }).tap();
     } else {
       await button('Play').click();
@@ -60,10 +59,8 @@ async function withGame(browser, base, viewport, theme, task) {
       }
     };
     await task({ page, button, move, capture });
-    assert.deepEqual(
-      errors,
-      [],
-      `Pass & Play ${viewport.width} ${theme} page and console errors`,
+    guard.assertClean(
+      `Pass & Play ${viewport.width} ${theme} page, console, and network errors`,
     );
   } finally {
     await context.close();
@@ -74,17 +71,33 @@ async function checkPieceUpdates(board, move, takeback) {
   const watch = await board.evaluateHandle((element) => {
     const mismatches = new Set();
     // Check intermediate DOM commits as well as the settled board.
+    const pieceCodes = {
+      pawn: 'P',
+      knight: 'N',
+      bishop: 'B',
+      rook: 'R',
+      queen: 'Q',
+      king: 'K',
+    };
     const observer = new MutationObserver(() => {
       for (const square of element.querySelectorAll('[data-square]')) {
-        const [name, color, type] = square.querySelector('.square').ariaLabel.split(' ');
-        const expected = color ? color[0] + type.toUpperCase() : undefined;
+        const [name, color, type] = square
+          .querySelector('.square')
+          .ariaLabel.split(' ');
+        const code = type ? (pieceCodes[type] ?? type.toUpperCase()) : '';
+        const expected = color ? color[0] + code : undefined;
         const img = square.querySelector('img.piece');
         const artwork = img?.dataset.pieceCode;
-        const validSrc = !img || img.getAttribute('src')?.startsWith('data:image/svg+xml');
+        const validSrc =
+          !img || img.getAttribute('src')?.startsWith('data:image/svg+xml');
         if (artwork !== expected || !validSrc) mismatches.add(name);
       }
     });
-    observer.observe(element, { attributes: true, childList: true, subtree: true });
+    observer.observe(element, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
     return () => {
       observer.disconnect();
       return [...mismatches];
@@ -93,20 +106,32 @@ async function checkPieceUpdates(board, move, takeback) {
   await move('e2', 'e4');
   await move('d7', 'd5');
   await move('e4', 'd5');
-  await board.getByRole('button', { name: 'd5 white p' }).waitFor();
+  await board.getByRole('button', { name: 'd5 white pawn' }).waitFor();
   await takeback.click();
-  await board.getByRole('button', { name: 'd5 black p' }).waitFor();
+  await board.getByRole('button', { name: 'd5 black pawn' }).waitFor();
   await takeback.click();
   await takeback.click();
-  await board.getByRole('button', { name: 'e2 white p' }).waitFor();
-  assert.deepEqual(await watch.evaluate((stop) => stop()), [], 'piece artwork follows every position update');
+  await board.getByRole('button', { name: 'e2 white pawn' }).waitFor();
+  assert.deepEqual(
+    await watch.evaluate((stop) => stop()),
+    [],
+    'piece artwork follows every position update',
+  );
   await watch.dispose();
-  await board.page().waitForTimeout(350);
+  await board
+    .page()
+    .waitForFunction(
+      () => document.querySelectorAll('.review-piece.sliding').length === 0,
+    );
   const settled = await board.evaluate((element) => {
-    const stuckSlides = element.querySelectorAll('.review-piece.sliding').length;
+    const stuckSlides = element.querySelectorAll(
+      '.review-piece.sliding',
+    ).length;
     const broken = [];
     for (const square of element.querySelectorAll('[data-square]')) {
-      const [name, color] = square.querySelector('.square').ariaLabel.split(' ');
+      const [name, color] = square
+        .querySelector('.square')
+        .ariaLabel.split(' ');
       if (!color) continue;
       const img = square.querySelector('img.piece');
       if (!img) {
@@ -115,13 +140,33 @@ async function checkPieceUpdates(board, move, takeback) {
       }
       const rect = img.getBoundingClientRect();
       const style = getComputedStyle(img);
-      if (!img.complete || img.naturalWidth === 0 || rect.width <= 10 || rect.height <= 10 || style.opacity === '0' || style.visibility !== 'visible') {
-        broken.push({ name, reason: 'hidden', complete: img.complete, naturalWidth: img.naturalWidth, width: rect.width, height: rect.height, opacity: style.opacity, visibility: style.visibility });
+      if (
+        !img.complete ||
+        img.naturalWidth === 0 ||
+        rect.width <= 10 ||
+        rect.height <= 10 ||
+        style.opacity === '0' ||
+        style.visibility !== 'visible'
+      ) {
+        broken.push({
+          name,
+          reason: 'hidden',
+          complete: img.complete,
+          naturalWidth: img.naturalWidth,
+          width: rect.width,
+          height: rect.height,
+          opacity: style.opacity,
+          visibility: style.visibility,
+        });
       }
     }
     return { stuckSlides, broken };
   });
-  assert.deepEqual(settled, { stuckSlides: 0, broken: [] }, 'all pieces remain visible and no slide stays stuck');
+  assert.deepEqual(
+    settled,
+    { stuckSlides: 0, broken: [] },
+    'all pieces remain visible and no slide stays stuck',
+  );
 }
 
 async function checkPassDesktop(browser, base) {
@@ -150,23 +195,42 @@ async function checkPassDesktop(browser, base) {
         await move('f2', 'f3');
         await move('e7', 'e5');
         await button('Takeback').click();
-        await page.locator('.pass-board [aria-label="e7 black p"]').waitFor();
-        await page.locator('.pass-board [aria-label="f3 white p"]').waitFor();
+        await page
+          .locator('.pass-board [aria-label="e7 black pawn"]')
+          .waitFor();
+        await page
+          .locator('.pass-board [aria-label="f3 white pawn"]')
+          .waitFor();
         await button('Back').click();
         await button('Continue Game').click();
-        await page.locator('.pass-board [aria-label="f3 white p"]').waitFor();
-        const seconds = (clock) => clock.split(':').reduce((total, part) => total * 60 + Number(part), 0);
-        const activeClock = seconds(await page.getByLabel('Black clock').textContent());
+        await page
+          .locator('.pass-board [aria-label="f3 white pawn"]')
+          .waitFor();
+        const seconds = (clock) =>
+          clock
+            .split(':')
+            .reduce((total, part) => total * 60 + Number(part), 0);
+        const activeClock = seconds(
+          await page.getByLabel('Black clock').textContent(),
+        );
         await page.reload();
         await button('Resume Pass & Play').waitFor();
-        await page.waitForTimeout(2100);
+        const pauseStart = await page.evaluate(() => performance.now());
+        await page.waitForFunction(
+          (start) => performance.now() - start >= 2100,
+          pauseStart,
+        );
         await button('Resume Pass & Play').click();
-        const restoredClock = seconds(await page.getByLabel('Black clock').textContent());
+        const restoredClock = seconds(
+          await page.getByLabel('Black clock').textContent(),
+        );
         assert.ok(
           Math.abs(restoredClock - activeClock) <= 1,
           `Expected the clock to stay paused on Home, got ${restoredClock}`,
         );
-        await page.locator('.pass-board [aria-label="f3 white p"]').waitFor();
+        await page
+          .locator('.pass-board [aria-label="f3 white pawn"]')
+          .waitFor();
         await move('e7', 'e5');
         await capture('live');
         await move('g2', 'g4');
@@ -251,14 +315,24 @@ async function checkPassMobile(browser, base) {
           await fen.fill('invalid');
           assert.equal(await button('Start Game').isDisabled(), true);
           await page.getByLabel('Starting Position').selectOption('standard');
+          await capture('setup');
 
           await button('Start Game').tap();
           await board.waitFor();
+          const waitSettled = () =>
+            page.waitForFunction(
+              () =>
+                !document.querySelector(
+                  '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+                ),
+            );
+          await waitSettled();
           const initial = await board.boundingBox();
           assert.equal(initial.x, 0);
           assert.equal(initial.width, viewport.width);
           assert.equal(initial.height, viewport.width);
           const fixed = async (label) => {
+            await waitSettled();
             assert.deepEqual(await board.boundingBox(), initial, label);
             assert.ok(
               await page.evaluate(
@@ -270,17 +344,17 @@ async function checkPassMobile(browser, base) {
           await move('e2', 'e4');
           assert.equal(
             await page
-              .locator('.pass-players .pass-player')
+              .locator('.mobile-pass-play-live .pass-player')
               .first()
               .getAttribute('data-side'),
             'w',
           );
           await fixed('auto-animated move and flip');
-          await button('Takeback').tap();
-          await fixed('takeback');
-          await checkPieceUpdates(board, move, button('Takeback'));
+          await button('Undo').tap();
+          await fixed('undo');
+          await checkPieceUpdates(board, move, button('Undo'));
           await fixed('piece visibility sequence');
-          await button('Back').tap();
+          await button('Go back').tap();
           await flipMode.selectOption('rotate-top');
           await button('Start Game').tap();
           await board.waitFor();
@@ -295,33 +369,41 @@ async function checkPassMobile(browser, base) {
           await move('e2', 'e4');
           await fixed('rotate-top move');
           await button('Options').tap();
-          await page
-            .getByRole('dialog', { name: 'Options', exact: true })
-            .waitFor();
+          await page.getByRole('menu', { name: 'Game options' }).waitFor();
           await fixed('options opened');
           await capture('options');
-          await button('Flip Board').tap();
+          await page
+            .getByRole('menuitem', { name: 'Flip Board', exact: true })
+            .tap();
           await fixed('options closed and manual flip');
           assert.equal(await transform('w'), rotation);
           assert.equal(await transform('b'), 'none');
           await move('e7', 'e5');
           await fixed('move with rotated top pieces');
-          await button('Takeback').tap();
-          await fixed('rotated takeback');
+          await button('Undo').tap();
+          await fixed('rotated undo');
           await page.reload();
           await button('Resume Pass & Play').tap();
-          await page.locator('.pass-board [aria-label="e4 white p"]').waitFor();
+          await page
+            .locator('.pass-board [aria-label="e4 white pawn"]')
+            .waitFor();
           await fixed('after reloading and resuming from Home');
           assert.equal(await transform('w'), rotation);
           await capture('live');
-          await button('Draw').tap();
-          await button('Confirm Draw').tap();
+          await button('Options').tap();
           await page
-            .getByRole('dialog', { name: 'Draw', exact: true })
-            .waitFor();
-          await fixed('game over dialog');
+            .getByRole('menuitem', { name: 'Offer Draw', exact: true })
+            .tap();
+          await button('Confirm Draw').tap();
+          await page.getByText('by Agreement · 1/2-1/2').waitFor();
+          await page.locator('.end-king-badge.is-draw').first().waitFor();
+          await page.locator('.live-review-pill').waitFor();
+          await fixed('game over state');
           await capture('gameover');
-          await button('New Setup').tap();
+          await button('Options').tap();
+          await page
+            .getByRole('menuitem', { name: 'New Setup', exact: true })
+            .tap();
           await page.getByLabel('Starting Position').selectOption('custom');
           await fen.fill('7k/8/8/8/8/8/p7/7K b - - 0 9');
           await button('Start Game').tap();
@@ -337,19 +419,32 @@ async function checkPassMobile(browser, base) {
             (request) => /stockfish[^/]*\.(wasm|js)/i.test(request.url()),
             { timeout: 30_000 },
           );
-          await button('Review Game').tap();
+          await page.locator('.live-review-pill').tap();
           await page
             .getByRole('heading', { name: 'Game Review', exact: true })
             .waitFor();
           await engine;
           await page.goBack();
           await page.getByText('by Insufficient material · 1/2-1/2').waitFor();
-          await button('View in Games').tap();
-          await page.getByRole('heading', { name: 'Games', exact: true }).waitFor();
-          assert.equal(await page.locator('.game-line button:focus').count(), 1);
+          await button('Options').tap();
+          await page
+            .getByRole('menuitem', { name: 'View in Games', exact: true })
+            .tap();
+          await page
+            .getByRole('heading', { name: 'Games', exact: true })
+            .waitFor();
+          assert.equal(
+            await page.locator('.game-line button:focus').count(),
+            1,
+          );
           await button('Search games').tap();
           await page.getByLabel('Game source').selectOption('pass-and-play');
-          assert.equal(await page.locator('.game-line').count(), 2);
+          assert.equal(
+            await page
+              .locator('.oc-nav-pane[data-active="true"] .game-line')
+              .count(),
+            2,
+          );
         },
       );
     }

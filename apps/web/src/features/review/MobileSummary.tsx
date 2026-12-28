@@ -1,23 +1,22 @@
 import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
+import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import {
-  ArrowLeft,
+  ChevronLeft,
   ChevronRight,
+  Search,
   Settings,
   Star,
-  ChartNoAxesCombined,
 } from 'lucide-react';
 import type { ReviewWorkspaceProps } from './ReviewWorkspace';
+import { useResolvedReviewWorkspace } from './ReviewWorkspaceContext';
 import { EvalChart } from './EvalChart';
 import { PhaseAccuracy } from './PhaseAccuracy';
 import { SummaryComparison } from './SummaryComparison';
-import {
-  getMoveLabelMeta,
-  renderMoveLabelIcon,
-} from './moveLabels';
+import { getMoveLabelMeta, renderMoveLabelIcon } from './moveLabels';
 import { Takeaways } from './Skills';
 import './mobile-summary.css';
 
-type MobileSummaryProps = ReviewWorkspaceProps & {
+export type MobileSummaryProps = Partial<ReviewWorkspaceProps> & {
   onBack: () => void;
   onStart: () => void;
   onMore: () => void;
@@ -25,7 +24,9 @@ type MobileSummaryProps = ReviewWorkspaceProps & {
   showTakeaways?: boolean;
 };
 
-export function MobileSummary(p: MobileSummaryProps) {
+export function MobileSummary(props: MobileSummaryProps) {
+  const ws = useResolvedReviewWorkspace(props);
+  const p = { ...props, ...ws };
   const moves = p.mainline
     .slice(1)
     .map((id) => p.nodes[id])
@@ -68,23 +69,42 @@ export function MobileSummary(p: MobileSummaryProps) {
     { label: 'Checks', matches: (san: string) => /[+#]$/.test(san) },
   ];
 
+  const whiteSkillCount = p.skills.ready
+    ? new Set(
+        p.skills.moments
+          .filter((moment) => moment.side === 'w')
+          .map((moment) => moment.skill),
+      ).size
+    : null;
+  const blackSkillCount = p.skills.ready
+    ? new Set(
+        p.skills.moments
+          .filter((moment) => moment.side === 'b')
+          .map((moment) => moment.skill),
+      ).size
+    : null;
+
   return (
     <div className={`mobile-summary ${p.theme}`}>
       <header className="ms-header">
-        <button type="button" onClick={p.onBack} aria-label="Go back">
-          <ArrowLeft />
-        </button>
+        <div className="ms-header-start">
+          <button type="button" onClick={p.onBack} aria-label="Go back">
+            <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
+          </button>
+        </div>
         <h1>Game Review</h1>
-        <button
-          type="button"
-          onClick={() => p.onNavigate(p.mainline[0])}
-          aria-label="Explore from starting position"
-        >
-          <ChartNoAxesCombined />
-        </button>
-        <button type="button" onClick={p.onMore} aria-label="More options">
-          <Settings />
-        </button>
+        <div className="ms-header-end">
+          <button
+            type="button"
+            onClick={() => p.onNavigate(p.mainline[0])}
+            aria-label="Explore from starting position"
+          >
+            <Search size={22} strokeWidth={2.3} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={p.onMore} aria-label="More options">
+            <Settings size={22} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+        </div>
       </header>
       <main className="ms-content">
         <div className="ms-coach">
@@ -111,6 +131,8 @@ export function MobileSummary(p: MobileSummaryProps) {
         )}
         {!analyzing &&
           p.analysisStatus !== 'done' &&
+          p.review.accuracy.white == null &&
+          p.review.accuracy.black == null &&
           moves.length > 0 &&
           p.onAnalyze && (
             <div className="ms-progress" role="status">
@@ -142,18 +164,20 @@ export function MobileSummary(p: MobileSummaryProps) {
           black={p.black}
           variant="mobile"
           skillsSlot={
-            p.onSkills ? (
-              <div className="desktop-skill-total">
-                <button type="button" onClick={p.onSkills}>
-                  <Star size={16} fill="currentColor" aria-hidden="true" /> Skills
-                  <span>
-                    {p.skills.ready
-                      ? new Set(p.skills.moments.map((moment) => moment.skill))
-                          .size
-                      : '—'}
-                  </span>
-                </button>
-              </div>
+            p.onSkills && p.skills.enabled ? (
+              <button
+                type="button"
+                className="ms-row ms-skills-row"
+                onClick={p.onSkills}
+                aria-label="Skills"
+              >
+                <span>Skills</span>
+                <b>{whiteSkillCount ? whiteSkillCount : '–'}</b>
+                <i aria-hidden="true">
+                  <Star size={14} fill="currentColor" />
+                </i>
+                <b>{blackSkillCount ? blackSkillCount : '–'}</b>
+              </button>
             ) : undefined
           }
         />
@@ -175,7 +199,7 @@ export function MobileSummary(p: MobileSummaryProps) {
                   </i>
                   <strong>{notation(id)}</strong>
                   <span>{meta?.label ?? label}</span>
-                  <ChevronRight size={18} />
+                  <ChevronRight size={18} aria-hidden="true" />
                 </button>
               );
             })}
@@ -201,11 +225,12 @@ export function MobileSummary(p: MobileSummaryProps) {
       <div className="ms-sticky">
         <button
           type="button"
-          onPointerDown={() => void import('./MobileGuided')}
-          onFocus={() => void import('./MobileGuided')}
+          aria-label="Start review"
+          onPointerDown={() => void prefetchMobileScreen('guided')}
+          onFocus={() => void prefetchMobileScreen('guided')}
           onClick={p.onStart}
         >
-          Start review
+          Start Review
         </button>
       </div>
     </div>

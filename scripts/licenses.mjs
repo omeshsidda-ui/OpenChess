@@ -23,9 +23,18 @@ const allowed = new Set([
 // Reviewed packages whose npm tarballs omit a standalone LICENSE file.
 // Their upstream licenses are verified in package.json and THIRD_PARTY_NOTICES.md.
 const reviewedWithoutLicenseFile = new Map([
-  ['onnxruntime-web', 'MIT (Microsoft Corporation, https://github.com/microsoft/onnxruntime/blob/main/LICENSE)'],
-  ['onnxruntime-common', 'MIT (Microsoft Corporation, https://github.com/microsoft/onnxruntime/blob/main/LICENSE)'],
-  ['onnxruntime-node', 'MIT (Microsoft Corporation, https://github.com/microsoft/onnxruntime/blob/main/LICENSE; Node-only optional dep, not bundled in browser)'],
+  [
+    'onnxruntime-web',
+    'MIT (Microsoft Corporation, https://github.com/microsoft/onnxruntime/blob/main/LICENSE)',
+  ],
+  [
+    'onnxruntime-common',
+    'MIT (Microsoft Corporation, https://github.com/microsoft/onnxruntime/blob/main/LICENSE)',
+  ],
+  [
+    'onnxruntime-node',
+    'MIT (Microsoft Corporation, https://github.com/microsoft/onnxruntime/blob/main/LICENSE; Node-only optional dep, not bundled in browser)',
+  ],
   ['guid-typescript', 'ISC (https://github.com/snico100/guid-typescript)'],
 ]);
 
@@ -98,9 +107,21 @@ if (output) {
     ['OpenChess source and Stockfish credits', '../SOURCE.txt'],
     ['OpenChess prior contributions', '../LICENSE-MIT'],
     ['Chess board sounds', '../apps/web/public/sounds/ATTRIBUTION.txt'],
-    ['Spatial chess pieces', '../apps/web/src/shared/assets/pieces/spatial/LICENSE'],
+    [
+      'Spatial chess pieces',
+      '../apps/web/src/shared/assets/pieces/spatial/LICENSE',
+    ],
     ['IBM Plex', '../apps/web/public/fonts/LICENSE.txt'],
     ['Nunito Sans', '../apps/web/public/fonts/NunitoSans-LICENSE.txt'],
+    [
+      'Lichess opening book attribution',
+      '../apps/web/public/openings/ATTRIBUTION.txt',
+    ],
+    ['Lichess opening book CC0 license', '../apps/web/public/openings/CC0.txt'],
+    [
+      'Lichess puzzle pack attribution',
+      '../apps/web/public/puzzles/ATTRIBUTION.txt',
+    ],
   ]) {
     notices.push(
       name + '\n\n' + readFileSync(new URL(path, import.meta.url), 'utf8'),
@@ -139,8 +160,11 @@ if (output) {
     'apps/web/tsconfig.json',
     'apps/web/vite.config.ts',
     'apps/web/public',
+    'packages/core/tsconfig.json',
+    'packages/engine-uci/tsconfig.json',
     'packages/engine-uci/wasm',
     'packages/engine-uci/README.md',
+    'packages/review-engine/tsconfig.json',
     ...[
       'apps/web',
       'packages/core',

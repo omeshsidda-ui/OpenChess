@@ -6,7 +6,15 @@ import {
 
 export const LICHESS_ORIGIN = 'https://lichess.org';
 const LICHESS_DEFAULT_CLIENT_ID = 'openchess';
-const LICHESS_OAUTH_SCOPE = 'board:play';
+const LICHESS_OAUTH_SCOPE = 'board:play follow:read';
+
+export function hasLichessScope(
+  scope: string | null | undefined,
+  needed: string,
+): boolean {
+  if (!scope) return false;
+  return scope.split(/\s+/).includes(needed);
+}
 
 const AUTH_STORAGE_KEY = 'openchess-lichess-auth';
 const PROFILE_STORAGE_KEY = 'openchess-lichess-profile';
@@ -34,7 +42,17 @@ export interface LichessPerfs {
   blitz?: LichessPerf;
   classical?: LichessPerf;
   bullet?: LichessPerf;
+  correspondence?: LichessPerf;
   puzzle?: LichessPerf;
+}
+
+export interface LichessFollowedUser {
+  id: string;
+  username: string;
+  title?: string;
+  online?: boolean;
+  playing?: boolean;
+  seenAt?: number;
 }
 
 export interface LichessAccountCount {
@@ -115,7 +133,11 @@ export interface LocationLike {
 }
 
 export interface HistoryLike {
-  replaceState: (data: unknown, unused: string, url?: string | URL | null) => void;
+  replaceState: (
+    data: unknown,
+    unused: string,
+    url?: string | URL | null,
+  ) => void;
 }
 
 function getStorage(kind: 'local' | 'session'): Storage | null {
@@ -221,9 +243,7 @@ function savePendingPkce(pending: PendingPkceTransaction): void {
   writeJson(local, PKCE_STORAGE_KEY, pending);
 }
 
-function isValidPendingPkce(
-  value: unknown,
-): value is PendingPkceTransaction {
+function isValidPendingPkce(value: unknown): value is PendingPkceTransaction {
   if (!value || typeof value !== 'object') return false;
   const p = value as Partial<PendingPkceTransaction>;
   return (
@@ -416,7 +436,14 @@ function normalizeAccountProfile(
       ? (data.perfs as Record<string, unknown>)
       : {};
   const perfs: LichessPerfs = {};
-  for (const key of ['rapid', 'blitz', 'classical', 'bullet', 'puzzle'] as const) {
+  for (const key of [
+    'rapid',
+    'blitz',
+    'classical',
+    'bullet',
+    'correspondence',
+    'puzzle',
+  ] as const) {
     const perf = normalizePerf(rawPerfs[key]);
     if (perf) perfs[key] = perf;
   }
@@ -435,9 +462,14 @@ function normalizeAccountProfile(
     ...(typeof rawCount.rated === 'number' ? { rated: rawCount.rated } : {}),
   };
   return {
-    id: typeof data.id === 'string' && data.id ? data.id : data.username.toLowerCase(),
+    id:
+      typeof data.id === 'string' && data.id
+        ? data.id
+        : data.username.toLowerCase(),
     username: data.username,
-    ...(typeof data.title === 'string' && data.title ? { title: data.title } : {}),
+    ...(typeof data.title === 'string' && data.title
+      ? { title: data.title }
+      : {}),
     ...(typeof data.url === 'string' && data.url ? { url: data.url } : {}),
     perfs,
     count,
@@ -464,7 +496,9 @@ async function fetchWithRateLimit(
   }
   const response = await fetchFn(input, init).catch((error: unknown) => {
     if (init.signal?.aborted || !(error instanceof TypeError)) throw error;
-    throw new LichessAuthError('Could not reach Lichess. Check your connection.');
+    throw new LichessAuthError(
+      'Could not reach Lichess. Check your connection.',
+    );
   });
   if (response.status === 429) {
     recordOriginRateLimit(LICHESS_ORIGIN, response.headers.get('Retry-After'));
@@ -493,10 +527,13 @@ export async function fetchLichessAccount(
     options.fetchFn,
   );
   if (response.status === 401) {
-    throw new LichessAuthError('Lichess session expired. Please sign in again.', {
-      status: 401,
-      code: 'unauthorized',
-    });
+    throw new LichessAuthError(
+      'Lichess session expired. Please sign in again.',
+      {
+        status: 401,
+        code: 'unauthorized',
+      },
+    );
   }
   if (!response.ok) {
     throw new LichessAuthError(
@@ -505,6 +542,7 @@ export async function fetchLichessAccount(
     );
   }
   const profile = normalizeAccountProfile(await response.json());
+  options.signal?.throwIfAborted();
   persistLichessProfile(profile);
   return profile;
 }
@@ -513,7 +551,9 @@ export async function fetchLichessPlaying(
   accessToken: string,
   options: { nb?: number; signal?: AbortSignal; fetchFn?: typeof fetch } = {},
 ): Promise<LichessNowPlayingGame[]> {
-  const query = options.nb ? `?nb=${encodeURIComponent(String(options.nb))}` : '';
+  const query = options.nb
+    ? `?nb=${encodeURIComponent(String(options.nb))}`
+    : '';
   const response = await fetchWithRateLimit(
     `${LICHESS_ORIGIN}/api/account/playing${query}`,
     {
@@ -527,10 +567,13 @@ export async function fetchLichessPlaying(
     options.fetchFn,
   );
   if (response.status === 401) {
-    throw new LichessAuthError('Lichess session expired. Please sign in again.', {
-      status: 401,
-      code: 'unauthorized',
-    });
+    throw new LichessAuthError(
+      'Lichess session expired. Please sign in again.',
+      {
+        status: 401,
+        code: 'unauthorized',
+      },
+    );
   }
   if (!response.ok) {
     throw new LichessAuthError(
@@ -538,8 +581,168 @@ export async function fetchLichessPlaying(
       { status: response.status },
     );
   }
-  const data = (await response.json()) as { nowPlaying?: LichessNowPlayingGame[] };
+  const data = (await response.json()) as {
+    nowPlaying?: LichessNowPlayingGame[];
+  };
   return Array.isArray(data?.nowPlaying) ? data.nowPlaying : [];
+}
+
+function normalizeFollowedUser(raw: unknown): LichessFollowedUser | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const data = raw as Record<string, unknown>;
+  const username =
+    typeof data.username === 'string' && data.username
+      ? data.username
+      : typeof data.name === 'string' && data.name
+        ? data.name
+        : null;
+  if (!username) return null;
+  const id =
+    typeof data.id === 'string' && data.id ? data.id : username.toLowerCase();
+  return {
+    id,
+    username,
+    ...(typeof data.title === 'string' && data.title
+      ? { title: data.title }
+      : {}),
+    ...(typeof data.online === 'boolean' ? { online: data.online } : {}),
+    ...(typeof data.playing === 'boolean' || typeof data.playing === 'string'
+      ? { playing: Boolean(data.playing) }
+      : {}),
+    ...(typeof data.seenAt === 'number' && Number.isFinite(data.seenAt)
+      ? { seenAt: data.seenAt }
+      : {}),
+  };
+}
+
+/**
+ * Fetch followed users via `GET /api/rel/following` (NDJSON, requires `follow:read`).
+ * Streams and cancels once `limit` entries are read; non-fatal on 403/404 so tokens
+ * without `follow:read` continue working cleanly.
+ */
+export async function fetchLichessFollowing(
+  accessToken: string,
+  options: {
+    limit?: number;
+    signal?: AbortSignal;
+    fetchFn?: typeof fetch;
+    onForbidden?: () => void;
+  } = {},
+): Promise<LichessFollowedUser[]> {
+  const limit = Math.max(1, Math.min(50, options.limit ?? 20));
+  const response = await fetchWithRateLimit(
+    `${LICHESS_ORIGIN}/api/rel/following`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/x-ndjson',
+      },
+      signal: options.signal,
+    },
+    options.fetchFn,
+  );
+  if (response.status === 403) {
+    options.onForbidden?.();
+    await response.body?.cancel().catch(() => {});
+    return [];
+  }
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    return [];
+  }
+
+  const users: LichessFollowedUser[] = [];
+  const seen = new Set<string>();
+  const consumeLine = (line: string) => {
+    const trimmed = line.trim();
+    if (!trimmed || users.length >= limit) return;
+    try {
+      const parsed = normalizeFollowedUser(JSON.parse(trimmed));
+      if (parsed && !seen.has(parsed.id)) {
+        seen.add(parsed.id);
+        users.push(parsed);
+      }
+    } catch {
+      /* Ignore malformed NDJSON lines. */
+    }
+  };
+
+  if (!response.body) {
+    const text = await response.text();
+    for (const line of text.split('\n')) {
+      consumeLine(line);
+      if (users.length >= limit) break;
+    }
+    return users;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = '';
+  let streamDone = false;
+  try {
+    while (users.length < limit) {
+      if (options.signal?.aborted) break;
+      const { value, done } = await reader.read();
+      if (done) {
+        streamDone = true;
+        break;
+      }
+      pending += decoder.decode(value, { stream: true });
+      const lines = pending.split('\n');
+      pending = lines.pop() ?? '';
+      for (const line of lines) {
+        consumeLine(line);
+        if (users.length >= limit) break;
+      }
+    }
+    if (users.length < limit && !options.signal?.aborted) {
+      pending += decoder.decode();
+      if (pending) consumeLine(pending);
+    }
+  } finally {
+    if (!streamDone) {
+      await reader.cancel().catch(() => {});
+    }
+    reader.releaseLock();
+  }
+  return users;
+}
+
+/**
+ * Fetch public online/playing status for up to 50 usernames via `GET /api/users/status`.
+ */
+export async function fetchLichessUsersStatus(
+  ids: readonly string[],
+  options: { signal?: AbortSignal; fetchFn?: typeof fetch } = {},
+): Promise<LichessFollowedUser[]> {
+  const cleaned = [
+    ...new Set(
+      ids
+        .map((id) => id.trim().toLowerCase())
+        .filter((id) => /^[a-z0-9_-]{1,50}$/.test(id)),
+    ),
+  ].slice(0, 50);
+  if (!cleaned.length) return [];
+  const response = await fetchWithRateLimit(
+    `${LICHESS_ORIGIN}/api/users/status?ids=${encodeURIComponent(cleaned.join(','))}`,
+    {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: options.signal,
+    },
+    options.fetchFn,
+  );
+  if (!response.ok) return [];
+  const raw = (await response.json()) as unknown;
+  if (!Array.isArray(raw)) return [];
+  const result: LichessFollowedUser[] = [];
+  for (const item of raw) {
+    const parsed = normalizeFollowedUser(item);
+    if (parsed) result.push(parsed);
+  }
+  return result;
 }
 
 export function persistLichessToken(token: LichessAuthToken): void {
@@ -563,11 +766,31 @@ export function getStoredLichessSession(): LichessStoredSession | null {
   if (!token || typeof token.accessToken !== 'string' || !token.accessToken) {
     return null;
   }
-  if (token.expiresAt !== null && token.expiresAt <= Date.now()) {
+  if (
+    token.expiresAt !== null &&
+    (typeof token.expiresAt !== 'number' ||
+      !Number.isFinite(token.expiresAt) ||
+      token.expiresAt <= Date.now())
+  ) {
     clearStoredLichessSession();
     return null;
   }
-  const profile = readJson<LichessAccountProfile>(local, PROFILE_STORAGE_KEY);
+  const rawProfile = readJson<unknown>(local, PROFILE_STORAGE_KEY);
+  let profile: LichessAccountProfile | null = null;
+  if (rawProfile !== null && rawProfile !== undefined) {
+    try {
+      const storedFetchedAt =
+        typeof rawProfile === 'object' &&
+        'fetchedAt' in rawProfile &&
+        typeof (rawProfile as { fetchedAt?: unknown }).fetchedAt === 'number' &&
+        Number.isFinite((rawProfile as { fetchedAt: number }).fetchedAt)
+          ? (rawProfile as { fetchedAt: number }).fetchedAt
+          : Date.now();
+      profile = normalizeAccountProfile(rawProfile, storedFetchedAt);
+    } catch {
+      profile = null;
+    }
+  }
   return { token, profile };
 }
 
@@ -664,6 +887,7 @@ export async function handleOAuthCallback(
     signal: options.signal,
     fetchFn: options.fetchFn,
   });
+  options.signal?.throwIfAborted();
   persistLichessToken(token);
 
   return { token, profile };

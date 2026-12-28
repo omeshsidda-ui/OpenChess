@@ -181,7 +181,9 @@ class SpeechRuntime {
       typeof window !== 'undefined' ? window.SpeechSynthesisUtterance : null;
     if (!synth || !Utterance || typeof navigator === 'undefined') return;
     // Never prime through a replaced/mocked speak(); only the real engine.
-    if (!Function.prototype.toString.call(synth.speak).includes('[native code]'))
+    if (
+      !Function.prototype.toString.call(synth.speak).includes('[native code]')
+    )
       return;
     if (
       !isIosSafariSignals(

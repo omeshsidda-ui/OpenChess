@@ -160,7 +160,10 @@ export function parseVoicesNpz(buffer: ArrayBuffer): Map<string, VoiceMatrix> {
     const header = new TextDecoder().decode(
       new Uint8Array(buffer, start + headerStart, headerLength),
     );
-    if (!/'descr':\s*'<f4'/.test(header) || /fortran_order':\s*True/.test(header))
+    if (
+      !/'descr':\s*'<f4'/.test(header) ||
+      /fortran_order':\s*True/.test(header)
+    )
       throw new Error('voices.npz: expected C-ordered little-endian float32');
     const shape = /'shape':\s*\((\d+),\s*(\d+)\)/.exec(header);
     if (!shape) throw new Error('voices.npz: expected a 2-D voice matrix');
@@ -209,7 +212,8 @@ export function trimKittenTail(waveform: Float32Array): Float32Array {
     : waveform;
 }
 
-const PUNCTUATION_SPLIT = /(\s*[;:,.!?\u00a1\u00bf\u2014\u2026"\u00ab\u00bb\u201c\u201d(){}[\]]+\s*)+/g;
+const PUNCTUATION_SPLIT =
+  /(\s*[;:,.!?\u00a1\u00bf\u2014\u2026"\u00ab\u00bb\u201c\u201d(){}[\]]+\s*)+/g;
 
 /**
  * Splits text into alternating speech and punctuation pieces so punctuation is
@@ -223,7 +227,8 @@ export function splitForPhonemizer(
   let last = 0;
   for (const m of text.matchAll(PUNCTUATION_SPLIT)) {
     const index = m.index ?? 0;
-    if (last < index) pieces.push({ match: false, text: text.slice(last, index) });
+    if (last < index)
+      pieces.push({ match: false, text: text.slice(last, index) });
     if (m[0].length) pieces.push({ match: true, text: m[0] });
     last = index + m[0].length;
   }

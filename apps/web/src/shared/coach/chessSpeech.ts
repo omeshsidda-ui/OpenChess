@@ -102,12 +102,8 @@ export function normalizeChessSpeech(text: string): string {
   // 5. Pawn moves with move number or check/mate: 1.e4, 4...d5, f7+, g7#
   out = out.replace(
     /(?<![A-Za-z0-9-])(?:(\d+)\.{1,3}\s*)([a-h][1-8])([+#])?(?![A-Za-z0-9-])/g,
-    (
-      _,
-      moveNum: string,
-      target: string,
-      check: string | undefined,
-    ) => `${formatMovePrefix(moveNum)}${target}${suffixForCheck(check)}`,
+    (_, moveNum: string, target: string, check: string | undefined) =>
+      `${formatMovePrefix(moveNum)}${target}${suffixForCheck(check)}`,
   );
   out = out.replace(
     /(?<![A-Za-z0-9-])([a-h][1-8])([+#])(?![A-Za-z0-9-])/g,

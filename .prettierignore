@@ -4,8 +4,12 @@ previews/
 coverage/
 playwright-report/
 test-results/
-apps/web/src/data/puzzles.json
+pnpm-lock.yaml
+.agents/
+apps/web/.impeccable/
+apps/web/src/features/puzzles/puzzles.json
 apps/web/public/
 packages/engine-uci/wasm/
+docs/game-review/parity/*.json
 *.min.js
 *.tsbuildinfo

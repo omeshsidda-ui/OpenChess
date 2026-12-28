@@ -156,39 +156,42 @@ async function runPrefetch(
   }
 }
 
-self.addEventListener('message', (event: MessageEvent<WorkerInboundMessage>) => {
-  const msg = event.data;
-  if (!msg || typeof msg !== 'object') return;
+self.addEventListener(
+  'message',
+  (event: MessageEvent<WorkerInboundMessage>) => {
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object') return;
 
-  switch (msg.type) {
-    case 'cancel':
-      activeEpoch += 1;
-      activePrefetchEpoch += 1;
-      return;
-    case 'init':
-      queue = queue.then(() => initBackend(msg.requestId, msg.config));
-      return;
-    case 'speak': {
-      activeEpoch += 1;
-      activePrefetchEpoch += 1;
-      const epoch = activeEpoch;
-      queue = queue.then(() => runSpeak(msg, epoch));
-      return;
+    switch (msg.type) {
+      case 'cancel':
+        activeEpoch += 1;
+        activePrefetchEpoch += 1;
+        return;
+      case 'init':
+        queue = queue.then(() => initBackend(msg.requestId, msg.config));
+        return;
+      case 'speak': {
+        activeEpoch += 1;
+        activePrefetchEpoch += 1;
+        const epoch = activeEpoch;
+        queue = queue.then(() => runSpeak(msg, epoch));
+        return;
+      }
+      case 'prefetch': {
+        activePrefetchEpoch += 1;
+        const prefetchEpoch = activePrefetchEpoch;
+        const speakEpoch = activeEpoch;
+        queue = queue.then(() => runPrefetch(msg, prefetchEpoch, speakEpoch));
+        return;
+      }
+      case 'delete-cache':
+        activeEpoch += 1;
+        activePrefetchEpoch += 1;
+        queue = queue.then(async () => {
+          await clearModelCaches();
+          post({ type: 'cache-deleted', requestId: msg.requestId });
+        });
+        return;
     }
-    case 'prefetch': {
-      activePrefetchEpoch += 1;
-      const prefetchEpoch = activePrefetchEpoch;
-      const speakEpoch = activeEpoch;
-      queue = queue.then(() => runPrefetch(msg, prefetchEpoch, speakEpoch));
-      return;
-    }
-    case 'delete-cache':
-      activeEpoch += 1;
-      activePrefetchEpoch += 1;
-      queue = queue.then(async () => {
-        await clearModelCaches();
-        post({ type: 'cache-deleted', requestId: msg.requestId });
-      });
-      return;
-  }
-});
+  },
+);

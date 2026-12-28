@@ -1,10 +1,15 @@
 const assert = require('node:assert/strict');
+const { attachPageErrorGuard } = require('./page-errors.cjs');
 
 module.exports = async function recentGames(browser, base, mobile) {
   const page = await browser.newPage({
     viewport: mobile
       ? { width: 390, height: 844 }
       : { width: 1280, height: 900 },
+  });
+  const guard = attachPageErrorGuard(page, {
+    base,
+    allowConsole: [/429|Failed to load resource/i],
   });
   page.setDefaultTimeout(20000);
   const button = (name) => page.getByRole('button', { name, exact: true });
@@ -52,7 +57,13 @@ module.exports = async function recentGames(browser, base, mobile) {
     if (mobile) await button('Review').click();
     for (const source of ['Lichess', 'Chess.com']) {
       if (!mobile) await button('Import Game').click();
-      await (mobile ? button(source) : page.locator('.import-dialog').getByRole('button', { name: source, exact: true })).click();
+      await (
+        mobile
+          ? button(source)
+          : page
+              .locator('.import-dialog')
+              .getByRole('button', { name: source, exact: true })
+      ).click();
       await page.locator('#import-player-search').fill('tester');
       await page.getByLabel(/Remember on this device/).check();
       await button('Find games').click();
@@ -70,7 +81,10 @@ module.exports = async function recentGames(browser, base, mobile) {
     );
     assert.equal(await rows.count(), mobile ? 4 : 5);
     await rows.first().getByText('Win', { exact: true }).waitFor();
-    await rows.first().getByText(/Knight0/).waitFor();
+    await rows
+      .first()
+      .getByText(/Knight0/)
+      .waitFor();
     if (mobile && process.env.CAPTURE_RECENT)
       await page.screenshot({ path: 'docs/design/screens/recent.png' });
     await page.locator('.recent-tabs').getByText('Chess.com').click();
@@ -88,7 +102,10 @@ module.exports = async function recentGames(browser, base, mobile) {
       assert.equal(await rows.count(), 4);
       await rows.nth(1).click();
       await button('Start review').click();
-      await page.locator('.guided-strip button', { hasText: 'Qh4#' }).first().click();
+      await page
+        .locator('.guided-strip button', { hasText: 'Qh4#' })
+        .first()
+        .click();
       await page.getByText(/Last book move.*1W, 0D, 0L/).waitFor();
       await page.goBack();
       await button('Start review').waitFor();
@@ -114,6 +131,7 @@ module.exports = async function recentGames(browser, base, mobile) {
       await button('Games').click();
       await button('Options for Rook0 vs Tester').waitFor();
     }
+    guard.assertClean('recent games page, console, and network errors');
   } finally {
     await page.close();
   }

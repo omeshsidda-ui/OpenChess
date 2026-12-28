@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   db,
@@ -8,12 +14,9 @@ import {
   type Feed,
   type ImportedGame,
 } from '@/shared/data';
+import { playerColor, type RecentGames } from '@/shared/data/recentGames';
 
-export function playerColor(game: ImportedGame, username?: string) {
-  const name = username?.toLowerCase();
-  if (name === game.white.toLowerCase()) return 'white';
-  if (name === game.black.toLowerCase()) return 'black';
-}
+export { playerColor, type RecentGames };
 
 export interface RecentGamesDeps {
   loadGames?: (
@@ -163,7 +166,7 @@ export function createRecentGamesManager(deps: RecentGamesDeps = {}) {
   };
 }
 
-export function useRecentGames() {
+export function useRecentGames(): RecentGames {
   const feeds = useLiveQuery(
     async () => {
       try {
@@ -176,16 +179,13 @@ export function useRecentGames() {
     [],
   );
 
-  const managerRef = useRef<ReturnType<typeof createRecentGamesManager> | null>(
-    null,
-  );
-  if (!managerRef.current) {
-    managerRef.current = createRecentGamesManager();
-  }
-  const manager = managerRef.current;
+  const [manager] = useState(() => createRecentGamesManager());
   const [messages, setMessages] = useState(manager.getMessages);
   const feedsRef = useRef(feeds);
-  feedsRef.current = feeds;
+
+  useLayoutEffect(() => {
+    feedsRef.current = feeds;
+  }, [feeds]);
 
   useEffect(() => {
     return manager.subscribe(() => setMessages(manager.getMessages()));
@@ -212,11 +212,14 @@ export function useRecentGames() {
     };
   }, [manager]);
 
-  const refresh = useCallback((excluded?: Provider) => {
-    feedsRef.current.forEach((feed) => {
-      if (feed.source !== excluded) void manager.update(feed, true);
-    });
-  }, [manager]);
+  const refresh = useCallback(
+    (excluded?: Provider) => {
+      feedsRef.current.forEach((feed) => {
+        if (feed.source !== excluded) void manager.update(feed, true);
+      });
+    },
+    [manager],
+  );
 
   return {
     feeds,
@@ -226,4 +229,3 @@ export function useRecentGames() {
     refresh,
   };
 }
-export type RecentGames = ReturnType<typeof useRecentGames>;

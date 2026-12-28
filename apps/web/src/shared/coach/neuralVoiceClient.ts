@@ -303,8 +303,7 @@ class NeuralVoiceClient {
     const engine = this.snapshot.engine;
     if (this.snapshot.status !== 'ready' || !this.worker || !engine) return;
     const uncached = chunks.filter(
-      (chunk) =>
-        !sharedAudioCache.has(makeAudioCacheKey(engine, voice, chunk)),
+      (chunk) => !sharedAudioCache.has(makeAudioCacheKey(engine, voice, chunk)),
     );
     if (uncached.length === 0) return;
     this.touch();

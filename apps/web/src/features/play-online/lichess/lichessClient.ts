@@ -31,11 +31,41 @@ export interface LichessSeekPoolPreset {
 }
 
 export const LICHESS_SEEK_POOLS: readonly LichessSeekPoolPreset[] = [
-  { id: '10+0', label: '10+0 Rapid', speed: 'rapid', timeMinutes: 10, incrementSeconds: 0 },
-  { id: '10+5', label: '10+5 Rapid', speed: 'rapid', timeMinutes: 10, incrementSeconds: 5 },
-  { id: '15+10', label: '15+10 Rapid', speed: 'rapid', timeMinutes: 15, incrementSeconds: 10 },
-  { id: '30+0', label: '30+0 Classical', speed: 'classical', timeMinutes: 30, incrementSeconds: 0 },
-  { id: '30+20', label: '30+20 Classical', speed: 'classical', timeMinutes: 30, incrementSeconds: 20 },
+  {
+    id: '10+0',
+    label: '10+0 Rapid',
+    speed: 'rapid',
+    timeMinutes: 10,
+    incrementSeconds: 0,
+  },
+  {
+    id: '10+5',
+    label: '10+5 Rapid',
+    speed: 'rapid',
+    timeMinutes: 10,
+    incrementSeconds: 5,
+  },
+  {
+    id: '15+10',
+    label: '15+10 Rapid',
+    speed: 'rapid',
+    timeMinutes: 15,
+    incrementSeconds: 10,
+  },
+  {
+    id: '30+0',
+    label: '30+0 Classical',
+    speed: 'classical',
+    timeMinutes: 30,
+    incrementSeconds: 0,
+  },
+  {
+    id: '30+20',
+    label: '30+20 Classical',
+    speed: 'classical',
+    timeMinutes: 30,
+    incrementSeconds: 20,
+  },
 ];
 
 export interface LichessGamePlayer {
@@ -334,6 +364,7 @@ export interface StreamNdjsonOptions<T> {
   onConnect?: () => void;
   onDisconnect?: (error: unknown, retryInMs: number) => void;
   reconnect?: boolean;
+  retryRateLimit?: boolean;
   baseBackoffMs?: number;
   maxBackoffMs?: number;
   maxRetries?: number;
@@ -373,6 +404,7 @@ export async function streamNdjson<T>(
   options: StreamNdjsonOptions<T>,
 ): Promise<void> {
   const reconnect = options.reconnect ?? false;
+  const retryRateLimit = options.retryRateLimit ?? false;
   const baseBackoffMs = options.baseBackoffMs ?? 1000;
   const maxBackoffMs = options.maxBackoffMs ?? 30_000;
   const maxRetries = options.maxRetries ?? (reconnect ? Infinity : 0);
@@ -469,18 +501,23 @@ export async function streamNdjson<T>(
       ) {
         throw makeAbortError();
       }
-      // Do not retry 4xx client/auth/rate-limit rejections.
+      // Do not retry 4xx client/auth rejections (only retry 429 when opted in for live streams).
       if (
         error instanceof LichessApiError &&
         error.status >= 400 &&
-        error.status < 500
+        error.status < 500 &&
+        !(error.status === 429 && retryRateLimit)
       ) {
         throw error;
       }
       if (!reconnect || attempt >= maxRetries) {
         throw error;
       }
-      const delayMs = Math.min(maxBackoffMs, baseBackoffMs * 2 ** attempt);
+      const backoffMs = Math.min(maxBackoffMs, baseBackoffMs * 2 ** attempt);
+      const delayMs =
+        error instanceof LichessApiError && error.status === 429
+          ? Math.max(backoffMs, error.retryAfterMs ?? 60_000)
+          : backoffMs;
       attempt += 1;
       options.onDisconnect?.(error, delayMs);
       await waitWithAbort(delayMs, options.signal);
@@ -511,6 +548,7 @@ export interface StreamCallbacks<T> {
 
 export interface StreamRetryOptions extends LichessRequestOptions {
   reconnect?: boolean;
+  retryRateLimit?: boolean;
   baseBackoffMs?: number;
   maxBackoffMs?: number;
   maxRetries?: number;
@@ -638,7 +676,9 @@ export function createUserChallenge(
 ): Promise<{ challenge: LichessChallenge }> {
   const cleanUser = username.trim();
   if (!cleanUser) {
-    return Promise.reject(new LichessApiError('Enter a Lichess username.', 400));
+    return Promise.reject(
+      new LichessApiError('Enter a Lichess username.', 400),
+    );
   }
   const form = new URLSearchParams({
     rated: String(params.rated ?? false),
@@ -742,6 +782,7 @@ export function streamGame(
     {
       token,
       reconnect,
+      retryRateLimit: options.retryRateLimit ?? reconnect,
       baseBackoffMs: options.baseBackoffMs,
       maxBackoffMs: options.maxBackoffMs,
       maxRetries: options.maxRetries,

@@ -1,0 +1,125 @@
+@layer shared {
+  .card {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 18px #0003;
+  }
+
+  .desktop {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .mobile {
+    width: 100%;
+  }
+
+  .badge {
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 850;
+  }
+
+  .card h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 920;
+    letter-spacing: -0.45px;
+  }
+
+  .subtitle {
+    margin: -6px 0 0;
+    font-size: 15px;
+    font-weight: 780;
+    color: var(--ink);
+  }
+
+  .copy {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 620;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .source {
+    display: grid;
+    gap: 3px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+  }
+
+  .source span {
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  .source strong {
+    font-size: 14px;
+    font-weight: 850;
+    color: var(--ink);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 46px;
+    border-radius: 12px;
+    font-weight: 850;
+  }
+
+  .card .primary {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 16px;
+    height: 46px;
+    border: 0;
+    background: var(--primary);
+    color: var(--on-action);
+    box-shadow:
+      inset 0 1px 1px #ffffff65,
+      0 3px var(--action-edge),
+      0 4px 7px #0002;
+    text-shadow: 0 1px 2px #2237135e;
+  }
+
+  .card .primary:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .card .secondary {
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 var(--line),
+      0 2px #0002;
+    font-size: 14px;
+    padding: 0 12px;
+  }
+
+  @media (max-width: 440px) {
+    .actions {
+      grid-template-columns: 1fr;
+    }
+  }
+}

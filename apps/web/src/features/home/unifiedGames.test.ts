@@ -93,4 +93,52 @@ describe('mergeUnifiedGames', () => {
       filterUnifiedGames(merged, '', 'chess.com').map((m) => m.key),
     ).toEqual(['cc-1']);
   });
+
+  it('merges per-side accuracy without letting null saved accuracy clobber feed accuracy and computes compactAccuracy for non-perspective games', () => {
+    const feedGame: ImportedGame = {
+      id: 'lichess-acc1',
+      source: 'lichess',
+      pgn: syncedPgn,
+      white: 'Alice',
+      black: 'Carlos',
+      result: '1-0',
+      accuracy: { white: 92.4, black: 61.5 },
+    };
+    const savedWithNullAcc: ImportedGame = {
+      ...feedGame,
+      savedAt: 2_000,
+      accuracy: { white: null, black: null },
+    };
+    const localReviewed: ImportedGame = {
+      id: 'pass-1',
+      source: 'pass-and-play',
+      pgn: '[White "Player A"]\n[Black "Player B"]\n[Result "1-0"]\n\n1. e4 e5 1-0',
+      white: 'Player A',
+      black: 'Player B',
+      result: '1-0',
+      savedAt: 1_000,
+      accuracy: { white: 88, black: 72 },
+    };
+
+    const items = mergeUnifiedGames({
+      saved: [savedWithNullAcc, localReviewed],
+      recent: {
+        feeds: [
+          {
+            source: 'lichess',
+            username: 'Alice',
+            games: [feedGame],
+            checkedAt: Date.now(),
+          },
+        ],
+      },
+    });
+
+    const lichessItem = items.find((i) => i.key === 'lichess-acc1');
+    const passItem = items.find((i) => i.key === 'pass-1');
+    expect(lichessItem?.selfAccuracy).toBe(92.4);
+    expect(lichessItem?.compactAccuracy).toBe(92.4);
+    expect(passItem?.selfAccuracy).toBeUndefined();
+    expect(passItem?.compactAccuracy).toBe(80);
+  });
 });

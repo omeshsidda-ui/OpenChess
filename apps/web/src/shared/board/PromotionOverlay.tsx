@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { Piece } from './Piece';
 
 const PROMO_PIECES = [
@@ -20,16 +21,12 @@ export function PromotionOverlay({
   onCancel: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (promotion) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [promotion]);
+  const { requestClose } = useDialogMotion(
+    dialogRef,
+    Boolean(promotion),
+    onCancel,
+    160,
+  );
 
   if (!promotion) return null;
   return (
@@ -39,10 +36,10 @@ export function PromotionOverlay({
       aria-label="Choose promotion piece"
       onCancel={(event) => {
         event.preventDefault();
-        onCancel();
+        requestClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onCancel();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
       <div className="promotion-box">
@@ -59,7 +56,7 @@ export function PromotionOverlay({
             </button>
           ))}
         </div>
-        <button type="button" onClick={onCancel}>
+        <button type="button" onClick={() => requestClose()}>
           Cancel
         </button>
       </div>

@@ -6,7 +6,7 @@
 
 **Free, unlimited, local-first Chess.com-style Game Review in your browser, with online play via Lichess, bots, Pass &amp; Play, puzzles, and an openings explorer.**
 
-[**Try OpenChess**](https://open-chess-blue.vercel.app) · [Features](#why-openchess) · [Screenshots](#screenshots) · [Privacy](#privacy--architecture) · [Roadmap](#roadmap) · [Quick Start](#quick-start)
+[**Try OpenChess**](https://open-chess-blue.vercel.app) · [Features](#why-openchess) · [Screenshots](#screenshots) · [Privacy](#privacy--architecture) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md) · [Quick Start](#quick-start)
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--only-blue?style=flat-square" alt="GPL-3.0-only license" /></a>
@@ -97,7 +97,7 @@ OpenChess is a static React and TypeScript app. It loads Stockfish on demand in 
 - **Endgames** · A dedicated practice mode.
 - **Game Review calibration** · Test exchange sacrifices, missed wins, and time-sensitive positions on fresh games and physical phones.
 
-See [project progress](PROGRESS.md) and the [Game Review roadmap](docs/game-review/ROADMAP.md).
+See the [changelog](CHANGELOG.md), [project progress](PROGRESS.md), and the [Game Review roadmap](docs/game-review/ROADMAP.md).
 
 ## Quick Start
 

@@ -3,7 +3,10 @@ import { mainline, parseGame } from '@openchess/core';
 import type { EvaluateOptions, PositionEval } from '@openchess/engine-uci';
 import { createBotGameController } from './useBotGame';
 import type { ImportedGame } from '@/shared/data';
-import { resetOnlineGameLockForTests, setOnlineGameLock } from '@/features/play-online/lichess';
+import {
+  resetOnlineGameLockForTests,
+  setOnlineGameLock,
+} from '@/shared/lib/onlineGameLock';
 
 function createDeferred<T>() {
   let resolve!: (value: T) => void;
@@ -15,7 +18,9 @@ function createDeferred<T>() {
   return { promise, resolve, reject };
 }
 
-function makeFakeEngine(handler?: (fen: string, options?: EvaluateOptions) => Promise<PositionEval>) {
+function makeFakeEngine(
+  handler?: (fen: string, options?: EvaluateOptions) => Promise<PositionEval>,
+) {
   const dispose = vi.fn();
   const evaluate = vi.fn(
     handler ??
@@ -131,7 +136,11 @@ describe('createBotGameController', () => {
     });
 
     // 1. Cancel pending search during takeback
-    controller.startGame({ sideChoice: 'white', mode: 'friendly', timeControlId: 'untimed' });
+    controller.startGame({
+      sideChoice: 'white',
+      mode: 'friendly',
+      timeControlId: 'untimed',
+    });
     expect(controller.playPlayerMove('e2e4')).toBe(true);
     expect(activeSignal?.aborted).toBe(false);
     expect(controller.takeback()).toBe(true);
@@ -167,7 +176,11 @@ describe('createBotGameController', () => {
     expect(controller2.getState().moves).toHaveLength(0);
 
     // 3. Cancel pending bot move on resign & rematch
-    controller.startGame({ sideChoice: 'white', mode: 'friendly', timeControlId: 'untimed' });
+    controller.startGame({
+      sideChoice: 'white',
+      mode: 'friendly',
+      timeControlId: 'untimed',
+    });
     controller.playPlayerMove('e2e4');
     expect(activeSignal?.aborted).toBe(false);
     controller.resign();
@@ -496,6 +509,44 @@ describe('createBotGameController', () => {
 
     // Promotion (custom FEN via startGame default doesn't take fen, so simulate quick game to completion or check forfeit/rematch clean reset)
     pausedController.dispose();
+    controller.dispose();
+    vi.useRealTimers();
+  });
+
+  it('aborts bot search and disposes engine worker when onlineGameLock activates or play pauses/ends', async () => {
+    vi.useFakeTimers();
+    let botSignal: AbortSignal | undefined;
+    const botDeferred = createDeferred<PositionEval>();
+    const engine = makeFakeEngine((_fen, options) => {
+      botSignal = options?.signal;
+      return botDeferred.promise;
+    });
+    const controller = createBotGameController({
+      createEngine: () => engine,
+      saveGame: vi.fn().mockResolvedValue(undefined),
+      openingBook: null,
+      rng: () => 0,
+    });
+
+    controller.startGame({
+      botId: 'pip',
+      sideChoice: 'white',
+      timeControlId: 'untimed',
+      mode: 'friendly',
+    });
+    expect(controller.playPlayerMove('e2e4')).toBe(true);
+    expect(controller.getState().botThinking).toBe(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(engine.evaluate).toHaveBeenCalledTimes(1);
+    expect(botSignal?.aborted).toBe(false);
+
+    // Activating onlineGameLock must abort bot search, clear botThinking, and dispose engine
+    setOnlineGameLock('online-lock-bot', true);
+    expect(botSignal?.aborted).toBe(true);
+    expect(controller.getState().botThinking).toBe(false);
+    expect(engine.dispose).toHaveBeenCalledTimes(1);
+
+    setOnlineGameLock('online-lock-bot', false);
     controller.dispose();
     vi.useRealTimers();
   });

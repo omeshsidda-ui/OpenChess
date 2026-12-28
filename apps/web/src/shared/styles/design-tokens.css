@@ -1,187 +1,252 @@
-@font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('/fonts/IBMPlexSans-Regular.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
+@layer tokens, base, layout, shared, feature, shell, overrides;
+
+@layer base {
+  @font-face {
+    font-family: 'IBM Plex Sans';
+    src: url('/fonts/IBMPlexSans-Regular.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'IBM Plex Sans';
+    src: url('/fonts/IBMPlexSans-SemiBold.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 600 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('/fonts/IBMPlexMono-Regular.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Nunito Sans';
+    src: url('/fonts/NunitoSans.woff2') format('woff2');
+    font-weight: 200 1000;
+    font-display: swap;
+  }
 }
-@font-face {
-  font-family: 'IBM Plex Sans';
-  src: url('/fonts/IBMPlexSans-SemiBold.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 600 900;
-  font-display: swap;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --screen-background: var(--canvas);
+    --nav-muted: var(--ink-muted);
+    --leader: var(--tint);
+    --plot: var(--canvas);
+    --well: var(--line);
+    --selected-tab: var(--surface);
+    --canvas: #f4f3ef;
+    --surface: #fff;
+    --line: #deddd9;
+    --ink: #292825;
+    --ink-muted: #625f59;
+    --action: #528533;
+    --action-top: #689f3e;
+    --action-edge: #386325;
+    --on-action: white;
+    --accent-ink: #41751d;
+    --active-move: var(--accent-ink);
+    --active-tab: var(--accent-ink);
+    --active-nav: var(--accent-ink);
+    --row-divider: var(--line);
+    --warning-ink: #b54629;
+    --focus-ring: #427425;
+    --tint: color-mix(in srgb, var(--action) 14%, var(--surface));
+    --board-light: #eeeed2;
+    --board-dark: #769655;
+    --board-last: #ecef6955;
+    --board-premove: #f42a3273;
+    --board-outline: #355923;
+    --board-selected: color-mix(in srgb, var(--board-dark) 36%, transparent);
+    --board-dest: color-mix(in srgb, var(--board-outline) 52%, transparent);
+    --board-dest-ring: color-mix(
+      in srgb,
+      var(--board-outline) 65%,
+      transparent
+    );
+    --board-arrow: #e8912a;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --control-radius: 8px;
+    --touch-target: 44px;
+    --font-ui: 'Nunito Sans', 'IBM Plex Sans', system-ui, sans-serif;
+    --font-display: var(--font-ui);
+    --font-notation: 'IBM Plex Mono', monospace;
+    --ease-ios-push: cubic-bezier(0.2, 0.9, 0.25, 1);
+    --ease-ios-sheet: cubic-bezier(0.2, 0.9, 0.25, 1);
+    --ease-ios-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-ios-press: cubic-bezier(0.2, 0, 0, 1);
+    --dur-push: 290ms;
+    --dur-pop: 250ms;
+    --dur-sheet: 260ms;
+    --dur-sheet-exit: 190ms;
+    --dur-popover: 160ms;
+    --dur-press: 100ms;
+    --dur-switch: 170ms;
+    --ios-scrim: rgba(0, 0, 0, 0.24);
+    --ios-push-shadow: -2px 0 12px rgba(0, 0, 0, 0.2);
+    --raised: linear-gradient(#ffffff0c, #0000000b), var(--surface);
+    --primary: linear-gradient(var(--action-top), var(--action));
+    --grade-brilliant: #1baca6;
+    --grade-great: #5c8bb0;
+    --grade-best: #8abc52;
+    --grade-excellent: #80a665;
+    --grade-good: #91ac89;
+    --grade-book: #bb936b;
+    --grade-inaccuracy: #f6bd45;
+    --grade-mistake: #ff994a;
+    --grade-miss: #fa796c;
+    --grade-blunder: #fa584c;
+    --grade-ink: white;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --screen-background: linear-gradient(180deg, #262522 0%, #201f1d 62%);
+    --nav-muted: #adaaa4;
+    --leader: #313a2a;
+    --plot: #232320;
+    --well: #161614;
+    --selected-tab: #3d3b37;
+    --warning-ink: #ff947b;
+    --focus-ring: #bfed87;
+    --canvas: #201f1d;
+    --surface: #302f2c;
+    --ink: #faf9f5;
+    --ink-muted: #bcbab4;
+    --action: #699b3f;
+    --action-top: #9aca60;
+    --accent-ink: #a6d969;
+    --active-move: #b5df86;
+    --active-tab: #b2df77;
+    --active-nav: #a6d96e;
+    --row-divider: #fff1;
+    --action-edge: #4c732d;
+    --line: #ffffff12;
+    --primary: linear-gradient(#95c65a, #74a746);
+    --raised: linear-gradient(#3b3935, #34332f);
+  }
+  [data-verdict] {
+    --grade-text: color-mix(in srgb, var(--grade) 55%, black);
+  }
+  :root[data-theme='dark'] [data-verdict],
+  .dark [data-verdict] {
+    --grade-text: color-mix(in srgb, var(--grade) 72%, white);
+  }
+  .light [data-verdict] {
+    --grade-text: color-mix(in srgb, var(--grade) 55%, black);
+  }
+  [data-verdict='brilliant'] {
+    --grade: var(--grade-brilliant);
+  }
+  [data-verdict='great'] {
+    --grade: var(--grade-great);
+  }
+  [data-verdict='best'] {
+    --grade: var(--grade-best);
+  }
+  [data-verdict='excellent'] {
+    --grade: var(--grade-excellent);
+  }
+  [data-verdict='good'] {
+    --grade: var(--grade-good);
+  }
+  [data-verdict='book'] {
+    --grade: var(--grade-book);
+  }
+  [data-verdict='inaccuracy'] {
+    --grade: var(--grade-inaccuracy);
+    --grade-ink: #45361f;
+  }
+  [data-verdict='mistake'] {
+    --grade: var(--grade-mistake);
+  }
+  [data-verdict='miss'] {
+    --grade: var(--grade-miss);
+  }
+  [data-verdict='blunder'] {
+    --grade: var(--grade-blunder);
+  }
+  :root[data-board='blue'] {
+    --board-dark: #7596ae;
+    --board-light: #dee8ec;
+    --board-outline: #3f5f78;
+  }
+  :root[data-board='wood'] {
+    --board-dark: #ae7959;
+    --board-light: #f0d6b0;
+    --board-outline: #6e4730;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dur-push: 0ms;
+      --dur-pop: 0ms;
+      --dur-sheet: 0ms;
+      --dur-sheet-exit: 0ms;
+      --dur-popover: 0ms;
+      --dur-press: 0ms;
+      --dur-switch: 0ms;
+    }
+  }
+  :root[data-motion='off'] {
+    --dur-push: 0ms;
+    --dur-pop: 0ms;
+    --dur-sheet: 0ms;
+    --dur-sheet-exit: 0ms;
+    --dur-popover: 0ms;
+    --dur-press: 0ms;
+    --dur-switch: 0ms;
+  }
 }
-@font-face {
-  font-family: 'IBM Plex Mono';
-  src: url('/fonts/IBMPlexMono-Regular.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
+
+@layer shared {
+  :root
+    :is(
+      .ms-sticky button,
+      .import-primary,
+      .coach-panel .retry,
+      .desktop-primary
+    ) {
+    background: var(--primary);
+    border: 0;
+    box-shadow:
+      inset 0 1px 1px #ffffff65,
+      0 3px var(--action-edge),
+      0 4px 7px #0002;
+    font-weight: 900;
+    color: white;
+    font-size: 17px;
+    min-height: 48px;
+    text-shadow: 0 1px 2px #0003;
+  }
+  :root
+    :is(
+      .ms-sticky button,
+      .import-primary,
+      .coach-panel .retry,
+      .desktop-primary
+    ):active {
+    transform: translateY(2px);
+    box-shadow: 0 1px var(--action-edge);
+  }
 }
-@font-face {
-  font-family: 'Nunito Sans';
-  src: url('/fonts/NunitoSans.woff2') format('woff2');
-  font-weight: 200 1000;
-  font-display: swap;
-}
-:root {
-  color-scheme: light;
-  --screen-background: var(--canvas);
-  --nav-muted: var(--ink-muted);
-  --leader: var(--tint);
-  --plot: var(--canvas);
-  --well: var(--line);
-  --selected-tab: var(--surface);
-  --canvas: #f4f3ef;
-  --surface: #fff;
-  --line: #deddd9;
-  --ink: #292825;
-  --ink-muted: #625f59;
-  --action: #528533;
-  --action-top: #689f3e;
-  --action-edge: #386325;
-  --on-action: white;
-  --accent-ink: #41751d;
-  --active-move: var(--accent-ink);
-  --active-tab: var(--accent-ink);
-  --active-nav: var(--accent-ink);
-  --row-divider: var(--line);
-  --warning-ink: #b54629;
-  --focus-ring: #427425;
-  --tint: color-mix(in srgb, var(--action) 14%, var(--surface));
-  --board-light: #eeeed2;
-  --board-dark: #769655;
-  --board-last: #ecef6955;
-  --board-premove: #f42a3273;
-  --board-outline: #355923;
-  --board-selected: color-mix(in srgb, var(--board-dark) 36%, transparent);
-  --board-dest: color-mix(in srgb, var(--board-outline) 52%, transparent);
-  --board-dest-ring: color-mix(in srgb, var(--board-outline) 65%, transparent);
-  --board-arrow: #e8912a;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --control-radius: 8px;
-  --touch-target: 44px;
-  --font-ui: 'Nunito Sans', 'IBM Plex Sans', system-ui, sans-serif;
-  --font-display: var(--font-ui);
-  --font-notation: 'IBM Plex Mono', monospace;
-  --raised: linear-gradient(#ffffff0c, #0000000b), var(--surface);
-  --primary: linear-gradient(var(--action-top), var(--action));
-  --grade-brilliant: #1baca6;
-  --grade-great: #5c8bb0;
-  --grade-best: #8abc52;
-  --grade-excellent: #80a665;
-  --grade-good: #91ac89;
-  --grade-book: #bb936b;
-  --grade-inaccuracy: #f6bd45;
-  --grade-mistake: #ff994a;
-  --grade-miss: #fa796c;
-  --grade-blunder: #fa584c;
-  --grade-ink: white;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --screen-background: linear-gradient(180deg, #262522 0%, #201f1d 62%) fixed;
-  --nav-muted: #adaaa4;
-  --leader: #313a2a;
-  --plot: #232320;
-  --well: #161614;
-  --selected-tab: #3d3b37;
-  --warning-ink: #ff947b;
-  --focus-ring: #bfed87;
-  --canvas: #201f1d;
-  --surface: #302f2c;
-  --ink: #faf9f5;
-  --ink-muted: #bcbab4;
-  --action: #699b3f;
-  --action-top: #9aca60;
-  --accent-ink: #a6d969;
-  --active-move: #b5df86;
-  --active-tab: #b2df77;
-  --active-nav: #a6d96e;
-  --row-divider: #fff1;
-  --action-edge: #4c732d;
-  --line: #ffffff12;
-  --primary: linear-gradient(#95c65a, #74a746);
-  --raised: linear-gradient(#3b3935, #34332f);
-}
-[data-verdict] {
-  --grade-text: color-mix(in srgb, var(--grade) 55%, black);
-}
-:root[data-theme='dark'] [data-verdict],
-.dark [data-verdict] {
-  --grade-text: color-mix(in srgb, var(--grade) 72%, white);
-}
-.light [data-verdict] {
-  --grade-text: color-mix(in srgb, var(--grade) 55%, black);
-}
-[data-verdict='brilliant'] {
-  --grade: var(--grade-brilliant);
-}
-[data-verdict='great'] {
-  --grade: var(--grade-great);
-}
-[data-verdict='best'] {
-  --grade: var(--grade-best);
-}
-[data-verdict='excellent'] {
-  --grade: var(--grade-excellent);
-}
-[data-verdict='good'] {
-  --grade: var(--grade-good);
-}
-[data-verdict='book'] {
-  --grade: var(--grade-book);
-}
-[data-verdict='inaccuracy'] {
-  --grade: var(--grade-inaccuracy);
-  --grade-ink: #45361f;
-}
-[data-verdict='mistake'] {
-  --grade: var(--grade-mistake);
-}
-[data-verdict='miss'] {
-  --grade: var(--grade-miss);
-}
-[data-verdict='blunder'] {
-  --grade: var(--grade-blunder);
-}
-:root[data-board='blue'] {
-  --board-dark: #7596ae;
-  --board-light: #dee8ec;
-  --board-outline: #3f5f78;
-}
-:root[data-board='wood'] {
-  --board-dark: #ae7959;
-  --board-light: #f0d6b0;
-  --board-outline: #6e4730;
-}
-:root[data-coordinates='off'] :is(.guided-rank, .guided-file) {
-  display: none;
-}
-:root[data-hints='off'] .destination {
-  display: none;
-}
-:root[data-motion='off'] .review-board .review-piece.sliding,
-:root[data-motion='off'] .review-board .review-piece.sliding > [role='button'] {
-  animation: none;
-}
-:root :is(.ms-sticky button, .import-primary, .coach-panel .retry, .desktop-primary) {
-  background: var(--primary);
-  border: 0;
-  box-shadow:
-    inset 0 1px 1px #ffffff65,
-    0 3px var(--action-edge),
-    0 4px 7px #0002;
-  font-weight: 900;
-  color: white;
-  font-size: 17px;
-  min-height: 48px;
-  text-shadow: 0 1px 2px #0003;
-}
-:root :is(.ms-sticky button, .import-primary, .coach-panel .retry, .desktop-primary):active {
-  transform: translateY(2px);
-  box-shadow: 0 1px var(--action-edge);
+
+@layer overrides {
+  :root[data-coordinates='off'] :is(.guided-rank, .guided-file) {
+    display: none;
+  }
+  :root[data-hints='off'] .destination {
+    display: none;
+  }
+  :root[data-motion='off'] .review-board .review-piece.sliding,
+  :root[data-motion='off']
+    .review-board
+    .review-piece.sliding
+    > [role='button'] {
+    animation: none;
+  }
 }

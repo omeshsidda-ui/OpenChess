@@ -12,7 +12,10 @@ import {
   selectBotMove,
   type BotEngine,
 } from './bots';
-import { lookupOpeningPosition, openingBookMoves } from '@/features/openings/openings';
+import {
+  lookupOpeningPosition,
+  openingBookMoves,
+} from '@/shared/openings/openings';
 
 describe('bots config & selection', () => {
   it('defines 10 bot presets spanning 600 to 2200 Elo across 4 tiers and expected time controls', () => {
@@ -66,7 +69,9 @@ describe('bots config & selection', () => {
 
   it('passes UCI skill/elo settings to engine and falls back cleanly on engine error', async () => {
     const chess = new Chess();
-    chess.loadPgn('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O');
+    chess.loadPgn(
+      '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O',
+    );
     const fen = chess.fen();
 
     const evaluate = vi.fn().mockResolvedValue({
@@ -185,7 +190,9 @@ describe('bots config & selection', () => {
   it('uses opening book hits before invoking engine and falls back on illegal or empty PV', async () => {
     const clara = getBotPreset('clara');
     const engine: BotEngine = {
-      evaluate: vi.fn().mockResolvedValue({ cp: 0, mate: null, pv: [], depth: 2 }),
+      evaluate: vi
+        .fn()
+        .mockResolvedValue({ cp: 0, mate: null, pv: [], depth: 2 }),
       dispose: vi.fn(),
     };
     const fakeBook = {

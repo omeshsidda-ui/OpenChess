@@ -9,6 +9,14 @@ import type { usePuzzles } from '@/features/puzzles/usePuzzles';
 import { db } from '@/shared/data';
 import './connected-home.css';
 
+function localIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function useTrainingProgress(
   puzzles: ReturnType<typeof usePuzzles>,
   saved: number,
@@ -34,9 +42,12 @@ export function useTrainingProgress(
     ...counts,
     saved,
     tier: puzzles.pathProgress.tier.name,
+    tierId: puzzles.pathProgress.tier.id,
     level: puzzles.pathProgress.level,
+    levelProgress: puzzles.pathProgress.levelProgress,
     xp: puzzles.pathProgress.totalPoints,
     streak: puzzles.stats.dailyStreak,
+    dailySolvedToday: puzzles.stats.dailyPuzzleSolvedDate === localIsoDate(),
   };
 }
 

@@ -126,7 +126,9 @@ describe('speechRuntime device voice', () => {
     });
     const token = speechRuntime.beginSpeech(false);
     const voice = { lang: 'en-US', name: 'Local' } as SpeechSynthesisVoice;
-    expect(speechRuntime.speakLocal('Knight to f3', voice, 1, token)).toBe(true);
+    expect(speechRuntime.speakLocal('Knight to f3', voice, 1, token)).toBe(
+      true,
+    );
     expect(speechRuntime.hasLocalUtterance()).toBe(true);
     expect(speechRuntime.getState()).toBe('speaking');
     (spoken[0] as { onend: () => void }).onend();

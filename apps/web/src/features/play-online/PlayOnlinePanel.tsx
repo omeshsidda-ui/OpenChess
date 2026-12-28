@@ -1,50 +1,38 @@
 import type { ImportedGame } from '@/shared/data';
 import { onlineEntry } from './onlineEntry';
-import type { OnlineSeekConfig } from './MobilePlayOnline';
+import type { OnlineSeekConfig } from './MobilePlayOnlineSetup';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpDown,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Copy,
-  Crown,
   ExternalLink,
   Flag,
   Handshake,
   Settings,
   X,
 } from 'lucide-react';
-import type {
-  LichessColorPreference,
-  LichessSeekPoolPreset,
-} from './lichess';
+import type { LichessColorPreference, LichessSeekPoolPreset } from './lichess';
 import type { LichessPlayerSummary } from './useLichessGame';
-import { BoardSoundsButton, type BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
+import {
+  BoardSoundsButton,
+  type BoardSoundsControl,
+} from '@/shared/board/BoardSoundsButton';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
 import { BotClock, pairBotMoves } from '@/shared/board/playBoardShared';
 import {
-  CLASSICAL_POOLS,
-  FEATURED_POOLS,
-  OnlineFriendSetup,
-  OnlineIncomingBanners,
   OnlineOutcomePlayers,
-  OnlineSignedOutCard,
-  OnlinePoolNote,
-  RAPID_POOLS,
   SETUP_INITIAL_CHESS,
   formatOutcomeHeadline,
-  useCopyLink,
   useOnlinePlayViewModel,
   type LichessGameControl,
 } from './playOnlineShared';
+import { PlayOnlineSetup } from './PlayOnlineSetup';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
-import '@/features/bots/play-bots.css';
+import '@/shared/styles/play-workspace.css';
 import './lichess-online.css';
 
 export type { LichessGameControl } from './playOnlineShared';
@@ -82,319 +70,6 @@ function PlayerBarIdentity({
   );
 }
 
-function PlayOnlineSetup({
-  account,
-  game,
-  subView,
-  onSubViewChange,
-  selectedPool,
-  onSelectPool,
-  rated,
-  onRatedChange,
-  colorPref,
-  onColorPref,
-  onPlayBots,
-}: {
-  account: LichessAccountControl;
-  game: LichessGameControl;
-  subView: 'seek' | 'friend';
-  onSubViewChange: (view: 'seek' | 'friend') => void;
-  selectedPool: LichessSeekPoolPreset;
-  onSelectPool: (pool: LichessSeekPoolPreset) => void;
-  rated: boolean;
-  onRatedChange: (next: boolean) => void;
-  colorPref: LichessColorPreference;
-  onColorPref: (color: LichessColorPreference) => void;
-  onPlayBots?: () => void;
-}) {
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const { copiedUrl, copyLink } = useCopyLink(game.status === 'challenging');
-  const effectiveSide = rated ? 'random' : colorPref;
-
-  if (onlineEntry(account.status, !!account.profile).gate) {
-    return (
-      <div className="desktop-play-card-body">
-        <OnlineSignedOutCard
-          account={account}
-          ctaClass="desktop-primary play-online-connect-cta"
-          onPlayBots={onPlayBots}
-        />
-      </div>
-    );
-  }
-
-  if (game.status === 'seeking') {
-    return (
-      <div className="desktop-play-card-body">
-        <div className="play-online-waiting-card" role="status">
-          <h2>Searching for opponent…</h2>
-          <p>
-            {selectedPool.label} · {rated ? 'Rated' : 'Casual'} ·{' '}
-            {effectiveSide === 'random'
-              ? 'Random side'
-              : effectiveSide === 'white'
-                ? 'White'
-                : 'Black'}
-          </p>
-          <button
-            type="button"
-            className="desktop-secondary play-online-cancel-btn"
-            onClick={game.cancelSeek}
-          >
-            Cancel Search
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (game.status === 'challenging') {
-    const challengeUrl = game.openChallenge?.url;
-    return (
-      <div className="desktop-play-card-body">
-        <div className="play-online-waiting-card" role="status">
-          <h2>
-            {challengeUrl
-              ? 'Challenge Link Ready'
-              : `Challenging ${game.outgoingChallenge?.destUser?.name ?? 'friend'}…`}
-          </h2>
-          <p>
-            {challengeUrl
-              ? 'Share this Lichess link with a friend. The game starts automatically when they join.'
-              : 'Waiting for your opponent to accept on Lichess.'}
-          </p>
-          {challengeUrl && (
-            <div className="play-online-link-box">
-              <code title={challengeUrl}>{challengeUrl}</code>
-              <button
-                type="button"
-                onClick={() => void copyLink(challengeUrl)}
-              >
-                {copiedUrl === challengeUrl ? (
-                  <>
-                    <Check size={14} aria-hidden="true" />
-                    <span>Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={14} aria-hidden="true" />
-                    <span>Copy Link</span>
-                  </>
-                )}
-              </button>
-            </div>
-          )}
-          <button
-            type="button"
-            className="desktop-secondary play-online-cancel-btn"
-            onClick={() => void game.cancelOutgoingChallenge()}
-          >
-            Cancel Challenge
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="desktop-play-card-body">
-      {game.error && (
-        <p className="lichess-inline-error" role="alert">
-          {game.error}
-        </p>
-      )}
-
-      <OnlineIncomingBanners account={account} game={game} />
-
-      {subView === 'seek' ? (
-        <div className="play-online-setup">
-          <button
-            type="button"
-            className="play-online-tc-trigger"
-            aria-expanded={pickerOpen}
-            onClick={() => setPickerOpen((open) => !open)}
-          >
-            <span className="play-online-tc-trigger-spacer" aria-hidden="true" />
-            <span className="play-online-tc-trigger-left">
-              <Clock size={17} aria-hidden="true" />
-              <span>
-                {selectedPool.label} · {rated ? 'Rated' : 'Casual'}
-              </span>
-            </span>
-            <span className="play-online-tc-chevron" aria-hidden="true">
-              {pickerOpen ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
-            </span>
-          </button>
-
-          {!pickerOpen && (
-            <div
-              className="play-online-quick-row"
-              role="group"
-              aria-label="Quick time controls"
-            >
-              {FEATURED_POOLS.map((pool) => (
-                <button
-                  key={pool.id}
-                  type="button"
-                  className={`play-pill${selectedPool.id === pool.id ? ' selected' : ''}`}
-                  aria-pressed={selectedPool.id === pool.id}
-                  onClick={() => onSelectPool(pool)}
-                >
-                  {pool.id}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {pickerOpen && (
-            <div className="play-online-picker-drawer">
-              <div className="play-online-pool-group">
-                <span className="play-online-pool-label">
-                  <Clock
-                    size={13}
-                    className="play-online-cat-icon is-rapid"
-                    aria-hidden="true"
-                  />
-                  <span>Rapid</span>
-                </span>
-                <div className="play-online-pool-grid">
-                  {RAPID_POOLS.map((pool) => (
-                    <button
-                      key={pool.id}
-                      type="button"
-                      className={`play-pill${selectedPool.id === pool.id ? ' selected' : ''}`}
-                      aria-pressed={selectedPool.id === pool.id}
-                      onClick={() => onSelectPool(pool)}
-                    >
-                      {pool.id}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="play-online-pool-group">
-                <span className="play-online-pool-label">
-                  <Crown
-                    size={13}
-                    className="play-online-cat-icon is-classical"
-                    aria-hidden="true"
-                  />
-                  <span>Classical</span>
-                </span>
-                <div className="play-online-pool-grid">
-                  {CLASSICAL_POOLS.map((pool) => (
-                    <button
-                      key={pool.id}
-                      type="button"
-                      className={`play-pill${selectedPool.id === pool.id ? ' selected' : ''}`}
-                      aria-pressed={selectedPool.id === pool.id}
-                      onClick={() => onSelectPool(pool)}
-                    >
-                      {pool.id}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="play-online-pool-group">
-                <span className="play-online-pool-label">Match type</span>
-                <div className="play-pill-grid play-mode-grid">
-                  <button
-                    type="button"
-                    className={`play-pill${rated ? ' selected' : ''}`}
-                    aria-pressed={rated}
-                    onClick={() => onRatedChange(true)}
-                  >
-                    Rated
-                  </button>
-                  <button
-                    type="button"
-                    className={`play-pill${!rated ? ' selected' : ''}`}
-                    aria-pressed={!rated}
-                    onClick={() => onRatedChange(false)}
-                  >
-                    Casual
-                  </button>
-                </div>
-              </div>
-
-              <div className="play-online-pool-group">
-                <span className="play-online-pool-label">
-                  {rated ? 'Side (random for rated)' : 'Side'}
-                </span>
-                <div className="play-pill-grid play-side-grid">
-                  {(
-                    [
-                      ['random', 'Random'],
-                      ['white', 'White'],
-                      ['black', 'Black'],
-                    ] as const
-                  ).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      disabled={rated && value !== 'random'}
-                      className={`play-pill play-side-pill${effectiveSide === value ? ' selected' : ''}`}
-                      aria-pressed={effectiveSide === value}
-                      onClick={() => onColorPref(value)}
-                    >
-                      {value === 'random' ? (
-                        <span
-                          className="play-random-swatch"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <span className="play-side-piece" aria-hidden="true">
-                          <Piece
-                            color={value === 'white' ? 'w' : 'b'}
-                            type="k"
-                          />
-                        </span>
-                      )}
-                      <span>{label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          <button
-            type="button"
-            className="desktop-primary play-online-start-btn"
-            onClick={() =>
-              void game.startSeek({
-                time: selectedPool.timeMinutes,
-                increment: selectedPool.incrementSeconds,
-                rated,
-                color: rated ? 'random' : colorPref,
-              })
-            }
-          >
-            <span>Start Game</span>
-          </button>
-
-          <button
-            type="button"
-            className="play-online-secondary-btn"
-            onClick={() => onSubViewChange('friend')}
-          >
-            <span>Play a Friend</span>
-          </button>
-
-          <OnlinePoolNote />
-        </div>
-      ) : (
-        <OnlineFriendSetup
-          variant="desktop"
-          game={game}
-          onBackToSeek={() => onSubViewChange('seek')}
-        />
-      )}
-    </div>
-  );
-}
-
 function PlayOnlineLive({
   game,
   modalDismissed,
@@ -403,6 +78,8 @@ function PlayOnlineLive({
   sentDrawOffer,
   canClaimVictory,
   onFinishedHistory,
+  onLeaveGame,
+  onRequestAbort,
   onRequestResign,
 }: {
   game: LichessGameControl;
@@ -412,6 +89,8 @@ function PlayOnlineLive({
   sentDrawOffer: boolean;
   canClaimVictory: boolean;
   onFinishedHistory?: (entry: ImportedGame) => void;
+  onLeaveGame: () => void;
+  onRequestAbort: () => void;
   onRequestResign: () => void;
 }) {
   const movesRef = useRef<HTMLDivElement>(null);
@@ -467,8 +146,10 @@ function PlayOnlineLive({
             <div className="play-outcome-row">
               <button
                 type="button"
-                className={game.savedGame ? 'desktop-secondary' : 'desktop-primary'}
-                onClick={game.leaveGame}
+                className={
+                  game.savedGame ? 'desktop-secondary' : 'desktop-primary'
+                }
+                onClick={onLeaveGame}
               >
                 New Game
               </button>
@@ -605,7 +286,7 @@ function PlayOnlineLive({
         <button
           type="button"
           disabled={game.status !== 'playing' || !game.canAbort}
-          onClick={() => void game.abort()}
+          onClick={onRequestAbort}
         >
           <X size={17} aria-hidden="true" />
           <span>Abort</span>
@@ -649,7 +330,9 @@ export function DesktopPlayOnlineView({
   onOpenSettings: () => void;
   onPlayBots: () => void;
 }) {
-  const { pool: selectedPool, subView, rated, colorPref } = seekConfig;
+  const { pool: selectedPool, rated, colorPref } = seekConfig;
+  const isLive = game.status === 'playing' || game.status === 'gameover';
+  const effectiveSubView = isLive ? 'seek' : seekConfig.subView;
   const setSelectedPool = (pool: LichessSeekPoolPreset) =>
     onSeekConfigChange({ ...seekConfig, pool });
   const setSubView = (nextSubView: 'seek' | 'friend') =>
@@ -658,33 +341,44 @@ export function DesktopPlayOnlineView({
     onSeekConfigChange({ ...seekConfig, rated: nextRated });
   const setColorPref = (nextColorPref: LichessColorPreference) =>
     onSeekConfigChange({ ...seekConfig, colorPref: nextColorPref });
-  const [modalDismissed, setModalDismissed] = useState(false);
-  const [confirmResign, setConfirmResign] = useState(false);
-  const outcomeModalRef = useRef<HTMLDivElement>(null);
+  const [dismissedOutcomeKey, setDismissedOutcomeKey] = useState<string | null>(
+    null,
+  );
+  const [confirmAction, setConfirmAction] = useState<{
+    gameId: string | null;
+    kind: 'resign' | 'abort';
+  } | null>(null);
+  const outcomeModalRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    setModalDismissed(false);
-  }, [game.gameId, game.status === 'gameover']);
+  const outcomeKey =
+    game.status === 'gameover' && game.outcome
+      ? `${game.gameId ?? ''}:${game.outcome.reason}`
+      : null;
+  const modalDismissed =
+    outcomeKey !== null && dismissedOutcomeKey === outcomeKey;
+  const outcomeOpen = outcomeKey !== null && !modalDismissed;
+  const confirmAbort =
+    game.status === 'playing' &&
+    confirmAction?.kind === 'abort' &&
+    confirmAction.gameId === game.gameId;
+  const confirmResign =
+    game.status === 'playing' &&
+    confirmAction?.kind === 'resign' &&
+    confirmAction.gameId === game.gameId;
 
-  useEffect(() => {
-    if (game.status !== 'playing') setConfirmResign(false);
-    if (
-      (game.status === 'playing' || game.status === 'gameover') &&
-      seekConfig.subView !== 'seek'
-    ) {
+  const { requestClose: requestCloseOutcome } = useDialogMotion(
+    outcomeModalRef,
+    outcomeOpen,
+    () => setDismissedOutcomeKey(outcomeKey),
+    160,
+  );
+
+  const handleLeaveGame = () => {
+    if (seekConfig.subView !== 'seek') {
       onSeekConfigChange({ ...seekConfig, subView: 'seek' });
     }
-  }, [game.status, seekConfig, onSeekConfigChange]);
-
-  useEffect(() => {
-    if (game.status !== 'gameover' || !game.outcome || modalDismissed) return;
-    outcomeModalRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setModalDismissed(true);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [game.outcome, game.status, modalDismissed]);
+    game.leaveGame();
+  };
 
   const vm = useOnlinePlayViewModel({
     account,
@@ -724,7 +418,7 @@ export function DesktopPlayOnlineView({
               showRanks
               className="chessboard"
               chess={vm.inMatch ? vm.board.chess : SETUP_INITIAL_CHESS}
-              move={vm.inMatch ? vm.lastMove?.uci ?? null : null}
+              move={vm.inMatch ? (vm.lastMove?.uci ?? null) : null}
               parentFen={vm.inMatch ? vm.lastParentFen : undefined}
               badge={null}
               locked={
@@ -749,30 +443,29 @@ export function DesktopPlayOnlineView({
             />
           </div>
 
-          {game.status === 'gameover' && game.outcome && !modalDismissed && (
-            <div
-              className="play-online-modal-backdrop"
-              onClick={(event) => {
-                if (event.target === event.currentTarget) {
-                  setModalDismissed(true);
-                }
-              }}
-            >
-              <div
-                ref={outcomeModalRef}
-                tabIndex={-1}
-                className="play-online-outcome-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="play-online-outcome-title"
-              >
+          <dialog
+            ref={outcomeModalRef}
+            className="play-online-outcome-modal"
+            aria-labelledby="play-online-outcome-title"
+            onCancel={(event) => {
+              event.preventDefault();
+              requestCloseOutcome();
+            }}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                requestCloseOutcome();
+              }
+            }}
+          >
+            {game.outcome && (
+              <div className="play-online-outcome-modal-inner">
                 <button
                   type="button"
                   className="play-online-modal-close"
                   aria-label="Close game result"
-                  onClick={() => setModalDismissed(true)}
+                  onClick={() => requestCloseOutcome()}
                 >
-                  <X size={18} />
+                  <X size={18} aria-hidden="true" />
                 </button>
                 <h2
                   id="play-online-outcome-title"
@@ -780,9 +473,7 @@ export function DesktopPlayOnlineView({
                 >
                   {formatOutcomeHeadline(game.outcome, game.playerColor)}
                 </h2>
-                <p className="play-online-modal-sub">
-                  {game.outcome.message}
-                </p>
+                <p className="play-online-modal-sub">{game.outcome.message}</p>
                 <OnlineOutcomePlayers
                   whiteName={game.whitePlayer?.name ?? 'White'}
                   blackName={game.blackPlayer?.name ?? 'Black'}
@@ -811,8 +502,10 @@ export function DesktopPlayOnlineView({
                   <div className="play-online-modal-secondary">
                     <button
                       type="button"
-                      className={game.savedGame ? 'desktop-secondary' : 'desktop-primary'}
-                      onClick={game.leaveGame}
+                      className={
+                        game.savedGame ? 'desktop-secondary' : 'desktop-primary'
+                      }
+                      onClick={handleLeaveGame}
                     >
                       New Game
                     </button>
@@ -830,8 +523,8 @@ export function DesktopPlayOnlineView({
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </dialog>
         </div>
 
         <div className="player play-player white-player">
@@ -868,27 +561,32 @@ export function DesktopPlayOnlineView({
       >
         <header className="desktop-review-header">
           <button
+            type="button"
             aria-label="Back"
             onClick={() => {
               if (game.status === 'seeking') {
                 game.cancelSeek();
               } else if (game.status === 'challenging') {
                 void game.cancelOutgoingChallenge();
-              } else if (!vm.inMatch && subView === 'friend') {
+              } else if (!vm.inMatch && effectiveSubView === 'friend') {
                 setSubView('seek');
               } else {
                 onBack();
               }
             }}
           >
-            <ArrowLeft size={19} />
+            <ArrowLeft size={19} aria-hidden="true" />
           </button>
           <h1 id="desktop-play-online-title" tabIndex={-1} ref={reviewTitleRef}>
             {onlineEntry(account.status, !!account.profile).heading}
           </h1>
           {boardSounds && <BoardSoundsButton sounds={boardSounds} />}
-          <button aria-label="Play settings" onClick={onOpenSettings}>
-            <Settings size={18} />
+          <button
+            type="button"
+            aria-label="Play settings"
+            onClick={onOpenSettings}
+          >
+            <Settings size={18} aria-hidden="true" />
           </button>
         </header>
 
@@ -906,13 +604,19 @@ export function DesktopPlayOnlineView({
             sentDrawOffer={Boolean(vm.sentDrawOffer)}
             canClaimVictory={Boolean(vm.canClaimVictory)}
             onFinishedHistory={onFinishedHistory}
-            onRequestResign={() => setConfirmResign(true)}
+            onLeaveGame={handleLeaveGame}
+            onRequestAbort={() =>
+              setConfirmAction({ gameId: game.gameId, kind: 'abort' })
+            }
+            onRequestResign={() =>
+              setConfirmAction({ gameId: game.gameId, kind: 'resign' })
+            }
           />
         ) : (
           <PlayOnlineSetup
             account={account}
             game={game}
-            subView={subView}
+            subView={effectiveSubView}
             onSubViewChange={setSubView}
             selectedPool={selectedPool}
             onSelectPool={setSelectedPool}
@@ -925,16 +629,28 @@ export function DesktopPlayOnlineView({
         )}
       </section>
       <ConfirmActionDialog
+        open={confirmAbort && game.status === 'playing' && game.canAbort}
+        title="Abort game?"
+        message="Abort this online game before moves are played?"
+        confirmLabel="Abort Game"
+        danger
+        onConfirm={() => {
+          setConfirmAction(null);
+          void game.abort();
+        }}
+        onCancel={() => setConfirmAction(null)}
+      />
+      <ConfirmActionDialog
         open={confirmResign && game.status === 'playing'}
         title="Resign game?"
         message={`Resign your online match against ${vm.opponentName}?`}
         confirmLabel="Confirm Resign"
         danger
         onConfirm={() => {
-          setConfirmResign(false);
+          setConfirmAction(null);
           void game.resign();
         }}
-        onCancel={() => setConfirmResign(false)}
+        onCancel={() => setConfirmAction(null)}
       />
     </main>
   );

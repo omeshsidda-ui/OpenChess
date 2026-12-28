@@ -1,14 +1,360 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "unicorn", "oxc"],
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import"],
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "previews/**"],
   "categories": {
     "correctness": "error"
   },
   "rules": {
-    "unicorn/no-useless-spread": "off",
-    "react/refs": "off",
-    "react/set-state-in-effect": "off",
-    "react-hooks/exhaustive-deps": "off"
-  }
+    "import/no-cycle": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/packages/**/*.{ts,tsx,mts}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/**", "apps/**", "../apps/**", "../../apps/**"],
+                "message": "Packages cannot import from apps/web. Keep packages self-contained."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/src/shared/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/**",
+                  "@/app/**",
+                  "../features/**",
+                  "../../features/**",
+                  "../../../features/**",
+                  "../app/**",
+                  "../../app/**",
+                  "../../../app/**"
+                ],
+                "message": "apps/web/src/shared cannot import from features or app."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/src/features/home/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/app/**",
+                  "../app/**",
+                  "../../app/**",
+                  "../../../app/**",
+                  "@/features/**/*.css",
+                  "../*/*.css",
+                  "../../*/*.css"
+                ],
+                "message": "features/home cannot import from app or cross-feature CSS. Extract shared contracts/styles to apps/web/src/shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/src/features/bots/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/bots",
+                  "!@/features/bots/**"
+                ],
+                "message": "features/bots cannot import from peer features. Extract shared code to apps/web/src/shared/."
+              },
+              {
+                "group": [
+                  "@/app/**",
+                  "../app/**",
+                  "../../app/**",
+                  "../../../app/**",
+                  "../home",
+                  "../home/**",
+                  "../../home/**",
+                  "../openings",
+                  "../openings/**",
+                  "../../openings/**",
+                  "../pass-and-play",
+                  "../pass-and-play/**",
+                  "../../pass-and-play/**",
+                  "../play-online",
+                  "../play-online/**",
+                  "../../play-online/**",
+                  "../puzzles",
+                  "../puzzles/**",
+                  "../../puzzles/**",
+                  "../review",
+                  "../review/**",
+                  "../../review/**"
+                ],
+                "message": "features/bots cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/src/features/openings/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/openings",
+                  "!@/features/openings/**"
+                ],
+                "message": "features/openings cannot import from peer features. Extract shared code to apps/web/src/shared/."
+              },
+              {
+                "group": [
+                  "@/app/**",
+                  "../app/**",
+                  "../../app/**",
+                  "../../../app/**",
+                  "../bots",
+                  "../bots/**",
+                  "../../bots/**",
+                  "../home",
+                  "../home/**",
+                  "../../home/**",
+                  "../pass-and-play",
+                  "../pass-and-play/**",
+                  "../../pass-and-play/**",
+                  "../play-online",
+                  "../play-online/**",
+                  "../../play-online/**",
+                  "../puzzles",
+                  "../puzzles/**",
+                  "../../puzzles/**",
+                  "../review",
+                  "../review/**",
+                  "../../review/**"
+                ],
+                "message": "features/openings cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/src/features/pass-and-play/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/pass-and-play",
+                  "!@/features/pass-and-play/**"
+                ],
+                "message": "features/pass-and-play cannot import from peer features. Extract shared code to apps/web/src/shared/."
+              },
+              {
+                "group": [
+                  "@/app/**",
+                  "../app/**",
+                  "../../app/**",
+                  "../../../app/**",
+                  "../bots",
+                  "../bots/**",
+                  "../../bots/**",
+                  "../home",
+                  "../home/**",
+                  "../../home/**",
+                  "../openings",
+                  "../openings/**",
+                  "../../openings/**",
+                  "../play-online",
+                  "../play-online/**",
+                  "../../play-online/**",
+                  "../puzzles",
+                  "../puzzles/**",
+                  "../../puzzles/**",
+                  "../review",
+                  "../review/**",
+                  "../../review/**"
+                ],
+                "message": "features/pass-and-play cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/src/features/play-online/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/play-online",
+                  "!@/features/play-online/**"
+                ],
+                "message": "features/play-online cannot import from peer features. Extract shared code to apps/web/src/shared/."
+              },
+              {
+                "group": [
+                  "@/app/**",
+                  "../app/**",
+                  "../../app/**",
+                  "../../../app/**",
+                  "../bots",
+                  "../bots/**",
+                  "../../bots/**",
+                  "../home",
+                  "../home/**",
+                  "../../home/**",
+                  "../openings",
+                  "../openings/**",
+                  "../../openings/**",
+                  "../pass-and-play",
+                  "../pass-and-play/**",
+                  "../../pass-and-play/**",
+                  "../puzzles",
+                  "../puzzles/**",
+                  "../../puzzles/**",
+                  "../review",
+                  "../review/**",
+                  "../../review/**"
+                ],
+                "message": "features/play-online cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/src/features/puzzles/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/puzzles",
+                  "!@/features/puzzles/**"
+                ],
+                "message": "features/puzzles cannot import from peer features. Extract shared code to apps/web/src/shared/."
+              },
+              {
+                "group": [
+                  "@/app/**",
+                  "../app/**",
+                  "../../app/**",
+                  "../../../app/**",
+                  "../bots",
+                  "../bots/**",
+                  "../../bots/**",
+                  "../home",
+                  "../home/**",
+                  "../../home/**",
+                  "../openings",
+                  "../openings/**",
+                  "../../openings/**",
+                  "../pass-and-play",
+                  "../pass-and-play/**",
+                  "../../pass-and-play/**",
+                  "../play-online",
+                  "../play-online/**",
+                  "../../play-online/**",
+                  "../review",
+                  "../review/**",
+                  "../../review/**"
+                ],
+                "message": "features/puzzles cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/src/features/review/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/review",
+                  "!@/features/review/**"
+                ],
+                "message": "features/review cannot import from peer features. Extract shared code to apps/web/src/shared/."
+              },
+              {
+                "group": [
+                  "@/app/**",
+                  "../app/**",
+                  "../../app/**",
+                  "../../../app/**",
+                  "../bots",
+                  "../bots/**",
+                  "../../bots/**",
+                  "../home",
+                  "../home/**",
+                  "../../home/**",
+                  "../openings",
+                  "../openings/**",
+                  "../../openings/**",
+                  "../pass-and-play",
+                  "../pass-and-play/**",
+                  "../../pass-and-play/**",
+                  "../play-online",
+                  "../play-online/**",
+                  "../../play-online/**",
+                  "../puzzles",
+                  "../puzzles/**",
+                  "../../puzzles/**"
+                ],
+                "message": "features/review cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

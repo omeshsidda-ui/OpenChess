@@ -1,4 +1,12 @@
-import React, { lazy, Suspense, useMemo, useRef, useState, type RefObject } from 'react';
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { ReviewReport } from '@openchess/review-engine';
 import {
@@ -22,16 +30,13 @@ import {
 import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
-import {
-  CoachAvatar,
-  CoachVoiceButton,
-  useLesson,
-} from '@/shared/coach/Coach';
+import { CoachAvatar, CoachVoiceButton, useLesson } from '@/shared/coach/Coach';
 import { CoachText, type Visuals } from '@/shared/coach/VisualCoaching';
 import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
-import { GUIDED_TOOL_ICONS } from '@/app/navConfig';
+import { GUIDED_TOOL_ICONS } from '@/shared/lib/appCatalog';
 import { LineControls, LineText, type ReplayControls } from './LineControls';
 import { PhaseAccuracy } from './PhaseAccuracy';
+import { useReviewPreferences } from './reviewPreferences';
 import { SkillMarker, Takeaways } from './Skills';
 import { SummaryComparison } from './SummaryComparison';
 import {
@@ -44,6 +49,7 @@ import {
   type ReviewMoveLabel,
 } from './moveLabels';
 import type { SkillsProgress } from './useSkills';
+import { useResolvedReviewWorkspace } from './ReviewWorkspaceContext';
 import './review.css';
 
 const EvalChart = lazy(() =>
@@ -121,11 +127,7 @@ export type ReviewWorkspaceProps = {
 };
 
 type MoveFilter =
-  | 'All moves'
-  | 'Key moves'
-  | 'Highlights'
-  | 'Mistakes'
-  | ReviewMoveLabel;
+  'All moves' | 'Key moves' | 'Highlights' | 'Mistakes' | ReviewMoveLabel;
 
 const PRESET_FILTERS = [
   'All moves',
@@ -136,7 +138,7 @@ const PRESET_FILTERS = [
 
 const formatEval = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
 
-export type DesktopReviewWorkspaceProps = ReviewWorkspaceProps & {
+export type DesktopReviewWorkspaceProps = Partial<ReviewWorkspaceProps> & {
   screen: 'summary' | 'guided';
   gameId: string;
   importOpen?: boolean;
@@ -151,13 +153,33 @@ export type DesktopReviewWorkspaceProps = ReviewWorkspaceProps & {
   showTakeaways: boolean;
 };
 
-export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
+export function ReviewWorkspace(props: DesktopReviewWorkspaceProps) {
+  const ws = useResolvedReviewWorkspace(props);
+  return <ReviewWorkspaceContent {...props} {...ws} />;
+}
+
+function ReviewWorkspaceContent(
+  p: DesktopReviewWorkspaceProps & ReviewWorkspaceProps,
+) {
   const guided = p.screen === 'guided';
-  const [promotion, setPromotion] = useState<{
-    from: string;
-    to: string;
+  const isExploringReplay = p.coachingReplay?.explore !== undefined;
+  const boardKey = `${p.currentId}:${isExploringReplay ? '1' : '0'}`;
+  const [promotionState, setPromotionState] = useState<{
+    key: string;
+    value: { from: string; to: string };
   } | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selectionState, setSelectionState] = useState<{
+    key: string;
+    square: string | null;
+  }>({ key: boardKey, square: null });
+  const promotion =
+    promotionState?.key === boardKey ? promotionState.value : null;
+  const selected =
+    selectionState.key === boardKey ? selectionState.square : null;
+  const setPromotion = (next: { from: string; to: string } | null) =>
+    setPromotionState(next ? { key: boardKey, value: next } : null);
+  const setSelected = (square: string | null) =>
+    setSelectionState({ key: boardKey, square });
   const [filter, setFilter] = useState<MoveFilter>('All moves');
   const [playing, setPlaying] = useState(false);
   const internalTitleRef = useRef<HTMLHeadingElement>(null);
@@ -185,6 +207,16 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
     }
   }, [node?.fen]);
   const index = Math.max(0, p.mainline.indexOf(p.currentId));
+  const canAutoplay =
+    guided &&
+    !p.coachingReplay &&
+    !p.isRetrying &&
+    !p.importOpen &&
+    index < p.mainline.length - 1;
+  if (!canAutoplay && playing) {
+    setPlaying(false);
+  }
+  const isAutoplaying = playing && canAutoplay;
   const move = p.review.moves[p.currentId];
   const nextMoveId =
     index + 1 < p.mainline.length ? p.mainline[index + 1] : undefined;
@@ -193,13 +225,17 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
     : undefined;
   const headlineMeta = getMoveLabelMeta(move?.label);
   const spokenHeadline =
-    move?.coach && headlineMeta && node.san && !p.coachingReplay && !p.isRetrying
+    move?.coach &&
+    headlineMeta &&
+    node.san &&
+    !p.coachingReplay &&
+    !p.isRetrying
       ? `${node.san} is ${headlineMeta.verdict}`
       : undefined;
   const lesson = useLesson(
     move?.coach || (index === 0 ? p.recap : undefined),
     p.currentId,
-    !guided || playing || !!promotion,
+    !guided || isAutoplaying || !!promotion,
     nextCoachText,
     spokenHeadline,
   );
@@ -237,31 +273,20 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
         .moves({ square: selected as Square, verbose: true })
         .map((m) => m.to)
     : [];
-  const navigate = (i: number) =>
-    p.onNavigate(p.mainline[Math.min(p.mainline.length - 1, Math.max(0, i))]);
+  const { onNavigate } = p;
+  const navigate = useCallback(
+    (i: number) =>
+      onNavigate(p.mainline[Math.min(p.mainline.length - 1, Math.max(0, i))]),
+    [onNavigate, p.mainline],
+  );
 
   React.useEffect(() => {
-    if (!playing) return;
+    if (!isAutoplaying) return;
     const stopIfHidden = () => {
       if (document.hidden || document.querySelector('dialog[open]')) {
         setPlaying(false);
       }
     };
-    if (
-      !guided ||
-      p.coachingReplay ||
-      p.isRetrying ||
-      p.importOpen ||
-      document.hidden ||
-      document.querySelector('dialog[open]')
-    ) {
-      setPlaying(false);
-      return;
-    }
-    if (index >= p.mainline.length - 1) {
-      setPlaying(false);
-      return;
-    }
     document.addEventListener('visibilitychange', stopIfHidden);
     const timer = setTimeout(() => {
       if (document.hidden || document.querySelector('dialog[open]')) {
@@ -274,15 +299,7 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', stopIfHidden);
     };
-  }, [
-    playing,
-    guided,
-    index,
-    p.mainline,
-    p.coachingReplay,
-    p.isRetrying,
-    p.importOpen,
-  ]);
+  }, [isAutoplaying, index, navigate]);
 
   const attemptMove = (from: string, to: string) => {
     if (p.isReplaying || promotion) return false;
@@ -307,11 +324,6 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
   };
 
   React.useEffect(() => {
-    setSelected(null);
-    setPromotion(null);
-  }, [p.currentId, p.coachingReplay?.explore !== undefined]);
-
-  React.useEffect(() => {
     if (!guided || p.importOpen) return;
     const handle = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -328,10 +340,10 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
         return;
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        p.onNavigate(node?.parentId || p.mainline[Math.max(0, index - 1)]);
+        onNavigate(node?.parentId || p.mainline[Math.max(0, index - 1)]);
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
-        p.onNavigate(node.children[0] || node.id);
+        onNavigate(node.children[0] || node.id);
       } else if (event.key === 'Home') {
         event.preventDefault();
         navigate(0);
@@ -342,7 +354,18 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
     };
     window.addEventListener('keydown', handle);
     return () => window.removeEventListener('keydown', handle);
-  }, [guided, p.importOpen, p.currentId, p.mainline, p.coachingReplay, node]);
+  }, [
+    guided,
+    p.importOpen,
+    p.isRetrying,
+    p.coachingReplay,
+    p.mainline,
+    promotion,
+    index,
+    node,
+    onNavigate,
+    navigate,
+  ]);
 
   const line = useMemo(
     () =>
@@ -480,32 +503,37 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
     </div>
   );
 
+  const { prefs: reviewPrefs } = useReviewPreferences();
+  const hideEvalBar = reviewPrefs.evalBarLocation === 'off';
+
   return (
     <main className="desktop-workspace">
       <section className="board-column" aria-label="Chess board">
         {playerBar(p.flipped ? 'w' : 'b')}
-        <div className="board-wrap">
-          <div
-            className="eval-rail"
-            aria-label={`White evaluation ${evalLabel}`}
-          >
-            <div className={p.flipped ? 'rail flipped' : 'rail'}>
-              <div
-                className="rail-white"
-                style={{
-                  height: `${whiteShare}%`,
-                }}
-              />
-              <b
-                data-black={evalValue < 0}
-                style={{
-                  bottom: `${Math.max(7, Math.min(93, whiteShare))}%`,
-                }}
-              >
-                {evalLabel}
-              </b>
+        <div className={hideEvalBar ? 'board-wrap play-no-rail' : 'board-wrap'}>
+          {!hideEvalBar && (
+            <div
+              className="eval-rail"
+              aria-label={`White evaluation ${evalLabel}`}
+            >
+              <div className={p.flipped ? 'rail flipped' : 'rail'}>
+                <div
+                  className="rail-white"
+                  style={{
+                    height: `${whiteShare}%`,
+                  }}
+                />
+                <b
+                  data-black={evalValue < 0}
+                  style={{
+                    bottom: `${Math.max(7, Math.min(93, whiteShare))}%`,
+                  }}
+                >
+                  {evalLabel}
+                </b>
+              </div>
             </div>
-          </div>
+          )}
           <div
             className="board-area"
             data-verdict={
@@ -559,8 +587,8 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
         aria-labelledby="desktop-review-title"
       >
         <header className="desktop-review-header has-import">
-          <button aria-label="Back" onClick={p.onBack}>
-            <ArrowLeft size={19} />
+          <button type="button" aria-label="Back" onClick={p.onBack}>
+            <ArrowLeft size={19} aria-hidden="true" />
           </button>
           <h1 id="desktop-review-title" tabIndex={-1} ref={titleRef}>
             Game Review
@@ -571,11 +599,15 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
             title="Import game"
             onClick={p.onImport}
           >
-            <Upload size={18} />
+            <Upload size={18} aria-hidden="true" />
           </button>
           {p.boardSounds && <BoardSoundsButton sounds={p.boardSounds} />}
-          <button aria-label="Review settings" onClick={p.onOpenSettings}>
-            <Settings size={18} />
+          <button
+            type="button"
+            aria-label="Review settings"
+            onClick={p.onOpenSettings}
+          >
+            <Settings size={18} aria-hidden="true" />
           </button>
         </header>
         {guided ? (
@@ -605,7 +637,10 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                       <strong className="desktop-eval-pill">{evalLabel}</strong>
                     )}
                     {!p.coachingReplay && !p.isRetrying && (
-                      <CoachVoiceButton text={lesson} headline={spokenHeadline} />
+                      <CoachVoiceButton
+                        text={lesson}
+                        headline={spokenHeadline}
+                      />
                     )}
                   </div>
                   <p className="current-move">{currentNotation}</p>
@@ -676,10 +711,7 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                 </div>
               )}
             </div>
-            <div
-              className="desktop-notation"
-              inert={Boolean(p.coachingReplay)}
-            >
+            <div className="desktop-notation" inert={Boolean(p.coachingReplay)}>
               <div className="moves-heading">
                 <h2>Moves</h2>
                 <details className="desktop-move-filters">
@@ -687,11 +719,7 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                   <div className="filters">{renderFilterControls()}</div>
                 </details>
               </div>
-              <div
-                className="move-list"
-                ref={moveList}
-                aria-label="Game moves"
-              >
+              <div className="move-list" ref={moveList} aria-label="Game moves">
                 {movePairs.size ? (
                   [...movePairs].map(([number, pair]) => (
                     <div className="move-pair" key={number}>
@@ -756,10 +784,10 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                   <ChevronLeft />
                 </button>
                 <button
-                  aria-label={playing ? 'Pause' : 'Play moves'}
-                  onClick={() => setPlaying(!playing)}
+                  aria-label={isAutoplaying ? 'Pause' : 'Play moves'}
+                  onClick={() => setPlaying(!isAutoplaying)}
                 >
-                  {playing ? (
+                  {isAutoplaying ? (
                     <Pause size={16} aria-hidden="true" />
                   ) : (
                     <Play fill="currentColor" size={16} aria-hidden="true" />
@@ -863,11 +891,15 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                   return `${fenParts?.[5] ?? ''}${fenParts?.[1] === 'b' ? '...' : '.'} ${target?.san ?? ''}`;
                 };
                 return (
-                  <section className="desktop-key-moments" aria-label="Key moments">
+                  <section
+                    className="desktop-key-moments"
+                    aria-label="Key moments"
+                  >
                     <h3>Key moments</h3>
                     {moments.map((id) => {
                       const meta = getMoveLabelMeta(p.review.moves[id]?.label);
-                      const key = meta?.key ?? p.review.moves[id]?.label.toLowerCase();
+                      const key =
+                        meta?.key ?? p.review.moves[id]?.label.toLowerCase();
                       return (
                         <button
                           key={id}
@@ -902,18 +934,31 @@ export function ReviewWorkspace(p: DesktopReviewWorkspaceProps) {
                 }));
                 const statRows = [
                   { label: 'Moves', matches: () => true },
-                  { label: 'Captures', matches: (san: string) => san.includes('x') },
-                  { label: 'Checks', matches: (san: string) => /[+#]$/.test(san) },
+                  {
+                    label: 'Captures',
+                    matches: (san: string) => san.includes('x'),
+                  },
+                  {
+                    label: 'Checks',
+                    matches: (san: string) => /[+#]$/.test(san),
+                  },
                 ];
                 return (
-                  <section className="desktop-game-stats" aria-label="Game stats">
+                  <section
+                    className="desktop-game-stats"
+                    aria-label="Game stats"
+                  >
                     <h3>Game stats</h3>
                     {statRows.map((row) => (
                       <div key={row.label} className="desktop-stat-row">
                         <span>{row.label}</span>
                         {sides.map(({ played, side }) => (
                           <b key={side}>
-                            {played.filter((entry) => row.matches(entry.san ?? '')).length}
+                            {
+                              played.filter((entry) =>
+                                row.matches(entry.san ?? ''),
+                              ).length
+                            }
                           </b>
                         ))}
                       </div>

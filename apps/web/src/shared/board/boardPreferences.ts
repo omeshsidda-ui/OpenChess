@@ -15,11 +15,15 @@ const listeners = new Set<() => void>();
 
 let cached: BoardPreferencesState | null = null;
 
-function normalizeBoardColor(value: string | null | undefined): BoardColorTheme {
+function normalizeBoardColor(
+  value: string | null | undefined,
+): BoardColorTheme {
   return value === 'blue' || value === 'wood' ? value : 'green';
 }
 
-function readBoolPref(key: 'coordinates' | 'motion' | 'highlight' | 'hints'): boolean {
+function readBoolPref(
+  key: 'coordinates' | 'motion' | 'highlight' | 'hints',
+): boolean {
   const fromDom =
     typeof document !== 'undefined'
       ? document.documentElement.dataset[key]

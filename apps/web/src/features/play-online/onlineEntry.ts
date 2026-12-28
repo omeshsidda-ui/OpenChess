@@ -28,11 +28,11 @@ export function navigateToLichess(url: string) {
 export function onlineCallbackRoute(
   search: string,
   pendingState = readStorageItem(returnStateKey),
+  mobile = false,
 ) {
   const { code, error, state } = parseOAuthCallbackParams(search);
-  return (code || error) && state && state === pendingState
-    ? ('play-online' as const)
-    : null;
+  if (!(code || error) || !state || state !== pendingState) return null;
+  return mobile ? ('play' as const) : ('play-online' as const);
 }
 
 export function clearOnlineReturn() {

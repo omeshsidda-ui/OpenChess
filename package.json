@@ -18,21 +18,23 @@
   "scripts": {
     "dev": "pnpm --filter @openchess/web dev",
     "build": "pnpm --filter @openchess/web build",
-    "lint": "oxlint -c .oxlintrc.json --deny-warnings apps packages scripts tests",
-    "format": "prettier --write",
-    "format:check": "prettier --check",
-    "typecheck": "tsc --noEmit && pnpm lint",
+    "lint": "oxlint -c .oxlintrc.json --deny-warnings apps packages scripts tests playwright.config.ts vitest.config.ts",
+    "format": "prettier --write apps packages scripts tests playwright.config.ts vitest.config.ts",
+    "format:check": "prettier --check apps packages scripts tests playwright.config.ts vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/engine-uci/tsconfig.json --noEmit && tsc -p packages/review-engine/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
     "test": "vitest run",
     "check:licenses": "node scripts/licenses.mjs",
-    "test:browser": "node tests/browser/smoke.cjs",
-    "test:browser:mobile": "node tests/browser/mobile.cjs"
+    "test:browser": "playwright test --project=desktop-chromium",
+    "test:browser:mobile": "playwright test --project=mobile-chromium",
+    "test:browser:webkit": "playwright test --project=mobile-webkit",
+    "test:browser:all": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.58.2",
     "@types/node": "^24.0.0",
     "oxlint": "^1.98.0",
-    "playwright-core": "1.58.2",
     "prettier": "^3.10.3",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.0"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

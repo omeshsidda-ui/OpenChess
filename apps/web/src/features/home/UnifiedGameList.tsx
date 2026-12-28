@@ -1,19 +1,38 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ChevronRight,
   Copy,
   Ellipsis,
   Play,
   Share2,
+  Star,
   Timer,
   Trash2,
   Zap,
 } from 'lucide-react';
+import { BotAvatar } from '@/features/bots/avatars/BotAvatar';
+import { BOT_PRESETS } from '@/features/bots/bots';
 import { encodeShare, type ImportedGame, type Provider } from '@/shared/data';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
+import {
+  BlitzBoltIcon,
+  BotMonitorIcon,
+  BulletIcon,
+  ClassicalCrownIcon,
+  DailySunIcon,
+  NeutralPawnAvatar,
+  PassAndPlayPhoneIcon,
+  RapidStopwatchIcon,
+} from '@/shared/icons';
 import type { RecentGames } from './useRecentGames';
 import { SavedGameAccuracy } from './gameLibraryShared';
 import type { UnifiedGameItem } from './unifiedGames';
+import homeHistoryStyles from './MobileHomeHistory.module.css';
+
+const BOT_ID_BY_NAME = new Map(
+  BOT_PRESETS.map((b) => [b.name.toLowerCase(), b.id]),
+);
 
 const PROVIDER_NAMES: Record<Provider, string> = {
   'chess.com': 'Chess.com',
@@ -35,7 +54,11 @@ export function FeedFilterBar({
   return (
     <div className="unified-feed-meta">
       {feeds.length >= 2 && onFilterChange && (
-        <div className="recent-tabs" role="group" aria-label="Filter by account">
+        <div
+          className="recent-tabs"
+          role="group"
+          aria-label="Filter by account"
+        >
           {(['all', 'chess.com', 'lichess'] as const).map((key) => (
             <button
               key={key}
@@ -78,6 +101,7 @@ export function FeedFilterBar({
 export function UnifiedGameList({
   items,
   variant,
+  compactHome = false,
   focusedGameId,
   showOptions = false,
   onOpen,
@@ -86,6 +110,7 @@ export function UnifiedGameList({
 }: {
   items: readonly UnifiedGameItem[];
   variant: 'mobile' | 'desktop';
+  compactHome?: boolean;
   focusedGameId?: string;
   showOptions?: boolean;
   onOpen: (game: ImportedGame) => void;
@@ -96,16 +121,12 @@ export function UnifiedGameList({
   const [confirmDelete, setConfirmDelete] = useState<ImportedGame | null>(null);
   const [statusNote, setStatusNote] = useState('');
   const menuDialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = menuDialogRef.current;
-    if (!dialog) return;
-    if (menuItem) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [menuItem]);
+  const { requestClose: requestCloseMenu } = useDialogMotion(
+    menuDialogRef,
+    Boolean(menuItem),
+    () => setMenuItem(null),
+    160,
+  );
 
   async function copyValue(value: string, label: string) {
     try {
@@ -114,6 +135,148 @@ export function UnifiedGameList({
     } catch {
       setStatusNote(`Could not copy ${label.toLowerCase()}.`);
     }
+  }
+
+  if (variant === 'mobile' && compactHome) {
+    return (
+      <div
+        className={`oc-game-group oc-unified-mobile-list ${homeHistoryStyles.list}`}
+        role="region"
+        aria-label="Games"
+      >
+        {items.map((item) => {
+          const isBot = item.source === 'bot';
+          const botId =
+            isBot && item.opponent
+              ? BOT_ID_BY_NAME.get(item.opponent.toLowerCase())
+              : undefined;
+          const SpeedIcon =
+            item.speedBucket === 'bot'
+              ? BotMonitorIcon
+              : item.speedBucket === 'pass-and-play'
+                ? PassAndPlayPhoneIcon
+                : item.speedBucket === 'bullet'
+                  ? BulletIcon
+                  : item.speedBucket === 'blitz'
+                    ? BlitzBoltIcon
+                    : item.speedBucket === 'classical'
+                      ? ClassicalCrownIcon
+                      : item.speedBucket === 'daily'
+                        ? DailySunIcon
+                        : RapidStopwatchIcon;
+          const speedClass = isBot
+            ? homeHistoryStyles.speedBot
+            : item.isFast
+              ? homeHistoryStyles.speedFast
+              : homeHistoryStyles.speedRapid;
+          const compactMeta = [item.compactTimeControl, item.shortDateLabel]
+            .filter(Boolean)
+            .join(' · ');
+          const outcomeSymbol =
+            item.outcomeTone === 'win'
+              ? '+'
+              : item.outcomeTone === 'loss'
+                ? '−'
+                : item.outcomeTone === 'draw'
+                  ? '='
+                  : '•';
+          const outcomeClass =
+            item.outcomeTone === 'win'
+              ? homeHistoryStyles.outcomeWin
+              : item.outcomeTone === 'loss'
+                ? homeHistoryStyles.outcomeLoss
+                : item.outcomeTone === 'draw'
+                  ? homeHistoryStyles.outcomeDraw
+                  : homeHistoryStyles.outcomeNeutral;
+
+          return (
+            <div
+              className={`game-line oc-unified-mobile-row ${homeHistoryStyles.row}`}
+              key={item.key}
+            >
+              <button
+                type="button"
+                className={homeHistoryStyles.rowBtn}
+                autoFocus={item.game.id === focusedGameId}
+                onClick={() => onOpen(item.game)}
+              >
+                <span
+                  className={`${homeHistoryStyles.speedIcon} ${speedClass}`}
+                  aria-hidden="true"
+                >
+                  <SpeedIcon size={21} />
+                </span>
+                <span className={homeHistoryStyles.avatar} aria-hidden="true">
+                  {botId ? (
+                    <BotAvatar
+                      botId={botId}
+                      className={homeHistoryStyles.avatarBot}
+                    />
+                  ) : (
+                    <NeutralPawnAvatar size={34} radius={6} />
+                  )}
+                </span>
+                <span className={homeHistoryStyles.copy}>
+                  {item.opponent ? (
+                    <>
+                      <span className={homeHistoryStyles.nameLine}>
+                        <strong>
+                          {item.opponent}
+                          {item.opponentRating
+                            ? ` (${item.opponentRating})`
+                            : ''}
+                        </strong>
+                      </span>
+                      {compactMeta && (
+                        <small className={homeHistoryStyles.meta}>
+                          {compactMeta}
+                        </small>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <span className={homeHistoryStyles.nameLine}>
+                        <strong>
+                          {item.game.white} vs {item.game.black}
+                        </strong>
+                      </span>
+                      {compactMeta && (
+                        <small className={homeHistoryStyles.meta}>
+                          {compactMeta}
+                        </small>
+                      )}
+                    </>
+                  )}
+                </span>
+                <span
+                  className={`${homeHistoryStyles.outcomeBox} ${outcomeClass}`}
+                  data-result={item.outcomeLabel}
+                >
+                  <span aria-hidden="true">{outcomeSymbol}</span>
+                  <span className={homeHistoryStyles.srOnly}>
+                    {item.outcomeLabel}
+                  </span>
+                </span>
+                <span className={homeHistoryStyles.rightSlot}>
+                  {item.compactAccuracy != null ? (
+                    <span className={homeHistoryStyles.accuracyBadge}>
+                      {item.compactAccuracy.toFixed(1)}%
+                    </span>
+                  ) : (
+                    <span
+                      className={homeHistoryStyles.reviewAction}
+                      aria-hidden="true"
+                    >
+                      <Star size={17} fill="currentColor" strokeWidth={1.6} />
+                    </span>
+                  )}
+                </span>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    );
   }
 
   if (variant === 'mobile') {
@@ -207,7 +370,10 @@ export function UnifiedGameList({
           {statusNote}
         </p>
       )}
-      <div className="desktop-table-head oc-unified-table-head" aria-hidden="true">
+      <div
+        className="desktop-table-head oc-unified-table-head"
+        aria-hidden="true"
+      >
         <span>Speed</span>
         <span>Players</span>
         <span>Result</span>
@@ -292,10 +458,10 @@ export function UnifiedGameList({
         aria-label="Game options"
         onCancel={(event) => {
           event.preventDefault();
-          setMenuItem(null);
+          requestCloseMenu();
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) setMenuItem(null);
+          if (event.target === event.currentTarget) requestCloseMenu();
         }}
       >
         {menuItem && (
@@ -304,11 +470,7 @@ export function UnifiedGameList({
               <strong>
                 {menuItem.game.white} vs {menuItem.game.black}
               </strong>
-              <button
-                type="button"
-                aria-label="Close options"
-                onClick={() => setMenuItem(null)}
-              >
+              <button type="button" onClick={() => requestCloseMenu()}>
                 Done
               </button>
             </header>
@@ -380,7 +542,11 @@ export function UnifiedGameList({
         onConfirm={() => {
           const target = confirmDelete;
           setConfirmDelete(null);
-          if (target && onDelete) void onDelete(target.id);
+          if (target && onDelete) {
+            void onDelete(target.id).catch(() => {
+              setStatusNote('Could not delete this game.');
+            });
+          }
         }}
         onCancel={() => setConfirmDelete(null)}
       />

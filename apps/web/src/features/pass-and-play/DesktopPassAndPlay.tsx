@@ -1,5 +1,5 @@
 import type { ImportedGame } from '@/shared/data';
-import { useEffect, useState, type ReactNode, type RefObject } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 import { ArrowLeft, Plus, Settings } from 'lucide-react';
 import {
   BoardSoundsButton,
@@ -17,8 +17,7 @@ import {
   type PassConfirmation,
 } from './passAndPlayUI';
 import type { PassAndPlayControl } from './usePassAndPlay';
-import '@/features/bots/play-bots.css';
-import '@/features/play-online/lichess-online.css';
+import '@/shared/styles/play-workspace.css';
 
 export default function DesktopPassAndPlay({
   game,
@@ -38,14 +37,12 @@ export default function DesktopPassAndPlay({
   onOpenSettings: () => void;
 }) {
   const [confirm, setConfirm] = useState<PassConfirmation>();
-  const [modalDismissed, setModalDismissed] = useState(false);
+  const [dismissedRound, setDismissedRound] = useState<number | null>(null);
   const activeConfirm = game.status === 'playing' ? confirm : undefined;
   const top = game.flipped ? 'w' : 'b';
   const time = timePresets.find(({ id }) => game.settings.timeId === id);
-
-  useEffect(() => {
-    setModalDismissed(false);
-  }, [game.round, game.status === 'gameover']);
+  const modalDismissed =
+    game.status === 'gameover' && dismissedRound === game.round;
   return (
     <main className="desktop-workspace play-workspace pass-desktop">
       <section className="board-column" aria-label="Chess board">
@@ -153,7 +150,7 @@ export default function DesktopPassAndPlay({
       <PassOutcome
         game={game}
         dismissed={modalDismissed}
-        onDismiss={() => setModalDismissed(true)}
+        onDismiss={() => setDismissedRound(game.round)}
         onFinishedHistory={onFinishedHistory}
         onNew={game.leavePlay}
       />

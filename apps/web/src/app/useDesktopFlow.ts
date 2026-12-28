@@ -1,121 +1,146 @@
-import type { StatsPerf } from '@/features/play-online/lichessStats';
-import { useEffect, useRef, useState } from 'react';
-import type { ComingSoonFeatureId } from './navConfig';
-import type { PuzzleMode, PuzzleView } from '@/features/puzzles/usePuzzles';
-import type { PuzzleThemeFilter } from '@/features/puzzles/puzzles';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type {
+  DesktopFlowHandle,
+  DesktopRoute,
+  DesktopScreen,
+  DesktopVisitOptions,
+} from '@/shared/lib/navigationTypes';
 
-export type DesktopScreen =
-  | 'home'
-  | 'play-bots'
-  | 'pass-and-play'
-  | 'stats'
-  | 'play-online'
-  | 'puzzles'
-  | 'history'
-  | 'openings'
-  | 'coming-soon'
-  | 'summary'
-  | 'guided';
-
-type DesktopRoute = {
-  screen: DesktopScreen;
-  comingSoon?: ComingSoonFeatureId;
-  puzzleMode?: PuzzleMode;
-  puzzleView?: PuzzleView;
-  puzzleTheme?: PuzzleThemeFilter;
-  puzzleReplayId?: string;
-  previous?: DesktopScreen;
-  statsPerf?: StatsPerf;
-  matchId?: string;
-  resumedFromHome?: boolean;
-  historyGameId?: string;
+export type {
+  DesktopFlowHandle,
+  DesktopRoute,
+  DesktopScreen,
+  DesktopVisitOptions,
 };
 
 const home: DesktopRoute = { screen: 'home' };
 
-export function useDesktopFlow(mobile: boolean) {
+function safeHistoryReplace(state: unknown) {
+  try {
+    history.replaceState(state, '');
+  } catch {
+    /* Ignore WebKit history rate-limit or SecurityError. */
+  }
+}
+
+function safeHistoryPush(state: unknown) {
+  try {
+    history.pushState(state, '');
+  } catch {
+    /* Ignore WebKit history rate-limit or SecurityError. */
+  }
+}
+
+export function useDesktopFlow(mobile: boolean): DesktopFlowHandle {
   const [route, setRoute] = useState(home);
+  const routeRef = useRef(route);
   const initialized = useRef(false);
+  const pendingBackRef = useRef(false);
+  const backTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    routeRef.current = route;
+  }, [route]);
 
   useEffect(() => {
     if (mobile) return;
     if (!initialized.current) {
-      history.replaceState({ ...history.state, openChessDesktop: home }, '');
+      safeHistoryReplace({ ...history.state, openChessDesktop: home });
       initialized.current = true;
     }
-    const restore = () => setRoute(history.state?.openChessDesktop ?? home);
+    const restore = () => {
+      pendingBackRef.current = false;
+      if (backTimerRef.current !== null) {
+        window.clearTimeout(backTimerRef.current);
+        backTimerRef.current = null;
+      }
+      setRoute(history.state?.openChessDesktop ?? home);
+    };
     window.addEventListener('popstate', restore);
-    return () => window.removeEventListener('popstate', restore);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      if (backTimerRef.current !== null) {
+        window.clearTimeout(backTimerRef.current);
+        backTimerRef.current = null;
+      }
+      pendingBackRef.current = false;
+    };
   }, [mobile]);
 
-  function visit(
-    screen: DesktopScreen,
-    replaceOrOptions:
-      | boolean
-      | {
-          replace?: boolean;
-          newReview?: boolean;
-          comingSoon?: ComingSoonFeatureId;
-          puzzleMode?: PuzzleMode;
-          puzzleView?: PuzzleView;
-          puzzleTheme?: PuzzleThemeFilter;
-          puzzleReplayId?: string;
-          statsPerf?: StatsPerf;
-          matchId?: string;
-          resumedFromHome?: boolean;
-          historyGameId?: string;
-        } = false,
-  ) {
-    const options =
-      typeof replaceOrOptions === 'boolean'
-        ? { replace: replaceOrOptions }
-        : replaceOrOptions;
-    const replace = options.replace ?? false;
-    const comingSoon = options.comingSoon;
-    const puzzleMode = options.puzzleMode;
-    const puzzleView = options.puzzleView;
-    const puzzleTheme = options.puzzleTheme;
-    const puzzleReplayId = options.puzzleReplayId;
-    const current: DesktopRoute = history.state?.openChessDesktop ?? home;
-    if (
-      !options.newReview &&
-      screen === current.screen &&
-      comingSoon === current.comingSoon &&
-      puzzleMode === current.puzzleMode &&
-      puzzleView === current.puzzleView &&
-      puzzleTheme === current.puzzleTheme &&
-      puzzleReplayId === current.puzzleReplayId &&
-      options.matchId === current.matchId &&
-      options.resumedFromHome === current.resumedFromHome &&
-      options.historyGameId === current.historyGameId &&
-      options.statsPerf === current.statsPerf
-    ) {
-      setRoute(current);
-      return;
-    }
-    const next: DesktopRoute = {
-      screen,
-      comingSoon,
-      puzzleMode,
-      puzzleView,
-      puzzleTheme,
-      puzzleReplayId,
-      statsPerf: options.statsPerf,
-      matchId: options.matchId,
-      resumedFromHome: options.resumedFromHome,
-      historyGameId: options.historyGameId,
-      previous: replace ? current.previous : current.screen,
-    };
-    const state = { ...history.state, openChessDesktop: next };
-    if (replace) history.replaceState(state, '');
-    else history.pushState(state, '');
-    setRoute(next);
-  }
+  const visit = useCallback(
+    (
+      screen: DesktopScreen,
+      replaceOrOptions: boolean | DesktopVisitOptions = false,
+    ) => {
+      const options =
+        typeof replaceOrOptions === 'boolean'
+          ? { replace: replaceOrOptions }
+          : replaceOrOptions;
+      const replace = options.replace ?? false;
+      const comingSoon = options.comingSoon;
+      const puzzleMode = options.puzzleMode;
+      const puzzleView = options.puzzleView;
+      const puzzleTheme = options.puzzleTheme;
+      const puzzleReplayId = options.puzzleReplayId;
+      const current: DesktopRoute = history.state?.openChessDesktop ?? home;
+      if (
+        !options.newReview &&
+        screen === current.screen &&
+        comingSoon === current.comingSoon &&
+        puzzleMode === current.puzzleMode &&
+        puzzleView === current.puzzleView &&
+        puzzleTheme === current.puzzleTheme &&
+        puzzleReplayId === current.puzzleReplayId &&
+        options.matchId === current.matchId &&
+        options.resumedFromHome === current.resumedFromHome &&
+        options.historyGameId === current.historyGameId &&
+        options.statsPerf === current.statsPerf
+      ) {
+        routeRef.current = current;
+        setRoute(current);
+        return;
+      }
+      const next: DesktopRoute = {
+        screen,
+        comingSoon,
+        puzzleMode,
+        puzzleView,
+        puzzleTheme,
+        puzzleReplayId,
+        statsPerf: options.statsPerf,
+        matchId: options.matchId,
+        resumedFromHome: options.resumedFromHome,
+        historyGameId: options.historyGameId,
+        previous: replace ? current.previous : current.screen,
+      };
+      const state = { ...history.state, openChessDesktop: next };
+      if (replace) safeHistoryReplace(state);
+      else safeHistoryPush(state);
+      routeRef.current = next;
+      setRoute(next);
+    },
+    [],
+  );
 
-  function back(fallback: DesktopScreen) {
-    if (route.previous) history.back();
-    else visit(fallback, true);
-  }
+  const back = useCallback(
+    (fallback: DesktopScreen) => {
+      if (routeRef.current.previous) {
+        if (pendingBackRef.current) return;
+        pendingBackRef.current = true;
+        if (backTimerRef.current !== null) {
+          window.clearTimeout(backTimerRef.current);
+        }
+        backTimerRef.current = window.setTimeout(() => {
+          pendingBackRef.current = false;
+          backTimerRef.current = null;
+        }, 400);
+        history.back();
+      } else {
+        visit(fallback, true);
+      }
+    },
+    [visit],
+  );
 
   return {
     screen: route.screen,

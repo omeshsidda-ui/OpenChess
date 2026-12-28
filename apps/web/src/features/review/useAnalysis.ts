@@ -1,5 +1,5 @@
 import { readReviewStrength, reviewBudgets } from '@/shared/lib/reviewStrength';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { MoveNode } from '@openchess/core';
 import {
   createEngine,
@@ -11,7 +11,7 @@ import { fetchCloudEvaluation } from '@/shared/data/cloud-eval';
 import {
   isOnlineGameActive,
   subscribeOnlineGameLock,
-} from '@/features/play-online/lichess/onlineGameLock';
+} from '@/shared/lib/onlineGameLock';
 
 export type Evaluations = Record<string, PositionEval>;
 export type AnalysisStatus =
@@ -403,13 +403,9 @@ export function useAnalysis(
   initial: Evaluations,
   options?: { onlineGameActive?: boolean },
 ) {
-  const controllerRef = useRef<ReturnType<
-    typeof createAnalysisController
-  > | null>(null);
-  if (!controllerRef.current) {
-    controllerRef.current = createAnalysisController(initial, options);
-  }
-  const controller = controllerRef.current;
+  const [controller] = useState(() =>
+    createAnalysisController(initial, options),
+  );
 
   useEffect(() => {
     controller.setOnlineGameActive(Boolean(options?.onlineGameActive));

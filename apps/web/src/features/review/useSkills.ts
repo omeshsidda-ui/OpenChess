@@ -13,44 +13,12 @@ import {
   skillDecisionKey,
   skillGameKey,
 } from '@/shared/data/skillProgress';
-import { readStorageItem, writeStorageItem } from '@/shared/lib/safeStorage';
+import {
+  setSkillEarningEnabled,
+  useSkillEarningPreference,
+} from '@/shared/lib/skillPreference';
 
-const preference = 'openchess-skill-earning';
-const skillPrefListeners = new Set<() => void>();
-let cachedSkillEarning: boolean | null = null;
-
-function readSkillEarning(): boolean {
-  const stored = readStorageItem(preference);
-  if (stored === 'off') return false;
-  if (stored === 'on') return true;
-  return cachedSkillEarning ?? true;
-}
-
-export function setSkillEarningEnabled(next: boolean): void {
-  cachedSkillEarning = next;
-  writeStorageItem(preference, next ? 'on' : 'off');
-  for (const listener of skillPrefListeners) listener();
-}
-
-export function useSkillEarningPreference() {
-  const [enabled, setEnabled] = useState(readSkillEarning);
-  useEffect(() => {
-    const sync = () => setEnabled(readSkillEarning());
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === preference) sync();
-    };
-    skillPrefListeners.add(sync);
-    window.addEventListener('storage', onStorage);
-    return () => {
-      skillPrefListeners.delete(sync);
-      window.removeEventListener('storage', onStorage);
-    };
-  }, []);
-  return {
-    enabled,
-    toggle: () => setSkillEarningEnabled(!readSkillEarning()),
-  };
-}
+export { setSkillEarningEnabled, useSkillEarningPreference };
 
 const skills: readonly Skill[] = [
   'development',
@@ -152,17 +120,30 @@ export function useSkills({
       void claimSkills(game, earned).catch(() => setStorageError(true));
   }, [paused, enabled, game, current, claimed]);
 
-  return {
-    enabled,
-    toggle,
-    counts,
-    storageError,
-    byMove,
-    current,
-    moments,
-    claimed,
-    ready: finished,
-  };
+  return useMemo(
+    () => ({
+      enabled,
+      toggle,
+      counts,
+      storageError,
+      byMove,
+      current,
+      moments,
+      claimed,
+      ready: finished,
+    }),
+    [
+      enabled,
+      toggle,
+      counts,
+      storageError,
+      byMove,
+      current,
+      moments,
+      claimed,
+      finished,
+    ],
+  );
 }
 
 export type SkillsProgress = ReturnType<typeof useSkills>;

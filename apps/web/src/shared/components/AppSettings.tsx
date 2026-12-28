@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useDialogMotion } from './useDialogMotion';
 import { Gauge, Moon, Star, Sun, X } from 'lucide-react';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { Piece } from '@/shared/board/Piece';
@@ -7,7 +8,7 @@ import {
   type BoardColorTheme,
 } from '@/shared/board/boardPreferences';
 import { usePremovePreference } from '@/shared/board/premove';
-import { useSkillEarningPreference } from '@/features/review/useSkills';
+import { useSkillEarningPreference } from '@/shared/lib/skillPreference';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { LayerOptions, type Visuals } from '@/shared/coach/VisualCoaching';
 import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
@@ -173,7 +174,10 @@ export function CoachReviewSettingsSection({
   }
 
   return (
-    <section className="oc-settings-section" aria-label="Coach and Review settings">
+    <section
+      className="oc-settings-section"
+      aria-label="Coach and Review settings"
+    >
       <h3 className="oc-settings-heading">Coach &amp; Review</h3>
       {content}
     </section>
@@ -200,16 +204,7 @@ export function MobileSettingsSheet({
   extra?: ReactNode;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
+  const { requestClose } = useDialogMotion(dialogRef, open, onClose);
 
   if (!open) return null;
 
@@ -220,10 +215,10 @@ export function MobileSettingsSheet({
       aria-labelledby="oc-settings-sheet-title"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        requestClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
       <div className="oc-settings-sheet-handle" aria-hidden="true" />
@@ -233,7 +228,7 @@ export function MobileSettingsSheet({
           type="button"
           className="oc-settings-sheet-close"
           aria-label="Close settings"
-          onClick={onClose}
+          onClick={() => requestClose()}
         >
           <X size={20} aria-hidden="true" />
         </button>

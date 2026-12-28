@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KnightIcon } from '@/app/navConfig';
+import { KnightIcon } from '@/shared/components/BrandIcons';
 import { ArrowLeft } from 'lucide-react';
 import {
   LichessWdlRecord,
@@ -285,13 +285,17 @@ export function ProfileStats({
                   0,
                 );
               const games = summary?.games ?? current?.games;
+              const hasPlayed = (games ?? 0) > 0;
+              const displayRating = hasPlayed
+                ? (current?.rating ?? summary?.rating)
+                : undefined;
               return (
                 <div className="profile-perf-card" key={key}>
                   <h3>
                     {STATS_PERFS[key]}{' '}
                     <strong>
-                      {current?.rating ?? summary?.rating ?? '—'}
-                      {current?.prov ? '?' : ''}
+                      {displayRating ?? '—'}
+                      {hasPlayed && current?.prov ? '?' : ''}
                     </strong>
                   </h3>
                   <p>

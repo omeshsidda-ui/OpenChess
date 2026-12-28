@@ -9,7 +9,8 @@ import { evaluateNeuralLatency, validatePcm } from './speechRuntime';
 import { rankLocalEnglishVoices } from './voicePreferences';
 
 const DESKTOP_CHROME: DeviceSignals = {
-  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36',
+  userAgent:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36',
   platform: 'MacIntel',
   maxTouchPoints: 0,
   deviceMemory: 8,
@@ -137,17 +138,33 @@ describe('validatePcm', () => {
 describe('evaluateNeuralLatency', () => {
   it('flags slow first audio and sustained slower-than-real-time synthesis', () => {
     expect(
-      evaluateNeuralLatency({ elapsedMs: 3500, audioSeconds: 6, isFirstChunk: true }),
+      evaluateNeuralLatency({
+        elapsedMs: 3500,
+        audioSeconds: 6,
+        isFirstChunk: true,
+      }),
     ).toMatch(/Slow neural synthesis/);
     // A long first sentence on a slow-but-steady CPU keeps ahead of playback.
     expect(
-      evaluateNeuralLatency({ elapsedMs: 1800, audioSeconds: 3, isFirstChunk: true }),
+      evaluateNeuralLatency({
+        elapsedMs: 1800,
+        audioSeconds: 3,
+        isFirstChunk: true,
+      }),
     ).toBeNull();
     expect(
-      evaluateNeuralLatency({ elapsedMs: 5000, audioSeconds: 3, isFirstChunk: false }),
+      evaluateNeuralLatency({
+        elapsedMs: 5000,
+        audioSeconds: 3,
+        isFirstChunk: false,
+      }),
     ).toMatch(/slower than real time/);
     expect(
-      evaluateNeuralLatency({ elapsedMs: 5000, audioSeconds: 0.4, isFirstChunk: false }),
+      evaluateNeuralLatency({
+        elapsedMs: 5000,
+        audioSeconds: 0.4,
+        isFirstChunk: false,
+      }),
     ).toBeNull();
   });
 });

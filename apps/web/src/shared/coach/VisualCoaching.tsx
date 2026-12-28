@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import type { TeachingMark } from '@openchess/review-engine';
 import './visual-coaching.css';
 
@@ -26,9 +26,16 @@ export function getVisualLayerState(): LayerState {
 export function toggleVisualLayer(layer: Layer): void {
   const current = getVisualLayerState();
   const on = !current[layer];
-  cachedLayers = { ...current, [layer]: on };
+  setVisualLayers({ ...current, [layer]: on });
+}
+
+export function setVisualLayers(next: LayerState): void {
+  const current = getVisualLayerState();
+  if (current.coach === next.coach && current.best === next.best) return;
+  cachedLayers = { coach: next.coach, best: next.best };
   try {
-    localStorage.setItem(key(layer), on ? 'on' : 'off');
+    localStorage.setItem(key('coach'), next.coach ? 'on' : 'off');
+    localStorage.setItem(key('best'), next.best ? 'on' : 'off');
   } catch {
     /* session only */
   }
@@ -53,18 +60,26 @@ export function useVisualLayers() {
 
 export function useVisualCoaching(position: string) {
   const { layers, toggle: toggleGlobal } = useVisualLayers();
-  const [focus, setFocus] = useState<string>();
-  useEffect(() => setFocus(undefined), [position]);
+  const [focusState, setFocusState] = useState<{
+    position: string;
+    square: string;
+  }>();
+  const focus =
+    focusState?.position === position ? focusState.square : undefined;
   function toggle(layer: Layer) {
     toggleGlobal(layer);
-    setFocus(undefined);
+    setFocusState(undefined);
   }
   return {
     layers,
     toggle,
     focus: layers.coach ? focus : undefined,
     select: (square: string) =>
-      setFocus((old) => (old === square ? undefined : square)),
+      setFocusState((old) =>
+        old?.position === position && old.square === square
+          ? undefined
+          : { position, square },
+      ),
   };
 }
 
@@ -72,7 +87,11 @@ export type Visuals = ReturnType<typeof useVisualCoaching> & {
   marks: TeachingMark[];
 };
 
-export function LayerOptions({ visuals }: { visuals?: Pick<Visuals, 'layers' | 'toggle'> }) {
+export function LayerOptions({
+  visuals,
+}: {
+  visuals?: Pick<Visuals, 'layers' | 'toggle'>;
+}) {
   const fallback = useVisualLayers();
   const active = visuals ?? fallback;
   return (

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { StatsPerf } from './lichessStats';
 import {
   ChevronRight,
@@ -13,6 +13,7 @@ import type { LichessNowPlayingGame, LichessPerf } from './lichess';
 import { navigateToLichess } from './onlineEntry';
 import type { useLichessAccount } from './useLichessAccount';
 import { Piece } from '@/shared/board/Piece';
+import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import './lichess-online.css';
 
 export type LichessAccountControl = ReturnType<typeof useLichessAccount>;
@@ -24,7 +25,7 @@ const HOME_RATING_CATEGORIES = [
   { key: 'puzzle', label: 'Puzzles', Icon: Puzzle },
 ] as const;
 
-function LichessResumeBanner({
+export function LichessResumeBanner({
   stats,
   activeGame,
   variant,
@@ -101,7 +102,9 @@ export function LichessWdlRecord({
   );
 }
 
-function formatProg(prog: number | undefined): { text: string; tone: 'pos' | 'neg' } | null {
+function formatProg(
+  prog: number | undefined,
+): { text: string; tone: 'pos' | 'neg' } | null {
   if (!prog) return null;
   return {
     text: prog > 0 ? `+${prog}` : String(prog),
@@ -110,7 +113,7 @@ function formatProg(prog: number | undefined): { text: string; tone: 'pos' | 'ne
 }
 
 function formatRating(perf: LichessPerf | undefined): string {
-  if (!perf || typeof perf.rating !== 'number') return '—';
+  if (!perf || typeof perf.rating !== 'number' || perf.games <= 0) return '—';
   return `${perf.rating}${perf.prov ? '?' : ''}`;
 }
 
@@ -123,16 +126,23 @@ export function LichessSettingsPanel({
 }) {
   const [loginFailed, setLoginFailed] = useState(false);
   const [startingLogin, setStartingLogin] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const signedIn = account.status === 'signed_in' && account.profile !== null;
   const authenticating = startingLogin || account.status === 'authenticating';
+
+  useEffect(() => {
+    const reset = () => setStartingLogin(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
 
   function connect() {
     setLoginFailed(false);
     setStartingLogin(true);
-    void account
-      .login({ navigate: navigateToLichess })
-      .catch(() => setLoginFailed(true))
-      .finally(() => setStartingLogin(false));
+    void account.login({ navigate: navigateToLichess }).catch(() => {
+      setLoginFailed(true);
+      setStartingLogin(false);
+    });
   }
 
   return (
@@ -183,7 +193,9 @@ export function LichessSettingsPanel({
           <div className="lichess-settings-user">
             <div className="lichess-user-identity">
               {account.profile?.title && (
-                <span className="lichess-title-tag">{account.profile.title}</span>
+                <span className="lichess-title-tag">
+                  {account.profile.title}
+                </span>
               )}
               <strong className="lichess-username">
                 @{account.profile?.username}
@@ -239,10 +251,7 @@ export function LichessSettingsPanel({
             <button
               type="button"
               className="lichess-disconnect-btn"
-              onClick={() => {
-                onDisconnect?.();
-                void account.logout();
-              }}
+              onClick={() => setConfirmDisconnect(true)}
             >
               <LogOut size={14} aria-hidden="true" />
               <span>Disconnect</span>
@@ -250,6 +259,19 @@ export function LichessSettingsPanel({
           </div>
         </>
       )}
+      <ConfirmActionDialog
+        open={confirmDisconnect && signedIn}
+        title="Disconnect Lichess?"
+        message="Sign out of your Lichess account on this device? Any active online game stream will stop."
+        confirmLabel="Disconnect"
+        danger
+        onConfirm={() => {
+          setConfirmDisconnect(false);
+          onDisconnect?.();
+          void account.logout();
+        }}
+        onCancel={() => setConfirmDisconnect(false)}
+      />
     </section>
   );
 }
@@ -276,10 +298,7 @@ export function LichessHomeHeader({
         onResumeGame={onResumeGame}
       />
 
-      <section
-        className="lichess-home-strip"
-        aria-label="Lichess player stats"
-      >
+      <section className="lichess-home-strip" aria-label="Lichess player stats">
         <div className="lichess-home-strip-top">
           <div className="lichess-user-identity">
             <span className="lichess-home-avatar" aria-hidden="true">
@@ -288,7 +307,13 @@ export function LichessHomeHeader({
             {profile.title && (
               <span className="lichess-title-tag">{profile.title}</span>
             )}
-            <button type="button" className="lichess-username lichess-profile-link" onClick={() => onStats()}>@{profile.username}</button>
+            <button
+              type="button"
+              className="lichess-username lichess-profile-link"
+              onClick={() => onStats()}
+            >
+              @{profile.username}
+            </button>
           </div>
           {stats && <LichessWdlRecord stats={stats} showTotal />}
         </div>
@@ -326,84 +351,6 @@ export function LichessHomeHeader({
   );
 }
 
-export function MobileLichessHomeHeader({
-  account,
-  onResumeGame,
-  onStats,
-}: {
-  account: LichessAccountControl;
-  onStats: (perf?: StatsPerf) => void;
-  onResumeGame: (game: LichessNowPlayingGame | null) => void;
-}) {
-  if (account.status !== 'signed_in' || !account.profile) return null;
-
-  const { profile, ratings, stats, activeGame } = account;
-
-  return (
-    <div className="mobile-lichess-home-wrap">
-      <LichessResumeBanner
-        stats={stats}
-        activeGame={activeGame}
-        variant="mobile"
-        onResumeGame={onResumeGame}
-      />
-
-      <section
-        className="mobile-lichess-home"
-        aria-label="Lichess player stats"
-      >
-        <div className="lichess-home-strip-top">
-          <div className="lichess-user-identity">
-            <span className="lichess-home-avatar" aria-hidden="true">
-              <Piece color="w" type="p" />
-            </span>
-            <div className="mobile-lichess-identity-copy">
-              <div className="mobile-lichess-name-line">
-                {profile.title && (
-                  <span className="lichess-title-tag">{profile.title}</span>
-                )}
-                <button type="button" className="lichess-username lichess-profile-link" onClick={() => onStats()}>@{profile.username}</button>
-              </div>
-              {stats && <LichessWdlRecord stats={stats} />}
-            </div>
-          </div>
-        </div>
-
-        <div className="mobile-lichess-ratings-head">
-          <span>Ratings</span>
-        </div>
-
-        <div className="mobile-lichess-ratings" aria-label="Ratings">
-          {HOME_RATING_CATEGORIES.map(({ key, label, Icon }) => {
-            const perf = ratings?.[key];
-            const prog = formatProg(perf?.prog);
-            return (
-              <button
-                type="button"
-                onClick={() => onStats(key)}
-                className="mobile-lichess-rating-card"
-                data-perf={key}
-                key={key}
-              >
-                <span className="mobile-lichess-rating-icon" aria-hidden="true">
-                  <Icon size={18} />
-                </span>
-                <span className="mobile-lichess-rating-num">
-                  <strong>{formatRating(perf)}</strong>
-                  {prog && (
-                    <em className={`lichess-prog ${prog.tone}`}>{prog.text}</em>
-                  )}
-                </span>
-                <span className="mobile-lichess-rating-label">{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-    </div>
-  );
-}
-
 export function MobileLichessSettingsGroup({
   account,
   onDisconnect,
@@ -413,16 +360,23 @@ export function MobileLichessSettingsGroup({
 }) {
   const [loginFailed, setLoginFailed] = useState(false);
   const [startingLogin, setStartingLogin] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const signedIn = account.status === 'signed_in' && account.profile !== null;
   const authenticating = startingLogin || account.status === 'authenticating';
+
+  useEffect(() => {
+    const reset = () => setStartingLogin(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
 
   function connect() {
     setLoginFailed(false);
     setStartingLogin(true);
-    void account
-      .login({ navigate: navigateToLichess })
-      .catch(() => setLoginFailed(true))
-      .finally(() => setStartingLogin(false));
+    void account.login({ navigate: navigateToLichess }).catch(() => {
+      setLoginFailed(true);
+      setStartingLogin(false);
+    });
   }
 
   return (
@@ -496,7 +450,11 @@ export function MobileLichessSettingsGroup({
                 const perf = account.ratings?.[key];
                 const prog = formatProg(perf?.prog);
                 return (
-                  <div className="lichess-rating-badge" data-perf={key} key={key}>
+                  <div
+                    className="lichess-rating-badge"
+                    data-perf={key}
+                    key={key}
+                  >
                     <span>{label}</span>
                     <strong>
                       {formatRating(perf)}
@@ -535,10 +493,7 @@ export function MobileLichessSettingsGroup({
             <button
               type="button"
               className="pref mobile-lichess-disconnect-row"
-              onClick={() => {
-                onDisconnect?.();
-                void account.logout();
-              }}
+              onClick={() => setConfirmDisconnect(true)}
             >
               <LogOut aria-hidden="true" />
               <span>Disconnect</span>
@@ -546,6 +501,19 @@ export function MobileLichessSettingsGroup({
           </>
         )}
       </div>
+      <ConfirmActionDialog
+        open={confirmDisconnect && signedIn}
+        title="Disconnect Lichess?"
+        message="Sign out of your Lichess account on this device? Any active online game stream will stop."
+        confirmLabel="Disconnect"
+        danger
+        onConfirm={() => {
+          setConfirmDisconnect(false);
+          onDisconnect?.();
+          void account.logout();
+        }}
+        onCancel={() => setConfirmDisconnect(false)}
+      />
     </>
   );
 }

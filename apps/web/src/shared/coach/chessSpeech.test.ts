@@ -11,8 +11,9 @@ describe('normalizeChessSpeech', () => {
     expect(normalizeChessSpeech('1.e4')).toBe('move 1, e4');
     expect(normalizeChessSpeech('Bxf7+')).toBe('bishop takes f7, check');
     expect(normalizeChessSpeech('Rxd8#')).toBe('rook takes d8, checkmate');
-    expect(normalizeChessSpeech('After Nf6, White can play Qxf7#.'))
-      .toBe('After knight to f6, White can play queen takes f7, checkmate.');
+    expect(normalizeChessSpeech('After Nf6, White can play Qxf7#.')).toBe(
+      'After knight to f6, White can play queen takes f7, checkmate.',
+    );
   });
 
   it('converts castling, promotions, disambiguated moves, and pawn captures', () => {
@@ -40,12 +41,12 @@ describe('normalizeChessSpeech', () => {
   });
 
   it('preserves ordinary English words and square references', () => {
-    expect(normalizeChessSpeech('A good plan. I think Be careful, No rush, Ok.')).toBe(
-      'A good plan. I think Be careful, No rush, Ok.',
-    );
-    expect(normalizeChessSpeech('Open the a-file and put the knight on f3.')).toBe(
-      'Open the a-file and put the knight on f3.',
-    );
+    expect(
+      normalizeChessSpeech('A good plan. I think Be careful, No rush, Ok.'),
+    ).toBe('A good plan. I think Be careful, No rush, Ok.');
+    expect(
+      normalizeChessSpeech('Open the a-file and put the knight on f3.'),
+    ).toBe('Open the a-file and put the knight on f3.');
   });
 });
 

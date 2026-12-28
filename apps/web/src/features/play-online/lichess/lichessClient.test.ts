@@ -283,7 +283,8 @@ describe('lichessClient', () => {
         return new Response(stalled, { status: 200 });
       }
       return chunkedResponse([
-        JSON.stringify({ type: 'gameStart', game: { gameId: 'recovered' } }) + '\n',
+        JSON.stringify({ type: 'gameStart', game: { gameId: 'recovered' } }) +
+          '\n',
       ]);
     });
 
@@ -367,7 +368,10 @@ describe('lichessClient', () => {
     const seekPromise = createSeek(
       'lip_test',
       { rated: true, time: 10, increment: 0, color: 'white' },
-      { signal: seekAbort.signal, fetchFn: fetchMock as unknown as typeof fetch },
+      {
+        signal: seekAbort.signal,
+        fetchFn: fetchMock as unknown as typeof fetch,
+      },
     );
     const seekRejection = expect(seekPromise).rejects.toThrow();
     seekAbort.abort();
@@ -422,24 +426,43 @@ describe('lichessClient', () => {
 
   it('rejects empty challenge username, does not retry 401/404 streams, retries 503 EOF, aborts mid-backoff, and calls cancel/claimVictory', async () => {
     await expect(
-      createUserChallenge('lip_test', '   ', {}, { fetchFn: vi.fn() as unknown as typeof fetch }),
+      createUserChallenge(
+        'lip_test',
+        '   ',
+        {},
+        { fetchFn: vi.fn() as unknown as typeof fetch },
+      ),
     ).rejects.toMatchObject({ status: 400 });
 
-    const authFailFetch = vi.fn(async () => new Response('Unauthorized', { status: 401 }));
+    const authFailFetch = vi.fn(
+      async () => new Response('Unauthorized', { status: 401 }),
+    );
     await expect(
-      streamGame('lip_bad', 'g1', { onEvent: () => {} }, {
-        fetchFn: authFailFetch as unknown as typeof fetch,
-        baseBackoffMs: 1,
-      }),
+      streamGame(
+        'lip_bad',
+        'g1',
+        { onEvent: () => {} },
+        {
+          fetchFn: authFailFetch as unknown as typeof fetch,
+          baseBackoffMs: 1,
+        },
+      ),
     ).rejects.toMatchObject({ status: 401 });
     expect(authFailFetch).toHaveBeenCalledTimes(1);
 
-    const notFoundFetch = vi.fn(async () => new Response('Missing', { status: 404 }));
+    const notFoundFetch = vi.fn(
+      async () => new Response('Missing', { status: 404 }),
+    );
     await expect(
-      streamGame('lip_tok', 'g404', { onEvent: () => {} }, {
-        fetchFn: notFoundFetch as unknown as typeof fetch,
-        baseBackoffMs: 1,
-      }),
+      streamGame(
+        'lip_tok',
+        'g404',
+        { onEvent: () => {} },
+        {
+          fetchFn: notFoundFetch as unknown as typeof fetch,
+          baseBackoffMs: 1,
+        },
+      ),
     ).rejects.toMatchObject({ status: 404 });
     expect(notFoundFetch).toHaveBeenCalledTimes(1);
 
@@ -496,11 +519,77 @@ describe('lichessClient', () => {
       endpoints.push(new URL(String(input)).pathname);
       return Response.json({ ok: true });
     });
-    await cancelChallenge('lip_tok', 'ch99', { fetchFn: okFetch as unknown as typeof fetch });
-    await claimBoardVictory('lip_tok', 'g99', { fetchFn: okFetch as unknown as typeof fetch });
+    await cancelChallenge('lip_tok', 'ch99', {
+      fetchFn: okFetch as unknown as typeof fetch,
+    });
+    await claimBoardVictory('lip_tok', 'g99', {
+      fetchFn: okFetch as unknown as typeof fetch,
+    });
     expect(endpoints).toEqual([
       '/api/challenge/ch99/cancel',
       '/api/board/game/g99/claim-victory',
     ]);
+  });
+
+  it('retries HTTP 429 on reconnecting game streams after waiting retryAfterMs instead of aborting live games', async () => {
+    vi.useFakeTimers();
+    try {
+      let attempt = 0;
+      const disconnects: number[] = [];
+      const events: unknown[] = [];
+      const abort = new AbortController();
+
+      const fetchMock = vi.fn(async () => {
+        attempt += 1;
+        if (attempt === 1) {
+          return new Response('Rate limited', {
+            status: 429,
+            headers: { 'Retry-After': '1' },
+          });
+        }
+        return new Response(
+          JSON.stringify({
+            type: 'gameState',
+            moves: 'e2e4',
+            status: 'started',
+          }) + '\n',
+          { status: 200 },
+        );
+      });
+
+      const promise = streamGame(
+        'lip_tok',
+        'g429',
+        {
+          onEvent: (ev) => {
+            events.push(ev);
+            abort.abort();
+          },
+          onDisconnect: (_err, retryInMs) => {
+            disconnects.push(retryInMs);
+          },
+        },
+        {
+          fetchFn: fetchMock as unknown as typeof fetch,
+          signal: abort.signal,
+          baseBackoffMs: 10,
+          maxBackoffMs: 50,
+        },
+      );
+
+      const rejection = expect(promise).rejects.toMatchObject({
+        name: 'AbortError',
+      });
+      await vi.waitFor(() => expect(disconnects.length).toBe(1));
+      expect(disconnects[0]).toBeGreaterThanOrEqual(1_000);
+      clearOriginRateLimit(LICHESS_ORIGIN);
+      await vi.advanceTimersByTimeAsync(disconnects[0] + 10);
+
+      await rejection;
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(events).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

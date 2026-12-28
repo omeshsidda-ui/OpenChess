@@ -1,10 +1,12 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
   type DragEvent,
   type FormEvent,
 } from 'react';
+import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import {
   AlertTriangle,
   ArrowRight,
@@ -23,7 +25,7 @@ import {
   type ImportedGame,
 } from '@/shared/data';
 import { SAMPLE_GAMES } from './navConfig';
-import type { RecentGames } from '@/features/home/useRecentGames';
+import type { RecentGames } from '@/shared/data/recentGames';
 import './import.css';
 
 export type Tab = 'paste' | 'lichess' | 'chess.com' | 'saved';
@@ -113,6 +115,7 @@ export function ImportDialog({
   onOpen,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { requestClose } = useDialogMotion(dialog, true, onClose);
   const inFlight = useRef<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -122,6 +125,11 @@ export function ImportDialog({
   const [input, setInput] = useState('');
   const [fileName, setFileName] = useState('');
   const [dragging, setDragging] = useState(false);
+  const feedsRef = useRef(recent.feeds);
+  useEffect(() => {
+    feedsRef.current = recent.feeds;
+  }, [recent.feeds]);
+
   const usernameFor = (key: Tab) =>
     recent.feeds.find((f) => f.source === key)?.username ?? '';
   const [username, setUsername] = useState(() => usernameFor(initialTab));
@@ -130,9 +138,19 @@ export function ImportDialog({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const chooseTab = useCallback((next: Tab) => {
+    inFlight.current?.abort();
+    setTab(next);
+    setRemember(false);
+    setUsername(
+      feedsRef.current.find((f) => f.source === next)?.username ?? '',
+    );
+    setGames([]);
+    setError('');
+    setLoading(false);
+  }, []);
+
   useEffect(() => {
-    const el = dialog.current;
-    if (el && !el.open) el.showModal();
     return () => inFlight.current?.abort();
   }, []);
 
@@ -141,21 +159,11 @@ export function ImportDialog({
       prevInitialTab.current = initialTab;
       chooseTab(initialTab);
     }
-  }, [initialTab]);
+  }, [initialTab, chooseTab]);
 
   function handleClose() {
     inFlight.current?.abort();
-    onClose();
-  }
-
-  function chooseTab(next: Tab) {
-    inFlight.current?.abort();
-    setTab(next);
-    setRemember(false);
-    setUsername(usernameFor(next));
-    setGames([]);
-    setError('');
-    setLoading(false);
+    requestClose();
   }
 
   async function loadPgnFile(file: File | undefined) {

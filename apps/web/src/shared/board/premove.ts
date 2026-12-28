@@ -95,7 +95,10 @@ export function parseFenPlacement(fen: string): {
   return { pieces, castling };
 }
 
-export function boardMapToFen(pieces: BoardPieceMap, templateFen: string): string {
+export function boardMapToFen(
+  pieces: BoardPieceMap,
+  templateFen: string,
+): string {
   const rows: string[] = [];
   for (let rank = 8; rank >= 1; rank -= 1) {
     let row = '';
@@ -158,7 +161,10 @@ export function projectPremoveBoard(
     }
 
     if (piece.type === 'k') {
-      castling = stripCastlingChars(castling, piece.color === 'w' ? 'KQ' : 'kq');
+      castling = stripCastlingChars(
+        castling,
+        piece.color === 'w' ? 'KQ' : 'kq',
+      );
     } else if (move.from === 'h1' || move.to === 'h1') {
       castling = stripCastlingChars(castling, 'K');
     } else if (move.from === 'a1' || move.to === 'a1') {
@@ -285,7 +291,10 @@ export function isPremovePromotion(
 ): boolean {
   const piece = pieces[from];
   if (!piece || piece.color !== playerColor || piece.type !== 'p') return false;
-  return (playerColor === 'w' && to[1] === '8') || (playerColor === 'b' && to[1] === '1');
+  return (
+    (playerColor === 'w' && to[1] === '8') ||
+    (playerColor === 'b' && to[1] === '1')
+  );
 }
 
 export function resolveLegalPremoveUci(

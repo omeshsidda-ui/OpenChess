@@ -11,9 +11,8 @@ const pack = JSON.parse(
 );
 
 async function loadChessCtor() {
-  const mod = await import(
-    '../../apps/web/node_modules/chess.js/dist/esm/chess.js'
-  );
+  const mod =
+    await import('../../apps/web/node_modules/chess.js/dist/esm/chess.js');
   return mod.Chess;
 }
 
@@ -83,23 +82,20 @@ async function solveActivePuzzle(page, mobile = false) {
     );
     await playBoardUci(page, puzzle.moves[i], mobile);
     if (i + 2 < puzzle.moves.length) {
-      await page.waitForFunction(
-        (expectedSteps) => {
-          const host = document.querySelector('[data-puzzle-id]');
-          return (
-            Number(host?.getAttribute('data-step-count') ?? '0') >=
-              expectedSteps &&
-            host?.getAttribute('data-status') === 'playing'
-          );
-        },
-        i + 2,
-      );
+      await page.waitForFunction((expectedSteps) => {
+        const host = document.querySelector('[data-puzzle-id]');
+        return (
+          Number(host?.getAttribute('data-step-count') ?? '0') >=
+            expectedSteps && host?.getAttribute('data-status') === 'playing'
+        );
+      }, i + 2);
     }
   }
   await page.waitForFunction(
     () =>
-      document.querySelector('[data-puzzle-id]')?.getAttribute('data-status') ===
-      'solved',
+      document
+        .querySelector('[data-puzzle-id]')
+        ?.getAttribute('data-status') === 'solved',
   );
 }
 
@@ -108,15 +104,18 @@ async function toggleMobileTheme(page, theme) {
     document.documentElement.dataset.theme = t;
     localStorage.setItem('openchess-theme', t);
   }, theme);
-  await page.locator('[data-puzzle-id], .puzzle-path-root, .puzzle-browse-root').first().evaluate((el, t) => {
-    el.classList.remove('dark', 'light');
-    el.classList.add(t);
-    const hub = el.closest('.mobile-puzzle-hub');
-    if (hub) {
-      hub.classList.remove('dark', 'light');
-      hub.classList.add(t);
-    }
-  }, theme);
+  await page
+    .locator('[data-puzzle-id], .puzzle-path-root, .puzzle-browse-root')
+    .first()
+    .evaluate((el, t) => {
+      el.classList.remove('dark', 'light');
+      el.classList.add(t);
+      const hub = el.closest('.mobile-puzzle-hub');
+      if (hub) {
+        hub.classList.remove('dark', 'light');
+        hub.classList.add(t);
+      }
+    }, theme);
 }
 
 async function checkPuzzlesDesktop(browser, base) {
@@ -152,23 +151,33 @@ async function checkPuzzlesDesktop(browser, base) {
     await page.locator('.puzzle-path-desktop').waitFor();
     await page.getByText('Ready to sharpen your tactics?').waitFor();
     await page.locator('.puzzle-stone.current .puzzle-stone-knight').waitFor();
-    await page.waitForFunction(() => document.querySelectorAll('.puzzle-stone').length === 20);
+    await page.waitForFunction(
+      () => document.querySelectorAll('.puzzle-stone').length === 20,
+    );
     assert.ok(puzzleRequests.length > 0, 'Puzzles lazy-loads puzzle pack');
 
     assert.ok(
       await page.evaluate(
         () =>
           document.documentElement.scrollHeight === innerHeight &&
-          document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
       ),
       'desktop Puzzle Path fits 1280x720 without scroll',
     );
 
     // Capture Puzzle Path dark & light
-    await page.screenshot({ path: `${out}/desktop-puzzle-path-dark-1280x720.png` });
+    await page.screenshot({
+      path: `${out}/desktop-puzzle-path-dark-1280x720.png`,
+    });
     await page.locator('.theme-btn').click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
-    await page.screenshot({ path: `${out}/desktop-puzzle-path-light-1280x720.png` });
+    assert.equal(
+      await page.locator('html').getAttribute('data-theme'),
+      'light',
+    );
+    await page.screenshot({
+      path: `${out}/desktop-puzzle-path-light-1280x720.png`,
+    });
     await page.locator('.theme-btn').click();
 
     // Verify locked next-tier preview tiles do not alter .puzzle-stone count
@@ -183,9 +192,15 @@ async function checkPuzzlesDesktop(browser, base) {
       el.scrollTop = 0;
       el.dispatchEvent(new Event('scroll'));
     });
-    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).click();
-    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).waitFor({ state: 'hidden' });
+    await page
+      .getByRole('button', { name: 'Scroll to current level', exact: true })
+      .waitFor();
+    await page
+      .getByRole('button', { name: 'Scroll to current level', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Scroll to current level', exact: true })
+      .waitFor({ state: 'hidden' });
 
     // Open bottom-left Browse -> in-place Quick Mode Drawer (≡ morphs to ✕)
     await page.getByRole('button', { name: 'Browse', exact: true }).click();
@@ -199,9 +214,13 @@ async function checkPuzzlesDesktop(browser, base) {
     await page.getByRole('button', { name: /Puzzle History/ }).waitFor();
 
     // Capture Quick Mode Drawer dark & light
-    await page.screenshot({ path: `${out}/desktop-puzzle-drawer-dark-1280x720.png` });
+    await page.screenshot({
+      path: `${out}/desktop-puzzle-drawer-dark-1280x720.png`,
+    });
     await page.locator('.theme-btn').click();
-    await page.screenshot({ path: `${out}/desktop-puzzle-drawer-light-1280x720.png` });
+    await page.screenshot({
+      path: `${out}/desktop-puzzle-drawer-light-1280x720.png`,
+    });
     await page.locator('.theme-btn').click();
 
     // Launch Puzzle Storm from drawer and capture dark & light
@@ -213,19 +232,34 @@ async function checkPuzzlesDesktop(browser, base) {
           .querySelector('[data-puzzle-id]')
           ?.getAttribute('data-status') === 'playing',
     );
-    await page.screenshot({ path: `${out}/desktop-puzzle-storm-dark-1280x720.png` });
+    await page.screenshot({
+      path: `${out}/desktop-puzzle-storm-dark-1280x720.png`,
+    });
     await page.locator('.theme-btn').click();
-    await page.screenshot({ path: `${out}/desktop-puzzle-storm-light-1280x720.png` });
+    await page.screenshot({
+      path: `${out}/desktop-puzzle-storm-light-1280x720.png`,
+    });
     await page.locator('.theme-btn').click();
     await page.getByRole('button', { name: 'End Storm', exact: true }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'End Storm', exact: true })
+      .click();
     await page.locator('.puzzle-browse-desktop').waitFor();
     await page.locator('.puzzle-mini-board .piece').first().waitFor();
-    await page.screenshot({ path: `${out}/desktop-puzzle-browse-dark-1280x720.png` });
+    await page.screenshot({
+      path: `${out}/desktop-puzzle-browse-dark-1280x720.png`,
+    });
 
     // Return to Path and tap Solve Puzzles
-    await page.getByRole('button', { name: /Path/, exact: false }).first().click();
+    await page
+      .getByRole('button', { name: /Path/, exact: false })
+      .first()
+      .click();
     await page.locator('.puzzle-path-desktop').waitFor();
-    await page.getByRole('button', { name: 'Solve Puzzles', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Solve Puzzles', exact: true })
+      .click();
     await page.locator('[data-puzzle-id]').first().waitFor();
     await page.waitForFunction(
       () =>
@@ -235,9 +269,15 @@ async function checkPuzzlesDesktop(browser, base) {
     );
 
     // Decluttered solving assertions: no Setup: chips, no Explore button during active solving
-    assert.equal(await page.getByText(/^Setup:/).count(), 0, 'Setup chip hidden during active solving');
     assert.equal(
-      await page.getByRole('button', { name: 'Explore Position', exact: true }).count(),
+      await page.getByText(/^Setup:/).count(),
+      0,
+      'Setup chip hidden during active solving',
+    );
+    assert.equal(
+      await page
+        .getByRole('button', { name: 'Explore Position', exact: true })
+        .count(),
       0,
       'Explore Position hidden until solved',
     );
@@ -250,7 +290,8 @@ async function checkPuzzlesDesktop(browser, base) {
       await page.evaluate(
         () =>
           document.documentElement.scrollHeight === innerHeight &&
-          document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
       ),
       'desktop solving screen fits 1280x720 without scroll',
     );
@@ -286,38 +327,69 @@ async function checkPuzzlesDesktop(browser, base) {
       .locator(squareSelector(expectedFrom))
       .locator('.teaching-mark[data-role="focus"]')
       .waitFor();
-    assert.deepEqual(await board.boundingBox(), frame, 'Hint keeps board fixed');
+    assert.deepEqual(
+      await board.boundingBox(),
+      frame,
+      'Hint keeps board fixed',
+    );
 
     // Wrong move -> rating drop -> Retry
     await playBoardUci(page, wrongMove, false);
     await page.locator('.puzzle-feedback[data-status="wrong"]').waitFor();
     assert.ok(
-      Number(await page.getByTestId('puzzle-rating').innerText().then((s) => s.match(/^\d+/)?.[0])) < 1200,
+      Number(
+        await page
+          .getByTestId('puzzle-rating')
+          .innerText()
+          .then((s) => s.match(/^\d+/)?.[0]),
+      ) < 1200,
       'rating decreases on first wrong move',
     );
     await page.getByRole('button', { name: 'Retry', exact: true }).click();
     await page.locator('.puzzle-feedback[data-status="playing"]').waitFor();
-    assert.deepEqual(await board.boundingBox(), frame, 'Retry keeps board fixed');
+    assert.deepEqual(
+      await board.boundingBox(),
+      frame,
+      'Retry keeps board fixed',
+    );
 
     // Solve puzzle -> points & solved feedback + Explore Position revealed
     await solveActivePuzzle(page, false);
     await page.getByText(/Puzzle solved!/).waitFor();
     assert.ok(
-      Number(await page.getByTestId('puzzle-points').innerText().then((s) => s.match(/^\d+/)?.[0])) > 0,
+      Number(
+        await page
+          .getByTestId('puzzle-points')
+          .innerText()
+          .then((s) => s.match(/^\d+/)?.[0]),
+      ) > 0,
       'Puzzle Points awarded after solving',
     );
-    await page.getByRole('button', { name: 'Explore Position', exact: true }).waitFor();
-    assert.deepEqual(await board.boundingBox(), frame, 'Solve keeps board fixed');
+    await page
+      .getByRole('button', { name: 'Explore Position', exact: true })
+      .waitFor();
+    assert.deepEqual(
+      await board.boundingBox(),
+      frame,
+      'Solve keeps board fixed',
+    );
 
     // Capture Solving Screen dark & light
     await page.screenshot({ path: `${out}/desktop-puzzles-dark-1280x720.png` });
     await page.locator('.theme-btn').click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
-    await page.screenshot({ path: `${out}/desktop-puzzles-light-1280x720.png` });
+    assert.equal(
+      await page.locator('html').getAttribute('data-theme'),
+      'light',
+    );
+    await page.screenshot({
+      path: `${out}/desktop-puzzles-light-1280x720.png`,
+    });
     await page.locator('.theme-btn').click();
 
     // Browse -> Puzzle Themes -> Mate -> Solution -> Explore Position
-    await page.getByRole('button', { name: 'Browse puzzle modes', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Browse puzzle modes', exact: true })
+      .click();
     await page.getByRole('button', { name: /Puzzle Themes/ }).click();
     await page.getByRole('button', { name: /^Mate/ }).click();
     await page.waitForFunction(
@@ -328,7 +400,9 @@ async function checkPuzzlesDesktop(browser, base) {
     );
     await page.getByRole('button', { name: 'Solution', exact: true }).click();
     await page.locator('.puzzle-feedback[data-status="solution"]').waitFor();
-    await page.getByRole('button', { name: 'Explore Position', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Explore Position', exact: true })
+      .click();
     await page.getByText('Explore position').first().waitFor();
 
     assert.deepEqual(errors, [], 'desktop puzzles page errors');
@@ -354,11 +428,17 @@ async function checkPuzzlesMobile(browser, base) {
     });
 
     await page.goto(base);
-    await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'OpenChess', exact: true })
+      .waitFor();
     await page.evaluate(() => document.fonts.ready);
 
     // Home does NOT eagerly load puzzles
-    assert.deepEqual(puzzleRequests, [], 'Mobile Home does not load puzzle pack');
+    assert.deepEqual(
+      puzzleRequests,
+      [],
+      'Mobile Home does not load puzzle pack',
+    );
 
     const homeNavStyle = await page.evaluate(() => {
       const footer = document.querySelector('.library-footer');
@@ -400,12 +480,17 @@ async function checkPuzzlesMobile(browser, base) {
     await page.locator('.mobile-puzzle-hub .puzzle-path-mobile').waitFor();
     await page.getByText('Ready to sharpen your tactics?').waitFor();
     await page.locator('.puzzle-stone.current .puzzle-stone-knight').waitFor();
-    assert.ok(puzzleRequests.length > 0, 'Mobile Puzzles lazy-loads puzzle pack');
+    assert.ok(
+      puzzleRequests.length > 0,
+      'Mobile Puzzles lazy-loads puzzle pack',
+    );
 
-    // Verify mobile bottom nav matches Home cleanly (zero button borders/boxes or extra footer border)
+    // Verify persistent mobile bottom nav matches Home cleanly (zero button borders/boxes or extra footer border)
     const puzzleNavStyle = await page.evaluate(() => {
-      const footer = document.querySelector('.mobile-puzzle-hub .library-footer');
-      const btn = document.querySelector('.mobile-puzzle-hub .library-footer nav button');
+      const footer = document.querySelector('.oc-mobile-tabbar.library-footer');
+      const btn = document.querySelector(
+        '.oc-mobile-tabbar.library-footer nav button',
+      );
       const fs = footer ? getComputedStyle(footer) : null;
       const bs = btn ? getComputedStyle(btn) : null;
       return {
@@ -414,30 +499,127 @@ async function checkPuzzlesMobile(browser, base) {
         btnBg: bs?.backgroundColor,
       };
     });
-    assert.deepEqual(puzzleNavStyle, homeNavStyle, 'Mobile Puzzle Path bottom nav matches Home');
+    assert.deepEqual(
+      puzzleNavStyle,
+      homeNavStyle,
+      'Mobile Puzzle Path bottom nav matches Home',
+    );
 
     // Capture Mobile Puzzle Path dark & light (trail bottom)
-    await page.waitForFunction(() => document.querySelectorAll('.puzzle-stone').length === 20);
-    assert.equal(await page.locator('.puzzle-next-stone').count(), 12, 'mobile 12 next-tier preview tiles');
-    await page.screenshot({ path: `${out}/mobile-puzzle-path-dark-390x844.png` });
+    await page.waitForFunction(
+      () => document.querySelectorAll('.puzzle-stone').length === 20,
+    );
+    await page.waitForFunction(
+      () =>
+        !document.querySelector(
+          '.puzzle-path-trail-scroll[data-gliding="true"]',
+        ),
+    );
+    assert.equal(
+      await page.locator('.puzzle-next-stone').count(),
+      12,
+      'mobile 12 next-tier preview tiles',
+    );
+    await page.screenshot({
+      path: `${out}/mobile-puzzle-path-dark-390x844.png`,
+    });
     await toggleMobileTheme(page, 'light');
-    await page.screenshot({ path: `${out}/mobile-puzzle-path-light-390x844.png` });
+    await page.screenshot({
+      path: `${out}/mobile-puzzle-path-light-390x844.png`,
+    });
     await toggleMobileTheme(page, 'dark');
 
-    // Scroll up to next-tier cloud horizon -> verify ↓ button appears & capture dark/light
+    // Verify seamless woodland overscroll backdrop (no grey void), zero scrollable dead zone below Tile 1, and Wood Lv 2 XP badge
+    const pathVisualState = await page.evaluate(() => {
+      const stage = document.querySelector('.puzzle-path-stage');
+      const scroller = document.querySelector('.puzzle-path-trail-scroll');
+      const xpBadge = document.querySelector(
+        '.puzzle-xp-scrim .puzzle-tier-badge',
+      );
+      const tabbar = document.querySelector('.oc-mobile-tabbar');
+      const maxScroll = scroller
+        ? Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+        : 0;
+      return {
+        stageBg: stage ? getComputedStyle(stage).backgroundColor : null,
+        scrollerBg: scroller
+          ? getComputedStyle(scroller).backgroundColor
+          : null,
+        remainingBelowTile1: scroller ? maxScroll - scroller.scrollTop : 999,
+        xpBadgeWood: xpBadge?.classList.contains('tier-wood') ?? false,
+        xpBadgeText: xpBadge?.textContent?.trim() ?? '',
+        tabPuzzleView: tabbar?.getAttribute('data-puzzle-view') ?? null,
+      };
+    });
+    assert.notEqual(
+      pathVisualState.stageBg,
+      'rgb(48, 47, 44)',
+      'Puzzle Path stage never falls back to flat dark grey surface',
+    );
+    assert.equal(
+      pathVisualState.scrollerBg,
+      pathVisualState.stageBg,
+      'Puzzle Path scroller matches woodland green backdrop for iOS rubber-band overscroll',
+    );
+    assert.ok(
+      pathVisualState.remainingBelowTile1 <= 16,
+      `No empty scrollable plain green void below Tile 1 (got ${pathVisualState.remainingBelowTile1}px)`,
+    );
+    assert.equal(
+      pathVisualState.xpBadgeWood,
+      true,
+      'XP bar right badge shows current Wood tier for level 1 -> 2',
+    );
+    assert.equal(
+      pathVisualState.xpBadgeText,
+      '2',
+      'XP bar right badge shows next level 2 at Wood level 1',
+    );
+    assert.equal(
+      pathVisualState.tabPuzzleView,
+      'path',
+      'Tab bar marks active puzzle subview as path',
+    );
+
+    // Scroll up to next-tier cloud horizon -> verify coach hides & ↓ button appears
     await page.locator('.puzzle-path-trail-scroll').evaluate((el) => {
       el.scrollTop = 180;
       el.dispatchEvent(new Event('scroll'));
     });
-    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).waitFor();
-    await page.screenshot({ path: `${out}/mobile-puzzle-path-clouds-dark-390x844.png` });
+    const returnBtn = page.getByRole('button', {
+      name: 'Scroll to current level',
+      exact: true,
+    });
+    await returnBtn.waitFor();
+    assert.equal(
+      await returnBtn.getAttribute('data-direction'),
+      'down',
+      'Scrolled above active tile shows down return arrow',
+    );
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('.puzzle-path-mobile .puzzle-path-coach')
+          ?.getAttribute('aria-hidden') === 'true',
+    );
+    await page.screenshot({
+      path: `${out}/mobile-puzzle-path-clouds-dark-390x844.png`,
+    });
     await toggleMobileTheme(page, 'light');
-    await page.screenshot({ path: `${out}/mobile-puzzle-path-clouds-light-390x844.png` });
+    await page.screenshot({
+      path: `${out}/mobile-puzzle-path-clouds-light-390x844.png`,
+    });
     await toggleMobileTheme(page, 'dark');
 
-    // Tap ↓ quick-scroll button to return to active Knight tile
-    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).tap();
-    await page.getByRole('button', { name: 'Scroll to current level', exact: true }).waitFor({ state: 'hidden' });
+    // Tap quick-scroll button to return to active Knight tile & restore coach
+    await returnBtn.tap();
+    await returnBtn.waitFor({ state: 'hidden' });
+    await page.waitForFunction(
+      () =>
+        !document
+          .querySelector('.puzzle-path-mobile .puzzle-path-coach')
+          ?.hasAttribute('aria-hidden'),
+    );
 
     // Tap bottom-left Browse (≡) -> in-place Quick Mode Drawer (≡ morphs to ✕)
     await page.getByRole('button', { name: 'Browse', exact: true }).tap();
@@ -449,9 +631,13 @@ async function checkPuzzlesMobile(browser, base) {
     await page.getByRole('button', { name: /Puzzle Storm/ }).waitFor();
     await page.getByRole('button', { name: /Puzzle Themes/ }).waitFor();
     await page.getByRole('button', { name: /Puzzle History/ }).waitFor();
-    await page.screenshot({ path: `${out}/mobile-puzzle-drawer-dark-390x844.png` });
+    await page.screenshot({
+      path: `${out}/mobile-puzzle-drawer-dark-390x844.png`,
+    });
     await toggleMobileTheme(page, 'light');
-    await page.screenshot({ path: `${out}/mobile-puzzle-drawer-light-390x844.png` });
+    await page.screenshot({
+      path: `${out}/mobile-puzzle-drawer-light-390x844.png`,
+    });
     await toggleMobileTheme(page, 'dark');
 
     // Launch Puzzle Storm on Mobile from drawer -> capture dark & light -> check fixed board
@@ -468,42 +654,82 @@ async function checkPuzzlesMobile(browser, base) {
           .querySelector('.mobile-puzzles')
           ?.getAttribute('data-status') === 'playing',
     );
-    await page.screenshot({ path: `${out}/mobile-puzzle-storm-dark-390x844.png` });
+    await page.screenshot({
+      path: `${out}/mobile-puzzle-storm-dark-390x844.png`,
+    });
     await toggleMobileTheme(page, 'light');
-    await page.screenshot({ path: `${out}/mobile-puzzle-storm-light-390x844.png` });
+    await page.screenshot({
+      path: `${out}/mobile-puzzle-storm-light-390x844.png`,
+    });
     await toggleMobileTheme(page, 'dark');
     await page.getByRole('button', { name: 'End Storm', exact: true }).tap();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'End Storm', exact: true })
+      .tap();
     await page.locator('.puzzle-browse-mobile').waitFor();
     await page.locator('.puzzle-mini-board .piece').first().waitFor();
-    await page.screenshot({ path: `${out}/mobile-puzzle-browse-dark-390x844.png` });
+    await page.screenshot({
+      path: `${out}/mobile-puzzle-browse-dark-390x844.png`,
+    });
 
     // Both kinds of Back return a rated puzzle to Browse.
-    const rated = page.locator('.mobile-puzzles[data-mode="rated"][data-status="playing"]');
+    const rated = page.locator(
+      '.mobile-puzzles[data-mode="rated"][data-status="playing"]',
+    );
     const browse = page.locator('.puzzle-browse-mobile');
     await page.getByRole('button', { name: /Healthy Mix \(Rated\)/ }).tap();
     await rated.waitFor();
+    await page.waitForFunction(
+      () =>
+        !document.querySelector(
+          '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+        ),
+    );
     const ratedFrame = await rated.locator('.guided-board').boundingBox();
     await page.goBack();
     await browse.waitFor();
     await page.goForward();
     await rated.waitFor();
-    assert.deepEqual(await rated.locator('.guided-board').boundingBox(), ratedFrame);
+    await page.waitForFunction(
+      () =>
+        !document.querySelector(
+          '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+        ),
+    );
+    assert.deepEqual(
+      await rated.locator('.guided-board').boundingBox(),
+      ratedFrame,
+    );
     await rated.getByRole('button', { name: 'Back', exact: true }).tap();
     await browse.waitFor();
 
     await page.getByRole('button', { name: /Puzzle Themes/ }).tap();
-    const themes = page.getByRole('heading', { name: 'Puzzle Themes', exact: true });
+    const themes = page.getByRole('heading', {
+      name: 'Puzzle Themes',
+      exact: true,
+    });
     await themes.waitFor();
-    await page.getByRole('button', { name: /^Mate\b/ }).first().tap();
-    await page.locator('.mobile-puzzles[data-mode="theme"][data-status="playing"]').waitFor();
+    await page
+      .getByRole('button', { name: /^Mate\b/ })
+      .first()
+      .tap();
+    await page
+      .locator('.mobile-puzzles[data-mode="theme"][data-status="playing"]')
+      .waitFor();
     await page.goBack();
     await themes.waitFor();
     await page.getByRole('button', { name: 'Back to Browse' }).tap();
 
     // Return to Path and tap Solve Puzzles
-    await page.getByRole('button', { name: /Path/, exact: false }).first().tap();
+    await page
+      .getByRole('button', { name: /Path/, exact: false })
+      .first()
+      .tap();
     await page.locator('.puzzle-path-mobile').waitFor();
-    await page.getByRole('button', { name: 'Solve Puzzles', exact: true }).tap();
+    await page
+      .getByRole('button', { name: 'Solve Puzzles', exact: true })
+      .tap();
     await page.locator('.mobile-puzzles').waitFor();
     await page.locator('.mobile-puzzles .guided-board').waitFor();
     await page.waitForFunction(
@@ -514,9 +740,15 @@ async function checkPuzzlesMobile(browser, base) {
     );
 
     // Verify decluttered solving: no Setup: chips, no Explore button during active solving
-    assert.equal(await page.getByText(/^Setup/).count(), 0, 'Mobile Setup chip hidden');
     assert.equal(
-      await page.getByRole('button', { name: 'Explore Position', exact: true }).count(),
+      await page.getByText(/^Setup/).count(),
+      0,
+      'Mobile Setup chip hidden',
+    );
+    assert.equal(
+      await page
+        .getByRole('button', { name: 'Explore Position', exact: true })
+        .count(),
       0,
       'Mobile Explore hidden until solved',
     );
@@ -524,7 +756,15 @@ async function checkPuzzlesMobile(browser, base) {
 
     let boardBox;
     const checkBoard = async (label) => {
-      const box = await page.locator('.mobile-puzzles .guided-board').boundingBox();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+          ),
+      );
+      const box = await page
+        .locator('.mobile-puzzles .guided-board')
+        .boundingBox();
       assert.ok(box, `${label}: missing .guided-board`);
       assert.equal(box.width, 390, `${label}: full width 390`);
       assert.equal(box.height, 390, `${label}: square height 390`);
@@ -532,7 +772,9 @@ async function checkPuzzlesMobile(browser, base) {
       if (!boardBox) boardBox = box;
       else assert.deepEqual(box, boardBox, `${label}: .guided-board moved`);
       const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
       );
       assert.equal(overflow, false, `${label}: no horizontal overflow`);
       return box;
@@ -546,7 +788,9 @@ async function checkPuzzlesMobile(browser, base) {
     let puzzle = pack.find((p) => p.id === puzzleId);
     let wrongMove = findWrongNonMateMove(Chess, puzzle);
     if (!wrongMove) {
-      await page.getByRole('button', { name: 'Next Puzzle', exact: true }).tap();
+      await page
+        .getByRole('button', { name: 'Next Puzzle', exact: true })
+        .tap();
       await page.waitForFunction(
         () =>
           document
@@ -581,7 +825,9 @@ async function checkPuzzlesMobile(browser, base) {
     // Solve puzzle -> Explore revealed, board stays fixed 0px
     await solveActivePuzzle(page, true);
     await page.getByText(/Puzzle solved!/).waitFor();
-    await page.getByRole('button', { name: 'Explore Position', exact: true }).waitFor();
+    await page
+      .getByRole('button', { name: 'Explore Position', exact: true })
+      .waitFor();
     await checkBoard('mobile puzzles solved');
 
     await page.screenshot({ path: `${out}/mobile-puzzles-dark-390x844.png` });
@@ -591,12 +837,16 @@ async function checkPuzzlesMobile(browser, base) {
 
     const solver = page.locator('.mobile-puzzles');
     const solvedId = await solver.getAttribute('data-puzzle-id');
-    const resume = () => page.evaluate(() => localStorage.getItem('review-position'));
+    const resume = () =>
+      page.evaluate(() => localStorage.getItem('review-position'));
     const before = await resume();
     for (const exit of ['Return', 'Back']) {
-      await page.getByRole('button', { name: 'Explore Position', exact: true }).tap();
+      await page
+        .getByRole('button', { name: 'Explore Position', exact: true })
+        .tap();
       await page.getByText('Explore position').first().waitFor();
-      if (exit === 'Return') await page.getByRole('button', { name: 'Return to puzzle' }).tap();
+      if (exit === 'Return')
+        await page.getByRole('button', { name: 'Return to puzzle' }).tap();
       else await page.goBack();
       await page.getByText(/Puzzle solved!/).waitFor();
       assert.equal(await solver.getAttribute('data-puzzle-id'), solvedId);
@@ -607,10 +857,14 @@ async function checkPuzzlesMobile(browser, base) {
     await page.locator('.mobile-puzzles[data-status="playing"]').waitFor();
 
     await page.getByRole('button', { name: 'Solution', exact: true }).tap();
-    const solution = page.locator('.puzzle-mobile-bubble[data-status="solution"]');
+    const solution = page.locator(
+      '.puzzle-mobile-bubble[data-status="solution"]',
+    );
     await solution.waitFor();
     const text = await solution.innerText();
-    await page.getByRole('button', { name: 'Explore Position', exact: true }).tap();
+    await page
+      .getByRole('button', { name: 'Explore Position', exact: true })
+      .tap();
     await page.getByRole('button', { name: 'Return to puzzle' }).tap();
     await solution.waitFor();
     assert.equal(await solution.innerText(), text);
@@ -620,7 +874,10 @@ async function checkPuzzlesMobile(browser, base) {
     await page.locator('.puzzle-path-mobile').waitFor();
     await page.getByRole('button', { name: 'Browse', exact: true }).tap();
     await page.getByRole('button', { name: /Puzzle History/ }).tap();
-    const history = page.getByRole('heading', { name: 'Puzzle History', exact: true });
+    const history = page.getByRole('heading', {
+      name: 'Puzzle History',
+      exact: true,
+    });
     const replay = page.locator('.puzzle-history-row').first();
     const replayLabel = await replay.locator('strong').innerText();
     await replay.tap();

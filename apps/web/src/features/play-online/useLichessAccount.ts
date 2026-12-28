@@ -1,17 +1,20 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
 import {
-  db,
-  importLichessGames,
-  type ImportedGame,
-} from '@/shared/data';
-import type { RecentGames } from '@/features/home/useRecentGames';
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { db, importLichessGames, type ImportedGame } from '@/shared/data';
+import type { RecentGames } from '@/shared/data/recentGames';
 import {
   beginLichessLogin,
   clearStoredLichessSession,
   fetchLichessAccount,
+  fetchLichessFollowing,
   fetchLichessPlaying,
   getStoredLichessSession,
   handleOAuthCallback,
+  hasLichessScope,
   LichessAuthError,
   parseOAuthCallbackParams,
   signOutLichess,
@@ -19,6 +22,7 @@ import {
   type HistoryLike,
   type LichessAccountCount,
   type LichessAccountProfile,
+  type LichessFollowedUser,
   type LichessNowPlayingGame,
   type LichessPerfs,
   type LocationLike,
@@ -27,19 +31,19 @@ import {
 const AUTO_SYNC_STORAGE_KEY = 'openchess-lichess-autosync';
 
 export type LichessAccountStatus =
-  | 'signed_out'
-  | 'authenticating'
-  | 'signed_in'
-  | 'error';
+  'signed_out' | 'authenticating' | 'signed_in' | 'error';
 
 export interface LichessAccountState {
   status: LichessAccountStatus;
   token: string | null;
+  tokenScope: string | null;
+  hasFollowScope: boolean;
   profile: LichessAccountProfile | null;
   ratings: LichessPerfs | null;
   stats: LichessAccountCount | null;
   nowPlaying: readonly LichessNowPlayingGame[];
   activeGame: LichessNowPlayingGame | null;
+  following: readonly LichessFollowedUser[];
   autoSync: boolean;
   syncing: boolean;
   lastSyncedAt: number | null;
@@ -52,7 +56,10 @@ export interface UseLichessAccountOptions {
   location?: LocationLike;
   history?: HistoryLike;
   recent?: Pick<RecentGames, 'remember'>;
-  onSyncFeed?: (username: string, games: ImportedGame[]) => Promise<void> | void;
+  onSyncFeed?: (
+    username: string,
+    games: ImportedGame[],
+  ) => Promise<void> | void;
   importGames?: typeof importLichessGames;
   defaultAutoSync?: boolean;
 }
@@ -100,14 +107,20 @@ export function createLichessAccountController(
   let disposed = false;
   let initPromise: Promise<void> | null = null;
   let initAbort: AbortController | null = null;
+  let callbackInFlight = false;
   let refreshAbort: AbortController | null = null;
   let syncAbort: AbortController | null = null;
+
+  let followScopeDenied = false;
 
   let state: LichessAccountState = buildState({
     status: 'signed_out',
     token: null,
+    tokenScope: null,
+    followScopeDenied: false,
     profile: null,
     nowPlaying: [],
+    following: [],
     autoSync: readAutoSyncPreference(options.defaultAutoSync ?? false),
     syncing: false,
     lastSyncedAt: null,
@@ -119,8 +132,11 @@ export function createLichessAccountController(
   function buildState(raw: {
     status: LichessAccountStatus;
     token: string | null;
+    tokenScope: string | null;
+    followScopeDenied: boolean;
     profile: LichessAccountProfile | null;
     nowPlaying: readonly LichessNowPlayingGame[];
+    following: readonly LichessFollowedUser[];
     autoSync: boolean;
     syncing: boolean;
     lastSyncedAt: number | null;
@@ -129,11 +145,16 @@ export function createLichessAccountController(
     return {
       status: raw.status,
       token: raw.token,
+      tokenScope: raw.tokenScope,
+      hasFollowScope:
+        !raw.followScopeDenied &&
+        hasLichessScope(raw.tokenScope, 'follow:read'),
       profile: raw.profile,
       ratings: raw.profile?.perfs ?? null,
       stats: raw.profile?.count ?? null,
       nowPlaying: raw.nowPlaying,
       activeGame: pickResumeGame(raw.nowPlaying),
+      following: raw.following,
       autoSync: raw.autoSync,
       syncing: raw.syncing,
       lastSyncedAt: raw.lastSyncedAt,
@@ -143,11 +164,18 @@ export function createLichessAccountController(
 
   function emit(patch: Partial<Parameters<typeof buildState>[0]>) {
     if (disposed) return;
+    if (patch.followScopeDenied !== undefined) {
+      followScopeDenied = patch.followScopeDenied;
+    }
     state = buildState({
       status: patch.status ?? state.status,
       token: patch.token !== undefined ? patch.token : state.token,
+      tokenScope:
+        patch.tokenScope !== undefined ? patch.tokenScope : state.tokenScope,
+      followScopeDenied,
       profile: patch.profile !== undefined ? patch.profile : state.profile,
       nowPlaying: patch.nowPlaying ?? state.nowPlaying,
+      following: patch.following ?? state.following,
       autoSync: patch.autoSync ?? state.autoSync,
       syncing: patch.syncing ?? state.syncing,
       lastSyncedAt:
@@ -159,10 +187,16 @@ export function createLichessAccountController(
     for (const listener of listeners) listener();
   }
 
-  function abortPending() {
-    initAbort?.abort();
-    initAbort = null;
-    initPromise = null;
+  function abortPending(includeOAuthCallback = true) {
+    if (includeOAuthCallback || !callbackInFlight) {
+      initAbort?.abort();
+      initAbort = null;
+      initPromise = null;
+      callbackInFlight = false;
+      if (!disposed && state.status === 'authenticating') {
+        emit({ status: 'signed_out' });
+      }
+    }
     refreshAbort?.abort();
     refreshAbort = null;
     syncAbort?.abort();
@@ -234,15 +268,29 @@ export function createLichessAccountController(
     const controller = new AbortController();
     refreshAbort = controller;
     try {
-      const [profile, nowPlaying] = await Promise.all([
+      const canFollow =
+        !followScopeDenied && hasLichessScope(state.tokenScope, 'follow:read');
+      let nextFollowDenied = followScopeDenied;
+      const [profile, nowPlaying, following] = await Promise.all([
         fetchLichessAccount(token, { signal: controller.signal, fetchFn }),
         fetchLichessPlaying(token, { signal: controller.signal, fetchFn }),
+        canFollow
+          ? fetchLichessFollowing(token, {
+              signal: controller.signal,
+              fetchFn,
+              onForbidden: () => {
+                nextFollowDenied = true;
+              },
+            }).catch(() => state.following)
+          : Promise.resolve(state.following),
       ]);
       if (disposed || controller.signal.aborted) return false;
       emit({
         status: 'signed_in',
         profile,
         nowPlaying,
+        following,
+        followScopeDenied: nextFollowDenied,
         error: null,
       });
       if (state.autoSync) {
@@ -256,8 +304,10 @@ export function createLichessAccountController(
         emit({
           status: 'signed_out',
           token: null,
+          tokenScope: null,
           profile: null,
           nowPlaying: [],
+          following: [],
           syncing: false,
           error: error.message,
         });
@@ -287,6 +337,7 @@ export function createLichessAccountController(
           options.location?.search,
         );
         if (callbackParams.code || callbackParams.error) {
+          callbackInFlight = true;
           emit({ status: 'authenticating', error: null });
           try {
             const session = await handleOAuthCallback({
@@ -299,17 +350,40 @@ export function createLichessAccountController(
             emit({
               status: 'signed_in',
               token: session.token.accessToken,
+              tokenScope: session.token.scope,
+              followScopeDenied: false,
               profile: session.profile,
               nowPlaying: [],
+              following: [],
               error: null,
             });
             try {
-              const nowPlaying = await fetchLichessPlaying(
-                session.token.accessToken,
-                { signal: controller.signal, fetchFn },
+              const canFollow = hasLichessScope(
+                session.token.scope,
+                'follow:read',
               );
+              let nextFollowDenied = false;
+              const [nowPlaying, following] = await Promise.all([
+                fetchLichessPlaying(session.token.accessToken, {
+                  signal: controller.signal,
+                  fetchFn,
+                }),
+                canFollow
+                  ? fetchLichessFollowing(session.token.accessToken, {
+                      signal: controller.signal,
+                      fetchFn,
+                      onForbidden: () => {
+                        nextFollowDenied = true;
+                      },
+                    }).catch(() => [])
+                  : Promise.resolve([]),
+              ]);
               if (!disposed && !controller.signal.aborted) {
-                emit({ nowPlaying });
+                emit({
+                  nowPlaying,
+                  following,
+                  followScopeDenied: nextFollowDenied,
+                });
               }
             } catch {
               /* Account is already signed in; active game list can refresh later. */
@@ -323,8 +397,10 @@ export function createLichessAccountController(
               emit({
                 status: 'error',
                 token: null,
+                tokenScope: null,
                 profile: null,
                 nowPlaying: [],
+                following: [],
                 error:
                   error instanceof Error
                     ? error.message
@@ -332,6 +408,8 @@ export function createLichessAccountController(
               });
             }
             return;
+          } finally {
+            callbackInFlight = false;
           }
         }
 
@@ -340,6 +418,7 @@ export function createLichessAccountController(
         emit({
           status: 'signed_in',
           token: stored.token.accessToken,
+          tokenScope: stored.token.scope,
           profile: stored.profile,
           error: null,
         });
@@ -360,14 +439,35 @@ export function createLichessAccountController(
     });
   }
 
+  function expireSession(
+    message = 'Lichess session expired. Please sign in again.',
+  ) {
+    abortPending(true);
+    clearStoredLichessSession();
+    emit({
+      status: 'signed_out',
+      token: null,
+      tokenScope: null,
+      followScopeDenied: false,
+      profile: null,
+      nowPlaying: [],
+      following: [],
+      syncing: false,
+      error: message,
+    });
+  }
+
   async function logout(): Promise<void> {
-    abortPending();
+    abortPending(true);
     const token = state.token;
     emit({
       status: 'signed_out',
       token: null,
+      tokenScope: null,
+      followScopeDenied: false,
       profile: null,
       nowPlaying: [],
+      following: [],
       syncing: false,
       error: null,
     });
@@ -387,13 +487,13 @@ export function createLichessAccountController(
   }
 
   function cleanup() {
-    abortPending();
+    abortPending(false);
   }
 
   function dispose() {
     if (disposed) return;
     disposed = true;
-    abortPending();
+    abortPending(true);
     listeners.clear();
   }
 
@@ -411,6 +511,7 @@ export function createLichessAccountController(
     initialize,
     login,
     logout,
+    expireSession,
     refresh,
     setAutoSync,
     toggleAutoSync,
@@ -421,17 +522,13 @@ export function createLichessAccountController(
 }
 
 export function useLichessAccount(options: UseLichessAccountOptions = {}) {
-  const controllerRef = useRef<ReturnType<
-    typeof createLichessAccountController
-  > | null>(null);
-  if (!controllerRef.current) {
-    controllerRef.current = createLichessAccountController(options);
-  }
-  const controller = controllerRef.current;
+  const [controller] = useState(() => createLichessAccountController(options));
 
-  controller.updateCallbacks({
-    recent: options.recent,
-    onSyncFeed: options.onSyncFeed,
+  useLayoutEffect(() => {
+    controller.updateCallbacks({
+      recent: options.recent,
+      onSyncFeed: options.onSyncFeed,
+    });
   });
 
   useEffect(() => {
@@ -452,6 +549,7 @@ export function useLichessAccount(options: UseLichessAccountOptions = {}) {
     initialize: controller.initialize,
     login: controller.login,
     logout: controller.logout,
+    expireSession: controller.expireSession,
     refresh: controller.refresh,
     setAutoSync: controller.setAutoSync,
     toggleAutoSync: controller.toggleAutoSync,

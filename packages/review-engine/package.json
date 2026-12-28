@@ -2,6 +2,7 @@
   "name": "@openchess/review-engine",
   "version": "0.1.0",
   "private": true,
+  "license": "GPL-3.0-only",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -13,11 +14,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "chess.js": "^1.4.0"
+    "chess.js": "catalog:"
   },
   "devDependencies": {
     "@openchess/engine-uci": "workspace:*",
-    "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

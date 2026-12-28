@@ -11,7 +11,9 @@ const profile = {
   username: 'Alice',
   perfs: {
     rapid: { rating: 1755, games: 55, prog: 22 },
+    bullet: { rating: 1640, games: 40, prog: 8 },
     blitz: { rating: 1680, games: 80, prog: -4 },
+    correspondence: { rating: 1830, games: 10, prog: 6 },
     classical: { rating: 1810, games: 20, prog: 11 },
     puzzle: { rating: 1945, games: 120, prog: 15 },
   },
@@ -60,6 +62,24 @@ async function mockLichess(page, base) {
     }
     if (pathname === '/api/account') return json(profile);
     if (pathname === '/api/account/playing') return json({ nowPlaying: [] });
+    if (pathname === '/api/rel/following') {
+      return route.fulfill({
+        headers,
+        body: [
+          JSON.stringify({
+            id: 'santhoshchinni',
+            username: 'santhoshchinni',
+            online: true,
+          }),
+          JSON.stringify({
+            id: 'fortunatealig',
+            username: 'FortunateAlig',
+            seenAt: Date.now() - 9 * 60_000,
+          }),
+        ].join('\n'),
+      });
+    }
+    if (pathname === '/api/users/status') return json([]);
     if (pathname === '/api/stream/event')
       return route.fulfill({ headers, body: '\n' });
     if (pathname.toLowerCase() === '/api/games/user/alice') {
@@ -151,8 +171,10 @@ async function capture(page, name, primary) {
         getComputedStyle(el).visibility === 'hidden'
       )
         return [];
-      return rect.x < -1 ||
-        rect.right > innerWidth + 1 ||
+      const inCarousel = Boolean(el.closest('[data-home-carousel="true"]'));
+      const outOfViewport =
+        !inCarousel && (rect.x < -1 || rect.right > innerWidth + 1);
+      return outOfViewport ||
         el.scrollWidth > el.clientWidth + 1 ||
         el.scrollHeight > el.clientHeight + 1
         ? [
@@ -172,11 +194,16 @@ async function capture(page, name, primary) {
   });
   assert.equal(layout.overflow, false, name + ' page fits the viewport');
   assert.deepEqual(layout.clipped, [], name + ' controls fit');
-  fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(
-    `${out}/${name}.json`,
-    JSON.stringify(layout.regions, null, 2),
-  );
+  if (
+    process.env.CAPTURE_SCREENSHOTS === '1' ||
+    process.env.CONNECTED_HOME_SCREENSHOTS
+  ) {
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(
+      `${out}/${name}.json`,
+      JSON.stringify(layout.regions, null, 2),
+    );
+  }
   await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' });
 }
 
@@ -203,14 +230,24 @@ module.exports = async function connectedHome(browser, base, mobile) {
       const button = (name) => page.getByRole('button', { name, exact: true });
       const heading = (name) =>
         page.getByRole('heading', { name, exact: true });
-      const homeButton = button(mobile ? 'Home' : 'OpenChess home');
+      const homeButton = button(mobile ? 'Go back' : 'OpenChess home');
+      const settleMobile = () =>
+        mobile
+          ? page.waitForFunction(
+              () =>
+                !document.querySelector(
+                  '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-push, .oc-nav-pane.is-leaving-pop',
+                ),
+            )
+          : Promise.resolve();
       const screenshots = (screen) =>
         `${mobile ? 'mobile' : 'desktop'}-${screen}-${theme}`;
       const openPlay = async () => {
         if (mobile) {
-          const modes = page.locator('.mobile-mode-list button');
-          assert.match(await modes.first().innerText(), /^Play Online/);
-          await modes.first().click();
+          await page.locator('.mobile-home-play-cta').click();
+          await heading('Play').waitFor();
+          await settleMobile();
+          await button('Start Game').click();
         } else {
           await page.locator('.desktop-home-play-cta').click();
         }
@@ -220,13 +257,19 @@ module.exports = async function connectedHome(browser, base, mobile) {
       await heading(mobile ? 'OpenChess' : 'Home').waitFor();
       await button('Profile & Stats').click();
       await heading('Profile & Stats').waitFor();
+      await settleMobile();
       await page
         .getByText('Connect Lichess to sync live ratings and game history.')
         .waitFor();
-      await page.getByText('0 reviewed', { exact: true }).waitFor();
+      await page
+        .locator(mobile ? '.oc-nav-pane[data-active="true"]' : 'body')
+        .getByText('0 reviewed', { exact: true })
+        .waitFor();
       await homeButton.click();
+      await settleMobile();
       await openPlay();
       await heading('Connect Lichess').waitFor();
+      await settleMobile();
       await capture(
         page,
         screenshots('connect-lichess'),
@@ -238,8 +281,9 @@ module.exports = async function connectedHome(browser, base, mobile) {
       await heading('Connect Lichess').waitFor();
       await button('Connect Lichess').click();
 
-      await heading('Play Online').waitFor();
+      await heading(mobile ? 'Play' : 'Play Online').waitFor();
       await button('Start Game').waitFor();
+      await settleMobile();
       assert.equal(
         new URL(page.url()).search,
         '',
@@ -258,6 +302,7 @@ module.exports = async function connectedHome(browser, base, mobile) {
         button('Start Game'),
       );
       await homeButton.click();
+      await settleMobile();
       const row = page
         .locator(
           mobile
@@ -272,9 +317,137 @@ module.exports = async function connectedHome(browser, base, mobile) {
         await row.getByText('Review', { exact: true }).waitFor();
       }
       const homeCta = mobile
-        ? page.locator('.play-mode.is-primary')
+        ? page.locator('.mobile-home-play-cta')
         : page.locator('.desktop-home-play-cta');
-      if (!mobile) {
+      if (mobile) {
+        await page.getByText('Solve!', { exact: true }).waitFor();
+        await page
+          .getByRole('heading', { name: 'Friends', exact: true })
+          .waitFor();
+        await page.getByText('santhoshchinni', { exact: true }).waitFor();
+        await button('View All Games').waitFor();
+        const layout = await page.evaluate(() => {
+          const pane = document.querySelector(
+            '.oc-nav-pane[data-active="true"]',
+          );
+          const scroller = pane?.querySelector('.mobile-home-scroll');
+          const header = pane?.querySelector('.library-header');
+          const playCta = pane?.querySelector('.mobile-home-play-cta');
+          const hero = pane?.querySelector(
+            '[aria-label="Featured activities"]',
+          );
+          const ratingsHead = pane?.querySelector(
+            '[aria-label="Lichess player stats"] h2',
+          );
+          const ratingsCard = pane?.querySelector(
+            '.mobile-lichess-rating-card',
+          );
+          const headerBefore = header?.getBoundingClientRect().y ?? -1;
+          const playBefore = playCta?.getBoundingClientRect().y ?? -1;
+          if (scroller) {
+            scroller.scrollTop = 140;
+            scroller.dispatchEvent(new Event('scroll'));
+          }
+          const headerAfter = header?.getBoundingClientRect().y ?? -1;
+          const playAfter = playCta?.getBoundingClientRect().y ?? -1;
+          const scrolledAttr = pane
+            ?.querySelector('.library.is-mobile-home')
+            ?.getAttribute('data-scrolled');
+          if (scroller) {
+            scroller.scrollTop = 0;
+            scroller.dispatchEvent(new Event('scroll'));
+          }
+          const smallTargets = [
+            ...(pane?.querySelectorAll('button, a') ?? []),
+          ].flatMap((el) => {
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return [];
+            const s = getComputedStyle(el);
+            if (s.visibility === 'hidden' || s.display === 'none') return [];
+            return r.width < 44 || r.height < 44
+              ? [
+                  `${(el.innerText || el.getAttribute('aria-label') || '').trim()} (${Math.round(r.width)}x${Math.round(r.height)})`,
+                ]
+              : [];
+          });
+          return {
+            paneOverscrollY: pane
+              ? getComputedStyle(pane).overscrollBehaviorY
+              : null,
+            paneOverflowY: pane ? getComputedStyle(pane).overflowY : null,
+            scrollOverscrollY: scroller
+              ? getComputedStyle(scroller).overscrollBehaviorY
+              : null,
+            headerPadL: header ? getComputedStyle(header).paddingLeft : null,
+            smallTargets,
+            headerLocked: headerBefore === 0 && headerAfter === 0,
+            playLocked: playBefore === playAfter && playBefore > 0,
+            scrolledAttr,
+            heroToRatings:
+              hero && ratingsHead
+                ? Math.round(
+                    ratingsHead.getBoundingClientRect().y -
+                      hero.getBoundingClientRect().bottom,
+                  )
+                : 999,
+            ratingsHeadToCards:
+              ratingsHead && ratingsCard
+                ? Math.round(
+                    ratingsCard.getBoundingClientRect().y -
+                      ratingsHead.getBoundingClientRect().bottom,
+                  )
+                : 999,
+          };
+        });
+        assert.equal(
+          layout.paneOverscrollY,
+          'none',
+          'Mobile nav pane disables vertical rubber-band overscroll',
+        );
+        assert.equal(
+          layout.paneOverflowY,
+          'hidden',
+          'Mobile Home nav pane uses fixed-pane overflow: hidden',
+        );
+        assert.equal(
+          layout.headerPadL,
+          '12px',
+          'Mobile Home header preserves 12px horizontal padding',
+        );
+        assert.deepEqual(
+          layout.smallTargets,
+          [],
+          'All Mobile Home controls satisfy >= 44x44px tap target',
+        );
+        assert.equal(
+          layout.scrollOverscrollY,
+          'none',
+          'Home scroll viewport disables vertical rubber-band overscroll',
+        );
+        assert.equal(
+          layout.headerLocked,
+          true,
+          'Home header stays locked at y=0 while content scrolls',
+        );
+        assert.equal(
+          layout.playLocked,
+          true,
+          'Home Play CTA stays locked above the tab bar while content scrolls',
+        );
+        assert.equal(
+          layout.scrolledAttr,
+          'true',
+          'Home scroll viewport toggles data-scrolled="true" for header divider',
+        );
+        assert.ok(
+          layout.heroToRatings <= 20,
+          `Expected tight Hero->Ratings gap <= 20px, got ${layout.heroToRatings}`,
+        );
+        assert.ok(
+          layout.ratingsHeadToCards <= 12,
+          `Expected tight Ratings heading->cards gap <= 12px, got ${layout.ratingsHeadToCards}`,
+        );
+      } else {
         const hero = await page.locator('.desktop-home-hero').boundingBox();
         assert.ok(
           hero.height >= 230 && hero.height < 450,
@@ -290,6 +463,7 @@ module.exports = async function connectedHome(browser, base, mobile) {
 
       await button('@Alice').click();
       await heading('Profile & Stats').waitFor();
+      await settleMobile();
       await page.getByRole('img', { name: 'Rapid rating history' }).waitFor();
       await page.getByText('20W · 5D · 10L').first().waitFor();
       const timeframe = page.getByRole('combobox', {
@@ -312,6 +486,42 @@ module.exports = async function connectedHome(browser, base, mobile) {
         .click();
       await page.getByRole('img', { name: 'Blitz rating history' }).waitFor();
       assert.equal(await button('Blitz').getAttribute('aria-pressed'), 'true');
+      if (mobile) {
+        await page.goBack();
+        await settleMobile();
+        await page
+          .locator('[data-perf="bullet"]')
+          .filter({ visible: true })
+          .first()
+          .click();
+        await page
+          .getByRole('img', { name: 'Bullet rating history' })
+          .waitFor();
+        assert.equal(
+          await button('Bullet').getAttribute('aria-pressed'),
+          'true',
+        );
+        await page.goBack();
+        await settleMobile();
+        await button('Friends').click();
+        const friendsDialog = page.getByRole('dialog', {
+          name: 'Manage friends',
+        });
+        await friendsDialog.waitFor();
+        await friendsDialog.getByText('@santhoshchinni').waitFor();
+        await button('Close friends').click();
+        await friendsDialog.waitFor({ state: 'detached' });
+        await button('Challenge santhoshchinni').click();
+        await heading('Play a Friend').waitFor();
+        await settleMobile();
+        assert.equal(
+          await page.getByLabel('Lichess username').inputValue(),
+          'santhoshchinni',
+          'Challenge friend pre-fills username in Play a Friend',
+        );
+        await page.goBack();
+        await settleMobile();
+      }
       assert.deepEqual(
         errors,
         [],

@@ -4,7 +4,7 @@ import { START_FEN } from '@/shared/board/playGameShared';
 import {
   resetOnlineGameLockForTests,
   setOnlineGameLock,
-} from '@/features/play-online/lichess/onlineGameLock';
+} from '@/shared/lib/onlineGameLock';
 import {
   createPassAndPlayController,
   type PassAndPlaySettings,
@@ -23,6 +23,7 @@ const settings: PassAndPlaySettings = {
 afterEach(() => {
   resetOnlineGameLockForTests();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('Pass & Play', () => {
@@ -204,5 +205,60 @@ describe('Pass & Play', () => {
     } finally {
       unmount();
     }
+  });
+
+  it('disposes the hint engine worker immediately after hint completion and on leave/pause', async () => {
+    const dispose = vi.fn();
+    const evaluate = vi
+      .fn()
+      .mockResolvedValue({ cp: 20, mate: null, pv: ['e2e4'], depth: 12 });
+    const createEngine = vi.fn(() => ({ evaluate, dispose }));
+    const game = createPassAndPlayController({ createEngine });
+    const unmount = game.mount();
+    try {
+      game.startGame({ ...settings, hints: true });
+      await game.requestHint();
+      expect(game.getState().hint).toBe('e2e4');
+      expect(game.getState().hintLoading).toBe(false);
+      expect(dispose).toHaveBeenCalledTimes(1);
+    } finally {
+      unmount();
+    }
+  });
+
+  it('rebuilds a custom position with its move history and clears the match after completion', async () => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+    });
+
+    const saveGame = vi.fn().mockResolvedValue(undefined);
+    const options = { recoverMatches: true, saveGame };
+    const game = createPassAndPlayController(options);
+    const fen = '7k/8/8/8/8/8/p7/7K b - - 0 9';
+    game.startGame({ ...game.getState().settings, fen, flipMode: 'none' });
+    expect(game.playMove('a2a1q')).toBe(true);
+    game.pausePlay();
+
+    const restored = createPassAndPlayController(options);
+    expect(restored.getState()).toMatchObject({
+      canContinue: true,
+      turn: 'w',
+      moves: [{ uci: 'a2a1q', san: 'a1=Q+' }],
+    });
+    expect(restored.resumePlay()).toBe(true);
+    restored.takeback();
+    expect(restored.getState()).toMatchObject({ fen, turn: 'b', moves: [] });
+
+    expect(restored.playMove('a2a1q')).toBe(true);
+    restored.resign('w');
+    expect(createPassAndPlayController(options).getState().canContinue).toBe(
+      false,
+    );
+    expect(saveGame).toHaveBeenCalledOnce();
+    expect(saveGame.mock.calls[0][0].pgn).toContain('9. ... a1=Q+');
+    await Promise.resolve();
   });
 });

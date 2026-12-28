@@ -63,3 +63,17 @@ it('disposes an active refinement and rejects later work', async () => {
   await expect(engine.evaluate('fen')).rejects.toThrow('disposed');
   expect(worker.terminate).toHaveBeenCalledOnce();
 });
+
+it('rejects and terminates the worker on onmessageerror', async () => {
+  vi.stubGlobal('Worker', FakeWorker);
+  const engine = createEngine();
+  const pending = engine.evaluate('fen');
+  const worker = FakeWorker.instances[0] as FakeWorker & {
+    onmessageerror: (() => void) | null;
+  };
+  expect(typeof worker.onmessageerror).toBe('function');
+  worker.onmessageerror?.();
+  await expect(pending).rejects.toThrow(/could not be read/i);
+  expect(worker.terminate).toHaveBeenCalledOnce();
+  engine.dispose();
+});

@@ -1,5 +1,15 @@
-import { Chess, type Square } from 'chess.js';
-import type { EvaluateOptions, PositionEval } from '@openchess/engine-uci';
+import { Chess } from 'chess.js';
+import {
+  parseUciMove,
+  type ChessEngineAdapter,
+} from '@/shared/board/playGameShared';
+import {
+  loadOpeningIndex,
+  type OpeningIndex,
+} from '@/shared/openings/openings';
+
+export { parseUciMove };
+export type BotEngine = ChessEngineAdapter;
 
 export type BotTier = 'Beginner' | 'Intermediate' | 'Advanced' | 'Master';
 
@@ -256,18 +266,6 @@ export function getTimeControl(id: TimeControlId): TimeControlPreset {
   return TIME_CONTROLS.find((tc) => tc.id === id) ?? TIME_CONTROLS[0];
 }
 
-export interface OpeningIndex {
-  openingBookMoves(fen: string): string[];
-  lookupOpeningPosition(fen: string): { eco: string; name: string } | null;
-}
-
-let cachedOpeningBook: Promise<OpeningIndex | null> | undefined;
-
-export function loadOpeningIndex(): Promise<OpeningIndex | null> {
-  cachedOpeningBook ??= import('@/features/openings/openings').catch(() => null);
-  return cachedOpeningBook;
-}
-
 const RISKY_EARLY_MOVES = new Set([
   'f2f3',
   'g2g4',
@@ -326,11 +324,6 @@ export function pickBotBookMove(
   return candidates[index];
 }
 
-export interface BotEngine {
-  evaluate(fen: string, options?: EvaluateOptions): Promise<PositionEval>;
-  dispose(): void;
-}
-
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) {
     throw new DOMException('Search aborted', 'AbortError');
@@ -361,7 +354,11 @@ export async function selectBotMove({
   throwIfAborted(signal);
 
   const resolvedBook =
-    book !== undefined ? book : ply < bot.bookMaxPly ? await loadOpeningIndex() : null;
+    book !== undefined
+      ? book
+      : ply < bot.bookMaxPly
+        ? await loadOpeningIndex()
+        : null;
   throwIfAborted(signal);
 
   const bookMove = pickBotBookMove(fen, ply, bot, resolvedBook, rng);
@@ -406,21 +403,4 @@ export async function selectBotMove({
     Math.max(0, Math.min(0.999999, rng())) * legal.length,
   );
   return { uci: legal[fallbackIndex], source: 'fallback' };
-}
-
-export function parseUciMove(uci: string): {
-  from: Square;
-  to: Square;
-  promotion?: 'q' | 'r' | 'b' | 'n';
-} {
-  return {
-    from: uci.slice(0, 2) as Square,
-    to: uci.slice(2, 4) as Square,
-    promotion: (uci.slice(4) || undefined) as
-      | 'q'
-      | 'r'
-      | 'b'
-      | 'n'
-      | undefined,
-  };
 }

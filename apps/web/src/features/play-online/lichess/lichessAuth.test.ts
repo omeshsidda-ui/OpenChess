@@ -10,9 +10,11 @@ import {
   computeRedirectUri,
   createPkcePair,
   fetchLichessAccount,
+  fetchLichessFollowing,
   fetchLichessPlaying,
   getStoredLichessSession,
   handleOAuthCallback,
+  hasLichessScope,
   persistLichessToken,
   signOutLichess,
 } from './lichessAuth';
@@ -110,55 +112,63 @@ describe('lichessAuth', () => {
     expect(parsed.origin).toBe('https://lichess.org');
     expect(parsed.pathname).toBe('/oauth');
     expect(parsed.searchParams.get('response_type')).toBe('code');
-    expect(parsed.searchParams.get('scope')).toBe('board:play');
+    expect(parsed.searchParams.get('scope')).toBe('board:play follow:read');
     expect(parsed.searchParams.get('code_challenge_method')).toBe('S256');
     expect(parsed.searchParams.get('redirect_uri')).toBe(
       'https://example.github.io/OpenChess/',
     );
     expect(parsed.searchParams.has('client_secret')).toBe(false);
 
-    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const target = String(input);
-      if (target === 'https://lichess.org/api/token' && init?.method === 'POST') {
-        const body = new URLSearchParams(String(init.body));
-        expect(body.get('grant_type')).toBe('authorization_code');
-        expect(body.get('code')).toBe('auth-code-42');
-        expect(body.get('redirect_uri')).toBe(
-          'https://example.github.io/OpenChess/',
-        );
-        expect(body.get('code_verifier')).toBeTruthy();
-        return Response.json({
-          access_token: 'lip_secret_token',
-          token_type: 'Bearer',
-          expires_in: 3600,
-        });
-      }
-      if (target === 'https://lichess.org/api/account') {
-        expect(new Headers(init?.headers).get('Authorization')).toBe(
-          'Bearer lip_secret_token',
-        );
-        return Response.json({
-          id: 'alice',
-          username: 'Alice',
-          title: 'FM',
-          perfs: {
-            rapid: { rating: 1850, games: 120, prog: 14 },
-            blitz: { rating: 1790, games: 240, prog: -5 },
-            classical: { rating: 1910, games: 30, prog: 8, prov: true },
-            bullet: { rating: 1720, games: 80, prog: 2 },
-            puzzle: { rating: 2050, games: 400, prog: 18 },
-          },
-          count: { all: 470, win: 250, loss: 190, draw: 30, playing: 1 },
-        });
-      }
-      if (target === 'https://lichess.org/api/token' && init?.method === 'DELETE') {
-        expect(new Headers(init?.headers).get('Authorization')).toBe(
-          'Bearer lip_secret_token',
-        );
-        return new Response(null, { status: 204 });
-      }
-      throw new Error(`Unexpected fetch: ${target}`);
-    });
+    const fetchMock = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const target = String(input);
+        if (
+          target === 'https://lichess.org/api/token' &&
+          init?.method === 'POST'
+        ) {
+          const body = new URLSearchParams(String(init.body));
+          expect(body.get('grant_type')).toBe('authorization_code');
+          expect(body.get('code')).toBe('auth-code-42');
+          expect(body.get('redirect_uri')).toBe(
+            'https://example.github.io/OpenChess/',
+          );
+          expect(body.get('code_verifier')).toBeTruthy();
+          return Response.json({
+            access_token: 'lip_secret_token',
+            token_type: 'Bearer',
+            expires_in: 3600,
+          });
+        }
+        if (target === 'https://lichess.org/api/account') {
+          expect(new Headers(init?.headers).get('Authorization')).toBe(
+            'Bearer lip_secret_token',
+          );
+          return Response.json({
+            id: 'alice',
+            username: 'Alice',
+            title: 'FM',
+            perfs: {
+              rapid: { rating: 1850, games: 120, prog: 14 },
+              blitz: { rating: 1790, games: 240, prog: -5 },
+              classical: { rating: 1910, games: 30, prog: 8, prov: true },
+              bullet: { rating: 1720, games: 80, prog: 2 },
+              puzzle: { rating: 2050, games: 400, prog: 18 },
+            },
+            count: { all: 470, win: 250, loss: 190, draw: 30, playing: 1 },
+          });
+        }
+        if (
+          target === 'https://lichess.org/api/token' &&
+          init?.method === 'DELETE'
+        ) {
+          expect(new Headers(init?.headers).get('Authorization')).toBe(
+            'Bearer lip_secret_token',
+          );
+          return new Response(null, { status: 204 });
+        }
+        throw new Error(`Unexpected fetch: ${target}`);
+      },
+    );
 
     const callbackLocation = {
       ...location,
@@ -370,10 +380,97 @@ describe('lichessAuth', () => {
     });
     await expect(
       signOutLichess({
-        fetchFn: vi.fn().mockRejectedValue(new Error('offline')) as unknown as typeof fetch,
+        fetchFn: vi
+          .fn()
+          .mockRejectedValue(new Error('offline')) as unknown as typeof fetch,
       }),
     ).resolves.toBeUndefined();
     expect(getStoredLichessSession()).toBeNull();
     vi.useRealTimers();
+  });
+
+  it('validates stored profile JSON and rejects corrupt/non-finite expiresAt without crashing', () => {
+    persistLichessToken({
+      accessToken: 'lip_valid',
+      tokenType: 'Bearer',
+      scope: 'board:play',
+      expiresAt: Date.now() + 60_000,
+      createdAt: Date.now(),
+    });
+
+    // Corrupt / schema-drifted profiles fall back cleanly to profile: null
+    for (const bad of ['{}', '123', JSON.stringify({ username: { bad: 1 } })]) {
+      localStorage.setItem('openchess-lichess-profile', bad);
+      const session = getStoredLichessSession();
+      expect(session?.token.accessToken).toBe('lip_valid');
+      expect(session?.profile).toBeNull();
+    }
+
+    // Non-finite expiresAt clears the stored session
+    localStorage.setItem(
+      'openchess-lichess-auth',
+      JSON.stringify({
+        accessToken: 'lip_bad_exp',
+        tokenType: 'Bearer',
+        scope: 'board:play',
+        expiresAt: 'soon',
+        createdAt: Date.now(),
+      }),
+    );
+    expect(getStoredLichessSession()).toBeNull();
+  });
+
+  it('parses correspondence perf, checks OAuth scopes, and reads NDJSON following non-fatally', async () => {
+    expect(hasLichessScope('board:play follow:read', 'follow:read')).toBe(true);
+    expect(hasLichessScope('board:play', 'follow:read')).toBe(false);
+
+    const account = await fetchLichessAccount('lip_live', {
+      fetchFn: vi.fn().mockResolvedValue(
+        Response.json({
+          id: 'alice',
+          username: 'Alice',
+          perfs: {
+            rapid: { rating: 1755, games: 55, prog: 22 },
+            correspondence: { rating: 1820, games: 12, prog: 5 },
+          },
+          count: { all: 67, win: 40, loss: 20, draw: 7 },
+        }),
+      ) as unknown as typeof fetch,
+    });
+    expect(account.perfs.correspondence?.rating).toBe(1820);
+
+    const following = await fetchLichessFollowing('lip_live', {
+      fetchFn: vi.fn().mockResolvedValue(
+        new Response(
+          [
+            JSON.stringify({ id: 'bob', username: 'Bob', online: true }),
+            JSON.stringify({
+              id: 'cara',
+              username: 'Cara',
+              title: 'FM',
+              seenAt: 1700000000000,
+            }),
+          ].join('\n'),
+        ),
+      ) as unknown as typeof fetch,
+    });
+    expect(following).toEqual([
+      { id: 'bob', username: 'Bob', online: true },
+      { id: 'cara', username: 'Cara', title: 'FM', seenAt: 1700000000000 },
+    ]);
+
+    let forbiddenCalled = false;
+    const denied = await fetchLichessFollowing('lip_legacy', {
+      onForbidden: () => {
+        forbiddenCalled = true;
+      },
+      fetchFn: vi
+        .fn()
+        .mockResolvedValue(
+          new Response('', { status: 403 }),
+        ) as unknown as typeof fetch,
+    });
+    expect(denied).toEqual([]);
+    expect(forbiddenCalled).toBe(true);
   });
 });

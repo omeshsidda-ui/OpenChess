@@ -1,11 +1,13 @@
 import type { PuzzleTier } from '@/features/puzzles/puzzles';
 
+// Unified high-angle isometric basis (~40.24° diamond slope, matching Chess.com iOS 52.3 x 44.5 px)
 export const ISO_STEP_X = 52;
-export const ISO_STEP_Y = 46;
+export const ISO_STEP_Y = 44;
 export const ISO_TILE_W = ISO_STEP_X * 2; // 104
-export const ISO_TILE_H = ISO_STEP_Y * 2; // 92
-export const CANVAS_HEIGHT = 1835;
-export const PATH_ORIGIN_Y = 1720;
+export const ISO_TILE_H = ISO_STEP_Y * 2; // 88
+export const ISO_SLOPE = ISO_STEP_Y / ISO_STEP_X; // 0.8461538
+export const PATH_ORIGIN_Y = 1660;
+export const CANVAS_HEIGHT = 1774; // Ends cleanly right below Tile 1 + XP bar; plain green shows only on iOS rubber-band pull
 export const SVG_WIDTH = 960;
 
 export interface PathCoord {
@@ -55,6 +57,8 @@ export function buildNextTierNodes(count = 12): PathCoord[] {
 export interface GroundPalette {
   light: string;
   dark: string;
+  solidBottom: string;
+  skyTop: string;
   border: string;
   scrimTop: string;
   scrimBottom: string;
@@ -62,119 +66,151 @@ export interface GroundPalette {
 
 const TIER_GROUND_DARK: Record<PuzzleTier['id'], GroundPalette> = {
   wood: {
-    light: '#33622f',
-    dark: '#2a5427',
-    border: '#1c3b1a',
-    scrimTop: 'rgba(42, 58, 36, 0.84)',
-    scrimBottom: '#2a3a24',
+    light: '#3a5735',
+    dark: '#324c2e',
+    solidBottom: '#324c2e',
+    skyTop: '#d4e4ea',
+    border: '#233820',
+    scrimTop: 'rgba(50, 76, 46, 0.88)',
+    scrimBottom: '#2b3626',
   },
   stone: {
-    light: '#96a3ab',
-    dark: '#86949c',
-    border: '#5f6b73',
-    scrimTop: 'rgba(34, 40, 46, 0.82)',
-    scrimBottom: 'rgba(34, 40, 46, 0.92)',
+    light: '#b4b5b0',
+    dark: '#a2a19d',
+    solidBottom: '#a2a19d',
+    skyTop: '#d7e3e8',
+    border: '#767874',
+    scrimTop: 'rgba(42, 46, 48, 0.84)',
+    scrimBottom: '#2b3033',
   },
   bronze: {
     light: '#7d4d2c',
-    dark: '#6c4023',
+    dark: '#6d4124',
+    solidBottom: '#6d4124',
+    skyTop: '#d4e2e8',
     border: '#502d16',
-    scrimTop: 'rgba(42, 24, 14, 0.84)',
-    scrimBottom: 'rgba(42, 24, 14, 0.94)',
+    scrimTop: 'rgba(42, 24, 14, 0.86)',
+    scrimBottom: '#291a10',
   },
   silver: {
-    light: '#647280',
-    dark: '#576471',
-    border: '#414c57',
-    scrimTop: 'rgba(28, 34, 40, 0.84)',
-    scrimBottom: 'rgba(28, 34, 40, 0.94)',
+    light: '#6c7986',
+    dark: '#5e6b78',
+    solidBottom: '#5e6b78',
+    skyTop: '#d8e6ee',
+    border: '#44505c',
+    scrimTop: 'rgba(28, 34, 40, 0.86)',
+    scrimBottom: '#21282e',
   },
   crystal: {
-    light: '#226582',
-    dark: '#1b5670',
+    light: '#246885',
+    dark: '#1d5872',
+    solidBottom: '#1d5872',
+    skyTop: '#d4edf5',
     border: '#123e52',
-    scrimTop: 'rgba(12, 34, 46, 0.84)',
-    scrimBottom: 'rgba(12, 34, 46, 0.94)',
+    scrimTop: 'rgba(14, 38, 50, 0.86)',
+    scrimBottom: '#102836',
   },
   elite: {
-    light: '#4d3282',
-    dark: '#412870',
+    light: '#4f3484',
+    dark: '#422972',
+    solidBottom: '#422972',
+    skyTop: '#dfdcf0',
     border: '#2d1a52',
-    scrimTop: 'rgba(24, 14, 44, 0.84)',
-    scrimBottom: 'rgba(24, 14, 44, 0.94)',
+    scrimTop: 'rgba(24, 14, 44, 0.86)',
+    scrimBottom: '#1c1232',
   },
   champion: {
-    light: '#84551b',
-    dark: '#734814',
+    light: '#85561c',
+    dark: '#744915',
+    solidBottom: '#744915',
+    skyTop: '#ece7da',
     border: '#54330b',
-    scrimTop: 'rgba(44, 28, 10, 0.84)',
-    scrimBottom: 'rgba(44, 28, 10, 0.94)',
+    scrimTop: 'rgba(44, 28, 10, 0.86)',
+    scrimBottom: '#2c1d0c',
   },
   legend: {
-    light: '#7c2238',
-    dark: '#6a1b2e',
+    light: '#7d2439',
+    dark: '#6b1c2f',
+    solidBottom: '#6b1c2f',
+    skyTop: '#ebd9df',
     border: '#4c1120',
-    scrimTop: 'rgba(40, 12, 20, 0.84)',
-    scrimBottom: 'rgba(40, 12, 20, 0.94)',
+    scrimTop: 'rgba(40, 12, 20, 0.86)',
+    scrimBottom: '#2a0e16',
   },
 };
 
 const TIER_GROUND_LIGHT: Record<PuzzleTier['id'], GroundPalette> = {
   wood: {
-    light: '#407539',
-    dark: '#366831',
-    border: '#244a1f',
-    scrimTop: 'rgba(26, 52, 24, 0.72)',
-    scrimBottom: 'rgba(22, 44, 20, 0.88)',
+    light: '#477a3f',
+    dark: '#3e6e37',
+    solidBottom: '#3e6e37',
+    skyTop: '#e7f3f7',
+    border: '#2c5326',
+    scrimTop: 'rgba(46, 84, 40, 0.78)',
+    scrimBottom: 'rgba(34, 62, 30, 0.94)',
   },
   stone: {
-    light: '#96a3ab',
-    dark: '#86949c',
-    border: '#66747d',
-    scrimTop: 'rgba(44, 52, 58, 0.68)',
-    scrimBottom: 'rgba(38, 45, 50, 0.86)',
+    light: '#b9bbb6',
+    dark: '#a8a9a4',
+    solidBottom: '#a8a9a4',
+    skyTop: '#e6f1f5',
+    border: '#7d807b',
+    scrimTop: 'rgba(54, 60, 64, 0.72)',
+    scrimBottom: 'rgba(42, 48, 52, 0.9)',
   },
   bronze: {
     light: '#925c36',
     dark: '#804e2b',
+    solidBottom: '#804e2b',
+    skyTop: '#e6f1f5',
     border: '#5f381d',
-    scrimTop: 'rgba(48, 28, 16, 0.74)',
-    scrimBottom: 'rgba(42, 24, 14, 0.88)',
+    scrimTop: 'rgba(48, 28, 16, 0.76)',
+    scrimBottom: 'rgba(42, 24, 14, 0.9)',
   },
   silver: {
-    light: '#778695',
-    dark: '#697786',
+    light: '#7a8896',
+    dark: '#6c7a88',
+    solidBottom: '#6c7a88',
+    skyTop: '#e8f3f8',
     border: '#4d5966',
-    scrimTop: 'rgba(34, 42, 50, 0.72)',
-    scrimBottom: 'rgba(28, 36, 44, 0.88)',
+    scrimTop: 'rgba(34, 42, 50, 0.74)',
+    scrimBottom: 'rgba(28, 36, 44, 0.9)',
   },
   crystal: {
     light: '#2f7b9b',
     dark: '#266c8a',
+    solidBottom: '#266c8a',
+    skyTop: '#e4f5fa',
     border: '#194f66',
-    scrimTop: 'rgba(16, 44, 58, 0.74)',
-    scrimBottom: 'rgba(12, 36, 48, 0.88)',
+    scrimTop: 'rgba(16, 44, 58, 0.76)',
+    scrimBottom: 'rgba(12, 36, 48, 0.9)',
   },
   elite: {
     light: '#61439d',
     dark: '#53378b',
+    solidBottom: '#53378b',
+    skyTop: '#ece9f8',
     border: '#3b2469',
-    scrimTop: 'rgba(30, 18, 54, 0.74)',
-    scrimBottom: 'rgba(24, 14, 44, 0.88)',
+    scrimTop: 'rgba(30, 18, 54, 0.76)',
+    scrimBottom: 'rgba(24, 14, 44, 0.9)',
   },
   champion: {
     light: '#9c6824',
     dark: '#8a591c',
+    solidBottom: '#8a591c',
+    skyTop: '#f5f0e4',
     border: '#654010',
-    scrimTop: 'rgba(50, 32, 10, 0.74)',
-    scrimBottom: 'rgba(42, 26, 8, 0.88)',
+    scrimTop: 'rgba(50, 32, 10, 0.76)',
+    scrimBottom: 'rgba(42, 26, 8, 0.9)',
   },
   legend: {
     light: '#942e47',
     dark: '#81243b',
+    solidBottom: '#81243b',
+    skyTop: '#f5e8ec',
     border: '#5e1628',
-    scrimTop: 'rgba(46, 14, 24, 0.74)',
-    scrimBottom: 'rgba(38, 10, 18, 0.88)',
+    scrimTop: 'rgba(46, 14, 24, 0.76)',
+    scrimBottom: 'rgba(38, 10, 18, 0.9)',
   },
 };
 
@@ -187,12 +223,30 @@ export function getGroundPalette(
     : TIER_GROUND_DARK[tierId];
 }
 
-// Tier boundary line parallel to Lv 17..20 along the diamond grid edge
+// Tier boundary line parallel to Lv 17..20 along the 40.24° diamond grid edge
 function borderYAt(x: number): number {
   const xLv20 = -1 * ISO_STEP_X;
-  const yLv20 = PATH_ORIGIN_Y - 19 * ISO_STEP_Y; // 846
+  const yLv20 = PATH_ORIGIN_Y - 19 * ISO_STEP_Y; // 824
   return yLv20 - ISO_TILE_H + ((x - xLv20) * ISO_STEP_Y) / ISO_STEP_X;
 }
+
+// Crisp diamond-sawtooth bottom edge below Tile 1 so light meadow diamonds terminate
+// naturally along their 40.24° facets into seamless solid meadow green (matching Chess.com iOS)
+function buildMeadowBottomClipPolygon(halfW: number): string {
+  const yApex = PATH_ORIGIN_Y + ISO_STEP_Y; // 1704 (centers of the last light diamond row)
+  const yTip = yApex + ISO_STEP_Y; // 1748 (bottom tips of those light diamonds)
+  const pts: string[] = [`${-halfW},0`, `${halfW},0`];
+  const startCol = Math.ceil(halfW / ISO_STEP_X) + 1;
+  const endCol = -startCol;
+  for (let col = startCol; col >= endCol; col--) {
+    const x = col * ISO_STEP_X;
+    const isLightCol = Math.abs(col) % 2 === 1;
+    pts.push(`${x},${isLightCol ? yTip : yApex}`);
+  }
+  return pts.join(' ');
+}
+
+const MEADOW_BOTTOM_CLIP_POINTS = buildMeadowBottomClipPolygon(SVG_WIDTH / 2);
 
 export function IsometricGroundSvg({
   tier,
@@ -230,7 +284,11 @@ export function IsometricGroundSvg({
           y={patternY - ISO_STEP_Y}
           patternUnits="userSpaceOnUse"
         >
-          <rect width={ISO_TILE_W} height={ISO_TILE_H} fill={currentPal.light} />
+          <rect
+            width={ISO_TILE_W}
+            height={ISO_TILE_H}
+            fill={currentPal.light}
+          />
           <polygon
             points={`${ISO_STEP_X},0 ${ISO_TILE_W},${ISO_STEP_Y} ${ISO_STEP_X},${ISO_TILE_H} 0,${ISO_STEP_Y}`}
             fill={currentPal.dark}
@@ -252,35 +310,33 @@ export function IsometricGroundSvg({
           />
         </pattern>
 
-        {/* Soft misty sky wash over the upper Stone preview zone */}
-        <linearGradient
-          id="oc-ground-mist-wash"
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="1"
-        >
+        {/* Soft misty sky wash over the upper next-tier preview zone */}
+        <linearGradient id="oc-ground-mist-wash" x1="0" y1="0" x2="0" y2="1">
           <stop
             offset="0%"
-            stopColor={isLight ? '#dff1f7' : '#bfd6e3'}
-            stopOpacity={isLight ? 0.54 : 0.36}
+            stopColor={isLight ? '#e4f2f7' : '#d5e4ec'}
+            stopOpacity={isLight ? 0.56 : 0.4}
           />
           <stop
-            offset="42%"
-            stopColor={isLight ? '#d8edf5' : '#b7cfdd'}
-            stopOpacity={isLight ? 0.3 : 0.2}
+            offset="44%"
+            stopColor={isLight ? '#dcecf3' : '#c6d8e2'}
+            stopOpacity={isLight ? 0.28 : 0.18}
           />
           <stop
             offset="78%"
-            stopColor={isLight ? '#d4e9f2' : '#aec7d6'}
-            stopOpacity={isLight ? 0.1 : 0.06}
+            stopColor={isLight ? '#d6e9f0' : '#bacdd8'}
+            stopOpacity={isLight ? 0.08 : 0.05}
           />
           <stop
             offset="100%"
-            stopColor={isLight ? '#d4e9f2' : '#aec7d6'}
+            stopColor={isLight ? '#d6e9f0' : '#bacdd8'}
             stopOpacity="0"
           />
         </linearGradient>
+
+        <clipPath id="oc-ground-meadow-clip">
+          <polygon points={MEADOW_BOTTOM_CLIP_POINTS} />
+        </clipPath>
 
         <clipPath id="oc-ground-stone-clip">
           <polygon
@@ -289,13 +345,23 @@ export function IsometricGroundSvg({
         </clipPath>
       </defs>
 
-      {/* Active tier seamless 45° isometric diamond grass */}
+      {/* Seamless solid tier meadow base extending past bottom of Tile 1 (eliminates overscroll gaps) */}
+      <rect
+        x={-halfW}
+        y={0}
+        width={SVG_WIDTH}
+        height={CANVAS_HEIGHT}
+        fill={currentPal.solidBottom}
+      />
+
+      {/* Active tier seamless 40.24° isometric diamond grass ending on natural diamond facets */}
       <rect
         x={-halfW}
         y={0}
         width={SVG_WIDTH}
         height={CANVAS_HEIGHT}
         fill="url(#oc-ground-current-checker)"
+        clipPath="url(#oc-ground-meadow-clip)"
       />
 
       {/* Next-tier isometric diamond zone above the diagonal edge */}
@@ -304,7 +370,7 @@ export function IsometricGroundSvg({
         fill="url(#oc-ground-next-checker)"
       />
 
-      {/* Soft misty sky gradient wash over the Stone zone */}
+      {/* Soft misty sky gradient wash over the upper Stone zone */}
       <polygon
         points={`${-halfW},0 ${halfW},0 ${halfW},${yRight} ${-halfW},${yLeft}`}
         fill="url(#oc-ground-mist-wash)"
@@ -317,29 +383,31 @@ export function IsometricGroundSvg({
           y1={yLeft - 8}
           x2={halfW}
           y2={yRight - 8}
-          stroke={isLight ? 'rgba(226, 242, 248, 0.24)' : 'rgba(182, 208, 222, 0.16)'}
+          stroke={
+            isLight ? 'rgba(232, 244, 249, 0.24)' : 'rgba(202, 218, 226, 0.16)'
+          }
           strokeWidth="16"
         />
       </g>
 
-      {/* Natural soft shadow transition along the diagonal Lv 20 -> Stone border */}
+      {/* Crisp grounded transition along the diagonal Lv 20 -> Stone border */}
       <line
         x1={-halfW}
         y1={yLeft + 3}
         x2={halfW}
         y2={yRight + 3}
         stroke={currentPal.border}
-        strokeWidth="7"
-        opacity="0.22"
+        strokeWidth="6"
+        opacity="0.26"
       />
       <line
         x1={-halfW}
-        y1={yLeft + 1}
+        y1={yLeft + 0.8}
         x2={halfW}
-        y2={yRight + 1}
+        y2={yRight + 0.8}
         stroke={currentPal.border}
-        strokeWidth="3"
-        opacity="0.48"
+        strokeWidth="2.4"
+        opacity="0.52"
       />
       <line
         x1={-halfW}
@@ -347,511 +415,681 @@ export function IsometricGroundSvg({
         x2={halfW}
         y2={yRight - 1}
         stroke={nextPal.border}
-        strokeWidth="1.5"
+        strokeWidth="1.2"
         opacity="0.28"
       />
     </svg>
   );
 }
 
-export function LilyPondProp({
-  x = 0,
-  y = 0,
-}: {
-  x?: number;
-  y?: number;
-}) {
+// ============================================================================
+// LilyPondProp — handcrafted kidney/crescent woodland lagoon curving around
+// the frog's chiseled white stone, layered storybook cerulean water pools,
+// dense multi-blade meadow sedge & broad shoreline leaves, multi-petal coral
+// lotus rosettes, outline-free olive-lime lily pads & 3/4 left-facing frog
+// ============================================================================
+
+export function LilyPondProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
   return (
     <g transform={`translate(${x}, ${y})`}>
       <defs>
-        {/* Grassy mossy shoreline rim */}
-        <radialGradient id="oc-pond-bank" cx="46%" cy="44%" r="60%">
-          <stop offset="0%" stopColor="#589b3f" />
-          <stop offset="68%" stopColor="#458231" />
-          <stop offset="100%" stopColor="#2e5e21" />
-        </radialGradient>
-
-        {/* Deep cerulean-to-sapphire pond water */}
-        <radialGradient id="oc-pond-water" cx="44%" cy="42%" r="58%">
-          <stop offset="0%" stopColor="#35befc" />
-          <stop offset="48%" stopColor="#1993e6" />
-          <stop offset="84%" stopColor="#0f6ec2" />
-          <stop offset="100%" stopColor="#0b5399" />
-        </radialGradient>
-
-        {/* Subtle inner turquoise glow */}
-        <radialGradient id="oc-pond-shimmer" cx="42%" cy="40%" r="50%">
-          <stop offset="0%" stopColor="#8ce6ff" stopOpacity="0.46" />
-          <stop offset="65%" stopColor="#38c4ff" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#1993e6" stopOpacity="0" />
-        </radialGradient>
-
-        {/* Sunlit lily pad gradient */}
-        <linearGradient id="oc-pond-pad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#84d65c" />
-          <stop offset="65%" stopColor="#5fb53c" />
-          <stop offset="100%" stopColor="#438f28" />
+        <linearGradient
+          id="oc-pond-water"
+          x1="0.15"
+          y1="0.05"
+          x2="0.85"
+          y2="0.95"
+        >
+          <stop offset="0%" stopColor="#469fe3" />
+          <stop offset="52%" stopColor="#358bd4" />
+          <stop offset="100%" stopColor="#2977be" />
         </linearGradient>
 
-        {/* 3D bevelled white stone block faces */}
-        <linearGradient id="oc-pond-stone-top" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#e3ecf2" />
+        <linearGradient
+          id="oc-pond-pad"
+          x1="0.12"
+          y1="0.08"
+          x2="0.88"
+          y2="0.92"
+        >
+          <stop offset="0%" stopColor="#85b95b" />
+          <stop offset="58%" stopColor="#6c9e47" />
+          <stop offset="100%" stopColor="#588738" />
         </linearGradient>
 
-        {/* Bright green frog body shading */}
-        <radialGradient id="oc-pond-frog" cx="40%" cy="32%" r="65%">
-          <stop offset="0%" stopColor="#86e354" />
-          <stop offset="55%" stopColor="#58bd38" />
-          <stop offset="100%" stopColor="#378c20" />
+        <radialGradient id="oc-pond-frog" cx="35%" cy="28%" r="70%">
+          <stop offset="0%" stopColor="#94c868" />
+          <stop offset="58%" stopColor="#75aa4d" />
+          <stop offset="100%" stopColor="#578836" />
         </radialGradient>
       </defs>
 
-      {/* Soft ambient shoreline shadow */}
-      <ellipse
-        cx="2"
-        cy="6"
-        rx="61"
-        ry="41"
-        fill="rgba(16, 36, 14, 0.28)"
+      {/* Soft ambient meadow shadow around kidney lagoon */}
+      <path
+        d="M-46,4 C-50,-22 -22,-42 4,-38 C22,-36 22,-18 28,-8 C34,2 52,8 50,23 C48,40 24,48 -2,45 C-28,42 -44,27 -46,4 Z"
+        fill="rgba(14, 34, 14, 0.22)"
+        transform="translate(1, 5)"
       />
 
-      {/* Grassy mossy shoreline bank */}
+      {/* Back-shore dense overlapping meadow grass clumps & broad fan shoots */}
+      <g>
+        <path d="M-36,-22 Q-42,-36 -33,-40 Q-29,-31 -29,-22 Z" fill="#52823a" />
+        <path d="M-30,-25 Q-33,-42 -24,-44 Q-21,-33 -22,-25 Z" fill="#689949" />
+        <path d="M-22,-28 Q-22,-46 -13,-47 Q-12,-35 -14,-28 Z" fill="#58893f" />
+        <path d="M-14,-31 Q-12,-48 -4,-47 Q-4,-36 -7,-30 Z" fill="#70a250" />
+        <path d="M-6,-32 Q-2,-47 6,-44 Q4,-35 -1,-31 Z" fill="#5c8e42" />
+        {/* Broad lush fan leaves at top-right inlet */}
+        <path d="M2,-32 Q8,-49 16,-48 Q16,-37 8,-30 Z" fill="#6fa34f" />
+        <path d="M8,-30 Q18,-48 25,-43 Q21,-33 13,-28 Z" fill="#82b65d" />
+        <path d="M12,-27 Q24,-37 26,-29 Q19,-24 12,-24 Z" fill="#639445" />
+      </g>
+
+      {/* Hand-painted kidney/crescent lagoon water silhouette */}
       <path
-        d="M-57,4 Q-62,-24 -25,-37 Q19,-49 48,-24 Q67,0 48,26 Q14,45 -27,35 Q-53,26 -57,4 Z"
-        fill="url(#oc-pond-bank)"
+        d="M-45,4 C-48,-20 -22,-39 3,-36 C20,-34 17,-16 24,-5 C31,6 50,10 49,24 C48,39 23,46 -2,43 C-28,40 -43,26 -45,4 Z"
+        fill="url(#oc-pond-water)"
       />
-      {/* Mossy rim highlight patches */}
+
+      {/* Soft layered storybook cerulean water pools & shore contour ribbons */}
       <path
-        d="M-48,-12 Q-30,-32 -4,-34 Q-22,-25 -42,-8 Z"
-        fill="#72b853"
-        opacity="0.5"
+        d="M-39,3 C-41,-15 -20,-31 1,-29 C14,-28 13,-12 20,-1 C27,10 42,13 41,24 C40,35 20,40 -1,38 C-23,35 -37,22 -39,3 Z"
+        fill="#4ea6e8"
+        opacity="0.34"
       />
       <path
-        d="M36,24 Q14,38 -14,32 Q12,32 32,20 Z"
-        fill="#27521c"
+        d="M-28,0 C-29,-12 -14,-23 0,-21 C10,-20 11,-8 18,3 C24,13 33,17 31,24 C29,31 14,34 -3,31 C-19,28 -27,16 -28,0 Z"
+        fill="#2b7bc4"
+        opacity="0.38"
+      />
+      {/* Gentle curved shoreline water ripples with soft shimmer animation */}
+      <path
+        className="puzzle-pond-shimmer"
+        d="M-33,-12 Q-22,-25 -5,-26 M-34,12 Q-25,28 -6,32 M12,-14 Q15,-3 26,4"
+        fill="none"
+        stroke="#70bff4"
+        strokeWidth="2.0"
+        strokeLinecap="round"
         opacity="0.4"
       />
 
-      {/* Deep cerulean-to-sapphire water */}
-      <path
-        d="M-47,4 Q-53,-19 -20,-29 Q17,-39 41,-19 Q57,0 41,21 Q12,37 -23,27 Q-45,21 -47,4 Z"
-        fill="url(#oc-pond-water)"
-        stroke="#276e37"
-        strokeWidth="2.4"
-      />
-      {/* Inner water depth & shimmer wash */}
-      <path
-        d="M-36,2 Q-39,-14 -15,-21 Q12,-27 29,-13 Q40,0 26,16 Q6,27 -18,20 Q-33,15 -36,2 Z"
-        fill="url(#oc-pond-shimmer)"
-      />
+      {/* Large V-notched lily pad (lower-right lagoon basin — subtle water sway) */}
+      <g transform="translate(17, 19) rotate(-8)">
+        <g className="puzzle-lily-sway">
+          <ellipse
+            cx="0.6"
+            cy="2.8"
+            rx="18.2"
+            ry="13.4"
+            fill="rgba(16, 62, 112, 0.28)"
+          />
+          <path
+            d="M 0,0 L 16.4,-4.4 A 18 13.2 0 1 0 16.2,4.4 Z"
+            fill="url(#oc-pond-pad)"
+          />
+          <path
+            d="M 0,0 L 14.8,-3.8 A 16.2 11.8 0 1 0 14.6,3.8 Z"
+            fill="none"
+            stroke="#98cb6e"
+            strokeWidth="1.2"
+            opacity="0.52"
+          />
+          <path
+            d="M0,0 L-13.2,-2.2 M0,0 L-8.6,8.4 M0,0 L-7.4,-8.2 M0,0 L4.6,9.8 M0,0 L6.0,-9.2"
+            stroke="#558436"
+            strokeWidth="1.0"
+            strokeLinecap="round"
+            opacity="0.52"
+          />
+        </g>
+      </g>
 
-      {/* Gentle shimmer ripples */}
-      <path
-        d="M-28,-11 Q-14,-16 -3,-10"
-        fill="none"
-        stroke="#b3ecff"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        opacity="0.78"
-      />
-      <path
-        d="M-9,13 Q5,17 18,11"
-        fill="none"
-        stroke="#9ce4ff"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        opacity="0.68"
-      />
-      <path
-        d="M12,-4 Q22,-7 29,-2"
-        fill="none"
-        stroke="#b3ecff"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-
-      {/* Lily pad 1 (large, bottom-right) */}
-      <g transform="translate(18, 12) rotate(-8)">
-        <ellipse cx="0" cy="2" rx="14.5" ry="9.2" fill="rgba(7, 45, 84, 0.3)" />
+      {/* Medium V-notched lily pad (center-left) */}
+      <g transform="translate(-14, 3) rotate(18)">
+        <ellipse
+          cx="0.4"
+          cy="2.2"
+          rx="11.6"
+          ry="9.0"
+          fill="rgba(16, 62, 112, 0.25)"
+        />
         <path
-          d="M 0,0 L 13.5,-3.2 A 14.5 9.2 0 1 0 12.8,3.6 Z"
+          d="M 0,0 L 9.8,-4.2 A 11.4 8.8 0 1 0 10.6,2.2 Z"
           fill="url(#oc-pond-pad)"
-          stroke="#357321"
-          strokeWidth="1.15"
-          strokeLinejoin="round"
         />
         <path
-          d="M0,0 L-10,-2 M0,0 L-6,6 M0,0 L-5,-6 M0,0 L4,7"
-          stroke="#9ee676"
-          strokeWidth="0.95"
-          strokeLinecap="round"
-          opacity="0.82"
-        />
-      </g>
-
-      {/* Lily pad 2 (medium, center-left) */}
-      <g transform="translate(-14, 3) rotate(12)">
-        <ellipse cx="0" cy="1.8" rx="10.8" ry="7" fill="rgba(7, 45, 84, 0.28)" />
-        <path
-          d="M 0,0 L -9.8,-2.4 A 10.8 7 0 1 1 -9.2,2.8 Z"
-          fill="url(#oc-pond-pad)"
-          stroke="#357321"
-          strokeWidth="1.05"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M0,0 L7,-2 M0,0 L5,4 M0,0 L2,-5"
-          stroke="#9ee676"
-          strokeWidth="0.85"
-          strokeLinecap="round"
-          opacity="0.8"
-        />
-      </g>
-
-      {/* Lily pad 3 (small, lower-left) */}
-      <g transform="translate(-7, 19) rotate(-14)">
-        <ellipse cx="0" cy="1.4" rx="7.6" ry="4.9" fill="rgba(7, 45, 84, 0.25)" />
-        <path
-          d="M 0,0 L 6.9,-1.8 A 7.6 4.9 0 1 0 6.4,2.1 Z"
-          fill="url(#oc-pond-pad)"
-          stroke="#357321"
-          strokeWidth="0.95"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M0,0 L-5,-1 M0,0 L-2,3"
-          stroke="#9ee676"
-          strokeWidth="0.75"
-          strokeLinecap="round"
-          opacity="0.78"
-        />
-      </g>
-
-      {/* Vibrant layered pink lotus blossom 1 (main, top-center) */}
-      <g transform="translate(5, -17)">
-        <ellipse cx="0" cy="3.5" rx="8.5" ry="4.5" fill="rgba(7, 45, 84, 0.28)" />
-        {/* Outer dark-pink petals */}
-        <path d="M-7,1 Q-10,-5 -3,-6 Q0,-2 0,2 Z" fill="#e82e63" />
-        <path d="M7,1 Q10,-5 3,-6 Q0,-2 0,2 Z" fill="#e82e63" />
-        <path d="M-5,3 Q-8,7 -1,6 Q0,3 0,2 Z" fill="#d92356" />
-        <path d="M5,3 Q8,7 1,6 Q0,3 0,2 Z" fill="#d92356" />
-        {/* Mid bright-pink petals */}
-        <path d="M-5,0 Q-6,-7 0,-8 Q6,-7 5,0 Q0,3 -5,0 Z" fill="#ff5486" />
-        <path d="M-4,1 Q-1,-5 0,-7 Q1,-5 4,1 Z" fill="#ff7da3" />
-        {/* Inner petals & golden center */}
-        <circle cx="0" cy="0.2" r="2.7" fill="#ffd94a" stroke="#f0a818" strokeWidth="0.6" />
-        <circle cx="-0.7" cy="-0.4" r="0.9" fill="#fff2a6" />
-      </g>
-
-      {/* Vibrant layered pink lotus blossom 2 (smaller, left) */}
-      <g transform="translate(-21, -13)">
-        <ellipse cx="0" cy="2.6" rx="6" ry="3.2" fill="rgba(7, 45, 84, 0.24)" />
-        <path d="M-5,0.5 Q-7,-4 -2,-4.5 Q0,-1 0,1.5 Z" fill="#eb3468" />
-        <path d="M5,0.5 Q7,-4 2,-4.5 Q0,-1 0,1.5 Z" fill="#eb3468" />
-        <path d="M-3.5,0 Q-4,-5.5 0,-6 Q4,-5.5 3.5,0 Q0,2.2 -3.5,0 Z" fill="#ff6b96" />
-        <circle cx="0" cy="-0.2" r="1.9" fill="#ffe05c" />
-      </g>
-
-      {/* Swaying shoreline reeds */}
-      <g>
-        <path d="M-49,11 Q-59,-4 -53,-18 Q-46,-4 -44,11 Z" fill="#5da63f" />
-        <path d="M-43,17 Q-54,6 -50,-7 Q-41,4 -38,17 Z" fill="#6eb84e" />
-        <path d="M-38,21 Q-46,12 -43,1 Q-36,10 -34,20 Z" fill="#4c8c32" />
-        <path d="M16,-30 Q22,-45 29,-40 Q25,-28 20,-26 Z" fill="#5da63f" />
-        <path d="M11,-31 Q14,-43 20,-42 Q18,-30 15,-28 Z" fill="#70ba50" />
-      </g>
-
-      {/* Smooth shore pebbles */}
-      <g>
-        <ellipse cx="43" cy="22" rx="10.5" ry="7.2" fill="rgba(16, 36, 14, 0.25)" />
-        <ellipse cx="42" cy="20.5" rx="10" ry="6.8" fill="#9eaab3" stroke="#647078" strokeWidth="1.15" />
-        <ellipse cx="39.5" cy="18.5" rx="5.5" ry="2.8" fill="#c3cdd4" opacity="0.7" />
-
-        <ellipse cx="52" cy="-1" rx="5.8" ry="4.1" fill="rgba(16, 36, 14, 0.22)" />
-        <ellipse cx="51" cy="-2" rx="5.5" ry="3.8" fill="#b7c2ca" stroke="#6d7880" strokeWidth="1" />
-        <ellipse cx="49.5" cy="-3.2" rx="2.6" ry="1.3" fill="#dce3e8" opacity="0.75" />
-
-        <ellipse cx="-32" cy="28" rx="4.4" ry="3" fill="#9ba7b0" stroke="#647078" strokeWidth="0.9" />
-      </g>
-
-      {/* 3D bevelled white stone block + cute bright-green frog */}
-      <g transform="translate(36, -17)">
-        {/* Cast shadow under stone block */}
-        <polygon
-          points="-15,7 0,-2 15,7 0,16"
-          fill="rgba(14, 34, 14, 0.28)"
-        />
-        {/* Left & right 3D bevelled stone side faces */}
-        <polygon
-          points="-14,3 0,11 0,15 -14,7"
-          fill="#c4d0d8"
-          stroke="#8a98a2"
+          d="M0,0 L-8.2,-1.6 M0,0 L-5.2,5.6 M0,0 L-4.0,-5.8 M0,0 L3.4,6.4"
+          stroke="#558436"
           strokeWidth="0.9"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="14,3 0,11 0,15 14,7"
-          fill="#9aa9b4"
-          stroke="#798791"
-          strokeWidth="0.9"
-          strokeLinejoin="round"
-        />
-        {/* Top isometric stone diamond face */}
-        <polygon
-          points="-14,3 0,-5 14,3 0,11"
-          fill="url(#oc-pond-stone-top)"
-          stroke="#9aa8b2"
-          strokeWidth="1.1"
-          strokeLinejoin="round"
-        />
-
-        {/* Frog shadow on stone */}
-        <ellipse cx="0" cy="2.2" rx="8.5" ry="4" fill="rgba(60, 78, 92, 0.24)" />
-
-        {/* Frog tucked hind legs */}
-        <path
-          d="M-6.5,1.2 Q-11.5,3.5 -6.2,5.6"
-          fill="none"
-          stroke="#3e8f24"
-          strokeWidth="2.5"
           strokeLinecap="round"
+          opacity="0.52"
+        />
+      </g>
+
+      {/* Small V-notched lily pad (lower-left) */}
+      <g transform="translate(-17, 25) rotate(-18)">
+        <ellipse
+          cx="0.4"
+          cy="1.8"
+          rx="8.8"
+          ry="6.6"
+          fill="rgba(16, 62, 112, 0.24)"
         />
         <path
-          d="M6.5,1.2 Q11.5,3.5 6.2,5.6"
-          fill="none"
-          stroke="#3e8f24"
-          strokeWidth="2.5"
-          strokeLinecap="round"
+          d="M 0,0 L 7.8,-2.8 A 8.6 6.4 0 1 0 8.0,2.0 Z"
+          fill="url(#oc-pond-pad)"
         />
+        <path
+          d="M0,0 L-5.6,-1.2 M0,0 L-3.2,4.0 M0,0 L-2.6,-3.8"
+          stroke="#558436"
+          strokeWidth="0.8"
+          strokeLinecap="round"
+          opacity="0.5"
+        />
+      </g>
 
-        {/* Cute plump frog body */}
+      {/* Compact handcrafted multi-petal coral-rose lotus rosette 1 (upper center) */}
+      <g transform="translate(-7, -21)">
         <ellipse
           cx="0"
-          cy="-2.8"
-          rx="8.6"
-          ry="6.6"
+          cy="3.2"
+          rx="10.8"
+          ry="5.4"
+          fill="rgba(16, 62, 112, 0.28)"
+        />
+        {/* Snug layered coral-rose petals */}
+        <ellipse cx="0" cy="0.8" rx="9.6" ry="5.8" fill="#c93954" />
+        <path
+          d="M-8.8,0.4 C-10.2,-3.2 -5.8,-5.8 -2.2,-4.4 C-0.8,-1.8 -2.4,2.4 -8.8,0.4 Z"
+          fill="#dc4763"
+        />
+        <path
+          d="M8.8,0.4 C10.2,-3.2 5.8,-5.8 2.2,-4.4 C0.8,-1.8 2.4,2.4 8.8,0.4 Z"
+          fill="#dc4763"
+        />
+        <path
+          d="M-6.4,2.4 C-7.2,5.6 -1.4,6.4 0,4.2 C1.4,6.4 7.2,5.6 6.4,2.4 C3.4,1.2 -3.4,1.2 -6.4,2.4 Z"
+          fill="#d23f5a"
+        />
+        <path
+          d="M-6.2,-0.6 C-6.8,-4.8 -2.6,-6.8 0,-4.8 C2.6,-6.8 6.8,-4.8 6.2,-0.6 C3.0,1.4 -3.0,1.4 -6.2,-0.6 Z"
+          fill="#ec5d77"
+        />
+        <path
+          d="M-3.8,-0.4 C-4.0,-4.2 -1.2,-5.8 0,-5.8 C1.2,-5.8 4.0,-4.2 3.8,-0.4 C1.8,1.2 -1.8,1.2 -3.8,-0.4 Z"
+          fill="#f78398"
+        />
+        <ellipse cx="0" cy="-1.2" rx="2.0" ry="1.4" fill="#fba5b4" />
+      </g>
+
+      {/* Smaller compact rose lotus blossom 2 (upper-left) */}
+      <g transform="translate(-25, -10)">
+        <ellipse
+          cx="0"
+          cy="2.4"
+          rx="6.4"
+          ry="3.4"
+          fill="rgba(16, 62, 112, 0.25)"
+        />
+        <ellipse cx="0" cy="0.6" rx="5.8" ry="3.6" fill="#cc3a55" />
+        <path
+          d="M-4.6,-0.2 C-5.0,-3.2 -1.6,-4.4 0,-3.2 C1.6,-4.4 5.0,-3.2 4.6,-0.2 C2.2,1.2 -2.2,1.2 -4.6,-0.2 Z"
+          fill="#ea5b75"
+        />
+        <ellipse cx="0" cy="-0.8" rx="2.2" ry="1.5" fill="#f88da0" />
+      </g>
+
+      {/* Dense overlapping hand-painted meadow sedge & broad grass tufts hugging front-left & bottom shore */}
+      <g>
+        {/* Left curving sedge bank */}
+        <path d="M-43,-8 Q-58,-18 -60,-28 Q-49,-20 -41,-8 Z" fill="#5b8c40" />
+        <path d="M-45,4 Q-57,-7 -55,-18 Q-45,-9 -40,4 Z" fill="#6a9b4b" />
+        <path d="M-44,16 Q-56,4 -53,-6 Q-43,4 -39,16 Z" fill="#52823a" />
+        <path d="M-39,26 Q-54,15 -51,5 Q-40,14 -34,25 Z" fill="#649546" />
+        <path d="M-33,33 Q-48,24 -46,15 Q-35,23 -28,32 Z" fill="#72a351" />
+        <path d="M-25,38 Q-36,30 -35,21 Q-25,28 -20,38 Z" fill="#56873d" />
+        <path d="M-16,42 Q-26,34 -24,25 Q-15,32 -11,42 Z" fill="#689949" />
+        {/* Broad fanning water-plant leaves at lower-center shore */}
+        <path d="M-4,44 Q-16,45 -18,52 Q-8,54 0,46 Z" fill="#6ea04e" />
+        <path d="M1,46 Q-4,31 4,29 Q11,35 5,47 Z" fill="#7fb25b" />
+        <path d="M4,46 Q15,49 16,56 Q6,56 0,48 Z" fill="#649646" />
+        {/* Reeds hugging right water edge */}
+        <path d="M40,26 Q38,14 43,10 Q46,18 44,28 Z" fill="#56873d" />
+        <path d="M45,28 Q48,14 54,11 Q53,21 49,30 Z" fill="#679949" />
+        <path d="M48,31 Q56,19 60,18 Q56,28 51,34 Z" fill="#4f7e38" />
+      </g>
+
+      {/* Softly chiseled off-white boulders along bottom-right & middle-right shore */}
+      <g>
+        {/* Bottom-right flat-topped chiseled shore boulder nestled in grass */}
+        <ellipse
+          cx="38"
+          cy="40"
+          rx="13.5"
+          ry="8.0"
+          fill="rgba(16, 36, 16, 0.28)"
+        />
+        <path d="M27,36 L32,28 L44,27 L49,35 L45,42 L32,43 Z" fill="#babdb9" />
+        <polygon points="32,28 44,27 42,33 31,34" fill="#dfe2de" />
+        <polygon points="44,27 49,35 45,42 42,33" fill="#a8aba7" />
+        <path d="M24,41 Q26,33 30,36 Q33,31 35,41 Z" fill="#5d8e42" />
+        <path
+          d="M43,43 Q48,34 52,37 Q54,32 56,42 Q50,46 43,43 Z"
+          fill="#6a9b4b"
+        />
+
+        {/* Smooth rounded pebble tucked beside the frog stone */}
+        <ellipse
+          cx="47"
+          cy="1"
+          rx="7.6"
+          ry="5.4"
+          fill="rgba(16, 36, 16, 0.24)"
+        />
+        <path
+          d="M40,-1 C40,-5 44,-8 49,-7 C53,-6 54,-2 53,1 C51,4 45,5 41,2 C40,1 40,0 40,-1 Z"
+          fill="#c4c7c4"
+        />
+        <ellipse cx="46" cy="-3.6" rx="4.2" ry="2.2" fill="#e5e7e4" />
+      </g>
+
+      {/* Chiseled warm off-white stone block + 3/4 left-facing cute frog */}
+      <g transform="translate(36, -15)">
+        {/* Ground cast shadow */}
+        <polygon points="-17,9 0,-5 17,9 0,23" fill="rgba(14, 34, 16, 0.28)" />
+        {/* Smoothly chiseled matte off-white stone faces (zero harsh lines) */}
+        <polygon points="-14.5,2.4 0,14.6 0,20.4 -14.5,8.2" fill="#cfd3d0" />
+        <polygon points="14.5,2.4 0,14.6 0,20.4 14.5,8.2" fill="#eceee9" />
+        <polygon points="-14.5,2.4 0,-9.8 14.5,2.4 0,14.6" fill="#f5f6f2" />
+        <polygon
+          points="-11,2.2 0,-7.0 11,2.2 0,11.4"
+          fill="#ffffff"
+          opacity="0.55"
+        />
+
+        {/* Frog contact shadow on white stone */}
+        <ellipse
+          cx="-0.5"
+          cy="1.5"
+          rx="10.2"
+          ry="4.8"
+          fill="rgba(82, 92, 86, 0.22)"
+        />
+
+        {/* 3/4 LEFT-FACING plump cute frog gazing over the pond (matching Chess.com!) */}
+        {/* Far orange webbed front foot gripping left edge of stone */}
+        <path
+          d="M-7.4,-0.8 L-10.2,2.4 M-10.2,2.4 L-12.4,2.0 M-10.2,2.4 L-11.4,4.2 M-10.2,2.4 L-8.6,3.8"
+          stroke="#e89444"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        {/* Near folded hind leg on right side */}
+        <path
+          d="M5.2,-2.2 C10.4,-4.4 12.6,0.4 8.6,3.6 C5.8,5.6 2.8,4.6 2.6,2.2 Z"
+          fill="#679b42"
+        />
+        {/* Plump arched green frog body */}
+        <path
+          d="M-9.6,-3.8 C-10.0,-8.8 -5.0,-12.0 1.4,-11.4 C7.6,-10.8 11.4,-6.4 10.6,-1.6 C9.8,2.2 4.6,3.6 -1.6,2.8 C-6.8,2.2 -9.4,0.2 -9.6,-3.8 Z"
           fill="url(#oc-pond-frog)"
-          stroke="#33731c"
-          strokeWidth="1.05"
         />
-        {/* Soft lime-cream belly */}
-        <ellipse cx="0" cy="-0.4" rx="5.4" ry="3.4" fill="#b4f08c" />
-
-        {/* Front feet */}
+        {/* Soft pale-lime underside chin & belly */}
         <path
-          d="M-3.5,2.5 L-4.5,5.2 M3.5,2.5 L4.5,5.2"
-          stroke="#48a32b"
-          strokeWidth="1.9"
+          d="M-8.8,-2.2 C-6.4,0.6 -0.8,1.8 4.4,0.6 C2.6,3.2 -5.4,3.4 -8.8,-2.2 Z"
+          fill="#c4e696"
+        />
+        {/* Near front arm & cute splayed orange webbed toes gripping front of stone */}
+        <path
+          d="M-1.2,-2.4 L-3.4,3.8"
+          stroke="#72a74b"
+          strokeWidth="2.8"
           strokeLinecap="round"
         />
-
-        {/* Bulging eyes with catchlights */}
-        <circle cx="-4" cy="-8.8" r="3.2" fill="#6dd145" stroke="#33731c" strokeWidth="0.95" />
-        <circle cx="4" cy="-8.8" r="3.2" fill="#6dd145" stroke="#33731c" strokeWidth="0.95" />
-        <circle cx="-4" cy="-8.8" r="1.9" fill="#ffffff" />
-        <circle cx="4" cy="-8.8" r="1.9" fill="#ffffff" />
-        <circle cx="-3.8" cy="-8.8" r="1.25" fill="#182216" />
-        <circle cx="3.8" cy="-8.8" r="1.25" fill="#182216" />
-        <circle cx="-4.3" cy="-9.4" r="0.45" fill="#ffffff" />
-        <circle cx="3.3" cy="-9.4" r="0.45" fill="#ffffff" />
-
-        {/* Cute smile & rosy cheek spots */}
-        <circle cx="-5.4" cy="-4.3" r="1.15" fill="#ff94a8" opacity="0.65" />
-        <circle cx="5.4" cy="-4.3" r="1.15" fill="#ff94a8" opacity="0.65" />
         <path
-          d="M-3,-4.4 Q0,-2.8 3,-4.4"
-          fill="none"
-          stroke="#275c15"
-          strokeWidth="0.9"
+          d="M-3.4,3.8 L-6.2,4.4 M-3.4,3.8 L-4.8,6.6 M-3.4,3.8 L-1.6,5.8"
+          stroke="#ef9d4c"
+          strokeWidth="1.75"
           strokeLinecap="round"
         />
+        {/* Hind orange webbed foot peeking out on right */}
+        <path
+          d="M7.6,3.0 L5.8,4.8 M7.6,3.0 L8.8,5.2 M7.6,3.0 L10.2,3.6"
+          stroke="#e58f3d"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        {/* Two expressive glossy frog eyes perched atop left-facing snout */}
+        <circle cx="-7.2" cy="-8.6" r="3.0" fill="#82b858" />
+        <circle cx="-7.5" cy="-8.8" r="1.95" fill="#1b2418" />
+        <circle cx="-8.1" cy="-9.4" r="0.65" fill="#ffffff" />
+        <circle cx="-3.0" cy="-9.2" r="3.2" fill="#8cc260" />
+        <circle cx="-3.3" cy="-9.4" r="2.05" fill="#1b2418" />
+        <circle cx="-3.9" cy="-10.0" r="0.7" fill="#ffffff" />
       </g>
 
       {/* Tiny bank wildflowers */}
       <g>
-        <circle cx="28" cy="-35" r="2.2" fill="#ffe45e" />
-        <circle cx="28" cy="-35" r="0.8" fill="#f29f18" />
-        <circle cx="-40" cy="27" r="2.1" fill="#ffffff" />
-        <circle cx="-40" cy="27" r="0.75" fill="#ffd94a" />
-        <circle cx="22" cy="35" r="1.9" fill="#ff96b0" />
+        <g transform="translate(8, -48)">
+          <circle cx="-1.5" cy="0" r="1.4" fill="#ffffff" />
+          <circle cx="1.5" cy="0" r="1.4" fill="#ffffff" />
+          <circle cx="0" cy="-1.4" r="1.4" fill="#ffffff" />
+          <circle cx="0" cy="1.4" r="1.4" fill="#ffffff" />
+          <circle cx="0" cy="0" r="0.9" fill="#f5c942" />
+        </g>
+        <g transform="translate(27, -45)">
+          <circle cx="-1.6" cy="0" r="1.5" fill="#f7da54" />
+          <circle cx="1.6" cy="0" r="1.5" fill="#f7da54" />
+          <circle cx="0" cy="-1.5" r="1.5" fill="#f7da54" />
+          <circle cx="0" cy="1.5" r="1.5" fill="#f7da54" />
+          <circle cx="0" cy="0" r="0.85" fill="#de8b18" />
+        </g>
+        <g transform="translate(26, 47)">
+          <circle cx="-1.4" cy="0" r="1.35" fill="#f7da54" />
+          <circle cx="1.4" cy="0" r="1.35" fill="#f7da54" />
+          <circle cx="0" cy="-1.3" r="1.35" fill="#f7da54" />
+          <circle cx="0" cy="1.3" r="1.35" fill="#f7da54" />
+          <circle cx="0" cy="0" r="0.8" fill="#d98414" />
+        </g>
+        <g transform="translate(36, 54)">
+          <circle cx="-1.2" cy="0" r="1.1" fill="#ec8fa6" />
+          <circle cx="1.2" cy="0" r="1.1" fill="#ec8fa6" />
+          <circle cx="0" cy="-1.1" r="1.1" fill="#ec8fa6" />
+          <circle cx="0" cy="1.1" r="1.1" fill="#ec8fa6" />
+          <circle cx="0" cy="0" r="0.65" fill="#fbe07c" />
+        </g>
       </g>
     </g>
   );
 }
 
-export function AppleTreeProp({
-  x = 0,
-  y = 0,
-}: {
-  x?: number;
-  y?: number;
-}) {
+// ============================================================================
+// AppleTreeProp — tall stately 5-tier billowing apple tree with crimson apples
+// tucked beneath overhanging leaf boughs, fluted trunk with grass tufts, and
+// 3 finely scalloped boxwood-hedge chess topiaries (Rook, Pawn/Shrub, Bishop)
+// ============================================================================
+
+export function AppleTreeProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
   return (
     <g transform={`translate(${x}, ${y})`}>
       <defs>
-        {/* Textured tree trunk shading */}
         <linearGradient id="oc-tree-trunk" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#9c6740" />
-          <stop offset="52%" stopColor="#85522f" />
-          <stop offset="100%" stopColor="#61391c" />
+          <stop offset="0%" stopColor="#cfa06a" />
+          <stop offset="56%" stopColor="#b2824e" />
+          <stop offset="100%" stopColor="#8d6136" />
         </linearGradient>
 
-        {/* Foliage clusters from deep forest shadow to sunlit crown */}
-        <radialGradient id="oc-tree-leaf-deep" cx="40%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#589c3d" />
-          <stop offset="68%" stopColor="#3f7c2b" />
-          <stop offset="100%" stopColor="#2e5e1f" />
-        </radialGradient>
+        <linearGradient
+          id="oc-tree-canopy-dark"
+          x1="0.2"
+          y1="0"
+          x2="0.8"
+          y2="1"
+        >
+          <stop offset="0%" stopColor="#669346" />
+          <stop offset="100%" stopColor="#4f7934" />
+        </linearGradient>
+        <linearGradient id="oc-tree-canopy-mid" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#7aa854" />
+          <stop offset="100%" stopColor="#618d40" />
+        </linearGradient>
+        <linearGradient id="oc-tree-canopy-lit" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#89b75f" />
+          <stop offset="100%" stopColor="#729f4c" />
+        </linearGradient>
 
-        <radialGradient id="oc-tree-leaf-mid" cx="38%" cy="32%" r="65%">
-          <stop offset="0%" stopColor="#72bd52" />
-          <stop offset="65%" stopColor="#549a3a" />
-          <stop offset="100%" stopColor="#3b7528" />
-        </radialGradient>
-
-        <radialGradient id="oc-tree-leaf-bright" cx="36%" cy="30%" r="66%">
-          <stop offset="0%" stopColor="#8bd463" />
-          <stop offset="58%" stopColor="#68b349" />
-          <stop offset="100%" stopColor="#488731" />
-        </radialGradient>
-
-        {/* Glossy red apple */}
         <radialGradient id="oc-tree-apple" cx="34%" cy="30%" r="68%">
-          <stop offset="0%" stopColor="#ff6b6b" />
-          <stop offset="48%" stopColor="#e62929" />
-          <stop offset="100%" stopColor="#9e1414" />
+          <stop offset="0%" stopColor="#f8554f" />
+          <stop offset="56%" stopColor="#d92929" />
+          <stop offset="100%" stopColor="#9e1919" />
         </radialGradient>
 
-        {/* Sculpted cypress shrub gradient */}
-        <linearGradient id="oc-tree-shrub" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#73bd54" />
-          <stop offset="55%" stopColor="#53963a" />
-          <stop offset="100%" stopColor="#396e25" />
+        <linearGradient id="oc-topiary-hedge" x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stopColor="#84b35c" />
+          <stop offset="55%" stopColor="#6d9b49" />
+          <stop offset="100%" stopColor="#568238" />
         </linearGradient>
       </defs>
 
-      {/* 3 Sculpted cypress shrubs flanking the tree */}
-      <g transform="translate(-28, 49)">
-        <ellipse cx="1" cy="14" rx="16.5" ry="7.2" fill="rgba(16, 36, 14, 0.26)" />
-        <ellipse cx="0" cy="-5" rx="14" ry="21" fill="url(#oc-tree-shrub)" />
-        <ellipse cx="2" cy="-12" rx="10.5" ry="15" fill="#5da642" />
-        <circle cx="-1.5" cy="-22" r="8.2" fill="#71bd53" />
-        <path d="M-7,-24 Q-2,-30 4,-25" fill="none" stroke="#9be077" strokeWidth="1.6" strokeLinecap="round" opacity="0.65" />
-      </g>
-
-      <g transform="translate(37, 13)">
-        <ellipse cx="1" cy="16" rx="15.5" ry="7" fill="rgba(16, 36, 14, 0.25)" />
-        <ellipse cx="0" cy="-9" rx="13" ry="25" fill="url(#oc-tree-shrub)" />
-        <ellipse cx="2" cy="-16" rx="9.2" ry="17" fill="#5da642" />
-        <circle cx="0" cy="-29" r="7.5" fill="#73bf55" />
-        <path d="M-4,-32 Q0,-36 5,-32" fill="none" stroke="#9be077" strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
-      </g>
-
-      <g transform="translate(9, 37)">
-        <ellipse cx="1" cy="12" rx="14.5" ry="6.6" fill="rgba(16, 36, 14, 0.22)" />
-        <ellipse cx="0" cy="-5" rx="12.5" ry="16.5" fill="url(#oc-tree-shrub)" />
-        <circle cx="-2" cy="-14" r="8.5" fill="#6ab54c" />
-        <path d="M-7,-17 Q-2,-22 3,-18" fill="none" stroke="#9be077" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
+      {/* 1. Right Topiary: Tall sculpted leafy Bishop / Queen boxwood hedge */}
+      <g transform="translate(46, 12) scale(1.06)">
+        <ellipse
+          cx="1"
+          cy="24"
+          rx="18"
+          ry="9.2"
+          fill="rgba(16, 36, 16, 0.25)"
+        />
+        {/* Lush scalloped flaring hedge base */}
+        <path
+          d="M-15,17 C-19,14 -19,7 -14,4 C-18,-1 -15,-7 -10,-9 C-13,-15 -11,-23 -7,-27 C-12,-33 -10,-43 -4,-46 C-5,-52 5,-52 4,-46 C10,-43 12,-33 7,-27 C11,-23 13,-15 10,-9 C15,-7 18,-1 14,4 C19,7 19,14 15,17 C13,22 6,23 0,21 C-6,23 -13,22 -15,17 Z"
+          fill="url(#oc-topiary-hedge)"
+        />
+        {/* Shaded lower/right scalloped leaf depth */}
+        <path
+          d="M4,-45 C10,-41 11,-32 7,-26 C11,-22 13,-14 10,-8 C15,-6 18,0 14,5 C19,8 19,14 15,17 C12,22 5,23 -1,21 C6,18 9,11 7,3 C10,-4 8,-14 4,-22 C6,-29 6,-39 4,-45 Z"
+          fill="#558037"
+          opacity="0.5"
+        />
+        {/* Soft sculpted boxwood foliage ridges & underside creases */}
+        <path
+          d="M-9,-30 C-5,-26 4,-26 8,-30 M-11,-12 C-5,-7 5,-7 11,-12 M-15,6 C-7,12 7,12 15,6"
+          fill="none"
+          stroke="#558037"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          opacity="0.5"
+        />
+        <path
+          d="M-8,-39 Q-2,-44 4,-40 M-9,-21 Q-2,-25 5,-21 M-12,-2 Q-3,-7 6,-2 M-13,12 Q-4,8 5,12"
+          fill="none"
+          stroke="#8ebf64"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          opacity="0.5"
+        />
       </g>
 
       {/* Apple tree ground shadow */}
-      <ellipse cx="1" cy="24" rx="35" ry="15.5" fill="rgba(16, 36, 14, 0.3)" />
+      <ellipse cx="-2" cy="24" rx="30" ry="15" fill="rgba(16, 36, 16, 0.26)" />
 
-      {/* Textured brown trunk, flared roots & branches */}
+      {/* Tall fluted warm-tan tree trunk with forked branches & root grass tufts */}
       <path
-        d="M-15,24 Q-8,20 -7,8 Q-6,-4 -8,-18 L8,-18 Q6,-3 8,10 Q10,20 17,24 Q6,27 0,25 Q-7,27 -15,24 Z"
+        d="M-9,22 Q-7,8 -7,-16 L7,-16 Q7,8 9,22 Q3,25 -2,23 Q-6,25 -9,22 Z"
         fill="url(#oc-tree-trunk)"
       />
-      {/* Bark texture grooves */}
       <path
-        d="M-4,18 Q-3,5 -4,-6 M2,20 Q3,8 2,-4 M-7,21 Q-4,17 -2,13"
+        d="M-5,0 Q-14,-8 -19,-18 M5,-4 Q14,-11 16,-24"
         fill="none"
-        stroke="#522e16"
-        strokeWidth="1.35"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-      {/* Forked branches */}
-      <path
-        d="M-4,-6 L-19,-23 M3,-10 L19,-25 M0,-14 L-1,-28"
-        stroke="#704424"
-        strokeWidth="4.6"
+        stroke="#b58550"
+        strokeWidth="4.0"
         strokeLinecap="round"
       />
-
-      {/* Rich multi-layered billowing foliage canopy (7 shaded clusters + sunlit rim highlights) */}
-      <circle cx="-24" cy="-27" r="19" fill="url(#oc-tree-leaf-deep)" />
-      <circle cx="24" cy="-25" r="18.5" fill="url(#oc-tree-leaf-deep)" />
-      <circle cx="-18" cy="-42" r="18" fill="url(#oc-tree-leaf-mid)" />
-      <circle cx="19" cy="-41" r="17.5" fill="url(#oc-tree-leaf-mid)" />
-      <circle cx="0" cy="-26" r="21.5" fill="url(#oc-tree-leaf-mid)" />
-      <circle cx="-10" cy="-49" r="19.5" fill="url(#oc-tree-leaf-bright)" />
-      <circle cx="11" cy="-47" r="18" fill="url(#oc-tree-leaf-bright)" />
-      <circle cx="0" cy="-56" r="16.5" fill="url(#oc-tree-leaf-bright)" />
-
-      {/* Sunlit upper rim highlights on foliage puffs */}
       <path
-        d="M-36,-33 Q-28,-44 -15,-41 M-21,-57 Q-10,-68 3,-63 M4,-64 Q18,-66 25,-52 M-13,-24 Q0,-32 14,-25"
+        d="M-3.2,18 Q-3.4,4 -3.2,-12 M1.6,20 Q2.0,6 1.8,-10 M5.2,17 Q5.4,6 5.2,-8"
         fill="none"
-        stroke="#a3e87d"
-        strokeWidth="2.4"
+        stroke="#7f542c"
+        strokeWidth="1.05"
         strokeLinecap="round"
-        opacity="0.45"
+        opacity="0.52"
+      />
+      <path
+        d="M-14,23 Q-15,13 -9,18 Q-7,10 -3,21 Q0,13 3,23 Q7,15 11,22 Q14,16 15,24 Z"
+        fill="#5b8b40"
       />
 
-      {/* Glossy red apples in the canopy with tiny green leaf stems & specular shine */}
-      {[
-        { ax: -19, ay: -37, r: 4.1 },
-        { ax: 15, ay: -30, r: 4.1 },
-        { ax: 4, ay: -49, r: 3.9 },
-        { ax: -6, ay: -21, r: 3.7 },
-        { ax: 21, ay: -41, r: 3.5 },
-      ].map((apple, idx) => (
-        <g key={idx} transform={`translate(${apple.ax}, ${apple.ay})`}>
-          <circle cx="0.6" cy="1.1" r={apple.r} fill="rgba(20, 48, 16, 0.35)" />
-          <circle cx="0" cy="0" r={apple.r} fill="url(#oc-tree-apple)" />
-          {/* Tiny brown stem + green leaf */}
-          <path
-            d={`M0,${-apple.r + 0.6} Q0.6,${-apple.r - 2} 1.6,${-apple.r - 2.4}`}
-            fill="none"
-            stroke="#593318"
-            strokeWidth="1"
-            strokeLinecap="round"
-          />
-          <path
-            d={`M0.4,${-apple.r - 0.8} Q3.5,${-apple.r - 3} 4.2,${-apple.r - 0.5} Q2,${-apple.r + 0.5} 0.4,${-apple.r - 0.8} Z`}
-            fill="#6cc24a"
-          />
-          {/* Specular shine */}
-          <ellipse
-            cx={-apple.r * 0.32}
-            cy={-apple.r * 0.32}
-            rx={apple.r * 0.28}
-            ry={apple.r * 0.18}
-            transform={`rotate(-25 ${-apple.r * 0.32} ${-apple.r * 0.32})`}
-            fill="#ffd6d6"
-            opacity="0.88"
-          />
-        </g>
-      ))}
-
-      {/* 1 Fallen apple resting in the grass near the roots */}
-      <g transform="translate(-16, 23)">
-        <ellipse cx="0.5" cy="2.6" rx="4.2" ry="2" fill="rgba(16, 36, 14, 0.32)" />
-        <circle cx="0" cy="0" r="3.6" fill="url(#oc-tree-apple)" />
-        <path d="M0,-3 Q0.8,-5 1.8,-5.2" fill="none" stroke="#593318" strokeWidth="0.9" strokeLinecap="round" />
-        <path d="M0.4,-3.8 Q3,-5.4 3.6,-3.4 Q1.8,-2.8 0.4,-3.8 Z" fill="#6cc24a" />
-        <circle cx="-1.2" cy="-1.2" r="0.95" fill="#ffd6d6" opacity="0.85" />
+      {/* Apple peeking beneath lowest left branch + fallen apple with green leaf */}
+      <g transform="translate(-17, -4)">
+        <ellipse cx="0" cy="0" rx="3.8" ry="3.4" fill="url(#oc-tree-apple)" />
+        <circle cx="-1.1" cy="-0.8" r="0.85" fill="#ffc4c4" opacity="0.7" />
+      </g>
+      <g transform="translate(-20, 11)">
+        <ellipse
+          cx="0.4"
+          cy="3.0"
+          rx="4.2"
+          ry="2.0"
+          fill="rgba(16, 36, 16, 0.28)"
+        />
+        <ellipse cx="0" cy="0" rx="3.9" ry="3.6" fill="url(#oc-tree-apple)" />
+        <path
+          d="M0,-3.2 Q0.8,-5.0 1.8,-5.2"
+          fill="none"
+          stroke="#593318"
+          strokeWidth="0.95"
+          strokeLinecap="round"
+        />
+        <path
+          d="M1.2,-4.4 Q4.2,-6.0 4.4,-3.2 Q2.4,-2.4 1.2,-4.4 Z"
+          fill="#7cb152"
+        />
+        <circle cx="-1.2" cy="-1.0" r="0.9" fill="#ffd2d2" opacity="0.78" />
       </g>
 
-      {/* Tiny grass wildflowers */}
+      {/* Stately 4-tier billowing scalloped apple-tree canopy with clearly visible half-tucked crimson apples */}
+      {/* Tier 1 (wide lower bough) */}
+      <path
+        d="M-26,-11 C-39,-12 -43,-22 -35,-29 C-40,-36 -31,-45 -20,-44 L22,-44 C33,-45 40,-35 34,-27 C40,-19 35,-10 23,-11 C17,-5 7,-5 1,-9 C-7,-5 -19,-6 -26,-11 Z"
+        fill="url(#oc-tree-canopy-dark)"
+      />
+      {/* Tucked lower-left & lower-center apples clearly peeking beneath Tier 2's scalloped hem */}
+      <ellipse cx="-24" cy="-19" rx="4.2" ry="3.6" fill="url(#oc-tree-apple)" />
+      <ellipse cx="-5" cy="-21" rx="4.6" ry="3.8" fill="url(#oc-tree-apple)" />
+
+      {/* Tier 2 (lush wide mid-lower bough) */}
+      <path
+        d="M-31,-24 C-41,-27 -42,-37 -32,-43 C-37,-51 -27,-60 -16,-58 L18,-58 C30,-60 39,-50 33,-41 C41,-35 38,-25 28,-23 C22,-19 14,-21 9,-25 C2,-20 -7,-21 -13,-25 C-19,-21 -26,-22 -31,-24 Z"
+        fill="url(#oc-tree-canopy-mid)"
+      />
+      {/* Tucked mid-right & mid-left apples clearly peeking beneath Tier 3's scalloped hem */}
+      <ellipse cx="19" cy="-35" rx="4.4" ry="3.7" fill="url(#oc-tree-apple)" />
+      <ellipse cx="-18" cy="-40" rx="4.4" ry="3.7" fill="url(#oc-tree-apple)" />
+
+      {/* Tier 3 (upper-mid scalloped bough overlapping those mid apples cleanly) */}
+      <path
+        d="M-26,-43 C-35,-47 -35,-58 -25,-63 C-28,-71 -18,-79 -8,-76 L10,-76 C21,-79 30,-70 26,-61 C34,-55 32,-44 23,-41 C16,-37 8,-40 3,-44 C-4,-39 -13,-40 -18,-44 C-22,-42 -24,-42 -26,-43 Z"
+        fill="url(#oc-tree-canopy-lit)"
+      />
+      {/* Tucked upper-right apple clearly peeking beneath Tier 4 crown */}
+      <ellipse cx="11" cy="-58" rx="4.2" ry="3.5" fill="url(#oc-tree-apple)" />
+
+      {/* Tier 4 (plump rounded sunlit storybook crown) */}
+      <path
+        d="M-19,-61 C-26,-67 -23,-78 -13,-81 C-11,-90 2,-94 11,-87 C21,-87 26,-76 19,-68 C22,-61 15,-55 8,-58 C2,-54 -7,-54 -12,-58 C-15,-58 -17,-59 -19,-61 Z"
+        fill="#89b860"
+      />
+      {/* Soft sculpted bough highlights & gentle underside leaf crevices */}
+      <path
+        d="M-26,-31 Q-16,-37 -7,-33 M-20,-50 Q-9,-56 3,-51 M8,-52 Q18,-56 24,-49 M-12,-72 Q-1,-80 10,-74"
+        fill="none"
+        stroke="#9dca6f"
+        strokeWidth="2.0"
+        strokeLinecap="round"
+        opacity="0.52"
+      />
+      <path
+        d="M-26,-24 Q-17,-19 -9,-23 M4,-24 Q14,-19 23,-23 M-18,-43 Q-8,-38 3,-42 M9,-43 Q17,-39 23,-42"
+        fill="none"
+        stroke="#517b35"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity="0.42"
+      />
+
+      {/* 2. Front-center Topiary: Tall sculpted rounded leafy Pawn / cypress shrub */}
+      <g transform="translate(12, 34)">
+        <ellipse
+          cx="1"
+          cy="24"
+          rx="17"
+          ry="8.8"
+          fill="rgba(16, 36, 16, 0.25)"
+        />
+        <path
+          d="M-13,18 C-17,13 -16,5 -13,0 C-16,-6 -14,-14 -10,-19 C-13,-25 -8,-34 0,-34 C8,-34 13,-25 10,-19 C14,-14 16,-6 13,0 C16,5 17,13 13,18 C8,23 -8,23 -13,18 Z"
+          fill="url(#oc-topiary-hedge)"
+        />
+        <path
+          d="M2,-33 C9,-31 12,-24 10,-18 C14,-13 16,-5 13,1 C16,6 17,13 13,18 C9,22 2,23 -2,21 C5,18 8,10 6,1 C8,-7 7,-17 3,-24 Z"
+          fill="#558037"
+          opacity="0.48"
+        />
+        <path
+          d="M-9,-16 C-3,-12 4,-12 9,-16 M-12,2 C-4,7 5,7 12,2"
+          fill="none"
+          stroke="#558037"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          opacity="0.46"
+        />
+        <path
+          d="M-7,-25 Q-1,-30 5,-26 M-9,-7 Q-2,-12 6,-7 M-10,11 Q-2,6 6,11"
+          fill="none"
+          stroke="#8ebf64"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          opacity="0.52"
+        />
+      </g>
+
+      {/* 3. Front-left Topiary: Crenellated leafy ROOK chess-piece boxwood hedge! */}
+      <g transform="translate(-26, 56)">
+        <ellipse
+          cx="1"
+          cy="24"
+          rx="18"
+          ry="9.0"
+          fill="rgba(16, 36, 16, 0.25)"
+        />
+        <path
+          d="M-14,18 C-18,14 -18,6 -13,3 C-15,-5 -14,-14 -11,-20 C-16,-24 -17,-33 -11,-36 C-12,-42 -6,-44 -3,-39 C-1,-43 2,-43 4,-39 C7,-44 13,-42 12,-36 C17,-33 16,-24 11,-20 C14,-14 15,-5 13,3 C18,6 18,14 14,18 C9,23 -9,23 -14,18 Z"
+          fill="url(#oc-topiary-hedge)"
+        />
+        <path
+          d="M5,-39 C11,-41 14,-35 12,-29 C16,-26 15,-21 11,-19 C14,-13 15,-4 13,4 C18,7 18,14 14,18 C10,22 3,23 -2,21 C5,18 8,10 6,1 C8,-8 7,-18 4,-25 Z"
+          fill="#558037"
+          opacity="0.48"
+        />
+        <path
+          d="M-11,-21 C-4,-17 4,-17 11,-21 M-13,4 C-5,9 5,9 13,4"
+          fill="none"
+          stroke="#558037"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          opacity="0.48"
+        />
+        <path
+          d="M-10,-32 Q-3,-36 4,-33 M-9,-10 Q-2,-15 5,-10 M-11,12 Q-3,7 6,12"
+          fill="none"
+          stroke="#8ebf64"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          opacity="0.52"
+        />
+      </g>
+
+      {/* Delicate meadow wildflowers */}
       <g>
-        <circle cx="-4" cy="48" r="2.2" fill="#ffffff" />
-        <circle cx="-4" cy="48" r="0.8" fill="#ffd94a" />
-        <circle cx="25" cy="45" r="2.3" fill="#ffe15c" />
-        <circle cx="-38" cy="14" r="1.9" fill="#ff9ab3" />
+        <g transform="translate(-2, 68)">
+          <circle cx="-1.3" cy="0" r="1.25" fill="#ffffff" />
+          <circle cx="1.3" cy="0" r="1.25" fill="#ffffff" />
+          <circle cx="0" cy="-1.2" r="1.25" fill="#ffffff" />
+          <circle cx="0" cy="1.2" r="1.25" fill="#ffffff" />
+          <circle cx="0" cy="0" r="0.8" fill="#f5c942" />
+        </g>
+        <g transform="translate(36, 48)">
+          <circle cx="-1.3" cy="0" r="1.25" fill="#f7da54" />
+          <circle cx="1.3" cy="0" r="1.25" fill="#f7da54" />
+          <circle cx="0" cy="-1.2" r="1.25" fill="#f7da54" />
+          <circle cx="0" cy="1.2" r="1.25" fill="#f7da54" />
+          <circle cx="0" cy="0" r="0.75" fill="#dc8616" />
+        </g>
+        <g transform="translate(26, -10)">
+          <circle cx="-1.2" cy="0" r="1.15" fill="#f7da54" />
+          <circle cx="1.2" cy="0" r="1.15" fill="#f7da54" />
+          <circle cx="0" cy="-1.1" r="1.15" fill="#f7da54" />
+          <circle cx="0" cy="1.1" r="1.15" fill="#f7da54" />
+          <circle cx="0" cy="0" r="0.7" fill="#dc8616" />
+        </g>
       </g>
     </g>
   );
@@ -877,23 +1115,19 @@ function CloudBank({
       transform={`translate(${x}, ${y}) scale(${flip ? -scaleX : scaleX}, ${scaleY})`}
       opacity={opacity}
     >
-      {/* Soft misty base shadow underneath the cloud bank */}
       <path
         d="M-112,32 Q-122,4 -90,-18 Q-84,-58 -40,-64 Q-10,-94 42,-68 Q84,-74 102,-32 Q128,-12 112,26 Q92,54 44,50 Q0,66 -54,52 Q-94,54 -112,32 Z"
-        fill="#b8dce8"
+        fill="#bddae6"
         opacity="0.34"
       />
-      {/* Ice-blue outer shadow silhouette */}
       <path
         d="M-104,24 Q-114,-6 -82,-24 Q-78,-62 -34,-66 Q-6,-94 42,-68 Q82,-72 94,-30 Q118,-10 100,24 Q82,48 36,46 Q-2,60 -50,48 Q-88,48 -104,24 Z"
-        fill="#cbe7f0"
+        fill="#cfe6ef"
       />
-      {/* Warm cream-white main billowing cloud body */}
       <path
         d="M-93,16 Q-102,-10 -72,-25 Q-68,-56 -28,-59 Q-2,-82 40,-58 Q74,-60 82,-24 Q102,-8 86,17 Q68,38 30,36 Q-4,48 -44,38 Q-76,38 -93,16 Z"
-        fill="#f4faec"
+        fill="#f6faf2"
       />
-      {/* Sunlit cream-white upper puff highlights */}
       <path
         d="M-58,-28 Q-44,-52 -16,-48 M-4,-62 Q22,-70 42,-50 M52,-46 Q74,-44 80,-20"
         fill="none"
@@ -902,11 +1136,10 @@ function CloudBank({
         strokeLinecap="round"
         opacity="0.72"
       />
-      {/* Layered ice-blue puff arcs for plush depth */}
       <path
         d="M-64,-8 Q-38,-30 -4,-20 M14,-38 Q46,-44 64,-18 M-70,12 Q-36,26 6,16 M22,14 Q52,20 72,2"
         fill="none"
-        stroke="#cbe7f0"
+        stroke="#cfe6ef"
         strokeWidth="5.2"
         strokeLinecap="round"
         opacity="0.9"
@@ -928,14 +1161,7 @@ export function PuzzlePathCloudsSvg() {
       aria-hidden="true"
     >
       <defs>
-        {/* Soft atmospheric horizon mist gradient across the top Stone preview zone (y = 0..800) */}
-        <linearGradient
-          id="oc-clouds-horizon-mist"
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="1"
-        >
+        <linearGradient id="oc-clouds-horizon-mist" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#eff8fa" stopOpacity="0.88" />
           <stop offset="22%" stopColor="#e2f2f7" stopOpacity="0.62" />
           <stop offset="56%" stopColor="#d6ecf4" stopOpacity="0.28" />
@@ -943,7 +1169,6 @@ export function PuzzlePathCloudsSvg() {
           <stop offset="100%" stopColor="#cbe7f0" stopOpacity="0" />
         </linearGradient>
 
-        {/* Lateral mist vignette framing the central corridor */}
         <linearGradient id="oc-clouds-side-mist-l" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#e6f4f8" stopOpacity="0.72" />
           <stop offset="65%" stopColor="#dff0f5" stopOpacity="0.34" />
@@ -956,45 +1181,76 @@ export function PuzzlePathCloudsSvg() {
         </linearGradient>
       </defs>
 
-      {/* Atmospheric horizon mist across the top Stone preview zone (y = 0..800) */}
       <rect
         x={-halfW}
         y={0}
         width={SVG_WIDTH}
-        height={800}
+        height={780}
         fill="url(#oc-clouds-horizon-mist)"
       />
       <rect
         x={-halfW}
         y={0}
         width={280}
-        height={760}
+        height={740}
         fill="url(#oc-clouds-side-mist-l)"
       />
       <rect
         x={halfW - 280}
         y={0}
         width={280}
-        height={760}
+        height={740}
         fill="url(#oc-clouds-side-mist-r)"
       />
 
-      {/* Upper sky billowing cloud banks above locked Stone tiles 10..12 */}
       <CloudBank x={-148} y={136} scaleX={1.24} scaleY={1.08} opacity={0.97} />
-      <CloudBank x={152} y={142} scaleX={1.24} scaleY={1.06} flip opacity={0.97} />
+      <CloudBank
+        x={152}
+        y={142}
+        scaleX={1.24}
+        scaleY={1.06}
+        flip
+        opacity={0.97}
+      />
       <CloudBank x={-6} y={64} scaleX={1.12} scaleY={0.88} opacity={0.92} />
 
-      {/* Left-edge billowing cloud banks framing the central corridor */}
       <CloudBank x={-180} y={292} scaleX={1.22} scaleY={1.12} opacity={0.96} />
-      <CloudBank x={-162} y={448} scaleX={1.08} scaleY={0.96} flip opacity={0.94} />
-      <CloudBank x={-190} y={598} scaleX={1.14} scaleY={1.0} opacity={0.95} />
-      <CloudBank x={-155} y={718} scaleX={0.88} scaleY={0.78} flip opacity={0.88} />
+      <CloudBank
+        x={-162}
+        y={440}
+        scaleX={1.08}
+        scaleY={0.96}
+        flip
+        opacity={0.94}
+      />
+      <CloudBank x={-190} y={584} scaleX={1.14} scaleY={1.0} opacity={0.95} />
+      <CloudBank
+        x={-155}
+        y={700}
+        scaleX={0.88}
+        scaleY={0.78}
+        flip
+        opacity={0.88}
+      />
 
-      {/* Right-edge billowing cloud banks framing the central corridor */}
-      <CloudBank x={182} y={274} scaleX={1.2} scaleY={1.1} flip opacity={0.96} />
-      <CloudBank x={188} y={422} scaleX={1.12} scaleY={0.98} opacity={0.94} />
-      <CloudBank x={165} y={564} scaleX={1.12} scaleY={1.0} flip opacity={0.94} />
-      <CloudBank x={176} y={692} scaleX={0.84} scaleY={0.74} opacity={0.84} />
+      <CloudBank
+        x={182}
+        y={274}
+        scaleX={1.2}
+        scaleY={1.1}
+        flip
+        opacity={0.96}
+      />
+      <CloudBank x={188} y={414} scaleX={1.12} scaleY={0.98} opacity={0.94} />
+      <CloudBank
+        x={165}
+        y={550}
+        scaleX={1.12}
+        scaleY={1.0}
+        flip
+        opacity={0.94}
+      />
+      <CloudBank x={176} y={676} scaleX={0.84} scaleY={0.74} opacity={0.84} />
     </svg>
   );
 }

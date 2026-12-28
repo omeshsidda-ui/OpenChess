@@ -125,9 +125,10 @@ export function evaluateDeviceProfile(signals: DeviceSignals): DeviceProfile {
   return {
     ...base,
     tier: 'wasm',
-    reason: signals.persistedDowngrade === 'wasm'
-      ? 'Downgraded to CPU neural voice'
-      : 'Balanced CPU neural voice',
+    reason:
+      signals.persistedDowngrade === 'wasm'
+        ? 'Downgraded to CPU neural voice'
+        : 'Balanced CPU neural voice',
   };
 }
 

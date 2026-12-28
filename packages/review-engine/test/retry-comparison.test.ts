@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { Chess } from 'chess.js';
-import type { CandidateEvidence } from '@openchess/engine-uci';
+import type { CandidateEvidence } from '@openchess/engine-uci/types';
 import { gradeRetry } from '../src';
 
 function sample(

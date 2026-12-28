@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 
 export function TopHeader({
   title,
@@ -16,7 +16,7 @@ export function TopHeader({
     <header className="library-header">
       {onBack ? (
         <button type="button" aria-label={backLabel} onClick={onBack}>
-          <ArrowLeft />
+          <ChevronLeft size={26} strokeWidth={2.3} aria-hidden="true" />
         </button>
       ) : (
         <span />

@@ -1,7 +1,8 @@
 import { Chess } from 'chess.js';
 import { providerFetch } from './provider-fetch';
 
-export type GameSource = 'lichess' | 'chess.com' | 'paste' | 'bot' | 'pass-and-play';
+export type GameSource =
+  'lichess' | 'chess.com' | 'paste' | 'bot' | 'pass-and-play';
 export interface ImportedGame {
   id: string;
   source: GameSource;
@@ -30,6 +31,10 @@ type LichessGamePayload = {
   status?: string;
   lastMoveAt?: number;
   clock?: { initial?: number; increment?: number };
+  players?: {
+    white?: { accuracy?: number };
+    black?: { accuracy?: number };
+  };
   analysis?: LichessAnalysis[];
 };
 type ChessComGamePayload = {
@@ -253,6 +258,7 @@ export async function importLichessGames(
     pgnInJson: 'true',
     clocks: 'true',
     evals: 'true',
+    accuracy: 'true',
     opening: 'true',
   });
   if (limit !== undefined) {
@@ -314,6 +320,20 @@ export async function importLichessGames(
           ? data.clock.increment
           : 0;
       game.timeControl = `${data.clock.initial}+${increment}`;
+    }
+
+    const whiteAcc =
+      typeof data.players?.white?.accuracy === 'number' &&
+      Number.isFinite(data.players.white.accuracy)
+        ? data.players.white.accuracy
+        : null;
+    const blackAcc =
+      typeof data.players?.black?.accuracy === 'number' &&
+      Number.isFinite(data.players.black.accuracy)
+        ? data.players.black.accuracy
+        : null;
+    if (whiteAcc !== null || blackAcc !== null) {
+      game.accuracy = { white: whiteAcc, black: blackAcc };
     }
 
     // Lichess embeds White-perspective evaluations in PGN comments after moves.

@@ -1,18 +1,24 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {
+  attachPageErrorGuard,
+  contextOptions,
+  waitForSettledAnimations,
+} = require('./page-errors.cjs');
 
 const out = '/tmp/openchess-qa/screenshots/play-online';
 
 async function playOnlineDesktop(browser, base) {
   fs.mkdirSync(out, { recursive: true });
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 720 },
-    permissions: ['clipboard-read', 'clipboard-write'],
-  });
+  const context = await browser.newContext(
+    contextOptions(browser, {
+      viewport: { width: 1280, height: 720 },
+      permissions: ['clipboard-read', 'clipboard-write'],
+    }),
+  );
   try {
     const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', (err) => errors.push(err.message));
+    const guard = attachPageErrorGuard(page, { base });
     const button = (name) => page.getByRole('button', { name, exact: true });
 
     let gameStarted = false;
@@ -64,12 +70,22 @@ async function playOnlineDesktop(browser, base) {
             username: 'Alice',
             title: 'WIM',
             perfs: {
-              rapid: { rating: gameFinished() ? 1748 : 1755, games: gameFinished() ? 56 : 55, prog: 22 },
+              rapid: {
+                rating: gameFinished() ? 1748 : 1755,
+                games: gameFinished() ? 56 : 55,
+                prog: 22,
+              },
               blitz: { rating: 1680, games: 80, prog: -4 },
               classical: { rating: 1810, games: 20, prog: 11 },
               puzzle: { rating: 1945, games: 120, prog: 15 },
             },
-            count: { all: 155, win: 80, loss: 60, draw: 15, playing: gameFinished() ? 0 : 1 },
+            count: {
+              all: 155,
+              win: 80,
+              loss: 60,
+              draw: 15,
+              playing: gameFinished() ? 0 : 1,
+            },
           },
         });
       }
@@ -79,22 +95,24 @@ async function playOnlineDesktop(browser, base) {
           status: 200,
           headers,
           json: {
-            nowPlaying: gameFinished() ? [] : [
-              {
-                fullId: 'live999full',
-                gameId: 'live999',
-                fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-                color: 'white',
-                status: { id: 20, name: 'started' },
-                variant: { key: 'standard', name: 'Standard' },
-                speed: 'rapid',
-                perf: 'rapid',
-                rated: true,
-                hasMoved: false,
-                opponent: { id: 'bob', username: 'Bob', rating: 1740 },
-                isMyTurn: true,
-              },
-            ],
+            nowPlaying: gameFinished()
+              ? []
+              : [
+                  {
+                    fullId: 'live999full',
+                    gameId: 'live999',
+                    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+                    color: 'white',
+                    status: { id: 20, name: 'started' },
+                    variant: { key: 'standard', name: 'Standard' },
+                    speed: 'rapid',
+                    perf: 'rapid',
+                    rated: true,
+                    hasMoved: false,
+                    opponent: { id: 'bob', username: 'Bob', rating: 1740 },
+                    isMyTurn: true,
+                  },
+                ],
           },
         });
       }
@@ -107,12 +125,16 @@ async function playOnlineDesktop(browser, base) {
             'content-type': 'application/x-ndjson',
           },
           body: [
-            ...(gameFinished() ? [JSON.stringify({
-              id: 'finished-online',
-              lastMoveAt: Date.UTC(2026, 11, 15),
-              status: 'resign',
-              pgn: '[Site "https://lichess.org/finished-online"]\n[White "Alice"]\n[Black "Recent Opponent"]\n[TimeControl "600+0"]\n[Result "0-1"]\n\n1. e4 e5 0-1',
-            })] : []),
+            ...(gameFinished()
+              ? [
+                  JSON.stringify({
+                    id: 'finished-online',
+                    lastMoveAt: Date.UTC(2026, 11, 15),
+                    status: 'resign',
+                    pgn: '[Site "https://lichess.org/finished-online"]\n[White "Alice"]\n[Black "Recent Opponent"]\n[TimeControl "600+0"]\n[Result "0-1"]\n\n1. e4 e5 0-1',
+                  }),
+                ]
+              : []),
             JSON.stringify({
               id: 'synced1',
               lastMoveAt: Date.UTC(2026, 11, 14, 18, 0),
@@ -237,6 +259,17 @@ async function playOnlineDesktop(browser, base) {
         return route.fulfill({ status: 200, headers, json: { ok: true } });
       }
 
+      if (url.endsWith('/api/rel/following')) {
+        return route.fulfill({
+          status: 200,
+          headers: {
+            'access-control-allow-origin': '*',
+            'content-type': 'application/x-ndjson',
+          },
+          body: '',
+        });
+      }
+
       if (url.endsWith('/api/token') && method === 'DELETE') {
         return route.fulfill({ status: 204, headers });
       }
@@ -276,7 +309,10 @@ async function playOnlineDesktop(browser, base) {
     });
     await page.reload();
     await page.getByRole('heading', { name: 'Home', exact: true }).waitFor();
-    await page.locator('.lichess-home-strip').getByText('@Alice', { exact: true }).waitFor();
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('@Alice', { exact: true })
+      .waitFor();
     assert.equal(tokenExchangeCount, 1, 'OAuth /api/token code exchange ran');
     assert.equal(
       await page.evaluate(() => new URL(location.href).search),
@@ -291,15 +327,42 @@ async function playOnlineDesktop(browser, base) {
 
     // Home shows Resume Active Game banner, rating strip (Rapid, Blitz, Classical, Puzzles), and auto-synced Recent Games
     await button('Resume Active Game').waitFor();
-    await page.locator('.lichess-home-strip').getByText('@Alice', { exact: true }).waitFor();
-    await page.locator('.lichess-home-strip').getByText('1755', { exact: true }).waitFor();
-    await page.locator('.lichess-home-strip').getByText('1680', { exact: true }).waitFor();
-    await page.locator('.lichess-home-strip').getByText('1810', { exact: true }).waitFor();
-    await page.locator('.lichess-home-strip').getByText('1945', { exact: true }).waitFor();
-    await page.locator('.lichess-home-strip').getByText('+22', { exact: true }).waitFor();
-    await page.locator('.lichess-home-strip').getByText('-4', { exact: true }).waitFor();
-    await page.locator('.lichess-home-strip').getByText('80', { exact: true }).waitFor();
-    await page.locator('.oc-unified-desktop-row > button:first-child').first().waitFor();
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('@Alice', { exact: true })
+      .waitFor();
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('1755', { exact: true })
+      .waitFor();
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('1680', { exact: true })
+      .waitFor();
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('1810', { exact: true })
+      .waitFor();
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('1945', { exact: true })
+      .waitFor();
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('+22', { exact: true })
+      .waitFor();
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('-4', { exact: true })
+      .waitFor();
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('80', { exact: true })
+      .waitFor();
+    await page
+      .locator('.oc-unified-desktop-row > button:first-child')
+      .first()
+      .waitFor();
 
     await page.screenshot({ path: `${out}/desktop-home-signed-in-dark.png` });
     await page.locator('.theme-btn').click();
@@ -316,7 +379,9 @@ async function playOnlineDesktop(browser, base) {
     await page.locator('.theme-btn').click();
     await button('Settings').click();
     await page.locator('.lichess-settings-panel').getByText('@Alice').waitFor();
-    await page.screenshot({ path: `${out}/desktop-settings-lichess-light.png` });
+    await page.screenshot({
+      path: `${out}/desktop-settings-lichess-light.png`,
+    });
     await button('Done').click();
     await page.locator('.theme-btn').click();
 
@@ -326,13 +391,19 @@ async function playOnlineDesktop(browser, base) {
       .getByRole('menu', { name: 'Play menu' })
       .getByRole('menuitem', { name: 'Play Online' })
       .click();
-    await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'Play Online', exact: true })
+      .waitFor();
     await button('10+0').waitFor();
     await button('15+10').waitFor();
     await button('30+0').waitFor();
-    await page.screenshot({ path: `${out}/desktop-play-online-setup-dark.png` });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-setup-dark.png`,
+    });
     await page.locator('.theme-btn').click();
-    await page.screenshot({ path: `${out}/desktop-play-online-setup-light.png` });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-setup-light.png`,
+    });
     await page.locator('.theme-btn').click();
 
     // Time Control Picker expanded (dark & light)
@@ -341,23 +412,33 @@ async function playOnlineDesktop(browser, base) {
     await button('30+20').waitFor();
     await page.screenshot({ path: `${out}/desktop-play-online-time-dark.png` });
     await page.locator('.theme-btn').click();
-    await page.screenshot({ path: `${out}/desktop-play-online-time-light.png` });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-time-light.png`,
+    });
     await page.locator('.theme-btn').click();
     await page.locator('.play-online-tc-trigger').click();
 
     // Play a Friend setup + challenge link supporting Blitz/Rapid (dark & light)
     await button('Play a Friend').click();
     await button('3+2').click();
-    await page.screenshot({ path: `${out}/desktop-play-online-friend-setup-dark.png` });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-friend-setup-dark.png`,
+    });
     await page.locator('.theme-btn').click();
-    await page.screenshot({ path: `${out}/desktop-play-online-friend-setup-light.png` });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-friend-setup-light.png`,
+    });
     await page.locator('.theme-btn').click();
     await button('Create Challenge Link').click();
     await page.getByText('Challenge Link Ready').waitFor();
     await page.getByText('https://lichess.org/chal123').waitFor();
-    await page.screenshot({ path: `${out}/desktop-play-online-friend-dark.png` });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-friend-dark.png`,
+    });
     await page.locator('.theme-btn').click();
-    await page.screenshot({ path: `${out}/desktop-play-online-friend-light.png` });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-friend-light.png`,
+    });
     await page.locator('.theme-btn').click();
     await button('Cancel Challenge').click();
     await button('Back').click();
@@ -365,11 +446,19 @@ async function playOnlineDesktop(browser, base) {
     // 4. Start Seek -> Searching -> Live Game -> 3-column stage + clocks + anti-cheat lock + Draw/Resign/Abort
     await button('Start Game').click();
     await page.getByText('Searching for opponent…').waitFor();
-    await page.screenshot({ path: `${out}/desktop-play-online-searching-dark.png` });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-searching-dark.png`,
+    });
     await page.locator('.bot-clock').first().waitFor({ timeout: 10000 });
-    assert.equal(await page.locator('.eval-rail').count(), 0, 'eval bar locked out in online game');
+    assert.equal(
+      await page.locator('.eval-rail').count(),
+      0,
+      'eval bar locked out in online game',
+    );
     assert.ok(
-      await page.evaluate(() => document.documentElement.scrollHeight === innerHeight),
+      await page.evaluate(
+        () => document.documentElement.scrollHeight === innerHeight,
+      ),
       'live online stage fits 1280x720 without page scroll',
     );
     await button('Draw').waitFor();
@@ -377,35 +466,61 @@ async function playOnlineDesktop(browser, base) {
     await button('Resign').waitFor();
 
     // Play e2 -> e4 and verify server reply e7e5 arrives on stream reconnect/update
-    await page.getByRole('button', { name: /^e2 white p/ }).click();
+    await page.getByRole('button', { name: /^e2 white pawn/ }).click();
     await page.getByRole('button', { name: 'e4', exact: true }).click();
     await page.waitForFunction(
-      () => document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
+      () =>
+        document.querySelectorAll('.desktop-play-moves .move-row').length >= 2,
       undefined,
       { timeout: 10000 },
     );
 
     await page.screenshot({ path: `${out}/desktop-play-online-live-dark.png` });
     await page.locator('.theme-btn').click();
-    await page.screenshot({ path: `${out}/desktop-play-online-live-light.png` });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-live-light.png`,
+    });
     await page.locator('.theme-btn').click();
 
     // Resign -> confirm -> Game Over modal -> 1-tap Review Game
     await button('Resign').click();
     await button('Confirm Resign').click();
-    await page.locator('.play-online-outcome-modal').waitFor({ timeout: 10000 });
-    await page.screenshot({ path: `${out}/desktop-play-online-gameover-dark.png` });
-    await page.locator('.theme-btn').click();
-    await page.screenshot({ path: `${out}/desktop-play-online-gameover-light.png` });
-    await page.locator('.theme-btn').click();
+    await page
+      .locator('.play-online-outcome-modal')
+      .waitFor({ timeout: 10000 });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-gameover-dark.png`,
+    });
+    // Native <dialog>.showModal() makes background controls (like .theme-btn) properly inert.
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'light';
+    });
+    await page.screenshot({
+      path: `${out}/desktop-play-online-gameover-light.png`,
+    });
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dark';
+    });
 
     await button('Review Game').click();
-    await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
+    await page
+      .getByRole('heading', { name: 'Game Review', exact: true })
+      .waitFor();
     await page.locator('.player').getByText('Bob').waitFor();
     await button('OpenChess home').click();
-    await page.locator('.lichess-home-strip').getByText('1748', { exact: true }).waitFor();
-    await page.locator('.oc-unified-desktop-list').getByText('Recent Opponent', { exact: true }).waitFor();
-    assert.equal(await page.locator('.lichess-resume-banner').count(), 0, 'finished game clears resume banner');
+    await page
+      .locator('.lichess-home-strip')
+      .getByText('1748', { exact: true })
+      .waitFor();
+    await page
+      .locator('.oc-unified-desktop-list')
+      .getByText('Recent Opponent', { exact: true })
+      .waitFor();
+    assert.equal(
+      await page.locator('.lichess-resume-banner').count(),
+      0,
+      'finished game clears resume banner',
+    );
 
     // 4b. Verify Abort before ply 2 cleanly finishes an unplayed game
     gameStarted = false;
@@ -421,18 +536,36 @@ async function playOnlineDesktop(browser, base) {
     await button('Start Game').click();
     await page.locator('.bot-clock').first().waitFor({ timeout: 10000 });
     await button('Abort').click();
-    await page.locator('.play-online-outcome-modal').waitFor({ timeout: 10000 });
-    assert.equal(abortedLiveGame, true, 'Abort before ply 2 hits /abort endpoint');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Abort Game' })
+      .click();
+    await page
+      .locator('.play-online-outcome-modal')
+      .waitFor({ timeout: 10000 });
+    assert.equal(
+      abortedLiveGame,
+      true,
+      'Abort before ply 2 hits /abort endpoint',
+    );
+    await page.keyboard.press('Escape');
+    await page
+      .locator('.play-online-outcome-modal')
+      .waitFor({ state: 'hidden' });
 
     // 5. Disconnect returns Home to clean signed-out state
     await button('OpenChess home').click();
     await button('Settings').click();
     await button('Disconnect').click();
+    await page
+      .getByRole('dialog', { name: 'Disconnect Lichess?' })
+      .getByRole('button', { name: 'Disconnect' })
+      .click();
     await button('Connect Lichess').waitFor();
     await button('Done').click();
     assert.equal(await page.locator('.lichess-home-strip').count(), 0);
 
-    assert.deepEqual(errors, [], 'desktop play-online page errors');
+    guard.assertClean('desktop play-online page, console, and network errors');
   } finally {
     await context.close();
   }
@@ -608,7 +741,7 @@ async function setupLichessRoutes(page, state) {
     }
 
     if (url.includes('/api/board/game/live999/move/') && method === 'POST') {
-      state.gameMoves = 'e2e4 e7e5';
+      state.gameMoves = 'e2e4 d7d5 e4d5 c7c6 d5c6 b8c6';
       state.blackDrawOffer = true;
       return route.fulfill({ status: 200, headers, json: { ok: true } });
     }
@@ -623,6 +756,17 @@ async function setupLichessRoutes(page, state) {
       state.gameWinner = 'black';
       state.blackDrawOffer = false;
       return route.fulfill({ status: 200, headers, json: { ok: true } });
+    }
+
+    if (url.endsWith('/api/rel/following')) {
+      return route.fulfill({
+        status: 200,
+        headers: {
+          'access-control-allow-origin': '*',
+          'content-type': 'application/x-ndjson',
+        },
+        body: '',
+      });
     }
 
     if (url.endsWith('/api/token') && method === 'DELETE') {
@@ -669,15 +813,16 @@ async function playOnlineMobile(browser, base) {
     { width: 390, height: 844 },
     { width: 375, height: 667 },
   ]) {
-    const context = await browser.newContext({
-      viewport,
-      hasTouch: true,
-      permissions: ['clipboard-read', 'clipboard-write'],
-    });
+    const context = await browser.newContext(
+      contextOptions(browser, {
+        viewport,
+        hasTouch: true,
+        permissions: ['clipboard-read', 'clipboard-write'],
+      }),
+    );
     try {
       const page = await context.newPage();
-      const errors = [];
-      page.on('pageerror', (err) => errors.push(err.message));
+      const guard = attachPageErrorGuard(page, { base });
       const button = (name) => page.getByRole('button', { name, exact: true });
       const state = {
         gameStarted: false,
@@ -691,7 +836,9 @@ async function playOnlineMobile(browser, base) {
 
       // 1. Signed-out Home stays clean and account-free
       await page.goto(base);
-      await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
+      await page
+        .getByRole('heading', { name: 'OpenChess', exact: true })
+        .waitFor();
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('.mobile-lichess-home').count(), 0);
       assert.equal(await page.locator('.lichess-resume-banner').count(), 0);
@@ -705,65 +852,139 @@ async function playOnlineMobile(browser, base) {
       // 2. Seed signed-in Lichess session & reload
       await seedLichessSession(page);
       await page.reload();
-      await page.getByRole('heading', { name: 'OpenChess', exact: true }).waitFor();
+      await page
+        .getByRole('heading', { name: 'OpenChess', exact: true })
+        .waitFor();
 
-      // Home shows Resume Online Game banner, rating/form strip, and auto-synced Recent Games
+      // Home shows Resume Online Game banner, header profile avatar, rating strip, and auto-synced Game History
       await button('Resume Online Game').waitFor();
-      await page.locator('.mobile-lichess-home').getByText('@Alice', { exact: true }).waitFor();
-      await page.locator('.mobile-lichess-home').getByText('1755', { exact: true }).waitFor();
-      await page.locator('.mobile-lichess-home').getByText('1680', { exact: true }).waitFor();
-      await page.locator('.mobile-lichess-home').getByText('1810', { exact: true }).waitFor();
-      await page.locator('.mobile-lichess-home').getByText('1945', { exact: true }).waitFor();
-      await page.locator('.mobile-lichess-home').getByText('+22', { exact: true }).waitFor();
-      await page.locator('.mobile-lichess-home').getByText('-4', { exact: true }).waitFor();
-      await page.locator('.oc-unified-mobile-row > button:first-child').first().waitFor();
+      await button('@Alice').waitFor();
+      await page
+        .locator('.mobile-lichess-home')
+        .getByText('1755', { exact: true })
+        .waitFor();
+      await page
+        .locator('.mobile-lichess-home')
+        .getByText('1680', { exact: true })
+        .waitFor();
+      await page
+        .locator('.mobile-lichess-home')
+        .getByText('1810', { exact: true })
+        .waitFor();
+      await page
+        .locator('.mobile-lichess-home')
+        .getByText('1945', { exact: true })
+        .waitFor();
+      await page
+        .locator('.mobile-lichess-home')
+        .getByText('+22', { exact: true })
+        .waitFor();
+      await page
+        .locator('.mobile-lichess-home')
+        .getByText('-4', { exact: true })
+        .waitFor();
+      await page
+        .locator('.oc-unified-mobile-row > button:first-child')
+        .first()
+        .waitFor();
 
       if (viewport.width === 390) {
-        await page.screenshot({ path: `${out}/mobile-home-signed-in-dark.png` });
+        await page.screenshot({
+          path: `${out}/mobile-home-signed-in-dark.png`,
+        });
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
-        await page.screenshot({ path: `${out}/mobile-home-signed-in-light.png` });
+        await page.screenshot({
+          path: `${out}/mobile-home-signed-in-light.png`,
+        });
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
-        await page.locator('.mobile-lichess-settings').getByText('@Alice').waitFor();
-        await page.getByRole('switch', { name: 'Auto-sync recent games' }).waitFor();
+        await page
+          .locator('.mobile-lichess-settings')
+          .getByText('@Alice')
+          .waitFor();
+        await page
+          .getByRole('switch', { name: 'Auto-sync recent games' })
+          .waitFor();
         await button('Disconnect').waitFor();
-        await page.screenshot({ path: `${out}/mobile-settings-lichess-dark.png` });
+        await page.screenshot({
+          path: `${out}/mobile-settings-lichess-dark.png`,
+        });
         await button('Go back').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
-        await page.locator('.mobile-lichess-settings').getByText('@Alice').waitFor();
-        await page.screenshot({ path: `${out}/mobile-settings-lichess-light.png` });
+        await page
+          .locator('.mobile-lichess-settings')
+          .getByText('@Alice')
+          .waitFor();
+        await page.screenshot({
+          path: `${out}/mobile-settings-lichess-light.png`,
+        });
         await button('Go back').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
       }
 
-      // 3. Inline Play Online on Home -> 5-tab bar + Choose Time + Play a Friend
-      await page.getByRole('button', { name: /Play Online/ }).tap();
-      await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
-      assert.equal(await page.locator('.library-footer nav button').count(), 5);
+      // 3. Floating Play CTA -> full-screen Play page (tab bar hidden) + Choose Time sheet + Play a Friend
+      await page.locator('.mobile-home-play-cta').tap();
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
+      await page
+        .locator('.oc-mobile-tabbar[hidden]')
+        .waitFor({ state: 'attached' });
+      await button('Go back').waitFor();
 
       if (viewport.width === 390) {
-        await page.screenshot({ path: `${out}/mobile-play-online-setup-dark.png` });
-        await page.locator('.mobile-online-tc-btn').tap();
-        const sheet = page.locator('.mobile-online-time-sheet[open]');
+        await page.screenshot({
+          path: `${out}/mobile-play-online-setup-dark.png`,
+        });
+        await page.locator('.mobile-play-tc-trigger').tap();
+        const sheet = page.locator('.mobile-play-time-sheet[open]');
         await sheet.waitFor();
+        await page.waitForFunction((vh) => {
+          const el = document.querySelector('.mobile-play-time-sheet[open]');
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          return Math.abs(r.y + r.height - vh) < 1;
+        }, viewport.height);
         const box = await sheet.boundingBox();
         assert.equal(box.width, viewport.width, 'time picker spans the phone');
-        assert.ok(Math.abs(box.y + box.height - viewport.height) < 1, 'time picker anchors to bottom');
-        await page.screenshot({ path: `${out}/mobile-play-online-time-dark.png` });
+        assert.ok(
+          Math.abs(box.y + box.height - viewport.height) < 1,
+          'time picker anchors to bottom',
+        );
+        await page.screenshot({
+          path: `${out}/mobile-play-online-time-dark.png`,
+        });
         await button('Done').tap();
+        await page
+          .locator('.mobile-play-time-sheet[open]')
+          .waitFor({ state: 'detached' });
       }
 
       await page.getByRole('button', { name: /Play a Friend/ }).tap();
+      await page
+        .getByRole('heading', { name: 'Play a Friend', level: 1, exact: true })
+        .waitFor();
       await button('Go back').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
       await button('Start Game').waitFor();
 
       // Play a Friend: check >= 16px input & challenge link flow
       await page.getByRole('button', { name: /Play a Friend/ }).tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push',
+          ),
+      );
       const inputFontSize = await page
         .getByLabel('Lichess username')
         .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
@@ -776,23 +997,54 @@ async function playOnlineMobile(browser, base) {
       await page.getByText('Challenge Link Ready').waitFor();
       await page.getByText('https://lichess.org/chal123').waitFor();
       if (viewport.width === 390) {
-        await page.screenshot({ path: `${out}/mobile-play-online-friend-dark.png` });
+        await page.screenshot({
+          path: `${out}/mobile-play-online-friend-dark.png`,
+        });
       }
       await button('Cancel Challenge').tap();
-      await button('Public Seeks').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
+      await page
+        .getByRole('heading', { name: 'Play a Friend', level: 1, exact: true })
+        .waitFor();
+      assert.equal(
+        await page.getByRole('button', { name: 'Public Seeks' }).count(),
+        0,
+        'mobile Play a Friend omits duplicate Public Seeks back link',
+      );
+      await button('Go back').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
 
       // 4. Start Game -> Searching overlay -> Live Game -> Fixed Board Contract
       await button('Start Game').tap();
       await page.getByText('Searching…').waitFor();
       const board = page.locator('.guided-board');
       await board.waitFor();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-entering-pop',
+          ),
+      );
       const fixedBox = await board.boundingBox();
       assert.ok(fixedBox, 'missing .guided-board in searching state');
       assert.equal(fixedBox.x, 0);
       assert.equal(fixedBox.width, viewport.width);
       assert.equal(fixedBox.height, viewport.width);
       if (viewport.width === 390) {
-        await page.screenshot({ path: `${out}/mobile-play-online-searching-dark.png` });
+        await page.screenshot({
+          path: `${out}/mobile-play-online-searching-dark.png`,
+        });
       }
 
       const checkFixed = async (label) => {
@@ -804,31 +1056,52 @@ async function playOnlineMobile(browser, base) {
         );
       };
 
-      // Match starts -> Live board with clocks, anti-cheat lock, Draw/Abort/Resign
+      // Match starts -> Live board with clocks, anti-cheat lock, Options/Back/Forward
       await page.locator('.bot-clock').first().waitFor({ timeout: 10000 });
       await checkFixed('match started');
-      assert.equal(await page.locator('.eval-rail').count(), 0, 'eval bar locked out in online game');
-      await button('Draw').waitFor();
-      await button('Abort').waitFor();
-      await button('Resign').waitFor();
+      assert.equal(
+        await page.locator('.eval-rail').count(),
+        0,
+        'eval bar locked out in online game',
+      );
+      await button('Options').waitFor();
+      await button('Back one move').waitFor();
+      await button('Forward one move').waitFor();
+      assert.equal(
+        await page
+          .locator('.mobile-online-bar button', { hasText: 'Resign' })
+          .count(),
+        0,
+      );
+      assert.equal(
+        await page
+          .locator('.mobile-online-bar button', { hasText: 'Abort' })
+          .count(),
+        0,
+      );
 
-      // Play e2 -> e4 and verify e7e5 + incoming draw offer appear with 0 px shift
-      await page.getByRole('button', { name: /^e2 white p/ }).click();
+      // Play e2 -> e4 and verify captured pieces + material badge (+1) + incoming draw offer with 0 px shift
+      await page.getByRole('button', { name: /^e2 white pawn/ }).click();
       await page.getByRole('button', { name: 'e4', exact: true }).click();
       await page.waitForFunction(
-        () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
+        () =>
+          document.querySelectorAll('.mobile-play-live .guided-strip button')
+            .length >= 6,
         undefined,
         { timeout: 10000 },
       );
       await checkFixed('after moves');
+      await page.locator('.captured-adv', { hasText: '+1' }).waitFor();
       await page.getByText('Opponent offered a draw').waitFor();
       await checkFixed('incoming draw offer');
 
       if (viewport.width === 390) {
-        await page.screenshot({ path: `${out}/mobile-play-online-live-dark.png` });
+        await page.screenshot({
+          path: `${out}/mobile-play-online-live-dark.png`,
+        });
       }
 
-      // Decline draw offer, flip board, verify 0 px shift
+      // Decline draw offer, verify clean live board with both players' captured pieces
       await button('Decline').tap();
       if (viewport.width === 390) {
         await page.waitForFunction(
@@ -836,57 +1109,225 @@ async function playOnlineMobile(browser, base) {
           undefined,
           { timeout: 5000 },
         );
-        await page.screenshot({ path: `${out}/mobile-play-online-live-clean-dark.png` });
+        await page.screenshot({
+          path: `${out}/mobile-play-online-live-clean-dark.png`,
+        });
       }
-      await button('Flip').tap();
+
+      // Step Back -> captured piece updates (+2 at ply 5), board locked, 0 px shift
+      await button('Back one move').tap();
+      await page.locator('.mobile-online-live-pill').waitFor();
+      await page.locator('.captured-adv', { hasText: '+2' }).waitFor();
+      await checkFixed('stepped back');
+      if (viewport.width === 390) {
+        await waitForSettledAnimations(page, '.mobile-online-live-pill');
+        await page.screenshot({
+          path: `${out}/mobile-play-online-history-dark.png`,
+        });
+      }
+      // Verify board input is locked while viewing past move
+      const lockedSq = page
+        .locator('.guided-board .square[aria-disabled="true"]')
+        .first();
+      await lockedSq.waitFor();
+      await button('Forward one move').tap();
+      await page.locator('.captured-adv', { hasText: '+1' }).waitFor();
+      assert.equal(await page.locator('.mobile-online-live-pill').count(), 0);
+      await checkFixed('stepped forward to live');
+
+      // Tap move strip chip (ply 2 = d5) -> material resets to 0 -> Return to live pill
+      await page.locator('.mobile-play-live .guided-strip button').nth(1).tap();
+      await page.locator('.mobile-online-live-pill').waitFor();
+      assert.equal(await page.locator('.captured-adv').count(), 0);
+      await checkFixed('jumped to ply 2');
+      await page.locator('.mobile-online-live-pill').tap();
+      await page.locator('.captured-adv', { hasText: '+1' }).waitFor();
+      await checkFixed('returned to live');
+
+      // Open Options popover -> verify all items & >= 44px touch targets -> Flip Board -> unflip
+      await button('Options').tap();
+      const optionsMenu = page.getByRole('menu', { name: 'Game options' });
+      await optionsMenu.waitFor();
+      await waitForSettledAnimations(page, '.live-options-popover');
+      const menuBox = await optionsMenu.boundingBox();
+      const optBtnBox = await button('Options').boundingBox();
+      assert.ok(
+        menuBox && optBtnBox,
+        'options popover and trigger bounds present',
+      );
+      assert.ok(
+        menuBox.y + menuBox.height <= optBtnBox.y,
+        'options popover opens above bottom bar',
+      );
+      assert.ok(menuBox.x <= 20, 'options popover anchors bottom-left');
+      for (const label of [
+        'Offer Draw',
+        'Resign',
+        'Share Game',
+        'Settings',
+        'Flip Board',
+        'Enable Sounds',
+      ]) {
+        const item = optionsMenu.getByRole('menuitem', {
+          name: label,
+          exact: true,
+        });
+        await item.waitFor();
+        const itemBox = await item.boundingBox();
+        assert.ok(
+          itemBox && itemBox.height >= 44,
+          `${label} menu item >= 44px tall`,
+        );
+      }
+      await checkFixed('options popover open');
+      if (viewport.width === 390) {
+        await page.screenshot({
+          path: `${out}/mobile-play-online-options-dark.png`,
+        });
+      }
+      await optionsMenu
+        .getByRole('menuitem', { name: 'Flip Board', exact: true })
+        .tap();
       await page.locator('.guided[data-flipped="true"]').waitFor();
       await checkFixed('after flip');
-      await button('Flip').tap();
+      await button('Options').tap();
+      await page
+        .getByRole('menuitem', { name: 'Flip Board', exact: true })
+        .tap();
       await page.locator('.guided[data-flipped="false"]').waitFor();
       await checkFixed('after unflip');
 
-      // Resign -> confirm -> Game Over modal -> dismiss -> Review Game
-      await button('Resign').tap();
+      // Options -> Resign -> confirm -> Game Over modal -> dismiss -> Review button in bottom bar
+      await button('Options').tap();
+      await page.getByRole('menuitem', { name: 'Resign', exact: true }).tap();
       await button('Confirm Resign').tap();
-      await page.locator('.mobile-online-modal[open]').waitFor({ timeout: 10000 });
+      await page
+        .locator('.mobile-online-modal[open]')
+        .waitFor({ timeout: 10000 });
       await checkFixed('game over modal');
       if (viewport.width === 390) {
-        await page.screenshot({ path: `${out}/mobile-play-online-gameover-dark.png` });
+        await page.screenshot({
+          path: `${out}/mobile-play-online-gameover-dark.png`,
+        });
       }
-      await page.getByRole('button', { name: 'Close game result', exact: true }).tap();
+      await page
+        .getByRole('button', { name: 'Close game result', exact: true })
+        .tap();
       await checkFixed('game over modal dismissed');
+      await page.locator('.mobile-online-review-pill').waitFor();
+      if (viewport.width === 390) {
+        await page.screenshot({
+          path: `${out}/mobile-play-online-gameover-bar-dark.png`,
+        });
+      }
 
-      await button('Review Game').tap();
-      await page.getByRole('heading', { name: 'Game Review', exact: true }).waitFor();
+      await page.locator('.mobile-online-review-pill').tap();
+      await page
+        .getByRole('heading', { name: 'Game Review', exact: true })
+        .waitFor();
       await page.locator('.ms-players').getByText('Bob').waitFor();
 
-      // Back from Review -> lands cleanly on Play Online / Home without re-entering finished live game
+      // Back from Review -> lands cleanly on Play without re-entering finished live game or legacy Play Online
       await button('Go back').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
+      await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
+      await button('Go back').tap();
+      await page.waitForFunction(
+        () =>
+          !document.querySelector(
+            '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+          ),
+      );
+      await page
+        .getByRole('heading', { name: 'OpenChess', exact: true })
+        .waitFor();
 
-      // Light mode capture of Setup & Live Game at 390x844
+      // Light mode capture of Play Setup & Live Game at 390x844
       if (viewport.width === 390) {
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
-        await page.getByRole('button', { name: /Play Online/ }).tap();
-        await page.screenshot({ path: `${out}/mobile-play-online-setup-light.png` });
+        await page.locator('.mobile-home-play-cta').tap();
+        await page
+          .getByRole('heading', { name: 'Play', exact: true })
+          .waitFor();
+        await page.waitForFunction(
+          () =>
+            !document.querySelector(
+              '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push',
+            ),
+        );
+        await page.screenshot({
+          path: `${out}/mobile-play-online-setup-light.png`,
+        });
 
-        state.gameMoves = 'e2e4 e7e5';
+        state.gameMoves = 'e2e4 d7d5 e4d5 c7c6 d5c6 b8c6';
         state.gameStatus = 'started';
         state.gameWinner = undefined;
         state.seekDelayMs = 0;
         await button('Start Game').tap();
         await page.waitForFunction(
-          () => document.querySelectorAll('.mobile-play-live .guided-strip button').length >= 2,
+          () =>
+            document.querySelectorAll('.mobile-play-live .guided-strip button')
+              .length >= 6,
           undefined,
           { timeout: 10000 },
         );
-        await page.screenshot({ path: `${out}/mobile-play-online-live-light.png` });
-        await button('Resign').tap();
+        await page.waitForFunction(
+          () =>
+            !document.querySelector(
+              '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push',
+            ),
+        );
+        await page.screenshot({
+          path: `${out}/mobile-play-online-live-light.png`,
+        });
+        await button('Options').tap();
+        await page.getByRole('menu', { name: 'Game options' }).waitFor();
+        await page.screenshot({
+          path: `${out}/mobile-play-online-options-light.png`,
+        });
+        await page.getByRole('menuitem', { name: 'Resign', exact: true }).tap();
         await button('Confirm Resign').tap();
-        await page.locator('.mobile-online-modal[open]').waitFor({ timeout: 10000 });
-        await page.screenshot({ path: `${out}/mobile-play-online-gameover-light.png` });
-        await button('New Game').tap();
+        await page
+          .locator('.mobile-online-modal[open]')
+          .waitFor({ timeout: 10000 });
+        await page.screenshot({
+          path: `${out}/mobile-play-online-gameover-light.png`,
+        });
+        // Verify View in Games -> Go back returns cleanly to Play (never idle "Preparing match…")
+        state.gameStarted = false;
+        await button('View in Games').tap();
+        await page.waitForFunction(
+          () =>
+            document.querySelector('.oc-nav-pane[data-active="true"] h1')
+              ?.textContent === 'Games',
+        );
+        await page.waitForFunction(
+          () =>
+            !document.querySelector(
+              '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push',
+            ),
+        );
+        await page
+          .locator('.oc-nav-pane[data-active="true"]')
+          .getByRole('button', { name: 'Go back', exact: true })
+          .tap();
+        await page.waitForFunction(
+          () =>
+            !document.querySelector(
+              '.oc-nav-pane.is-entering-pop, .oc-nav-pane.is-leaving-pop',
+            ),
+        );
+        await page
+          .getByRole('heading', { name: 'Play', exact: true })
+          .waitFor();
+        await button('Go back').tap();
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
       } else {
@@ -894,8 +1335,17 @@ async function playOnlineMobile(browser, base) {
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
         await button('Home').tap();
-        await page.getByRole('button', { name: /Play Online/ }).tap();
-        await page.getByRole('heading', { name: 'Play Online', exact: true }).waitFor();
+        await page.locator('.mobile-home-play-cta').tap();
+        await page
+          .getByRole('heading', { name: 'Play', exact: true })
+          .waitFor();
+        await page.waitForFunction(
+          () =>
+            !document.querySelector(
+              '.oc-nav-pane.is-entering-push, .oc-nav-pane.is-leaving-push',
+            ),
+        );
+        await button('Go back').tap();
         await button('More').tap();
         await page.getByRole('switch', { name: 'Dark mode' }).click();
       }
@@ -903,11 +1353,18 @@ async function playOnlineMobile(browser, base) {
       // Disconnect -> Home returns to clean signed-out state
       await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
       await button('Disconnect').tap();
+      await page
+        .getByRole('dialog', { name: 'Disconnect Lichess?' })
+        .getByRole('button', { name: 'Disconnect' })
+        .tap();
       await button('Connect Lichess').waitFor();
+      await button('Go back').tap();
       await button('Home').tap();
       assert.equal(await page.locator('.mobile-lichess-home').count(), 0);
 
-      assert.deepEqual(errors, [], `mobile play-online (${viewport.width}x${viewport.height}) errors`);
+      guard.assertClean(
+        `mobile play-online (${viewport.width}x${viewport.height}) page, console, and network errors`,
+      );
     } finally {
       await context.close();
     }

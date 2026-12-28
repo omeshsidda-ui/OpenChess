@@ -1,81 +1,59 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
-import type { useBoardSounds } from '@/shared/board/boardSounds';
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   STORM_DURATION_SECONDS,
   STORM_WRONG_PENALTY_SECONDS,
   applyPuzzleSetup,
-  applyPuzzleUci,
-  evaluatePuzzleMove,
-  getPuzzlePathProgress,
   loadPuzzlePack,
-  localDateKey,
-  pickDailyPuzzle,
-  pickNextPuzzle,
   pickStormPuzzle,
   pickStreakPuzzle,
-  puzzleDisplayThemes,
-  puzzleToExplorationInput,
   readPuzzleStats,
   recordPuzzleFailure,
   recordPuzzleSolve,
   stormBonusForCombo,
-  stormComboProgress,
   writePuzzleStats,
   type PuzzleEntry,
   type PuzzleMode,
   type PuzzleStats,
   type PuzzleThemeFilter,
 } from './puzzles';
+import {
+  buildExplorationInput,
+  buildOpponentReplyStep,
+  buildPreSetupStep,
+  buildSetupStep,
+  buildSolutionSteps,
+  evaluateCandidateMove,
+  resolveSolvedStandardOutcome,
+  resolveWrongMoveOutcome,
+} from './puzzleMoveEval';
+import {
+  buildPuzzleSnapshot,
+  createPuzzlePreviewCache,
+  initialFeedbackForMode,
+  pickPuzzleForMode,
+  prefersReducedMotion,
+  puzzleBackView,
+  type PuzzleStatus,
+  type PuzzleStep,
+  type PuzzleView,
+  type StormFlash,
+  type UsePuzzlesOptions,
+} from './puzzleSessionModel';
 
 export type { PuzzleMode } from './puzzles';
-
-export type PuzzleView = 'path' | 'browse' | 'themes' | 'history' | 'solve';
-
-export type PuzzleStatus =
-  | 'idle'
-  | 'loading'
-  | 'setup'
-  | 'playing'
-  | 'replying'
-  | 'wrong'
-  | 'solved'
-  | 'solution'
-  | 'streak_over'
-  | 'storm_over';
-
-export interface PuzzleStep {
-  fen: string;
-  parentFen: string;
-  uci: string;
-  san: string;
-  role: 'pre' | 'setup' | 'player' | 'opponent' | 'wrong';
-}
-
-export interface StormFlash {
-  id: number;
-  text: string;
-  kind: 'bonus' | 'penalty';
-}
-
-export interface UsePuzzlesOptions {
-  sounds?: Pick<ReturnType<typeof useBoardSounds>, 'play' | 'playMove' | 'stop'>;
-  loadPack?: () => Promise<readonly PuzzleEntry[]>;
-  setupDelayMs?: number;
-  replyDelayMs?: number;
-  solutionStepMs?: number;
-}
-
-export function puzzleBackView(mode: PuzzleMode): PuzzleView {
-  return mode === 'theme' ? 'themes' : mode === 'path' ? 'path' : 'browse';
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof document !== 'undefined' &&
-    (document.documentElement.dataset.motion === 'off' ||
-      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches))
-  );
-}
+export { puzzleBackView };
+export type {
+  PuzzleStatus,
+  PuzzleStep,
+  PuzzleView,
+  StormFlash,
+  UsePuzzlesOptions,
+};
 
 export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
   let sounds = options.sounds;
@@ -130,90 +108,48 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
   let disposed = false;
   let packPromise: Promise<readonly PuzzleEntry[]> | null = null;
 
-  let cachedDailyPack: readonly PuzzleEntry[] | null = null;
-  let cachedDailyPuzzle: PuzzleEntry | null = null;
-  let cachedRatedKey = '';
-  let cachedRatedPuzzle: PuzzleEntry | null = null;
-
+  const previewCache = createPuzzlePreviewCache();
   const listeners = new Set<() => void>();
 
-  function getPreviews() {
-    if (!pack) {
-      cachedDailyPack = null;
-      cachedDailyPuzzle = null;
-      cachedRatedKey = '';
-      cachedRatedPuzzle = null;
-      return { daily: null, rated: null };
-    }
-    if (cachedDailyPack !== pack) {
-      cachedDailyPack = pack;
-      cachedDailyPuzzle = pickDailyPuzzle(pack);
-    }
-    const ratedKey = `${stats.rating}:${stats.solvedIds.length}:${cachedDailyPuzzle?.id ?? ''}`;
-    if (cachedRatedKey !== ratedKey) {
-      cachedRatedKey = ratedKey;
-      cachedRatedPuzzle = pickNextPuzzle(pack, {
-        targetRating: stats.rating,
-        solvedIds: new Set(stats.solvedIds),
-        excludeId: cachedDailyPuzzle?.id,
-        rng: () => 0.15,
-      });
-    }
-    return { daily: cachedDailyPuzzle, rated: cachedRatedPuzzle };
+  function getSnapshot() {
+    return buildPuzzleSnapshot(
+      {
+        pack,
+        error,
+        stats,
+        view,
+        mode,
+        returnView,
+        themeFilter,
+        puzzle,
+        status,
+        steps,
+        viewCursor,
+        solverColor,
+        flipped,
+        hintSquare,
+        ratingDelta,
+        pointsEarned,
+        levelUpBanner,
+        feedback,
+        streakRun,
+        streakSkipsLeft,
+        stormRemainingMs,
+        stormScore,
+        stormCombo,
+        stormBestCombo,
+        stormMistakes,
+        stormFlash,
+      },
+      previewCache,
+    );
   }
 
-  function buildSnapshot() {
-    const currentStep: PuzzleStep | undefined = steps[viewCursor] ?? steps[0];
-    const previews = getPreviews();
-    return {
-      pack,
-      packLoaded: pack !== null,
-      error,
-      stats,
-      pathProgress: getPuzzlePathProgress(stats.points),
-      view,
-      mode,
-      backView: returnView ?? puzzleBackView(mode),
-      themeFilter,
-      puzzle,
-      themes: puzzle ? puzzleDisplayThemes(puzzle) : ([] as string[]),
-      status,
-      steps,
-      viewCursor,
-      currentFen: currentStep?.fen ?? puzzle?.fen ?? '',
-      lastMoveUci: (currentStep?.uci || null) as string | null,
-      lastParentFen:
-        currentStep?.role === 'pre'
-          ? undefined
-          : (currentStep?.parentFen as string | undefined),
-      solverColor,
-      flipped,
-      hintSquare,
-      ratingDelta,
-      pointsEarned,
-      levelUpBanner,
-      feedback,
-      dailySolvedToday: stats.dailyPuzzleSolvedDate === localDateKey(),
-      dailyPreviewPuzzle: previews.daily,
-      ratedPreviewPuzzle: previews.rated,
-      streakRun,
-      streakSkipsLeft,
-      stormRemainingMs,
-      stormScore,
-      stormCombo,
-      stormBestCombo,
-      stormMistakes,
-      stormFlash,
-      stormComboState: stormComboProgress(stormCombo),
-      boardLocked: status !== 'playing' || viewCursor !== steps.length - 1,
-    };
-  }
-
-  let snapshot = buildSnapshot();
+  let snapshot = getSnapshot();
 
   function emit() {
     if (disposed) return;
-    snapshot = buildSnapshot();
+    snapshot = getSnapshot();
     for (const listener of listeners) listener();
   }
 
@@ -290,11 +226,16 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     stormFlashId += 1;
     stormFlash = { id: stormFlashId, text: flashText, kind };
     const left = nextDeadline - performance.now();
-    if (left <= 0) {
-      finishStormRun();
-    } else {
-      stormRemainingMs = left;
-    }
+    if (left <= 0) finishStormRun();
+    else stormRemainingMs = left;
+  }
+
+  function scheduleRunTimer(runId: number, delayMs: number, fn: () => void) {
+    const timer = setTimeout(() => {
+      if (disposed || !mounted || activeRun !== runId) return;
+      fn();
+    }, delayMs);
+    timers.push(timer);
   }
 
   function startPuzzle(
@@ -319,27 +260,14 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     usedHint = false;
     usedSolution = false;
     attemptPenalized = false;
-    feedback =
-      effectiveMode === 'storm'
-        ? 'Play fast to build your time combo!'
-        : effectiveMode === 'streak'
-          ? 'One mistake ends your streak.'
-          : 'Spot the best continuation on the board.';
+    feedback = initialFeedbackForMode(effectiveMode);
 
     const delay =
       effectiveMode === 'storm' ? Math.min(setupDelayMs, 110) : setupDelayMs;
-    const immediate = delay <= 0 || prefersReducedMotion();
+    const setupStep = buildSetupStep(setup);
 
-    if (immediate) {
-      steps = [
-        {
-          fen: setup.fen,
-          parentFen: setup.parentFen,
-          uci: setup.setupMove,
-          san: setup.setupSan,
-          role: 'setup',
-        },
-      ];
+    if (delay <= 0 || prefersReducedMotion()) {
+      steps = [setupStep];
       viewCursor = 0;
       status = 'playing';
       emit();
@@ -347,37 +275,18 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       return;
     }
 
-    steps = [
-      {
-        fen: setup.parentFen,
-        parentFen: setup.parentFen,
-        uci: '',
-        san: '',
-        role: 'pre',
-      },
-    ];
+    steps = [buildPreSetupStep(setup)];
     viewCursor = 0;
     status = 'setup';
     emit();
 
-    const timer = setTimeout(() => {
-      if (disposed || !mounted || activeRun !== runId) return;
-      steps = [
-        {
-          fen: setup.fen,
-          parentFen: setup.parentFen,
-          uci: setup.setupMove,
-          san: setup.setupSan,
-          role: 'setup',
-        },
-      ];
+    scheduleRunTimer(runId, delay, () => {
+      steps = [setupStep];
       viewCursor = 0;
       status = 'playing';
       emit();
       if (playSound) sounds?.playMove(setup.setupSan, setup.fen);
-    }, delay);
-
-    timers.push(timer);
+    });
   }
 
   async function ensurePack(): Promise<readonly PuzzleEntry[]> {
@@ -397,39 +306,14 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
         })
         .catch((err) => {
           packPromise = null;
-          error = err instanceof Error ? err.message : 'Could not load puzzles.';
+          error =
+            err instanceof Error ? err.message : 'Could not load puzzles.';
           status = 'idle';
           if (mounted && !disposed) emit();
           throw err;
         });
     }
     return packPromise;
-  }
-
-  function pickPuzzleForMode(
-    loaded: readonly PuzzleEntry[],
-    requestedMode: PuzzleMode,
-    requestedTheme: PuzzleThemeFilter,
-    excludeId?: string,
-  ): PuzzleEntry {
-    if (requestedMode === 'daily') return pickDailyPuzzle(loaded);
-    if (requestedMode === 'streak') {
-      return pickStreakPuzzle(loaded, 0, streakSeen);
-    }
-    if (requestedMode === 'storm') {
-      return pickStormPuzzle(loaded, 0, stormSeen);
-    }
-    const pathProgress = getPuzzlePathProgress(stats.points);
-    const targetRating =
-      requestedMode === 'path'
-        ? Math.round((pathProgress.targetRating + stats.rating) / 2)
-        : stats.rating;
-    return pickNextPuzzle(loaded, {
-      targetRating,
-      theme: requestedMode === 'theme' ? requestedTheme : 'all',
-      solvedIds: new Set(stats.solvedIds),
-      excludeId,
-    });
   }
 
   async function launchMode(
@@ -462,13 +346,20 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
 
     try {
       const loaded = await ensurePack();
-      if (disposed || !mounted || activeLaunch !== launchId || view !== 'solve') {
+      if (
+        disposed ||
+        !mounted ||
+        activeLaunch !== launchId ||
+        view !== 'solve'
+      ) {
         return;
       }
       const entry = pickPuzzleForMode(
         loaded,
         requestedMode,
         requestedTheme,
+        stats,
+        { streakSeen, stormSeen },
         puzzle?.id,
       );
       if (requestedMode === 'streak') {
@@ -498,9 +389,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     emit();
     try {
       await ensurePack();
-      if (disposed || !mounted || activeLaunch !== launchId) {
-        return;
-      }
+      if (disposed || !mounted || activeLaunch !== launchId) return;
       if (requestedView === 'solve' || requestedMode) {
         await launchMode(requestedMode ?? mode, requestedTheme ?? themeFilter);
       }
@@ -538,7 +427,14 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     }
     const targetMode: PuzzleMode = mode === 'daily' ? 'path' : mode;
     if (mode === 'daily') mode = 'path';
-    const next = pickPuzzleForMode(pack, targetMode, themeFilter, puzzle?.id);
+    const next = pickPuzzleForMode(
+      pack,
+      targetMode,
+      themeFilter,
+      stats,
+      { streakSeen, stormSeen },
+      puzzle?.id,
+    );
     startPuzzle(next, { playSound: true, targetMode });
   }
 
@@ -547,104 +443,80 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     const currentStep = steps[steps.length - 1];
     if (!currentStep) return false;
 
-    let evaluation;
-    try {
-      evaluation = evaluatePuzzleMove(
-        currentStep.fen,
-        puzzle,
-        solutionIndex,
-        uci,
-      );
-    } catch {
-      return false;
-    }
-
+    const evaluation = evaluateCandidateMove(
+      currentStep.fen,
+      puzzle,
+      solutionIndex,
+      uci,
+    );
+    if (!evaluation) return false;
     hintSquare = undefined;
 
     if (evaluation.outcome === 'wrong') {
-      const wrongStep: PuzzleStep = {
-        fen: evaluation.afterFen,
-        parentFen: currentStep.fen,
-        uci: evaluation.uci,
-        san: evaluation.san,
-        role: 'wrong',
-      };
-      steps = [...steps, wrongStep];
+      steps = [
+        ...steps,
+        {
+          fen: evaluation.afterFen,
+          parentFen: currentStep.fen,
+          uci: evaluation.uci,
+          san: evaluation.san,
+          role: 'wrong',
+        },
+      ];
       viewCursor = steps.length - 1;
       sounds?.play('check');
 
-      if (mode === 'streak') {
-        status = 'streak_over';
-        const failure = recordPuzzleFailure(stats, puzzle, {
-          mode: 'streak',
-          ratedLoss: false,
-        });
-        stats = {
-          ...failure.stats,
-          bestStreakRun: Math.max(failure.stats.bestStreakRun, streakRun),
-        };
-        writePuzzleStats(stats);
-        feedback = `Streak ended at ${streakRun}! ${evaluation.san} was not the winning move.`;
-        emit();
-        return true;
-      }
+      const resolved = resolveWrongMoveOutcome({
+        mode,
+        stats,
+        puzzle,
+        san: evaluation.san,
+        streakRun,
+        attemptPenalized,
+        usedSolution,
+      });
+      status = resolved.status;
+      stats = resolved.stats;
+      attemptPenalized = resolved.attemptPenalized;
+      if (resolved.ratingDelta !== undefined)
+        ratingDelta = resolved.ratingDelta;
+      feedback = resolved.feedback;
+      if (resolved.statsChanged) writePuzzleStats(stats);
 
       if (mode === 'storm') {
-        status = 'wrong';
         stormCombo = 0;
         stormMistakes += 1;
-        const failure = recordPuzzleFailure(stats, puzzle, {
-          mode: 'storm',
-          ratedLoss: false,
-        });
-        stats = failure.stats;
-        writePuzzleStats(stats);
-        feedback = `${evaluation.san} missed! -${STORM_WRONG_PENALTY_SECONDS}s`;
         adjustStormDeadline(
           -STORM_WRONG_PENALTY_SECONDS * 1000,
           `-${STORM_WRONG_PENALTY_SECONDS}s`,
           'penalty',
         );
         emit();
-        if (stormDeadlineMs === null) return true;
-        const runId = activeRun;
-        const timer = setTimeout(() => {
-          if (disposed || !mounted || activeRun !== runId || !pack) return;
-          if (stormDeadlineMs === null) return;
-          const next = pickStormPuzzle(pack, stormScore, stormSeen);
-          stormSeen.add(next.id);
-          startPuzzle(next, { playSound: false, targetMode: 'storm' });
-        }, 320);
-        timers.push(timer);
+        if (stormDeadlineMs !== null) {
+          scheduleRunTimer(activeRun, 320, () => {
+            if (!pack || stormDeadlineMs === null) return;
+            const next = pickStormPuzzle(pack, stormScore, stormSeen);
+            stormSeen.add(next.id);
+            startPuzzle(next, { playSound: false, targetMode: 'storm' });
+          });
+        }
         return true;
       }
 
-      status = 'wrong';
-      if (!attemptPenalized && !usedSolution) {
-        attemptPenalized = true;
-        const failure = recordPuzzleFailure(stats, puzzle, {
-          mode,
-          ratedLoss: true,
-        });
-        stats = failure.stats;
-        writePuzzleStats(stats);
-        ratingDelta = failure.ratingDelta;
-        feedback = `${evaluation.san} is not the best move (${failure.ratingDelta}). Tap Retry to try again.`;
-      } else {
-        feedback = `${evaluation.san} is not the best move. Tap Retry to try again.`;
-      }
       emit();
       return true;
     }
 
-    const playerStep: PuzzleStep = {
-      fen: evaluation.afterFen,
-      parentFen: currentStep.fen,
-      uci: evaluation.uci,
-      san: evaluation.san,
-      role: 'player',
-    };
-    steps = [...steps, playerStep];
+    steps = [
+      ...steps,
+      {
+        fen: evaluation.afterFen,
+        parentFen: currentStep.fen,
+        uci: evaluation.uci,
+        san: evaluation.san,
+        role: 'player',
+      },
+    ];
     viewCursor = steps.length - 1;
 
     if (mode === 'storm') {
@@ -675,15 +547,12 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
         status = 'solved';
         feedback = `Solved! Streak: ${streakRun} (+${solved.pointsEarned} pts)`;
         emit();
-
-        const runId = activeRun;
-        const timer = setTimeout(() => {
-          if (disposed || !mounted || activeRun !== runId || !pack) return;
+        scheduleRunTimer(activeRun, 550, () => {
+          if (!pack) return;
           const next = pickStreakPuzzle(pack, streakRun, streakSeen);
           streakSeen.add(next.id);
           startPuzzle(next, { playSound: true, targetMode: 'streak' });
-        }, 550);
-        timers.push(timer);
+        });
         return true;
       }
 
@@ -702,48 +571,31 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
         status = 'solved';
         feedback = `Solved! Score: ${stormScore}`;
         emit();
-
-        const runId = activeRun;
-        const timer = setTimeout(() => {
-          if (disposed || !mounted || activeRun !== runId || !pack) return;
-          if (stormDeadlineMs === null) return;
+        scheduleRunTimer(activeRun, 220, () => {
+          if (!pack || stormDeadlineMs === null) return;
           const next = pickStormPuzzle(pack, stormScore, stormSeen);
           stormSeen.add(next.id);
           startPuzzle(next, { playSound: false, targetMode: 'storm' });
-        }, 220);
-        timers.push(timer);
+        });
         return true;
       }
 
       status = 'solved';
-      const prevProgress = getPuzzlePathProgress(stats.points);
-      const ratedWin = !attemptPenalized && !usedHint && !usedSolution;
-      const solved = recordPuzzleSolve(stats, puzzle, {
-        ratedWin,
-        isDaily: mode === 'daily',
+      const solved = resolveSolvedStandardOutcome({
         mode,
+        stats,
+        puzzle,
+        san: evaluation.san,
+        attemptPenalized,
         usedHint,
-        hadMistake: attemptPenalized,
+        usedSolution,
       });
       stats = solved.stats;
       writePuzzleStats(stats);
       pointsEarned = solved.pointsEarned;
-
-      const nextProgress = getPuzzlePathProgress(stats.points);
-      if (nextProgress.tierIndex > prevProgress.tierIndex) {
-        levelUpBanner = `Promoted to ${nextProgress.tier.name} Tier!`;
-      } else if (nextProgress.level > prevProgress.level) {
-        levelUpBanner = `${nextProgress.tier.name} Level ${nextProgress.level}!`;
-      }
-
-      if (ratedWin) {
-        ratingDelta = solved.ratingDelta;
-        feedback = `Solved with ${evaluation.san}! +${solved.pointsEarned} pts (+${solved.ratingDelta} rating)`;
-      } else {
-        feedback = usedHint
-          ? `Solved with ${evaluation.san}! +${solved.pointsEarned} pts (Hint used)`
-          : `Solved with ${evaluation.san}! +${solved.pointsEarned} pts`;
-      }
+      if (solved.ratingDelta !== null) ratingDelta = solved.ratingDelta;
+      levelUpBanner = solved.levelUpBanner;
+      feedback = solved.feedback;
       emit();
       return true;
     }
@@ -754,32 +606,21 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     feedback = `Good move (${evaluation.san})! Watch the reply…`;
     emit();
 
-    const runId = activeRun;
     const replyUci = evaluation.replyUci;
     const nextIndexAfterReply = evaluation.nextIndex + 1;
     const fenBeforeReply = evaluation.afterFen;
     const delay = mode === 'storm' ? Math.min(replyDelayMs, 160) : replyDelayMs;
 
-    const timer = setTimeout(() => {
-      if (disposed || !mounted || activeRun !== runId) return;
-      const reply = applyPuzzleUci(fenBeforeReply, replyUci);
-      const oppStep: PuzzleStep = {
-        fen: reply.fen,
-        parentFen: fenBeforeReply,
-        uci: reply.uci,
-        san: reply.san,
-        role: 'opponent',
-      };
+    scheduleRunTimer(activeRun, delay, () => {
+      const oppStep = buildOpponentReplyStep(fenBeforeReply, replyUci);
       steps = [...steps, oppStep];
       viewCursor = steps.length - 1;
       solutionIndex = nextIndexAfterReply;
       status = 'playing';
       feedback = 'Keep going — find the next forcing move.';
       emit();
-      sounds?.playMove(reply.san, reply.fen, false);
-    }, delay);
-
-    timers.push(timer);
+      sounds?.playMove(oppStep.san, oppStep.fen, false);
+    });
     return true;
   }
 
@@ -808,15 +649,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     }
     const setup = applyPuzzleSetup(puzzle);
     activeRun += 1;
-    steps = [
-      {
-        fen: setup.fen,
-        parentFen: setup.parentFen,
-        uci: setup.setupMove,
-        san: setup.setupSan,
-        role: 'setup',
-      },
-    ];
+    steps = [buildSetupStep(setup)];
     viewCursor = 0;
     solutionIndex = 1;
     status = 'playing';
@@ -847,10 +680,9 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     }
     const expected = puzzle.moves[idx];
     if (!expected) return;
-    const fromSquare = expected.slice(0, 2);
     usedHint = true;
-    hintSquare = fromSquare;
-    feedback = `Hint: Look at the piece on ${fromSquare}.`;
+    hintSquare = expected.slice(0, 2);
+    feedback = `Hint: Look at the piece on ${hintSquare}.`;
     emit();
   }
 
@@ -860,22 +692,8 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     activeRun += 1;
     const runId = activeRun;
 
-    let baseSteps = steps.filter((s) => s.role !== 'wrong');
-    if (baseSteps.length === 0 || baseSteps[0].role === 'pre') {
-      const setup = applyPuzzleSetup(puzzle);
-      baseSteps = [
-        {
-          fen: setup.fen,
-          parentFen: setup.parentFen,
-          uci: setup.setupMove,
-          san: setup.setupSan,
-          role: 'setup',
-        },
-      ];
-    }
-
-    let currentFen = baseSteps[baseSteps.length - 1]?.fen;
-    if (!currentFen) return;
+    const built = buildSolutionSteps(puzzle, steps);
+    if (!built) return;
 
     if (
       status !== 'solved' &&
@@ -897,46 +715,27 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     usedSolution = true;
     hintSquare = undefined;
     status = 'solution';
+    steps = built.fullSteps;
+    feedback = `Solution: ${built.added.map((s) => s.san).join(' ')}`;
 
-    const startIndex = baseSteps.length;
-    const added: PuzzleStep[] = [];
-    for (let i = startIndex; i < puzzle.moves.length; i++) {
-      const uci = puzzle.moves[i];
-      const applied = applyPuzzleUci(currentFen, uci);
-      added.push({
-        fen: applied.fen,
-        parentFen: currentFen,
-        uci: applied.uci,
-        san: applied.san,
-        role: i % 2 === 1 ? 'player' : 'opponent',
-      });
-      currentFen = applied.fen;
-    }
-
-    const fullSteps = [...baseSteps, ...added];
-    steps = fullSteps;
-    feedback = `Solution: ${added.map((s) => s.san).join(' ')}`;
-
-    if (!added.length || prefersReducedMotion() || solutionStepMs <= 0) {
-      const last = fullSteps.length - 1;
+    if (!built.added.length || prefersReducedMotion() || solutionStepMs <= 0) {
+      const last = built.fullSteps.length - 1;
       viewCursor = last;
       emit();
-      const lastStep = fullSteps[last];
+      const lastStep = built.fullSteps[last];
       if (lastStep) sounds?.playMove(lastStep.san, lastStep.fen, true);
       return;
     }
 
     emit();
-    added.forEach((step, idx) => {
-      const targetCursor = baseSteps.length + idx;
-      const isLast = idx === added.length - 1;
-      const timer = setTimeout(() => {
-        if (disposed || !mounted || activeRun !== runId) return;
+    built.added.forEach((step, idx) => {
+      const targetCursor = built.baseSteps.length + idx;
+      const isLast = idx === built.added.length - 1;
+      scheduleRunTimer(runId, idx * solutionStepMs, () => {
         viewCursor = targetCursor;
         emit();
         sounds?.playMove(step.san, step.fen, isLast);
-      }, idx * solutionStepMs);
-      timers.push(timer);
+      });
     });
   }
 
@@ -958,15 +757,6 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
   function flipBoard() {
     flipped = !flipped;
     emit();
-  }
-
-  function getExplorationInput() {
-    if (!puzzle) return null;
-    const validSteps = steps
-      .slice(1, viewCursor + 1)
-      .filter((s) => s.role !== 'wrong' && s.role !== 'pre')
-      .map((s) => s.uci);
-    return puzzleToExplorationInput(puzzle, validSteps);
   }
 
   async function replayHistoryPuzzle(puzzleId: string) {
@@ -1039,22 +829,18 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     showSolution,
     seekStep,
     flipBoard,
-    getExplorationInput,
+    getExplorationInput: () => buildExplorationInput(puzzle, steps, viewCursor),
     replayHistoryPuzzle,
     stopStormClock,
   };
 }
 
 export function usePuzzles(options: UsePuzzlesOptions = {}) {
-  const controllerRef = useRef<ReturnType<
-    typeof createPuzzlesController
-  > | null>(null);
-  if (!controllerRef.current) {
-    controllerRef.current = createPuzzlesController(options);
-  }
-  const controller = controllerRef.current;
+  const [controller] = useState(() => createPuzzlesController(options));
 
-  controller.updateSounds(options.sounds);
+  useLayoutEffect(() => {
+    controller.updateSounds(options.sounds);
+  });
 
   useEffect(() => controller.mount(), [controller]);
 

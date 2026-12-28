@@ -58,10 +58,7 @@ function zipStoredNpz(entries: Record<string, Float32Array[]>) {
     new DataView(npy.buffer).setUint16(8, header.length, true);
     npy.set(header, 10);
     rows.forEach((row, r) =>
-      npy.set(
-        new Uint8Array(row.buffer),
-        10 + header.length + r * cols * 4,
-      ),
+      npy.set(new Uint8Array(row.buffer), 10 + header.length + r * cols * 4),
     );
     const fileName = enc.encode(name + '.npy');
     const extra = new Uint8Array(20); // zip64 extra block placeholder
