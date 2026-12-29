@@ -11,7 +11,7 @@ module.exports = async function checkLibrary(page, pgn) {
   await page.getByRole('switch', { name: 'Show coordinates' }).click();
   await page.goBack();
   await dark.click();
-  await button('Review').click();
+  await button('Game Review').click();
   await button('Lichess').click();
   await page.route('https://lichess.org/api/games/user/**', (route) =>
     route.fulfill({
@@ -74,7 +74,8 @@ module.exports = async function checkLibrary(page, pgn) {
   assert.equal(await page.locator('.guided-rank').first().isVisible(), false);
   await page.goBack();
   await button('Go back').click();
-  await button('Games').click();
+  await button('More').click();
+  await button('Game History').click();
   await button('Search games').click();
   const historySearch = page.getByRole('searchbox', { name: 'Search players' });
   assert.equal(
@@ -99,9 +100,10 @@ module.exports = async function checkLibrary(page, pgn) {
   await button('Delete game').click();
   await button('Delete permanently').click();
   await page.getByText('No games yet').waitFor();
-  await button('Review').click();
+  await button('Go back').click();
+  await button('Game Review').click();
   await page.getByText('Try sample').waitFor();
-  await button('More').click();
+  await button('Go back').click();
   await button('Board & Gameplay').click();
   await page.getByLabel('Board color').selectOption('green');
   await page.getByRole('switch', { name: 'Show coordinates' }).click();

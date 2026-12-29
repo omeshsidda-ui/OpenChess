@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { attachPageErrorGuard } = require('./page-errors.cjs');
+const { installWatchMocks } = require('./watch.cjs');
 
 const out = '/tmp/openchess-qa/screenshots/nav-shell';
 
@@ -303,6 +304,7 @@ async function checkNavMobile(browser, base) {
   try {
     const page = await context.newPage();
     const guard = attachPageErrorGuard(page, { base });
+    await installWatchMocks(page);
     const button = (name) => page.getByRole('button', { name, exact: true });
 
     await page.goto(base);
@@ -311,13 +313,13 @@ async function checkNavMobile(browser, base) {
       .waitFor();
     await page.evaluate(() => document.fonts.ready);
 
-    // 5-tab bottom bar: Home, Puzzles, Review, Games, More
+    // 5-tab bottom bar: Home, Puzzles, Train, Watch, More
     const tabs = await page
       .locator('.library-footer nav button')
       .allInnerTexts();
     assert.deepEqual(
       tabs.map((t) => t.trim()),
-      ['Home', 'Puzzles', 'Review', 'Games', 'More'],
+      ['Home', 'Puzzles', 'Train', 'Watch', 'More'],
     );
     const homeFooterBox = await page.locator('.library-footer').boundingBox();
     assert.ok(homeFooterBox, 'Home renders bottom tab bar');
@@ -418,8 +420,45 @@ async function checkNavMobile(browser, base) {
       .tap();
     await page.locator('.mobile-puzzle-hub .puzzle-path-root').waitFor();
 
-    // Review tab -> Exclusive Study & Import hub with steady footer height
-    await button('Review').tap();
+    // Train tab -> Coming Soon placeholder with steady footer height
+    await button('Train').tap();
+    await page
+      .getByRole('heading', { name: 'Train', exact: true })
+      .first()
+      .waitFor();
+    await page.getByText('Coming Soon', { exact: true }).waitFor();
+    const trainFooterBox = await page.locator('.library-footer').boundingBox();
+    assert.equal(
+      trainFooterBox.height,
+      homeFooterBox.height,
+      'Train tab keeps steady footer height',
+    );
+
+    // Watch tab -> Live Watch discovery hub with steady footer height
+    await button('Watch').tap();
+    await page.getByRole('heading', { name: 'Watch', exact: true }).waitFor();
+    await page.getByText('Events Today').waitFor();
+    const watchFooterBox = await page.locator('.library-footer').boundingBox();
+    assert.equal(
+      watchFooterBox.height,
+      homeFooterBox.height,
+      'Watch tab keeps steady footer height',
+    );
+
+    // More tab -> Flattened native iOS grouped list titled "More" with Game History & Game Review shortcuts
+    await button('More').tap();
+    await page.getByRole('heading', { name: 'More', exact: true }).waitFor();
+    const moreFooterBox = await page.locator('.library-footer').boundingBox();
+    assert.equal(
+      moreFooterBox.height,
+      homeFooterBox.height,
+      'More tab keeps steady footer height',
+    );
+    await page.getByRole('button', { name: /Game History/ }).waitFor();
+    await page.getByRole('button', { name: /Game Review/ }).waitFor();
+
+    // Verify pushed Review hub & pushed Game History via More
+    await page.getByRole('button', { name: /Game Review/ }).tap();
     await page.getByRole('heading', { name: 'Review', exact: true }).waitFor();
     await page
       .getByRole('heading', { name: 'Import Game', exact: true })
@@ -427,12 +466,6 @@ async function checkNavMobile(browser, base) {
     await page
       .getByRole('heading', { name: 'Sample Games', exact: true })
       .waitFor();
-    const reviewFooterBox = await page.locator('.library-footer').boundingBox();
-    assert.equal(
-      reviewFooterBox.height,
-      homeFooterBox.height,
-      'Review tab keeps steady footer height',
-    );
     await button('Openings').waitFor();
     await button('Analysis / Explore').waitFor();
     await page.getByRole('button', { name: /Endgames/ }).waitFor();
@@ -455,35 +488,21 @@ async function checkNavMobile(browser, base) {
       spotlightStyle.padLeft >= 14 && spotlightStyle.padTop >= 10,
       'Review spotlight preserves inner padding',
     );
-    await page.screenshot({ path: `${out}/mobile-review-tab-390x844.png` });
     await page.locator('.oc-spotlight').tap();
     await page
       .getByRole('heading', { name: 'Game Review', exact: true })
       .waitFor();
-    await page.screenshot({ path: `${out}/mobile-review-390x844.png` });
     await button('Go back').tap();
+    await button('Go back').tap();
+    await page.getByRole('heading', { name: 'More', exact: true }).waitFor();
 
-    // Games tab -> Steady footer height and header Import + Search tools
-    await button('Games').tap();
+    await page.getByRole('button', { name: /Game History/ }).tap();
     await page.getByRole('heading', { name: 'Games', exact: true }).waitFor();
     await button('Import game').waitFor();
     await button('Search games').waitFor();
-    const gamesFooterBox = await page.locator('.library-footer').boundingBox();
-    assert.equal(
-      gamesFooterBox.height,
-      homeFooterBox.height,
-      'Games tab keeps steady footer height',
-    );
-
-    // More tab -> Flattened native iOS grouped list titled "More" with zero duplicate study links
-    await button('More').tap();
+    await button('Go back').tap();
     await page.getByRole('heading', { name: 'More', exact: true }).waitFor();
-    const moreFooterBox = await page.locator('.library-footer').boundingBox();
-    assert.equal(
-      moreFooterBox.height,
-      homeFooterBox.height,
-      'More tab keeps steady footer height',
-    );
+
     assert.equal(
       await page.getByRole('button', { name: 'Openings', exact: true }).count(),
       0,

@@ -8,8 +8,10 @@ import {
   ClassicalCrownIcon,
   DailyPuzzleCalendarIcon,
   DailySunIcon,
+  EventsTrophyIcon,
   FindFriendsIcon,
   FriendsDuoIcon,
+  LiveSignalIcon,
   NeutralPawnAvatar,
   OpeningsBoardIcon,
   PassAndPlayPhoneIcon,
@@ -17,9 +19,13 @@ import {
   Puzzles3DIcon,
   RapidStopwatchIcon,
   RatingCategoryIcon,
+  ScheduleTvIcon,
   ShareQrIcon,
   StatsBarsIcon,
+  StreamersBroadcastIcon,
   StreakFlameIcon,
+  WatchBinocularsGlyph,
+  WatchBinocularsIcon,
   WoodTierPuzzleBadge,
 } from './index';
 
@@ -52,6 +58,12 @@ describe('OpenChess shared 3D SVG icon pack', () => {
       'RatingCategoryIcon (puzzle)',
       () => <RatingCategoryIcon kind="puzzle" size={28} />,
     ],
+    ['WatchBinocularsGlyph', () => <WatchBinocularsGlyph size={22} />],
+    ['WatchBinocularsIcon', () => <WatchBinocularsIcon size={28} />],
+    ['EventsTrophyIcon', () => <EventsTrophyIcon size={24} />],
+    ['StreamersBroadcastIcon', () => <StreamersBroadcastIcon size={24} />],
+    ['ScheduleTvIcon', () => <ScheduleTvIcon size={24} />],
+    ['LiveSignalIcon', () => <LiveSignalIcon size={24} />],
   ] as const;
 
   for (const [name, renderIcon] of icons) {

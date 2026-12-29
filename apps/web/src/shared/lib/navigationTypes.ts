@@ -8,10 +8,24 @@ export type NavPuzzleMode =
   'path' | 'rated' | 'daily' | 'theme' | 'streak' | 'storm';
 export type NavPuzzleView = 'path' | 'browse' | 'themes' | 'history' | 'solve';
 
+export type WatchSection =
+  'hub' | 'events' | 'event' | 'tv' | 'streamers' | 'schedule' | 'board';
+
+export interface WatchRouteState {
+  section: WatchSection;
+  tourId?: string;
+  roundId?: string;
+  gameId?: string;
+  channel?: string;
+  source?: 'broadcast' | 'tv' | 'game';
+}
+
 export type LibraryPage =
   | 'games'
   | 'play'
   | 'puzzles'
+  | 'train'
+  | 'watch'
   | 'review'
   | 'history'
   | 'more'
@@ -47,6 +61,7 @@ export interface MobileRoute {
   historyGameId?: string;
   source?: 'paste' | 'lichess' | 'chess.com';
   comingSoon?: ComingSoonFeatureId;
+  watch?: WatchRouteState;
   puzzle?:
     | { view: Exclude<NavPuzzleView, 'solve'> }
     | { view: 'solve'; mode: NavPuzzleMode; theme?: NavPuzzleThemeFilter }
@@ -71,8 +86,8 @@ export interface VisitOptions {
 export const ROOT_TABS = [
   'games',
   'puzzles',
-  'review',
-  'history',
+  'train',
+  'watch',
   'more',
 ] as const;
 export type RootTab = (typeof ROOT_TABS)[number];
@@ -93,6 +108,8 @@ export type DesktopScreen =
   | 'stats'
   | 'play-online'
   | 'puzzles'
+  | 'train'
+  | 'watch'
   | 'history'
   | 'openings'
   | 'coming-soon'
@@ -103,6 +120,7 @@ export type DesktopVisitOptions = {
   replace?: boolean;
   newReview?: boolean;
   comingSoon?: ComingSoonFeatureId;
+  watch?: WatchRouteState;
   puzzleMode?: NavPuzzleMode;
   puzzleView?: NavPuzzleView;
   puzzleTheme?: NavPuzzleThemeFilter;
@@ -116,6 +134,7 @@ export type DesktopVisitOptions = {
 export type DesktopRoute = {
   screen: DesktopScreen;
   comingSoon?: ComingSoonFeatureId;
+  watch?: WatchRouteState;
   puzzleMode?: NavPuzzleMode;
   puzzleView?: NavPuzzleView;
   puzzleTheme?: NavPuzzleThemeFilter;
@@ -134,6 +153,7 @@ export interface DesktopFlowHandle {
   historyGameId?: string;
   statsPerf?: NavStatsPerf;
   comingSoon?: ComingSoonFeatureId;
+  watch?: WatchRouteState;
   puzzleMode?: NavPuzzleMode;
   puzzleView?: NavPuzzleView;
   puzzleTheme?: NavPuzzleThemeFilter;

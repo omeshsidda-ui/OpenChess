@@ -12,7 +12,7 @@ import { Piece } from '@/shared/board/Piece';
 import { ChessComPawnIcon } from '@/shared/components/BrandIcons';
 import type { ImportedGame, Provider } from '@/shared/data';
 
-export type ComingSoonFeatureId = 'endgames';
+export type ComingSoonFeatureId = 'endgames' | 'train';
 
 export type ComingSoonFeature = {
   id: ComingSoonFeatureId;
@@ -35,6 +35,15 @@ export const COMING_SOON_FEATURES: Record<
       'Interactive endgame drills powered by Stockfish 19 Lite so you can master Lucena, Philidor, opposition, and mating patterns.',
     sourceLabel: 'Stockfish 19 Lite Endgame Drills',
     primaryCta: 'game-review',
+  },
+  train: {
+    id: 'train',
+    title: 'Train',
+    subtitle: 'Structured chess lessons, drills, and daily mastery',
+    description:
+      'Guided lessons, endgame drills, opening practice, and interactive coaching workouts—100% free, local, and unlimited.',
+    sourceLabel: 'OpenChess Training Suite',
+    primaryCta: 'play-bots',
   },
 };
 

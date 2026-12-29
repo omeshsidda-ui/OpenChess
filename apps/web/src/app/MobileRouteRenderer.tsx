@@ -54,6 +54,11 @@ const MobilePuzzleHub = lazy(() =>
     default: m.MobilePuzzleHub,
   })),
 );
+const MobileWatchRouter = lazy(() =>
+  import('@/features/watch/MobileWatchRouter').then((m) => ({
+    default: m.MobileWatchRouter,
+  })),
+);
 
 const mobileFallback = <div className="oc-route-fallback" aria-hidden="true" />;
 
@@ -148,6 +153,17 @@ export function createMobileRouteRenderer(deps: MobileRouteRendererDeps) {
           onBack={() => flow.back('play')}
           onFinishedHistory={lifecycle.openFinishedHistory}
         />
+      ) : activeRoute.screen === 'watch' ? (
+        <MobileWatchRouter
+          watchState={activeRoute.watch}
+          isActive={meta?.isActive ?? true}
+          theme={theme}
+          onNavigate={(next, replace) =>
+            flow.visit({ screen: 'watch', watch: next }, replace)
+          }
+          onBack={() => flow.back('watch')}
+          onReviewGame={(pgn, entry) => review.safeOpen(pgn, entry)}
+        />
       ) : activeRoute.screen === 'puzzles' &&
         !(isRoutePuzzleLine && review.hasLineReplay) ? (
         activeRoute.puzzle?.view === 'solve' ? (
@@ -234,9 +250,7 @@ export function createMobileRouteRenderer(deps: MobileRouteRendererDeps) {
               puzzle: { view: 'solve', mode: 'daily' },
             })
           }
-          onPopToReview={() =>
-            flow.visit({ screen: 'review' }, { transition: 'pop' })
-          }
+          onPopToReview={() => flow.back('review')}
           onComingSoon={(comingSoon) =>
             flow.visit({ screen: 'coming-soon', comingSoon })
           }

@@ -54,7 +54,7 @@ module.exports = async function recentGames(browser, base, mobile) {
   );
   try {
     await page.goto(base);
-    if (mobile) await button('Review').click();
+    if (mobile) await page.getByRole('button', { name: /Game Review/ }).click();
     for (const source of ['Lichess', 'Chess.com']) {
       if (!mobile) await button('Import Game').click();
       await (
@@ -128,7 +128,7 @@ module.exports = async function recentGames(browser, base, mobile) {
     assert.equal(await rows.count(), mobile ? 4 : 5);
     assert.match(await rows.first().innerText(), /Knight0/);
     if (mobile) {
-      await button('Games').click();
+      await button('View All Games').click();
       await button('Options for Rook0 vs Tester').waitFor();
     }
     guard.assertClean('recent games page, console, and network errors');

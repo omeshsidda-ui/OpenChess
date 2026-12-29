@@ -112,7 +112,10 @@
                   "../../puzzles/**",
                   "../review",
                   "../review/**",
-                  "../../review/**"
+                  "../../review/**",
+                  "../watch",
+                  "../watch/**",
+                  "../../watch/**"
                 ],
                 "message": "features/bots cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
               }
@@ -159,7 +162,10 @@
                   "../../puzzles/**",
                   "../review",
                   "../review/**",
-                  "../../review/**"
+                  "../../review/**",
+                  "../watch",
+                  "../watch/**",
+                  "../../watch/**"
                 ],
                 "message": "features/openings cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
               }
@@ -206,7 +212,10 @@
                   "../../puzzles/**",
                   "../review",
                   "../review/**",
-                  "../../review/**"
+                  "../../review/**",
+                  "../watch",
+                  "../watch/**",
+                  "../../watch/**"
                 ],
                 "message": "features/pass-and-play cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
               }
@@ -253,7 +262,10 @@
                   "../../puzzles/**",
                   "../review",
                   "../review/**",
-                  "../../review/**"
+                  "../../review/**",
+                  "../watch",
+                  "../watch/**",
+                  "../../watch/**"
                 ],
                 "message": "features/play-online cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
               }
@@ -300,7 +312,10 @@
                   "../../play-online/**",
                   "../review",
                   "../review/**",
-                  "../../review/**"
+                  "../../review/**",
+                  "../watch",
+                  "../watch/**",
+                  "../../watch/**"
                 ],
                 "message": "features/puzzles cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
               }
@@ -347,9 +362,62 @@
                   "../../play-online/**",
                   "../puzzles",
                   "../puzzles/**",
-                  "../../puzzles/**"
+                  "../../puzzles/**",
+                  "../watch",
+                  "../watch/**",
+                  "../../watch/**"
                 ],
                 "message": "features/review cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/apps/web/src/features/watch/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/watch",
+                  "!@/features/watch/**"
+                ],
+                "message": "features/watch cannot import from peer features. Extract shared code to apps/web/src/shared/."
+              },
+              {
+                "group": [
+                  "@/app/**",
+                  "../app/**",
+                  "../../app/**",
+                  "../../../app/**",
+                  "../bots",
+                  "../bots/**",
+                  "../../bots/**",
+                  "../home",
+                  "../home/**",
+                  "../../home/**",
+                  "../openings",
+                  "../openings/**",
+                  "../../openings/**",
+                  "../pass-and-play",
+                  "../pass-and-play/**",
+                  "../../pass-and-play/**",
+                  "../play-online",
+                  "../play-online/**",
+                  "../../play-online/**",
+                  "../puzzles",
+                  "../puzzles/**",
+                  "../../puzzles/**",
+                  "../review",
+                  "../review/**",
+                  "../../review/**"
+                ],
+                "message": "features/watch cannot import from app or peer features. Extract shared code to apps/web/src/shared/."
               }
             ]
           }

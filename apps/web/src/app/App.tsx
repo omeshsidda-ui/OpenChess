@@ -209,6 +209,7 @@ export default function App() {
                 onImport={review.showImport}
                 screen={desktop.screen}
                 comingSoon={desktop.comingSoon}
+                watch={desktop.watch}
                 gameId={review.gameId}
                 importOpen={review.isImportOpen}
                 botGame={botGame}
@@ -235,6 +236,11 @@ export default function App() {
                 onComingSoon={(comingSoon) =>
                   desktop.visit('coming-soon', { comingSoon })
                 }
+                onTrain={() => desktop.visit('train')}
+                onWatch={(watch, replace) =>
+                  desktop.visit('watch', { watch, replace })
+                }
+                onReviewWatchGame={(pgn, entry) => review.safeOpen(pgn, entry)}
                 onReview={() => desktop.visit('summary')}
                 onBack={lifecycle.handleDesktopBack}
                 onStart={() => review.showDesktopMove(review.firstReviewNodeId)}

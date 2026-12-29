@@ -18,3 +18,7 @@ test('pass and play', async ({ tracedBrowser, baseURL }) => {
 test('play bots', async ({ tracedBrowser, baseURL }) => {
   await require('./play-bots.cjs').playMobile(tracedBrowser, baseURL);
 });
+
+test('watch and train tabs', async ({ tracedBrowser, baseURL }) => {
+  await require('./watch.cjs').checkWatchMobile(tracedBrowser, baseURL);
+});

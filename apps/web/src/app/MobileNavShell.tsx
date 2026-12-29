@@ -91,6 +91,7 @@ const PushedPaneContent = memo(
 
 function isFixedPaneRoute(route: MobileRoute): boolean {
   if (route.screen === 'games' || route.screen === 'puzzles') return true;
+  if (route.screen === 'watch' && route.watch?.section === 'board') return true;
   if (
     route.screen === 'guided' ||
     route.screen === 'play-live' ||
@@ -104,15 +105,8 @@ function isFixedPaneRoute(route: MobileRoute): boolean {
 
 function getActiveRootTab(route: MobileRoute): RootTab {
   if (route.screen === 'puzzles') return 'puzzles';
-  if (
-    route.screen === 'review' ||
-    route.screen === 'openings' ||
-    route.screen === 'summary' ||
-    route.screen === 'guided'
-  ) {
-    return 'review';
-  }
-  if (route.screen === 'history') return 'history';
+  if (route.screen === 'train') return 'train';
+  if (route.screen === 'watch') return 'watch';
   if (
     route.screen === 'more' ||
     route.screen === 'stats' ||

@@ -36,6 +36,10 @@ test('play online', async ({ tracedBrowser, baseURL }) => {
   await require('./play-online.cjs').playOnlineMobile(tracedBrowser, baseURL);
 });
 
+test('watch and train tabs', async ({ tracedBrowser, baseURL }) => {
+  await require('./watch.cjs').checkWatchMobile(tracedBrowser, baseURL);
+});
+
 test('mobile transitions and lazy CSS cascade', async ({
   tracedBrowser,
   baseURL,

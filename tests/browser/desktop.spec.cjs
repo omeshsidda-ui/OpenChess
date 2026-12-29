@@ -36,6 +36,10 @@ test('play online', async ({ tracedBrowser, baseURL }) => {
   await require('./play-online.cjs').playOnlineDesktop(tracedBrowser, baseURL);
 });
 
+test('watch', async ({ tracedBrowser, baseURL }) => {
+  await require('./watch.cjs').checkWatchDesktop(tracedBrowser, baseURL);
+});
+
 test('core review, keyboard, PGN/FEN, promotion, analysis and persistence', async ({
   tracedBrowser,
   baseURL,

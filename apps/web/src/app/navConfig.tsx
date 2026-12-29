@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import {
   BookOpen,
   Bot,
@@ -6,17 +6,22 @@ import {
   ChartNoAxesCombined,
   Compass,
   Crown,
+  GraduationCap,
   History,
   Menu,
   Puzzle,
+  Radio,
   Settings,
   SlidersHorizontal,
   Swords,
+  Trophy,
+  Tv,
   Upload,
   Users,
   Zap,
 } from 'lucide-react';
 import { ChessComPawnIcon, KnightIcon } from '@/shared/components/BrandIcons';
+import { WatchBinocularsGlyph } from '@/shared/icons';
 import {
   COMING_SOON_FEATURES,
   GUIDED_TOOL_ICONS,
@@ -47,23 +52,28 @@ export {
 export const MOBILE_TABS: readonly [LibraryPage, string, () => ReactNode][] = [
   ['games', 'Home', () => <KnightIcon />],
   ['puzzles', 'Puzzles', () => <Puzzle />],
-  ['review', 'Review', () => <ChartNoAxesCombined />],
-  ['history', 'Games', () => <History />],
+  ['train', 'Train', () => <GraduationCap />],
+  ['watch', 'Watch', () => <WatchBinocularsGlyph />],
   ['more', 'More', () => <Menu />],
 ];
+
+export type NavIconComponent = ComponentType<{
+  size?: number;
+  className?: string;
+}>;
 
 export type DesktopSubmenuItem = {
   id: string;
   label: string;
   badge?: string;
   dividerBefore?: boolean;
-  Icon: typeof Bot;
+  Icon: NavIconComponent;
 };
 
 export type DesktopNavGroup = {
-  id: 'play' | 'puzzles' | 'learn';
+  id: 'play' | 'puzzles' | 'learn' | 'watch';
   label: string;
-  Icon: typeof Bot;
+  Icon: NavIconComponent;
   items: readonly DesktopSubmenuItem[];
 };
 
@@ -138,11 +148,29 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
         Icon: Upload,
       },
       {
+        id: 'train',
+        label: 'Train',
+        badge: 'Soon',
+        dividerBefore: true,
+        Icon: GraduationCap,
+      },
+      {
         id: 'endgames',
         label: 'Endgames',
         badge: 'Soon',
         Icon: Crown,
       },
+    ],
+  },
+  {
+    id: 'watch',
+    label: 'Watch',
+    Icon: WatchBinocularsGlyph,
+    items: [
+      { id: 'watch', label: 'Watch Hub', Icon: WatchBinocularsGlyph },
+      { id: 'watch-events', label: 'Events', Icon: Trophy },
+      { id: 'watch-tv', label: 'Live TV', Icon: Tv },
+      { id: 'watch-streamers', label: 'Streamers', Icon: Radio },
     ],
   },
 ];

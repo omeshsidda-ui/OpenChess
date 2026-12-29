@@ -4,7 +4,24 @@ import type {
   DesktopRoute,
   DesktopScreen,
   DesktopVisitOptions,
+  WatchRouteState,
 } from '@/shared/lib/navigationTypes';
+
+function watchRouteEqual(
+  a: WatchRouteState | undefined,
+  b: WatchRouteState | undefined,
+): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.section === b.section &&
+    a.tourId === b.tourId &&
+    a.roundId === b.roundId &&
+    a.gameId === b.gameId &&
+    a.channel === b.channel &&
+    a.source === b.source
+  );
+}
 
 export type {
   DesktopFlowHandle,
@@ -94,7 +111,8 @@ export function useDesktopFlow(mobile: boolean): DesktopFlowHandle {
         options.matchId === current.matchId &&
         options.resumedFromHome === current.resumedFromHome &&
         options.historyGameId === current.historyGameId &&
-        options.statsPerf === current.statsPerf
+        options.statsPerf === current.statsPerf &&
+        watchRouteEqual(options.watch, current.watch)
       ) {
         routeRef.current = current;
         setRoute(current);
@@ -103,6 +121,7 @@ export function useDesktopFlow(mobile: boolean): DesktopFlowHandle {
       const next: DesktopRoute = {
         screen,
         comingSoon,
+        watch: options.watch,
         puzzleMode,
         puzzleView,
         puzzleTheme,
@@ -149,6 +168,7 @@ export function useDesktopFlow(mobile: boolean): DesktopFlowHandle {
     historyGameId: route.historyGameId,
     statsPerf: route.statsPerf,
     comingSoon: route.comingSoon,
+    watch: route.watch,
     puzzleMode: route.puzzleMode,
     puzzleView: route.puzzleView,
     puzzleTheme: route.puzzleTheme,

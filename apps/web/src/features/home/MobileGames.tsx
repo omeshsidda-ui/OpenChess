@@ -30,6 +30,7 @@ import {
   Copy,
   Crown,
   Grid2X2,
+  History,
   Info,
   Moon,
   Play,
@@ -148,6 +149,7 @@ type Props = {
 
 const titles: Partial<Record<LibraryPage, string>> = {
   play: 'Play',
+  train: 'Train',
   review: 'Review',
   'play-bots': 'Play Bots',
   'pass-and-play': 'Pass & Play',
@@ -351,11 +353,7 @@ export function MobileGames(p: Props) {
 
   const home = page === 'games';
   const history = page === 'history';
-  const isTopTab =
-    page === 'games' ||
-    page === 'review' ||
-    page === 'history' ||
-    page === 'more';
+  const isTopTab = page === 'games' || page === 'train' || page === 'more';
 
   const { resumable: resumeGame, canResume } = resolveResumableGame(
     saved,
@@ -819,6 +817,15 @@ export function MobileGames(p: Props) {
         </Suspense>
       )}
 
+      {page === 'train' && (
+        <ComingSoonCard
+          featureId="train"
+          variant="mobile"
+          onPlayBots={() => onPage('play-bots')}
+          onGameReview={() => onPage('review')}
+        />
+      )}
+
       {page === 'coming-soon' && (
         <ComingSoonCard
           featureId={p.comingSoon ?? 'endgames'}
@@ -847,6 +854,15 @@ export function MobileGames(p: Props) {
           </div>
           <SectionHeading title="Learn & Analyze" />
           <GroupedCard className="ios-group">
+            <button
+              type="button"
+              className="pref"
+              onClick={() => onPage('history')}
+            >
+              <History />
+              Game History
+              <ChevronRight />
+            </button>
             <button type="button" className="pref" onClick={p.onExploreMode}>
               <Compass />
               Analysis / Explore
@@ -894,6 +910,24 @@ export function MobileGames(p: Props) {
         <div className="mobile-more-menu">
           <SectionHeading title="Profile & Accounts" />
           <GroupedCard className="ios-group">
+            <button
+              type="button"
+              className="pref"
+              onClick={() => onPage('history')}
+            >
+              <History aria-hidden="true" />
+              <span>Game History</span>
+              <ChevronRight className="ios-chevron" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="pref"
+              onClick={() => onPage('review')}
+            >
+              <ChartNoAxesCombined aria-hidden="true" />
+              <span>Game Review</span>
+              <ChevronRight className="ios-chevron" aria-hidden="true" />
+            </button>
             <button type="button" className="pref" onClick={() => p.onStats()}>
               <BarChart3 aria-hidden="true" />
               <span>Profile &amp; Stats</span>

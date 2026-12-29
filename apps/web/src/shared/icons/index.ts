@@ -24,4 +24,12 @@ export {
   StreakFlameIcon,
   WoodTierPuzzleBadge,
 } from './socialIcons';
+export {
+  EventsTrophyIcon,
+  LiveSignalIcon,
+  ScheduleTvIcon,
+  StreamersBroadcastIcon,
+  WatchBinocularsGlyph,
+  WatchBinocularsIcon,
+} from './watchIcons';
 export type { IconProps, RatingIconKind } from './types';

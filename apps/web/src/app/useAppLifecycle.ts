@@ -414,6 +414,8 @@ export function useAppLifecycle({
       desktop.back('home');
     } else if (
       desktop.screen === 'puzzles' ||
+      desktop.screen === 'watch' ||
+      desktop.screen === 'train' ||
       desktop.screen === 'history' ||
       desktop.screen === 'stats' ||
       desktop.screen === 'openings' ||

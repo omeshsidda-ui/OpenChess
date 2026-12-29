@@ -5,6 +5,8 @@ type Loader = () => Promise<unknown>;
 
 const SCREEN_LOADERS: Record<string, Loader> = {
   games: () => import('@/features/home/MobileGames'),
+  train: () => import('@/features/home/MobileGames'),
+  watch: () => import('@/features/watch/MobileWatchRouter'),
   review: () => import('@/features/home/MobileGames'),
   history: () => import('@/features/home/MobileGames'),
   more: () => import('@/features/home/MobileGames'),
@@ -85,7 +87,7 @@ export function scheduleIdleMobilePrefetch(): () => void {
     return () => {};
   }
   idleScheduled = true;
-  const targets = ['games', 'review', 'history', 'more'] as const;
+  const targets = ['games', 'train', 'watch', 'more'] as const;
 
   let cancelled = false;
   let completed = false;
