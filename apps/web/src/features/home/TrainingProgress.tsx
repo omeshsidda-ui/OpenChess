@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ChartNoAxesCombined,
@@ -7,6 +8,11 @@ import {
 } from 'lucide-react';
 import type { usePuzzles } from '@/features/puzzles/usePuzzles';
 import { db } from '@/shared/data';
+import {
+  OpeningsBoardIcon,
+  StatsBarsIcon,
+  WoodTierPuzzleBadge,
+} from '@/shared/icons';
 import './connected-home.css';
 
 function localIsoDate(): string {
@@ -55,31 +61,45 @@ export type TrainingProgress = ReturnType<typeof useTrainingProgress>;
 
 export function TrainingSummary({
   progress,
+  desktopIcons = false,
   onStats,
 }: {
   progress: TrainingProgress;
+  desktopIcons?: boolean;
   onStats?: () => void;
 }) {
-  const metrics = [
+  const metrics: readonly (readonly [ReactNode, string, string, string])[] = [
     [
-      Puzzle,
+      desktopIcons ? (
+        <WoodTierPuzzleBadge level={progress.level} size={20} />
+      ) : (
+        <Puzzle size={16} aria-hidden="true" />
+      ),
       'Puzzle Path',
       `${progress.tier} · Level ${progress.level}`,
       `${progress.streak}d streak${onStats ? '' : ` · ${progress.xp.toLocaleString()} XP`}`,
     ],
     [
-      Target,
+      desktopIcons ? (
+        <OpeningsBoardIcon size={18} />
+      ) : (
+        <Target size={16} aria-hidden="true" />
+      ),
       'Skills',
       `${progress.credits} credits`,
       `${progress.skills} unlocked`,
     ],
     [
-      ChartNoAxesCombined,
+      desktopIcons ? (
+        <StatsBarsIcon size={18} />
+      ) : (
+        <ChartNoAxesCombined size={16} aria-hidden="true" />
+      ),
       'Games',
       `${progress.reviewed} reviewed`,
       `${progress.saved} saved`,
     ],
-  ] as const;
+  ];
 
   return (
     <section className="training-summary" aria-label="Local training progress">
@@ -92,10 +112,10 @@ export function TrainingSummary({
         )}
       </div>
       <dl>
-        {metrics.map(([Icon, label, value, detail]) => (
+        {metrics.map(([icon, label, value, detail]) => (
           <div key={label}>
             <dt>
-              <Icon size={16} aria-hidden="true" />
+              {icon}
               {label}
             </dt>
             <dd>

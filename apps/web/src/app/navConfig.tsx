@@ -1,22 +1,27 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import {
-  BookOpen,
-  Bot,
-  Calendar,
   ChartNoAxesCombined,
   Compass,
-  Crown,
   History,
   Menu,
   Puzzle,
   Settings,
   SlidersHorizontal,
-  Swords,
   Upload,
-  Users,
-  Zap,
 } from 'lucide-react';
 import { ChessComPawnIcon, KnightIcon } from '@/shared/components/BrandIcons';
+import {
+  BotMonitorIcon,
+  ChallengeHandPawnIcon,
+  ClassicalCrownIcon,
+  DailyPuzzleCalendarIcon,
+  LearnGradCapIcon,
+  OpeningsBoardIcon,
+  PassAndPlayPhoneIcon,
+  Puzzles3DIcon,
+  RapidStopwatchIcon,
+  StatsBarsIcon,
+} from '@/shared/icons';
 import {
   COMING_SOON_FEATURES,
   GUIDED_TOOL_ICONS,
@@ -52,18 +57,23 @@ export const MOBILE_TABS: readonly [LibraryPage, string, () => ReactNode][] = [
   ['more', 'More', () => <Menu />],
 ];
 
+export type DesktopNavIcon = ComponentType<{
+  size?: number;
+  className?: string;
+}>;
+
 export type DesktopSubmenuItem = {
   id: string;
   label: string;
   badge?: string;
   dividerBefore?: boolean;
-  Icon: typeof Bot;
+  Icon: DesktopNavIcon;
 };
 
 export type DesktopNavGroup = {
   id: 'play' | 'puzzles' | 'learn';
   label: string;
-  Icon: typeof Bot;
+  Icon: DesktopNavIcon;
   items: readonly DesktopSubmenuItem[];
 };
 
@@ -71,18 +81,18 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
   {
     id: 'play',
     label: 'Play',
-    Icon: Swords,
+    Icon: ChallengeHandPawnIcon,
     items: [
       {
         id: 'play-online',
         label: 'Play Online',
-        Icon: Zap,
+        Icon: RapidStopwatchIcon,
       },
-      { id: 'play-bots', label: 'Play Bots', Icon: Bot },
+      { id: 'play-bots', label: 'Play Bots', Icon: BotMonitorIcon },
       {
         id: 'pass-and-play',
         label: 'Pass & Play',
-        Icon: Users,
+        Icon: PassAndPlayPhoneIcon,
       },
       {
         id: 'history',
@@ -93,20 +103,20 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
       {
         id: 'stats',
         label: 'Profile & Stats',
-        Icon: ChartNoAxesCombined,
+        Icon: StatsBarsIcon,
       },
     ],
   },
   {
     id: 'puzzles',
     label: 'Puzzles',
-    Icon: Puzzle,
+    Icon: Puzzles3DIcon,
     items: [
-      { id: 'puzzles', label: 'Puzzles', Icon: Puzzle },
+      { id: 'puzzles', label: 'Puzzles', Icon: Puzzles3DIcon },
       {
         id: 'daily-puzzle',
         label: 'Daily Puzzle',
-        Icon: Calendar,
+        Icon: DailyPuzzleCalendarIcon,
       },
       {
         id: 'puzzles-by-theme',
@@ -118,7 +128,7 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
   {
     id: 'learn',
     label: 'Learn',
-    Icon: BookOpen,
+    Icon: LearnGradCapIcon,
     items: [
       {
         id: 'review',
@@ -130,7 +140,7 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
         label: 'Explore / Analysis',
         Icon: Compass,
       },
-      { id: 'openings', label: 'Openings', Icon: BookOpen },
+      { id: 'openings', label: 'Openings', Icon: OpeningsBoardIcon },
       {
         id: 'import',
         label: 'Import Game',
@@ -141,7 +151,7 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
         id: 'endgames',
         label: 'Endgames',
         badge: 'Soon',
-        Icon: Crown,
+        Icon: ClassicalCrownIcon,
       },
     ],
   },

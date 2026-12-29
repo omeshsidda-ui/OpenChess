@@ -1,28 +1,21 @@
 import { useEffect, useState } from 'react';
 import type { StatsPerf } from './lichessStats';
-import {
-  ChevronRight,
-  Crown,
-  LogOut,
-  Puzzle,
-  RefreshCw,
-  Timer,
-  Zap,
-} from 'lucide-react';
+import { ChevronRight, LogOut, RefreshCw } from 'lucide-react';
 import type { LichessNowPlayingGame, LichessPerf } from './lichess';
 import { navigateToLichess } from './onlineEntry';
 import type { useLichessAccount } from './useLichessAccount';
 import { Piece } from '@/shared/board/Piece';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
+import { NeutralPawnAvatar, RatingCategoryIcon } from '@/shared/icons';
 import './lichess-online.css';
 
 export type LichessAccountControl = ReturnType<typeof useLichessAccount>;
 
 const HOME_RATING_CATEGORIES = [
-  { key: 'rapid', label: 'Rapid', Icon: Timer },
-  { key: 'blitz', label: 'Blitz', Icon: Zap },
-  { key: 'classical', label: 'Classical', Icon: Crown },
-  { key: 'puzzle', label: 'Puzzles', Icon: Puzzle },
+  { key: 'rapid', label: 'Rapid' },
+  { key: 'blitz', label: 'Blitz' },
+  { key: 'classical', label: 'Classical' },
+  { key: 'puzzle', label: 'Puzzles' },
 ] as const;
 
 export function LichessResumeBanner({
@@ -207,13 +200,13 @@ export function LichessSettingsPanel({
           </div>
 
           <div className="lichess-rating-badges" aria-label="Lichess ratings">
-            {HOME_RATING_CATEGORIES.map(({ key, label, Icon }) => {
+            {HOME_RATING_CATEGORIES.map(({ key, label }) => {
               const perf = account.ratings?.[key];
               const prog = formatProg(perf?.prog);
               return (
                 <div className="lichess-rating-badge" data-perf={key} key={key}>
                   <span className="lichess-badge-label">
-                    <Icon size={13} aria-hidden="true" />
+                    <RatingCategoryIcon kind={key} size={16} />
                     <span>{label}</span>
                   </span>
                   <strong>
@@ -302,7 +295,7 @@ export function LichessHomeHeader({
         <div className="lichess-home-strip-top">
           <div className="lichess-user-identity">
             <span className="lichess-home-avatar" aria-hidden="true">
-              <Piece color="w" type="p" />
+              <NeutralPawnAvatar size={30} radius={5} />
             </span>
             {profile.title && (
               <span className="lichess-title-tag">{profile.title}</span>
@@ -319,7 +312,7 @@ export function LichessHomeHeader({
         </div>
 
         <div className="lichess-home-ratings">
-          {HOME_RATING_CATEGORIES.map(({ key, label, Icon }) => {
+          {HOME_RATING_CATEGORIES.map(({ key, label }) => {
             const perf = ratings?.[key];
             const prog = formatProg(perf?.prog);
             return (
@@ -331,7 +324,7 @@ export function LichessHomeHeader({
                 key={key}
               >
                 <span className="lichess-home-rating-label">
-                  <Icon size={13} aria-hidden="true" />
+                  <RatingCategoryIcon kind={key} size={18} />
                   <span>{label}</span>
                 </span>
                 <span className="lichess-home-rating-value">

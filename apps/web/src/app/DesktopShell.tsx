@@ -336,7 +336,7 @@ export function DesktopShell(p: DesktopShellProps) {
                     openGroupFlyout(group.id, e.currentTarget);
                   }}
                 >
-                  <Icon size={19} className="desktop-nav-icon" />
+                  <Icon size={28} className="desktop-nav-icon" />
                   <span>{group.label}</span>
                 </button>
               </div>
@@ -400,7 +400,7 @@ export function DesktopShell(p: DesktopShellProps) {
                   onFocus={() => prefetchDesktopItem(item.id)}
                   onClick={() => handleSubmenuItem(item.id)}
                 >
-                  <SubIcon size={18} aria-hidden="true" />
+                  <SubIcon size={20} aria-hidden="true" />
                   <span>{item.label}</span>
                   {item.badge && (
                     <em className="desktop-submenu-badge">{item.badge}</em>

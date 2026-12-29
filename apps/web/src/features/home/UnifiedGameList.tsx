@@ -39,6 +39,16 @@ const PROVIDER_NAMES: Record<Provider, string> = {
   lichess: 'Lichess',
 };
 
+function getSpeedBucketIcon(bucket: UnifiedGameItem['speedBucket']) {
+  if (bucket === 'bot') return BotMonitorIcon;
+  if (bucket === 'pass-and-play') return PassAndPlayPhoneIcon;
+  if (bucket === 'bullet') return BulletIcon;
+  if (bucket === 'blitz') return BlitzBoltIcon;
+  if (bucket === 'classical') return ClassicalCrownIcon;
+  if (bucket === 'daily') return DailySunIcon;
+  return RapidStopwatchIcon;
+}
+
 export function FeedFilterBar({
   recent,
   activeFilter,
@@ -150,20 +160,7 @@ export function UnifiedGameList({
             isBot && item.opponent
               ? BOT_ID_BY_NAME.get(item.opponent.toLowerCase())
               : undefined;
-          const SpeedIcon =
-            item.speedBucket === 'bot'
-              ? BotMonitorIcon
-              : item.speedBucket === 'pass-and-play'
-                ? PassAndPlayPhoneIcon
-                : item.speedBucket === 'bullet'
-                  ? BulletIcon
-                  : item.speedBucket === 'blitz'
-                    ? BlitzBoltIcon
-                    : item.speedBucket === 'classical'
-                      ? ClassicalCrownIcon
-                      : item.speedBucket === 'daily'
-                        ? DailySunIcon
-                        : RapidStopwatchIcon;
+          const SpeedIcon = getSpeedBucketIcon(item.speedBucket);
           const speedClass = isBot
             ? homeHistoryStyles.speedBot
             : item.isFast
@@ -382,7 +379,7 @@ export function UnifiedGameList({
         <span></span>
       </div>
       {items.map((item) => {
-        const TcIcon = item.isFast ? Zap : Timer;
+        const SpeedIcon = getSpeedBucketIcon(item.speedBucket);
         return (
           <div className="game-line oc-unified-desktop-row" key={item.key}>
             <button
@@ -391,7 +388,7 @@ export function UnifiedGameList({
               onClick={() => onOpen(item.game)}
             >
               <span className="oc-desktop-tc">
-                <TcIcon size={15} aria-hidden="true" />
+                <SpeedIcon size={18} />
                 <span>{item.compactTimeControl || item.sourceLabel}</span>
               </span>
               <span className="players matchup">

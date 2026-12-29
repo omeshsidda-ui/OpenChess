@@ -95,9 +95,29 @@
   }
   .desktop-sidebar :is(svg, .desktop-nav-knight) {
     flex: none;
-    width: 22px;
-    height: 22px;
+    width: 19px;
+    height: 19px;
     object-fit: contain;
+  }
+  .desktop-sidebar .desktop-nav-btn {
+    min-height: 44px;
+    gap: 11px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  :root[data-theme='dark'] .desktop-sidebar .desktop-nav-btn {
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .desktop-sidebar .desktop-nav-btn .desktop-nav-icon {
+    width: 28px;
+    height: 28px;
+  }
+  :root:not([data-theme='dark'])
+    .desktop-sidebar
+    .desktop-nav-btn
+    .desktop-nav-icon {
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.2));
   }
   @media (hover: hover) and (pointer: fine) {
     .desktop-sidebar button:hover {
@@ -111,28 +131,16 @@
   .desktop-sidebar button[aria-current='page'] {
     color: var(--ink);
     background: var(--tint);
-    font-weight: 700;
+    font-weight: 750;
   }
   :root[data-theme='dark'] .desktop-sidebar button[aria-current='page'] {
     color: #ffffff;
     background: rgba(255, 255, 255, 0.08);
   }
-  .desktop-sidebar button[aria-current='page'] svg {
-    color: #81b64c;
-  }
   .desktop-preferences button {
     min-height: 36px;
     font-size: 13px;
     gap: 10px;
-  }
-  .desktop-nav-btn.nav-play svg {
-    color: #95c65a;
-  }
-  .desktop-nav-btn.nav-puzzles svg {
-    color: #e8912a;
-  }
-  .desktop-nav-btn.nav-learn svg {
-    color: #5ea3e3;
   }
   .desktop-submenu {
     position: fixed;
@@ -174,6 +182,8 @@
   }
   .desktop-submenu-item svg {
     flex: none;
+    width: 20px;
+    height: 20px;
     color: var(--ink-muted);
   }
   @media (hover: hover) and (pointer: fine) {
@@ -1030,17 +1040,26 @@
     font-size: 17px;
   }
   .desktop-home-play-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     width: 100%;
     min-height: 48px;
+    padding: 0 16px;
     border-radius: 10px;
     font-size: 17px;
     font-weight: 800;
+  }
+  .desktop-home-play-cta svg,
+  .desktop-home-action svg {
+    flex: none;
   }
   .desktop-home-action {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     width: 100%;
     min-height: 48px;
     padding: 0 16px;
@@ -1171,45 +1190,6 @@
   .desktop-home .lichess-home-rating-value strong {
     font-size: 14px;
     font-weight: 800;
-  }
-  .desktop-home
-    .lichess-home-rating-card[data-perf='rapid']
-    .lichess-home-rating-label
-    svg,
-  .desktop-settings .lichess-rating-badge[data-perf='rapid'] svg {
-    color: #81b64c;
-  }
-  .desktop-home
-    .lichess-home-rating-card[data-perf='blitz']
-    .lichess-home-rating-label
-    svg,
-  .desktop-settings .lichess-rating-badge[data-perf='blitz'] svg {
-    color: #d69d22;
-  }
-  :root[data-theme='dark']
-    .desktop-home
-    .lichess-home-rating-card[data-perf='blitz']
-    .lichess-home-rating-label
-    svg,
-  :root[data-theme='dark']
-    .desktop-settings
-    .lichess-rating-badge[data-perf='blitz']
-    svg {
-    color: #f0c15c;
-  }
-  .desktop-home
-    .lichess-home-rating-card[data-perf='classical']
-    .lichess-home-rating-label
-    svg,
-  .desktop-settings .lichess-rating-badge[data-perf='classical'] svg {
-    color: #e8912a;
-  }
-  .desktop-home
-    .lichess-home-rating-card[data-perf='puzzle']
-    .lichess-home-rating-label
-    svg,
-  .desktop-settings .lichess-rating-badge[data-perf='puzzle'] svg {
-    color: #e87a24;
   }
 
   /* Desktop Home preview cards */

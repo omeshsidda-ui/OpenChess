@@ -19,6 +19,11 @@ import {
 import { resolveResumableGame } from './gameLibraryShared';
 import { Piece } from '@/shared/board/Piece';
 import {
+  BotMonitorIcon,
+  ChallengeHandPawnIcon,
+  PassAndPlayPhoneIcon,
+} from '@/shared/icons';
+import {
   GroupedCard,
   SectionHeading,
 } from '@/shared/components/LibraryPrimitives';
@@ -175,6 +180,7 @@ export function DesktopHome({
             className="desktop-primary desktop-home-play-cta"
             onClick={onPlayOnline}
           >
+            <ChallengeHandPawnIcon size={24} />
             Play Online
           </button>
           <button
@@ -182,6 +188,7 @@ export function DesktopHome({
             className="desktop-home-action"
             onClick={onPlayBots}
           >
+            <BotMonitorIcon size={24} />
             Play Bots
           </button>
           {onPassAndPlay && (
@@ -190,6 +197,7 @@ export function DesktopHome({
               className="desktop-home-action"
               onClick={onPassAndPlay}
             >
+              <PassAndPlayPhoneIcon size={24} />
               Pass &amp; Play
             </button>
           )}
@@ -198,6 +206,7 @@ export function DesktopHome({
             className="desktop-home-action"
             onClick={onImport}
           >
+            <Upload size={19} aria-hidden="true" />
             Import Game
           </button>
         </div>
@@ -347,7 +356,11 @@ export function DesktopHome({
             )}
           </section>
         </div>
-        <TrainingSummary progress={progress} onStats={() => onStats()} />
+        <TrainingSummary
+          progress={progress}
+          desktopIcons
+          onStats={() => onStats()}
+        />
       </div>
     </div>
   );

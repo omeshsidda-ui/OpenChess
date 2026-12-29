@@ -11,6 +11,7 @@ export { RatingCategoryIcon } from './RatingCategoryIcon';
 export {
   DailyPuzzleCalendarIcon,
   FriendsDuoIcon,
+  LearnGradCapIcon,
   OpeningsBoardIcon,
   PassAndPlayPhoneIcon,
   PlayBotsCharacterIcon,

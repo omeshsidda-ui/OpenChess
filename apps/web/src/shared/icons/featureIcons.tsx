@@ -426,3 +426,107 @@ export function FriendsDuoIcon({ size = 28, className }: IconProps) {
     </svg>
   );
 }
+
+/** 3D cel-shaded blue graduation cap with golden tassel (Desktop Learn nav). */
+export function LearnGradCapIcon({ size = 28, className }: IconProps) {
+  const uid = useId().replace(/:/g, '');
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`${uid}-top`} x1="0.1" y1="0.05" x2="0.9" y2="0.95">
+          <stop offset="0%" stopColor="#72ccff" />
+          <stop offset="52%" stopColor="#2e99ec" />
+          <stop offset="100%" stopColor="#1c72c4" />
+        </linearGradient>
+        <linearGradient id={`${uid}-cap`} x1="0.15" y1="0" x2="0.88" y2="1">
+          <stop offset="0%" stopColor="#2e8ce0" />
+          <stop offset="58%" stopColor="#1b66b5" />
+          <stop offset="100%" stopColor="#124787" />
+        </linearGradient>
+        <linearGradient id={`${uid}-tassel`} x1="0.2" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stopColor="#ffe57a" />
+          <stop offset="55%" stopColor="#f5be35" />
+          <stop offset="100%" stopColor="#c98812" />
+        </linearGradient>
+      </defs>
+      {/* Subtle contact shadow */}
+      <ellipse cx="32" cy="54" rx="18" ry="3.8" fill="#000000" opacity="0.2" />
+      {/* Rounded skullcap base beneath mortarboard */}
+      <path
+        d="M 16.5 31.5 L 16.5 44.5 C 16.5 49.5 23.5 52.5 32 52.5 C 40.5 52.5 47.5 49.5 47.5 44.5 L 47.5 31.5 Z"
+        fill={`url(#${uid}-cap)`}
+        stroke="#103f7a"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      {/* Subtle left specular curve on skullcap */}
+      <path
+        d="M 19.5 34.5 L 19.5 43.8 C 21.5 46.5 25 48.2 28.5 48.8"
+        fill="none"
+        stroke="#6ac4ff"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+      {/* 3D extruded bevel underside of mortarboard */}
+      <path
+        d="M 5.5 26.5 L 32 39.5 L 58.5 26.5 L 58.5 29.8 L 32 42.8 L 5.5 29.8 Z"
+        fill="#145094"
+      />
+      {/* Main beveled mortarboard diamond */}
+      <path
+        d="M 32 12 L 58.5 25.2 Q 60 26 58.5 26.8 L 32 39.8 L 5.5 26.8 Q 4 26 5.5 25.2 Z"
+        fill={`url(#${uid}-top)`}
+        stroke="#8ad7ff"
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+      {/* Crisp top-left plane sheen */}
+      <path
+        d="M 32 13.8 L 9.5 25.2 L 22 31.4 L 41 18.4 Z"
+        fill="#b8e7ff"
+        opacity="0.24"
+      />
+      {/* Golden tassel cord from center button over right rim */}
+      <path
+        d="M 32 25.5 C 40.5 25.5 49.5 27.5 53.5 31.5 C 55.2 33.2 55.5 35.8 55.5 39.5"
+        fill="none"
+        stroke="#c98812"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 32 25.5 C 40.5 25.5 49.5 27.5 53.5 31.5 C 55.2 33.2 55.5 35.8 55.5 39.5"
+        fill="none"
+        stroke="#ffe066"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      {/* Center cap button */}
+      <ellipse
+        cx="32"
+        cy="25.4"
+        rx="3.6"
+        ry="2.3"
+        fill={`url(#${uid}-tassel)`}
+        stroke="#b87b0e"
+        strokeWidth="0.9"
+      />
+      {/* Hanging tassel knot & tuft */}
+      <circle cx="55.5" cy="40.5" r="2.6" fill="#e6a81c" />
+      <path
+        d="M 52.8 41.5 Q 55.5 39.5 58.2 41.5 L 59.4 48.2 Q 55.5 50.2 51.6 48.2 Z"
+        fill={`url(#${uid}-tassel)`}
+        stroke="#b87b0e"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

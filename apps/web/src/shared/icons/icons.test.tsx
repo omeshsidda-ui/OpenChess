@@ -10,6 +10,7 @@ import {
   DailySunIcon,
   FindFriendsIcon,
   FriendsDuoIcon,
+  LearnGradCapIcon,
   NeutralPawnAvatar,
   OpeningsBoardIcon,
   PassAndPlayPhoneIcon,
@@ -38,6 +39,7 @@ describe('OpenChess shared 3D SVG icon pack', () => {
     ['OpeningsBoardIcon', () => <OpeningsBoardIcon size={60} />],
     ['PassAndPlayPhoneIcon', () => <PassAndPlayPhoneIcon size={28} />],
     ['FriendsDuoIcon', () => <FriendsDuoIcon size={28} />],
+    ['LearnGradCapIcon', () => <LearnGradCapIcon size={28} />],
     ['NeutralPawnAvatar', () => <NeutralPawnAvatar size={64} />],
     ['StreakFlameIcon (active)', () => <StreakFlameIcon active size={20} />],
     [

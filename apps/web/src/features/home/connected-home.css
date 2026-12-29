@@ -347,6 +347,9 @@
   .desktop-home-overview .training-summary {
     grid-row: 1;
   }
+  .desktop-home .training-summary dt {
+    gap: 7px;
+  }
 
   @media (min-width: 1100px) {
     .desktop-library:has(> .desktop-home) {
