@@ -6,7 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
+### Added
+
+- **Live Watch Tab & Desktop Watch Hub (`apps/web/src/features/watch/`):** Added a zero-backend, unauthenticated live chess spectating experience across Mobile (`<= 680px`) and Desktop (`> 680px`):
+  - **Events (FIDE & OTB/Online Broadcasts):** Live, upcoming, and past tournament discovery with search (`/api/broadcast/top`, `/api/broadcast/{tourId}`, `/api/broadcast/-/-/{roundId}`, `/api/broadcast/search`), multi-round/section selectors, live board lists, and real-time multi-game PGN move streaming (`/api/stream/broadcast/round/{roundId}.pgn`).
+  - **Playing Now & Live TV:** Ranked live titled-player feed plus channel pills (`Top Rated`, `Blitz`, `Bullet`, `Rapid`, `Classical`, `UltraBullet`, `Bots`) with real-time NDJSON streaming (`/api/tv/{channel}/feed` auto-rolling featured matches and `/api/stream/game/{gameId}` specific-game streams).
+  - **Live Streamers Directory:** Combined live creators merged from Lichess (`/api/streamer/live`) and Chess.com (`/pub/streamers`), deduplicated by canonical Twitch/YouTube handle with strict `https:` URL sanitization and 1-tap native app links.
+  - **Broadcast Schedule Timeline:** 3-day local-timezone schedule (`WatchScheduleCard`) built from real Lichess broadcast round start times.
+  - **Live Watch Board & 1-Tap Game Review:** Fixed-geometry (`0 px` movement on Mobile) live board with 1 Hz ticking clocks, move scrubbing + `Live` snap-back, board flip, optional local Stockfish eval bar (strictly disabled whenever `onlineGameLock` is active), and 1-tap **Review Game** handoff (using live broadcast PGN or `/game/export/{gameId}` for full move history).
+- **Rate-Limit & Battery-Safe Streaming Architecture:** In-memory TTL caching (30–120s) + in-flight request coalescing via `providerFetch` for REST calls, plus a singleton single-stream manager (`watchStreams.ts`) that shares Lichess `429` cooldowns without starving `providerFetch`'s serial queue and aborts streams immediately on tab switch, unmount, or `document.hidden`.
+- **Chess.com-Style Watch & Binoculars 3D Icon Assets (`apps/web/src/shared/icons/watchIcons.tsx`):** Added `WatchBinocularsGlyph`, `WatchBinocularsIcon`, `EventsTrophyIcon`, `StreamersBroadcastIcon`, `ScheduleTvIcon`, and `LiveSignalIcon`.
+- **`Train` Coming Soon Tab:** Added the `Train` placeholder screen (`ComingSoonCard` `featureId="train"`) as Tab 3 on Mobile and under `Learn` on Desktop.
+
+### Changed
+
+- **Mobile 5-Tab Navigation (`Home · Puzzles · Train · Watch · More`):** Replaced the mobile `Review` and `Games` bottom tabs with `Train` and `Watch` while preserving **Game History** and **Game Review** cleanly as pushed drill-down routes reachable from `Home`, `More`, post-game `Review` CTAs, `Import`, share links, and `Watch → Review Game`.
+- **Desktop Sidebar Navigation:** Added the top-level **`Watch`** group (`Watch Hub`, `Events`, `Live TV`, `Streamers`) and **`Train (Soon)`** under `Learn`, with `DesktopWatchWorkspace` fitted cleanly inside `1280×720`.
+
 ## [1.5.3] - 2026-12-28
+
+### Added
+
+- **Auto-Adaptive Local Coach Voice (`KittenTTS Nano` + `Kokoro-82M` + OS Voice):** Added 100% local, account-free Coach Voice narration (`apps/web/src/shared/coach/`) behind a pluggable lazy worker (`neuralVoice.worker.ts`) with zero `.onnx` weights bundled in `apps/web/public/` or `OpenChess-source.tar.gz` — auto-adapting across Desktop WebGPU (`onnx-community/Kokoro-82M-v1.0-ONNX` `fp32`), CPU/mobile WASM (`KittenML/kitten-tts-nano-0.8-int8`, ~25 MB Apache-2.0, single-threaded with zero-dependency `.npz`/`.npy` voice loading and SHA-256 verification), and ranked on-device `window.speechSynthesis` (`localService === true`) for zero-wait playback on first tap, iOS Safari, low-RAM, Data Saver, or offline use.
+- **Chess.com-Parity Voice Controls & Gapless Audio Runtime:** Added an always-visible fixed-size `24×24px` 1-tap speaker/stop button (`CoachVoiceButton` with animated speaking bars and generating/download cues) and tap-avatar quick coach switcher (`CoachQuickMenu`) in Desktop and Mobile Game Review (`ReviewWorkspace.tsx`, `MobileGuided.tsx`, `MobileSheet.tsx`) while preserving `0 px` fixed-board geometry; added spoken-only SAN/evaluation normalization (`chessSpeech.ts`), verdict-first narration cadence, 220 ms rapid-step debounce, gapless `AudioContext.currentTime` chunk scheduling, iOS/Android utterance GC + priming guards, PCM/latency auto-downgrade (`speechRuntime.ts`), Stockfish `engineBusy` coordination, bounded LRU PCM caching (`audioCache.ts`), and 3-minute idle worker teardown.
 
 ### Changed
 

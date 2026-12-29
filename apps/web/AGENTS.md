@@ -42,7 +42,7 @@ Run the parallel `@playwright/test` suites (`pnpm test:browser`, `pnpm test:brow
 ## Module boundaries & CSS architecture
 
 - **5-tier one-way dependency DAG** (enforced by `.oxlintrc.json` `no-restricted-imports` overrides and `shared/lib/boundaries.test.ts` across static and dynamic imports):
-  `packages/*` ← `apps/web/src/shared/*` ← isolated peer features (`bots`, `openings`, `pass-and-play`, `play-online`, `puzzles`, `review`, and future features like `endgames`) ← composing hub (`apps/web/src/features/home/*`, TS-only from peers, zero cross-feature CSS) ← `apps/web/src/app/*`.
+  `packages/*` ← `apps/web/src/shared/*` ← isolated peer features (`bots`, `openings`, `pass-and-play`, `play-online`, `puzzles`, `review`, `watch`, and future features like `endgames`) ← composing hub (`apps/web/src/features/home/*`, TS-only from peers, zero cross-feature CSS) ← `apps/web/src/app/*`.
   When adding a new feature directory under `apps/web/src/features/<name>/`, add a matching `no-restricted-imports` override in `.oxlintrc.json` (`boundaries.test.ts` enforces this automatically). Promote cross-feature code or styles into `apps/web/src/shared/`.
 - **7-layer CSS cascade stack** (declared on line 1 of `shared/styles/design-tokens.css` and enforced by `shared/styles/cssLayers.test.ts`):
   `@layer tokens, base, layout, shared, feature, shell, overrides;`

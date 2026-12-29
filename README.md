@@ -4,7 +4,7 @@
 
 # OpenChess
 
-**Free, unlimited, local-first Chess.com-style Game Review in your browser, with online play via Lichess, bots, Pass &amp; Play, puzzles, and an openings explorer.**
+**Free, unlimited, local-first Chess.com-style Game Review in your browser, with online play via Lichess, live Watch (Events, TV &amp; Streamers), bots, Pass &amp; Play, puzzles, and an openings explorer.**
 
 [**Try OpenChess**](https://open-chess-blue.vercel.app) · [Features](#why-openchess) · [Screenshots](#screenshots) · [Privacy](#privacy--architecture) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md) · [Quick Start](#quick-start)
 
@@ -28,6 +28,7 @@ Open a sample game or paste a PGN to try guided Game Review without an account. 
 | **Pass & Play** | Share one screen over the board with optional clocks, one-ply takeback, and four flip modes, including `rotate-top` for players sitting opposite each other. Resume an unfinished match from Home and open finished games in Games or Game Review. |
 | **Play vs. Bots** | Choose from ten illustrated personalities across Beginner to Master, practice with hints or play a challenge, resume from Home, and find finished games in Games for review. |
 | **Unlimited puzzle practice and Openings** | Climb the isometric Wood-to-Legend Puzzle Path or choose Daily Puzzle, Streak, Storm, or themed practice. Explore a searchable ECO book. The bundled puzzle pack and opening data come from Lichess under CC0. |
+| **Live Watch (Events, TV & Streamers)** | Follow live FIDE/OTB broadcasts, stream Lichess TV & Playing Now grandmaster games with ticking clocks and optional local Stockfish eval, browse a 3-day tournament schedule, discover live Twitch/YouTube chess streamers from Lichess and Chess.com, and jump into Game Review in one tap. |
 
 ## Screenshots
 
@@ -81,7 +82,7 @@ Connected screens use fictional Lichess data. See the [interface guide](docs/des
 
 OpenChess is a static React and TypeScript app. It loads Stockfish on demand in a browser Web Worker. Pasted PGN and FEN stay on your device during analysis. IndexedDB stores saved games, reviews, and training progress, and browser storage holds preferences and one unfinished match per local play mode. Local clocks pause while the match is closed and continue when you resume.
 
-- Public game imports contact `lichess.org` or `api.chess.com` when you request them. If you choose to remember a public username, OpenChess refreshes that feed. Reviews of games imported from Lichess may also send a position (FEN) to Lichess’s cloud evaluation API.
+- Public game imports and the **Watch** tab contact public read-only endpoints on `lichess.org` (broadcasts, Live TV, live streamers) or `api.chess.com` (public game archives, live streamers) only when you open them. If you choose to remember a public username, OpenChess refreshes that feed. Reviews of games imported from Lichess may also send a position (FEN) to Lichess’s cloud evaluation API.
 - **Connect Lichess** starts OAuth 2.0 PKCE. After you connect, the browser talks directly to Lichess for play, ratings, and recent games. Engine analysis and hints are disabled during an active online game.
 - A game share link contains game data in its URL fragment. Anyone you send the link to can open the game.
 
