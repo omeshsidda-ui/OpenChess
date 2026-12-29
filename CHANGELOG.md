@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [1.5.3] - 2026-12-28
 
+### Added
+
+- **Auto-Adaptive Local Coach Voice (`KittenTTS Nano` + `Kokoro-82M` + OS Voice):** Added 100% local, account-free Coach Voice narration (`apps/web/src/shared/coach/`) behind a pluggable lazy worker (`neuralVoice.worker.ts`) with zero `.onnx` weights bundled in `apps/web/public/` or `OpenChess-source.tar.gz` — auto-adapting across Desktop WebGPU (`onnx-community/Kokoro-82M-v1.0-ONNX` `fp32`), CPU/mobile WASM (`KittenML/kitten-tts-nano-0.8-int8`, ~25 MB Apache-2.0, single-threaded with zero-dependency `.npz`/`.npy` voice loading and SHA-256 verification), and ranked on-device `window.speechSynthesis` (`localService === true`) for zero-wait playback on first tap, iOS Safari, low-RAM, Data Saver, or offline use.
+- **Chess.com-Parity Voice Controls & Gapless Audio Runtime:** Added an always-visible fixed-size `24×24px` 1-tap speaker/stop button (`CoachVoiceButton` with animated speaking bars and generating/download cues) and tap-avatar quick coach switcher (`CoachQuickMenu`) in Desktop and Mobile Game Review (`ReviewWorkspace.tsx`, `MobileGuided.tsx`, `MobileSheet.tsx`) while preserving `0 px` fixed-board geometry; added spoken-only SAN/evaluation normalization (`chessSpeech.ts`), verdict-first narration cadence, 220 ms rapid-step debounce, gapless `AudioContext.currentTime` chunk scheduling, iOS/Android utterance GC + priming guards, PCM/latency auto-downgrade (`speechRuntime.ts`), Stockfish `engineBusy` coordination, bounded LRU PCM caching (`audioCache.ts`), and 3-minute idle worker teardown.
+
 ### Changed
 
 - **Cerulean Sky-Blue Cloud Horizon & Scroll-Adaptive Bottom Scrim:** Upgraded the Puzzle Path upper horizon (`PondTreeAndClouds.tsx`, `PuzzlePath.tsx`, `puzzles.css`) to a misty cerulean sky checkerboard (`#7baed0 → #94b8d0`) with painterly cream-white/sky-blue billowing clouds and gentle cloud drift, paired with a masked bottom scrim (`data-zone="meadow" | "sky"`) that smoothly cross-fades over `300ms` between woodland green (`#2b3626`) and misty sky blue (`#94aec4` dark / `#aecce2` light) as players scroll into the clouds on both Mobile and Desktop.
