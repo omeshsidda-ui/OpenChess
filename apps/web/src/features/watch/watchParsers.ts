@@ -573,10 +573,11 @@ export function mergeAndDedupeStreamers(
     const username = asString(rec.username) ?? normalized.handle;
 
     if (existing) {
+      const hasChessCom = existing.sources.some((src) => src === 'chess.com');
       byKey.set(canonicalKey, {
         ...existing,
         avatarUrl: existing.avatarUrl ?? avatarUrl,
-        sources: existing.sources.includes('chess.com')
+        sources: hasChessCom
           ? existing.sources
           : [...existing.sources, 'chess.com'],
       });
