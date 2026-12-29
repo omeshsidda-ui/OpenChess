@@ -2,7 +2,7 @@
   "name": "openchess",
   "private": true,
   "license": "GPL-3.0-only",
-  "homepage": "https://open-chess-blue.vercel.app",
+  "homepage": "https://playopenchess.app",
   "bugs": {
     "url": "https://github.com/omeshsidda-ui/OpenChess/issues"
   },
