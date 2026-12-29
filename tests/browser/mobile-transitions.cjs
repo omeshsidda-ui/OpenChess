@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { attachPageErrorGuard } = require('./page-errors.cjs');
+const { installWatchMocks } = require('./watch.cjs');
 
 const out = '/tmp/openchess-qa/screenshots/transitions';
 
@@ -30,6 +31,7 @@ async function checkMobileTransitions(browser, base) {
   });
   const page = await context.newPage();
   const guard = attachPageErrorGuard(page, { base });
+  await installWatchMocks(page);
   const button = (name) => page.getByRole('button', { name, exact: true });
   const activePuzzleScroll =
     '.oc-nav-pane[data-active="true"] .puzzle-path-trail-scroll';
@@ -49,7 +51,7 @@ async function checkMobileTransitions(browser, base) {
     // 2. Top-level 5-tab switches must NOT remount the tab bar and must NOT slide horizontally.
     // Capture Puzzle Path coach layout before mobile-guided.css ever loads (lazy-CSS order baseline).
     let puzzleCoachBeforeGuided = null;
-    for (const tab of ['Puzzles', 'Review', 'Games', 'More', 'Home']) {
+    for (const tab of ['Puzzles', 'Train', 'Watch', 'More', 'Home']) {
       await button(tab).tap();
       await page
         .locator('.oc-mobile-tabbar button[aria-current="page"]', {
@@ -110,12 +112,10 @@ async function checkMobileTransitions(browser, base) {
       assert.equal(result.visible, true, `Tab ${tab} keeps 5-tab bar visible`);
     }
 
-    // 3. Scroll Review (which overflows at 390x844) and verify sticky frosted header toggles
+    // 3. Scroll Review (pushed from Home, which overflows at 390x844) and verify sticky frosted header toggles
     // data-scrolled="true" unconditionally.
-    // Note: MobileNavShell.tsx:157-159 currently overwrites scrollMemoryRef with prevEl.scrollTop
-    // (0) after React applies hidden={true} to the outgoing root pane; assert non-zero scroll
-    // restoration across tab switch & drill-down pop once MobileNavShell is fixed.
-    await button('Review').tap();
+    await page.getByRole('button', { name: /Game Review/ }).tap();
+    await settleNav(page);
     await page.getByRole('heading', { name: 'Review', exact: true }).waitFor();
     await page.evaluate(() => {
       const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
@@ -138,6 +138,8 @@ async function checkMobileTransitions(browser, base) {
       'Scrolled pane sets data-scrolled="true"',
     );
 
+    await button('Go back').tap();
+    await settleNav(page);
     await button('More').tap();
     await page.getByRole('heading', { name: 'More', exact: true }).waitFor();
     await button('Home').tap();
@@ -234,9 +236,10 @@ async function checkMobileTransitions(browser, base) {
     await button('Go back').tap();
     await settleNav(page);
 
-    // 6. Review -> Summary -> Guided keeps Fixed Board Contract 0 px after push settles &
+    // 6. Home -> Review -> Summary -> Guided keeps Fixed Board Contract 0 px after push settles &
     // Review Settings sheet shows grab handle.
-    await button('Review').tap();
+    await page.getByRole('button', { name: /Game Review/ }).tap();
+    await settleNav(page);
     await page.getByRole('button', { name: /Scholar/ }).tap();
     await settleNav(page);
     await button('More options').tap();
@@ -267,6 +270,7 @@ async function checkMobileTransitions(browser, base) {
 
     // 7. Rapid tab/back taps leave zero stuck leaving panes or inert active pane
     await button('Back').tap();
+    await button('Go back').tap();
     await button('Go back').tap();
     await button('More').tap();
     await button('Board & Gameplay').tap();
@@ -345,8 +349,8 @@ async function checkMobileTransitions(browser, base) {
       `Puzzle Path trail height preserved after mobile-guided.css loads (before=${puzzleCoachBeforeGuided.trailHeight}px, after=${puzzleCoachAfterGuided.trailHeight}px)`,
     );
 
-    // Resume Guided Review from Review tab and re-verify exact 0 px .guided-board geometry
-    await button('Review').tap();
+    // Resume Guided Review from Home and re-verify exact 0 px .guided-board geometry
+    await button('Home').tap();
     await page.getByRole('button', { name: /Continue Review/ }).tap();
     await page.locator('.guided-board').waitFor();
     await settleNav(page);
@@ -462,7 +466,7 @@ async function checkMobileTransitions(browser, base) {
         attributeFilter: ['class'],
       });
     });
-    await button('Review').tap();
+    await button('Train').tap();
     await page.waitForFunction(() => window.__sawTabEnter === true, undefined, {
       timeout: 3000,
     });

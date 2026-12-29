@@ -20,7 +20,7 @@ module.exports = async function checkReviewHistory(browser, base, mobile) {
     );
     await page.goto(base);
     if (mobile) {
-      await button('Review').click();
+      await page.getByRole('button', { name: /Game Review/ }).click();
       await page.getByRole('button', { name: /Try sample/ }).click();
     } else {
       await page.getByRole('button', { name: /Review Sample/ }).click();

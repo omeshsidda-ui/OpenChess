@@ -12,8 +12,9 @@ describe('useMobileFlow navigation classification', () => {
       { screen: 'games' },
       { screen: 'puzzles' },
       { screen: 'puzzles', puzzle: { view: 'browse' } },
-      { screen: 'review' },
-      { screen: 'history' },
+      { screen: 'train' },
+      { screen: 'watch' },
+      { screen: 'watch', watch: { section: 'hub' } },
       { screen: 'more' },
     ];
     for (const r of roots) {
@@ -28,6 +29,16 @@ describe('useMobileFlow navigation classification', () => {
       { screen: 'play-live' },
       { screen: 'pass-and-play-live' },
       { screen: 'play-online-live' },
+      { screen: 'review' },
+      { screen: 'history' },
+      { screen: 'watch', watch: { section: 'events' } },
+      { screen: 'watch', watch: { section: 'event', tourId: 'fide1' } },
+      { screen: 'watch', watch: { section: 'tv', channel: 'blitz' } },
+      { screen: 'watch', watch: { section: 'streamers' } },
+      {
+        screen: 'watch',
+        watch: { section: 'board', source: 'tv', channel: 'best' },
+      },
       { screen: 'openings' },
       { screen: 'stats' },
       { screen: 'accounts' },
@@ -47,13 +58,13 @@ describe('useMobileFlow navigation classification', () => {
 
   it('classifies top-level tab switches as tab (no horizontal slide)', () => {
     expect(
-      classifyTransition({ screen: 'games' }, { screen: 'review' }, 0, 1),
+      classifyTransition({ screen: 'games' }, { screen: 'train' }, 0, 1),
     ).toBe('tab');
     expect(
-      classifyTransition({ screen: 'review' }, { screen: 'history' }, 1, 2),
+      classifyTransition({ screen: 'train' }, { screen: 'watch' }, 1, 2),
     ).toBe('tab');
     expect(
-      classifyTransition({ screen: 'history' }, { screen: 'more' }, 2, 1),
+      classifyTransition({ screen: 'watch' }, { screen: 'more' }, 2, 1),
     ).toBe('tab');
     expect(
       classifyTransition(
@@ -152,7 +163,7 @@ describe('useMobileFlow navigation classification', () => {
     ).toBe('none');
   });
 
-  it('keeps puzzle hub and solver keys distinct', () => {
+  it('keeps puzzle hub/solver and watch hub/subview keys distinct', () => {
     expect(routeIdentityKey({ screen: 'puzzles' })).toBe('tab:puzzles');
     expect(
       routeIdentityKey({ screen: 'puzzles', puzzle: { view: 'browse' } }),
@@ -163,5 +174,15 @@ describe('useMobileFlow navigation classification', () => {
         puzzle: { view: 'solve', mode: 'rated' },
       }),
     ).toBe('puzzles:solve');
+    expect(routeIdentityKey({ screen: 'watch' })).toBe('tab:watch');
+    expect(
+      routeIdentityKey({ screen: 'watch', watch: { section: 'events' } }),
+    ).toBe('watch:events');
+    expect(
+      routeIdentityKey({
+        screen: 'watch',
+        watch: { section: 'board', source: 'tv', channel: 'blitz' },
+      }),
+    ).toBe('watch:board:tv:blitz');
   });
 });

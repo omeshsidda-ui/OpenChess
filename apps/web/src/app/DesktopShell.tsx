@@ -33,6 +33,7 @@ import {
   type DesktopPlayModeId,
 } from './DesktopPlaySwitcher';
 import type { DesktopScreen } from './useDesktopFlow';
+import type { WatchRouteState } from '@/shared/lib/navigationTypes';
 import '@/features/review/review.css';
 
 const ReviewWorkspace = lazy(() =>
@@ -73,6 +74,11 @@ const DesktopPlayOnlineView = lazy(() =>
     default: m.DesktopPlayOnlineView,
   })),
 );
+const DesktopWatchRouter = lazy(() =>
+  import('@/features/watch/DesktopWatchRouter').then((m) => ({
+    default: m.DesktopWatchRouter,
+  })),
+);
 
 function prefetchDesktopGroup(groupId: DesktopNavGroup['id']) {
   if (groupId === 'play') {
@@ -83,6 +89,8 @@ function prefetchDesktopGroup(groupId: DesktopNavGroup['id']) {
   } else if (groupId === 'puzzles') {
     void import('@/features/puzzles/DesktopPuzzlesRouter').catch(() => {});
     void import('@/features/puzzles/PuzzlePath').catch(() => {});
+  } else if (groupId === 'watch') {
+    void import('@/features/watch/DesktopWatchRouter').catch(() => {});
   } else {
     void import('@/features/review/ReviewWorkspace').catch(() => {});
     void import('@/features/review/EvalChart').catch(() => {});
@@ -106,6 +114,8 @@ function prefetchDesktopItem(itemId: string) {
     void import('@/features/openings/OpeningsExplorer').catch(() => {});
   } else if (itemId === 'review' || itemId === 'explore') {
     void import('@/features/review/ReviewWorkspace').catch(() => {});
+  } else if (itemId.startsWith('watch')) {
+    void import('@/features/watch/DesktopWatchRouter').catch(() => {});
   }
 }
 
@@ -117,6 +127,7 @@ export type DesktopShellProps = {
   onImport: () => void;
   screen: DesktopScreen;
   comingSoon?: ComingSoonFeatureId;
+  watch?: WatchRouteState;
   gameId: string;
   importOpen?: boolean;
   home: (openSettings: () => void) => React.ReactNode;
@@ -144,6 +155,9 @@ export type DesktopShellProps = {
   onExploreMode: () => void;
   onExploreOpeningLine: (pgn: string, ply: number, flipped?: boolean) => void;
   onComingSoon: (id: ComingSoonFeatureId) => void;
+  onTrain: () => void;
+  onWatch: (watch?: WatchRouteState, replace?: boolean) => void;
+  onReviewWatchGame: (pgn: string, entry: ImportedGame) => void;
   onReview: () => void;
   onBack: () => void;
   onStart: () => void;
@@ -165,6 +179,8 @@ export function DesktopShell(p: DesktopShellProps) {
   const playOnline = p.screen === 'play-online';
   const puzzlesScreen = p.screen === 'puzzles';
   const openingsScreen = p.screen === 'openings';
+  const watchScreen = p.screen === 'watch';
+  const trainScreen = p.screen === 'train';
   const [showSkills, setShowSkills] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<{
@@ -176,6 +192,7 @@ export function DesktopShell(p: DesktopShellProps) {
   const settings = useRef<HTMLDialogElement>(null);
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const openingsFlipRef = useRef<(() => void) | null>(null);
+  const watchFlipRef = useRef<(() => void) | null>(null);
   const { requestClose: requestCloseSettings } = useDialogMotion(
     settings,
     settingsOpen,
@@ -221,10 +238,14 @@ export function DesktopShell(p: DesktopShellProps) {
     if (groupId === 'puzzles') {
       return puzzlesScreen;
     }
+    if (groupId === 'watch') {
+      return watchScreen;
+    }
     return (
       p.screen === 'summary' ||
       p.screen === 'guided' ||
       openingsScreen ||
+      trainScreen ||
       (comingSoonScreen && p.comingSoon === 'endgames')
     );
   };
@@ -256,6 +277,7 @@ export function DesktopShell(p: DesktopShellProps) {
     setOpenMenu(null);
     if (groupId === 'play') p.onPlayPrimary();
     else if (groupId === 'puzzles') p.onPuzzles({ view: 'path' });
+    else if (groupId === 'watch') p.onWatch({ section: 'hub' });
     else p.onReview();
   };
 
@@ -274,7 +296,13 @@ export function DesktopShell(p: DesktopShellProps) {
     else if (itemId === 'explore') p.onExploreMode();
     else if (itemId === 'openings') p.onOpenings();
     else if (itemId === 'import') p.onImport();
+    else if (itemId === 'train') p.onTrain();
     else if (itemId === 'endgames') p.onComingSoon('endgames');
+    else if (itemId === 'watch') p.onWatch({ section: 'hub' });
+    else if (itemId === 'watch-events') p.onWatch({ section: 'events' });
+    else if (itemId === 'watch-tv')
+      p.onWatch({ section: 'tv', source: 'tv', channel: 'best' });
+    else if (itemId === 'watch-streamers') p.onWatch({ section: 'streamers' });
   };
 
   const activeFlyoutGroup = openMenu
@@ -434,12 +462,22 @@ export function DesktopShell(p: DesktopShellProps) {
             !historyScreen &&
             !statsScreen &&
             !comingSoonScreen &&
+            !trainScreen &&
+            !(
+              watchScreen &&
+              (!p.watch ||
+                p.watch.section === 'hub' ||
+                p.watch.section === 'events' ||
+                p.watch.section === 'streamers' ||
+                p.watch.section === 'schedule')
+            ) &&
             !(puzzlesScreen && p.puzzles.view !== 'solve') && (
               <div className="desktop-settings-options">
                 <button
                   type="button"
                   onClick={() => {
                     if (openingsScreen) openingsFlipRef.current?.();
+                    else if (watchScreen) watchFlipRef.current?.();
                     else if (puzzlesScreen) p.puzzles.flipBoard();
                     else if (playOnline) p.lichessGame?.flipBoard();
                     else p.onFlip();
@@ -489,14 +527,32 @@ export function DesktopShell(p: DesktopShellProps) {
         <main className="desktop-library">{p.statsView}</main>
       ) : historyScreen ? (
         <main className="desktop-library">{p.historyView(openSettings)}</main>
-      ) : comingSoonScreen ? (
+      ) : comingSoonScreen || trainScreen ? (
         <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
           <Suspense fallback={null}>
             <DesktopComingSoonView
-              featureId={activeComingSoonId}
+              featureId={trainScreen ? 'train' : activeComingSoonId}
               onBack={p.onBack}
               onPlayBots={p.onPlayBots}
               onGameReview={p.onReview}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      ) : watchScreen ? (
+        <ErrorBoundary resetKey={p.screen} onReturnHome={p.onHome}>
+          <Suspense fallback={null}>
+            <DesktopWatchRouter
+              watchState={p.watch}
+              onNavigate={p.onWatch}
+              onBack={() =>
+                p.watch && p.watch.section !== 'hub'
+                  ? p.onWatch({ section: 'hub' })
+                  : p.onBack()
+              }
+              onRegisterFlip={(fn) => {
+                watchFlipRef.current = fn;
+              }}
+              onReviewGame={p.onReviewWatchGame}
             />
           </Suspense>
         </ErrorBoundary>

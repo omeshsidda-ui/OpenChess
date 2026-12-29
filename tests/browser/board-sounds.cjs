@@ -90,7 +90,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await boardSetting.tap();
       await loaded();
       await button('Go back').tap();
-      await button('Review').tap();
+      await button('Game Review').tap();
       await page.getByRole('button', { name: /Scholar/ }).tap();
       await expectPlayed('start');
       await button('Start review').tap();

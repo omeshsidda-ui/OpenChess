@@ -68,7 +68,7 @@ module.exports = async function checkMobileCore(browser, base, viewport) {
     await noOverflow('games');
     await page.evaluate(() => document.fonts.ready);
     assert.deepEqual(stockfish, [], 'Home does not load Stockfish');
-    await button('Review').click();
+    await page.getByRole('button', { name: /Game Review/ }).click();
     await page.evaluate(() => {
       const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
       if (pane) pane.scrollTop = pane.scrollHeight;
@@ -77,18 +77,11 @@ module.exports = async function checkMobileCore(browser, base, viewport) {
       .locator('.oc-nav-pane[data-active="true"] .game-line')
       .last()
       .boundingBox();
-    const footer = await page
-      .locator('.oc-mobile-tabbar.library-footer')
-      .boundingBox();
     assert.ok(
-      lastSample.y + lastSample.height <= footer.y,
-      'The last sample game should scroll above the fixed footer',
+      lastSample && lastSample.y + lastSample.height <= viewport.height,
+      'The last sample game should scroll fully into view',
     );
-    await page.evaluate(() => {
-      const pane = document.querySelector('.oc-nav-pane[data-active="true"]');
-      if (pane) pane.scrollTop = 0;
-    });
-    await button('Home').click();
+    await button('Go back').click();
     await checkLibrary(page, pgn);
     assert.equal(await page.evaluate(() => crossOriginIsolated), false);
     assert.ok(
@@ -102,7 +95,7 @@ module.exports = async function checkMobileCore(browser, base, viewport) {
       path: `${out}/mobile-${viewport.width}-games.png`,
       fullPage: true,
     });
-    await button('Review').click();
+    await page.getByRole('button', { name: /Game Review/ }).click();
     await page.getByRole('button', { name: /Scholar/ }).click();
     await page
       .getByRole('heading', { name: 'Game Review', exact: true })
@@ -346,7 +339,8 @@ module.exports = async function checkMobileCore(browser, base, viewport) {
     await page
       .getByRole('heading', { name: 'OpenChess', exact: true })
       .waitFor();
-    await button('Review').click();
+    await button('More').click();
+    await button('Game Review').click();
     await button('PGN / FEN').click();
     await page.getByPlaceholder(/\[White/).fill(pgn);
     await button('Open game').click();
@@ -358,6 +352,7 @@ module.exports = async function checkMobileCore(browser, base, viewport) {
       .getByText('Mobile White', { exact: true })
       .waitFor();
     await page.getByRole('button', { name: 'Go back' }).click();
+    await page.getByRole('button', { name: 'Go back' }).click();
     await button('Home').click();
     await page
       .getByRole('button', { name: /Mobile White.*Mobile Black/ })
@@ -366,7 +361,8 @@ module.exports = async function checkMobileCore(browser, base, viewport) {
       path: `${out}/mobile-${viewport.width}-imported.png`,
       fullPage: true,
     });
-    await button('Review').click();
+    await button('More').click();
+    await button('Game Review').click();
     for (const lesson of [
       {
         moves: '1. f3 e5 2. g4 Qh4# 0-1',
@@ -416,6 +412,7 @@ module.exports = async function checkMobileCore(browser, base, viewport) {
     await drawingRetry.checkDrawingRetry(page, { browserBack: true });
     await noOverflow('drawing defense retry');
     await button('Back').click();
+    await button('Go back').click();
     await button('Go back').click();
     await button('Home').click();
     await page

@@ -35,8 +35,8 @@ export function isRootTabRoute(route: MobileRoute): boolean {
   if (
     route.screen !== 'games' &&
     route.screen !== 'puzzles' &&
-    route.screen !== 'review' &&
-    route.screen !== 'history' &&
+    route.screen !== 'train' &&
+    route.screen !== 'watch' &&
     route.screen !== 'more'
   ) {
     return false;
@@ -44,7 +44,11 @@ export function isRootTabRoute(route: MobileRoute): boolean {
   if (route.screen === 'puzzles' && route.puzzle?.view === 'solve') {
     return false;
   }
-  if (route.screen === 'history' && route.historyGameId) {
+  if (
+    route.screen === 'watch' &&
+    route.watch &&
+    route.watch.section !== 'hub'
+  ) {
     return false;
   }
   return true;
@@ -53,6 +57,15 @@ export function isRootTabRoute(route: MobileRoute): boolean {
 export function routeIdentityKey(route: MobileRoute): string {
   if (route.screen === 'puzzles') {
     return route.puzzle?.view === 'solve' ? 'puzzles:solve' : 'tab:puzzles';
+  }
+  if (route.screen === 'watch') {
+    const w = route.watch;
+    if (!w || w.section === 'hub') return 'tab:watch';
+    if (w.section === 'event') return `watch:event:${w.tourId ?? 'default'}`;
+    if (w.section === 'board') {
+      return `watch:board:${w.source ?? 'tv'}:${w.gameId ?? w.roundId ?? w.channel ?? 'live'}`;
+    }
+    return `watch:${w.section}`;
   }
   if (route.screen === 'history' && route.historyGameId) {
     return `history:${route.historyGameId}`;
