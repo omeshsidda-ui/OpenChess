@@ -23,5 +23,6 @@ See the [roadmap](docs/ROADMAP.md) and [v1.0–v1.1 history](docs/archive/PROGRE
 
 ## Next tasks
 
-1. Endgames trainer (`Stockfish 19 Lite` interactive king, pawn, and rook endgame drills) from the [roadmap](docs/ROADMAP.md).
-2. Ongoing Game Review coaching calibration (exchange sacrifices, missed wins, and time-sensitive positions) and physical iPhone spot-checks.
+1. **Desktop Home & Custom 3D Sidebar Icons (`feat/desktop-home-chesscom-craft`, branch PR pending review/merge):** Added 8 bespoke cel-shaded 3D SVG icons (`shared/icons/navIcons.tsx`), wired `24px` sidebar & `20px` flyout icons across Desktop navigation, upgraded Desktop Home (`1052×408` hero, `248×384` translucent cards, true-square `248×248` `8×8` boards with cool-slate `Pip (800)`, `#fad541` XP progress bar, always-visible quick-time chips, balanced 4-button Play column, active top-bar `StreakFlameIcon`), fixed `Recent Games` 6-column alignment & single-line `★ Review` pills, stacked `Training progress` rows cleanly inside the `300px` rail, and polished Light Mode surfaces/icon contrast across 4 visual-diff passes.
+2. Endgames trainer (`Stockfish 19 Lite` interactive king, pawn, and rook endgame drills) from the [roadmap](docs/ROADMAP.md).
+3. Ongoing Game Review coaching calibration (exchange sacrifices, missed wins, and time-sensitive positions) and physical iPhone spot-checks.

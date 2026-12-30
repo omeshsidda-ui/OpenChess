@@ -159,17 +159,19 @@
 
   :global(:root[data-theme='light']) .hero {
     background: #ffffff;
-    border: 1px solid #e7e4de;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    border: 0;
+    box-shadow:
+      inset 0 0 0 1px #e4e1db,
+      0 1px 3px rgba(0, 0, 0, 0.04);
   }
 
   /* ── Left 248px quick-links column ── */
   .quickCol {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 16px;
     min-width: 0;
-    justify-content: flex-start;
+    justify-content: space-between;
   }
 
   .quickTopGroup {
@@ -217,8 +219,8 @@
     );
     box-shadow:
       rgba(255, 255, 255, 0.08) 0 1px 0 0 inset,
-      rgba(0, 0, 0, 0.14) 0 1px 2px 0,
-      rgba(0, 0, 0, 0.1) 0 2px 4px 0;
+      rgba(0, 0, 0, 0.3) 0 -2px 0 0 inset,
+      rgba(0, 0, 0, 0.16) 0 1px 2px 0;
     color: rgba(255, 255, 255, 0.85);
     font-size: 14px;
     font-weight: 600;
@@ -246,6 +248,7 @@
 
   :global(:root[data-theme='light']) .poolChip {
     background: #f3f1ec;
+    border: 1px solid #dedad2;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.85),
       0 1px 2px rgba(0, 0, 0, 0.06);
@@ -290,6 +293,7 @@
     );
     box-shadow:
       rgba(255, 255, 255, 0.08) 0 1px 0 0 inset,
+      rgba(0, 0, 0, 0.32) 0 -2px 0 0 inset,
       rgba(0, 0, 0, 0.14) 0 1px 2px 0,
       rgba(0, 0, 0, 0.1) 0 2px 4px 0;
     color: rgba(255, 255, 255, 0.88);
@@ -322,9 +326,10 @@
 
   :global(:root[data-theme='light']) .actionBtn {
     background: linear-gradient(#f8f7f4 0%, #edeae3 100%);
+    border: 1px solid #d9d5cd;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 1px 2px rgba(0, 0, 0, 0.08);
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 2px 0 rgba(0, 0, 0, 0.06);
     color: #262421;
   }
 
@@ -388,13 +393,16 @@
 
   :global(:root[data-theme='light']) .featureCard {
     background: #f7f6f2;
-    border: 1px solid #e7e4de;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    border: 0;
+    box-shadow:
+      inset 0 0 0 1px #e4e1db,
+      0 1px 2px rgba(0, 0, 0, 0.04);
   }
 
   :global(:root[data-theme='light']) .featureCard:hover {
-    border-color: rgba(93, 153, 72, 0.5);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    box-shadow:
+      inset 0 0 0 1px rgba(93, 153, 72, 0.5),
+      0 4px 12px rgba(0, 0, 0, 0.08);
   }
 
   .miniBoard {
@@ -511,19 +519,19 @@
 
   .progressTrack {
     width: 100%;
-    height: 16px;
-    border-radius: 10px;
+    height: 12px;
+    border-radius: 999px;
     background: rgba(255, 255, 255, 0.1);
     overflow: hidden;
   }
 
   :global(:root[data-theme='light']) .progressTrack {
-    background: rgba(0, 0, 0, 0.08);
+    background: #dcd9d1;
   }
 
   .progressFill {
     height: 100%;
-    border-radius: 10px;
+    border-radius: 999px;
     background: linear-gradient(180deg, #ffe066 0%, #fad541 100%);
     transition: width 220ms ease;
   }
@@ -584,6 +592,7 @@
     );
     box-shadow:
       rgba(255, 255, 255, 0.08) 0 1px 0 0 inset,
+      rgba(0, 0, 0, 0.32) 0 -2px 0 0 inset,
       rgba(0, 0, 0, 0.14) 0 1px 2px 0,
       rgba(0, 0, 0, 0.1) 0 2px 4px 0;
     color: rgba(255, 255, 255, 0.88);
@@ -608,9 +617,10 @@
 
   :global(:root[data-theme='light']) .cardCta {
     background: linear-gradient(#ffffff 0%, #eae7e0 100%);
+    border: 1px solid #d9d5cd;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 1px 2px rgba(0, 0, 0, 0.08);
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 2px 0 rgba(0, 0, 0, 0.06);
     color: #262421;
   }
 
@@ -626,14 +636,14 @@
   .recentPanel {
     border-radius: 5px;
     background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 0;
     overflow: hidden;
     min-width: 0;
   }
 
   :global(:root[data-theme='light']) .recentPanel {
     background: #fff;
-    border-color: #e4e1db;
+    border: 1px solid #e4e1db;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   }
 
@@ -763,15 +773,63 @@
   .railCard {
     border-radius: 5px;
     background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 0;
     overflow: hidden;
     min-width: 0;
   }
 
   :global(:root[data-theme='light']) .railCard {
     background: #fff;
-    border-color: #e4e1db;
+    border: 1px solid #e4e1db;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .rightRail :global(.training-summary) {
+    background: rgba(0, 0, 0, 0.2);
+    border: 0;
+    border-radius: 5px;
+    padding: 0 14px 10px;
+  }
+
+  :global(:root[data-theme='light']) .rightRail :global(.training-summary) {
+    background: #fff;
+    border: 1px solid #e4e1db;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .rightRail :global(.training-summary dl) {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .rightRail :global(.training-summary dl > div) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-left: 0;
+  }
+
+  .rightRail :global(.training-summary dl > div + div) {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  :global(:root[data-theme='light'])
+    .rightRail
+    :global(.training-summary dl > div + div) {
+    border-top-color: #ece9e3;
+  }
+
+  .rightRail :global(.training-summary dt) {
+    white-space: nowrap;
+  }
+
+  .rightRail :global(.training-summary dd) {
+    margin: 0;
+    text-align: right;
   }
 
   /* 6-Pool Ratings grid */
@@ -817,14 +875,6 @@
     flex-shrink: 0;
     width: 28px;
     height: 28px;
-  }
-
-  :global(:root:not([data-theme='dark'])) .ratingIcon {
-    background: rgba(41, 40, 37, 0.08);
-    border: 1px solid rgba(41, 40, 37, 0.12);
-    border-radius: 6px;
-    padding: 3px;
-    box-sizing: border-box;
   }
 
   .ratingCopy {
@@ -1143,6 +1193,10 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+    }
+
+    .rightRail > :last-child {
+      grid-column: 1 / -1;
     }
   }
 

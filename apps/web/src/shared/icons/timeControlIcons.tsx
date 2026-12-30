@@ -186,9 +186,9 @@ export function ClassicalCrownIcon({ size = 28, className }: IconProps) {
     >
       <defs>
         <linearGradient id={`${uid}-crown`} x1="0.1" y1="0" x2="0.9" y2="1">
-          <stop offset="0%" stopColor="#ffe586" />
-          <stop offset="52%" stopColor="#e8a131" />
-          <stop offset="100%" stopColor="#b06512" />
+          <stop offset="0%" stopColor="#fff0a6" />
+          <stop offset="48%" stopColor="#f5ba3b" />
+          <stop offset="100%" stopColor="#c47412" />
         </linearGradient>
       </defs>
       {/* Crown peaks & body */}

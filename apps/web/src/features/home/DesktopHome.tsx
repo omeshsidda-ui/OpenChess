@@ -2,7 +2,14 @@ import { LocalMatchResume, type LocalResumeAction } from './LocalMatchResume';
 import { TrainingSummary, type TrainingProgress } from './TrainingProgress';
 import type { StatsPerf } from '@/features/play-online/lichessStats';
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ChevronRight, Plus, RefreshCw, Search, Upload } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronRight,
+  Plus,
+  RefreshCw,
+  Search,
+  Upload,
+} from 'lucide-react';
 import type { ImportedGame } from '@/shared/data';
 import { BOT_PRESETS } from '@/features/bots/bots';
 import {
@@ -379,26 +386,27 @@ export function DesktopHome({
                 </span>
                 <div className={styles.puzzleProgressCopy}>
                   <div className={styles.puzzleStatRow}>
-                    <strong>{progress.xp.toLocaleString()}</strong>
-                    <span className={styles.puzzleStreakInline}>
-                      <StreakFlameIcon
-                        active={progress.streak > 0}
-                        size={15}
-                        aria-hidden="true"
-                      />
-                      <span>{progress.streak}</span>
-                    </span>
+                    <strong>
+                      {progress.xp > 0
+                        ? `${progress.xp.toLocaleString()} XP`
+                        : 'Play to Solve'}
+                    </strong>
+                    {progress.streak > 0 && (
+                      <span className={styles.puzzleStreakInline}>
+                        <StreakFlameIcon active size={15} aria-hidden="true" />
+                        <span>{progress.streak}</span>
+                      </span>
+                    )}
                   </div>
-                  <div
-                    className={styles.progressTrack}
-                    aria-hidden="true"
-                  >
-                    <div
-                      className={styles.progressFill}
-                      style={{
-                        width: `${Math.max(8, Math.min(100, Math.round(progress.levelProgress * 100)))}%`,
-                      }}
-                    />
+                  <div className={styles.progressTrack} aria-hidden="true">
+                    {progress.xp > 0 && (
+                      <div
+                        className={styles.progressFill}
+                        style={{
+                          width: `${Math.max(6, Math.min(100, Math.round(progress.levelProgress * 100)))}%`,
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
               </div>
@@ -740,7 +748,7 @@ export function DesktopHome({
                 <button
                   type="button"
                   className={styles.connectBtn}
-                  onClick={onPlayOnline}
+                  onClick={() => onPlayOnline()}
                 >
                   Connect Lichess
                 </button>

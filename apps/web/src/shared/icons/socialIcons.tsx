@@ -248,8 +248,9 @@ export function ChallengeHandPawnIcon({ size = 72, className }: IconProps) {
       <path
         d="M 34.5 64 H 49.5 C 51.5 70.5 55.5 74 60.5 77.5 C 63.8 79.8 65.5 83 65.5 86.2 Q 65.5 89 62 89 H 22 Q 18.5 89 18.5 86.2 C 18.5 83 20.2 79.8 23.5 77.5 C 28.5 74 32.5 70.5 34.5 64 Z"
         fill="none"
-        stroke="rgba(55, 52, 45, 0.28)"
-        strokeWidth="1.2"
+        stroke="#5c5042"
+        strokeWidth="2.1"
+        strokeLinejoin="round"
       />
 
       {/* Pawn collar lip */}
@@ -261,8 +262,9 @@ export function ChallengeHandPawnIcon({ size = 72, className }: IconProps) {
       <path
         d="M 32.5 56 H 51.5 L 56.5 60 Q 57.2 61 56.8 62.5 L 55.5 64.5 H 28.5 L 27.2 62.5 Q 26.8 61 27.5 60 Z"
         fill="none"
-        stroke="rgba(55, 52, 45, 0.28)"
-        strokeWidth="1.2"
+        stroke="#5c5042"
+        strokeWidth="2"
+        strokeLinejoin="round"
       />
 
       {/* Pawn spherical head */}
@@ -285,25 +287,32 @@ export function ChallengeHandPawnIcon({ size = 72, className }: IconProps) {
         cy="45.5"
         r="14.2"
         fill="none"
-        stroke="rgba(55, 52, 45, 0.28)"
-        strokeWidth="1.2"
+        stroke="#5c5042"
+        strokeWidth="2.1"
       />
 
       {/* === HAND ARCHING OVER PAWN === */}
       <g clipPath={`url(#${uid}-hand)`}>
         {/* Warm sand-beige main hand fill */}
-        <rect x="16" y="12" width="78" height="54" fill="#e5c7a1" />
+        <rect x="16" y="12" width="78" height="54" fill="#e2b98a" />
         {/* Inner palm arch & finger shadow */}
         <path
           d="M 24.5 47.4 C 26.5 41 29.8 33 36 29.2 C 42.5 25.4 53.5 24 62 25.5 C 67.5 26.5 69.8 31.5 68.5 38.2 L 62.5 43.2 C 62 35.2 58.2 31.8 51 31.5 C 42.5 31.2 35.5 34 31.5 41 L 28.2 47.4 Z"
-          fill="#c9a57e"
+          fill="#c49566"
         />
         {/* Underside thumb & heel-of-hand cel shadow */}
         <path
           d="M 48 58.5 C 52.5 59.2 57.5 57.2 63.5 54 L 83.5 44 C 87.2 42 89.2 38.8 90.5 32.5 L 92 48 L 51 64 Z"
-          fill="#c9a57e"
+          fill="#c49566"
         />
       </g>
+      <path
+        d="M 91 21.5 C 79 16.2 64.5 13 51.5 14.5 C 39.5 16 29.5 22 24.5 29 C 21.2 33.6 19.5 39 18.2 44.2 C 17.7 46.2 19.2 47.4 22.5 47.4 C 25.5 47.4 27.5 46.6 28.6 44.2 C 30.2 40.5 32.2 36.2 35.2 34 C 39.2 31.2 46 30.2 55.5 30.6 C 60.8 30.8 64.2 33.8 64.2 37.8 C 64.2 40.5 61.5 43.2 56.8 46.4 L 50.8 50.6 C 47.2 53.2 46.8 57.8 49.8 60 C 52.2 61.8 55.8 61.4 59.5 59.6 L 87 46.2 C 89.8 44.8 91 42.8 91 39.5 Z"
+        fill="none"
+        stroke="#7d532b"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
