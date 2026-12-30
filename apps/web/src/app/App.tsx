@@ -266,6 +266,31 @@ export default function App() {
                     progress={progress}
                     onStats={lifecycle.openStats}
                     onPlayOnline={() => desktop.visit('play-online')}
+                    onQuickSeek={(pool) => {
+                      setOnlineSeekConfig((prev) => ({
+                        ...prev,
+                        pool,
+                        subView: 'seek',
+                        friendUsername: undefined,
+                      }));
+                      desktop.visit('play-online');
+                      void lichessGame.startSeek({
+                        time: pool.timeMinutes,
+                        increment: pool.incrementSeconds,
+                        rated: onlineSeekConfig.rated,
+                        color: onlineSeekConfig.rated
+                          ? 'random'
+                          : onlineSeekConfig.colorPref,
+                      });
+                    }}
+                    onChallengeFriend={(username) => {
+                      setOnlineSeekConfig((prev) => ({
+                        ...prev,
+                        subView: 'friend',
+                        friendUsername: username,
+                      }));
+                      desktop.visit('play-online');
+                    }}
                     onPlayBots={() => lifecycle.openLocalSetup('play-bots')}
                     onPassAndPlay={() =>
                       lifecycle.openLocalSetup('pass-and-play')

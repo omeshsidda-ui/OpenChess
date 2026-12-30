@@ -382,7 +382,20 @@ export function UnifiedGameList({
         <span></span>
       </div>
       {items.map((item) => {
-        const TcIcon = item.isFast ? Zap : Timer;
+        const SpeedIcon =
+          item.speedBucket === 'bot'
+            ? BotMonitorIcon
+            : item.speedBucket === 'pass-and-play'
+              ? PassAndPlayPhoneIcon
+              : item.speedBucket === 'bullet'
+                ? BulletIcon
+                : item.speedBucket === 'blitz'
+                  ? BlitzBoltIcon
+                  : item.speedBucket === 'classical'
+                    ? ClassicalCrownIcon
+                    : item.speedBucket === 'daily'
+                      ? DailySunIcon
+                      : RapidStopwatchIcon;
         return (
           <div className="game-line oc-unified-desktop-row" key={item.key}>
             <button
@@ -391,7 +404,7 @@ export function UnifiedGameList({
               onClick={() => onOpen(item.game)}
             >
               <span className="oc-desktop-tc">
-                <TcIcon size={15} aria-hidden="true" />
+                <SpeedIcon size={18} aria-hidden="true" />
                 <span>{item.compactTimeControl || item.sourceLabel}</span>
               </span>
               <span className="players matchup">
@@ -434,7 +447,15 @@ export function UnifiedGameList({
               <span className="oc-desktop-date-cell">
                 <small>{item.shortDateLabel || item.sourceLabel}</small>
               </span>
-              <span className="desktop-review-pill">Review</span>
+              <span className="desktop-review-pill">
+                <Star
+                  size={12}
+                  fill="currentColor"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                Review
+              </span>
             </button>
             {showOptions && (
               <button
