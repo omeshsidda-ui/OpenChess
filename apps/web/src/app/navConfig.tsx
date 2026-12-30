@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { GraduationCap, Menu, Puzzle, Settings } from 'lucide-react';
 import {
+  BotMonitorIcon,
   ChallengeHandPawnIcon,
   ChessComPawnIcon,
   DailyPuzzleCalendarIcon,
@@ -12,15 +13,14 @@ import {
   ImportPgnTrayIcon,
   KnightIcon,
   LearnGradCapIcon,
-  OpeningsBoardIcon,
+  OpeningsBookIcon,
   PassAndPlayPhoneIcon,
-  PlayBotsCharacterIcon,
   Puzzles3DIcon,
   PuzzleThemesGridIcon,
   ScheduleTvIcon,
   StatsBarsIcon,
   StreamersBroadcastIcon,
-  TrainWhistleCoachIcon,
+  TrainDumbbellIcon,
   WatchBinocularsGlyph,
   WatchBinocularsIcon,
 } from '@/shared/icons';
@@ -90,7 +90,7 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
         label: 'Play Online',
         Icon: ChallengeHandPawnIcon,
       },
-      { id: 'play-bots', label: 'Play Bots', Icon: PlayBotsCharacterIcon },
+      { id: 'play-bots', label: 'Play Bots', Icon: BotMonitorIcon },
       {
         id: 'pass-and-play',
         label: 'Pass & Play',
@@ -142,7 +142,7 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
         label: 'Explore / Analysis',
         Icon: ExploreBoardCompassIcon,
       },
-      { id: 'openings', label: 'Openings', Icon: OpeningsBoardIcon },
+      { id: 'openings', label: 'Openings', Icon: OpeningsBookIcon },
       {
         id: 'import',
         label: 'Import Game',
@@ -154,7 +154,7 @@ export const DESKTOP_NAV_GROUPS: readonly DesktopNavGroup[] = [
         label: 'Train',
         badge: 'Soon',
         dividerBefore: true,
-        Icon: TrainWhistleCoachIcon,
+        Icon: TrainDumbbellIcon,
       },
       {
         id: 'endgames',

@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Compass,
   Eye,
-  Flame,
   Lightbulb,
   List,
   RotateCcw,
@@ -21,7 +20,7 @@ import {
   type BoardSoundsControl,
 } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
-import { PlayerAvatar } from '@/shared/icons';
+import { PlayerAvatar, PuzzleStormIcon, StreakFlameIcon } from '@/shared/icons';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
@@ -224,7 +223,7 @@ export function DesktopPuzzlesWorkspace({
           {puzzles.status === 'storm_over' && (
             <PuzzleRunSummary
               testId="storm-summary"
-              icon={<Wind size={20} aria-hidden="true" />}
+              icon={<PuzzleStormIcon size={24} />}
               title="Storm Complete"
               metrics={[
                 ['Solved', puzzles.stormScore],
@@ -240,7 +239,7 @@ export function DesktopPuzzlesWorkspace({
           {streakEnded && (
             <PuzzleRunSummary
               testId="streak-summary"
-              icon={<Flame size={20} aria-hidden="true" />}
+              icon={<StreakFlameIcon active size={24} />}
               title="Streak Complete"
               metrics={[
                 ['Final Streak', puzzles.streakRun],

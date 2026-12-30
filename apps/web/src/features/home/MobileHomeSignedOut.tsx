@@ -1,7 +1,7 @@
 import coachAvatar from '@/shared/coach/coach.svg';
 import type { ImportedGame } from '@/shared/data';
 import {
-  OpeningsBoardIcon,
+  OpeningsBookIcon,
   PlayBotsCharacterIcon,
   Puzzles3DIcon,
 } from '@/shared/icons';
@@ -69,7 +69,7 @@ export function MobileHomeSignedOut({
 
       <button type="button" className={styles.tile} onClick={onOpenings}>
         <span className={styles.art}>
-          <OpeningsBoardIcon size={66} />
+          <OpeningsBookIcon size={66} />
         </span>
         <strong className={styles.title}>Openings</strong>
         <small className={styles.subtitle}>ECO Explorer</small>

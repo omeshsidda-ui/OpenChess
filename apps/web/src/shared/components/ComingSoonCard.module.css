@@ -18,6 +18,29 @@
     width: 100%;
   }
 
+  .heroRow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .heroIcon {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    flex: none;
+    border-radius: 16px;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+  }
+
+  .heroHead {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
   .badge {
     color: var(--accent-ink);
     font-size: 13px;

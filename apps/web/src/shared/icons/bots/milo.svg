@@ -1,19 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110">
-  <path fill="#5d7845" d="M5 110Q9 72 48 72T91 110"/>
-  <path fill="#455b33" d="M26 78q22 14 44 0l-7 16q-15 8-30 0z"/>
-  <path fill="#f0ead6" d="M38 86v18h3V86zm17 0v18h3V86z"/>
-  <path fill="#e3b184" d="M39 68h18v15q-9 6-18 0z"/>
-  <path fill="#6d432e" d="M18 46q-5-27 22-33 23-6 36 12 8 13 1 27z"/>
-  <path fill="#d49365" d="M21 51q-9-5-7 7t9 8m52-15q9-5 7 7t-9 8"/>
-  <path fill="#f2bf92" d="M22 45Q22 20 48 20t26 25q1 28-26 35Q21 73 22 45"/>
-  <path fill="#ffd9b3" d="M26 41q4-16 22-17-15 5-19 17z"/>
-  <path fill="#6d432e" d="M20 42q2-22 27-24 23-2 30 22-11-12-23-7-10 4-15-5-8 10-19 14"/>
-  <path fill="#8a563b" d="M28 24q14-10 34-4-17-2-34 4"/>
-  <g fill="#2d2624">
-    <ellipse cx="37" cy="49" rx="2.7" ry="4"/>
-    <ellipse cx="59" cy="49" rx="2.7" ry="4"/>
-  </g>
-  <path fill="none" stroke="#573524" stroke-width="2.6" stroke-linecap="round" d="M31 41q6-3 11 0m12 0q6-3 11 0"/>
-  <path fill="#d68c62" d="M48 49q6 10-3 10z"/>
-  <path fill="none" stroke="#6b3428" stroke-width="3" stroke-linecap="round" d="M38 64q10 7 21 0"/>
+  <defs>
+    <linearGradient id="mil-hood" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#769955"/>
+      <stop offset="55%" stop-color="#56753b"/>
+      <stop offset="100%" stop-color="#384f24"/>
+    </linearGradient>
+    <linearGradient id="mil-skin" x1="0.18" y1="0.06" x2="0.88" y2="0.94">
+      <stop offset="0%" stop-color="#ffe0bd"/>
+      <stop offset="52%" stop-color="#f0bc8e"/>
+      <stop offset="100%" stop-color="#cc8d60"/>
+    </linearGradient>
+    <linearGradient id="mil-hair" x1="0.12" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#945c3e"/>
+      <stop offset="52%" stop-color="#6b3f29"/>
+      <stop offset="100%" stop-color="#422416"/>
+    </linearGradient>
+  </defs>
+  <!-- Olive varsity hoodie -->
+  <path fill="url(#mil-hood)" d="M5 110 C9 75 23 71 48 71 C73 71 87 75 91 110 Z"/>
+  <path fill="#95b870" opacity="0.36" d="M8 110 C12 83 24 75 39 74 L30 98 L21 110 Z"/>
+  <!-- Hoodie collar fold & cream drawstrings -->
+  <path fill="#3c5427" d="M26 77 C36 88 60 88 70 77 L63 93 C53 99 43 99 33 93 Z"/>
+  <rect x="38" y="88" width="3.2" height="17" rx="1.6" fill="#f7f2e1"/>
+  <rect x="55" y="88" width="3.2" height="17" rx="1.6" fill="#f7f2e1"/>
+  <!-- Neck & cast shadow -->
+  <path fill="#d6986b" d="M39 67 H57 V83 Q48 89 39 83 Z"/>
+  <ellipse cx="48" cy="75" rx="10" ry="3.8" fill="#ab6e44" opacity="0.48"/>
+  <!-- Back tousled hair -->
+  <path fill="url(#mil-hair)" d="M17 48 C13 24 27 12 46 11 C66 10 80 22 79 47 L73 58 H23 Z"/>
+  <!-- Ears -->
+  <path fill="#d9976a" d="M21 49 C14 47 14 59 22 61 Z M75 49 C82 47 82 59 74 61 Z"/>
+  <!-- Sculpted energetic face (slightly sharper jawline) -->
+  <path fill="url(#mil-skin)" d="M22 44 C22 22 33 19 48 19 C63 19 74 22 74 44 L71 64 C68 75 58 80 48 81 C38 80 28 75 25 64 Z"/>
+  <path fill="#fff0d9" opacity="0.52" d="M26 39 C27 26 37 22 48 22 C37 25 31 32 28 40 Z"/>
+  <!-- Tousled dynamic swept hair fringe -->
+  <path fill="url(#mil-hair)" d="M19 43 C19 20 33 12 51 12 C68 12 79 23 78 42 C69 30 61 29 53 34 C46 27 39 30 34 38 C29 35 24 38 19 43 Z"/>
+  <path fill="#b87b58" opacity="0.55" d="M28 21 C38 14 51 14 62 18 C50 17 38 18 28 21 Z"/>
+  <!-- Confident eyes with catchlights -->
+  <ellipse cx="36.5" cy="49" rx="4.2" ry="4.6" fill="#ffffff"/>
+  <ellipse cx="59.5" cy="49" rx="4.2" ry="4.6" fill="#ffffff"/>
+  <circle cx="37.2" cy="49.2" r="2.7" fill="#302420"/>
+  <circle cx="60.2" cy="49.2" r="2.7" fill="#302420"/>
+  <circle cx="36" cy="47.7" r="1.15" fill="#ffffff"/>
+  <circle cx="59" cy="47.7" r="1.15" fill="#ffffff"/>
+  <!-- Arched playful brows -->
+  <path fill="none" stroke="#522f1d" stroke-width="2.8" stroke-linecap="round" d="M30 41 Q36.5 38 42.5 40.5 M53.5 40.5 Q59.5 37.5 66 40.5"/>
+  <!-- Nose & cheeky grin -->
+  <path fill="#d48c61" d="M48 48 C52 54 52 57 47.5 58.5 C45 58.5 44.8 56.2 46 55.2 Z"/>
+  <path fill="none" stroke="#753324" stroke-width="3" stroke-linecap="round" d="M37 64.5 Q48 72 59.5 63.5"/>
 </svg>

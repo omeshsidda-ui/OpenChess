@@ -27,9 +27,10 @@ import { resolveResumableGame } from './gameLibraryShared';
 import { Piece } from '@/shared/board/Piece';
 import {
   ChallengeHandPawnIcon,
+  GameHistoryArchiveIcon,
   GameReviewMagnifierIcon,
   ImportPgnTrayIcon,
-  OpeningsBoardIcon,
+  OpeningsBookIcon,
   PassAndPlayPhoneIcon,
   PlayBotsCharacterIcon,
   PlayerAvatar,
@@ -342,7 +343,7 @@ export function DesktopHome({
               onClick={onOpenings}
             >
               <span className={styles.actionIcon} aria-hidden="true">
-                <OpeningsBoardIcon size={24} />
+                <OpeningsBookIcon size={24} />
               </span>
               <span>Openings</span>
             </button>
@@ -896,7 +897,7 @@ export function DesktopHistory({
       ) : unifiedGames.length === 0 ? (
         <div className={`desktop-empty-note ${styles.historyEmpty}`}>
           <span className={styles.historyEmptyIcon} aria-hidden="true">
-            <OpeningsBoardIcon size={48} />
+            <GameHistoryArchiveIcon size={48} />
           </span>
           <h2>No games yet</h2>
           <p>

@@ -1,3 +1,4 @@
+import { EndgamesKingCrownIcon, TrainDumbbellIcon } from '@/shared/icons';
 import {
   COMING_SOON_FEATURES,
   type ComingSoonFeatureId,
@@ -23,9 +24,19 @@ export function ComingSoonCard({
       className={`${styles.card} ${variant === 'desktop' ? styles.desktop : styles.mobile}`}
       aria-labelledby="coming-soon-title"
     >
-      <span className={styles.badge}>Coming Soon</span>
-
-      <h2 id="coming-soon-title">{feature.title}</h2>
+      <div className={styles.heroRow}>
+        <span className={styles.heroIcon} aria-hidden="true">
+          {featureId === 'train' ? (
+            <TrainDumbbellIcon size={56} />
+          ) : (
+            <EndgamesKingCrownIcon size={56} />
+          )}
+        </span>
+        <div className={styles.heroHead}>
+          <span className={styles.badge}>Coming Soon</span>
+          <h2 id="coming-soon-title">{feature.title}</h2>
+        </div>
+      </div>
       <p className={styles.subtitle}>{feature.subtitle}</p>
       <p className={styles.copy}>{feature.description}</p>
 

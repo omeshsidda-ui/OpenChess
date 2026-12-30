@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Chess } from 'chess.js';
-import { ChevronDown, Clock, LayoutGrid, RefreshCw, X } from 'lucide-react';
+import { ChevronDown, LayoutGrid, RefreshCw, X } from 'lucide-react';
 import { Piece } from '@/shared/board/Piece';
+import { RatingCategoryIcon, type RatingIconKind } from '@/shared/icons';
 import { START_FEN } from '@/shared/board/playGameShared';
 import {
   flipModes,
@@ -12,6 +13,13 @@ import {
 import type { PassAndPlayControl } from './usePassAndPlay';
 import { PassDialog } from './passAndPlayUI';
 import './pass-and-play.css';
+
+function timeGroupIconKind(name: string): RatingIconKind {
+  if (name === 'Bullet') return 'bullet';
+  if (name === 'Blitz') return 'blitz';
+  if (name === 'Classical') return 'classical';
+  return 'rapid';
+}
 
 export function PassAndPlaySetup({
   game,
@@ -30,6 +38,9 @@ export function PassAndPlaySetup({
   const [custom, setCustom] = useState(settings.fen !== START_FEN);
   const [picker, setPicker] = useState(false);
   const time = timePresets.find(({ id }) => id === settings.timeId);
+  const selectedGroup = timeGroups.find((g) =>
+    g.presets.some((p) => p.id === settings.timeId),
+  );
   const fen = custom ? settings.fen.trim() : START_FEN;
   let invalid = false;
   try {
@@ -53,7 +64,10 @@ export function PassAndPlaySetup({
           aria-haspopup="dialog"
           onClick={() => setPicker(true)}
         >
-          <Clock size={19} aria-hidden="true" />
+          <RatingCategoryIcon
+            kind={timeGroupIconKind(selectedGroup?.name ?? 'Rapid')}
+            size={20}
+          />
           <span>Time Control</span>
           <strong>{time?.label}</strong>
           <ChevronDown size={17} aria-hidden="true" />
@@ -186,7 +200,15 @@ export function PassAndPlaySetup({
           </button>
           {timeGroups.map(({ name, presets }) => (
             <section key={name} aria-label={name}>
-              {name !== 'No Timer' && <h3>{name}</h3>}
+              {name !== 'No Timer' && (
+                <h3>
+                  <RatingCategoryIcon
+                    kind={timeGroupIconKind(name)}
+                    size={18}
+                  />
+                  <span>{name}</span>
+                </h3>
+              )}
               <div className="pass-time-grid">
                 {presets.map((preset) => (
                   <button

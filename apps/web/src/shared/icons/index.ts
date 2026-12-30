@@ -16,11 +16,14 @@ export {
   OpeningsBoardIcon,
   PassAndPlayPhoneIcon,
   PlayBotsCharacterIcon,
+  PuzzleRatedTargetIcon,
   Puzzles3DIcon,
+  PuzzleStormIcon,
 } from './featureIcons';
 export {
   ChallengeHandPawnIcon,
   FindFriendsIcon,
+  HandshakeFriendIcon,
   ShareQrIcon,
   StreakFlameIcon,
   WoodTierPuzzleBadge,
@@ -28,6 +31,7 @@ export {
 export {
   EventsTrophyIcon,
   LiveSignalIcon,
+  PlayingNowIcon,
   ScheduleTvIcon,
   StreamersBroadcastIcon,
   WatchBinocularsGlyph,
@@ -40,7 +44,9 @@ export {
   GameReviewMagnifierIcon,
   ImportPgnTrayIcon,
   LearnGradCapIcon,
+  OpeningsBookIcon,
   PuzzleThemesGridIcon,
+  TrainDumbbellIcon,
   TrainWhistleCoachIcon,
 } from './navIcons';
 export type { IconProps, PlayerAvatarProps, RatingIconKind } from './types';

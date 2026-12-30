@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { ChevronRight } from 'lucide-react';
 import {
-  ChartNoAxesCombined,
-  ChevronRight,
-  Puzzle,
-  Target,
-} from 'lucide-react';
+  PuzzleRatedTargetIcon,
+  Puzzles3DIcon,
+  StatsBarsIcon,
+} from '@/shared/icons';
 import type { usePuzzles } from '@/features/puzzles/usePuzzles';
 import { db } from '@/shared/data';
 import './connected-home.css';
@@ -62,19 +62,19 @@ export function TrainingSummary({
 }) {
   const metrics = [
     [
-      Puzzle,
+      Puzzles3DIcon,
       'Puzzle Path',
       `${progress.tier} · Level ${progress.level}`,
       `${progress.streak}d streak${onStats ? '' : ` · ${progress.xp.toLocaleString()} XP`}`,
     ],
     [
-      Target,
+      PuzzleRatedTargetIcon,
       'Skills',
       `${progress.credits} credits`,
       `${progress.skills} unlocked`,
     ],
     [
-      ChartNoAxesCombined,
+      StatsBarsIcon,
       'Games',
       `${progress.reviewed} reviewed`,
       `${progress.saved} saved`,
@@ -95,7 +95,7 @@ export function TrainingSummary({
         {metrics.map(([Icon, label, value, detail]) => (
           <div key={label}>
             <dt>
-              <Icon size={16} aria-hidden="true" />
+              <Icon size={18} />
               {label}
             </dt>
             <dd>

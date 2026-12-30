@@ -4,6 +4,7 @@ import {
   BotMonitorIcon,
   EventsTrophyIcon,
   LiveSignalIcon,
+  PlayingNowIcon,
   RatingCategoryIcon,
   StreamersBroadcastIcon,
   WatchBinocularsIcon,
@@ -461,7 +462,7 @@ export function DesktopWatchHub({
             <section className={sharedStyles.card} aria-label="Playing Now">
               <div className={sharedStyles.cardHeaderStatic}>
                 <span className={sharedStyles.cardHeaderLeft}>
-                  <WatchBinocularsIcon size={22} />
+                  <PlayingNowIcon size={22} />
                   <span>Playing Now</span>
                 </span>
                 <button

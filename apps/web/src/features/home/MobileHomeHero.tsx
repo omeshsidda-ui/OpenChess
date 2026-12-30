@@ -2,7 +2,7 @@ import coachAvatar from '@/shared/coach/coach.svg';
 import type { ImportedGame } from '@/shared/data';
 import {
   DailyPuzzleCalendarIcon,
-  OpeningsBoardIcon,
+  OpeningsBookIcon,
   PlayBotsCharacterIcon,
   WoodTierPuzzleBadge,
 } from '@/shared/icons';
@@ -100,7 +100,7 @@ export function MobileHomeHero({
 
       <button type="button" className={styles.card} onClick={onOpenings}>
         <span className={styles.cardArt}>
-          <OpeningsBoardIcon size={58} />
+          <OpeningsBookIcon size={58} />
         </span>
         <strong className={styles.cardTitle}>Openings</strong>
         <small className={styles.cardSub}>ECO Explorer</small>

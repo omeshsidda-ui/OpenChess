@@ -6,9 +6,7 @@ import {
   Play,
   Share2,
   Star,
-  Timer,
   Trash2,
-  Zap,
 } from 'lucide-react';
 import { BotAvatar } from '@/shared/icons/bots/BotAvatar';
 import { BOT_PRESETS } from '@/features/bots/bots';
@@ -287,7 +285,20 @@ export function UnifiedGameList({
         aria-label="Games"
       >
         {items.map((item) => {
-          const TcIcon = item.isFast ? Zap : Timer;
+          const SpeedIcon =
+            item.speedBucket === 'bot'
+              ? BotMonitorIcon
+              : item.speedBucket === 'pass-and-play'
+                ? PassAndPlayPhoneIcon
+                : item.speedBucket === 'bullet'
+                  ? BulletIcon
+                  : item.speedBucket === 'blitz'
+                    ? BlitzBoltIcon
+                    : item.speedBucket === 'classical'
+                      ? ClassicalCrownIcon
+                      : item.speedBucket === 'daily'
+                        ? DailySunIcon
+                        : RapidStopwatchIcon;
           const subtitle = [
             item.sourceLabel,
             item.timeControlLabel,
@@ -303,7 +314,7 @@ export function UnifiedGameList({
                 autoFocus={item.game.id === focusedGameId}
                 onClick={() => onOpen(item.game)}
               >
-                <TcIcon aria-hidden="true" />
+                <SpeedIcon size={20} aria-hidden="true" />
                 {item.opponent ? (
                   <span className="players oc-perspective-players">
                     <strong>
