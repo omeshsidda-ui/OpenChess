@@ -1,13 +1,20 @@
 ---
 name: openchess-dev
-description: Develop, resume, verify or release OpenChess. Use for project status, interrupted work, fixes, feature implementation and shipping. Respect read-only questions and planning.
+description: Core OpenChess development, status, resume, and Context7 conventions. Auto-loaded for general repo work; use /mobile, /desktop, /fix, /ship, or /audit for guided pipelines.
+disable-slash-command: true
 ---
 
-Follow [AGENTS.md](../../../AGENTS.md). Check Git and [progress](../../../PROGRESS.md) first. Run `node scripts/agent/context.mjs` if the snapshot is missing or stale.
+# OpenChess Core Development Conventions
 
-- **Question or plan.** Answer directly. Give the recommended outcome, relevant risk and how to tell it worked. No branch, checkpoint writes or deployment. “What next?” means recommend one task using current work and the [roadmap](../../../docs/ROADMAP.md).
-- **Continue or implement.** Read [recovery](references/recovery.md). Confirm scope from the request and local evidence. Keep one writer per checkout. Use [outcomes](references/outcomes.md) for private planning, evidence and bounded repairs. Save at milestones and before handoffs.
-- **Build.** Reuse existing resources. For uncertain library APIs use the [Context7 guidance](references/outcomes.md#library-questions). Read the [web guide](../../../apps/web/AGENTS.md) and [UI skill](../chesscom-ui-parity/SKILL.md) for screens or navigation, the [engine contract](../../../packages/engine-uci/README.md) for engine changes, and the [reuse guide](../../../docs/game-review/RESEARCH.md) before new dependencies, datasets or APIs. Keep styling isolated from unrelated logic. Respect workflow token permissions.
-- **Verify and ship.** Follow [release](references/release.md) before pushing and on “ship it”. Fix recoverable failures within the outcome limits. Stop repeated attempts on a stalled check. Stop at preview unless authorized to merge. If something blocks progress, finish independent work and explain what remains, the impact and the smallest needed decision.
+Follow [AGENTS.md](../../../AGENTS.md). Start every task by checking `git status -sb`, `node scripts/agent/context.mjs`, and [PROGRESS.md](../../../PROGRESS.md).
 
-Lead with the real state in everyday language. Distinguish building, testing, ready to test, blocked and live. Keep branch and commit details available on request. Do not equate a push with publication.
+## Mode Routing
+
+- **Question, status, or "what next?":** Stay strictly read-only. Answer in everyday English, distinguish building / preview-ready / blocked / live (`https://playopenchess.app`), and recommend one scoped next task from [docs/ROADMAP.md](../../../docs/ROADMAP.md).
+- **Resume / "continue":** Reconstruct state directly from `git status -sb`, `git log -n 5 --oneline`, open PRs (`gh pr list`), and `previews/handoff/` if present. Never ask the user to paste old chats or logs when local evidence suffices.
+- **Single-lane branch rule:** Work on one focused feature branch in `/home/azureuser/projects/OpenChess` (`feat/<name>-mobile`, `feat/<name>-desktop`, `fix/<name>`). Do not spin up concurrent feature worktrees. Never edit tracked files on `main`.
+- **Verification & preview:** Use `node scripts/agent/verify.mjs --fast` during coding, `node scripts/agent/verify.mjs --browser` before pushing, `node scripts/agent/deployment-status.mjs --wait <branch> <sha>` to wait on CI/Vercel with zero polling turns, and `vercel-plugin_vercel/get_access_to_vercel_url` for the clickable preview link. Stop at preview unless the user explicitly invokes `/ship` or authorizes merging that exact build.
+
+## Library & External API Questions (Context7)
+
+Check the installed version in `package.json`, local types, and existing usage first. When a library API is unclear or version-sensitive, query Context7 (`resolve-library-id` → `query-docs`) with only public package names, versions, and generic questions — keep repo code, logs, and credentials local. Verify all retrieved examples against installed code and tests.

@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { attachPageErrorGuard, contextOptions } = require('./page-errors.cjs');
+const { assertUiHygiene } = require('./ui-hygiene.cjs');
 const { mobileSkills, credits } = require('./skills.cjs');
 const drawingRetry = require('./drawing-retry.cjs');
 const checkLibrary = require('./library.cjs');
@@ -66,6 +67,10 @@ module.exports = async function checkMobileCore(browser, base, viewport) {
       .getByRole('heading', { name: 'OpenChess', exact: true })
       .waitFor();
     await noOverflow('games');
+    await assertUiHygiene(page, {
+      label: `mobile home ${viewport.width}x${viewport.height}`,
+      mobile: true,
+    });
     await page.evaluate(() => document.fonts.ready);
     assert.deepEqual(stockfish, [], 'Home does not load Stockfish');
     await page.getByRole('button', { name: /Game Review/ }).click();
@@ -105,6 +110,10 @@ module.exports = async function checkMobileCore(browser, base, viewport) {
       .getByText(/4\.Qxf7# ended the game in checkmate/)
       .waitFor();
     await noOverflow('summary');
+    await assertUiHygiene(page, {
+      label: `mobile summary ${viewport.width}x${viewport.height}`,
+      mobile: true,
+    });
     await page.locator('.ms-skills-row').waitFor();
     await button('More options').click();
     await page

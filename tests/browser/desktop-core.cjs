@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { attachPageErrorGuard, contextOptions } = require('./page-errors.cjs');
+const { assertUiHygiene } = require('./ui-hygiene.cjs');
 const { desktopSkills, credits } = require('./skills.cjs');
 const drawingRetry = require('./drawing-retry.cjs');
 const { checkCoachingLines } = require('./coaching-lines.cjs');
@@ -24,6 +25,7 @@ module.exports = async function checkDesktopCore(browser, base) {
 
     await page.goto(base);
     await page.getByRole('heading', { name: 'Home' }).waitFor();
+    await assertUiHygiene(page, { label: 'desktop home', mobile: false });
     await page.getByRole('button', { name: /Review Sample/ }).click();
     await page.getByRole('heading', { name: 'Game Review' }).first().waitFor();
     const pieces = page.locator('.chessboard img.piece');
@@ -59,6 +61,10 @@ module.exports = async function checkDesktopCore(browser, base) {
         ),
       );
       await start();
+      await assertUiHygiene(page, {
+        label: `desktop guided ${width}x${height}`,
+        mobile: false,
+      });
       assert.deepEqual(
         await board.boundingBox(),
         frame,

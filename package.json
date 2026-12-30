@@ -24,6 +24,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/engine-uci/tsconfig.json --noEmit && tsc -p packages/review-engine/tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
     "test": "vitest run",
     "check:licenses": "node scripts/licenses.mjs",
+    "check:bundles": "node scripts/check-bundles.mjs apps/web/dist",
     "test:browser": "playwright test --project=desktop-chromium",
     "test:browser:mobile": "playwright test --project=mobile-chromium",
     "test:browser:webkit": "playwright test --project=mobile-webkit",
