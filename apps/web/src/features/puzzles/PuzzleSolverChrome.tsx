@@ -15,9 +15,11 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
 import type { Visuals } from '@/shared/coach/VisualCoaching';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import { TierBadge } from './PuzzlePathScenery';
 import { PUZZLE_THEME_FILTERS, type PuzzleMode } from './puzzles';
 import type { PuzzlesControl, PuzzleStatus, StormFlash } from './usePuzzles';
@@ -59,11 +61,20 @@ export function statusHeading(
   return `${side} to move — Find the winning tactic`;
 }
 
-export function usePuzzleSolveState(puzzles: PuzzlesControl) {
+export function usePuzzleSolveState(
+  puzzles: PuzzlesControl,
+  boardSounds?: BoardSoundsControl,
+) {
   const board = usePlayBoardInteraction(
     puzzles.currentFen,
     puzzles.boardLocked,
     puzzles.playMove,
+    {
+      onIllegalDrop: () => {
+        boardSounds?.play?.('illegal');
+        triggerHaptic('error');
+      },
+    },
   );
   const [confirmEndStormOpen, setConfirmEndStormOpen] = useState(false);
   const stormActive =

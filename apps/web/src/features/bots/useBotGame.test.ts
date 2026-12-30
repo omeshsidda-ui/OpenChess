@@ -89,6 +89,7 @@ describe('createBotGameController', () => {
       'e4',
       expect.any(String),
       false,
+      { side: 'self', outcome: undefined },
     );
     expect(controller.getState().botThinking).toBe(true);
     expect(controller.getState().canTakeback).toBe(true);
@@ -107,6 +108,7 @@ describe('createBotGameController', () => {
       'e5',
       expect.any(String),
       false,
+      { side: 'opponent', outcome: undefined },
     );
 
     // Challenge mode disables takeback & hint
@@ -240,7 +242,8 @@ describe('createBotGameController', () => {
       reason: 'timeout',
       termination: 'Time forfeit',
     });
-    expect(sounds.play).toHaveBeenLastCalledWith('game-end');
+    expect(sounds.play).toHaveBeenCalledWith('low-time');
+    expect(sounds.play).toHaveBeenLastCalledWith('game-lose');
     expect(saveGame).toHaveBeenCalledOnce();
     controller.dispose();
   });
@@ -295,6 +298,7 @@ describe('createBotGameController', () => {
       'Qh4#',
       expect.any(String),
       true,
+      { side: 'opponent', outcome: 'lose' },
     );
 
     expect(saved).toHaveLength(1);

@@ -15,6 +15,7 @@ import {
   teachingMarks,
 } from '@openchess/review-engine';
 import type { useBoardSounds } from '@/shared/board/boardSounds';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import { useVisualCoaching } from '@/shared/coach/VisualCoaching';
 import {
   db,
@@ -226,6 +227,10 @@ export function useReviewController({
     side: audience === 'White' ? 'w' : audience === 'Black' ? 'b' : undefined,
     activeId: !retry && !lineReplay && isGuided ? current.id : undefined,
     paused: flow.mobile ? !!flow.route.overlay : isImportOpen,
+    onSkillEarned: () => {
+      sounds.play('skill-unlock');
+      triggerHaptic('success');
+    },
   });
 
   const activeGame = useRef({ id: game.id });
@@ -630,6 +635,8 @@ export function useReviewController({
       }
       return true;
     } catch {
+      sounds.play('illegal');
+      triggerHaptic('error');
       setNotice('That move is not legal in this position.');
       return false;
     }

@@ -207,6 +207,7 @@ export function resolveSolvedStandardOutcome({
   pointsEarned: number;
   ratingDelta: number | null;
   levelUpBanner: string | null;
+  levelUpKind: 'level' | 'tier' | 'prestige' | null;
   feedback: string;
 } {
   const prevProgress = getPuzzlePathProgress(stats.points);
@@ -220,10 +221,16 @@ export function resolveSolvedStandardOutcome({
   });
   const nextProgress = getPuzzlePathProgress(solved.stats.points);
   let levelUpBanner: string | null = null;
-  if (nextProgress.tierIndex > prevProgress.tierIndex) {
+  let levelUpKind: 'level' | 'tier' | 'prestige' | null = null;
+  if (nextProgress.prestige > prevProgress.prestige) {
+    levelUpBanner = `Prestige ${nextProgress.prestige}!`;
+    levelUpKind = 'prestige';
+  } else if (nextProgress.tierIndex > prevProgress.tierIndex) {
     levelUpBanner = `Promoted to ${nextProgress.tier.name} Tier!`;
+    levelUpKind = 'tier';
   } else if (nextProgress.level > prevProgress.level) {
     levelUpBanner = `${nextProgress.tier.name} Level ${nextProgress.level}!`;
+    levelUpKind = 'level';
   }
   const feedback = ratedWin
     ? `Solved with ${san}! +${solved.pointsEarned} pts (+${solved.ratingDelta} rating)`
@@ -235,6 +242,7 @@ export function resolveSolvedStandardOutcome({
     pointsEarned: solved.pointsEarned,
     ratingDelta: ratedWin ? solved.ratingDelta : null,
     levelUpBanner,
+    levelUpKind,
     feedback,
   };
 }

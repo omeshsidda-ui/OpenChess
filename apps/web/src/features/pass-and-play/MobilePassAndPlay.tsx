@@ -189,6 +189,7 @@ export default function MobilePassAndPlay({
       <PassBoard
         key={game.round}
         game={game}
+        boardSounds={boardSounds}
         mobile
         historicalFen={browser.isLive ? undefined : historicalPos.fen}
         historicalMoveUci={

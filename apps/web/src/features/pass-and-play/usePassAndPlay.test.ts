@@ -261,4 +261,32 @@ describe('Pass & Play', () => {
     expect(saveGame.mock.calls[0][0].pgn).toContain('9. ... a1=Q+');
     await Promise.resolve();
   });
+
+  it('plays low-time warning once when the active player clock crosses 10 seconds', async () => {
+    vi.useFakeTimers();
+    try {
+      const sounds = { play: vi.fn(), playMove: vi.fn(), stop: vi.fn() };
+      const game = createPassAndPlayController({
+        sounds,
+        saveGame: vi.fn().mockResolvedValue(undefined),
+      });
+      game.startGame({ ...settings, timeId: '1+0' });
+      expect(sounds.play).toHaveBeenCalledWith('start');
+
+      // Advance 50.5s (White drops below 10s from 60s)
+      await vi.advanceTimersByTimeAsync(50_500);
+      expect(
+        sounds.play.mock.calls.filter(([cue]) => cue === 'low-time'),
+      ).toHaveLength(1);
+
+      // Additional ticks stay quiet
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(
+        sounds.play.mock.calls.filter(([cue]) => cue === 'low-time'),
+      ).toHaveLength(1);
+      game.leavePlay();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

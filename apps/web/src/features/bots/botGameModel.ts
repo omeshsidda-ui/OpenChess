@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import type { useBoardSounds } from '@/shared/board/boardSounds';
+import type { BoardSoundsApi } from '@/shared/board/boardSounds';
 import type { ImportedGame } from '@/shared/data';
 import {
   replayLocalMatch,
@@ -54,10 +54,7 @@ export interface BotHint {
 }
 
 export interface UseBotGameOptions {
-  sounds?: Pick<
-    ReturnType<typeof useBoardSounds>,
-    'play' | 'playMove' | 'stop'
-  >;
+  sounds?: BoardSoundsApi;
   onReviewGame?: (game: ImportedGame) => void;
   createEngine?: () => BotEngine;
   saveGame?: (game: ImportedGame) => Promise<unknown>;

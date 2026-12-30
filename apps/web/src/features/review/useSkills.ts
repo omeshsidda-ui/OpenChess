@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   reviewedSkills,
@@ -37,6 +37,7 @@ export function useSkills({
   side,
   activeId,
   paused,
+  onSkillEarned,
 }: {
   nodes: readonly ReviewNode[];
   report: ReviewReport;
@@ -45,8 +46,13 @@ export function useSkills({
   side?: 'w' | 'b';
   activeId?: string;
   paused: boolean;
+  onSkillEarned?: () => void;
 }) {
   const { enabled, toggle } = useSkillEarningPreference();
+  const onSkillEarnedRef = useRef(onSkillEarned);
+  useLayoutEffect(() => {
+    onSkillEarnedRef.current = onSkillEarned;
+  }, [onSkillEarned]);
   const [identity, setIdentity] = useState<{
     nodes: typeof nodes;
     game: string;
@@ -117,7 +123,9 @@ export function useSkills({
       (moment) => !claimed.has(skillDecisionKey(moment)),
     );
     if (earned.length)
-      void claimSkills(game, earned).catch(() => setStorageError(true));
+      void claimSkills(game, earned)
+        .then(() => onSkillEarnedRef.current?.())
+        .catch(() => setStorageError(true));
   }, [paused, enabled, game, current, claimed]);
 
   return useMemo(

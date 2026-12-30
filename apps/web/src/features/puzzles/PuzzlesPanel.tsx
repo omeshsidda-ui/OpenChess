@@ -56,7 +56,7 @@ export function DesktopPuzzlesWorkspace({
   onOpenSettings: () => void;
   onExplorePosition: () => void;
 }) {
-  const state = usePuzzleSolveState(puzzles);
+  const state = usePuzzleSolveState(puzzles, boardSounds);
   const {
     board,
     visuals,
@@ -507,7 +507,7 @@ export function MobilePuzzles({
   onExplorePosition: () => void;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const state = usePuzzleSolveState(puzzles);
+  const state = usePuzzleSolveState(puzzles, boardSounds);
   const {
     board,
     visuals,

@@ -140,6 +140,7 @@ describe('createLichessGameController', () => {
       'f3',
       expect.any(String),
       false,
+      { side: 'opponent', outcome: undefined },
     );
 
     // Optimistic move by Alice
@@ -149,6 +150,7 @@ describe('createLichessGameController', () => {
       'e5',
       expect.any(String),
       false,
+      { side: 'self', outcome: undefined },
     );
 
     // Server confirms 1... e5 and White plays 2. g4
@@ -285,6 +287,7 @@ describe('createLichessGameController', () => {
     expect(controller.getState().pendingMoveUci).toBeNull();
     expect(controller.getState().error).toBe('Not your turn');
     expect(sounds.stop).toHaveBeenCalled();
+    expect(sounds.play).toHaveBeenCalledWith('illegal');
 
     controller.leaveGame();
     stream.close();
@@ -387,9 +390,11 @@ describe('createLichessGameController', () => {
       return Response.json({ ok: true });
     });
 
+    const sounds = { play: vi.fn(), playMove: vi.fn(), stop: vi.fn() };
     const controller = createLichessGameController({
       token: 'lip_tok',
       username: 'Alice',
+      sounds,
       fetchFn: fetchMock as unknown as typeof fetch,
     });
 
@@ -458,6 +463,7 @@ describe('createLichessGameController', () => {
     await vi.waitFor(() => expect(controller.getState().canResign).toBe(true));
     expect(controller.getState().canAbort).toBe(false);
     expect(controller.getState().drawOffer).toEqual({ by: 'b' });
+    expect(sounds.play).toHaveBeenCalledWith('draw-offer');
     expect(await controller.declineDraw()).toBe(true);
     expect(await controller.resign()).toBe(true);
 

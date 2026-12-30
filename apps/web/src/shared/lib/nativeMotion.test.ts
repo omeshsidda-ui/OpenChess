@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { prefersReducedMotion, triggerHaptic } from './nativeMotion';
+import {
+  hapticForMove,
+  isHapticsEnabled,
+  prefersReducedMotion,
+  setHapticsEnabled,
+  triggerHaptic,
+} from './nativeMotion';
 
 describe('nativeMotion', () => {
   afterEach(() => {
@@ -10,21 +16,35 @@ describe('nativeMotion', () => {
     reduced = false,
     motion = '',
     vibrate,
+    storage = new Map<string, string>(),
   }: {
     reduced?: boolean;
     motion?: string;
     vibrate?: unknown;
+    storage?: Map<string, string>;
   }) {
     const dataset: Record<string, string | undefined> = motion
       ? { motion }
       : {};
     vi.stubGlobal('window', {
       matchMedia: vi.fn().mockReturnValue({ matches: reduced }),
+      dispatchEvent: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
     });
     vi.stubGlobal('document', {
       documentElement: { dataset },
     });
     vi.stubGlobal('navigator', { vibrate });
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => storage.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        storage.set(k, v);
+      },
+      removeItem: (k: string) => {
+        storage.delete(k);
+      },
+    });
   }
 
   it('respects both data-motion="off" and prefers-reduced-motion', () => {
@@ -38,16 +58,38 @@ describe('nativeMotion', () => {
     expect(prefersReducedMotion()).toBe(true);
   });
 
-  it('vibrates only when supported and motion is allowed', () => {
+  it('vibrates with semantic patterns only when supported, enabled, and motion is allowed', () => {
     const vibrate = vi.fn().mockReturnValue(true);
-    stubDom({ vibrate });
+    const storage = new Map<string, string>();
+    stubDom({ vibrate, storage });
 
+    expect(isHapticsEnabled()).toBe(true);
     triggerHaptic('light');
-    expect(vibrate).toHaveBeenCalledWith(8);
+    expect(vibrate).toHaveBeenCalledWith(7);
 
-    stubDom({ motion: 'off', vibrate });
+    triggerHaptic('celebrate');
+    expect(vibrate).toHaveBeenLastCalledWith([12, 36, 14, 36, 22]);
+
+    setHapticsEnabled(false);
+    expect(isHapticsEnabled()).toBe(false);
     triggerHaptic('success');
-    expect(vibrate).toHaveBeenCalledTimes(1);
+    expect(vibrate).toHaveBeenCalledTimes(2);
+
+    setHapticsEnabled(true);
+    stubDom({ motion: 'off', vibrate, storage });
+    triggerHaptic('success');
+    expect(vibrate).toHaveBeenCalledTimes(2);
+  });
+
+  it('maps chess moves and outcomes to appropriate haptic patterns', () => {
+    expect(hapticForMove('e4')).toBe('move');
+    expect(hapticForMove('exd5')).toBe('medium');
+    expect(hapticForMove('O-O')).toBe('medium');
+    expect(hapticForMove('Qh5+')).toBe('warning');
+    expect(hapticForMove('e8=Q')).toBe('success');
+    expect(hapticForMove('Qh4#')).toBe('celebrate');
+    expect(hapticForMove('e4', 'win')).toBe('celebrate');
+    expect(hapticForMove('e4', 'lose')).toBe('medium');
   });
 
   it('is a safe no-op when navigator.vibrate is missing (iOS Safari)', () => {

@@ -1,4 +1,4 @@
-import type { useBoardSounds } from '@/shared/board/boardSounds';
+import type { BoardSoundsApi } from '@/shared/board/boardSounds';
 import type { ImportedGame } from '@/shared/data';
 import type {
   ClockAnchor as BaseClockAnchor,
@@ -86,10 +86,7 @@ export interface LichessGameState {
 export interface UseLichessGameOptions {
   token?: string | null;
   username?: string | null;
-  sounds?: Pick<
-    ReturnType<typeof useBoardSounds>,
-    'play' | 'playMove' | 'stop'
-  >;
+  sounds?: BoardSoundsApi;
   onReviewGame?: (game: ImportedGame) => void;
   saveGame?: (game: ImportedGame) => Promise<unknown>;
   fetchFn?: typeof fetch;

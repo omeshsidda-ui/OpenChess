@@ -1,4 +1,5 @@
 import { CoachAvatar, useLesson } from '@/shared/coach/Coach';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import {
   ChevronLeft,
@@ -228,7 +229,10 @@ export function MobileSummary(props: MobileSummaryProps) {
           aria-label="Start review"
           onPointerDown={() => void prefetchMobileScreen('guided')}
           onFocus={() => void prefetchMobileScreen('guided')}
-          onClick={p.onStart}
+          onClick={() => {
+            triggerHaptic('light');
+            p.onStart();
+          }}
         >
           Start Review
         </button>

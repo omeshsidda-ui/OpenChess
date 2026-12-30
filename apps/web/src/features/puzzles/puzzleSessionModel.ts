@@ -1,4 +1,5 @@
-import type { useBoardSounds } from '@/shared/board/boardSounds';
+import type { BoardSoundsApi } from '@/shared/board/boardSounds';
+import { prefersReducedMotion } from '@/shared/lib/nativeMotion';
 import {
   getPuzzlePathProgress,
   localDateKey,
@@ -43,10 +44,7 @@ export interface StormFlash {
 }
 
 export interface UsePuzzlesOptions {
-  sounds?: Pick<
-    ReturnType<typeof useBoardSounds>,
-    'play' | 'playMove' | 'stop'
-  >;
+  sounds?: BoardSoundsApi;
   loadPack?: () => Promise<readonly PuzzleEntry[]>;
   setupDelayMs?: number;
   replyDelayMs?: number;
@@ -73,13 +71,7 @@ export function puzzleBackView(mode: PuzzleMode): PuzzleView {
   return mode === 'theme' ? 'themes' : mode === 'path' ? 'path' : 'browse';
 }
 
-export function prefersReducedMotion(): boolean {
-  return (
-    typeof document !== 'undefined' &&
-    (document.documentElement.dataset.motion === 'off' ||
-      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches))
-  );
-}
+export { prefersReducedMotion };
 
 export function initialFeedbackForMode(mode: PuzzleMode): string {
   if (mode === 'storm') return 'Play fast to build your time combo!';
