@@ -32,4 +32,14 @@ export {
   WatchBinocularsGlyph,
   WatchBinocularsIcon,
 } from './watchIcons';
+export {
+  EndgamesKingCrownIcon,
+  ExploreBoardCompassIcon,
+  GameHistoryArchiveIcon,
+  GameReviewMagnifierIcon,
+  ImportPgnTrayIcon,
+  LearnGradCapIcon,
+  PuzzleThemesGridIcon,
+  TrainWhistleCoachIcon,
+} from './navIcons';
 export type { IconProps, RatingIconKind } from './types';
