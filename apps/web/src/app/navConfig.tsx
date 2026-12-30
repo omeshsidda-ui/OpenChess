@@ -1,8 +1,8 @@
 import type { ComponentType, ReactNode } from 'react';
 import { GraduationCap, Menu, Puzzle, Settings } from 'lucide-react';
-import { ChessComPawnIcon, KnightIcon } from '@/shared/components/BrandIcons';
 import {
   ChallengeHandPawnIcon,
+  ChessComPawnIcon,
   DailyPuzzleCalendarIcon,
   EndgamesKingCrownIcon,
   EventsTrophyIcon,
@@ -10,6 +10,7 @@ import {
   GameHistoryArchiveIcon,
   GameReviewMagnifierIcon,
   ImportPgnTrayIcon,
+  KnightIcon,
   LearnGradCapIcon,
   OpeningsBoardIcon,
   PassAndPlayPhoneIcon,

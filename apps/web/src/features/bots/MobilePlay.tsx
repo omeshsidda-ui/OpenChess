@@ -26,7 +26,8 @@ import {
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import { START_FEN } from '@/shared/board/playGameShared';
-import { BotAvatar } from './avatars/BotAvatar';
+import { BotAvatar } from '@/shared/icons/bots/BotAvatar';
+import { PlayerAvatar } from '@/shared/icons';
 import { BotOptionsPopover } from './BotOptionsPopover';
 import {
   BotClock,
@@ -34,7 +35,6 @@ import {
 } from '@/shared/board/playBoardShared';
 import type { BotGameControl } from './useBotGame';
 import { usePremovePreference } from '@/shared/board/premove';
-import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import '@/shared/styles/mobile-guided.css';
@@ -271,7 +271,11 @@ export function MobilePlayLive({
           {topIsBot ? (
             <BotAvatar botId={botGame.activeBot.id} />
           ) : (
-            <Piece color={topColor} type="p" />
+            <PlayerAvatar
+              size={52}
+              radius={8}
+              className="bot-live-human-avatar"
+            />
           )}
         </div>
         <div className="bot-live-right">

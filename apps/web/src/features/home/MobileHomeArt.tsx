@@ -2,11 +2,8 @@ import { useId } from 'react';
 import {
   ChallengeHandPawnIcon,
   FindFriendsIcon,
-  NeutralPawnAvatar,
   ShareQrIcon,
 } from '@/shared/icons';
-
-export { NeutralPawnAvatar };
 
 /**
  * Rich isometric woodland diorama for the Signed-In Puzzles Hero card.

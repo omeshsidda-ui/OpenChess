@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { Piece } from '@/shared/board/Piece';
+import { PlayerAvatar } from '@/shared/icons';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import {
@@ -75,7 +76,7 @@ export function PassPlayer({
   return (
     <div className="pass-player" data-side={side} data-active={active}>
       <span className={`pass-avatar side-${side}`} aria-hidden="true">
-        <Piece color={side} type="p" />
+        <PlayerAvatar size="100%" radius={5} />
       </span>
       <div className={desktop ? 'desktop-player-copy' : 'pass-player-identity'}>
         <div

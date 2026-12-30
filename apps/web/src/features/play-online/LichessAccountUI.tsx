@@ -13,6 +13,7 @@ import type { LichessNowPlayingGame, LichessPerf } from './lichess';
 import { navigateToLichess } from './onlineEntry';
 import type { useLichessAccount } from './useLichessAccount';
 import { Piece } from '@/shared/board/Piece';
+import { PlayerAvatar } from '@/shared/icons';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import './lichess-online.css';
 
@@ -302,7 +303,7 @@ export function LichessHomeHeader({
         <div className="lichess-home-strip-top">
           <div className="lichess-user-identity">
             <span className="lichess-home-avatar" aria-hidden="true">
-              <Piece color="w" type="p" />
+              <PlayerAvatar size={32} radius={3} />
             </span>
             {profile.title && (
               <span className="lichess-title-tag">{profile.title}</span>

@@ -55,11 +55,8 @@
     height: 40px;
     border-radius: 3px;
     border: 0;
-    background: #e4e2dd;
-  }
-
-  :root[data-theme='dark'] .play-workspace .desktop-player-icon {
-    background: rgba(255, 255, 255, 0.12);
+    background: transparent;
+    overflow: hidden;
   }
 
   .play-workspace .desktop-review-header {

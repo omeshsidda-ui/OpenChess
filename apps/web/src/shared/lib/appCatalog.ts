@@ -9,7 +9,7 @@ import {
   Star,
 } from 'lucide-react';
 import { Piece } from '@/shared/board/Piece';
-import { ChessComPawnIcon } from '@/shared/components/BrandIcons';
+import { ChessComPawnIcon } from '@/shared/icons';
 import type { ImportedGame, Provider } from '@/shared/data';
 
 export type ComingSoonFeatureId = 'endgames' | 'train';

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KnightIcon } from '@/shared/components/BrandIcons';
-import { RatingCategoryIcon } from '@/shared/icons';
+import { PlayerAvatar, RatingCategoryIcon } from '@/shared/icons';
 import { ArrowLeft, Upload } from 'lucide-react';
 import {
   LichessWdlRecord,
@@ -207,7 +206,7 @@ export function ProfileStats({
         </div>
       )}
       <section className="profile-identity" aria-label="Player profile">
-        <KnightIcon size={48} />
+        <PlayerAvatar size={48} radius={8} />
         <div>
           <h2>{username ? '@' + username : 'Your profile'}</h2>
           {username && account.stats && (

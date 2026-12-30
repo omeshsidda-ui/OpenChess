@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { Clock, Handshake, Shield, X } from 'lucide-react';
 import { BOT_PRESETS, BOT_TIERS, TIME_CONTROLS } from './bots';
-import { BotAvatar } from './avatars/BotAvatar';
+import { BotAvatar } from '@/shared/icons/bots/BotAvatar';
 import { Piece } from '@/shared/board/Piece';
 import {
   BotClock,

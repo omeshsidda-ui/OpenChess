@@ -56,7 +56,7 @@ import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
 import { PublicUsernamesManager } from './RecentGames';
 import type { RecentGames } from './useRecentGames';
-import { KnightIcon } from '@/shared/components/BrandIcons';
+import { KnightIcon } from '@/shared/icons';
 import {
   COMING_SOON_FEATURES,
   IMPORT_SOURCES,

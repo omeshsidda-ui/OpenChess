@@ -1,3 +1,5 @@
+export { ChessComPawnIcon, KnightIcon } from './BrandIcons';
+export { NeutralPawnAvatar, PlayerAvatar } from './PlayerAvatar';
 export {
   BlitzBoltIcon,
   BotMonitorIcon,
@@ -19,7 +21,6 @@ export {
 export {
   ChallengeHandPawnIcon,
   FindFriendsIcon,
-  NeutralPawnAvatar,
   ShareQrIcon,
   StreakFlameIcon,
   WoodTierPuzzleBadge,
@@ -42,4 +43,4 @@ export {
   PuzzleThemesGridIcon,
   TrainWhistleCoachIcon,
 } from './navIcons';
-export type { IconProps, RatingIconKind } from './types';
+export type { IconProps, PlayerAvatarProps, RatingIconKind } from './types';

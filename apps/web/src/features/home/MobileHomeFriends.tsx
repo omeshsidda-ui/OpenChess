@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import type { LichessAccountControl } from '@/features/play-online/LichessAccountUI';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
-import { FriendActionIcon, NeutralPawnAvatar } from './MobileHomeArt';
+import { PlayerAvatar } from '@/shared/icons';
+import { FriendActionIcon } from './MobileHomeArt';
 import type { UnifiedGameItem } from './unifiedGames';
 import {
   formatFriendStatus,
@@ -131,11 +132,7 @@ export function MobileHomeFriends({
         {friends.map((friend) => (
           <div className={styles.friendCard} key={friend.id}>
             <div className={styles.avatarWrap}>
-              <NeutralPawnAvatar
-                size={72}
-                radius={8}
-                className={styles.avatarImg}
-              />
+              <PlayerAvatar size={72} radius={8} className={styles.avatarImg} />
               {friend.online && (
                 <span className={styles.onlineDot} aria-label="Online" />
               )}
