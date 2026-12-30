@@ -1,19 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110">
-  <path fill="#2d5450" d="M6 110Q10 72 48 72T90 110"/>
-  <path fill="#f4ecd8" d="M36 73h24l-12 37z"/>
-  <path fill="#1e3c39" d="M25 78l12-6 11 38H34zm46 0-12-6-11 38h14z"/>
-  <path fill="#6c3430" d="M16 58q-3-24 14-35 18-12 36 0 17 11 14 35l-6 14H22z"/>
-  <path fill="#d8a27d" d="M22 50q-8-4-6 7t8 7m50-14q8-4 6 7t-8 7"/>
-  <circle cx="20" cy="60" r="2.6" fill="#f7eed7"/>
-  <circle cx="76" cy="60" r="2.6" fill="#f7eed7"/>
-  <path fill="#f5c6a3" d="M23 44Q23 20 48 20t25 24q0 28-25 35Q23 72 23 44"/>
-  <path fill="#6c3430" d="M22 42q4-22 26-23 22 1 26 23-13-15-26-10-13-5-26 10"/>
-  <path fill="#d4cfc4" d="M25 37q8-12 20-12-10 4-15 12z"/>
-  <g fill="#2b2625">
-    <ellipse cx="37" cy="48" rx="2.5" ry="3.8"/>
-    <ellipse cx="59" cy="48" rx="2.5" ry="3.8"/>
-  </g>
-  <path fill="none" stroke="#592a26" stroke-width="2.4" stroke-linecap="round" d="M31 41q6-2 11 0m12 0q6-2 11 0"/>
-  <path fill="#d6946c" d="M48 48q5 9-2 9z"/>
-  <path fill="none" stroke="#854238" stroke-width="2.6" stroke-linecap="round" d="M40 65q8 5 16 0"/>
+  <defs>
+    <linearGradient id="ele-coat" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#3f736d"/>
+      <stop offset="55%" stop-color="#29524e"/>
+      <stop offset="100%" stop-color="#173330"/>
+    </linearGradient>
+    <linearGradient id="ele-skin" x1="0.18" y1="0.06" x2="0.88" y2="0.94">
+      <stop offset="0%" stop-color="#ffe5cc"/>
+      <stop offset="52%" stop-color="#f2c09d"/>
+      <stop offset="100%" stop-color="#cc8d68"/>
+    </linearGradient>
+    <linearGradient id="ele-hair" x1="0.14" y1="0" x2="0.88" y2="1">
+      <stop offset="0%" stop-color="#8c4842"/>
+      <stop offset="52%" stop-color="#632e2a"/>
+      <stop offset="100%" stop-color="#3d1917"/>
+    </linearGradient>
+  </defs>
+  <!-- Shoulder-length auburn bob silhouette -->
+  <path fill="url(#ele-hair)" d="M15 62 C12 34 25 14 48 14 C71 14 84 34 81 62 L75 76 H21 Z"/>
+  <!-- Deep emerald-teal blazer & ivory blouse -->
+  <path fill="url(#ele-coat)" d="M6 110 C10 75 24 72 48 72 C72 72 86 75 90 110 Z"/>
+  <path fill="#5a948d" opacity="0.35" d="M9 110 C13 83 25 76 39 75 L31 98 L22 110 Z"/>
+  <path fill="#faf4e6" d="M36 73 H60 L48 110 Z"/>
+  <path fill="#1b3a37" d="M26 79 L37 72 L48 110 H35 Z M70 79 L59 72 L48 110 H61 Z"/>
+  <!-- Neck & cast shadow -->
+  <path fill="#d49672" d="M40 67 H56 V81 Q48 87 40 81 Z"/>
+  <ellipse cx="48" cy="74" rx="9" ry="3.4" fill="#ad704d" opacity="0.45"/>
+  <!-- Ears & luminous pearl studs -->
+  <path fill="#d99c77" d="M22 49 C15 47 15 58 23 60 Z M74 49 C81 47 81 58 73 60 Z"/>
+  <circle cx="20" cy="60.5" r="3" fill="#fffaf0"/>
+  <circle cx="19.3" cy="59.6" r="1" fill="#ffffff"/>
+  <circle cx="76" cy="60.5" r="3" fill="#fffaf0"/>
+  <circle cx="75.3" cy="59.6" r="1" fill="#ffffff"/>
+  <!-- Poised endgame specialist face -->
+  <path fill="url(#ele-skin)" d="M23 44 C23 22 34 19 48 19 C62 19 73 22 73 44 C73 67 61 78 48 79 C35 78 23 67 23 44 Z"/>
+  <path fill="#fff3e3" opacity="0.52" d="M27 39 C28 26 37 22 48 22 C37 25 32 32 29 40 Z"/>
+  <!-- Swept front auburn hair + signature silver streak -->
+  <path fill="url(#ele-hair)" d="M21 43 C23 21 35 16 48 17 C62 16 73 21 75 43 C65 30 57 28 48 32 C39 28 31 30 21 43 Z"/>
+  <path fill="#e6e1d6" d="M25 37 C31 24 41 21 49 23 C40 25 33 30 28 38 Z"/>
+  <path fill="#a85f57" opacity="0.48" d="M52 21 C59 20 66 23 70 28 C64 25 58 23 52 21 Z"/>
+  <!-- Calm piercing eyes with catchlights -->
+  <ellipse cx="36.5" cy="48" rx="4" ry="4.3" fill="#ffffff"/>
+  <ellipse cx="59.5" cy="48" rx="4" ry="4.3" fill="#ffffff"/>
+  <circle cx="37" cy="48.2" r="2.6" fill="#2c2424"/>
+  <circle cx="60" cy="48.2" r="2.6" fill="#2c2424"/>
+  <circle cx="35.9" cy="46.8" r="1.1" fill="#ffffff"/>
+  <circle cx="58.9" cy="46.8" r="1.1" fill="#ffffff"/>
+  <!-- Refined arched brows -->
+  <path fill="none" stroke="#592824" stroke-width="2.3" stroke-linecap="round" d="M30.5 40.5 Q36.5 38.2 42.5 40.2 M53.5 40.2 Q59.5 38.2 65.5 40.5"/>
+  <!-- Nose & serene confident smile -->
+  <path fill="#d4916a" d="M48 48 C51 54 51 57 47.5 58 C45.5 58 45.2 56 46.4 55 Z"/>
+  <path fill="none" stroke="#8a4238" stroke-width="2.6" stroke-linecap="round" d="M39.5 65 Q48 69.8 56.5 65"/>
 </svg>

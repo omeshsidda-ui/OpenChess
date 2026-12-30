@@ -2,7 +2,7 @@ import { useId } from 'react';
 import type { PlayerAvatarProps } from './types';
 
 /**
- * Canonical 3D shaded pawn player avatar (Chess.com-style default player avatar).
+ * Canonical 3D shaded Staunton pawn player avatar.
  * Single source of truth across all Mobile and Desktop screens.
  */
 export function PlayerAvatar({
@@ -26,14 +26,20 @@ export function PlayerAvatar({
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#efede8" />
-          <stop offset="100%" stopColor="#dad7cf" />
+        <linearGradient id={`${uid}-bg`} x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="#f3f1ec" />
+          <stop offset="100%" stopColor="#dad6cd" />
         </linearGradient>
-        <linearGradient id={`${uid}-pawn`} x1="0.2" y1="0" x2="0.85" y2="1">
-          <stop offset="0%" stopColor="#bebbb5" />
-          <stop offset="55%" stopColor="#9d9a94" />
-          <stop offset="100%" stopColor="#7c7974" />
+        <linearGradient
+          id={`${uid}-pawn`}
+          x1="0.18"
+          y1="0.04"
+          x2="0.86"
+          y2="0.96"
+        >
+          <stop offset="0%" stopColor="#c9c6bf" />
+          <stop offset="52%" stopColor="#9d9a93" />
+          <stop offset="100%" stopColor="#726f69" />
         </linearGradient>
       </defs>
       {framed ? (
@@ -44,7 +50,7 @@ export function PlayerAvatar({
           height="62.5"
           rx={rx}
           fill={`url(#${uid}-bg)`}
-          stroke="rgba(41, 40, 37, 0.14)"
+          stroke="rgba(41, 40, 37, 0.2)"
           strokeWidth="1.5"
         />
       ) : (
@@ -57,38 +63,49 @@ export function PlayerAvatar({
           fill={`url(#${uid}-bg)`}
         />
       )}
-      {/* Soft pawn shadow */}
+      {/* Soft pawn contact shadow */}
       <ellipse
         cx="32"
-        cy="55.5"
-        rx="17"
-        ry="3.2"
+        cy="55.8"
+        rx="17.5"
+        ry="3.4"
         fill="#000000"
-        opacity="0.12"
+        opacity="0.15"
       />
-      {/* Pawn base */}
+      {/* Sculpted Staunton pawn base */}
       <path
-        d="M 15.5 54.5 C 15.5 48.2 21 44.5 25 43.2 L 39 43.2 C 43 44.5 48.5 48.2 48.5 54.5 Z"
+        d="M 15 54.5 C 15 48 20.8 44.2 25 43 L 39 43 C 43.2 44.2 49 48 49 54.5 Q 49 56 46.8 56 H 17.2 Q 15 56 15 54.5 Z"
         fill={`url(#${uid}-pawn)`}
       />
-      {/* Pawn trunk */}
+      {/* Tapered pawn trunk */}
       <path
-        d="M 23.5 44.2 C 25.5 38 26.8 33 27 29.2 H 37 C 37.2 33 38.5 38 40.5 44.2 Z"
+        d="M 23.2 44 C 25.4 37.8 26.8 33 27 29.2 H 37 C 37.2 33 38.6 37.8 40.8 44 Z"
         fill={`url(#${uid}-pawn)`}
       />
-      {/* Collar ring */}
-      <rect x="22" y="27.2" width="20" height="4.4" rx="2.2" fill="#9a9791" />
+      {/* Curved Staunton collar */}
+      <path
+        d="M 21.5 29.2 Q 32 26.2 42.5 29.2 Q 43.5 31.2 41.5 32.2 H 22.5 Q 20.5 31.2 21.5 29.2 Z"
+        fill="#9a9790"
+      />
       {/* Spherical pawn head */}
-      <circle cx="32" cy="18.8" r="9.6" fill={`url(#${uid}-pawn)`} />
-      {/* Specular head highlight */}
+      <circle cx="32" cy="18.6" r="9.8" fill={`url(#${uid}-pawn)`} />
+      {/* Specular head & shoulder highlights */}
       <ellipse
-        cx="28.8"
-        cy="15.5"
-        rx="3.2"
+        cx="28.6"
+        cy="15.2"
+        rx="3.4"
         ry="2.2"
-        transform="rotate(-25 28.8 15.5)"
-        fill="#e5e3de"
-        opacity="0.68"
+        transform="rotate(-26 28.6 15.2)"
+        fill="#f0eee9"
+        opacity="0.76"
+      />
+      <path
+        d="M 19.2 52.2 C 20.4 48.8 23.2 46.5 26 45.4"
+        fill="none"
+        stroke="#e8e5df"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.62"
       />
     </svg>
   );

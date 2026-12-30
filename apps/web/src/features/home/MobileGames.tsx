@@ -22,16 +22,8 @@ import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
 import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import {
-  BarChart3,
-  BookOpen,
-  ChartNoAxesCombined,
   ChevronRight,
-  Compass,
   Copy,
-  Crown,
-  Grid2X2,
-  History,
-  Info,
   Moon,
   Play,
   RefreshCw,
@@ -41,7 +33,6 @@ import {
   Sun,
   Trash2,
   Upload,
-  UserRound,
   X,
 } from 'lucide-react';
 import { encodeShare, type ImportedGame } from '@/shared/data';
@@ -56,7 +47,17 @@ import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
 import { PublicUsernamesManager } from './RecentGames';
 import type { RecentGames } from './useRecentGames';
-import { KnightIcon } from '@/shared/icons';
+import {
+  EndgamesKingCrownIcon,
+  ExploreBoardCompassIcon,
+  FriendsDuoIcon,
+  GameHistoryArchiveIcon,
+  GameReviewMagnifierIcon,
+  KnightIcon,
+  OpeningsBoardIcon,
+  OpeningsBookIcon,
+  StatsBarsIcon,
+} from '@/shared/icons';
 import {
   COMING_SOON_FEATURES,
   IMPORT_SOURCES,
@@ -859,12 +860,12 @@ export function MobileGames(p: Props) {
               className="pref"
               onClick={() => onPage('history')}
             >
-              <History />
+              <GameHistoryArchiveIcon size={20} />
               Game History
               <ChevronRight />
             </button>
             <button type="button" className="pref" onClick={p.onExploreMode}>
-              <Compass />
+              <ExploreBoardCompassIcon size={20} />
               Analysis / Explore
               <ChevronRight />
             </button>
@@ -875,7 +876,7 @@ export function MobileGames(p: Props) {
               onFocus={() => void prefetchMobileScreen('openings')}
               onClick={() => onPage('openings')}
             >
-              <BookOpen />
+              <OpeningsBookIcon size={20} />
               Openings
               <ChevronRight />
             </button>
@@ -884,7 +885,7 @@ export function MobileGames(p: Props) {
               className="pref"
               onClick={() => p.onComingSoon('endgames')}
             >
-              <Crown />
+              <EndgamesKingCrownIcon size={20} />
               <span>Endgames</span>
               <span className="oc-soon-pill">Soon</span>
               <ChevronRight className="ios-chevron" />
@@ -915,7 +916,7 @@ export function MobileGames(p: Props) {
               className="pref"
               onClick={() => onPage('history')}
             >
-              <History aria-hidden="true" />
+              <GameHistoryArchiveIcon size={20} />
               <span>Game History</span>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
@@ -924,12 +925,12 @@ export function MobileGames(p: Props) {
               className="pref"
               onClick={() => onPage('review')}
             >
-              <ChartNoAxesCombined aria-hidden="true" />
+              <GameReviewMagnifierIcon size={20} />
               <span>Game Review</span>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
             <button type="button" className="pref" onClick={() => p.onStats()}>
-              <BarChart3 aria-hidden="true" />
+              <StatsBarsIcon size={20} />
               <span>Profile &amp; Stats</span>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
@@ -938,7 +939,7 @@ export function MobileGames(p: Props) {
               className="pref"
               onClick={() => onPage('accounts')}
             >
-              <UserRound aria-hidden="true" />
+              <FriendsDuoIcon size={20} />
               <span>Accounts &amp; Sync</span>
               <small className="ios-row-value">{linkedAccountSummary}</small>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
@@ -962,7 +963,7 @@ export function MobileGames(p: Props) {
               className="pref"
               onClick={() => onPage('board')}
             >
-              <Grid2X2 aria-hidden="true" />
+              <OpeningsBoardIcon size={20} />
               <span>Board &amp; Gameplay</span>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
@@ -971,7 +972,7 @@ export function MobileGames(p: Props) {
               className="pref"
               onClick={() => onPage('review-coach')}
             >
-              <ChartNoAxesCombined aria-hidden="true" />
+              <GameReviewMagnifierIcon size={20} />
               <span>Review &amp; Coach</span>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
@@ -984,7 +985,7 @@ export function MobileGames(p: Props) {
               className="pref"
               onClick={() => onPage('about')}
             >
-              <Info aria-hidden="true" />
+              <KnightIcon size={20} />
               <span>About OpenChess</span>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>

@@ -3,6 +3,7 @@ import {
   BotMonitorIcon,
   EventsTrophyIcon,
   LiveSignalIcon,
+  PlayingNowIcon,
   RatingCategoryIcon,
   StreamersBroadcastIcon,
   WatchBinocularsIcon,
@@ -225,7 +226,7 @@ export function MobileWatchHub({
           onClick={() => onOpenTv('best')}
         >
           <span className={styles.cardHeaderLeft}>
-            <WatchBinocularsIcon size={22} />
+            <PlayingNowIcon size={22} />
             <span>Playing Now</span>
           </span>
           <ChevronRight size={18} aria-hidden="true" />

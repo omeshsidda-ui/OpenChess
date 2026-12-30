@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.4] - 2026-12-30
+
+### Added
+
+- **New Original 3D UI Icons (`apps/web/src/shared/icons/`):** Added `OpeningsBookIcon`, `TrainDumbbellIcon` (aliased to `TrainWhistleCoachIcon`), `PuzzleStormIcon`, `PuzzleRatedTargetIcon`, `HandshakeFriendIcon`, and `PlayingNowIcon` — 100% original GPL-3.0-only artwork with unified top-left 3D lighting, icon-scoped `<defs>` IDs, and Dark/Light surface contrast.
+
+### Changed
+
+- **Unified 3D Icon System Across Mobile & Desktop (`navIcons.tsx`, `timeControlIcons.tsx`, `featureIcons.tsx`, `socialIcons.tsx`, `watchIcons.tsx`, `PlayerAvatar.tsx`, `BrandIcons.tsx`):** Upgraded every reusable navigation, flyout, time-control, rating, feature-card, social, watch, and brand icon for crisp legibility at both `20–24px` and `48–72px`, unified Home's `WoodTierPuzzleBadge` and Puzzle Path's `TierBadge` onto one shared isometric 3D wooden puzzle-piece emblem, and replaced monochrome placeholders across Desktop/Mobile Home, Mobile Review & More hubs, full Mobile Game History, Play Online, Pass & Play, Puzzles, Watch, and Coming Soon cards.
+- **Redesigned Bot Portraits, Coach Avatars & Review Hero Scene (`apps/web/src/shared/icons/bots/`, `apps/web/src/shared/coach/`, `apps/web/src/shared/assets/`):** Redesigned all 9 bot portraits (`sunny`, `milo`, `clara`, `soren`, `viktor`, `nadia`, `elena`, `kael`, `atlas`), **Pip**, and **Coach Leo** into expressive cel-shaded 3D character busts with distinct silhouettes and eye catchlights, and polished `review-scene.svg` while keeping initial gzip bundles under budget (`120.3 KB` entry / `246.4 KB` total) and `0 px` fixed-board stability intact.
+
 ## [1.7.3] - 2026-12-30
 
 ### Changed

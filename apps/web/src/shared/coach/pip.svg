@@ -1,9 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110">
-  <path fill="#34635e" d="M5 110Q8 65 48 65T91 110"/>
-  <path fill="#df8f44" d="M9 49L10 6L35 22Q48 18 61 22L86 6L87 49Q95 86 48 92Q1 86 9 49"/>
-  <path fill="#653e31" d="M16 20L17 36L27 28M80 20L79 36L69 28"/>
-  <path fill="#fff1d1" d="M9 54Q32 47 48 69Q64 47 87 54Q91 84 48 92Q5 84 9 54"/>
-  <path fill="none" stroke="#213f3e" stroke-width="4" d="M44 51a16 16 0 1 1-32 0a16 16 0 1 1 32 0h8a16 16 0 1 1 32 0a16 16 0 1 1-32 0"/>
-  <path fill="#213f3e" d="M25 47h6v10h-6zm40 0h6v10h-6zM40 67h16l-8 8z"/>
-  <path fill="#a3cf94" d="M32 90l16 7 16-7v14l-16-7-16 7z"/>
+  <defs>
+    <linearGradient id="pip-sweater" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#4b857c"/>
+      <stop offset="55%" stop-color="#305e59"/>
+      <stop offset="100%" stop-color="#1d3d3a"/>
+    </linearGradient>
+    <linearGradient id="pip-fur" x1="0.15" y1="0.05" x2="0.88" y2="0.95">
+      <stop offset="0%" stop-color="#f7b463"/>
+      <stop offset="52%" stop-color="#e38d39"/>
+      <stop offset="100%" stop-color="#b86018"/>
+    </linearGradient>
+    <linearGradient id="pip-cream" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="100%" stop-color="#e8d6b7"/>
+    </linearGradient>
+    <linearGradient id="pip-bow" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#b2e673"/>
+      <stop offset="100%" stop-color="#609c2b"/>
+    </linearGradient>
+    <linearGradient id="pip-lens" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#9ad6f7" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <!-- Cozy teal chess-club sweater -->
+  <path fill="url(#pip-sweater)" d="M7 110 C10 73 24 68 48 68 C72 68 86 73 89 110 Z"/>
+  <path fill="#6aa89e" opacity="0.38" d="M10 110 C13 82 25 73 41 72 L30 96 L22 110 Z"/>
+  <!-- Chin shadow on sweater -->
+  <ellipse cx="48" cy="86" rx="18" ry="6" fill="#17302e" opacity="0.45"/>
+  <!-- Sculpted fox ears & head -->
+  <path fill="url(#pip-fur)" d="M12 48 L11 10 Q11 6 16 9 L36 22 Q48 18 60 22 L80 9 Q85 6 85 10 L84 48 C91 74 75 91 48 92 C21 91 5 74 12 48 Z"/>
+  <!-- Top-left sunlit fur highlight -->
+  <path fill="#ffd599" opacity="0.55" d="M16 14 L34 25 Q45 21 56 24 C44 24 31 28 21 38 L16 14 Z"/>
+  <!-- Inner dark espresso ear tufts -->
+  <path fill="#5c3629" d="M17 18 L18 35 L29 27 Z M79 18 L78 35 L67 27 Z"/>
+  <path fill="#8c5844" opacity="0.6" d="M19 22 L20 32 L26 27 Z M77 22 L76 32 L70 27 Z"/>
+  <!-- Fluffy sculpted cream cheek mask -->
+  <path fill="url(#pip-cream)" d="M12 54 C24 48 38 54 48 67 C58 54 72 48 84 54 C88 78 72 91 48 92 C24 91 8 78 12 54 Z"/>
+  <path fill="#d4bf9d" opacity="0.32" d="M48 67 C58 54 72 48 84 54 C88 78 72 91 48 92 Z"/>
+  <!-- Cute sparkling eyes with big glossy catchlights -->
+  <ellipse cx="31" cy="52" rx="5.4" ry="6.2" fill="#233030"/>
+  <ellipse cx="65" cy="52" rx="5.4" ry="6.2" fill="#233030"/>
+  <circle cx="29.2" cy="49.6" r="2.2" fill="#ffffff"/>
+  <circle cx="63.2" cy="49.6" r="2.2" fill="#ffffff"/>
+  <circle cx="33" cy="54.2" r="1" fill="#ffffff" opacity="0.72"/>
+  <circle cx="67" cy="54.2" r="1" fill="#ffffff" opacity="0.72"/>
+  <!-- Cute rosy cheek dots -->
+  <ellipse cx="22" cy="64" rx="4.6" ry="2.6" fill="#f08f73" opacity="0.42"/>
+  <ellipse cx="74" cy="64" rx="4.6" ry="2.6" fill="#f08f73" opacity="0.42"/>
+  <!-- Glossy triangular nose & happy smile -->
+  <path fill="#2c3030" d="M42 66 Q48 63 54 66 L48 73 Z"/>
+  <ellipse cx="46.5" cy="66.8" rx="2.2" ry="1" fill="#808a8a" opacity="0.7"/>
+  <path fill="none" stroke="#4a372c" stroke-width="2.4" stroke-linecap="round" d="M41 76 Q48 81 55 76"/>
+  <!-- Dimensional round scholar glasses -->
+  <circle cx="31" cy="52" r="14" fill="url(#pip-lens)"/>
+  <circle cx="65" cy="52" r="14" fill="url(#pip-lens)"/>
+  <path fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.6" d="M22.5 46 L27.5 42.5 M56.5 46 L61.5 42.5"/>
+  <g fill="none" stroke="#1e3c3b" stroke-width="3.6" stroke-linecap="round">
+    <circle cx="31" cy="52" r="14"/>
+    <circle cx="65" cy="52" r="14"/>
+    <path d="M45 51 H51"/>
+  </g>
+  <!-- Sculpted emerald chess-club bow tie -->
+  <path fill="#45731d" d="M32 91 L48 97 L64 91 V105 L48 99 L32 105 Z" transform="translate(0, 1.5)" opacity="0.5"/>
+  <path fill="url(#pip-bow)" d="M32 90 L48 96 L64 90 V104 L48 98 L32 104 Z"/>
+  <rect x="44" y="92.5" width="8" height="9" rx="3.2" fill="#88c744"/>
+  <line x1="46.2" y1="94.5" x2="46.2" y2="99.5" stroke="#e4ffbf" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
 </svg>

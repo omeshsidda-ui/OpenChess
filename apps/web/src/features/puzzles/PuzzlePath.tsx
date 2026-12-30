@@ -3,17 +3,19 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
-  BookOpen,
-  Calendar,
   ChevronRight,
-  Flame,
-  History,
   List,
-  SlidersHorizontal,
-  Target,
-  Wind,
   X,
 } from 'lucide-react';
+import {
+  DailyPuzzleCalendarIcon,
+  GameHistoryArchiveIcon,
+  PuzzleRatedTargetIcon,
+  Puzzles3DIcon,
+  PuzzleStormIcon,
+  PuzzleThemesGridIcon,
+  StreakFlameIcon,
+} from '@/shared/icons';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { prefersReducedMotion } from '@/shared/lib/nativeMotion';
 import {
@@ -363,7 +365,7 @@ export function PuzzlePathView({
       id: 'daily',
       label: 'Daily Puzzle',
       tone: 'tone-daily',
-      icon: <Calendar size={19} aria-hidden="true" />,
+      icon: <DailyPuzzleCalendarIcon size={22} />,
       badge: puzzles.dailySolvedToday ? 'Solved' : undefined,
       onClick: () => {
         setDrawerOpen(false);
@@ -374,7 +376,7 @@ export function PuzzlePathView({
       id: 'rated',
       label: 'Healthy Mix (Rated)',
       tone: 'tone-rated',
-      icon: <Target size={19} aria-hidden="true" />,
+      icon: <PuzzleRatedTargetIcon size={22} />,
       badge: `${stats.rating}`,
       onClick: () => {
         setDrawerOpen(false);
@@ -385,7 +387,7 @@ export function PuzzlePathView({
       id: 'streak',
       label: 'Puzzle Streak',
       tone: 'tone-streak',
-      icon: <Flame size={19} aria-hidden="true" />,
+      icon: <StreakFlameIcon active size={22} />,
       badge:
         stats.bestStreakRun > 0 ? `Best ${stats.bestStreakRun}` : undefined,
       onClick: () => {
@@ -397,7 +399,7 @@ export function PuzzlePathView({
       id: 'storm',
       label: 'Puzzle Storm',
       tone: 'tone-storm',
-      icon: <Wind size={19} aria-hidden="true" />,
+      icon: <PuzzleStormIcon size={22} />,
       badge:
         stats.bestStormScore > 0 ? `Best ${stats.bestStormScore}` : undefined,
       onClick: () => {
@@ -409,7 +411,7 @@ export function PuzzlePathView({
       id: 'themes',
       label: 'Puzzle Themes',
       tone: 'tone-themes',
-      icon: <SlidersHorizontal size={19} aria-hidden="true" />,
+      icon: <PuzzleThemesGridIcon size={22} />,
       onClick: () => {
         setDrawerOpen(false);
         puzzles.setView('themes');
@@ -419,7 +421,7 @@ export function PuzzlePathView({
       id: 'history',
       label: 'Puzzle History',
       tone: 'tone-history',
-      icon: <History size={19} aria-hidden="true" />,
+      icon: <GameHistoryArchiveIcon size={22} />,
       badge: accuracy !== null ? `${accuracy}%` : undefined,
       onClick: () => {
         setDrawerOpen(false);
@@ -430,7 +432,7 @@ export function PuzzlePathView({
       id: 'browse',
       label: 'Browse All Modes',
       tone: 'tone-themes',
-      icon: <List size={19} aria-hidden="true" />,
+      icon: <Puzzles3DIcon size={22} />,
       onClick: () => {
         setDrawerOpen(false);
         puzzles.setView('browse');
@@ -618,12 +620,7 @@ export function PuzzlePathView({
                           className="puzzle-xp-streak"
                           aria-label={`${stats.dailyStreak} day puzzle streak`}
                         >
-                          <Flame
-                            size={14}
-                            fill="currentColor"
-                            strokeWidth={2}
-                            aria-hidden="true"
-                          />
+                          <StreakFlameIcon active size={16} />
                           <strong>{stats.dailyStreak}</strong>
                         </span>
                       )}
@@ -764,7 +761,7 @@ export function PuzzlePathView({
                 className="puzzle-shortcut-row"
                 onClick={() => puzzles.setView('browse')}
               >
-                <BookOpen size={17} aria-hidden="true" />
+                <Puzzles3DIcon size={22} />
                 <div>
                   <strong>Trainer Menu</strong>
                   <span>Themes, Streak, Storm, Daily &amp; History</span>

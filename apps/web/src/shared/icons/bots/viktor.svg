@@ -1,17 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110">
-  <path fill="#7b3c3f" d="M5 110Q9 72 48 72T91 110"/>
-  <path fill="#2d2c2b" d="M34 73q14 14 28 0l-4 37H38z"/>
-  <path fill="#5c2a2c" d="M25 78l11-6 12 38H34zm46 0-11-6-12 38h14z"/>
-  <path fill="#2b272a" d="M19 45q-4-27 29-29t29 29l-4 14H23z"/>
-  <path fill="#cf8f66" d="M21 50q-9-5-7 7t9 8m50-15q9-5 7 7t-9 8"/>
-  <path fill="#ebb68c" d="M22 44Q22 19 48 19t26 25l-5 24Q48 89 27 68z"/>
-  <path fill="#f7cca8" d="M26 42q2-18 22-18-14 5-18 18z"/>
-  <path fill="#2b272a" d="M20 42q3-23 30-26 24-2 27 24-13-13-33-9-14 3-24 11"/>
-  <path fill="none" stroke="#1e1b1d" stroke-width="2.8" stroke-linecap="round" d="M30 41l12 3m12 0 12-3"/>
-  <g fill="#232022">
-    <ellipse cx="37" cy="49" rx="2.6" ry="3.8"/>
-    <ellipse cx="59" cy="49" rx="2.6" ry="3.8"/>
-  </g>
-  <path fill="#cc865b" d="M48 48q6 10-3 10z"/>
-  <path fill="#753328" d="M38 64h20q-10 10-20 0"/>
+  <defs>
+    <linearGradient id="vik-coat" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#9e4d52"/>
+      <stop offset="55%" stop-color="#753438"/>
+      <stop offset="100%" stop-color="#4a1d20"/>
+    </linearGradient>
+    <linearGradient id="vik-skin" x1="0.18" y1="0.06" x2="0.88" y2="0.94">
+      <stop offset="0%" stop-color="#fad5b4"/>
+      <stop offset="52%" stop-color="#e8b288"/>
+      <stop offset="100%" stop-color="#c4855c"/>
+    </linearGradient>
+    <linearGradient id="vik-hair" x1="0.12" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#47424a"/>
+      <stop offset="50%" stop-color="#29252b"/>
+      <stop offset="100%" stop-color="#141217"/>
+    </linearGradient>
+  </defs>
+  <!-- Burgundy tactician blazer & charcoal turtleneck -->
+  <path fill="url(#vik-coat)" d="M5 110 C9 75 23 71 48 71 C73 71 87 75 91 110 Z"/>
+  <path fill="#ba686c" opacity="0.32" d="M8 110 C12 83 24 75 39 74 L30 98 L21 110 Z"/>
+  <path fill="#2c2b2e" d="M35 72 H61 L58 110 H38 Z"/>
+  <path fill="#522225" d="M25 79 L36 72 L47 110 H34 Z M71 79 L60 72 L49 110 H62 Z"/>
+  <!-- Neck & cast shadow -->
+  <path fill="#cc8d64" d="M39 67 H57 V81 Q48 86 39 81 Z"/>
+  <ellipse cx="48" cy="74" rx="10" ry="3.6" fill="#9e623c" opacity="0.48"/>
+  <!-- Sharp jet-black back hair -->
+  <path fill="url(#vik-hair)" d="M18 46 C15 21 30 14 48 14 C66 14 81 21 78 46 L73 59 H23 Z"/>
+  <!-- Ears -->
+  <path fill="#d4956b" d="M21 49 C14 47 14 58 22 60 Z M75 49 C82 47 82 58 74 60 Z"/>
+  <!-- Angular sculpted tactician face -->
+  <path fill="url(#vik-skin)" d="M22 43 C22 21 33 18 48 18 C63 18 74 21 74 43 L69 66 C64 78 56 83 48 84 C40 83 32 78 27 66 Z"/>
+  <path fill="#ffe8d1" opacity="0.48" d="M26 39 C27 25 37 21 48 21 C37 24 31 31 28 39 Z"/>
+  <!-- Sharp swept dark hair -->
+  <path fill="url(#vik-hair)" d="M20 43 C22 20 35 13 51 14 C68 15 77 24 76 41 C65 29 50 27 36 32 C29 34 24 38 20 43 Z"/>
+  <path fill="#68616e" opacity="0.45" d="M29 22 C39 16 51 16 62 19 C50 19 39 20 29 22 Z"/>
+  <!-- Sharp focused eyes with catchlights -->
+  <ellipse cx="36.5" cy="49" rx="4.2" ry="4.1" fill="#ffffff"/>
+  <ellipse cx="59.5" cy="49" rx="4.2" ry="4.1" fill="#ffffff"/>
+  <circle cx="37" cy="49.2" r="2.6" fill="#211e24"/>
+  <circle cx="60" cy="49.2" r="2.6" fill="#211e24"/>
+  <circle cx="36" cy="47.9" r="1.1" fill="#ffffff"/>
+  <circle cx="59" cy="47.9" r="1.1" fill="#ffffff"/>
+  <!-- Sharp determined angled brows -->
+  <path fill="none" stroke="#1c191f" stroke-width="3" stroke-linecap="round" d="M29.5 41 L42.5 44 M53.5 44 L66.5 41"/>
+  <!-- Sculpted nose & confident tactical smirk -->
+  <path fill="#c98459" d="M48 48 C52 54 52 57 47.5 58.5 C45 58.5 44.8 56.2 46 55.2 Z"/>
+  <path fill="#753126" d="M38 64.5 Q49 71 59 63 Q51 74 38 64.5 Z"/>
+  <path fill="#ffffff" opacity="0.88" d="M42 65.5 Q50 67.8 56.5 64.5 Q50 69.5 42 65.5 Z"/>
 </svg>

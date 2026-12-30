@@ -3,13 +3,12 @@ import {
   ChevronRight,
   CircleStar,
   Compass,
-  FileText,
   Route,
   Share2,
   Star,
 } from 'lucide-react';
 import { Piece } from '@/shared/board/Piece';
-import { ChessComPawnIcon } from '@/shared/icons';
+import { ChessComPawnIcon, ImportPgnTrayIcon } from '@/shared/icons';
 import type { ImportedGame, Provider } from '@/shared/data';
 
 export type ComingSoonFeatureId = 'endgames' | 'train';
@@ -109,7 +108,7 @@ export const IMPORT_SOURCES: readonly {
   {
     id: 'paste',
     label: 'PGN / FEN',
-    renderIcon: () => createElement(FileText),
+    renderIcon: () => createElement(ImportPgnTrayIcon, { size: 28 }),
   },
 ];
 

@@ -1,7 +1,8 @@
 import { navigateToLichess } from './onlineEntry';
 import { useEffect, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ArrowLeft, Clock, Link2, Search, Zap } from 'lucide-react';
+import { ArrowLeft, Link2, Search } from 'lucide-react';
+import { RatingCategoryIcon } from '@/shared/icons';
 import {
   LICHESS_SEEK_POOLS,
   type LichessColorPreference,
@@ -497,11 +498,7 @@ export function OnlineFriendSetup({
 
       <div className="play-online-pool-group">
         <span className="play-online-pool-label">
-          <Zap
-            size={13}
-            className="play-online-cat-icon is-blitz"
-            aria-hidden="true"
-          />
+          <RatingCategoryIcon kind="blitz" size={16} />
           <span>Blitz</span>
         </span>
         <div className="play-online-pool-grid">
@@ -521,11 +518,7 @@ export function OnlineFriendSetup({
 
       <div className="play-online-pool-group">
         <span className="play-online-pool-label">
-          <Clock
-            size={13}
-            className="play-online-cat-icon is-rapid"
-            aria-hidden="true"
-          />
+          <RatingCategoryIcon kind="rapid" size={16} />
           <span>Rapid</span>
         </span>
         <div className="play-online-pool-grid">

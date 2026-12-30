@@ -2,18 +2,20 @@ import { useMemo } from 'react';
 import { Chess, type Square } from 'chess.js';
 import {
   ArrowLeft,
-  Calendar,
   Check,
   ChevronLeft,
   ChevronRight,
-  Flame,
-  History,
   Play,
-  SlidersHorizontal,
-  Target,
-  Wind,
   X,
 } from 'lucide-react';
+import {
+  DailyPuzzleCalendarIcon,
+  GameHistoryArchiveIcon,
+  PuzzleRatedTargetIcon,
+  PuzzleStormIcon,
+  PuzzleThemesGridIcon,
+  StreakFlameIcon,
+} from '@/shared/icons';
 import {
   PUZZLE_THEME_FILTERS,
   applyPuzzleSetup,
@@ -156,7 +158,7 @@ export function PuzzleBrowseView({
             onClick={() => puzzles.setView('themes')}
           >
             <span className="puzzle-browse-icon tone-themes" aria-hidden="true">
-              <SlidersHorizontal size={20} />
+              <PuzzleThemesGridIcon size={24} />
             </span>
             <span className="puzzle-browse-copy">
               <strong>Puzzle Themes</strong>
@@ -175,7 +177,7 @@ export function PuzzleBrowseView({
             onClick={() => void puzzles.launchMode('streak')}
           >
             <span className="puzzle-browse-icon tone-streak" aria-hidden="true">
-              <Flame size={20} />
+              <StreakFlameIcon active size={24} />
             </span>
             <span className="puzzle-browse-copy">
               <strong>Puzzle Streak</strong>
@@ -199,7 +201,7 @@ export function PuzzleBrowseView({
             onClick={() => void puzzles.launchMode('storm')}
           >
             <span className="puzzle-browse-icon tone-storm" aria-hidden="true">
-              <Wind size={20} />
+              <PuzzleStormIcon size={24} />
             </span>
             <span className="puzzle-browse-copy">
               <strong>Puzzle Storm</strong>
@@ -226,7 +228,7 @@ export function PuzzleBrowseView({
               className="puzzle-browse-icon tone-history"
               aria-hidden="true"
             >
-              <History size={20} />
+              <GameHistoryArchiveIcon size={24} />
             </span>
             <span className="puzzle-browse-copy">
               <strong>Puzzle History</strong>
@@ -267,7 +269,7 @@ export function PuzzleBrowseView({
                     : "Today's shared tactical challenge."}
                 </p>
                 <span className="puzzle-trainer-side">
-                  <Calendar size={15} aria-hidden="true" />
+                  <DailyPuzzleCalendarIcon size={18} />
                   <span>{dailySide}</span>
                 </span>
               </div>
@@ -288,7 +290,7 @@ export function PuzzleBrowseView({
                   Rating-matched tactics from every motif, just like real games.
                 </p>
                 <span className="puzzle-trainer-side">
-                  <Target size={15} aria-hidden="true" />
+                  <PuzzleRatedTargetIcon size={18} />
                   <span>{ratedSide}</span>
                 </span>
               </div>
@@ -361,7 +363,7 @@ export function PuzzleThemesView({
                 className={`puzzle-browse-icon ${THEME_TONES[item.id] ?? 'tone-themes'}`}
                 aria-hidden="true"
               >
-                <SlidersHorizontal size={18} />
+                <PuzzleThemesGridIcon size={22} />
               </span>
               <span className="puzzle-browse-copy">
                 <strong>{item.label}</strong>

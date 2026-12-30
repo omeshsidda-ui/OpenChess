@@ -1,20 +1,84 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110">
-<path fill="#396455" d="M2 110q4-29 46-30t46 30"/>
-<path fill="#82ac90" d="M2 110q9-25 39-28L24 95l7 15z"/>
-<path fill="#f2c181" d="M31 79h35l-13 31h-9z"/>
-<path fill="#213f3e" d="M22 91l10-10 16 29H34L24 99l7-2zm53 0-10-10-16 29h14l10-11-7-2z"/>
-<path fill="#b6b4a9" d="M15 60Q1 45 13 29 6 15 32 13 47-5 62 7q26-3 19 18 12 7-1 31z"/>
-<path fill="#fff6de" d="M12 39Q-1 21 29 14 45-6 61 6q21-2 20 14L54 31z"/>
-<path fill="#d68d62" d="M18 45q-13-10-10 7t13 12m57-19q13-10 10 7T75 64"/>
-<path fill="#f5b985" d="M18 46Q15 19 49 20q31-1 29 26L73 71Q49 106 23 71Z"/>
-<path fill="#ffe1b3" d="M22 42q2-27 40-19-25 2-29 17z"/>
-<path fill="#f8f2db" d="M17 50q8 15 26 13h12q18 1 24-14 5 39-29 48Q15 91 17 50"/>
-<path fill="#c8c6bd" d="M18 57q7 28 29 30l-7 3q19 0 33-16-8 18-23 23Q20 94 18 57"/>
-<g stroke="#323436" stroke-width="4" fill="none">
-<circle cx="33" cy="47" r="12"/><circle cx="64" cy="47" r="12"/><path d="M45 45q4-3 7 0M21 44l-7-2m62 2 7-2"/>
-</g>
-<g fill="#372c2a"><ellipse cx="36" cy="47" rx="2.4" ry="4"/><ellipse cx="66" cy="47" rx="2.4" ry="4"/></g>
-<path fill="#dc8454" d="M50 47q12 16-3 13z"/>
-<path fill="#8d4130" d="M37 68h26q-14 20-26 0"/>
-<path fill="white" d="M41 68h18q-9 7-18 0m-8-3q3-6 16-4 9-4 17 3l-17 2z"/>
+  <defs>
+    <linearGradient id="leo-coat" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#4e806b"/>
+      <stop offset="55%" stop-color="#355e50"/>
+      <stop offset="100%" stop-color="#203d35"/>
+    </linearGradient>
+    <linearGradient id="leo-shirt" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#fff8e8"/>
+      <stop offset="100%" stop-color="#e3d3b8"/>
+    </linearGradient>
+    <linearGradient id="leo-skin" x1="0.18" y1="0.06" x2="0.88" y2="0.94">
+      <stop offset="0%" stop-color="#ffe1bd"/>
+      <stop offset="52%" stop-color="#f2be90"/>
+      <stop offset="100%" stop-color="#cf8d60"/>
+    </linearGradient>
+    <linearGradient id="leo-hair" x1="0.15" y1="0" x2="0.88" y2="1">
+      <stop offset="0%" stop-color="#f2efe4"/>
+      <stop offset="52%" stop-color="#dbd5c5"/>
+      <stop offset="100%" stop-color="#a8a293"/>
+    </linearGradient>
+    <linearGradient id="leo-beard" x1="0.2" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#faf6eb"/>
+      <stop offset="58%" stop-color="#e2ddd0"/>
+      <stop offset="100%" stop-color="#b0aba0"/>
+    </linearGradient>
+    <linearGradient id="leo-lens" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#9ad0f5" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <!-- Tailored tweed jacket & shoulders -->
+  <path fill="url(#leo-coat)" d="M4 110 C6 82 22 76 48 76 C74 76 90 82 92 110 Z"/>
+  <!-- Soft top-left shoulder highlight -->
+  <path fill="#75a68e" opacity="0.45" d="M6 110 C9 87 22 80 38 78 L30 96 L18 110 Z"/>
+  <!-- Warm cream knit vest & collar -->
+  <path fill="url(#leo-shirt)" d="M33 77 H63 L51 110 H45 Z"/>
+  <!-- Jacket lapels with crisp shadow -->
+  <path fill="#203d38" d="M24 85 L34 76 L47 110 H34 L25 97 L31 94 Z M72 85 L62 76 L49 110 H62 L71 97 L65 94 Z"/>
+  <!-- Neck & cast shadow -->
+  <path fill="#d49368" d="M38 69 H58 V84 Q48 90 38 84 Z"/>
+  <ellipse cx="48" cy="76" rx="11" ry="4" fill="#a86a43" opacity="0.45"/>
+  <!-- Sculpted silver hair volume behind head -->
+  <path fill="url(#leo-hair)" d="M16 58 C6 45 10 27 22 19 C28 9 43 4 56 8 C72 6 84 18 82 35 C86 44 82 56 76 61 Z"/>
+  <!-- Ears -->
+  <path fill="#e3a67a" d="M20 46 C12 43 12 58 21 60 Z M76 46 C84 43 84 58 75 60 Z"/>
+  <path fill="#c48158" d="M18 49 C15 49 15 55 19 56 Z M78 49 C81 49 81 55 77 56 Z"/>
+  <!-- Sculpted head -->
+  <path fill="url(#leo-skin)" d="M21 44 C20 22 33 17 48 17 C63 17 76 22 75 44 L73 66 C68 85 57 90 48 90 C39 90 28 85 23 66 Z"/>
+  <!-- Forehead & cheek warm highlight -->
+  <path fill="#fff0d9" opacity="0.58" d="M25 38 C27 24 38 20 50 20 C38 23 31 30 28 40 Z"/>
+  <ellipse cx="32" cy="57" rx="5.5" ry="3.2" fill="#e88a6b" opacity="0.3"/>
+  <ellipse cx="64" cy="57" rx="5.5" ry="3.2" fill="#e88a6b" opacity="0.3"/>
+  <!-- Swept front silver hair wave -->
+  <path fill="url(#leo-hair)" d="M18 41 C16 24 27 11 45 9 C61 7 76 14 78 32 C68 22 57 20 46 25 C37 22 25 27 18 41 Z"/>
+  <path fill="#ffffff" opacity="0.72" d="M25 23 C33 13 46 11 58 12 C47 14 35 17 25 23 Z"/>
+  <!-- Full sculpted mentor beard -->
+  <path fill="url(#leo-beard)" d="M20 52 C24 64 34 66 48 66 C62 66 72 64 76 52 C78 78 65 95 48 96 C31 95 18 78 20 52 Z"/>
+  <path fill="#c2bdb0" opacity="0.52" d="M48 66 C62 66 72 64 76 52 C78 78 65 95 48 96 Z"/>
+  <!-- Warm expressive eyebrows -->
+  <path fill="none" stroke="#c9c4b5" stroke-width="3.2" stroke-linecap="round" d="M26 39 Q34 35 41 38 M55 38 Q62 35 70 39"/>
+  <!-- Friendly eyes with sclera, iris & specular catchlights -->
+  <ellipse cx="34.5" cy="48" rx="4.2" ry="4.6" fill="#ffffff"/>
+  <ellipse cx="61.5" cy="48" rx="4.2" ry="4.6" fill="#ffffff"/>
+  <circle cx="35.2" cy="48.2" r="2.7" fill="#3a2c26"/>
+  <circle cx="62.2" cy="48.2" r="2.7" fill="#3a2c26"/>
+  <circle cx="34.1" cy="46.8" r="1.1" fill="#ffffff"/>
+  <circle cx="61.1" cy="46.8" r="1.1" fill="#ffffff"/>
+  <!-- Sculpted nose with soft shadow -->
+  <path fill="#d4895d" d="M48 45 C52 52 53 56 48 58 C45 58 44 56 45 54 C47 54 49 52 48 45 Z"/>
+  <!-- Sculpted mustache & joyful smile -->
+  <path fill="#7a3326" d="M37 68 Q48 80 59 68 Z"/>
+  <path fill="#ffffff" d="M40 68.5 H56 Q48 73.5 40 68.5 Z"/>
+  <path fill="#fffdf7" d="M33 66 Q41 60 48 64 Q55 60 63 66 Q55 70 48 67 Q41 70 33 66 Z"/>
+  <!-- Dimensional glasses with lens sheen -->
+  <circle cx="34.5" cy="48" r="11" fill="url(#leo-lens)"/>
+  <circle cx="61.5" cy="48" r="11" fill="url(#leo-lens)"/>
+  <path fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.55" d="M27.5 43.5 L32 40.5 M54.5 43.5 L59 40.5"/>
+  <g fill="none" stroke="#2c3034" stroke-width="3.2" stroke-linecap="round">
+    <circle cx="34.5" cy="48" r="11"/>
+    <circle cx="61.5" cy="48" r="11"/>
+    <path d="M45.5 47 Q48 44.5 50.5 47 M23.5 46 L18 44 M72.5 46 L78 44"/>
+  </g>
 </svg>

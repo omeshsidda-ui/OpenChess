@@ -1,16 +1,10 @@
 import { useState } from 'react';
-import {
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Copy,
-  Crown,
-} from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Copy } from 'lucide-react';
 import type { LichessColorPreference, LichessSeekPoolPreset } from './lichess';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { onlineEntry } from './onlineEntry';
 import { Piece } from '@/shared/board/Piece';
+import { HandshakeFriendIcon, RatingCategoryIcon } from '@/shared/icons';
 import {
   CLASSICAL_POOLS,
   FEATURED_POOLS,
@@ -157,7 +151,12 @@ export function PlayOnlineSetup({
               aria-hidden="true"
             />
             <span className="play-online-tc-trigger-left">
-              <Clock size={17} aria-hidden="true" />
+              <RatingCategoryIcon
+                kind={
+                  selectedPool.speed === 'classical' ? 'classical' : 'rapid'
+                }
+                size={20}
+              />
               <span>
                 {selectedPool.label} · {rated ? 'Rated' : 'Casual'}
               </span>
@@ -191,11 +190,7 @@ export function PlayOnlineSetup({
             <div className="play-online-picker-drawer">
               <div className="play-online-pool-group">
                 <span className="play-online-pool-label">
-                  <Clock
-                    size={13}
-                    className="play-online-cat-icon is-rapid"
-                    aria-hidden="true"
-                  />
+                  <RatingCategoryIcon kind="rapid" size={16} />
                   <span>Rapid</span>
                 </span>
                 <div className="play-online-pool-grid">
@@ -215,11 +210,7 @@ export function PlayOnlineSetup({
 
               <div className="play-online-pool-group">
                 <span className="play-online-pool-label">
-                  <Crown
-                    size={13}
-                    className="play-online-cat-icon is-classical"
-                    aria-hidden="true"
-                  />
+                  <RatingCategoryIcon kind="classical" size={16} />
                   <span>Classical</span>
                 </span>
                 <div className="play-online-pool-grid">
@@ -320,6 +311,7 @@ export function PlayOnlineSetup({
             className="play-online-secondary-btn"
             onClick={() => onSubViewChange('friend')}
           >
+            <HandshakeFriendIcon size={20} />
             <span>Play a Friend</span>
           </button>
 

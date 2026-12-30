@@ -1,18 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 110">
-  <path fill="#2f3a4a" d="M4 110Q8 70 48 70T92 110"/>
-  <path fill="#faf6ea" d="M35 72h26l-13 38z"/>
-  <path fill="#4c732d" d="M45 81h6l2 29H43z"/>
-  <path fill="#202834" d="M22 77l14-7 12 40H34zm52 0-14-7-12 40h14z"/>
-  <path fill="#b9b7ae" d="M18 45q-5-27 30-29 30-2 30 29l-4 13H22z"/>
-  <path fill="#d4956b" d="M21 50q-9-5-7 7t9 8m50-15q9-5 7 7t-9 8"/>
-  <path fill="#efc096" d="M22 44Q22 19 48 19t26 25l-4 25Q48 92 26 69z"/>
-  <path fill="#e3dfd4" d="M20 41q3-24 29-26 24-1 28 24-13-14-33-10-14 3-24 12"/>
-  <path fill="#cfccc2" d="M22 55q5 28 26 32 21-4 26-32-5 15-26 14-21 1-26-14"/>
-  <g fill="#2b2d30">
-    <ellipse cx="37" cy="48" rx="2.5" ry="3.7"/>
-    <ellipse cx="59" cy="48" rx="2.5" ry="3.7"/>
-  </g>
-  <path fill="none" stroke="#a6a39a" stroke-width="2.6" stroke-linecap="round" d="M30 41q7-3 12 0m12 0q7-3 12 0"/>
-  <path fill="#cf8a5e" d="M48 48q5 9-2 9z"/>
-  <path fill="none" stroke="#7d4432" stroke-width="2.5" stroke-linecap="round" d="M40 66q8 4 16 0"/>
+  <defs>
+    <linearGradient id="atl-suit" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#45556b"/>
+      <stop offset="55%" stop-color="#2c384a"/>
+      <stop offset="100%" stop-color="#18202b"/>
+    </linearGradient>
+    <linearGradient id="atl-skin" x1="0.18" y1="0.06" x2="0.88" y2="0.94">
+      <stop offset="0%" stop-color="#fce0c2"/>
+      <stop offset="52%" stop-color="#ebb990"/>
+      <stop offset="100%" stop-color="#c48a5e"/>
+    </linearGradient>
+    <linearGradient id="atl-hair" x1="0.15" y1="0" x2="0.88" y2="1">
+      <stop offset="0%" stop-color="#ebe8de"/>
+      <stop offset="52%" stop-color="#ccc8bd"/>
+      <stop offset="100%" stop-color="#969288"/>
+    </linearGradient>
+    <linearGradient id="atl-tie" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#75ad42"/>
+      <stop offset="100%" stop-color="#3e661c"/>
+    </linearGradient>
+  </defs>
+  <!-- Grandmaster navy-charcoal suit, crisp white shirt & emerald silk tie -->
+  <path fill="url(#atl-suit)" d="M4 110 C8 74 22 70 48 70 C74 70 88 74 92 110 Z"/>
+  <path fill="#637691" opacity="0.34" d="M7 110 C11 82 23 74 39 73 L30 98 L21 110 Z"/>
+  <path fill="#fcfaf2" d="M35 72 H61 L48 110 Z"/>
+  <path fill="url(#atl-tie)" d="M44.5 79 H51.5 L53.5 110 H42.5 Z"/>
+  <path fill="#1b2330" d="M23 78 L36 70 L48 110 H34 Z M73 78 L60 70 L48 110 H62 Z"/>
+  <!-- Neck -->
+  <path fill="#d4956b" d="M39 67 H57 V81 Q48 87 39 81 Z"/>
+  <!-- Back distinguished silver hair -->
+  <path fill="url(#atl-hair)" d="M17 46 C14 20 29 13 48 13 C67 13 82 20 79 46 L74 59 H22 Z"/>
+  <!-- Ears -->
+  <path fill="#d99a70" d="M21 49 C14 47 14 58 22 60 Z M75 49 C82 47 82 58 74 60 Z"/>
+  <!-- Commanding Grandmaster face -->
+  <path fill="url(#atl-skin)" d="M22 44 C22 21 33 18 48 18 C63 18 74 21 74 44 L70 68 C64 81 56 86 48 87 C40 86 32 81 26 68 Z"/>
+  <path fill="#ffeedb" opacity="0.48" d="M26 39 C27 25 37 21 48 21 C37 24 31 31 28 39 Z"/>
+  <!-- Sculpted swept silver hair -->
+  <path fill="url(#atl-hair)" d="M19 42 C21 19 35 13 51 14 C68 15 77 23 77 41 C65 28 49 27 33 32 C27 34 23 37 19 42 Z"/>
+  <path fill="#ffffff" opacity="0.72" d="M28 22 C38 15 51 15 62 19 C50 18 38 19 28 22 Z"/>
+  <!-- Sculpted full silver Grandmaster beard -->
+  <path fill="url(#atl-hair)" d="M22 54 C25 78 36 88 48 89 C60 88 71 78 74 54 C69 68 60 70 48 70 C36 70 27 68 22 54 Z"/>
+  <path fill="#9e9b91" opacity="0.38" d="M48 70 C60 70 69 68 74 54 C71 78 60 88 48 89 Z"/>
+  <!-- Commanding steady eyes with catchlights -->
+  <ellipse cx="36.5" cy="48" rx="4.1" ry="4.2" fill="#ffffff"/>
+  <ellipse cx="59.5" cy="48" rx="4.1" ry="4.2" fill="#ffffff"/>
+  <circle cx="36.8" cy="48.2" r="2.6" fill="#282c33"/>
+  <circle cx="59.8" cy="48.2" r="2.6" fill="#282c33"/>
+  <circle cx="35.8" cy="46.9" r="1.1" fill="#ffffff"/>
+  <circle cx="58.8" cy="46.9" r="1.1" fill="#ffffff"/>
+  <!-- Sculpted silver brows -->
+  <path fill="none" stroke="#b5b2a8" stroke-width="2.8" stroke-linecap="round" d="M29.5 40.5 Q36.5 38 42.5 40.5 M53.5 40.5 Q59.5 38 66.5 40.5"/>
+  <!-- Nose & resolute expression -->
+  <path fill="#cf8a5e" d="M48 48 C51.5 54 51.5 57 47.5 58 C45.5 58 45.2 56 46.4 55 Z"/>
+  <path fill="none" stroke="#7d4432" stroke-width="2.5" stroke-linecap="round" d="M40.5 66 Q48 69 55.5 66"/>
 </svg>

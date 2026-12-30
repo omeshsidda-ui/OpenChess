@@ -19,15 +19,20 @@ import {
   FriendsDuoIcon,
   GameHistoryArchiveIcon,
   GameReviewMagnifierIcon,
+  HandshakeFriendIcon,
   ImportPgnTrayIcon,
   KnightIcon,
   LearnGradCapIcon,
   LiveSignalIcon,
   NeutralPawnAvatar,
   OpeningsBoardIcon,
+  OpeningsBookIcon,
   PassAndPlayPhoneIcon,
   PlayBotsCharacterIcon,
   PlayerAvatar,
+  PlayingNowIcon,
+  PuzzleRatedTargetIcon,
+  PuzzleStormIcon,
   PuzzleThemesGridIcon,
   Puzzles3DIcon,
   RapidStopwatchIcon,
@@ -37,6 +42,7 @@ import {
   StatsBarsIcon,
   StreamersBroadcastIcon,
   StreakFlameIcon,
+  TrainDumbbellIcon,
   TrainWhistleCoachIcon,
   WatchBinocularsGlyph,
   WatchBinocularsIcon,
@@ -90,8 +96,14 @@ describe('OpenChess shared 3D SVG icon pack', () => {
     ['ImportPgnTrayIcon', () => <ImportPgnTrayIcon size={24} />],
     ['GameHistoryArchiveIcon', () => <GameHistoryArchiveIcon size={24} />],
     ['PuzzleThemesGridIcon', () => <PuzzleThemesGridIcon size={24} />],
+    ['TrainDumbbellIcon', () => <TrainDumbbellIcon size={24} />],
     ['TrainWhistleCoachIcon', () => <TrainWhistleCoachIcon size={24} />],
+    ['OpeningsBookIcon', () => <OpeningsBookIcon size={24} />],
     ['EndgamesKingCrownIcon', () => <EndgamesKingCrownIcon size={24} />],
+    ['PuzzleStormIcon', () => <PuzzleStormIcon size={28} />],
+    ['PuzzleRatedTargetIcon', () => <PuzzleRatedTargetIcon size={28} />],
+    ['HandshakeFriendIcon', () => <HandshakeFriendIcon size={24} />],
+    ['PlayingNowIcon', () => <PlayingNowIcon size={24} />],
   ] as const;
 
   for (const [name, renderIcon] of icons) {
@@ -128,10 +140,20 @@ describe('OpenChess shared 3D SVG icon pack', () => {
         <PlayerAvatar size={48} radius={5} />
         <EndgamesKingCrownIcon size={24} />
         <EndgamesKingCrownIcon size={24} />
+        <OpeningsBookIcon size={24} />
+        <OpeningsBookIcon size={24} />
+        <PuzzleStormIcon size={28} />
+        <PuzzleStormIcon size={28} />
+        <PuzzleRatedTargetIcon size={28} />
+        <PuzzleRatedTargetIcon size={28} />
+        <HandshakeFriendIcon size={24} />
+        <HandshakeFriendIcon size={24} />
+        <PlayingNowIcon size={24} />
+        <PlayingNowIcon size={24} />
       </div>,
     );
     const ids = [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids.length).toBeGreaterThanOrEqual(54);
+    expect(ids.length).toBeGreaterThanOrEqual(72);
     expect(new Set(ids).size).toBe(ids.length);
   });
 

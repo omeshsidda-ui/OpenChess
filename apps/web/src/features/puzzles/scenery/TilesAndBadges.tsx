@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { WoodTierPuzzleBadge } from '@/shared/icons';
 import type { PuzzleTier } from '@/features/puzzles/puzzles';
 
 export interface TileAccentPalette {
@@ -736,9 +737,6 @@ export function ActivePathKnightSvg({
 // TierBadge — Rich 3D cel-shaded isometric jigsaw puzzle piece with wood bevel
 // ============================================================================
 
-const BADGE_TOP_PATH =
-  'M 17.6 5.4 Q 19 4.4 20.4 5.3 L 23.6 7.4 C 24.4 7.9 24.8 7.5 24.6 6.7 C 24.3 5.2 26.0 4.1 27.9 4.9 C 29.8 5.7 30.2 7.8 28.8 9.0 C 28.0 9.6 28.1 10.3 28.9 10.9 L 33.4 13.9 Q 35.0 15.0 33.4 16.1 L 20.6 24.3 Q 19.0 25.3 17.4 24.3 L 4.6 16.1 Q 3.0 15.0 4.6 13.9 L 9.4 10.7 C 10.1 10.3 10.6 10.5 10.5 11.2 C 10.3 12.4 11.6 13.3 13.2 12.7 C 14.8 12.1 15.2 10.5 14.3 9.4 C 13.8 8.8 14.0 8.1 14.7 7.6 Z';
-
 export function TierBadge({
   tier,
   level,
@@ -749,12 +747,11 @@ export function TierBadge({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const dim = size === 'sm' ? 32 : size === 'lg' ? 46 : 36;
-  const uid = `oc-badge-${tier.id}-${size}`;
   const isWood = tier.id === 'wood';
-  const topLight = isWood ? '#ecc27d' : tier.accentLight;
-  const topMid = isWood ? '#cf9a55' : tier.accentLight;
-  const topEdge = isWood ? '#9c6731' : tier.accent;
-  const sideColor = isWood ? '#784820' : tier.accent;
+  const topLight = isWood ? '#f0c784' : tier.accentLight;
+  const topMid = isWood ? '#cf9650' : tier.accentLight;
+  const topEdge = isWood ? '#9c632b' : tier.accent;
+  const sideColor = isWood ? '#734219' : tier.accent;
 
   return (
     <span
@@ -767,108 +764,15 @@ export function TierBadge({
       }
       title={`${tier.name} Tier${level ? ` · Level ${level}` : ''}`}
     >
-      <svg
-        width={dim}
-        height={dim}
-        viewBox="0 0 38 36"
-        aria-hidden="true"
+      <WoodTierPuzzleBadge
+        level={level}
+        size={dim}
         className="puzzle-tier-emblem"
-      >
-        <defs>
-          <linearGradient
-            id={`${uid}-top`}
-            x1="0.12"
-            y1="0.08"
-            x2="0.88"
-            y2="0.92"
-          >
-            <stop offset="0%" stopColor={topLight} />
-            <stop offset="56%" stopColor={topMid} />
-            <stop offset="100%" stopColor={topEdge} />
-          </linearGradient>
-        </defs>
-
-        <path
-          d={BADGE_TOP_PATH}
-          fill="rgba(16, 10, 4, 0.42)"
-          transform="translate(0, 6.2)"
-        />
-
-        <path
-          d="M 29.7 7.2 L 29.7 11.2 C 29.4 12.2 28.6 12.9 28.0 13.2 L 28.0 9.4 Z"
-          fill={sideColor}
-        />
-        <path
-          d="M 29.7 7.2 L 29.7 11.2 C 29.4 12.2 28.6 12.9 28.0 13.2 L 28.0 9.4 Z"
-          fill="rgba(18, 9, 3, 0.46)"
-        />
-
-        <path
-          d="M 3.8 14.8 L 3.8 19.8 Q 3.8 21.0 5.0 21.8 L 17.4 29.7 Q 18.2 30.2 19.0 30.2 L 19.0 24.9 L 4.6 16.1 Q 3.9 15.5 3.8 14.8 Z"
-          fill={sideColor}
-        />
-        <path
-          d="M 3.8 14.8 L 3.8 19.8 Q 3.8 21.0 5.0 21.8 L 17.4 29.7 Q 18.2 30.2 19.0 30.2 L 19.0 24.9 L 4.6 16.1 Q 3.9 15.5 3.8 14.8 Z"
-          fill="rgba(18, 9, 3, 0.28)"
-        />
-
-        <path
-          d="M 19.0 24.9 L 33.4 16.1 Q 34.1 15.5 34.2 14.8 L 34.2 19.8 Q 34.2 21.0 33.0 21.8 L 20.6 29.7 Q 19.8 30.2 19.0 30.2 Z"
-          fill={sideColor}
-        />
-        <path
-          d="M 19.0 24.9 L 33.4 16.1 Q 34.1 15.5 34.2 14.8 L 34.2 19.8 Q 34.2 21.0 33.0 21.8 L 20.6 29.7 Q 19.8 30.2 19.0 30.2 Z"
-          fill="rgba(18, 9, 3, 0.52)"
-        />
-
-        <path
-          d={BADGE_TOP_PATH}
-          fill={`url(#${uid}-top)`}
-          stroke={sideColor}
-          strokeWidth="1.25"
-          strokeLinejoin="round"
-        />
-
-        <path
-          d="M 19 7.6 L 30.2 14.8 L 19 22.0 L 7.8 14.8 Z"
-          fill={topEdge}
-          opacity="0.2"
-        />
-        <path
-          d="M 7.8 14.8 L 19 7.6 L 30.2 14.8"
-          fill="none"
-          stroke="rgba(255, 250, 232, 0.56)"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M 8.6 15.2 L 19 21.8 L 29.4 15.2"
-          fill="none"
-          stroke="rgba(24, 12, 4, 0.22)"
-          strokeWidth="0.95"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {level !== undefined && (
-          <text
-            x="19"
-            y="18.8"
-            textAnchor="middle"
-            fill="#ffffff"
-            stroke="#2a1608"
-            strokeWidth="3"
-            strokeLinejoin="round"
-            paintOrder="stroke"
-            fontSize="12.5"
-            fontWeight="900"
-            fontFamily="var(--font-ui)"
-          >
-            {level}
-          </text>
-        )}
-      </svg>
+        topLight={topLight}
+        topMid={topMid}
+        topEdge={topEdge}
+        sideColor={sideColor}
+      />
     </span>
   );
 }

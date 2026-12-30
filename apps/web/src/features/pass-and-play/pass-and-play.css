@@ -616,6 +616,9 @@
     grid-template-columns: 1fr 1fr;
   }
   .pass-time h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     margin: 12px 0 6px;
     font-size: 14px;
   }
