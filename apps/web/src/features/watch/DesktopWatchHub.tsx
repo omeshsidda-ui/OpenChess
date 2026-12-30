@@ -14,6 +14,118 @@ import type { WatchStreamerPlatform, WatchTvChannelKey } from './watchTypes';
 import sharedStyles from './WatchShared.module.css';
 import styles from './DesktopWatch.module.css';
 
+const STREAMER_TONES = [
+  styles.streamerTone0,
+  styles.streamerTone1,
+  styles.streamerTone2,
+  styles.streamerTone3,
+] as const;
+
+function EventBannerMedia({
+  src,
+  iconSize = 36,
+}: {
+  src?: string;
+  iconSize?: number;
+}) {
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const trimmed = src?.trim();
+  const shouldRenderImg = Boolean(trimmed) && failedSrc !== trimmed;
+  const isLoaded = Boolean(trimmed) && loadedSrc === trimmed;
+
+  return (
+    <div className={styles.eventBannerFallback} aria-hidden="true">
+      <EventsTrophyIcon size={iconSize} />
+      {shouldRenderImg && trimmed && (
+        <img
+          src={trimmed}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className={`${styles.mediaOverlayImg} ${
+            isLoaded ? styles.mediaOverlayImgLoaded : ''
+          }`}
+          onLoad={() => setLoadedSrc(trimmed)}
+          onError={() => setFailedSrc(trimmed)}
+        />
+      )}
+    </div>
+  );
+}
+
+function StreamerAvatar({
+  src,
+  displayName,
+}: {
+  src?: string;
+  displayName: string;
+}) {
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const trimmed = src?.trim();
+  const shouldRenderImg = Boolean(trimmed) && failedSrc !== trimmed;
+  const isLoaded = Boolean(trimmed) && loadedSrc === trimmed;
+
+  const cleanName = displayName.trim();
+  const monogram = (cleanName.slice(0, 2) || 'ST').toUpperCase();
+  const charCode = cleanName.length > 0 ? cleanName.charCodeAt(0) : 0;
+  const toneClass = STREAMER_TONES[charCode % STREAMER_TONES.length];
+
+  return (
+    <span
+      className={`${sharedStyles.thumb} ${styles.streamerFallback} ${toneClass}`}
+      aria-hidden="true"
+    >
+      {monogram}
+      {shouldRenderImg && trimmed && (
+        <img
+          src={trimmed}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className={`${styles.mediaOverlayImg} ${
+            isLoaded ? styles.mediaOverlayImgLoaded : ''
+          }`}
+          onLoad={() => setLoadedSrc(trimmed)}
+          onError={() => setFailedSrc(trimmed)}
+        />
+      )}
+    </span>
+  );
+}
+
+function ProviderInlineNotice({
+  message,
+  refreshing,
+  compact = false,
+  onRetry,
+}: {
+  message: string;
+  refreshing: boolean;
+  compact?: boolean;
+  onRetry: () => void;
+}) {
+  return (
+    <div
+      className={`${styles.inlineNotice} ${
+        compact ? styles.inlineNoticeCompact : ''
+      }`}
+      role="status"
+    >
+      <span className={styles.inlineNoticeText}>{message}</span>
+      <button
+        type="button"
+        className={styles.inlineRetryBtn}
+        disabled={refreshing}
+        onClick={onRetry}
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+
 export function DesktopWatchHub({
   hub,
   section,
@@ -39,8 +151,12 @@ export function DesktopWatchHub({
   const search = useBroadcastSearch(query, section === 'events');
 
   const { data, loading, refreshing, refresh } = hub;
-  const firstError =
-    data.errors.broadcasts ?? data.errors.tv ?? data.errors.streamers;
+  const allProvidersFailed = Boolean(
+    data.errors.broadcasts && data.errors.tv && data.errors.streamers,
+  );
+  const topError = allProvidersFailed
+    ? (data.errors.broadcasts ?? data.errors.tv ?? data.errors.streamers)
+    : null;
 
   const eventsList =
     query.trim().length >= 2
@@ -103,9 +219,9 @@ export function DesktopWatchHub({
         </div>
       </header>
 
-      {firstError && (
+      {topError && (
         <div className={sharedStyles.bannerWarn} role="status">
-          <span>{firstError}</span>
+          <span>Live Watch providers are unavailable right now.</span>
           <button
             type="button"
             className={sharedStyles.retryBtn}
@@ -156,6 +272,14 @@ export function DesktopWatchHub({
             />
           </div>
 
+          {!allProvidersFailed && data.errors.broadcasts && (
+            <ProviderInlineNotice
+              message={data.errors.broadcasts}
+              refreshing={refreshing}
+              onRetry={refresh}
+            />
+          )}
+
           <div className={styles.eventsGrid}>
             {eventsList.map((ev) => (
               <button
@@ -165,11 +289,7 @@ export function DesktopWatchHub({
                 onClick={() => onOpenEvent(ev.tourId, ev.round.id)}
               >
                 <div className={styles.eventBannerMedia}>
-                  {ev.image ? (
-                    <img src={ev.image} alt="" loading="lazy" />
-                  ) : (
-                    <EventsTrophyIcon size={36} />
-                  )}
+                  <EventBannerMedia src={ev.image} iconSize={36} />
                   {ev.round.ongoing && (
                     <span
                       className={`${sharedStyles.liveBadge} ${styles.eventBannerBadge}`}
@@ -219,6 +339,14 @@ export function DesktopWatchHub({
               ))}
             </div>
           </div>
+          {!allProvidersFailed && data.errors.streamers && (
+            <ProviderInlineNotice
+              message={data.errors.streamers}
+              refreshing={refreshing}
+              compact={filteredStreamers.length > 0}
+              onRetry={refresh}
+            />
+          )}
           {filteredStreamers.length > 0 ? (
             filteredStreamers.map((streamer) => (
               <a
@@ -228,13 +356,10 @@ export function DesktopWatchHub({
                 rel="noopener noreferrer"
                 className={sharedStyles.listRow}
               >
-                <span className={sharedStyles.thumb} aria-hidden="true">
-                  {streamer.avatarUrl ? (
-                    <img src={streamer.avatarUrl} alt="" loading="lazy" />
-                  ) : (
-                    streamer.displayName.slice(0, 2).toUpperCase()
-                  )}
-                </span>
+                <StreamerAvatar
+                  src={streamer.avatarUrl}
+                  displayName={streamer.displayName}
+                />
                 <span className={sharedStyles.rowBody}>
                   <span className={sharedStyles.rowTitleLine}>
                     {streamer.title && (
@@ -279,6 +404,13 @@ export function DesktopWatchHub({
                   All Events
                 </button>
               </div>
+              {!allProvidersFailed && data.errors.broadcasts && (
+                <ProviderInlineNotice
+                  message={data.errors.broadcasts}
+                  refreshing={refreshing}
+                  onRetry={refresh}
+                />
+              )}
               {loading && data.broadcasts.live.length === 0 ? (
                 <>
                   <div className={sharedStyles.skeletonRow} />
@@ -296,11 +428,7 @@ export function DesktopWatchHub({
                         onClick={() => onOpenEvent(ev.tourId, ev.round.id)}
                       >
                         <div className={styles.eventBannerMedia}>
-                          {ev.image ? (
-                            <img src={ev.image} alt="" loading="lazy" />
-                          ) : (
-                            <EventsTrophyIcon size={34} />
-                          )}
+                          <EventBannerMedia src={ev.image} iconSize={36} />
                           {ev.round.ongoing && (
                             <span
                               className={`${sharedStyles.liveBadge} ${styles.eventBannerBadge}`}
@@ -344,6 +472,13 @@ export function DesktopWatchHub({
                   Live TV
                 </button>
               </div>
+              {!allProvidersFailed && data.errors.tv && (
+                <ProviderInlineNotice
+                  message={data.errors.tv}
+                  refreshing={refreshing}
+                  onRetry={refresh}
+                />
+              )}
               {data.playingNow.length > 0 ? (
                 data.playingNow.slice(0, 7).map((item) => (
                   <button
@@ -352,7 +487,10 @@ export function DesktopWatchHub({
                     className={sharedStyles.listRow}
                     onClick={() => onWatchGame(item.gameId, item.channel)}
                   >
-                    <span className={sharedStyles.thumb} aria-hidden="true">
+                    <span
+                      className={`${sharedStyles.thumb} ${styles.playingIconTile}`}
+                      aria-hidden="true"
+                    >
                       {item.speed === 'bot' ? (
                         <BotMonitorIcon size={22} />
                       ) : (
@@ -410,6 +548,14 @@ export function DesktopWatchHub({
                   All ({data.streamers.length})
                 </button>
               </div>
+              {!allProvidersFailed && data.errors.streamers && (
+                <ProviderInlineNotice
+                  message={data.errors.streamers}
+                  refreshing={refreshing}
+                  compact={data.streamers.length > 0}
+                  onRetry={refresh}
+                />
+              )}
               {data.streamers.slice(0, 5).map((streamer) => (
                 <a
                   key={streamer.id}
@@ -418,13 +564,10 @@ export function DesktopWatchHub({
                   rel="noopener noreferrer"
                   className={sharedStyles.listRow}
                 >
-                  <span className={sharedStyles.thumb} aria-hidden="true">
-                    {streamer.avatarUrl ? (
-                      <img src={streamer.avatarUrl} alt="" loading="lazy" />
-                    ) : (
-                      streamer.displayName.slice(0, 2).toUpperCase()
-                    )}
-                  </span>
+                  <StreamerAvatar
+                    src={streamer.avatarUrl}
+                    displayName={streamer.displayName}
+                  />
                   <span className={sharedStyles.rowBody}>
                     <span className={sharedStyles.rowTitleLine}>
                       {streamer.title && (

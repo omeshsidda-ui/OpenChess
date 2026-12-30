@@ -1,4 +1,10 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { Chess, type Square } from 'chess.js';
 import {
   Activity,
@@ -13,6 +19,7 @@ import {
 import { computeCapturedPieces } from '@/shared/board/capturedPieces';
 import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
 import { BotClock, pairBotMoves } from '@/shared/board/playBoardShared';
+import { renderSanWithFigurine } from '@/shared/board/renderSanFigurine';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import type { ImportedGame } from '@/shared/data';
 import { useLiveWatchGame } from './useLiveWatchGame';
@@ -29,6 +36,26 @@ import '@/shared/styles/base-board.css';
 const EMPTY_DESTINATIONS: readonly Square[] = [];
 const NOOP_SQUARE = () => {};
 const NOOP_DROP = () => false;
+
+function subscribeTheme(onChange: () => void) {
+  if (
+    typeof MutationObserver === 'undefined' ||
+    typeof document === 'undefined'
+  ) {
+    return () => {};
+  }
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  return () => observer.disconnect();
+}
+
+function readThemeSnapshot(): 'dark' | 'light' {
+  if (typeof document === 'undefined') return 'dark';
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
 
 export function DesktopWatchWorkspace({
   target,
@@ -64,11 +91,77 @@ export function DesktopWatchWorkspace({
   const tvChannel = target.channel ?? 'best';
   const tvGames = useTvChannelGames(tvChannel, !isBroadcast);
   const [panelTab, setPanelTab] = useState<'list' | 'moves' | 'info'>('list');
+  const theme = useSyncExternalStore<'dark' | 'light'>(
+    subscribeTheme,
+    readThemeSnapshot,
+    () => 'dark',
+  );
 
   useEffect(() => {
     onRegisterFlip?.(live.toggleFlip);
     return () => onRegisterFlip?.(null);
   }, [onRegisterFlip, live.toggleFlip]);
+
+  const {
+    canStepBack,
+    canStepForward,
+    jumpToLive,
+    jumpToPly,
+    stepBack,
+    stepForward,
+    viewingLive,
+  } = live;
+  const movesLength = live.game?.moves.length ?? 0;
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const targetEl = event.target as HTMLElement | null;
+      if (targetEl) {
+        const tag = targetEl.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          targetEl.isContentEditable
+        ) {
+          return;
+        }
+      }
+      if (event.key === 'ArrowLeft') {
+        if (canStepBack) {
+          event.preventDefault();
+          stepBack();
+        }
+      } else if (event.key === 'ArrowRight') {
+        if (canStepForward) {
+          event.preventDefault();
+          stepForward();
+        }
+      } else if (event.key === 'Home') {
+        if (movesLength > 0) {
+          event.preventDefault();
+          jumpToPly(0);
+        }
+      } else if (event.key === 'End') {
+        if (!viewingLive) {
+          event.preventDefault();
+          jumpToLive();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    canStepBack,
+    canStepForward,
+    movesLength,
+    jumpToLive,
+    jumpToPly,
+    stepBack,
+    stepForward,
+    viewingLive,
+  ]);
 
   const chess = useMemo(() => {
     try {
@@ -261,7 +354,10 @@ export function DesktopWatchWorkspace({
         {/* Channel selector (TV) or Round selector (Broadcast) */}
         {!isBroadcast ? (
           <div style={{ padding: '8px 10px 0' }}>
-            <div className={sharedStyles.pillBar} aria-label="TV channels">
+            <div
+              className={`${sharedStyles.pillBar} ${styles.channelPillBar}`}
+              aria-label="TV channels"
+            >
               {WATCH_TV_CHANNELS.map((c) => (
                 <button
                   key={c.key}
@@ -282,7 +378,10 @@ export function DesktopWatchWorkspace({
           eventDetail.detail &&
           eventDetail.detail.rounds.length > 0 && (
             <div style={{ padding: '8px 10px 0' }}>
-              <div className={sharedStyles.pillBar} aria-label="Rounds">
+              <div
+                className={`${sharedStyles.pillBar} ${styles.channelPillBar}`}
+                aria-label="Rounds"
+              >
                 {eventDetail.detail.rounds.map((r) => (
                   <button
                     key={r.id}
@@ -462,7 +561,9 @@ export function DesktopWatchWorkspace({
                         pair.white && live.jumpToPly(pair.white.ply)
                       }
                     >
-                      {pair.white?.san ?? ''}
+                      {pair.white
+                        ? renderSanWithFigurine(pair.white.san, theme)
+                        : ''}
                     </button>
                     <button
                       type="button"
@@ -476,7 +577,9 @@ export function DesktopWatchWorkspace({
                         pair.black && live.jumpToPly(pair.black.ply)
                       }
                     >
-                      {pair.black?.san ?? ''}
+                      {pair.black
+                        ? renderSanWithFigurine(pair.black.san, theme)
+                        : ''}
                     </button>
                   </Fragment>
                 ))
@@ -590,8 +693,7 @@ export function DesktopWatchWorkspace({
             )}
             <button
               type="button"
-              className={sharedStyles.primaryActionBtn}
-              style={{ minHeight: 38 }}
+              className={`${sharedStyles.primaryActionBtn} ${styles.footerPrimaryBtn}`}
               disabled={!live.game || live.reviewLoading}
               onClick={() => void live.openInReview()}
             >
