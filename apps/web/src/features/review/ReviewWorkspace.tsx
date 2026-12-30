@@ -491,9 +491,11 @@ function ReviewWorkspaceContent(
       ? `Analyzing…${progressSuffix}`
       : p.analysisStatus === 'refining'
         ? `Refining…${progressSuffix}`
-        : p.analysisStatus === 'cancelled'
-          ? 'Cancelled'
-          : '';
+        : p.analysisStatus === 'complete'
+          ? `Complete${progressSuffix}`
+          : p.analysisStatus === 'cancelled'
+            ? 'Cancelled'
+            : '';
   const status = (
     <div className="analysis-status">
       <span role="status" aria-live="polite">

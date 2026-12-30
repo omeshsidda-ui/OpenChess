@@ -350,17 +350,19 @@ export function BotClock({
   ms,
   active,
   side,
+  ariaLabel,
 }: {
   ms: number;
   active: boolean;
   side?: 'w' | 'b';
+  ariaLabel?: string;
 }) {
   const low = ms <= 20_000;
   const sideCls = side === 'w' ? ' side-w' : side === 'b' ? ' side-b' : '';
   return (
     <span
       className={`bot-clock${sideCls}${active ? ' active' : ''}${low ? ' low' : ''}`}
-      aria-label={`Clock ${formatClockMs(ms)}`}
+      aria-label={ariaLabel ?? `Clock ${formatClockMs(ms)}`}
     >
       <Clock size={14} aria-hidden="true" />
       <span>{formatClockMs(ms)}</span>

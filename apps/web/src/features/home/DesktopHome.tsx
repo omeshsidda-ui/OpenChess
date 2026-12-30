@@ -237,10 +237,13 @@ export function DesktopHome({
   }
 
   return (
-    <div className={`desktop-home ${styles.home}`}>
+    <div
+      className={`desktop-home ${styles.home}${signedIn ? ' lichess-home-strip' : ''}`}
+    >
       <header className={styles.topBar}>
         {signedIn && lichessAccount?.profile ? (
           <div className={styles.profileIdentity}>
+            <h1 className={styles.srOnly}>Home</h1>
             <span className={styles.profileAvatar} aria-hidden="true">
               <NeutralPawnAvatar size={32} radius={3} />
             </span>
@@ -289,7 +292,7 @@ export function DesktopHome({
 
       <LocalMatchResume actions={localResume} />
 
-      <div className={styles.hero}>
+      <div className={`desktop-home-hero ${styles.hero}`}>
         <div className={styles.quickCol} aria-label="Quick start">
           <strong className={styles.quickTitle}>
             {signedIn ? 'Play Online' : 'Play Chess'}
@@ -320,7 +323,7 @@ export function DesktopHome({
 
           <button
             type="button"
-            className={`desktop-primary ${styles.primaryCta}`}
+            className={`desktop-primary desktop-home-play-cta ${styles.primaryCta}`}
             onClick={() =>
               signedIn && onQuickSeek
                 ? onQuickSeek(selectedPool)

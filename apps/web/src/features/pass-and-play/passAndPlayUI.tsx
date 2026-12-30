@@ -88,7 +88,12 @@ export function PassPlayer({
       </div>
       {ms !== undefined &&
         (desktop ? (
-          <BotClock ms={ms} active={active} side={side} />
+          <BotClock
+            ms={ms}
+            active={active}
+            side={side}
+            ariaLabel={`${side === 'w' ? 'White' : 'Black'} clock`}
+          />
         ) : (
           <span
             className={`pass-clock${ms <= 20_000 ? ' low' : ''}`}

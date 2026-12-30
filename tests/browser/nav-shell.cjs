@@ -200,7 +200,7 @@ async function checkNavDesktop(browser, base) {
     // Click Play in sidebar -> opens live Play setup with mode switcher beside stationary board
     await button('Play').click();
     await page
-      .getByRole('heading', { name: 'Connect Lichess', exact: true })
+      .getByRole('heading', { name: 'Play Online', exact: true })
       .waitFor();
     const switcher = page.getByRole('tablist', { name: 'Play mode' });
     await switcher.waitFor();
@@ -238,7 +238,7 @@ async function checkNavDesktop(browser, base) {
 
     await switcher.getByRole('tab', { name: 'Online', exact: true }).click();
     await page
-      .getByRole('heading', { name: 'Connect Lichess', exact: true })
+      .getByRole('heading', { name: 'Play Online', exact: true })
       .waitFor();
     await page
       .getByRole('button', { name: 'Connect Lichess', exact: true })
