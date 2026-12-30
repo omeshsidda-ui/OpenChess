@@ -17,10 +17,10 @@ The maintainer chooses scope. These milestones guide recommendations and do not 
 - **v1.5.2** redesigned the Mobile Puzzle Path (`<= 680px`) to Chess.com iOS visual parity with unified `40.24°` isometric projection, 1:1 OpenChess Knight marker, storybook cottage scenery, 120 Hz GPU-composited micro-animations, and zero-seam bottom dock fusion.
 - **v1.5.3** shipped Puzzle Path v2 Polish (cerulean cloud horizon, scroll-adaptive scrim, golden streak XP bar, glass chrome) alongside the Auto-Adaptive Local Coach Voice upgrade (`KittenTTS Nano` WASM, `Kokoro-82M` WebGPU, ranked OS voices, gapless playback, and 1-tap speaker controls).
 - **v1.6.0** shipped the live-updating **Watch** tab (FIDE/OTB Events, Playing Now & Live TV, deduplicated Lichess + Chess.com Streamers, 3-day Broadcast Schedule, ticking clocks, `onlineGameLock`-gated optional Stockfish eval, and 1-tap Review Game) and updated the mobile 5-tab bar to `Home · Puzzles · Train · Watch · More` with full Desktop Watch parity.
+- **v1.7.0** shipped the 6-phase **Desktop UI/UX Parity Program** (sidebar semantic tints & `8px` flyouts, `1084px` Desktop Home with 3D icons/quick-seek/6-pool Ratings/Friends rail, resilient Watch Hub image fallbacks & inline partial notices, `350px`/`5px` unified panels, Desktop live gameplay HUD with `DesktopLiveMovePanel`/captured pieces/`EndGameKingBadges`/Pip speech bubble/Pass & Play king cards, Review/Openings/Puzzles parity, and enriched Stats/History/`Settings` modal) with zero regressions to Mobile `0 px` fixed-board geometry.
 - **Next proposals:**
   - **Connected learning:** interactive Stockfish 19 Lite **Endgames** trainer, personal mistake drills, and linked opening/position practice.
   - **Mobile native gestures & offline shell (PR 2):** left-edge swipe-back (excluding board drags), drag-to-dismiss sheet detents, pull-to-refresh on synced feeds, and production-only offline app-shell Service Worker.
-  - **Desktop live gameplay parity:** Desktop live move browsing, captured pieces, and king badges.
   - **Personalized local training plans.**
 
 Use patch releases for compatible fixes. Agree on migrations before incompatible changes to saves or links.

@@ -1,22 +1,31 @@
 import type { ImportedGame } from '@/shared/data';
-import { useState, type ReactNode, type RefObject } from 'react';
+import { useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { ArrowLeft, Plus, Settings } from 'lucide-react';
 import {
   BoardSoundsButton,
   type BoardSoundsControl,
 } from '@/shared/board/BoardSoundsButton';
+import { computeCapturedPieces } from '@/shared/board/capturedPieces';
+import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
+import { EndGameKingBadges } from '@/shared/board/EndGameKingBadges';
+import { DesktopLiveMovePanel } from '@/shared/board/playBoardShared';
+import {
+  resolveDisplayedPosition,
+  useLiveMoveBrowser,
+} from '@/shared/board/useLiveMoveBrowser';
 import { flipModes, timePresets } from './passAndPlay';
 import { PassAndPlaySetup } from './PassAndPlaySetup';
 import {
   PassActions,
   PassBoard,
   PassConfirm,
-  PassMoves,
   PassOutcome,
   PassPlayer,
+  playerName,
   type PassConfirmation,
 } from './passAndPlayUI';
 import type { PassAndPlayControl } from './usePassAndPlay';
+import '@/shared/styles/base-board.css';
 import '@/shared/styles/play-workspace.css';
 
 export default function DesktopPassAndPlay({
@@ -38,19 +47,90 @@ export default function DesktopPassAndPlay({
 }) {
   const [confirm, setConfirm] = useState<PassConfirmation>();
   const [dismissedRound, setDismissedRound] = useState<number | null>(null);
+  const browser = useLiveMoveBrowser({
+    movesLength: game.moves.length,
+    resetKey: `${game.matchId ?? 'none'}:${game.round}`,
+  });
+
   const activeConfirm = game.status === 'playing' ? confirm : undefined;
-  const top = game.flipped ? 'w' : 'b';
+  const top: 'w' | 'b' = game.flipped ? 'w' : 'b';
+  const bottom: 'w' | 'b' = top === 'w' ? 'b' : 'w';
   const time = timePresets.find(({ id }) => game.settings.timeId === id);
-  const modalDismissed =
-    game.status === 'gameover' && dismissedRound === game.round;
+  const isGameOver = game.status === 'gameover';
+  const modalDismissed = isGameOver && dismissedRound === game.round;
+  const showEndBadges = isGameOver && browser.isLive && Boolean(game.outcome);
+
+  const historicalPos = useMemo(
+    () =>
+      resolveDisplayedPosition(
+        game.moves,
+        game.settings.fen,
+        browser.displayedPly,
+      ),
+    [browser.displayedPly, game.moves, game.settings.fen],
+  );
+  const displayedFen = browser.isLive ? game.fen : historicalPos.fen;
+
+  const capturedSummary = useMemo(
+    () => computeCapturedPieces(game.settings.fen, displayedFen),
+    [displayedFen, game.settings.fen],
+  );
+
+  const capturesFor = (side: 'w' | 'b') =>
+    side === 'w' ? (
+      <CapturedPiecesRow
+        groups={capturedSummary.byWhite}
+        advantage={capturedSummary.whiteAdvantage}
+        pieceColor="b"
+      />
+    ) : (
+      <CapturedPiecesRow
+        groups={capturedSummary.byBlack}
+        advantage={capturedSummary.blackAdvantage}
+        pieceColor="w"
+      />
+    );
+
   return (
     <main className="desktop-workspace play-workspace pass-desktop">
       <section className="board-column" aria-label="Chess board">
-        <PassPlayer game={game} side={top} />
+        <PassPlayer
+          game={game}
+          side={top}
+          desktop
+          captures={capturesFor(top)}
+        />
         <div className="board-wrap play-no-rail">
-          <PassBoard key={game.round} game={game} />
+          <PassBoard
+            key={game.round}
+            game={game}
+            historicalFen={browser.isLive ? undefined : historicalPos.fen}
+            historicalMoveUci={
+              browser.isLive ? undefined : (historicalPos.move?.uci ?? null)
+            }
+            historicalParentFen={
+              browser.isLive ? undefined : historicalPos.parentFen
+            }
+            readOnly={!browser.isLive}
+            endBadges={
+              showEndBadges && game.outcome ? (
+                <EndGameKingBadges
+                  className="pass-board-end-badges"
+                  fen={displayedFen}
+                  flipped={game.flipped}
+                  winner={game.outcome.winner}
+                  reason={game.outcome.reason}
+                />
+              ) : undefined
+            }
+          />
         </div>
-        <PassPlayer game={game} side={top === 'w' ? 'b' : 'w'} />
+        <PassPlayer
+          game={game}
+          side={bottom}
+          desktop
+          captures={capturesFor(bottom)}
+        />
       </section>
       <section
         className="desktop-review-card"
@@ -80,7 +160,7 @@ export default function DesktopPassAndPlay({
             <div className="pass-meta">
               {time?.label} · {flipModes[game.settings.flipMode]}
             </div>
-            {game.status === 'gameover' && game.outcome && modalDismissed && (
+            {isGameOver && game.outcome && modalDismissed && (
               <div className="play-outcome-card" role="status">
                 <div className="play-outcome-top">
                   <strong>{game.outcome.termination}</strong>
@@ -126,7 +206,11 @@ export default function DesktopPassAndPlay({
                 </div>
               </div>
             )}
-            <PassMoves game={game} />
+            <DesktopLiveMovePanel
+              moves={game.moves}
+              browser={browser}
+              emptyText={`${playerName(game, game.turn)} to move`}
+            />
             {activeConfirm && (
               <PassConfirm
                 game={game}

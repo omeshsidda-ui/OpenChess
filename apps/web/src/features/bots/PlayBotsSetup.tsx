@@ -345,7 +345,7 @@ export function PlayBotsSetup({
         >
           <button
             type="button"
-            className="desktop-primary play-choose-btn"
+            className="desktop-primary is-xl play-choose-btn"
             onClick={() => onStepChange('options')}
           >
             Choose
@@ -379,7 +379,7 @@ export function PlayBotsSetup({
           <div className="play-picker-footer">
             <button
               type="button"
-              className="desktop-primary play-start-btn"
+              className="desktop-primary is-xl play-start-btn"
               onClick={handleStart}
             >
               Start Game

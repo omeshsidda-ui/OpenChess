@@ -211,7 +211,7 @@ module.exports = async function checkDesktopCore(browser, base) {
     await button('Analyze game').click();
     await button('Cancel').waitFor();
     await button('Cancel').click();
-    await page.locator('.analysis-status').getByText(/idle/i).waitFor();
+    await button('Analyze game').waitFor();
     const started = Date.now();
     await button('Analyze game').click();
     await page.locator('.graph path').first().waitFor({ timeout: 30000 });

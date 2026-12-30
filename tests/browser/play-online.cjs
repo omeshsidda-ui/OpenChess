@@ -286,7 +286,10 @@ async function playOnlineDesktop(browser, base) {
 
     // Settings signed-out shows Connect Lichess
     await button('Settings').click();
-    await button('Connect Lichess').waitFor();
+    await page
+      .getByRole('dialog', { name: 'Settings' })
+      .getByRole('button', { name: 'Connect Lichess', exact: true })
+      .waitFor();
     await button('Done').click();
 
     // 2. Complete real OAuth PKCE callback (?code=...&state=...), strip URL params cleanly, and preserve history.state
@@ -327,38 +330,15 @@ async function playOnlineDesktop(browser, base) {
 
     // Home shows Resume Active Game banner, rating strip (Rapid, Blitz, Classical, Puzzles), and auto-synced Recent Games
     await button('Resume Active Game').waitFor();
-    await page
-      .locator('.lichess-home-strip')
-      .getByText('@Alice', { exact: true })
-      .waitFor();
-    await page
-      .locator('.lichess-home-strip')
-      .getByText('1755', { exact: true })
-      .waitFor();
-    await page
-      .locator('.lichess-home-strip')
-      .getByText('1680', { exact: true })
-      .waitFor();
-    await page
-      .locator('.lichess-home-strip')
-      .getByText('1810', { exact: true })
-      .waitFor();
-    await page
-      .locator('.lichess-home-strip')
-      .getByText('1945', { exact: true })
-      .waitFor();
-    await page
-      .locator('.lichess-home-strip')
-      .getByText('+22', { exact: true })
-      .waitFor();
-    await page
-      .locator('.lichess-home-strip')
-      .getByText('-4', { exact: true })
-      .waitFor();
-    await page
-      .locator('.lichess-home-strip')
-      .getByText('80', { exact: true })
-      .waitFor();
+    const homeSignedIn = page.locator('.desktop-home.lichess-home-strip');
+    await homeSignedIn.getByText('@Alice', { exact: true }).waitFor();
+    await homeSignedIn.getByText('1755', { exact: true }).waitFor();
+    await homeSignedIn.getByText('1680', { exact: true }).waitFor();
+    await homeSignedIn.getByText('1810', { exact: true }).waitFor();
+    await homeSignedIn.getByText('1945', { exact: true }).waitFor();
+    await homeSignedIn.getByText('+22', { exact: true }).waitFor();
+    await homeSignedIn.getByText('-4', { exact: true }).waitFor();
+    await homeSignedIn.getByText('80', { exact: true }).waitFor();
     await page
       .locator('.oc-unified-desktop-row > button:first-child')
       .first()
@@ -561,7 +541,10 @@ async function playOnlineDesktop(browser, base) {
       .getByRole('dialog', { name: 'Disconnect Lichess?' })
       .getByRole('button', { name: 'Disconnect' })
       .click();
-    await button('Connect Lichess').waitFor();
+    await page
+      .getByRole('dialog', { name: 'Settings' })
+      .getByRole('button', { name: 'Connect Lichess', exact: true })
+      .waitFor();
     await button('Done').click();
     assert.equal(await page.locator('.lichess-home-strip').count(), 0);
 

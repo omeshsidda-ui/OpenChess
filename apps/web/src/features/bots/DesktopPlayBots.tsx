@@ -2,13 +2,12 @@ import type { ImportedGame } from '@/shared/data';
 import {
   lazy,
   Suspense,
-  useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
   type RefObject,
 } from 'react';
+import { Chess } from 'chess.js';
 import {
   ArrowLeft,
   ArrowUpDown,
@@ -22,13 +21,20 @@ import {
   type BoardSoundsControl,
 } from '@/shared/board/BoardSoundsButton';
 import { Piece } from '@/shared/board/Piece';
+import { computeCapturedPieces } from '@/shared/board/capturedPieces';
+import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
+import { EndGameKingBadges } from '@/shared/board/EndGameKingBadges';
+import {
+  resolveDisplayedPosition,
+  useLiveMoveBrowser,
+} from '@/shared/board/useLiveMoveBrowser';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
 import { START_FEN } from '@/shared/board/playGameShared';
 import {
   BotClock,
-  pairBotMoves,
+  DesktopLiveMovePanel,
   usePlayBoardInteraction,
 } from '@/shared/board/playBoardShared';
 import type { BotGameControl, PlayBotsStep } from './useBotGame';
@@ -66,7 +72,6 @@ export function DesktopPlayBots({
   const [confirmResignMatchId, setConfirmResignMatchId] = useState<
     string | null
   >(null);
-  const playMovesRef = useRef<HTMLDivElement>(null);
 
   if (botGame.status !== 'setup' && playStep !== 'pick') {
     setPlayStep('pick');
@@ -76,10 +81,10 @@ export function DesktopPlayBots({
     botGame.status === 'playing' &&
     confirmResignMatchId === (botGame.matchId ?? 'live');
 
-  useEffect(() => {
-    const el = playMovesRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [botGame.moves.length]);
+  const browser = useLiveMoveBrowser({
+    movesLength: botGame.moves.length,
+    resetKey: botGame.matchId,
+  });
 
   const premove = usePremovePreference();
   const previewFen =
@@ -106,7 +111,6 @@ export function DesktopPlayBots({
     botGame.status === 'setup'
       ? botGame.sideChoice === 'black'
       : botGame.flipped;
-  const playPairs = useMemo(() => pairBotMoves(botGame.moves), [botGame.moves]);
   const playTopColor: 'w' | 'b' = playFlipped ? 'w' : 'b';
   const playBottomColor: 'w' | 'b' = playFlipped ? 'b' : 'w';
   const playTopIsPlayer =
@@ -123,9 +127,66 @@ export function DesktopPlayBots({
         ? START_FEN
         : undefined;
 
+  const displayed = useMemo(
+    () =>
+      resolveDisplayedPosition(botGame.moves, START_FEN, browser.displayedPly),
+    [botGame.moves, browser.displayedPly],
+  );
+
+  const displayedFen =
+    botGame.status === 'setup'
+      ? previewFen
+      : browser.isLive
+        ? botGame.fen
+        : displayed.fen;
+
+  const historicalChess = useMemo(() => {
+    try {
+      return new Chess(displayed.fen);
+    } catch {
+      return new Chess();
+    }
+  }, [displayed.fen]);
+
+  const capturedSummary = useMemo(
+    () => computeCapturedPieces(START_FEN, displayedFen),
+    [displayedFen],
+  );
+
+  const capturesFor = (color: 'w' | 'b') =>
+    color === 'w'
+      ? {
+          groups: capturedSummary.byWhite,
+          advantage: capturedSummary.whiteAdvantage,
+          pieceColor: 'b' as const,
+        }
+      : {
+          groups: capturedSummary.byBlack,
+          advantage: capturedSummary.blackAdvantage,
+          pieceColor: 'w' as const,
+        };
+
+  const topCaptures = capturesFor(playTopColor);
+  const bottomCaptures = capturesFor(playBottomColor);
+  const showEndBadges =
+    botGame.status === 'gameover' && Boolean(botGame.outcome) && browser.isLive;
+
+  const bubbleMessage =
+    botGame.status === 'gameover' && botGame.outcome
+      ? botGame.outcome.message
+      : botGame.botThinking
+        ? `${botGame.activeBot.name} is thinking…`
+        : botGame.hint
+          ? `Hint: ${botGame.hint.san}`
+          : botGame.moves.length === 0
+            ? botGame.activeBot.greeting
+            : botGame.turn === botGame.playerColor
+              ? 'Your turn'
+              : `${botGame.activeBot.name} to move`;
+
   const entry = botGame.savedGame;
   return (
-    <main className="desktop-workspace play-workspace">
+    <main className="desktop-workspace play-workspace play-bots-workspace">
       <section className="board-column" aria-label="Chess board">
         <div className="player play-player">
           <span
@@ -140,15 +201,30 @@ export function DesktopPlayBots({
               </Suspense>
             )}
           </span>
-          <strong>
-            {playTopIsPlayer
-              ? 'You'
-              : `${displayedPlayBot.name} (${displayedPlayBot.elo})`}
-          </strong>
-          {!playTopIsPlayer && botGame.botThinking && <small>Thinking…</small>}
+          <div className="desktop-player-copy">
+            <div className="desktop-player-title-line">
+              <strong>
+                {playTopIsPlayer
+                  ? 'You'
+                  : `${displayedPlayBot.name} (${displayedPlayBot.elo})`}
+              </strong>
+              {!playTopIsPlayer && botGame.botThinking && (
+                <small>Thinking…</small>
+              )}
+            </div>
+            {botGame.status !== 'setup' && (
+              <CapturedPiecesRow
+                className="captured-pieces-row"
+                groups={topCaptures.groups}
+                advantage={topCaptures.advantage}
+                pieceColor={topCaptures.pieceColor}
+              />
+            )}
+          </div>
           {botGame.status !== 'setup' && botGame.clocks && (
             <BotClock
               ms={botGame.clocks[playTopColor]}
+              side={playTopColor}
               active={
                 botGame.status === 'playing' && botGame.turn === playTopColor
               }
@@ -161,30 +237,50 @@ export function DesktopPlayBots({
               flipped={playFlipped}
               showRanks
               className="chessboard"
-              chess={playBoard.chess}
-              move={lastPlayMove?.uci ?? null}
-              parentFen={lastPlayParentFen}
+              chess={browser.isLive ? playBoard.chess : historicalChess}
+              move={
+                browser.isLive
+                  ? (lastPlayMove?.uci ?? null)
+                  : (displayed.move?.uci ?? null)
+              }
+              parentFen={
+                browser.isLive ? lastPlayParentFen : displayed.parentFen
+              }
               badge={null}
-              arrow={botGame.hint?.uci}
+              arrow={browser.isLive ? botGame.hint?.uci : undefined}
               locked={
+                !browser.isLive ||
                 botGame.status !== 'playing' ||
                 Boolean(playBoard.promotion) ||
                 (!playBoard.premoveActive &&
                   botGame.turn !== botGame.playerColor)
               }
-              displayFen={playBoard.displayFen}
-              draggableColor={playBoard.draggableColor}
-              premoveSquares={playBoard.premoveSquares}
+              displayFen={browser.isLive ? playBoard.displayFen : undefined}
+              draggableColor={
+                browser.isLive ? playBoard.draggableColor : undefined
+              }
+              premoveSquares={
+                browser.isLive ? playBoard.premoveSquares : undefined
+              }
               onCancelPremove={
-                playBoard.premoveQueue.length > 0
+                browser.isLive && playBoard.premoveQueue.length > 0
                   ? playBoard.clearPremoves
                   : undefined
               }
-              selected={playBoard.selected}
-              destinations={playBoard.destinations}
-              onSquare={playBoard.clickSquare}
-              onDrop={playBoard.attemptMove}
+              selected={browser.isLive ? playBoard.selected : null}
+              destinations={browser.isLive ? playBoard.destinations : []}
+              onSquare={browser.isLive ? playBoard.clickSquare : () => {}}
+              onDrop={browser.isLive ? playBoard.attemptMove : () => false}
             />
+            {showEndBadges && botGame.outcome && (
+              <EndGameKingBadges
+                className="desktop-play-bots-end-badges"
+                fen={displayedFen}
+                flipped={playFlipped}
+                winner={botGame.outcome.winner}
+                reason={botGame.outcome.reason}
+              />
+            )}
           </div>
         </div>
         <div className="player play-player white-player">
@@ -200,15 +296,30 @@ export function DesktopPlayBots({
               </Suspense>
             )}
           </span>
-          <strong>
-            {!playTopIsPlayer
-              ? 'You'
-              : `${displayedPlayBot.name} (${displayedPlayBot.elo})`}
-          </strong>
-          {playTopIsPlayer && botGame.botThinking && <small>Thinking…</small>}
+          <div className="desktop-player-copy">
+            <div className="desktop-player-title-line">
+              <strong>
+                {!playTopIsPlayer
+                  ? 'You'
+                  : `${displayedPlayBot.name} (${displayedPlayBot.elo})`}
+              </strong>
+              {playTopIsPlayer && botGame.botThinking && (
+                <small>Thinking…</small>
+              )}
+            </div>
+            {botGame.status !== 'setup' && (
+              <CapturedPiecesRow
+                className="captured-pieces-row"
+                groups={bottomCaptures.groups}
+                advantage={bottomCaptures.advantage}
+                pieceColor={bottomCaptures.pieceColor}
+              />
+            )}
+          </div>
           {botGame.status !== 'setup' && botGame.clocks && (
             <BotClock
               ms={botGame.clocks[playBottomColor]}
+              side={playBottomColor}
               active={
                 botGame.status === 'playing' && botGame.turn === playBottomColor
               }
@@ -259,7 +370,25 @@ export function DesktopPlayBots({
           </Suspense>
         ) : (
           <div className="desktop-play-live">
-            {botGame.outcome ? (
+            <div className="desktop-bot-stage">
+              <div className="desktop-bot-avatar" aria-hidden="true">
+                <Suspense fallback={null}>
+                  <BotAvatar botId={botGame.activeBot.id} />
+                </Suspense>
+              </div>
+              <div
+                className={`desktop-bot-bubble${botGame.botThinking ? ' is-thinking' : ''}`}
+                role="status"
+                aria-live="polite"
+              >
+                <span className="desktop-bot-bubble-name">
+                  <strong>{botGame.activeBot.name}</strong>
+                  <small>({botGame.activeBot.elo})</small>
+                </span>
+                <p>{bubbleMessage}</p>
+              </div>
+            </div>
+            {botGame.outcome && (
               <div className="play-outcome-card" role="status">
                 <div className="play-outcome-top">
                   <strong>{botGame.outcome.termination}</strong>
@@ -306,57 +435,8 @@ export function DesktopPlayBots({
                   </div>
                 </div>
               </div>
-            ) : (
-              <div
-                className={`play-status-banner${botGame.botThinking ? ' thinking' : ''}`}
-                role="status"
-              >
-                <span>
-                  {botGame.botThinking
-                    ? `${botGame.activeBot.name} is thinking…`
-                    : botGame.turn === botGame.playerColor
-                      ? 'Your turn'
-                      : `${botGame.activeBot.name} to move`}
-                </span>
-              </div>
             )}
-            {botGame.hint && (
-              <div className="play-hint-banner" role="status">
-                Hint: {botGame.hint.san}
-              </div>
-            )}
-            <div
-              className="desktop-play-moves"
-              ref={playMovesRef}
-              aria-label="Game moves"
-            >
-              {playPairs.length ? (
-                playPairs.map((pair) => {
-                  const lastPly = botGame.moves.at(-1)?.ply;
-                  return (
-                    <div className="move-pair" key={pair.number}>
-                      <span className="move-number">{pair.number}.</span>
-                      {pair.white && (
-                        <span
-                          className={`move-row move-w${pair.white.ply === lastPly ? ' is-last' : ''}`}
-                        >
-                          <strong>{pair.white.san}</strong>
-                        </span>
-                      )}
-                      {pair.black && (
-                        <span
-                          className={`move-row move-b${pair.black.ply === lastPly ? ' is-last' : ''}`}
-                        >
-                          <strong>{pair.black.san}</strong>
-                        </span>
-                      )}
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="empty">Make your move on the board.</p>
-              )}
-            </div>
+            <DesktopLiveMovePanel moves={botGame.moves} browser={browser} />
             <div className="desktop-play-actions">
               <button type="button" onClick={botGame.flipBoard}>
                 <ArrowUpDown size={17} aria-hidden="true" />

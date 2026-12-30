@@ -57,7 +57,7 @@ export function PlayOnlineSetup({
       <div className="desktop-play-card-body">
         <OnlineSignedOutCard
           account={account}
-          ctaClass="desktop-primary play-online-connect-cta"
+          ctaClass="desktop-primary is-xl play-online-connect-cta"
           onPlayBots={onPlayBots}
         />
       </div>
@@ -302,7 +302,7 @@ export function PlayOnlineSetup({
 
           <button
             type="button"
-            className="desktop-primary play-online-start-btn"
+            className="desktop-primary is-xl play-online-start-btn"
             onClick={() =>
               void game.startSeek({
                 time: selectedPool.timeMinutes,

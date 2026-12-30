@@ -103,6 +103,27 @@
     --grade-miss: #fa796c;
     --grade-blunder: #fa584c;
     --grade-ink: white;
+    --cc-canvas: #f4f3ef;
+    --cc-opaque-bg: #ffffff;
+    --cc-sidebar-bg: #ffffff;
+    --cc-card-bg: #ffffff;
+    --cc-card-header-bg: rgba(0, 0, 0, 0.03);
+    --cc-card-border: #deddd9;
+    --cc-sub-bg: rgba(0, 0, 0, 0.04);
+    --cc-zebra-bg: rgba(0, 0, 0, 0.025);
+    --cc-raised-bg: linear-gradient(#ffffff 0%, #f0efe9 100%);
+    --cc-raised-hover: linear-gradient(#f8f7f3 0%, #e7e5de 100%);
+    --cc-raised-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.08),
+      0 2px 4px rgba(0, 0, 0, 0.05);
+    --cc-primary-bg: linear-gradient(#81b64c 0%, #5d9948 100%);
+    --cc-primary-edge: #45753c;
+    --cc-primary-shadow:
+      inset 0 1px 0 0 rgba(178, 224, 104, 0.4), inset 0 -1px 0 0 #45753c,
+      inset 0 2px 4px 0 rgba(178, 224, 104, 0.5),
+      inset 0 -2px 4px 0 rgba(69, 117, 60, 0.5),
+      0 1px 2px 0 rgba(0, 0, 0, 0.14), 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+    --cc-input-bg: rgba(0, 0, 0, 0.05);
   }
   :root[data-theme='dark'] {
     color-scheme: dark;
@@ -129,6 +150,26 @@
     --line: #ffffff12;
     --primary: linear-gradient(#95c65a, #74a746);
     --raised: linear-gradient(#3b3935, #34332f);
+    --cc-canvas: #312e2b;
+    --cc-opaque-bg: #262421;
+    --cc-sidebar-bg: rgba(0, 0, 0, 0.2);
+    --cc-card-bg: rgba(0, 0, 0, 0.2);
+    --cc-card-header-bg: rgba(0, 0, 0, 0.14);
+    --cc-card-border: rgba(255, 255, 255, 0.1);
+    --cc-sub-bg: rgba(255, 255, 255, 0.05);
+    --cc-zebra-bg: rgba(255, 255, 255, 0.02);
+    --cc-raised-bg: linear-gradient(
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
+    --cc-raised-hover: linear-gradient(
+      rgba(255, 255, 255, 0.15) 0%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+    --cc-raised-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.14),
+      0 2px 4px rgba(0, 0, 0, 0.1);
+    --cc-input-bg: rgba(255, 255, 255, 0.08);
   }
   [data-verdict] {
     --grade-text: color-mix(in srgb, var(--grade) 55%, black);

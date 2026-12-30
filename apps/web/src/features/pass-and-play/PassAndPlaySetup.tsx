@@ -59,15 +59,9 @@ export function PassAndPlaySetup({
           <ChevronDown size={17} aria-hidden="true" />
         </button>
 
-        <label className={variant === 'mobile' ? 'pass-row-select' : undefined}>
-          {variant === 'mobile' ? (
-            <>
-              <LayoutGrid size={19} aria-hidden="true" />
-              <span className="pass-row-label">Starting Position</span>
-            </>
-          ) : (
-            'Starting Position'
-          )}
+        <label className="pass-row-select">
+          <LayoutGrid size={19} aria-hidden="true" />
+          <span className="pass-row-label">Starting Position</span>
           <select
             aria-label="Starting Position"
             value={custom ? 'custom' : 'standard'}
@@ -76,13 +70,11 @@ export function PassAndPlaySetup({
             <option value="standard">Standard</option>
             <option value="custom">Custom FEN</option>
           </select>
-          {variant === 'mobile' && <ChevronDown size={17} aria-hidden="true" />}
+          <ChevronDown size={17} aria-hidden="true" />
         </label>
 
         {custom && (
-          <label
-            className={variant === 'mobile' ? 'pass-fen-field' : undefined}
-          >
+          <label className="pass-fen-field">
             FEN
             <input
               value={settings.fen}
@@ -101,15 +93,9 @@ export function PassAndPlaySetup({
           </label>
         )}
 
-        <label className={variant === 'mobile' ? 'pass-row-select' : undefined}>
-          {variant === 'mobile' ? (
-            <>
-              <RefreshCw size={19} aria-hidden="true" />
-              <span className="pass-row-label">Flip Mode</span>
-            </>
-          ) : (
-            'Flip Mode'
-          )}
+        <label className="pass-row-select">
+          <RefreshCw size={19} aria-hidden="true" />
+          <span className="pass-row-label">Flip Mode</span>
           <select
             aria-label="Flip Mode"
             value={settings.flipMode}
@@ -126,56 +112,35 @@ export function PassAndPlaySetup({
               </option>
             ))}
           </select>
-          {variant === 'mobile' && <ChevronDown size={17} aria-hidden="true" />}
+          <ChevronDown size={17} aria-hidden="true" />
         </label>
 
-        {variant === 'mobile' ? (
-          <div className="pass-player-cards">
-            {(['white', 'black'] as const).map((side) => {
-              const label = side === 'white' ? 'White' : 'Black';
-              const color = side === 'white' ? 'w' : 'b';
-              return (
-                <label className="pass-player-card" key={side}>
-                  <span
-                    className={`pass-card-avatar side-${color}`}
-                    aria-hidden="true"
-                  >
-                    <Piece color={color} type="k" />
-                  </span>
-                  <span className="pass-card-label">{label}</span>
-                  <input
-                    aria-label={label}
-                    maxLength={24}
-                    value={settings[side]}
-                    placeholder={label}
-                    onChange={(event) =>
-                      setSettings({ ...settings, [side]: event.target.value })
-                    }
-                  />
-                </label>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="pass-names">
-            {(['white', 'black'] as const).map((side) => {
-              const label = side === 'white' ? 'White' : 'Black';
-              return (
-                <label key={side}>
-                  {label}
-                  <input
-                    maxLength={24}
-                    value={settings[side]}
-                    placeholder={label}
-                    onChange={(event) =>
-                      setSettings({ ...settings, [side]: event.target.value })
-                    }
-                  />
-                </label>
-              );
-            })}
-          </div>
-        )}
+        <div className="pass-player-cards">
+          {(['white', 'black'] as const).map((side) => {
+            const label = side === 'white' ? 'White' : 'Black';
+            const color = side === 'white' ? 'w' : 'b';
+            return (
+              <label className="pass-player-card" key={side}>
+                <span
+                  className={`pass-card-avatar side-${color}`}
+                  aria-hidden="true"
+                >
+                  <Piece color={color} type="k" />
+                </span>
+                <span className="pass-card-label">{label}</span>
+                <input
+                  aria-label={label}
+                  maxLength={24}
+                  value={settings[side]}
+                  placeholder={label}
+                  onChange={(event) =>
+                    setSettings({ ...settings, [side]: event.target.value })
+                  }
+                />
+              </label>
+            );
+          })}
+        </div>
 
         <label className="pass-switch">
           Allow hints

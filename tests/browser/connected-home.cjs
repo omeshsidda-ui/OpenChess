@@ -268,7 +268,7 @@ module.exports = async function connectedHome(browser, base, mobile) {
       await homeButton.click();
       await settleMobile();
       await openPlay();
-      await heading('Connect Lichess').waitFor();
+      await heading(mobile ? 'Connect Lichess' : 'Play Online').waitFor();
       await settleMobile();
       await capture(
         page,
@@ -278,7 +278,7 @@ module.exports = async function connectedHome(browser, base, mobile) {
       await button('Play Bots Offline Instead').click();
       await heading('Play Bots').waitFor();
       await page.goBack();
-      await heading('Connect Lichess').waitFor();
+      await heading(mobile ? 'Connect Lichess' : 'Play Online').waitFor();
       await button('Connect Lichess').click();
 
       await heading(mobile ? 'Play' : 'Play Online').waitFor();

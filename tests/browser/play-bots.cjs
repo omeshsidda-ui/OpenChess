@@ -161,7 +161,10 @@ async function playDesktop(browser, base) {
 
     // Hint & Takeback
     await button('Hint').click();
-    await page.locator('.play-hint-banner').waitFor({ timeout: 10000 });
+    await page
+      .locator('.desktop-bot-bubble, .play-hint-banner')
+      .getByText(/Hint:/i)
+      .waitFor({ timeout: 10000 });
     await button('Takeback').click();
     await page.waitForFunction(
       () =>

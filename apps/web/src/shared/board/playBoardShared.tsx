@@ -1,7 +1,22 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { Chess, type Square } from 'chess.js';
-import { Clock } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Clock,
+} from 'lucide-react';
 import { formatClockMs, type MoveLogEntry } from './playGameShared';
+import { renderSanWithFigurine } from './renderSanFigurine';
+import type { LiveMoveBrowser } from './useLiveMoveBrowser';
 import {
   getPremoveDestinations,
   isPremovePromotion,
@@ -311,15 +326,250 @@ export function usePlayBoardInteraction(
   };
 }
 
-export function BotClock({ ms, active }: { ms: number; active: boolean }) {
+function subscribeDocTheme(onChange: () => void) {
+  if (
+    typeof MutationObserver === 'undefined' ||
+    typeof document === 'undefined'
+  ) {
+    return () => {};
+  }
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  return () => observer.disconnect();
+}
+
+function readDocTheme(): 'dark' | 'light' {
+  if (typeof document === 'undefined') return 'dark';
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+export function BotClock({
+  ms,
+  active,
+  side,
+  ariaLabel,
+}: {
+  ms: number;
+  active: boolean;
+  side?: 'w' | 'b';
+  ariaLabel?: string;
+}) {
   const low = ms <= 20_000;
+  const sideCls = side === 'w' ? ' side-w' : side === 'b' ? ' side-b' : '';
   return (
     <span
-      className={`bot-clock${active ? ' active' : ''}${low ? ' low' : ''}`}
-      aria-label={`Clock ${formatClockMs(ms)}`}
+      className={`bot-clock${sideCls}${active ? ' active' : ''}${low ? ' low' : ''}`}
+      aria-label={ariaLabel ?? `Clock ${formatClockMs(ms)}`}
     >
       <Clock size={14} aria-hidden="true" />
       <span>{formatClockMs(ms)}</span>
     </span>
+  );
+}
+
+export function DesktopLiveMovePanel({
+  moves,
+  browser,
+  emptyText = 'Make your move on the board.',
+}: {
+  moves: readonly MoveLogEntry[];
+  browser: LiveMoveBrowser;
+  emptyText?: string;
+}) {
+  const movesRef = useRef<HTMLDivElement>(null);
+  const theme = useSyncExternalStore<'dark' | 'light'>(
+    subscribeDocTheme,
+    readDocTheme,
+    () => 'dark',
+  );
+  const pairs = useMemo(() => pairBotMoves(moves), [moves]);
+  const {
+    displayedPly,
+    isLive,
+    hasUnseenLiveMove,
+    canGoBack,
+    canGoForward,
+    goBack,
+    goForward,
+    jumpTo,
+    jumpToLive,
+  } = browser;
+  const totalMoves = moves.length;
+
+  useEffect(() => {
+    const el = movesRef.current;
+    if (!el) return;
+    if (isLive) {
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
+    const active = el.querySelector<HTMLElement>('.is-selected');
+    if (active) {
+      const frame = el.getBoundingClientRect();
+      const row = active.getBoundingClientRect();
+      if (row.bottom > frame.bottom)
+        el.scrollTop += row.bottom - frame.bottom + 4;
+      if (row.top < frame.top) el.scrollTop += row.top - frame.top - 4;
+    }
+  }, [totalMoves, displayedPly, isLive]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target.isContentEditable ||
+          target.closest('dialog[open]')
+        ) {
+          return;
+        }
+      }
+      if (event.key === 'ArrowLeft') {
+        if (canGoBack) {
+          event.preventDefault();
+          goBack();
+        }
+      } else if (event.key === 'ArrowRight') {
+        if (canGoForward) {
+          event.preventDefault();
+          goForward();
+        }
+      } else if (event.key === 'Home') {
+        if (totalMoves > 0) {
+          event.preventDefault();
+          jumpTo(0);
+        }
+      } else if (event.key === 'End') {
+        if (!isLive) {
+          event.preventDefault();
+          jumpToLive();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    canGoBack,
+    canGoForward,
+    goBack,
+    goForward,
+    isLive,
+    jumpTo,
+    jumpToLive,
+    totalMoves,
+  ]);
+
+  return (
+    <div className="desktop-live-move-panel">
+      {!isLive && (
+        <div className="desktop-live-pill-bar">
+          <button
+            type="button"
+            className={`desktop-live-pill${hasUnseenLiveMove ? ' has-new' : ''}`}
+            onClick={jumpToLive}
+          >
+            <span className="desktop-live-pill-dot" aria-hidden="true" />
+            <span>{hasUnseenLiveMove ? 'New move · Live' : 'Live'}</span>
+          </button>
+        </div>
+      )}
+      <div
+        className="desktop-play-moves desktop-live-move-list"
+        ref={movesRef}
+        aria-label="Game moves"
+      >
+        {pairs.length ? (
+          pairs.map((pair, idx) => (
+            <div
+              className={`move-pair${idx % 2 === 1 ? ' is-alt' : ''}`}
+              key={pair.number}
+            >
+              <span className="move-number">{pair.number}.</span>
+              {pair.white && (
+                <button
+                  type="button"
+                  className={`move-row move-w${pair.white.ply === displayedPly ? ' is-selected is-last' : ''}`}
+                  aria-current={
+                    pair.white.ply === displayedPly ? 'step' : undefined
+                  }
+                  onClick={() => jumpTo(pair.white!.ply)}
+                >
+                  <strong>
+                    {renderSanWithFigurine(pair.white.san, theme)}
+                  </strong>
+                </button>
+              )}
+              {pair.black ? (
+                <button
+                  type="button"
+                  className={`move-row move-b${pair.black.ply === displayedPly ? ' is-selected is-last' : ''}`}
+                  aria-current={
+                    pair.black.ply === displayedPly ? 'step' : undefined
+                  }
+                  onClick={() => jumpTo(pair.black!.ply)}
+                >
+                  <strong>
+                    {renderSanWithFigurine(pair.black.san, theme)}
+                  </strong>
+                </button>
+              ) : (
+                <span
+                  className="move-row move-b move-empty"
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+          ))
+        ) : (
+          <p className="empty">{emptyText}</p>
+        )}
+      </div>
+      <div
+        className="desktop-live-transport"
+        role="group"
+        aria-label="Move navigation"
+      >
+        <button
+          type="button"
+          aria-label="First move"
+          disabled={!canGoBack}
+          onClick={() => jumpTo(0)}
+        >
+          <ChevronsLeft size={18} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="Previous move"
+          disabled={!canGoBack}
+          onClick={goBack}
+        >
+          <ChevronLeft size={18} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next move"
+          disabled={!canGoForward}
+          onClick={goForward}
+        >
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="Last move"
+          disabled={!canGoForward}
+          onClick={jumpToLive}
+        >
+          <ChevronsRight size={18} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   );
 }

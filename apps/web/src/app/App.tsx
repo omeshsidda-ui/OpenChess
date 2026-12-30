@@ -162,6 +162,10 @@ export default function App() {
           : desktop.visit('play-online')
       }
       onBack={flow.mobile ? undefined : () => desktop.back('home')}
+      onPlayBots={
+        flow.mobile ? undefined : () => lifecycle.openLocalSetup('play-bots')
+      }
+      onImport={flow.mobile ? undefined : review.showImport}
     />
   );
 
@@ -266,6 +270,31 @@ export default function App() {
                     progress={progress}
                     onStats={lifecycle.openStats}
                     onPlayOnline={() => desktop.visit('play-online')}
+                    onQuickSeek={(pool) => {
+                      setOnlineSeekConfig((prev) => ({
+                        ...prev,
+                        pool,
+                        subView: 'seek',
+                        friendUsername: undefined,
+                      }));
+                      desktop.visit('play-online');
+                      void lichessGame.startSeek({
+                        time: pool.timeMinutes,
+                        increment: pool.incrementSeconds,
+                        rated: onlineSeekConfig.rated,
+                        color: onlineSeekConfig.rated
+                          ? 'random'
+                          : onlineSeekConfig.colorPref,
+                      });
+                    }}
+                    onChallengeFriend={(username) => {
+                      setOnlineSeekConfig((prev) => ({
+                        ...prev,
+                        subView: 'friend',
+                        friendUsername: username,
+                      }));
+                      desktop.visit('play-online');
+                    }}
                     onPlayBots={() => lifecycle.openLocalSetup('play-bots')}
                     onPassAndPlay={() =>
                       lifecycle.openLocalSetup('pass-and-play')
@@ -302,6 +331,8 @@ export default function App() {
                     }
                     onBack={() => desktop.back('home')}
                     onImport={review.showImport}
+                    onPlayBots={() => lifecycle.openLocalSetup('play-bots')}
+                    onDemo={() => review.safeOpen(demoPgn)}
                     onOpenSettings={openSettings}
                     onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
                     onDelete={lifecycle.deleteSavedGame}

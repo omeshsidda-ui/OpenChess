@@ -61,14 +61,22 @@
   .eventBannerCard {
     display: flex;
     flex-direction: column;
-    border-radius: 10px;
+    border-radius: 8px;
     overflow: hidden;
-    border: 1px solid var(--line);
+    border: 1px solid var(--cc-card-border, var(--line));
     background: var(--surface);
     color: var(--ink);
     text-align: left;
     cursor: pointer;
     padding: 0;
+    transition:
+      border-color 140ms ease,
+      transform 140ms ease;
+  }
+
+  .eventBannerCard:hover {
+    border-color: var(--action);
+    transform: translateY(-1px);
   }
 
   .eventBannerMedia {
@@ -85,12 +93,177 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
   }
 
-  .eventBannerBadge {
+  .eventBannerFallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background:
+      radial-gradient(
+        circle at 22% 24%,
+        rgba(129, 182, 76, 0.22),
+        transparent 52%
+      ),
+      radial-gradient(
+        circle at 82% 80%,
+        rgba(218, 165, 32, 0.16),
+        transparent 54%
+      ),
+      repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.028) 0 12px,
+        transparent 12px 24px
+      ),
+      linear-gradient(135deg, #272e28 0%, #23211e 52%, #2c261f 100%);
+  }
+
+  :global(:root[data-theme='light']) .eventBannerFallback {
+    background:
+      radial-gradient(
+        circle at 20% 24%,
+        rgba(93, 153, 72, 0.16),
+        transparent 54%
+      ),
+      radial-gradient(
+        circle at 84% 78%,
+        rgba(196, 148, 52, 0.16),
+        transparent 52%
+      ),
+      repeating-linear-gradient(
+        45deg,
+        rgba(41, 40, 37, 0.03) 0 12px,
+        transparent 12px 24px
+      ),
+      linear-gradient(135deg, #ece8df 0%, #e4e1d9 55%, #ede6d8 100%);
+  }
+
+  .mediaOverlayImg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+
+  .mediaOverlayImgLoaded {
+    opacity: 1;
+  }
+
+  .streamerFallback {
+    position: relative;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .streamerTone0 {
+    background: linear-gradient(135deg, #5d9948 0%, #3d6b35 100%);
+  }
+
+  .streamerTone1 {
+    background: linear-gradient(135deg, #3c6ea8 0%, #2b4d78 100%);
+  }
+
+  .streamerTone2 {
+    background: linear-gradient(135deg, #8b5ea8 0%, #603e78 100%);
+  }
+
+  .streamerTone3 {
+    background: linear-gradient(135deg, #c26d38 0%, #8e4b22 100%);
+  }
+
+  .inlineNotice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 10px 12px 4px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--row-divider);
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    color: var(--ink-muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .inlineNoticeCompact {
+    margin: 6px 12px 2px;
+    padding: 6px 10px;
+  }
+
+  .inlineNoticeText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .inlineRetryBtn {
+    flex: none;
+    min-height: 28px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .inlineRetryBtn:hover:not(:disabled) {
+    border-color: var(--action);
+  }
+
+  .inlineRetryBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .desktopHub .playingIconTile {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  :global(:root[data-theme='light']) .desktopHub .playingIconTile {
+    background: rgba(41, 40, 37, 0.14);
+    border: 1px solid rgba(41, 40, 37, 0.2);
+  }
+
+  :global(:root[data-theme='light']) .desktopHub .playingIconTile svg {
+    filter: brightness(0.82) saturate(1.25);
+  }
+
+  .desktopHub .eventBannerBadge {
     position: absolute;
     top: 8px;
     left: 8px;
+    z-index: 2;
+    background: rgba(20, 18, 16, 0.78);
+    color: #ffffff;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  }
+
+  .desktopHub .eventBannerBadge :global([class*='liveDot']) {
+    background: #ef4444;
+  }
+
+  .channelPillBar {
+    padding-right: 28px;
+    mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 84%, transparent 100%);
   }
 
   .eventBannerBody {
@@ -117,7 +290,7 @@
   /* Desktop Live Watch Workspace (fits 1280x720 cleanly!) */
   .workspace {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns: minmax(0, 1fr) 350px;
     gap: 18px;
     height: 100vh;
     max-height: 100vh;
@@ -218,14 +391,14 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: var(--surface);
+    border-radius: 5px;
+    border: 1px solid var(--cc-card-border, var(--line));
+    background: var(--cc-card-bg, rgba(0, 0, 0, 0.2));
     overflow: hidden;
   }
 
-  :global(:root[data-theme='dark']) .sidePanel {
-    background: #1c1b19;
+  :global(:root[data-theme='light']) .sidePanel {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
   }
 
   .sideHeader {
@@ -233,7 +406,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 10px 12px;
+    min-height: 48px;
+    height: 48px;
+    padding: 0 10px;
+    box-sizing: border-box;
     border-bottom: 1px solid var(--row-divider);
   }
 
@@ -307,6 +483,9 @@
   }
 
   .moveCell {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
     padding: 4px 6px;
     border: 0;
     border-radius: 5px;
@@ -318,19 +497,46 @@
     cursor: pointer;
   }
 
+  .moveCell :global(.guided-san),
+  .moveCell :global(.guided-figurine) {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .moveCell :global(.guided-figurine) {
+    width: 15px;
+    height: 16px;
+    font-size: 0;
+    margin-right: 1px;
+    flex: none;
+  }
+
+  .moveCell :global(.guided-figurine .piece) {
+    width: 100%;
+    height: 100%;
+    filter: none;
+  }
+
   .moveCellActive {
     background: var(--selected-tab);
     font-weight: 800;
   }
 
   .sideFooter {
+    position: relative;
+    z-index: 2;
     flex: none;
     display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 10px 12px;
-    border-top: 1px solid var(--row-divider);
-    background: color-mix(in srgb, var(--canvas) 45%, var(--surface));
+    border-top: 1px solid var(--cc-card-border, var(--line));
+    background: var(--cc-card-header-bg, rgba(0, 0, 0, 0.14));
+    box-shadow: 0 -8px 16px -8px rgba(0, 0, 0, 0.35);
+  }
+
+  :global(:root[data-theme='light']) .sideFooter {
+    box-shadow: 0 -8px 16px -10px rgba(0, 0, 0, 0.12);
   }
 
   .playbackRow {
@@ -346,7 +552,7 @@
     gap: 6px;
     min-height: 36px;
     padding: 6px 10px;
-    border-radius: 8px;
+    border-radius: 5px;
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--ink);
@@ -369,6 +575,11 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+  }
+
+  .footerPrimaryBtn {
+    min-height: 38px;
+    border-radius: 10px;
   }
 
   @media (max-width: 1080px) {

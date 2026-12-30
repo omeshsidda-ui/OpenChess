@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Chess } from 'chess.js';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import {
@@ -13,7 +13,59 @@ import {
   type OpeningIndex,
 } from '@/shared/openings/openings';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
+import { renderSanWithFigurine } from '@/shared/board/renderSanFigurine';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import '@/shared/styles/mobile-guided.css';
+
+function subscribeDocumentTheme(onChange: () => void) {
+  if (
+    typeof document === 'undefined' ||
+    typeof MutationObserver === 'undefined'
+  ) {
+    return () => {};
+  }
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  return () => observer.disconnect();
+}
+
+function getDocumentThemeSnapshot(): 'dark' | 'light' {
+  if (typeof document === 'undefined') return 'dark';
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+function useDocumentTheme(): 'dark' | 'light' {
+  return useSyncExternalStore(
+    subscribeDocumentTheme,
+    getDocumentThemeSnapshot,
+    () => 'dark',
+  );
+}
+
+const START_MOVE_PRIORITY: readonly string[] = [
+  'e4',
+  'd4',
+  'Nf3',
+  'c4',
+  'g3',
+  'b3',
+  'f4',
+  'Nc3',
+  'e3',
+  'd3',
+  'c3',
+  'b4',
+];
+
+const PLY1_REPLY_PRIORITY: Record<string, readonly string[]> = {
+  e4: ['e5', 'c5', 'e6', 'c6', 'd5', 'd6', 'Nf6', 'g6', 'Nc6', 'b6'],
+  d4: ['d5', 'Nf6', 'e6', 'f5', 'g6', 'c5', 'c6', 'd6', 'e5', 'b6'],
+  c4: ['e5', 'Nf6', 'c5', 'e6', 'g6', 'c6', 'f5', 'b6'],
+  Nf3: ['d5', 'Nf6', 'c5', 'e6', 'g6', 'f5', 'b6', 'c6'],
+};
 
 type OpeningDirectoryEntry = {
   name: string;
@@ -174,28 +226,59 @@ export function useOpeningsExplorer(
 
   const continuations = useMemo(() => {
     if (!book) return [];
-    const ucis = book.openingBookMoves(board.chess.fen());
-    const out: { uci: string; san: string; label?: string }[] = [];
-    for (const uci of ucis.slice(0, 12)) {
+    const fen = board.chess.fen();
+    const ucis = book.openingBookMoves(fen);
+    const out: {
+      uci: string;
+      san: string;
+      label?: string;
+      branchCount: number;
+    }[] = [];
+    for (const uci of ucis) {
       try {
-        const probe = new Chess(board.chess.fen());
+        const probe = new Chess(fen);
         const move = probe.move({
           from: uci.slice(0, 2),
           to: uci.slice(2, 4),
           promotion: uci[4],
         });
-        const nextMatch = book.lookupOpeningPosition(probe.fen());
+        const nextFen = probe.fen();
+        const nextMatch = book.lookupOpeningPosition(nextFen);
         out.push({
           uci,
           san: move.san,
           label: nextMatch ? `${nextMatch.eco} · ${nextMatch.name}` : undefined,
+          branchCount: book.openingBookMoves(nextFen).length,
         });
       } catch {
         // Skip invalid entries
       }
     }
-    return out;
-  }, [book, board.chess]);
+
+    const priorityList =
+      steps.length === 0
+        ? START_MOVE_PRIORITY
+        : steps.length === 1
+          ? PLY1_REPLY_PRIORITY[steps[0].san]
+          : undefined;
+
+    out.sort((a, b) => {
+      if (priorityList) {
+        const ia = priorityList.indexOf(a.san);
+        const ib = priorityList.indexOf(b.san);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+      }
+      const aNamed = a.label ? 1 : 0;
+      const bNamed = b.label ? 1 : 0;
+      if (aNamed !== bNamed) return bNamed - aNamed;
+      if (a.branchCount !== b.branchCount) return b.branchCount - a.branchCount;
+      return a.san.localeCompare(b.san);
+    });
+
+    return out.slice(0, 12).map(({ uci, san, label }) => ({ uci, san, label }));
+  }, [book, board.chess, steps]);
 
   function loadLine(sans: readonly string[]) {
     const probe = new Chess();
@@ -265,6 +348,7 @@ export function OpeningsPanel({
   variant?: 'desktop' | 'mobile';
   onExploreLine: (pgn: string, ply: number, flipped?: boolean) => void;
 }) {
+  const theme = useDocumentTheme();
   const [query, setQuery] = useState('');
   const [family, setFamily] = useState<'all' | OpeningDirectoryEntry['family']>(
     'all',
@@ -383,7 +467,9 @@ export function OpeningsPanel({
                   title={move.label}
                   onClick={() => state.playUci(move.uci)}
                 >
-                  <strong className="oc-openings-san">{move.san}</strong>
+                  <strong className="oc-openings-san">
+                    {renderSanWithFigurine(move.san, theme)}
+                  </strong>
                   <span className="oc-openings-move-name">
                     {move.label
                       ? move.label.split(' · ')[1]

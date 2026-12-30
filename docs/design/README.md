@@ -25,7 +25,7 @@ The [v1 screenshot gallery](../../README.md#screenshots) shows current desktop a
 
 ## Desktop workspace
 
-Desktop Home and Game Review share the same sidebar. The evaluation bar and player rows flank a viewport-sized board stage. Summary scrolls inside its card and keeps Start review visible. Guided review scrolls the move list between the coach and the playback controls. The board keeps the same frame when switching review states. The theme button names the mode it will switch to.
+Desktop Home, Game History, and Profile & Stats share the `170px` left sidebar (semantic icon tints preserved when active, Watch sky-blue, logo active-box cleared, `8px` hover flyouts) and a unified `1092px` content shell (`20px / 800` headings). Desktop Home pairs a `248px` quick-links column (quick-seek chips when signed in + 3D-icon mode actions) and 3D-icon hero cards with zebra `Recent Games`, compact 6-pool `Ratings`, and live `Friends` presence/Challenge rail. Play Online, Play Bots, Pass & Play, Live Watch, Openings, Puzzles Solver, and Game Review share unified `5px`-radius desktop panels (`350px`–`376px`, borderless dark surface), White/Black `BotClock` side pills, `DesktopLiveMovePanel` figurine SAN move browsing (`Live` pill, 4-button transport, keyboard stepping), `CapturedPiecesRow`, `EndGameKingBadges`, and `48px`/`56px` 3D bevel CTAs. Summary scrolls inside its card and keeps Start review visible (hiding raw `idle · 0%` output). The Settings modal uses `#262421` (`10px` radius), a centered board preview, and `48×24px` `#81B64C` pill switches. The theme button names the mode it will switch to.
 
 ## Two different Game Review screens
 
