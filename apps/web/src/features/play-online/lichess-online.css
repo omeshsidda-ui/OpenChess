@@ -2573,4 +2573,55 @@
     min-height: 48px;
     border-radius: 10px;
   }
+
+  /* Phase 4A: Desktop Play Online board badges & side-colored clock pills */
+  .play-online-workspace .board-area {
+    position: relative;
+  }
+
+  .play-online-workspace .board-area .end-king-badges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .play-online-workspace .bot-clock.side-w,
+  :root[data-theme='dark'] .play-online-workspace .bot-clock.side-w {
+    background: #ffffff;
+    color: #262421;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+  }
+
+  .play-online-workspace .bot-clock.side-w.active,
+  :root[data-theme='dark'] .play-online-workspace .bot-clock.side-w.active {
+    background: #ffffff;
+    color: #262421;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  .play-online-workspace .bot-clock.side-b,
+  :root[data-theme='dark'] .play-online-workspace .bot-clock.side-b {
+    background: #262421;
+    color: rgba(255, 255, 255, 0.88);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+
+  .play-online-workspace .bot-clock.side-b.active,
+  :root[data-theme='dark'] .play-online-workspace .bot-clock.side-b.active {
+    background: #262421;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  }
+
+  .play-online-workspace .bot-clock.active.low,
+  :root[data-theme='dark'] .play-online-workspace .bot-clock.active.low {
+    background: #b23330;
+    color: #ffffff;
+    box-shadow: none;
+  }
+
+  .play-online-workspace .desktop-play-actions button {
+    min-height: 40px;
+  }
 }

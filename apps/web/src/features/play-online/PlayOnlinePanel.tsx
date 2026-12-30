@@ -1,7 +1,7 @@
 import type { ImportedGame } from '@/shared/data';
-import { onlineEntry } from './onlineEntry';
 import type { OnlineSeekConfig } from './MobilePlayOnlineSetup';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { Chess } from 'chess.js';
 import {
   ArrowLeft,
   ArrowUpDown,
@@ -19,7 +19,15 @@ import {
 } from '@/shared/board/BoardSoundsButton';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
-import { BotClock, pairBotMoves } from '@/shared/board/playBoardShared';
+import { computeCapturedPieces } from '@/shared/board/capturedPieces';
+import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
+import { EndGameKingBadges } from '@/shared/board/EndGameKingBadges';
+import {
+  resolveDisplayedPosition,
+  useLiveMoveBrowser,
+  type LiveMoveBrowser,
+} from '@/shared/board/useLiveMoveBrowser';
+import { BotClock, DesktopLiveMovePanel } from '@/shared/board/playBoardShared';
 import {
   OnlineOutcomePlayers,
   SETUP_INITIAL_CHESS,
@@ -72,6 +80,7 @@ function PlayerBarIdentity({
 
 function PlayOnlineLive({
   game,
+  browser,
   modalDismissed,
   opponentName,
   incomingDrawOffer,
@@ -83,6 +92,7 @@ function PlayOnlineLive({
   onRequestResign,
 }: {
   game: LichessGameControl;
+  browser: LiveMoveBrowser;
   modalDismissed: boolean;
   opponentName: string;
   incomingDrawOffer: boolean;
@@ -93,15 +103,6 @@ function PlayOnlineLive({
   onRequestAbort: () => void;
   onRequestResign: () => void;
 }) {
-  const movesRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = movesRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [game.moves.length]);
-
-  const pairs = useMemo(() => pairBotMoves(game.moves), [game.moves]);
-  const lastPly = game.moves.at(-1)?.ply;
   const speedText = game.speed
     ? `${game.speed.charAt(0).toUpperCase()}${game.speed.slice(1)}`
     : null;
@@ -236,35 +237,7 @@ function PlayOnlineLive({
         </div>
       )}
 
-      <div
-        className="desktop-play-moves"
-        ref={movesRef}
-        aria-label="Game moves"
-      >
-        {pairs.length ? (
-          pairs.map((pair) => (
-            <div className="move-pair" key={pair.number}>
-              <span className="move-number">{pair.number}.</span>
-              {pair.white && (
-                <span
-                  className={`move-row move-w${pair.white.ply === lastPly ? ' is-last' : ''}`}
-                >
-                  <strong>{pair.white.san}</strong>
-                </span>
-              )}
-              {pair.black && (
-                <span
-                  className={`move-row move-b${pair.black.ply === lastPly ? ' is-last' : ''}`}
-                >
-                  <strong>{pair.black.san}</strong>
-                </span>
-              )}
-            </div>
-          ))
-        ) : (
-          <p className="empty">Make your move on the board.</p>
-        )}
-      </div>
+      <DesktopLiveMovePanel moves={game.moves} browser={browser} />
 
       <div className="desktop-play-actions">
         <button type="button" onClick={game.flipBoard}>
@@ -388,6 +361,61 @@ export function DesktopPlayOnlineView({
     rated,
   });
 
+  const browser = useLiveMoveBrowser({
+    movesLength: game.moves.length,
+    resetKey: game.gameId,
+  });
+
+  const displayed = useMemo(
+    () =>
+      resolveDisplayedPosition(
+        game.moves,
+        game.initialFen,
+        browser.displayedPly,
+      ),
+    [browser.displayedPly, game.initialFen, game.moves],
+  );
+
+  const displayedFen = !vm.inMatch
+    ? SETUP_INITIAL_CHESS.fen()
+    : browser.isLive
+      ? game.fen
+      : displayed.fen;
+
+  const historicalChess = useMemo(() => {
+    try {
+      return new Chess(displayed.fen);
+    } catch {
+      return new Chess();
+    }
+  }, [displayed.fen]);
+
+  const capturedSummary = useMemo(
+    () => computeCapturedPieces(game.initialFen, displayedFen),
+    [displayedFen, game.initialFen],
+  );
+
+  const capturesFor = (color: 'w' | 'b') =>
+    color === 'w'
+      ? {
+          groups: capturedSummary.byWhite,
+          advantage: capturedSummary.whiteAdvantage,
+          pieceColor: 'b' as const,
+        }
+      : {
+          groups: capturedSummary.byBlack,
+          advantage: capturedSummary.blackAdvantage,
+          pieceColor: 'w' as const,
+        };
+
+  const topCaptures = capturesFor(vm.topColor);
+  const bottomCaptures = capturesFor(vm.bottomColor);
+  const showEndBadges =
+    vm.inMatch &&
+    game.status === 'gameover' &&
+    Boolean(game.outcome) &&
+    browser.isLive;
+
   return (
     <main className="desktop-workspace play-workspace play-online-workspace">
       <section className="board-column" aria-label="Chess board">
@@ -398,14 +426,27 @@ export function DesktopPlayOnlineView({
           >
             <Piece color={vm.topColor} type="p" />
           </span>
-          <PlayerBarIdentity
-            player={vm.topPlayer}
-            fallback={vm.topFallback}
-            titleText={vm.topLabel}
-          />
+          <div className="desktop-player-copy">
+            <div className="desktop-player-title-line">
+              <PlayerBarIdentity
+                player={vm.topPlayer}
+                fallback={vm.topFallback}
+                titleText={vm.topLabel}
+              />
+            </div>
+            {vm.inMatch && (
+              <CapturedPiecesRow
+                className="captured-pieces-row"
+                groups={topCaptures.groups}
+                advantage={topCaptures.advantage}
+                pieceColor={topCaptures.pieceColor}
+              />
+            )}
+          </div>
           {vm.topClockMs !== null && (
             <BotClock
               ms={vm.topClockMs}
+              side={vm.topColor}
               active={game.status === 'playing' && game.turn === vm.topColor}
             />
           )}
@@ -417,30 +458,76 @@ export function DesktopPlayOnlineView({
               flipped={vm.flipped}
               showRanks
               className="chessboard"
-              chess={vm.inMatch ? vm.board.chess : SETUP_INITIAL_CHESS}
-              move={vm.inMatch ? (vm.lastMove?.uci ?? null) : null}
-              parentFen={vm.inMatch ? vm.lastParentFen : undefined}
+              chess={
+                !vm.inMatch
+                  ? SETUP_INITIAL_CHESS
+                  : browser.isLive
+                    ? vm.board.chess
+                    : historicalChess
+              }
+              move={
+                !vm.inMatch
+                  ? null
+                  : browser.isLive
+                    ? (vm.lastMove?.uci ?? null)
+                    : (displayed.move?.uci ?? null)
+              }
+              parentFen={
+                !vm.inMatch
+                  ? undefined
+                  : browser.isLive
+                    ? vm.lastParentFen
+                    : displayed.parentFen
+              }
               badge={null}
               locked={
+                !browser.isLive ||
                 game.status !== 'playing' ||
                 Boolean(vm.board.promotion) ||
                 (!vm.board.premoveActive &&
                   (game.turn !== game.playerColor ||
                     Boolean(game.pendingMoveUci)))
               }
-              displayFen={vm.inMatch ? vm.board.displayFen : undefined}
-              draggableColor={vm.inMatch ? vm.board.draggableColor : undefined}
-              premoveSquares={vm.inMatch ? vm.board.premoveSquares : undefined}
+              displayFen={
+                vm.inMatch && browser.isLive ? vm.board.displayFen : undefined
+              }
+              draggableColor={
+                vm.inMatch && browser.isLive
+                  ? vm.board.draggableColor
+                  : undefined
+              }
+              premoveSquares={
+                vm.inMatch && browser.isLive
+                  ? vm.board.premoveSquares
+                  : undefined
+              }
               onCancelPremove={
-                vm.inMatch && vm.board.premoveQueue.length > 0
+                vm.inMatch && browser.isLive && vm.board.premoveQueue.length > 0
                   ? vm.board.clearPremoves
                   : undefined
               }
-              selected={vm.inMatch ? vm.board.selected : null}
-              destinations={vm.inMatch ? vm.board.destinations : []}
-              onSquare={vm.inMatch ? vm.board.clickSquare : () => {}}
-              onDrop={vm.inMatch ? vm.board.attemptMove : () => false}
+              selected={vm.inMatch && browser.isLive ? vm.board.selected : null}
+              destinations={
+                vm.inMatch && browser.isLive ? vm.board.destinations : []
+              }
+              onSquare={
+                vm.inMatch && browser.isLive ? vm.board.clickSquare : () => {}
+              }
+              onDrop={
+                vm.inMatch && browser.isLive
+                  ? vm.board.attemptMove
+                  : () => false
+              }
             />
+            {showEndBadges && game.outcome && (
+              <EndGameKingBadges
+                className="play-online-end-badges"
+                fen={displayedFen}
+                flipped={vm.flipped}
+                winner={game.outcome.winner}
+                reason={game.outcome.reason}
+              />
+            )}
           </div>
 
           <dialog
@@ -534,14 +621,27 @@ export function DesktopPlayOnlineView({
           >
             <Piece color={vm.bottomColor} type="p" />
           </span>
-          <PlayerBarIdentity
-            player={vm.bottomPlayer}
-            fallback={vm.bottomFallback}
-            titleText={vm.bottomLabel}
-          />
+          <div className="desktop-player-copy">
+            <div className="desktop-player-title-line">
+              <PlayerBarIdentity
+                player={vm.bottomPlayer}
+                fallback={vm.bottomFallback}
+                titleText={vm.bottomLabel}
+              />
+            </div>
+            {vm.inMatch && (
+              <CapturedPiecesRow
+                className="captured-pieces-row"
+                groups={bottomCaptures.groups}
+                advantage={bottomCaptures.advantage}
+                pieceColor={bottomCaptures.pieceColor}
+              />
+            )}
+          </div>
           {vm.bottomClockMs !== null && (
             <BotClock
               ms={vm.bottomClockMs}
+              side={vm.bottomColor}
               active={game.status === 'playing' && game.turn === vm.bottomColor}
             />
           )}
@@ -578,7 +678,7 @@ export function DesktopPlayOnlineView({
             <ArrowLeft size={19} aria-hidden="true" />
           </button>
           <h1 id="desktop-play-online-title" tabIndex={-1} ref={reviewTitleRef}>
-            {onlineEntry(account.status, !!account.profile).heading}
+            Play Online
           </h1>
           {boardSounds && <BoardSoundsButton sounds={boardSounds} />}
           <button
@@ -598,6 +698,7 @@ export function DesktopPlayOnlineView({
         {vm.inMatch ? (
           <PlayOnlineLive
             game={game}
+            browser={browser}
             modalDismissed={modalDismissed}
             opponentName={vm.opponentName}
             incomingDrawOffer={Boolean(vm.incomingDrawOffer)}

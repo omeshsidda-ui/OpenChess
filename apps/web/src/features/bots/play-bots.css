@@ -816,4 +816,99 @@
       grid-row: 4;
     }
   }
+
+  /* Phase 4A: Desktop Play Bots live avatar bubble, king badges & compact actions */
+  .play-bots-workspace .board-area {
+    position: relative;
+  }
+
+  .play-bots-workspace .board-area .end-king-badges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .desktop-bot-stage {
+    flex: none;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .desktop-bot-avatar {
+    flex: none;
+    width: 58px;
+    height: 64px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .desktop-bot-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+
+  .desktop-bot-bubble {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    align-self: center;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--pb-bubble-bg);
+    color: var(--pb-bubble-ink);
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    box-shadow: 0 3px 10px var(--pb-shadow);
+    display: grid;
+    gap: 2px;
+  }
+
+  .desktop-bot-bubble::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    bottom: 12px;
+    width: 10px;
+    height: 14px;
+    background: var(--pb-bubble-bg);
+    clip-path: polygon(100% 0, 0 65%, 100% 100%);
+  }
+
+  .desktop-bot-bubble.is-thinking {
+    border-color: var(--accent-ink);
+  }
+
+  .desktop-bot-bubble-name {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 11px;
+    color: color-mix(in srgb, var(--pb-bubble-ink) 65%, transparent);
+  }
+
+  .desktop-bot-bubble-name strong {
+    font-weight: 850;
+    color: var(--pb-bubble-ink);
+  }
+
+  .desktop-bot-bubble p {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 750;
+    line-height: 1.3;
+    color: var(--pb-bubble-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .play-bots-workspace .desktop-play-actions button {
+    min-height: 40px;
+    height: 40px;
+    padding: 4px;
+    gap: 2px;
+    font-size: 11px;
+  }
 }

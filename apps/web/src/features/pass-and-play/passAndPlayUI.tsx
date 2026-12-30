@@ -13,7 +13,10 @@ import {
 import { Piece } from '@/shared/board/Piece';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
-import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
+import {
+  BotClock,
+  usePlayBoardInteraction,
+} from '@/shared/board/playBoardShared';
 import { formatClockMs } from '@/shared/board/playGameShared';
 import { useOnlineGameActive } from '@/shared/lib/onlineGameLock';
 import type { PassAndPlayControl } from './usePassAndPlay';
@@ -60,10 +63,12 @@ export function PassPlayer({
   game,
   side,
   captures,
+  desktop,
 }: {
   game: PassAndPlayControl;
   side: Color;
   captures?: ReactNode;
+  desktop?: boolean;
 }) {
   const active = game.status === 'playing' && game.turn === side;
   const ms = game.clocks?.[side];
@@ -72,21 +77,26 @@ export function PassPlayer({
       <span className={`pass-avatar side-${side}`} aria-hidden="true">
         <Piece color={side} type="p" />
       </span>
-      <div className="pass-player-identity">
-        <div className="pass-player-line">
+      <div className={desktop ? 'desktop-player-copy' : 'pass-player-identity'}>
+        <div
+          className={desktop ? 'desktop-player-title-line' : 'pass-player-line'}
+        >
           <strong>{playerName(game, side)}</strong>
           {active && <span className="pass-turn" aria-label="To move" />}
         </div>
         {captures}
       </div>
-      {ms !== undefined && (
-        <span
-          className={`pass-clock${ms <= 20_000 ? ' low' : ''}`}
-          aria-label={`${side === 'w' ? 'White' : 'Black'} clock`}
-        >
-          {formatClockMs(ms)}
-        </span>
-      )}
+      {ms !== undefined &&
+        (desktop ? (
+          <BotClock ms={ms} active={active} side={side} />
+        ) : (
+          <span
+            className={`pass-clock${ms <= 20_000 ? ' low' : ''}`}
+            aria-label={`${side === 'w' ? 'White' : 'Black'} clock`}
+          >
+            {formatClockMs(ms)}
+          </span>
+        ))}
     </div>
   );
 }

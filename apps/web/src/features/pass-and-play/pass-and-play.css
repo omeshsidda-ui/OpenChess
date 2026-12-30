@@ -38,8 +38,202 @@
     min-height: 0;
   }
 
+  .pass-setup-desktop {
+    padding: 12px 14px 14px;
+    gap: 10px;
+  }
+
   .pass-setup-desktop .pass-fields {
     overflow-y: auto;
+    gap: 8px;
+  }
+
+  .pass-setup-desktop .pass-select,
+  .pass-setup-desktop .pass-row-select {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    width: 100%;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  :root[data-theme='dark'] .pass-setup-desktop .pass-select,
+  :root[data-theme='dark'] .pass-setup-desktop .pass-row-select {
+    background: #383735;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .pass-setup-desktop .pass-select > svg:first-child,
+  .pass-setup-desktop .pass-row-select > svg:first-child,
+  .pass-setup-desktop .pass-select > svg:last-child,
+  .pass-setup-desktop .pass-row-select > svg:last-child {
+    flex: none;
+    color: var(--ink-muted);
+  }
+
+  .pass-setup-desktop .pass-select > strong {
+    margin-inline-start: auto;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .pass-setup-desktop .pass-row-label {
+    flex: none;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .pass-setup-desktop .pass-fields .pass-row-select select {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    color: var(--ink-muted);
+    font-size: 14px;
+    font-weight: 650;
+    text-align: right;
+    text-align-last: right;
+    cursor: pointer;
+  }
+
+  .pass-setup-desktop .pass-fen-field {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .pass-setup-desktop .pass-player-cards {
+    display: grid;
+    gap: 8px;
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px solid var(--row-divider, var(--line));
+  }
+
+  .pass-setup-desktop .pass-player-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  :root[data-theme='dark'] .pass-setup-desktop .pass-player-card {
+    background: #302f2c;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .pass-setup-desktop .pass-card-avatar {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 5px;
+    background: #e8e6e1;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    display: grid;
+    place-items: center;
+  }
+
+  .pass-setup-desktop .pass-card-avatar.side-b {
+    background: #3a3834;
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .pass-setup-desktop .pass-card-avatar .piece {
+    width: 28px;
+    height: 28px;
+    filter: none;
+  }
+
+  .pass-setup-desktop .pass-card-label {
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--ink);
+    flex: none;
+  }
+
+  .pass-setup-desktop .pass-fields .pass-player-card input {
+    flex: 1;
+    min-width: 0;
+    min-height: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    color: var(--ink);
+    text-align: right;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .pass-setup-desktop .pass-fields .pass-switch {
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  :root[data-theme='dark'] .pass-setup-desktop .pass-fields .pass-switch {
+    background: #302f2c;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .pass-setup-desktop .pass-switch input {
+    width: 48px;
+    height: 24px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  :root:not([data-theme='dark']) .pass-setup-desktop .pass-switch input {
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  .pass-setup-desktop .pass-switch input::before {
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: #f1f1f1;
+  }
+
+  .pass-setup-desktop .pass-switch input:checked {
+    background: #81b64c;
+  }
+
+  .pass-setup-desktop .pass-switch input:checked::before {
+    transform: translateX(24px);
+    background: #f1f1f1;
+  }
+
+  .pass-setup-desktop .pass-primary {
+    min-height: 56px;
+    border-radius: 10px;
+    font-size: 22px;
+    font-weight: 800;
   }
 
   .pass-fields label {
@@ -258,6 +452,39 @@
     position: relative;
     overflow: clip;
   }
+  .pass-board-end-badges {
+    position: absolute;
+    inset: 0;
+  }
+  .pass-desktop .desktop-player-title-line strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pass-desktop .desktop-player-copy .captured-row {
+    min-height: 15px;
+    font-size: 11px;
+    margin: 0;
+    gap: 2px;
+  }
+  .pass-desktop .bot-clock {
+    min-width: 84px;
+    height: 36px;
+    padding: 0 10px;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .pass-desktop .desktop-play-live {
+    gap: 8px;
+    padding: 10px 12px 12px;
+  }
+  .pass-desktop .pass-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    flex: none;
+  }
   .pass-desktop :is(.guided-rank, .guided-file) {
     position: absolute;
     z-index: 2;
@@ -277,11 +504,16 @@
     color: var(--board-light);
   }
   .pass-desktop .pass-actions {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
   }
   .pass-desktop .pass-actions button {
     min-height: 40px;
-    border-radius: 7px;
+    padding: 0 4px;
+    gap: 4px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    white-space: nowrap;
   }
   .pass-inline-confirm {
     border-radius: var(--control-radius);
@@ -305,24 +537,26 @@
     flex: none;
   }
 
-  .pass-desktop .desktop-play-moves > span {
+  .pass-desktop .desktop-play-moves:not(.desktop-live-move-list) > span {
     display: block;
     padding: 12px;
     color: var(--ink-muted);
   }
-  .pass-desktop .desktop-play-moves .move-pair {
+  .pass-desktop .desktop-play-moves:not(.desktop-live-move-list) .move-pair {
     min-height: 30px;
     align-items: center;
     padding-inline: 12px;
   }
-  .pass-desktop .desktop-play-moves .move-pair:nth-child(even) {
+  .pass-desktop
+    .desktop-play-moves:not(.desktop-live-move-list)
+    .move-pair:nth-child(even) {
     background: var(--line);
   }
-  .pass-desktop .desktop-play-moves {
+  .pass-desktop .desktop-play-moves:not(.desktop-live-move-list) {
     padding: 0;
     border-radius: 5px;
   }
-  .pass-desktop .desktop-play-moves .is-last,
+  .pass-desktop .desktop-play-moves:not(.desktop-live-move-list) .is-last,
   .pass-move-strip .is-last {
     display: inline-block;
     padding: 2px 6px;
