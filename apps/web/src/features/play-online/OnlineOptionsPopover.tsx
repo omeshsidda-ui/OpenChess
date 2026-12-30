@@ -8,6 +8,7 @@ import {
   Plus,
   Settings,
   Share2,
+  Trophy,
   Volume2,
   VolumeX,
   X,
@@ -25,6 +26,7 @@ export function OnlineOptionsPopover({
   onRequestAbort,
   onRequestResign,
   onNewGame,
+  onShowResult,
 }: {
   open: boolean;
   game: LichessGameControl;
@@ -35,6 +37,7 @@ export function OnlineOptionsPopover({
   onRequestAbort: () => void;
   onRequestResign: () => void;
   onNewGame: () => void;
+  onShowResult?: () => void;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
@@ -210,17 +213,32 @@ export function OnlineOptionsPopover({
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              onClose();
-              onNewGame();
-            }}
-          >
-            <Plus size={18} aria-hidden="true" />
-            <span>New Game</span>
-          </button>
+          <>
+            {onShowResult && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onClose();
+                  onShowResult();
+                }}
+              >
+                <Trophy size={18} aria-hidden="true" />
+                <span>Show Result</span>
+              </button>
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                onClose();
+                onNewGame();
+              }}
+            >
+              <Plus size={18} aria-hidden="true" />
+              <span>New Game</span>
+            </button>
+          </>
         )}
 
         {shareTarget && (

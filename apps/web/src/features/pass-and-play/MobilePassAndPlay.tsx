@@ -9,6 +9,7 @@ import {
   Search,
   Settings,
   Star,
+  Trophy,
   Undo2,
 } from 'lucide-react';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
@@ -24,6 +25,12 @@ import {
 } from '@/shared/board/useLiveMoveBrowser';
 import { useOnlineGameActive } from '@/shared/lib/onlineGameLock';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
+import { MobileGameOverModal } from '@/shared/components/MobileGameOverModal';
+import {
+  buildCoachGameOverTeaser,
+  useGameOverModalState,
+} from '@/shared/components/gameOverSummary';
+import { timePresets } from './passAndPlay';
 import { PassOptionsPopover } from './PassOptionsPopover';
 import {
   PassBoard,
@@ -68,7 +75,23 @@ export default function MobilePassAndPlay({
   const top: 'w' | 'b' = game.flipped ? 'w' : 'b';
   const bottom: 'w' | 'b' = top === 'w' ? 'b' : 'w';
   const isGameOver = game.status === 'gameover';
+  const outcomeKey =
+    isGameOver && game.outcome
+      ? `${game.matchId ?? 'local'}:${game.round}:${game.outcome.reason}`
+      : null;
+  const {
+    open: modalOpen,
+    dismiss: dismissModal,
+    reopen: reopenModal,
+  } = useGameOverModalState(outcomeKey);
   const showEndBadges = isGameOver && browser.isLive && Boolean(game.outcome);
+  const moveFens = useMemo(() => game.moves.map((m) => m.fen), [game.moves]);
+  const timeControlLabel = useMemo(
+    () =>
+      timePresets.find(({ id }) => id === game.settings.timeId)?.label ??
+      'Untimed',
+    [game.settings.timeId],
+  );
 
   const historicalPos = useMemo(
     () =>
@@ -112,7 +135,7 @@ export default function MobilePassAndPlay({
   }, [game.moves.length, browser.displayedPly]);
 
   useEffect(() => {
-    if (optionsOpen || settingsOpen || activeConfirm) return;
+    if (optionsOpen || settingsOpen || activeConfirm || modalOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
@@ -134,7 +157,7 @@ export default function MobilePassAndPlay({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeConfirm, browser, optionsOpen, settingsOpen]);
+  }, [activeConfirm, browser, modalOpen, optionsOpen, settingsOpen]);
 
   const confirmAction = (action: PassConfirmation) => {
     setOptionsOpen(false);
@@ -162,6 +185,15 @@ export default function MobilePassAndPlay({
           <h1 className="sr-only">Pass &amp; Play</h1>
         </div>
         <div className="pass-live-header-tools">
+          {isGameOver && !modalOpen && (
+            <button
+              type="button"
+              aria-label="Show game result"
+              onClick={reopenModal}
+            >
+              <Trophy size={20} aria-hidden="true" />
+            </button>
+          )}
           {isGameOver && game.entry ? (
             <button
               type="button"
@@ -368,6 +400,7 @@ export default function MobilePassAndPlay({
         onOpenSettings={() => setSettingsOpen(true)}
         onNew={onNew}
         onFinishedHistory={onFinishedHistory}
+        onShowResult={isGameOver ? reopenModal : undefined}
       />
 
       {activeConfirm && (
@@ -386,6 +419,97 @@ export default function MobilePassAndPlay({
         theme={theme}
         onThemeChange={onThemeChange}
       />
+
+      {game.outcome &&
+        (() => {
+          const outcome = game.outcome;
+          const tone = outcome.winner ? 'win' : 'draw';
+          const subtitle =
+            outcome.reason === 'timeout'
+              ? 'on Time'
+              : `by ${outcome.termination}`;
+          const hasReview = Boolean(game.entry);
+          return (
+            <MobileGameOverModal
+              open={modalOpen}
+              onDismiss={dismissModal}
+              title={outcome.message}
+              subtitle={subtitle}
+              tone={tone}
+              white={{ name: game.settings.white, avatar: { kind: 'player' } }}
+              black={{ name: game.settings.black, avatar: { kind: 'player' } }}
+              winner={outcome.winner}
+              score={outcome.result}
+              initialFen={game.settings.fen}
+              currentFen={game.fen}
+              moveFens={moveFens}
+              movesCount={game.moves.length}
+              timeControlLabel={timeControlLabel}
+              coachMessage={buildCoachGameOverTeaser({
+                tone,
+                reason: outcome.reason,
+                movesCount: game.moves.length,
+                perspective: 'pass-and-play',
+                hasReview,
+              })}
+              saveError={game.saveError}
+              primaryAction={
+                hasReview
+                  ? {
+                      label: 'Game Review',
+                      icon: 'review',
+                      onClick: () => {
+                        dismissModal();
+                        game.reviewFinishedGame();
+                      },
+                    }
+                  : {
+                      label: 'Rematch',
+                      icon: 'rematch',
+                      onClick: () => game.rematch(),
+                    }
+              }
+              secondaryActions={
+                hasReview
+                  ? [
+                      {
+                        label: 'Rematch',
+                        icon: 'rematch',
+                        onClick: () => game.rematch(),
+                      },
+                      {
+                        label: 'New Setup',
+                        icon: 'new',
+                        onClick: onNew,
+                      },
+                    ]
+                  : [
+                      {
+                        label: 'Swap & Rematch',
+                        icon: 'rematch',
+                        onClick: () => game.rematch(true),
+                      },
+                      {
+                        label: 'New Setup',
+                        icon: 'new',
+                        onClick: onNew,
+                      },
+                    ]
+              }
+              historyAction={
+                game.entry
+                  ? {
+                      label: 'View in Games',
+                      onClick: () => {
+                        dismissModal();
+                        onFinishedHistory(game.entry!);
+                      },
+                    }
+                  : undefined
+              }
+            />
+          );
+        })()}
     </main>
   );
 }

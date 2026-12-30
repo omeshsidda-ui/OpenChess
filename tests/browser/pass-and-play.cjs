@@ -395,6 +395,27 @@ async function checkPassMobile(browser, base) {
             .getByRole('menuitem', { name: 'Offer Draw', exact: true })
             .tap();
           await button('Confirm Draw').tap();
+          const passModal = page.locator('dialog.mobile-game-over-modal[open]');
+          await passModal.waitFor();
+          await passModal.getByText('by Agreement').waitFor();
+          await page.waitForFunction(() => {
+            const d = document.querySelector(
+              'dialog.mobile-game-over-modal[open]',
+            );
+            return (
+              d !== null &&
+              d.getAnimations().every((a) => a.playState !== 'running')
+            );
+          });
+          await fixed('game over modal');
+          await capture('gameover-modal');
+          await page
+            .getByRole('button', { name: 'Close game result', exact: true })
+            .tap();
+          await page.waitForFunction(
+            () =>
+              !document.querySelector('dialog.mobile-game-over-modal[open]'),
+          );
           await page.getByText('by Agreement · 1/2-1/2').waitFor();
           await page.locator('.end-king-badge.is-draw').first().waitFor();
           await page.locator('.live-review-pill').waitFor();
@@ -402,8 +423,10 @@ async function checkPassMobile(browser, base) {
           await capture('gameover');
           await button('Options').tap();
           await page
-            .getByRole('menuitem', { name: 'New Setup', exact: true })
+            .getByRole('menuitem', { name: 'Show Result', exact: true })
             .tap();
+          await passModal.waitFor();
+          await passModal.getByRole('button', { name: 'New Setup' }).tap();
           await page.getByLabel('Starting Position').selectOption('custom');
           await fen.fill('7k/8/8/8/8/8/p7/7K b - - 0 9');
           await button('Start Game').tap();
@@ -413,19 +436,24 @@ async function checkPassMobile(browser, base) {
             .waitFor();
           await fixed('promotion overlay');
           await button('Promote to knight').tap();
-          await page.getByText('by Insufficient material · 1/2-1/2').waitFor();
+          await passModal.waitFor();
+          await passModal.getByText('by Insufficient material').waitFor();
           await fixed('promotion outcome');
           const engine = page.waitForRequest(
             (request) => /stockfish[^/]*\.(wasm|js)/i.test(request.url()),
             { timeout: 30_000 },
           );
-          await page.locator('.live-review-pill').tap();
+          await passModal.getByRole('button', { name: 'Game Review' }).tap();
           await page
             .getByRole('heading', { name: 'Game Review', exact: true })
             .waitFor();
           await engine;
           await page.goBack();
           await page.getByText('by Insufficient material · 1/2-1/2').waitFor();
+          assert.equal(
+            await page.locator('dialog.mobile-game-over-modal[open]').count(),
+            0,
+          );
           await button('Options').tap();
           await page
             .getByRole('menuitem', { name: 'View in Games', exact: true })

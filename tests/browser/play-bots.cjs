@@ -438,6 +438,25 @@ async function playMobile(browser, base) {
 
     await button('Resign').tap();
     await button('Confirm Resign').tap();
+    const gameOverModal = page.locator('dialog.mobile-game-over-modal[open]');
+    await gameOverModal.waitFor();
+    await gameOverModal.getByText('Pip Won').waitFor();
+    await gameOverModal.getByRole('button', { name: 'Game Review' }).waitFor();
+    await gameOverModal.getByRole('button', { name: 'Rematch' }).waitFor();
+    await gameOverModal.getByRole('button', { name: 'Change Bot' }).waitFor();
+    await waitSettled();
+    await checkFixed('game over modal');
+    await page.screenshot({
+      path: `${out}/mobile-play-gameover-modal-dark.png`,
+    });
+
+    // Dismiss modal -> reveals finished board cleanly with king badges and footer controls
+    await page
+      .getByRole('button', { name: 'Close game result', exact: true })
+      .tap();
+    await page.waitForFunction(
+      () => !document.querySelector('dialog.mobile-game-over-modal[open]'),
+    );
     await page.locator('.end-king-badge.is-winner').waitFor();
     await page.locator('.end-king-badge.is-loser').waitFor();
     await page.locator('.live-review-pill').waitFor();
@@ -453,7 +472,13 @@ async function playMobile(browser, base) {
     await button('Forward one move').tap();
     await page.locator('.end-king-badge.is-winner').waitFor();
 
-    await page.locator('.live-review-pill').tap();
+    // Re-open Game Over modal via header Trophy button and launch 1-tap Game Review
+    await page
+      .getByRole('button', { name: 'Show game result', exact: true })
+      .tap();
+    await gameOverModal.waitFor();
+    await checkFixed('game over modal reopened');
+    await gameOverModal.getByRole('button', { name: 'Game Review' }).tap();
     await page
       .getByRole('heading', { name: 'Game Review', exact: true })
       .waitFor();
@@ -463,10 +488,14 @@ async function playMobile(browser, base) {
       .getByText('Pip (800)', { exact: true })
       .waitFor();
 
-    // Back from Review -> lands on finished bot screen -> New -> light mode start & live
+    // Back from Review -> lands on finished bot screen with modal staying dismissed -> New -> light mode start & live
     await button('Go back').tap();
     await waitSettled();
     await page.locator('.live-review-pill').waitFor();
+    assert.equal(
+      await page.locator('dialog.mobile-game-over-modal[open]').count(),
+      0,
+    );
     await button('New').tap();
     await waitSettled();
     await button('Go back').tap();

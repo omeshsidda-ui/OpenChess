@@ -282,8 +282,8 @@ export function createPassAndPlayController(options: Options = {}) {
     termination: string,
   ) {
     if (state.status !== 'playing') return;
-    callbacks.sounds?.play('game-end');
-    triggerHaptic('medium');
+    callbacks.sounds?.play('game-win');
+    triggerHaptic('celebrate');
     const clocks = currentClocks();
     if (reason === 'timeout' && clocks) clocks[side] = 0;
     finish(
@@ -387,8 +387,14 @@ export function createPassAndPlayController(options: Options = {}) {
       state.settings.white,
       state.settings.black,
     );
-    callbacks.sounds?.playMove(move.san, fen, Boolean(outcome));
-    triggerHaptic(hapticForMove(move.san, outcome ? 'draw' : undefined));
+    const outcomeKind = outcome ? (outcome.winner ? 'win' : 'draw') : undefined;
+    callbacks.sounds?.playMove(
+      move.san,
+      fen,
+      Boolean(outcome),
+      outcomeKind ? { outcome: outcomeKind } : undefined,
+    );
+    triggerHaptic(hapticForMove(move.san, outcomeKind));
     if (outcome) finish(outcome, clocks, moves);
     else {
       emit({

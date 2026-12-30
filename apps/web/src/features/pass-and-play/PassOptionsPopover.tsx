@@ -7,6 +7,7 @@ import {
   Plus,
   RotateCcw,
   Settings,
+  Trophy,
   Undo2,
   Volume2,
   VolumeX,
@@ -26,6 +27,7 @@ export function PassOptionsPopover({
   onOpenSettings,
   onNew,
   onFinishedHistory,
+  onShowResult,
 }: {
   open: boolean;
   game: PassAndPlayControl;
@@ -36,6 +38,7 @@ export function PassOptionsPopover({
   onOpenSettings: () => void;
   onNew: () => void;
   onFinishedHistory: (entry: ImportedGame) => void;
+  onShowResult?: () => void;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
@@ -115,6 +118,19 @@ export function PassOptionsPopover({
       >
         {isGameOver ? (
           <>
+            {onShowResult && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onClose();
+                  onShowResult();
+                }}
+              >
+                <Trophy size={18} aria-hidden="true" />
+                <span>Show Result</span>
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"

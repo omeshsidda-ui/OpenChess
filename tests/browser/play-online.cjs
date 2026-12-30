@@ -1187,6 +1187,13 @@ async function playOnlineMobile(browser, base) {
       await page
         .locator('.mobile-online-modal[open]')
         .waitFor({ timeout: 10000 });
+      await page.waitForFunction(() => {
+        const d = document.querySelector('.mobile-online-modal[open]');
+        return (
+          d !== null &&
+          d.getAnimations().every((a) => a.playState !== 'running')
+        );
+      });
       await checkFixed('game over modal');
       if (viewport.width === 390) {
         await page.screenshot({
@@ -1196,7 +1203,21 @@ async function playOnlineMobile(browser, base) {
       await page
         .getByRole('button', { name: 'Close game result', exact: true })
         .tap();
+      await page.waitForFunction(
+        () => !document.querySelector('.mobile-online-modal[open]'),
+      );
       await checkFixed('game over modal dismissed');
+      // Verify Trophy button re-opens the unified Game Over modal cleanly
+      await page
+        .getByRole('button', { name: 'Show game result', exact: true })
+        .tap();
+      await page.locator('.mobile-online-modal[open]').waitFor();
+      await page
+        .getByRole('button', { name: 'Close game result', exact: true })
+        .tap();
+      await page.waitForFunction(
+        () => !document.querySelector('.mobile-online-modal[open]'),
+      );
       await page.locator('.mobile-online-review-pill').waitFor();
       if (viewport.width === 390) {
         await page.screenshot({
@@ -1280,6 +1301,13 @@ async function playOnlineMobile(browser, base) {
         await page
           .locator('.mobile-online-modal[open]')
           .waitFor({ timeout: 10000 });
+        await page.waitForFunction(() => {
+          const d = document.querySelector('.mobile-online-modal[open]');
+          return (
+            d !== null &&
+            d.getAnimations().every((a) => a.playState !== 'running')
+          );
+        });
         await page.screenshot({
           path: `${out}/mobile-play-online-gameover-light.png`,
         });
