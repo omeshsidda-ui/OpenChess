@@ -746,6 +746,8 @@ export function DesktopHistory({
   lichessUsername,
   onBack,
   onImport,
+  onPlayBots,
+  onDemo,
   onOpenSettings,
   onOpen,
   onDelete,
@@ -756,6 +758,8 @@ export function DesktopHistory({
   lichessUsername?: string;
   onBack: () => void;
   onImport: () => void;
+  onPlayBots?: () => void;
+  onDemo?: () => void;
   onOpenSettings?: () => void;
   onOpen: (entry: ImportedGame) => void;
   onDelete?: (id: string) => Promise<void>;
@@ -781,11 +785,11 @@ export function DesktopHistory({
 
   return (
     <div className="desktop-home">
-      <div className="desktop-home-top">
+      <div className={`desktop-home-top ${styles.historyHeader}`}>
         <div className="desktop-history-heading">
           <button
             type="button"
-            className="desktop-secondary"
+            className={`desktop-secondary ${styles.historyBackBtn}`}
             aria-label="Back"
             onClick={onBack}
           >
@@ -795,7 +799,7 @@ export function DesktopHistory({
           <h1>Game History</h1>
           {unifiedGames.length > 0 && <small>{unifiedGames.length}</small>}
         </div>
-        <div className="desktop-history-actions">
+        <div className={`desktop-history-actions ${styles.historyActions}`}>
           {recent.feeds.length > 0 && (
             <button
               type="button"
@@ -816,14 +820,18 @@ export function DesktopHistory({
               Accounts
             </button>
           )}
-          <button type="button" className="desktop-primary" onClick={onImport}>
+          <button
+            type="button"
+            className={`desktop-primary ${styles.historyImportBtn}`}
+            onClick={onImport}
+          >
             <Upload size={16} aria-hidden="true" />
             Import Game
           </button>
         </div>
       </div>
 
-      <div className="desktop-history-search">
+      <div className={`desktop-history-search ${styles.historySearch}`}>
         <Search size={16} aria-hidden="true" />
         <input
           type="search"
@@ -861,14 +869,49 @@ export function DesktopHistory({
           onOpen={onOpen}
           onDelete={onDelete}
         />
-      ) : (
-        <div className="desktop-empty-note">
+      ) : unifiedGames.length === 0 ? (
+        <div className={`desktop-empty-note ${styles.historyEmpty}`}>
+          <span className={styles.historyEmptyIcon} aria-hidden="true">
+            <OpeningsBoardIcon size={48} />
+          </span>
+          <h2>No games yet</h2>
           <p>
-            {unifiedGames.length
-              ? 'No matching games found.'
-              : 'Your played, synced, and imported games will appear here.'}
+            Play a bot, connect Lichess, or import a PGN to start reviewing your
+            games.
           </p>
-          {unifiedGames.length > 0 && (trimmed || filter !== 'all') && (
+          <div className={styles.historyEmptyActions}>
+            {onPlayBots && (
+              <button
+                type="button"
+                className="desktop-primary"
+                onClick={onPlayBots}
+              >
+                Play Bots
+              </button>
+            )}
+            <button
+              type="button"
+              className={onPlayBots ? 'desktop-secondary' : 'desktop-primary'}
+              onClick={onImport}
+            >
+              <Upload size={15} aria-hidden="true" />
+              Import Game
+            </button>
+            {onDemo && (
+              <button
+                type="button"
+                className="desktop-secondary"
+                onClick={onDemo}
+              >
+                Review Sample
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className={`desktop-empty-note ${styles.historyNoMatch}`}>
+          <p>No matching games found.</p>
+          {(trimmed || filter !== 'all') && (
             <button
               type="button"
               className="desktop-secondary"

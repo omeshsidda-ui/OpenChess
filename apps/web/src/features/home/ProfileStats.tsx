@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { KnightIcon } from '@/shared/components/BrandIcons';
-import { ArrowLeft } from 'lucide-react';
+import { RatingCategoryIcon } from '@/shared/icons';
+import { ArrowLeft, Upload } from 'lucide-react';
 import {
   LichessWdlRecord,
   type LichessAccountControl,
@@ -143,12 +144,16 @@ export function ProfileStats({
   initialPerf,
   onConnect,
   onBack,
+  onPlayBots,
+  onImport,
 }: {
   account: LichessAccountControl;
   progress: TrainingProgress;
   initialPerf?: StatsPerf;
   onConnect: () => void;
   onBack?: () => void;
+  onPlayBots?: () => void;
+  onImport?: () => void;
 }) {
   const username =
     account.status === 'signed_in' ? account.profile?.username : undefined;
@@ -213,11 +218,60 @@ export function ProfileStats({
           )}
         </div>
         {!username && (
-          <button type="button" className="desktop-primary" onClick={onConnect}>
-            Connect Lichess
-          </button>
+          <div className="profile-identity-actions">
+            <button
+              type="button"
+              className="desktop-primary"
+              onClick={onConnect}
+            >
+              Connect Lichess
+            </button>
+            {onPlayBots && (
+              <button
+                type="button"
+                className="desktop-secondary"
+                onClick={onPlayBots}
+              >
+                Play Bots
+              </button>
+            )}
+            {onImport && (
+              <button
+                type="button"
+                className="desktop-secondary"
+                onClick={onImport}
+              >
+                <Upload size={15} aria-hidden="true" />
+                Import Game
+              </button>
+            )}
+          </div>
         )}
       </section>
+      {!username && (
+        <section
+          className="profile-breakdown profile-breakdown-preview"
+          aria-label="Ratings preview"
+        >
+          {perfs.map((key) => (
+            <div
+              className="profile-perf-card profile-perf-card-preview"
+              key={key}
+            >
+              <h3>
+                <span className="profile-perf-label">
+                  <span className="profile-perf-icon" aria-hidden="true">
+                    <RatingCategoryIcon kind={key} size={20} />
+                  </span>
+                  {STATS_PERFS[key]}
+                </span>
+                <strong>—</strong>
+              </h3>
+              <p>Connect to track</p>
+            </div>
+          ))}
+        </section>
+      )}
       {username && (
         <div className="profile-stats-grid">
           <section className="profile-history">
@@ -292,7 +346,12 @@ export function ProfileStats({
               return (
                 <div className="profile-perf-card" key={key}>
                   <h3>
-                    {STATS_PERFS[key]}{' '}
+                    <span className="profile-perf-label">
+                      <span className="profile-perf-icon" aria-hidden="true">
+                        <RatingCategoryIcon kind={key} size={18} />
+                      </span>
+                      {STATS_PERFS[key]}
+                    </span>
                     <strong>
                       {displayRating ?? '—'}
                       {hasPlayed && current?.prov ? '?' : ''}

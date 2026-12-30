@@ -162,6 +162,10 @@ export default function App() {
           : desktop.visit('play-online')
       }
       onBack={flow.mobile ? undefined : () => desktop.back('home')}
+      onPlayBots={
+        flow.mobile ? undefined : () => lifecycle.openLocalSetup('play-bots')
+      }
+      onImport={flow.mobile ? undefined : review.showImport}
     />
   );
 
@@ -327,6 +331,8 @@ export default function App() {
                     }
                     onBack={() => desktop.back('home')}
                     onImport={review.showImport}
+                    onPlayBots={() => lifecycle.openLocalSetup('play-bots')}
+                    onDemo={() => review.safeOpen(demoPgn)}
                     onOpenSettings={openSettings}
                     onOpen={(entry) => review.safeOpen(entry.pgn, entry)}
                     onDelete={lifecycle.deleteSavedGame}
