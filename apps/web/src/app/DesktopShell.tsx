@@ -362,7 +362,7 @@ export function DesktopShell(p: DesktopShellProps) {
                     openGroupFlyout(group.id, e.currentTarget);
                   }}
                 >
-                  <Icon size={19} className="desktop-nav-icon" />
+                  <Icon size={24} className="desktop-nav-icon" />
                   <span>{group.label}</span>
                 </button>
               </div>
@@ -381,9 +381,9 @@ export function DesktopShell(p: DesktopShellProps) {
             onClick={p.onThemeChange}
           >
             {p.theme === 'dark' ? (
-              <Sun size={19} aria-hidden="true" />
+              <Sun size={20} aria-hidden="true" />
             ) : (
-              <Moon size={19} aria-hidden="true" />
+              <Moon size={20} aria-hidden="true" />
             )}
             <span>{p.theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </button>
@@ -392,7 +392,7 @@ export function DesktopShell(p: DesktopShellProps) {
             aria-label={DESKTOP_NAV.settings.label}
             onClick={openSettings}
           >
-            <DESKTOP_NAV.settings.Icon size={19} aria-hidden="true" />
+            <DESKTOP_NAV.settings.Icon size={20} aria-hidden="true" />
             <span>{DESKTOP_NAV.settings.label}</span>
           </button>
         </div>
@@ -426,7 +426,7 @@ export function DesktopShell(p: DesktopShellProps) {
                   onFocus={() => prefetchDesktopItem(item.id)}
                   onClick={() => handleSubmenuItem(item.id)}
                 >
-                  <SubIcon size={18} aria-hidden="true" />
+                  <SubIcon size={20} aria-hidden="true" />
                   <span>{item.label}</span>
                   {item.badge && (
                     <em className="desktop-submenu-badge">{item.badge}</em>

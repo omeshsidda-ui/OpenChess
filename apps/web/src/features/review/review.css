@@ -105,9 +105,13 @@
   }
   .desktop-sidebar :is(svg, .desktop-nav-knight) {
     flex: none;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     object-fit: contain;
+  }
+  .desktop-sidebar .desktop-preferences svg {
+    width: 20px;
+    height: 20px;
   }
   @media (hover: hover) and (pointer: fine) {
     .desktop-sidebar button:hover {
@@ -141,34 +145,14 @@
     font-size: 13px;
     gap: 10px;
   }
-  .desktop-nav-btn.nav-play svg {
-    color: #95c65a;
-  }
-  .desktop-nav-btn.nav-puzzles svg {
-    color: #e8912a;
-  }
-  .desktop-nav-btn.nav-learn svg {
-    color: #5ea3e3;
-  }
-  .desktop-nav-btn.nav-watch svg {
-    color: #38bdf8;
-  }
-  :root:not([data-theme='dark']) .desktop-nav-btn.nav-play svg {
-    color: #558b2f;
-  }
-  :root:not([data-theme='dark']) .desktop-nav-btn.nav-puzzles svg {
-    color: #c26a0c;
-  }
-  :root:not([data-theme='dark']) .desktop-nav-btn.nav-learn svg {
-    color: #2563a8;
-  }
-  :root:not([data-theme='dark']) .desktop-nav-btn.nav-watch svg {
-    color: #0284c7;
+  .desktop-nav-btn .desktop-nav-icon {
+    flex: none;
+    display: block;
   }
   .desktop-submenu {
     position: fixed;
     z-index: 40;
-    min-width: 214px;
+    min-width: 224px;
     display: grid;
     gap: 2px;
     padding: 6px;
@@ -197,15 +181,16 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 36px;
+    min-height: 38px;
     padding: 6px 10px;
     border: 0;
     border-radius: 5px;
     background: transparent;
     color: var(--ink);
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 700;
     text-align: left;
+    transition: background 110ms ease, color 110ms ease;
   }
   @media (hover: hover) and (pointer: fine) {
     .desktop-submenu-item:hover {
@@ -219,12 +204,11 @@
   }
   .desktop-submenu-item svg {
     flex: none;
-    color: var(--ink-muted);
+    width: 20px;
+    height: 20px;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .desktop-submenu-item:hover svg {
-      color: var(--accent-ink);
-    }
+  .desktop-submenu-item span {
+    line-height: 1.2;
   }
   .desktop-submenu-badge {
     margin-left: auto;
