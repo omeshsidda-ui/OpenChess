@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { assertUiHygiene } = require('./ui-hygiene.cjs');
 
 const out = '/tmp/openchess-qa/screenshots/puzzles';
 const pack = JSON.parse(
@@ -155,6 +156,10 @@ async function checkPuzzlesDesktop(browser, base) {
       () => document.querySelectorAll('.puzzle-stone').length === 20,
     );
     assert.ok(puzzleRequests.length > 0, 'Puzzles lazy-loads puzzle pack');
+    await assertUiHygiene(page, {
+      label: 'desktop puzzle path',
+      mobile: false,
+    });
 
     assert.ok(
       await page.evaluate(

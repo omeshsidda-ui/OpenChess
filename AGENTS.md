@@ -2,39 +2,42 @@
 
 ## Working together
 
-- Explain player-visible outcomes first in everyday English. Match the requested depth. Recommend one approach, explain meaningful trade-offs and leave routine engineering choices to the agent. Give one useful next action only when needed.
-- Questions, research and planning stay read-only. Explain a decision when asked why. Pause on “wait”. Resolve “go ahead” against the last clear proposal. Feedback guides revisions. Only generate a transferable prompt on request.
-- For implementation, own the work through a verified preview. Handle technical phases internally. Ask only for consequential choices, missing essentials or approval. A successful test alone does not authorize publication.
-- For “continue”, status or switching tools, inspect `node scripts/agent/context.mjs` and Git first. Recover with [openchess-dev](.agents/skills/openchess-dev/SKILL.md). Never ask for pasted logs or old chats when local evidence suffices.
+- Explain player-visible outcomes first in everyday English. Match requested depth. Recommend one approach, note meaningful trade-offs, and handle routine engineering internally.
+- Questions, research, audits, and `/plan` stay strictly read-only. Pause on "wait". Resolve "go ahead" against the last clear proposal.
+- Own implementation end-to-end through a verified live Vercel preview. **Never merge to `main` or publish without explicit user approval** of the exact preview.
+- For "continue" or status checks, inspect `git status -sb`, `node scripts/agent/context.mjs`, and [PROGRESS.md](PROGRESS.md) first.
 
-## Commands
+## Slash commands & skills
 
-Run from the repository root with Node 24 and the pnpm version pinned in package.json.
+- `/mobile <feature>` — Mobile-first (`<= 680px`) feature build + shared logic in `apps/web/src/features/` → live preview.
+- `/desktop <screen>` — Desktop parity (`> 680px`, `1280×720` Dark/Light) audit + bounded HMR visual loop → live preview.
+- `/fix <bug>` — TDD reproduce → minimal fix → full check → live preview.
+- `/ship [vX.Y.Z]` — Manual-only release pipeline: sync docs, merge PR, wait CI, smoke-test `https://playopenchess.app`, create annotated tag + GitHub Release, delete branch.
+- `/audit [scope]` — Read-only audit writing findings to `previews/handoff/audit.md`.
+- Supporting skills: [openchess-dev](.agents/skills/openchess-dev/SKILL.md) and [chesscom-ui-parity](.agents/skills/chesscom-ui-parity/SKILL.md).
 
-- Start with `git status -sb` and [PROGRESS.md](PROGRESS.md). Open detailed docs only as needed.
-- Follow the [openchess-dev](.agents/skills/openchess-dev/SKILL.md) skill for end-to-end execution, context syncing, and preview-gated shipping (plus [chesscom-ui-parity](.agents/skills/chesscom-ui-parity/SKILL.md) for UI/layout work).
-- Install with `pnpm install --frozen-lockfile` and run locally with `pnpm dev`.
-- Before pushing, run `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm check:licenses && pnpm build`.
-- For UI or navigation, run the parallel `@playwright/test` suites against the `/OpenChess/` production build via `pnpm test:browser && pnpm test:browser:mobile && pnpm test:browser:webkit` (or `pnpm test:browser:all`, or `node scripts/run-browser-tests.mjs test:browser test:browser:mobile test:browser:webkit` for CI parity). Inspect failure traces with `pnpm exec playwright show-trace <zip>` and opt into QA screenshots with `CAPTURE_SCREENSHOTS=1`. See [setup](CONTRIBUTING.md#verify-changes).
-- Verify both `gh api repos/{owner}/{repo}/commits/<sha>/check-runs` and `gh api repos/{owner}/{repo}/commits/<sha>/status` for the pushed SHA.
+## Canonical commands
+
+Run from repo root (CI uses Node 24; VPS runs Node 22.23 + pinned pnpm in `package.json`, with `~/.local/bin` auto-healed by Antigravity hooks):
+
+- Fast inner loop (`< 20s`): `node scripts/agent/verify.mjs --fast` (oxlint, typecheck, Vitest).
+- Targeted browser loop: `node scripts/agent/verify.mjs --mobile` or `--desktop` (builds + checks bundles + auto-tunes `PW_WORKERS` for host CPUs).
+- Full pre-push gate (CI parity): `node scripts/agent/verify.mjs --browser` (format, lint, typecheck, test, licenses, build, bundle check, all 3 Playwright suites against `/OpenChess/`).
+- Zero-turn CI & Vercel waiter: `node scripts/agent/deployment-status.mjs --wait <branch> <sha>`.
+- Live smoke check: `node scripts/agent/smoke-live.mjs https://playopenchess.app`.
 
 ## Repo map
 
-- `packages/core` handles rules, PGN, FEN and immutable move trees.
-- `packages/engine-uci` runs cancellable browser searches. See its [score contract](packages/engine-uci/README.md).
-- `packages/review-engine` owns grading, accuracy, coaching, turning points and retry.
-- `apps/web/src/app/App.tsx` coordinates navigation, local saves and sharing. See [web guide](apps/web/AGENTS.md) for UI changes.
-- `tests/browser` covers desktop and mobile. `scripts` contains benchmarks and license checks.
-- `docs/game-review` holds optional references for individual features, experiments and historical results.
-
-<a id="game-review-work"></a>
-<a id="session-log"></a>
+- `packages/core` — rules, PGN, FEN, immutable move trees.
+- `packages/engine-uci` — cancellable browser Stockfish searches ([score contract](packages/engine-uci/README.md)).
+- `packages/review-engine` — move grading, accuracy, coaching, turning points, retry.
+- `apps/web` — React 19 UI ([web invariants](apps/web/AGENTS.md), [full file map](docs/architecture/web-map.md)).
+- `tests/browser` — parallel `@playwright/test` desktop, mobile Chromium, and WebKit suites (`ui-hygiene.cjs` checks overflow, images, inputs, and mobile primary tap targets).
+- `scripts/agent` — verification, CI polling, live smoke, and deterministic harness/hook tests. (Antigravity runs `SessionStart` + `PreToolUse` guards via `.agents/hooks.json`; Codex runs `SessionStart` via `.codex/hooks.json`.)
 
 ## Hard rules
 
-- Work on a feature branch from current main. Push the branch and verify its Vercel preview before merging to main. Check CI and Vercel again after merge.
-
-- Leave unrelated files and untracked `previews/` untouched. Keep [PROGRESS.md](PROGRESS.md) short and current.
-- Reuse open source first. Check existing packages and the relevant [resource entry](docs/game-review/RESEARCH.md#what-to-use). Record concrete gaps before writing replacements. Verify licenses and preserve notices.
-- Keep Game Review free, unlimited, account-free and local. OpenChess is GPL-3.0-only (keeping prior MIT notices intact). Preserve worker cancellation, White-relative scores, mate zero, saved games, share links and static subpaths.
-- Preserve the approved UI. At a fixed viewport the guided board's x, y, width and height must stay identical through moves, coach updates, replay, retry, overlays, flipping and Back. See the [fixed board contract](docs/design/README.md#fixed-board-contract).
+- **Single-lane branching:** Work on one focused feature branch from clean `main` at a time (`feat/<name>-mobile`, `feat/<name>-desktop`, `fix/<name>`). Never edit tracked files directly on `main`. Never force push.
+- **License & product scope:** Keep OpenChess free, unlimited, account-free, local, and **GPL-3.0-only** (preserving prior MIT notices). Reuse open source first ([resource guide](docs/game-review/RESEARCH.md#what-to-use)). Zero Chess.com trademarks, proprietary assets, or commercial bloat (`Free Trial`, `Ads`, `Shop`, `Forums`, `Clubs`, `News`).
+- **Engine & data invariants:** Preserve worker cancellation, White-relative scores, mate zero, `onlineGameLock` anti-cheat lockout, saved games, share links, and `/OpenChess/` static subpath compatibility.
+- **UI & preview hygiene:** Keep `previews/` gitignored and untouched except scratch captures. Honor the [fixed board contract](docs/design/README.md#fixed-board-contract) (`0 px` board movement/resize at a fixed viewport). Stop `browser-box` before builds, captures, or Playwright suites to protect VPS RAM. Keep `PROGRESS.md` rolling (latest 3 releases, concise bullets).

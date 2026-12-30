@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { attachPageErrorGuard } = require('./page-errors.cjs');
+const { assertUiHygiene } = require('./ui-hygiene.cjs');
 const { installWatchMocks } = require('./watch.cjs');
 
 const out = '/tmp/openchess-qa/screenshots/nav-shell';
@@ -217,6 +218,7 @@ async function checkNavDesktop(browser, base) {
     await page
       .getByRole('heading', { name: 'Play Bots', exact: true })
       .waitFor();
+    await assertUiHygiene(page, { label: 'desktop play bots', mobile: false });
     assert.deepEqual(
       await page.locator('.chessboard').boundingBox(),
       playBoardFrame,
@@ -438,6 +440,7 @@ async function checkNavMobile(browser, base) {
     await button('Watch').tap();
     await page.getByRole('heading', { name: 'Watch', exact: true }).waitFor();
     await page.getByText('Events Today').waitFor();
+    await assertUiHygiene(page, { label: 'mobile watch tab', mobile: true });
     const watchFooterBox = await page.locator('.library-footer').boundingBox();
     assert.equal(
       watchFooterBox.height,
@@ -448,6 +451,7 @@ async function checkNavMobile(browser, base) {
     // More tab -> Flattened native iOS grouped list titled "More" with Game History & Game Review shortcuts
     await button('More').tap();
     await page.getByRole('heading', { name: 'More', exact: true }).waitFor();
+    await assertUiHygiene(page, { label: 'mobile more tab', mobile: true });
     const moreFooterBox = await page.locator('.library-footer').boundingBox();
     assert.equal(
       moreFooterBox.height,

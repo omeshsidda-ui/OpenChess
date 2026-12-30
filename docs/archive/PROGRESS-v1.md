@@ -1,6 +1,21 @@
-# OpenChess progress archive (v1.0 – v1.1.2)
+# OpenChess progress archive (v1.0 – v1.6.0)
 
-Archived milestones superseded by [PROGRESS.md](../../PROGRESS.md). Use detailed docs only for the feature in hand.
+Archived milestones superseded by [PROGRESS.md](../../PROGRESS.md) and [CHANGELOG.md](../../CHANGELOG.md). Use detailed docs only for the feature in hand.
+
+## v1.2 – v1.6.0 history
+
+- **v1.6.0**: Added live-updating **Watch** tab (Events, Live TV, Streamers, Schedule, optional `onlineGameLock`-gated Stockfish eval) and updated Mobile 5-tab bar to `Home · Puzzles · Train · Watch · More`.
+- **v1.5.3**: Puzzle Path v2 Polish (cerulean cloud horizon, scroll-adaptive scrim, golden streak XP bar, glass chrome, GPU micro-animations) + Auto-Adaptive Local Coach Voice (`KittenTTS Nano` WASM, `Kokoro-82M` WebGPU, ranked OS voices, zero `.onnx` bundle files).
+- **v1.5.2**: Mobile Puzzle Path redesign (`40.24°` isometric projection, 1:1 OpenChess Knight marker, storybook cottage scenery, 120 Hz GPU animations, zero-seam dock fusion).
+- **v1.5.1**: Resolved all 20 post-`v1.5.0` audit findings (single-owner mobile `Play`, hardened `usePreventTopPull`, `>= 44×44px` tap targets, live `/api/users/status` friend presence, 6-pool `Profile & Stats`, Light mode contrast).
+- **v1.5.0**: Redesigned Mobile Home (`<= 680px`), added full-screen `Play` hub (`MobilePlayHub` → `Choose Time`), introduced Tier-2 3D SVG icons (`shared/icons/`), expanded Lichess OAuth (`board:play follow:read`).
+- **v1.4.3**: Fixed iOS standalone PWA bottom navigation bar safe-area gap (`100vh` document flow + anchored `.oc-mobile-tabbar`).
+- **v1.4.2 (Phases 1–4)**: Parallel `@playwright/test` runner with traces, React 19 strictness (0 disabled rules), monolith decomposition, scoped `ReviewWorkspaceContext`, 5-tier one-way module DAG + 7-layer CSS cascade + `*.module.css` standard, pnpm `catalog:`, 6-job parallel CI with WebKit, and `CHANGELOG.md`.
+- **v1.4.1**: Crash recovery (`ErrorBoundary`, `vite:preloadError`), Lichess online race/deadlock fixes, retryable lazy openings/puzzles, Stockfish `multipv 1` fallback, 120 Hz perf & a11y hardening, `page-errors.cjs`.
+- **v1.4.0**: Native iOS-style mobile push/pop transitions (`MobileNavShell`), persistent 5-tab bar with scroll memory, interruptible Puzzle Path glide, animated `<dialog>` sheets.
+- **v1.3.0**: Redesigned Mobile live gameplay screens (Online Play, Play vs. Bots, Pass & Play) with shared captured pieces, figurine move strips, live move browser, Options popovers, and modal-free king end badges.
+- **v1.2.1**: Refined Mobile Game Review Summary (`MobileSummary`) and 8-row Review Settings bottom sheet (`MobileSheet`).
+- **v1.2.0**: Unified Mobile & Desktop UI around single-owner screens, flattened `More`, deduplicated `UnifiedGameList`, and live Desktop Play mode switcher.
 
 ## v1.1 history
 

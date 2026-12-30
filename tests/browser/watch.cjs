@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { attachPageErrorGuard } = require('./page-errors.cjs');
+const { assertUiHygiene } = require('./ui-hygiene.cjs');
 
 const CORS_HEADERS = { 'access-control-allow-origin': '*' };
 
@@ -379,6 +380,7 @@ async function checkWatchMobile(browser, base) {
     );
     await page.getByText('GM_TopSeed').waitFor();
     await page.getByText('Broadcast Schedule').waitFor();
+    await assertUiHygiene(page, { label: 'mobile watch hub', mobile: true });
 
     // 3. Drill down into FIDE Event -> Board 1 -> verify 0 px fixed board geometry on Flip & Eval toggle
     await eventsRegion
@@ -453,6 +455,7 @@ async function checkWatchDesktop(browser, base) {
       .waitFor();
     await page.getByText('GM_TopSeed').waitFor();
     await page.getByText('Eric Rosen').waitFor();
+    await assertUiHygiene(page, { label: 'desktop watch hub', mobile: false });
 
     // Open Live TV workspace and verify 1280x720 fit with zero clipped controls
     await page.getByRole('tab', { name: 'Live TV', exact: true }).click();

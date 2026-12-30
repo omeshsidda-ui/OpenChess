@@ -1,6 +1,6 @@
 ---
 name: OpenChess
-description: Mobile Game Review and desktop chess analysis
+description: Free local chess platform (Mobile iOS <= 680px & Desktop Web > 680px)
 colors:
   canvas: '#201f1d'
   surface: '#302f2c'

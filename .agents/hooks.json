@@ -3,8 +3,42 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/session-context.mjs\"",
+        "command": "node ./hooks/session-context.mjs",
         "timeout": 5
+      }
+    ]
+  },
+  "openchess-guards": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/pre-write-guard.mjs",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/pre-command-guard.mjs",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "call_mcp_tool|browser_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/pre-mcp-guard.mjs",
+            "timeout": 5
+          }
+        ]
       }
     ]
   }

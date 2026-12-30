@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export async function runBrowserTests(scripts) {
+export async function runBrowserTests(scripts, baseEnv = process.env) {
   if (!scripts.length) {
     throw new Error(
       'Usage: node scripts/run-browser-tests.mjs <pnpm-script> [...more]',
@@ -29,7 +29,7 @@ export async function runBrowserTests(scripts) {
       throw new Error('Failed to bind ephemeral preview port');
     }
     const env = {
-      ...process.env,
+      ...baseEnv,
       BASE_URL: `http://127.0.0.1:${address.port}/OpenChess/`,
     };
     // Keep Vite's event loop free while the browser tests run.
