@@ -231,9 +231,7 @@ export function DesktopShell(p: DesktopShellProps) {
 
   const isGroupActive = (groupId: DesktopNavGroup['id']) => {
     if (groupId === 'play') {
-      return (
-        playBots || playOnline || historyScreen || statsScreen || passAndPlay
-      );
+      return playBots || playOnline || passAndPlay;
     }
     if (groupId === 'puzzles') {
       return puzzlesScreen;
