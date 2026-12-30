@@ -80,6 +80,10 @@ export function snapshot() {
     .slice(0, 3800);
 }
 
-if (import.meta.main) {
+const isMain =
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === resolve(process.argv[1]);
+
+if (isMain) {
   console.log(snapshot());
 }

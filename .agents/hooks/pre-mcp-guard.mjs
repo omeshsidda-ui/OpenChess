@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isPortOpen } from './pre-command-guard.mjs';
 
 function readStdin() {
@@ -13,9 +15,12 @@ export async function evaluateMcp(
   payload,
   { portCheck = () => isPortOpen(9222, '127.0.0.1', 80) } = {},
 ) {
+  const toolName = payload?.toolCall?.name ?? '';
   const args = payload?.toolCall?.args ?? {};
   const serverName = args.ServerName ?? args.serverName ?? '';
-  if (serverName !== 'playwright') {
+  const isPlaywright =
+    serverName === 'playwright' || toolName.startsWith('browser_');
+  if (!isPlaywright) {
     return { decision: 'allow' };
   }
   if (!(await portCheck())) {
@@ -28,7 +33,11 @@ export async function evaluateMcp(
   return { decision: 'allow' };
 }
 
-if (import.meta.main) {
+const isMain =
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+
+if (isMain) {
   try {
     const result = await evaluateMcp(readStdin());
     console.log(JSON.stringify(result));

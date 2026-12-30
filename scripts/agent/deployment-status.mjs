@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 
 const TERMINAL_OK = new Set(['success', 'neutral', 'skipped']);
 
@@ -7,7 +9,7 @@ export function evaluateDeployment(checks, statuses, sha, expected) {
   const runs = checks.check_runs ?? [];
   const vercel = (statuses.statuses ?? []).find((s) => s.context === 'Vercel');
   const target = vercel?.target_url ? new URL(vercel.target_url) : null;
-  const id = target?.pathname.split('/').pop();
+  const id = target?.pathname.split('/').filter(Boolean).pop();
 
   if (statuses.sha !== sha) {
     return { state: 'error', reason: 'Commit status SHA mismatch.' };
@@ -36,6 +38,17 @@ export function evaluateDeployment(checks, statuses, sha, expected) {
     return {
       state: 'failed',
       reason: `Vercel deployment ${vercel.state}: ${vercel.target_url || 'no url'}`,
+    };
+  }
+
+  if (['failure', 'error'].includes(statuses.state)) {
+    const failedStatuses = (statuses.statuses ?? [])
+      .filter((s) => ['failure', 'error'].includes(s.state))
+      .map((s) => `${s.context}: ${s.state}`)
+      .join('; ');
+    return {
+      state: 'failed',
+      reason: `Commit status ${statuses.state}: ${failedStatuses || 'check GitHub statuses'}`,
     };
   }
 
@@ -89,9 +102,9 @@ export function deployment(checks, statuses, sha, expected) {
   return verdict.result;
 }
 
-function ghApi(path) {
+function ghApi(apiPath) {
   return JSON.parse(
-    execFileSync('gh', ['api', `repos/{owner}/{repo}/${path}`], {
+    execFileSync('gh', ['api', `repos/{owner}/{repo}/${apiPath}`], {
       encoding: 'utf8',
       timeout: 20000,
     }),
@@ -107,13 +120,25 @@ function parseCli(argv) {
     if (arg === '--wait') wait = true;
     else if (arg.startsWith('--timeout=')) timeoutSec = Number(arg.slice(10));
     else if (arg.startsWith('--interval=')) intervalSec = Number(arg.slice(11));
-    else positional.push(arg);
+    else if (arg.startsWith('--')) {
+      throw new Error(`Unknown option: ${arg}`);
+    } else positional.push(arg);
+  }
+  if (!Number.isFinite(timeoutSec) || timeoutSec < 10) {
+    throw new Error('--timeout must be a finite number >= 10 seconds.');
+  }
+  if (!Number.isFinite(intervalSec) || intervalSec < 5) {
+    throw new Error('--interval must be a finite number >= 5 seconds.');
   }
   const [branch, sha, expected] = positional;
   return { wait, timeoutSec, intervalSec, branch, sha, expected };
 }
 
-if (import.meta.main) {
+const isMain =
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+
+if (isMain) {
   const { wait, timeoutSec, intervalSec, branch, sha, expected } = parseCli(
     process.argv.slice(2),
   );
@@ -124,15 +149,48 @@ if (import.meta.main) {
   }
 
   const deadline = Date.now() + timeoutSec * 1000;
+  let consecutiveApiErrors = 0;
+  let iteration = 0;
+
   while (true) {
-    const remoteSha = ghApi(`commits/${encodeURIComponent(branch)}`).sha;
-    if (remoteSha !== sha) {
-      throw new Error(
-        `Remote branch ${branch} moved to ${remoteSha} (expected ${sha}).`,
+    let remoteSha;
+    let checks;
+    let statuses;
+    try {
+      remoteSha = ghApi(`commits/${encodeURIComponent(branch)}`).sha;
+      if (remoteSha !== sha) {
+        if (wait && iteration === 0 && Date.now() < deadline) {
+          process.stderr.write(
+            `[wait] remote branch ${branch} at ${remoteSha.slice(0, 7)}, waiting for push propagation...\n`,
+          );
+          iteration++;
+          await delay(Math.min(intervalSec, 5) * 1000);
+          continue;
+        }
+        throw new Error(
+          `Remote branch ${branch} moved to ${remoteSha} (expected ${sha}).`,
+        );
+      }
+      checks = ghApi(`commits/${sha}/check-runs?per_page=100`);
+      statuses = ghApi(`commits/${sha}/status?per_page=100`);
+      consecutiveApiErrors = 0;
+    } catch (err) {
+      if (
+        !wait ||
+        /Remote branch .+ moved to /.test(err.message) ||
+        ++consecutiveApiErrors > 3 ||
+        Date.now() >= deadline
+      ) {
+        throw err;
+      }
+      process.stderr.write(
+        `[wait] transient gh api error (${consecutiveApiErrors}/3): ${err.message}\n`,
       );
+      await delay(intervalSec * 1000);
+      iteration++;
+      continue;
     }
-    const checks = ghApi(`commits/${sha}/check-runs?per_page=100`);
-    const statuses = ghApi(`commits/${sha}/status?per_page=100`);
+
     const verdict = evaluateDeployment(checks, statuses, sha, expected);
 
     if (verdict.state === 'ready') {
@@ -153,6 +211,7 @@ if (import.meta.main) {
     process.stderr.write(
       `[wait] vercel=${verdict.vercelState} runs=${verdict.totalRuns} pending=${verdict.pendingRuns.length}\n`,
     );
+    iteration++;
     await delay(intervalSec * 1000);
   }
 }

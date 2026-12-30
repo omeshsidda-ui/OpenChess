@@ -2,6 +2,7 @@
 name: repo-scout
 description: Fast read-only OpenChess codebase mapper. Locates exact files, symbols, CSS layers, and test specs before implementation so the main agent avoids excessive file reads.
 model: flash
+permissionMode: plan
 tools:
   - read_file
   - run_command

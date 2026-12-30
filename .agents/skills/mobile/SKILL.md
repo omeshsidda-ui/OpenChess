@@ -21,19 +21,20 @@ Follow [AGENTS.md](../../../AGENTS.md) and [apps/web/AGENTS.md](../../../apps/we
 
 1. Create branch from clean `main`: `git switch -c feat/<slug>-mobile main`.
 2. Build shared models/hooks in `apps/web/src/features/<slug>/` and Mobile UI using `*.module.css` inside `@layer feature` (promoting shared code to `apps/web/src/shared/`).
-3. After each logical slice, run the fast inner loop:
+3. After each logical slice, run the fast inner loop (`< 20s`):
    `node scripts/agent/verify.mjs --fast`
-   plus targeted mobile tests (`pnpm exec playwright test tests/browser/mobile.spec.cjs -g "<pattern>"`).
-4. For visual UI work with iOS references, run the budgeted visual-diff workflow via `run_workflow`:
-   `ScriptPath: "<repo>/scripts/agent/workflows/visual_parity_loop.py"` with `Args: {"target": "mobile", "routes": [...], "max_passes": 3}`.
+   When checking Playwright mobile specs, always run against a fresh build via:
+   `node scripts/agent/verify.mjs --mobile` (never run `playwright test` against a stale `apps/web/dist/`).
+4. For visual UI work with iOS references, run up to 3 bounded HMR passes:
+   - Capture with `node .agents/skills/chesscom-ui-parity/scripts/capture.mjs --mode=dev --viewport=mobile --routes=<routes> --out=previews/parity-runs/pass-1`.
+   - Pass the exact capture PNG paths, `metrics.json`, and matching `previews/chesscom-ref/` paths to `visual-critic` (`invoke_subagent`, `Model: "flash"`). Fix P0/P1 findings and stop early once clean.
 
 ## Phase 3 — Outer Gate & Live Preview (Stop Before Merge)
 
-1. Run pre-PR read-only audit workflow via `run_workflow`:
-   `ScriptPath: "<repo>/scripts/agent/workflows/pre_pr_gate.py"`. Fix any P0/P1 blockers.
-2. Run the full outer gate: `node scripts/agent/verify.mjs --browser`.
-3. Commit scoped work, push `feat/<slug>-mobile`, and open a PR (`gh pr create`).
-4. Wait for CI + Vercel with zero polling turns:
+1. Run the full outer gate (includes mechanical DAG, CSS layer, `harness.test.mjs`, license, bundle, and all 3 Playwright suites):
+   `node scripts/agent/verify.mjs --browser`.
+2. Commit scoped work, push `feat/<slug>-mobile`, and open a PR (`gh pr create`).
+3. Wait for CI + Vercel with zero polling turns:
    `node scripts/agent/deployment-status.mjs --wait feat/<slug>-mobile "$(git rev-parse HEAD)"`.
-5. Resolve the clickable shareable preview URL via `vercel-plugin_vercel/get_access_to_vercel_url` (never scrape PR comments or `curl` 401 pages) and smoke-test the changed journey.
-6. Return **one clickable Vercel preview link**, a short player-visible summary, and check counts. **Stop and wait for explicit approval (`/ship`) before merging.**
+4. Resolve the clickable shareable preview URL via `vercel-plugin_vercel/get_access_to_vercel_url` (never scrape PR comments or `curl` 401 pages) and smoke-test the changed journey.
+5. Return **one clickable Vercel preview link**, a short player-visible summary, and check counts. **Stop and wait for explicit approval (`/ship`) before merging.**

@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const RULE_BYTE_CAP = 18_000;
+const RULE_BYTE_CAP = 16_000;
 
 function readStdin() {
   try {
@@ -12,7 +13,18 @@ function readStdin() {
   }
 }
 
+function existingParentDir(dir) {
+  let curr = dir;
+  while (curr && !existsSync(curr)) {
+    const parent = path.dirname(curr);
+    if (parent === curr) return null;
+    curr = parent;
+  }
+  return curr || null;
+}
+
 function getRepoRoot(cwd) {
+  if (!cwd || !existsSync(cwd)) return null;
   try {
     return execFileSync('git', ['rev-parse', '--show-toplevel'], {
       cwd,
@@ -38,34 +50,49 @@ function getBranch(repoRoot) {
   }
 }
 
-function isRuleFile(rel) {
+function isRuleOrSkillFile(rel) {
   return (
     rel === 'AGENTS.md' ||
     rel.endsWith('/AGENTS.md') ||
-    rel.startsWith('.agents/rules/')
+    rel === 'GEMINI.md' ||
+    rel.endsWith('/GEMINI.md') ||
+    rel.startsWith('.agents/rules/') ||
+    (rel.startsWith('.agents/skills/') && rel.endsWith('/SKILL.md'))
   );
 }
 
+function countOccurrences(haystack, needle) {
+  if (!needle) return 0;
+  return Math.max(0, haystack.split(needle).length - 1);
+}
+
 function estimateNewSize(toolName, args, targetPath) {
-  const existingBytes = existsSync(targetPath) ? statSync(targetPath).size : 0;
+  const exists = existsSync(targetPath);
+  const existingBytes = exists ? statSync(targetPath).size : 0;
   if (toolName === 'write_file') {
     const contentBytes = Buffer.byteLength(String(args.Content ?? ''), 'utf8');
     return args.Append ? existingBytes + contentBytes : contentBytes;
   }
   if (toolName === 'edit_file') {
+    const existingText = exists ? readFileSync(targetPath, 'utf8') : '';
+    const edits = Array.isArray(args.Edits)
+      ? args.Edits
+      : typeof args.Target === 'string'
+        ? [{ Target: args.Target, Replacement: args.Replacement }]
+        : [];
     let delta = 0;
-    if (Array.isArray(args.Edits)) {
-      for (const edit of args.Edits) {
-        delta +=
-          Buffer.byteLength(String(edit.Replacement ?? ''), 'utf8') -
-          Buffer.byteLength(String(edit.Target ?? ''), 'utf8');
-      }
-    } else if (typeof args.Target === 'string') {
-      delta =
-        Buffer.byteLength(String(args.Replacement ?? ''), 'utf8') -
-        Buffer.byteLength(args.Target, 'utf8');
+    for (const edit of edits) {
+      const target = String(edit.Target ?? '');
+      const replacement = String(edit.Replacement ?? '');
+      const occurrences = exists
+        ? Math.max(1, countOccurrences(existingText, target))
+        : 1;
+      delta +=
+        occurrences *
+        (Buffer.byteLength(replacement, 'utf8') -
+          Buffer.byteLength(target, 'utf8'));
     }
-    return existingBytes + delta;
+    return Math.max(0, existingBytes + delta);
   }
   return existingBytes;
 }
@@ -78,13 +105,14 @@ export function evaluateWrite(payload) {
     return { decision: 'allow' };
   }
 
-  const cwd = payload?.workspacePaths?.[0] || payload?.cwd || process.cwd();
-  const repoRoot = getRepoRoot(cwd);
+  const cwd = payload?.cwd || payload?.workspacePaths?.[0] || process.cwd();
+  const resolvedTarget = path.resolve(cwd, rawPath);
+  const targetProbeDir = existingParentDir(path.dirname(resolvedTarget));
+  const repoRoot = getRepoRoot(targetProbeDir) || getRepoRoot(cwd);
   if (!repoRoot) {
     return { decision: 'allow' };
   }
 
-  const resolvedTarget = path.resolve(cwd, rawPath);
   const rel = path.relative(repoRoot, resolvedTarget).replace(/\\/g, '/');
 
   // Outside the repository (e.g. artifact dir, /tmp) or inside gitignored previews/
@@ -105,12 +133,12 @@ export function evaluateWrite(payload) {
     };
   }
 
-  if (isRuleFile(rel)) {
+  if (isRuleOrSkillFile(rel)) {
     const projectedBytes = estimateNewSize(toolName, args, resolvedTarget);
     if (projectedBytes > RULE_BYTE_CAP) {
       return {
         decision: 'deny',
-        reason: `Refusing write to "${rel}" (${projectedBytes} bytes > ${RULE_BYTE_CAP} byte safety cap; Antigravity silently truncates rule files at 24,000 bytes). Move detailed reference tables to docs/ instead.`,
+        reason: `Refusing write to "${rel}" (${projectedBytes} bytes > ${RULE_BYTE_CAP} byte safety cap; Antigravity silently truncates rules/skills at 24,000 bytes). Move detailed reference tables to docs/ instead.`,
       };
     }
   }
@@ -118,7 +146,11 @@ export function evaluateWrite(payload) {
   return { decision: 'allow' };
 }
 
-if (import.meta.main) {
+const isMain =
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+
+if (isMain) {
   try {
     console.log(JSON.stringify(evaluateWrite(readStdin())));
   } catch {

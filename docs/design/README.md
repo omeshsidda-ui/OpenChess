@@ -47,7 +47,7 @@ The summary can show all ten move grades, with phase accuracy and experimental g
 
 Use the [web guide](../../apps/web/AGENTS.md) for file ownership and [contributor checks](../../CONTRIBUTING.md#verify-changes) for commands. Compare the same game, ply, perspective, viewport and theme. Verify short phones, light mode, reduced motion, focus, touch, long player names, errors, promotion and Back. State explicitly whether each check used Chromium emulation or hardware.
 
-Update affected captures when a screen changes. Render the actual app with deterministic fixtures, wait for fonts and transitions, and keep private player data out of evidence. For requested alternatives use the [local designs skill](../../.agents/skills/designs/SKILL.md), adapted from [David Ondrej’s MIT-licensed revision](https://github.com/davidondrej/skills/tree/e358988f76eb6b257efdcad51409e6003189383e/skills/designs). For optional design audits, install Impeccable globally (`npx impeccable install -y --scope=global` or `npx skills add pbakaus/impeccable`) and run it against `apps/web` alongside `apps/web/.impeccable/design.json`.
+Update affected captures when a screen changes. Render the actual app with deterministic fixtures, wait for fonts and transitions, and keep private player data out of evidence. For optional design audits, install Impeccable globally (`npx impeccable install -y --scope=global` or `npx skills add pbakaus/impeccable`) and run it against `apps/web` alongside `apps/web/.impeccable/design.json`.
 
 ### Remembered usernames
 

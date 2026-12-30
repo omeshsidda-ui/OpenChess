@@ -4,6 +4,8 @@ coverage/
 playwright-report/
 test-results/
 previews/
+__pycache__/
+*.pyc
 *.tsbuildinfo
 .env
 .env.local
