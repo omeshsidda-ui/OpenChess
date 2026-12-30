@@ -1,9 +1,10 @@
-# OpenChess progress archive (v1.0 – v1.7.0)
+# OpenChess progress archive (v1.0 – v1.7.1)
 
 Archived milestones superseded by [PROGRESS.md](../../PROGRESS.md) and [CHANGELOG.md](../../CHANGELOG.md). Use detailed docs only for the feature in hand.
 
-## v1.2 – v1.7.0 history
+## v1.2 – v1.7.1 history
 
+- **v1.7.1** (PR #49): Desktop Home & 8 custom 3D sidebar/flyout SVG icons (`1052×408` hero, `8×8` board cards, XP bar, aligned Recent Games & Training rail, Dark/Light contrast polish) with 0 Mobile `0 px` regressions.
 - **v1.7.0** (PR #48): 6-phase Desktop UI/UX Parity Program (`1280×720` Dark/Light & `1024×720` across Home, Sidebar/Flyouts, Watch Hub, Live Play HUD, Game Review, Openings, Puzzles, Stats, History, and Settings modal).
 - **v1.6.0**: Added live-updating **Watch** tab (Events, Live TV, Streamers, Schedule, optional `onlineGameLock`-gated Stockfish eval) and updated Mobile 5-tab bar to `Home · Puzzles · Train · Watch · More`.
 - **v1.5.3**: Puzzle Path v2 Polish (cerulean cloud horizon, scroll-adaptive scrim, golden streak XP bar, glass chrome, GPU micro-animations) + Auto-Adaptive Local Coach Voice (`KittenTTS Nano` WASM, `Kokoro-82M` WebGPU, ranked OS voices, zero `.onnx` bundle files).

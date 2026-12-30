@@ -104,7 +104,11 @@ test('SessionStart adapters produce identical clean snapshots for Antigravity an
   const codex = hook('codex');
   assert.equal(codex, agy);
   assert.ok(agy.includes('"branch":"main"'));
-  assert.ok(agy.includes('v1.7.1'));
+  const latestRelease = readFileSync(join(cwd, 'PROGRESS.md'), 'utf8').match(
+    /\*\*(v\d+\.\d+\.\d+)\*\*/,
+  )?.[1];
+  assert.ok(latestRelease, 'PROGRESS.md lists a latest release tag');
+  assert.ok(agy.includes(latestRelease));
   writeFileSync(join(cwd, 'unfinished.txt'), 'wip');
   assert.ok(hook('antigravity').includes('unfinished.txt'));
 });
