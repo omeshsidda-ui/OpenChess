@@ -30,6 +30,7 @@ import {
 import { Piece } from '@/shared/board/Piece';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
+import { renderSanWithFigurine } from '@/shared/board/renderSanFigurine';
 import { CoachAvatar, CoachVoiceButton, useLesson } from '@/shared/coach/Coach';
 import { CoachText, type Visuals } from '@/shared/coach/VisualCoaching';
 import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
@@ -480,13 +481,23 @@ function ReviewWorkspaceContent(
       />
     </Suspense>
   );
+  const progressSuffix =
+    p.analysisProgress != null
+      ? ` · ${Math.round(p.analysisProgress * 100)}%`
+      : '';
+  const statusText = p.analysisError
+    ? p.analysisError
+    : p.analysisStatus === 'sweeping'
+      ? `Analyzing…${progressSuffix}`
+      : p.analysisStatus === 'refining'
+        ? `Refining…${progressSuffix}`
+        : p.analysisStatus === 'cancelled'
+          ? 'Cancelled'
+          : '';
   const status = (
     <div className="analysis-status">
       <span role="status" aria-live="polite">
-        {p.analysisError ||
-          (p.analysisStatus
-            ? `${p.analysisStatus}${p.analysisProgress != null ? ` · ${Math.round(p.analysisProgress * 100)}%` : ''}`
-            : '')}
+        {statusText}
       </span>
       <div className="analysis-actions">
         {['sweeping', 'refining'].includes(p.analysisStatus || '') ? (
@@ -746,10 +757,14 @@ function ReviewWorkspaceContent(
                                 role="img"
                                 aria-label={grade.label}
                               >
-                                {renderMoveLabelIcon(grade.key, 11)}
+                                {renderMoveLabelIcon(grade.key, 10)}
                               </i>
                             )}
-                            <strong>{item.san}</strong>
+                            <strong>
+                              {item.san
+                                ? renderSanWithFigurine(item.san, p.theme)
+                                : item.san}
+                            </strong>
                             <SkillMarker progress={p.skills} id={item.id} />
                           </button>
                         );

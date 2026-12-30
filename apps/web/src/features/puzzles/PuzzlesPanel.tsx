@@ -3,11 +3,18 @@ import {
   ArrowLeft,
   ArrowUpDown,
   ChevronLeft,
+  ChevronRight,
+  Compass,
+  Eye,
   Flame,
+  Lightbulb,
   List,
+  RotateCcw,
   Settings,
+  SkipForward,
   Trophy,
   Wind,
+  X,
 } from 'lucide-react';
 import {
   BoardSoundsButton,
@@ -56,18 +63,32 @@ export function DesktopPuzzlesWorkspace({
     visuals,
     badge,
     verdictKey,
+    isStorm,
+    isStreak,
+    solvedOrSolution,
     streakEnded,
     showMovesReview,
+    canHint,
+    retryDisabled,
+    solutionDisabled,
+    skipDisabled,
     stormLow,
     solutionSteps,
+    requestEndStorm,
     playAgain,
   } = state;
   const topColor: 'w' | 'b' = puzzles.flipped ? 'w' : 'b';
   const bottomColor: 'w' | 'b' = puzzles.flipped ? 'b' : 'w';
   const solverAtBottom = bottomColor === puzzles.solverColor;
+  const accuracyPct =
+    puzzles.stats.attemptedCount > 0
+      ? Math.round(
+          (puzzles.stats.solvedCount / puzzles.stats.attemptedCount) * 100,
+        )
+      : null;
 
   return (
-    <main className="desktop-workspace">
+    <main className="desktop-workspace puzzle-desktop-workspace">
       <section className="board-column" aria-label="Puzzle board">
         <div className="player play-player">
           <span
@@ -230,20 +251,228 @@ export function DesktopPuzzlesWorkspace({
             />
           )}
 
-          {showMovesReview && solutionSteps.length > 0 && (
+          {showMovesReview && solutionSteps.length > 0 ? (
             <PuzzleMovesStrip
               puzzles={puzzles}
               solutionSteps={solutionSteps}
               variant="desktop"
             />
+          ) : (
+            puzzles.status !== 'storm_over' &&
+            !streakEnded && (
+              <>
+                <div
+                  className="puzzle-session-card"
+                  aria-label="Session progress"
+                >
+                  <div className="puzzle-session-row">
+                    <span>Solved</span>
+                    <strong>{puzzles.stats.solvedCount}</strong>
+                  </div>
+                  <div className="puzzle-session-row">
+                    <span>Accuracy</span>
+                    <strong>
+                      {accuracyPct !== null ? `${accuracyPct}%` : '—'}
+                    </strong>
+                  </div>
+                  <div className="puzzle-session-row">
+                    <span>Best Streak</span>
+                    <strong>{puzzles.stats.bestStreakRun}</strong>
+                  </div>
+                  <div className="puzzle-session-row">
+                    <span>Level</span>
+                    <strong>
+                      {puzzles.pathProgress.level}/
+                      {puzzles.pathProgress.tier.levels}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="puzzle-info-card" aria-label="Puzzle details">
+                  <div className="puzzle-info-head">
+                    <span>Tactical Checklist</span>
+                    <span className="puzzle-info-pill">
+                      {puzzles.solverColor === 'w' ? 'White' : 'Black'} to move
+                    </span>
+                  </div>
+                  <ul className="puzzle-checklist">
+                    <li>Look for forcing checks first.</li>
+                    <li>Spot undefended pieces &amp; captures.</li>
+                    <li>Check threats, forks, pins &amp; skewers.</li>
+                  </ul>
+                  <div className="puzzle-tier-progress">
+                    <div className="puzzle-tier-progress-label">
+                      <span>{puzzles.pathProgress.tier.name} Tier</span>
+                      <span>
+                        Level {puzzles.pathProgress.level} of{' '}
+                        {puzzles.pathProgress.tier.levels}
+                      </span>
+                    </div>
+                    <div className="puzzle-tier-progress-track">
+                      <div
+                        className="puzzle-tier-progress-fill"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.round(
+                              (puzzles.pathProgress.level /
+                                Math.max(1, puzzles.pathProgress.tier.levels)) *
+                                100,
+                            ),
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </>
+            )
           )}
 
-          <PuzzleActionFooter
-            puzzles={puzzles}
-            state={state}
-            variant="desktop"
-            onExplorePosition={onExplorePosition}
-          />
+          <div className="puzzle-controls-footer">
+            {!isStorm && !isStreak && (
+              <>
+                <div className="puzzle-tool-row">
+                  <button
+                    type="button"
+                    className="puzzle-tool-btn"
+                    disabled={!canHint}
+                    onClick={puzzles.requestHint}
+                  >
+                    <Lightbulb size={15} aria-hidden="true" />
+                    <span>Hint</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`puzzle-tool-btn${puzzles.status === 'wrong' ? ' emphasize' : ''}`}
+                    disabled={retryDisabled}
+                    onClick={puzzles.retry}
+                  >
+                    <RotateCcw size={15} aria-hidden="true" />
+                    <span>Retry</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="puzzle-tool-btn"
+                    disabled={solutionDisabled}
+                    onClick={puzzles.showSolution}
+                  >
+                    <Eye size={15} aria-hidden="true" />
+                    <span>Solution</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="puzzle-tool-btn"
+                    aria-label="Flip board"
+                    onClick={puzzles.flipBoard}
+                  >
+                    <ArrowUpDown size={15} aria-hidden="true" />
+                    <span>Flip</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className={`puzzle-next-cta${solvedOrSolution ? ' is-ready' : ''}`}
+                  disabled={puzzles.status === 'loading'}
+                  onClick={puzzles.nextPuzzle}
+                >
+                  <span>Next Puzzle</span>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+
+                {showMovesReview && (
+                  <button
+                    type="button"
+                    className="puzzle-explore-btn"
+                    disabled={!puzzles.puzzle}
+                    onClick={onExplorePosition}
+                  >
+                    <Compass size={16} aria-hidden="true" />
+                    <span>Explore Position</span>
+                  </button>
+                )}
+              </>
+            )}
+
+            {isStorm && puzzles.status !== 'storm_over' && (
+              <div className="puzzle-next-row">
+                <button
+                  type="button"
+                  className="puzzle-tool-btn puzzle-flip-btn"
+                  aria-label="Flip board"
+                  onClick={puzzles.flipBoard}
+                >
+                  <ArrowUpDown size={15} aria-hidden="true" />
+                  <span>Flip</span>
+                </button>
+                <button
+                  type="button"
+                  className="puzzle-tool-btn puzzle-next-btn"
+                  onClick={requestEndStorm}
+                >
+                  <X size={15} aria-hidden="true" />
+                  <span>End Storm</span>
+                </button>
+              </div>
+            )}
+
+            {isStreak && !streakEnded && (
+              <div className="puzzle-next-row">
+                <button
+                  type="button"
+                  className="puzzle-tool-btn puzzle-flip-btn"
+                  aria-label="Flip board"
+                  onClick={puzzles.flipBoard}
+                >
+                  <ArrowUpDown size={15} aria-hidden="true" />
+                  <span>Flip</span>
+                </button>
+                <button
+                  type="button"
+                  className="puzzle-next-cta puzzle-next-btn"
+                  disabled={skipDisabled}
+                  onClick={puzzles.nextPuzzle}
+                >
+                  <SkipForward size={16} aria-hidden="true" />
+                  <span>Skip ({puzzles.streakSkipsLeft} left)</span>
+                </button>
+              </div>
+            )}
+
+            {isStreak && streakEnded && (
+              <div className="puzzle-next-row">
+                <button
+                  type="button"
+                  className="puzzle-tool-btn puzzle-flip-btn"
+                  aria-label="Flip board"
+                  onClick={puzzles.flipBoard}
+                >
+                  <ArrowUpDown size={15} aria-hidden="true" />
+                  <span>Flip</span>
+                </button>
+                {!solutionDisabled && (
+                  <button
+                    type="button"
+                    className="puzzle-tool-btn puzzle-flip-btn"
+                    onClick={puzzles.showSolution}
+                  >
+                    <Eye size={15} aria-hidden="true" />
+                    <span>Solution</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="puzzle-explore-btn puzzle-next-btn"
+                  disabled={!puzzles.puzzle}
+                  onClick={onExplorePosition}
+                >
+                  <Compass size={16} aria-hidden="true" />
+                  <span>Explore Position</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </section>
       <ConfirmActionDialog
