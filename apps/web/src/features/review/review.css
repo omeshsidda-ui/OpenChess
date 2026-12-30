@@ -312,13 +312,10 @@
   .desktop-workspace:not(.play-workspace) .desktop-player-icon {
     width: 30px;
     height: 30px;
-    border-radius: 7px;
-    background: linear-gradient(#e9e8e5, #cecdc9);
-    border: 2px solid #faf9f5;
-  }
-  .desktop-player-icon .piece {
-    width: 92%;
-    height: 92%;
+    border-radius: 6px;
+    background: transparent;
+    border: 0;
+    overflow: hidden;
   }
   .desktop-workspace .board-wrap {
     display: grid;
@@ -1304,11 +1301,6 @@
     place-items: center;
     flex: none;
     overflow: hidden;
-  }
-  .desktop-home .lichess-home-avatar .piece {
-    width: 24px;
-    height: 24px;
-    filter: none;
   }
   .desktop-home .lichess-home-ratings {
     display: flex;

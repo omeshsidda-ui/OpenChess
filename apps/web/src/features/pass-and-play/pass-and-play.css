@@ -404,13 +404,9 @@
     flex: none;
     width: 40px;
     height: 40px;
-    background: var(--surface);
+    background: transparent;
     border-radius: 5px;
-  }
-
-  .pass-avatar .piece {
-    width: 82%;
-    height: 82%;
+    overflow: hidden;
   }
 
   .pass-turn {
@@ -911,17 +907,9 @@
       width: 46px;
       height: 46px;
       border-radius: 5px;
-      background: #e4e3e1;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-    }
-    :root[data-theme='dark'] .mobile-pass-play-live .pass-avatar {
-      background: #e4e3e1;
-      border-color: rgba(255, 255, 255, 0.14);
-    }
-    .mobile-pass-play-live .pass-avatar .piece {
-      width: 34px;
-      height: 34px;
-      filter: none;
+      background: transparent;
+      border: 0;
+      overflow: hidden;
     }
     .pass-player-identity {
       flex: 1;

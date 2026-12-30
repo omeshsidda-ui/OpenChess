@@ -21,7 +21,7 @@ import {
   type BoardSoundsControl,
 } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
-import { Piece } from '@/shared/board/Piece';
+import { PlayerAvatar } from '@/shared/icons';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
@@ -95,7 +95,7 @@ export function DesktopPuzzlesWorkspace({
             className={`desktop-player-icon side-${topColor}`}
             aria-hidden="true"
           >
-            <Piece color={topColor} type="p" />
+            <PlayerAvatar size={40} radius={3} />
           </span>
           <strong>{solverAtBottom ? 'Opponent' : 'You'}</strong>
           {puzzles.puzzle && (
@@ -128,7 +128,7 @@ export function DesktopPuzzlesWorkspace({
             className={`desktop-player-icon side-${bottomColor}`}
             aria-hidden="true"
           >
-            <Piece color={bottomColor} type="p" />
+            <PlayerAvatar size={40} radius={3} />
           </span>
           <strong>{solverAtBottom ? 'You' : 'Opponent'}</strong>
           {solverAtBottom && puzzles.status === 'playing' && (

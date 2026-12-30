@@ -1,10 +1,14 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { BotAvatar } from './bots/BotAvatar';
 import {
   BlitzBoltIcon,
   BotMonitorIcon,
   BulletIcon,
   ChallengeHandPawnIcon,
+  ChessComPawnIcon,
   ClassicalCrownIcon,
   DailyPuzzleCalendarIcon,
   DailySunIcon,
@@ -16,12 +20,14 @@ import {
   GameHistoryArchiveIcon,
   GameReviewMagnifierIcon,
   ImportPgnTrayIcon,
+  KnightIcon,
   LearnGradCapIcon,
   LiveSignalIcon,
   NeutralPawnAvatar,
   OpeningsBoardIcon,
   PassAndPlayPhoneIcon,
   PlayBotsCharacterIcon,
+  PlayerAvatar,
   PuzzleThemesGridIcon,
   Puzzles3DIcon,
   RapidStopwatchIcon,
@@ -52,7 +58,13 @@ describe('OpenChess shared 3D SVG icon pack', () => {
     ['OpeningsBoardIcon', () => <OpeningsBoardIcon size={60} />],
     ['PassAndPlayPhoneIcon', () => <PassAndPlayPhoneIcon size={28} />],
     ['FriendsDuoIcon', () => <FriendsDuoIcon size={28} />],
+    ['PlayerAvatar', () => <PlayerAvatar size={64} />],
+    [
+      'PlayerAvatar (fluid, unframed)',
+      () => <PlayerAvatar size="100%" radius={0} framed={false} />,
+    ],
     ['NeutralPawnAvatar', () => <NeutralPawnAvatar size={64} />],
+    ['ChessComPawnIcon', () => <ChessComPawnIcon size={26} />],
     ['StreakFlameIcon (active)', () => <StreakFlameIcon active size={20} />],
     [
       'StreakFlameIcon (inactive)',
@@ -112,12 +124,67 @@ describe('OpenChess shared 3D SVG icon pack', () => {
         <PuzzleThemesGridIcon size={24} />
         <TrainWhistleCoachIcon size={24} />
         <TrainWhistleCoachIcon size={24} />
+        <PlayerAvatar size={48} radius={5} />
+        <PlayerAvatar size={48} radius={5} />
         <EndgamesKingCrownIcon size={24} />
         <EndgamesKingCrownIcon size={24} />
       </div>,
     );
     const ids = [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids.length).toBeGreaterThanOrEqual(50);
+    expect(ids.length).toBeGreaterThanOrEqual(54);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('aliases NeutralPawnAvatar to PlayerAvatar and renders centralized brand and bot avatars', () => {
+    expect(NeutralPawnAvatar).toBe(PlayerAvatar);
+
+    const knightHtml = renderToStaticMarkup(<KnightIcon size={32} />);
+    expect(knightHtml).toContain('<img');
+    expect(knightHtml).toContain('width="32"');
+
+    const botHtml = renderToStaticMarkup(
+      <BotAvatar botId="sunny" name="Sunny" />,
+    );
+    expect(botHtml).toContain('<img');
+    expect(botHtml).toContain('alt="Sunny"');
+
+    const fallbackBotHtml = renderToStaticMarkup(
+      <BotAvatar botId="unknown-bot" />,
+    );
+    expect(fallbackBotHtml).toContain('<img');
+    expect(fallbackBotHtml).toContain('aria-hidden="true"');
+  });
+
+  it('keeps PlayerAvatar unframed without an outer tile stroke when framed={false}', () => {
+    const framedHtml = renderToStaticMarkup(<PlayerAvatar size={48} framed />);
+    const unframedHtml = renderToStaticMarkup(
+      <PlayerAvatar size="100%" radius={0} framed={false} />,
+    );
+    expect(framedHtml).toContain('stroke-width="1.5"');
+    expect(unframedHtml).not.toContain('stroke-width="1.5"');
+    expect(unframedHtml).toContain('width="100%"');
+    expect(unframedHtml).toContain('height="100%"');
+  });
+
+  it('prevents flat <Piece type="p" /> player avatars from creeping back into features/', () => {
+    const featuresDir = path.resolve(__dirname, '../../features');
+    const offenders: string[] = [];
+
+    function walk(dir: string) {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+        } else if (entry.name.endsWith('.tsx')) {
+          const src = readFileSync(full, 'utf8');
+          if (/<Piece\b[^>]*\btype=["']p["']/.test(src)) {
+            offenders.push(path.relative(featuresDir, full));
+          }
+        }
+      }
+    }
+
+    walk(featuresDir);
+    expect(offenders).toEqual([]);
   });
 });

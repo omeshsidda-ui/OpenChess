@@ -460,9 +460,7 @@
     object-position: center bottom;
   }
 
-  .bot-live-avatar .piece {
-    width: 48px;
-    height: 48px;
+  .bot-live-avatar .bot-live-human-avatar {
     align-self: center;
   }
 

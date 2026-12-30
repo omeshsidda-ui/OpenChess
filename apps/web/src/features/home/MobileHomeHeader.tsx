@@ -1,9 +1,5 @@
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
-import {
-  FriendsDuoIcon,
-  NeutralPawnAvatar,
-  StreakFlameIcon,
-} from '@/shared/icons';
+import { FriendsDuoIcon, PlayerAvatar, StreakFlameIcon } from '@/shared/icons';
 import styles from './MobileHomeHeader.module.css';
 
 export function MobileHomeHeader({
@@ -33,7 +29,7 @@ export function MobileHomeHeader({
             aria-label={username ? `@${username}` : 'Profile & Stats'}
             onClick={onStats}
           >
-            <NeutralPawnAvatar size={30} radius={6} />
+            <PlayerAvatar size={30} radius={6} />
           </button>
           <button
             type="button"

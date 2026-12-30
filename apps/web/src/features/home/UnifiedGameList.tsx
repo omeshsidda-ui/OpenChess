@@ -10,7 +10,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import { BotAvatar } from '@/features/bots/avatars/BotAvatar';
+import { BotAvatar } from '@/shared/icons/bots/BotAvatar';
 import { BOT_PRESETS } from '@/features/bots/bots';
 import { encodeShare, type ImportedGame, type Provider } from '@/shared/data';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
@@ -21,8 +21,8 @@ import {
   BulletIcon,
   ClassicalCrownIcon,
   DailySunIcon,
-  NeutralPawnAvatar,
   PassAndPlayPhoneIcon,
+  PlayerAvatar,
   RapidStopwatchIcon,
 } from '@/shared/icons';
 import type { RecentGames } from './useRecentGames';
@@ -213,7 +213,7 @@ export function UnifiedGameList({
                       className={homeHistoryStyles.avatarBot}
                     />
                   ) : (
-                    <NeutralPawnAvatar size={34} radius={6} />
+                    <PlayerAvatar size={34} radius={6} />
                   )}
                 </span>
                 <span className={homeHistoryStyles.copy}>

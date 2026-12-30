@@ -4,7 +4,7 @@ import {
   BoardSoundsButton,
   type BoardSoundsControl,
 } from '@/shared/board/BoardSoundsButton';
-import { Piece } from '@/shared/board/Piece';
+import { PlayerAvatar } from '@/shared/icons';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import {
   useOpeningsExplorer,
@@ -51,7 +51,7 @@ export function DesktopOpeningsView({
             className={`desktop-player-icon side-${openings.flipped ? 'w' : 'b'}`}
             aria-hidden="true"
           >
-            <Piece color={openings.flipped ? 'w' : 'b'} type="p" />
+            <PlayerAvatar size={40} radius={3} />
           </span>
           <strong>{openings.flipped ? 'White' : 'Black'}</strong>
         </div>
@@ -83,7 +83,7 @@ export function DesktopOpeningsView({
             className={`desktop-player-icon side-${openings.flipped ? 'b' : 'w'}`}
             aria-hidden="true"
           >
-            <Piece color={openings.flipped ? 'b' : 'w'} type="p" />
+            <PlayerAvatar size={40} radius={3} />
           </span>
           <strong>{openings.flipped ? 'Black' : 'White'}</strong>
         </div>

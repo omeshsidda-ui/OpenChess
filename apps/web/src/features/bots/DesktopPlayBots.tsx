@@ -20,7 +20,7 @@ import {
   BoardSoundsButton,
   type BoardSoundsControl,
 } from '@/shared/board/BoardSoundsButton';
-import { Piece } from '@/shared/board/Piece';
+import { PlayerAvatar } from '@/shared/icons';
 import { computeCapturedPieces } from '@/shared/board/capturedPieces';
 import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
 import { EndGameKingBadges } from '@/shared/board/EndGameKingBadges';
@@ -46,7 +46,9 @@ const PlayBotsSetup = lazy(() =>
   import('./PlayBotsSetup').then((m) => ({ default: m.PlayBotsSetup })),
 );
 const BotAvatar = lazy(() =>
-  import('./avatars/BotAvatar').then((m) => ({ default: m.BotAvatar })),
+  import('@/shared/icons/bots/BotAvatar').then((m) => ({
+    default: m.BotAvatar,
+  })),
 );
 
 export type DesktopPlayBotsProps = {
@@ -194,7 +196,7 @@ export function DesktopPlayBots({
             aria-hidden="true"
           >
             {playTopIsPlayer ? (
-              <Piece color={playTopColor} type="p" />
+              <PlayerAvatar size={40} radius={3} />
             ) : (
               <Suspense fallback={null}>
                 <BotAvatar botId={displayedPlayBot.id} />
@@ -289,7 +291,7 @@ export function DesktopPlayBots({
             aria-hidden="true"
           >
             {!playTopIsPlayer ? (
-              <Piece color={playBottomColor} type="p" />
+              <PlayerAvatar size={40} radius={3} />
             ) : (
               <Suspense fallback={null}>
                 <BotAvatar botId={displayedPlayBot.id} />

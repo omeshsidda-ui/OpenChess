@@ -18,7 +18,7 @@ import {
   type BoardSoundsControl,
 } from '@/shared/board/BoardSoundsButton';
 import type { LichessAccountControl } from './LichessAccountUI';
-import { Piece } from '@/shared/board/Piece';
+import { PlayerAvatar } from '@/shared/icons';
 import { computeCapturedPieces } from '@/shared/board/capturedPieces';
 import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
 import { EndGameKingBadges } from '@/shared/board/EndGameKingBadges';
@@ -424,7 +424,7 @@ export function DesktopPlayOnlineView({
             className={`desktop-player-icon side-${vm.topColor}`}
             aria-hidden="true"
           >
-            <Piece color={vm.topColor} type="p" />
+            <PlayerAvatar size={40} radius={3} />
           </span>
           <div className="desktop-player-copy">
             <div className="desktop-player-title-line">
@@ -619,7 +619,7 @@ export function DesktopPlayOnlineView({
             className={`desktop-player-icon side-${vm.bottomColor}`}
             aria-hidden="true"
           >
-            <Piece color={vm.bottomColor} type="p" />
+            <PlayerAvatar size={40} radius={3} />
           </span>
           <div className="desktop-player-copy">
             <div className="desktop-player-title-line">

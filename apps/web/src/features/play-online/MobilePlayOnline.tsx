@@ -27,6 +27,7 @@ import {
 import { CoachAvatar } from '@/shared/coach/Coach';
 import type { LichessAccountControl } from './LichessAccountUI';
 import { Piece } from '@/shared/board/Piece';
+import { PlayerAvatar } from '@/shared/icons';
 import { BotClock } from '@/shared/board/playBoardShared';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
@@ -389,7 +390,7 @@ export function MobilePlayOnlineLive({
               className={`mobile-play-avatar side-${vm.topColor}`}
               aria-hidden="true"
             >
-              <Piece color={vm.topColor} type="p" />
+              <PlayerAvatar size={48} radius={5} />
             </span>
             <div className="mobile-play-identity">
               <span className="mobile-play-name">
@@ -620,7 +621,7 @@ export function MobilePlayOnlineLive({
             className={`mobile-play-avatar side-${vm.bottomColor}`}
             aria-hidden="true"
           >
-            <Piece color={vm.bottomColor} type="p" />
+            <PlayerAvatar size={48} radius={5} />
           </span>
           <div className="mobile-play-identity">
             <span className="mobile-play-name">

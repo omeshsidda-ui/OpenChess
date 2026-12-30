@@ -29,10 +29,10 @@ import {
   ChallengeHandPawnIcon,
   GameReviewMagnifierIcon,
   ImportPgnTrayIcon,
-  NeutralPawnAvatar,
   OpeningsBoardIcon,
   PassAndPlayPhoneIcon,
   PlayBotsCharacterIcon,
+  PlayerAvatar,
   RatingCategoryIcon,
   StreakFlameIcon,
   WoodTierPuzzleBadge,
@@ -219,7 +219,7 @@ export function DesktopHome({
           <div className={styles.profileIdentity}>
             <h1 className={styles.srOnly}>Home</h1>
             <span className={styles.profileAvatar} aria-hidden="true">
-              <NeutralPawnAvatar size={32} radius={3} />
+              <PlayerAvatar size={32} radius={3} />
             </span>
             {lichessAccount.profile.title && (
               <span className={styles.profileTitle}>
@@ -700,7 +700,7 @@ export function DesktopHome({
                     {friends.slice(0, 4).map((friend) => (
                       <div className={styles.friendRow} key={friend.id}>
                         <span className={styles.friendAvatarWrap}>
-                          <NeutralPawnAvatar size={30} radius={5} />
+                          <PlayerAvatar size={30} radius={5} />
                           {friend.online && (
                             <span
                               className={styles.onlineDot}

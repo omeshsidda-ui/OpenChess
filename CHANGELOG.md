@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-30
+
+### Changed
+
+- **Unified 3D Shaded Player Avatars Across Mobile & Desktop (`apps/web/src/shared/icons/PlayerAvatar.tsx`):** Replaced all flat 2D pawn player avatars (`<Piece type="p" />`) with the canonical 3D shaded pawn avatar (`PlayerAvatar`, keeping `NeutralPawnAvatar` as an alias) across Play Online (`MobilePlayOnline`, `PlayOnlinePanel`, `LichessAccountUI`), Pass & Play (`passAndPlayUI`), Game Review board & Summary comparison cards (`ReviewWorkspace`, `SummaryComparison`), Play Bots human side (`MobilePlay`, `DesktopPlayBots`), Desktop Puzzles (`PuzzlesPanel`), Desktop Openings (`DesktopOpeningsView`), and Profile & Stats (`ProfileStats`). Preserved the `0 px` fixed-board contract and clean single-border framing in Dark & Light themes.
+- **Universal Shared Icons & Avatars Source of Truth (`apps/web/src/shared/icons/`):** Centralized `PlayerAvatar.tsx`, `BrandIcons.tsx` (moved from `shared/components/`), `bots/BotAvatar.tsx` + 9 bot SVGs (moved from `features/bots/avatars/`, eliminating `UnifiedGameList`'s cross-feature import), and all 3D UI icons under `apps/web/src/shared/icons/`, updated `docs/architecture/web-map.md`, and added unit tests plus a regression guard in `icons.test.tsx`.
+
 ## [1.7.2] - 2026-12-30
 
 ### Added

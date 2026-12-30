@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { MoveNode, ReviewData } from './ReviewWorkspace';
-import { Piece } from '@/shared/board/Piece';
+import { PlayerAvatar } from '@/shared/icons';
 import {
   MOVE_LABELS,
   countMoveLabels,
@@ -85,7 +85,7 @@ export function SummaryComparison({
           <div key={side} title={name} aria-label={`${color}, ${name}`}>
             <strong>{name}</strong>
             <div className={side === leader ? 'ms-avatar ahead' : 'ms-avatar'}>
-              <Piece type="p" color={side} />
+              <PlayerAvatar size="100%" radius={0} framed={false} />
             </div>
           </div>
         ))}

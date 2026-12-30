@@ -27,7 +27,7 @@ import {
   BoardSoundsButton,
   type BoardSoundsControl,
 } from '@/shared/board/BoardSoundsButton';
-import { Piece } from '@/shared/board/Piece';
+import { PlayerAvatar } from '@/shared/icons';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import { renderSanWithFigurine } from '@/shared/board/renderSanFigurine';
@@ -437,7 +437,7 @@ function ReviewWorkspaceContent(
     color === 'w' ? p.white || 'White' : p.black || 'Black';
   const playerBadge = (color: 'w' | 'b') => (
     <span className={`desktop-player-icon side-${color}`} aria-hidden="true">
-      <Piece color={color} type="p" />
+      <PlayerAvatar size={30} radius={6} />
     </span>
   );
   const playerBar = (color: 'w' | 'b', bottom = false) => (
