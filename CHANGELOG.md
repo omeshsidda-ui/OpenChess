@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-30
+
+### Added
+
+- **Desktop Home Redesign (`apps/web/src/features/home/DesktopHome.module.css`, `DesktopHome.tsx`):** Centered `1084px` layout matching Chess.com Desktop structure with a `248px` quick-links column (valid Lichess Board API quick-seek chips `10 min` / `10+5` / `15+10` when signed in + balanced icon-led `Play Bots`, `Pass & Play`, and `Import Game` buttons), Tier-2 3D icon hero cards (`WoodTierPuzzleBadge`, `DailyPuzzleCalendarIcon`, `OpeningsBoardIcon`), zebra `Recent Games` table rows with 3D speed icons, compact 6-pool `Ratings` card, and live `Friends` presence with 1-click `Challenge`.
+- **Desktop Live Gameplay HUD (`apps/web/src/shared/board/playBoardShared.tsx`, `apps/web/src/shared/styles/play-workspace.css`):** Added reusable `DesktopLiveMovePanel` (clickable 2-column zebra figurine SAN move rows, shrink-wrapped selected-ply highlight, `Live` jump-back pill, 4-button transport bar, and keyboard arrow stepping) alongside `BotClock` White/Black side pills (`#FFFFFF`/`#262421` vs `#262421`/`#FFFFFF`) and optional `ariaLabel`. Wired `CapturedPiecesRow`, `DesktopLiveMovePanel`, and `EndGameKingBadges` into Desktop **Play Online**, **Play Bots**, and **Pass & Play**, plus Pip/bot comic speech bubbles in live Play Bots.
+- **Desktop Watch Hub Resilient Media & Inline Errors (`DesktopWatchHub.tsx`, `DesktopWatchWorkspace.tsx`, `DesktopWatch.module.css`):** Added layered `onLoad`-gated `EventBannerMedia` (diagonal chess-gradient + `EventsTrophyIcon` fallback) and `StreamerAvatar` monogram fallbacks eliminating broken/CORP-blocked `<img>` states, plus compact inline partial provider notices inside respective cards so working Lichess streamers remain visible when Chess.com fails. Added figurine SAN, keyboard stepping, channel pill-strip right-edge fade mask, and sticky footer divider to Live Watch.
+- **Enriched Signed-Out `Profile & Stats`, Empty `Game History` & Puzzles Solver Cards:** Added a 6-pool rating preview grid and `Play Bots` / `Import Game` / `Connect Lichess` actions to signed-out `ProfileStats.tsx`, an illustrated `No games yet` empty state with 1-tap `Play Bots` / `Import Game` / `Review Sample` CTAs in `DesktopHistory`, and a compact **Tactical Checklist & Tier Progress** card on Desktop Puzzles Solver.
+
+### Changed
+
+- **Desktop Navigation, Flyouts & 3D Buttons (`DesktopShell.tsx`, `review.css`, `design-tokens.css`):** Added Watch sky-blue icon tint (`#38bdf8` dark / `#0284c7` light), preserved semantic icon colors when active, scoped `Play` active state off `Game History` and `Profile & Stats`, removed the gray active rectangle behind the OpenChess brand logo on Home, added subtle Light Mode sidebar divider, polished `8px` flyout submenus, upgraded `.desktop-primary` (`48px` / `56px` `.is-xl` at `22px`) and `.desktop-secondary` (`40px` / `5px` radius) 3D depth, and centralized `--cc-*` tokens.
+- **Desktop Play Setup Parity:** Signed-out Desktop Play Online header now reads `"Play Online"` (retaining the `Connect Lichess` button), primary setup CTAs scale to `56px`, and Desktop Pass & Play setup enables icon-led selects, White/Black king avatar input cards, `48×24px` `#81B64C` `Allow hints` toggle, and a balanced `2×3` live action bar.
+- **Desktop Game Review, Openings & Puzzles Parity:** Removed raw `idle · 0%` debug output from `ReviewWorkspace.tsx` (preserving `Complete · 100%`), unified right-panel geometry (`5px` radius, `376px` max width, borderless dark surface), added figurine SAN + Light Mode active-move contrast fix in Guided Review, matched paired `48px` `10px`-radius buttons, sorted `OpeningsExplorer.tsx` continuations main-lines-first (`e4`, `d4`, `Nf3`, `c4`...) with figurine SAN, eliminated the `+16px` vertical overflow on Desktop Puzzles Solver (`scrollHeight: 720`), and unified solver controls (`Hint · Retry · Solution · Flip` + `48px` `Next Puzzle ›`).
+- **Unified Desktop Shell & Settings Modal:** Aligned Home, Game History, and Profile & Stats to `1092px` width and `20px / 800` headings; styled Desktop `Settings` modal (`#262421` dark, `10px` radius, centered board preview, exact `48×24px` `#81B64C` pill switches with `20×20px` `#f1f1f1` thumbs). Preserved all Mobile `<= 680px` layouts, `0 px` fixed-board geometry, 5-tier DAG, and 7-layer `@layer` CSS cascade.
+
 ## [1.6.0] - 2026-12-29
 
 ### Added
