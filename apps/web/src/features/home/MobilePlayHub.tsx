@@ -10,6 +10,7 @@ import {
 } from '@/features/play-online/playOnlineShared';
 import { Piece } from '@/shared/board/Piece';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import {
   BotMonitorIcon,
@@ -58,6 +59,7 @@ export function MobilePlayHub({
   const effectiveSide = config.rated ? 'random' : config.colorPref;
 
   function handleStartGame() {
+    triggerHaptic('light');
     if (!signedIn) {
       onConnectLichess();
       return;

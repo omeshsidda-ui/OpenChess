@@ -5,7 +5,12 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { db } from '@/shared/data';
-import { START_FEN, createClockTicker } from '@/shared/board/playGameShared';
+import {
+  START_FEN,
+  createClockTicker,
+  createLowTimeGuard,
+} from '@/shared/board/playGameShared';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import {
   LichessApiError,
   setOnlineGameLock,
@@ -64,6 +69,8 @@ export function createLichessGameController(
   let eventToken: string | null = null;
   let gameAbort: AbortController | null = null;
   let clockAnchor: ClockAnchor | null = null;
+  const lowTimeGuard = createLowTimeGuard(10_000, 10_500);
+  let lowTimeGameId: string | null = null;
   let receivedFullState = false;
   let currentInitialFen = START_FEN;
   let hasClock = false;
@@ -135,6 +142,17 @@ export function createLichessGameController(
       ) {
         clockTicker.stop();
         return;
+      }
+      if (lowTimeGameId !== state.gameId) {
+        lowTimeGameId = state.gameId;
+        lowTimeGuard.reset();
+        lowTimeGuard.arm(state.playerColor, clocks[state.playerColor]);
+      } else if (
+        clockAnchor.turn === state.playerColor &&
+        lowTimeGuard.check(state.playerColor, clocks[state.playerColor])
+      ) {
+        config.sounds?.play('low-time');
+        triggerHaptic('warning');
       }
       emit({ clocks });
     },

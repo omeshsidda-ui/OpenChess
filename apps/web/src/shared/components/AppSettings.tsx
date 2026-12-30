@@ -8,6 +8,7 @@ import {
   type BoardColorTheme,
 } from '@/shared/board/boardPreferences';
 import { usePremovePreference } from '@/shared/board/premove';
+import { useHapticsPreference } from '@/shared/lib/nativeMotion';
 import { useSkillEarningPreference } from '@/shared/lib/skillPreference';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { LayerOptions, type Visuals } from '@/shared/coach/VisualCoaching';
@@ -36,6 +37,7 @@ export function GameplaySettingsSection({
   onThemeChange?: () => void;
 }) {
   const premove = usePremovePreference();
+  const haptics = useHapticsPreference();
   return (
     <section className="oc-settings-section" aria-label="Gameplay settings">
       <h3 className="oc-settings-heading">Gameplay</h3>
@@ -62,6 +64,16 @@ export function GameplaySettingsSection({
             />
           </label>
         )}
+        <label className="oc-settings-row" data-haptics-toggle>
+          <span>Haptic feedback</span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="oc-switch"
+            checked={haptics.enabled}
+            onChange={haptics.toggle}
+          />
+        </label>
         {theme && onThemeChange && (
           <label className="oc-settings-row">
             <span className="oc-settings-label-icon">

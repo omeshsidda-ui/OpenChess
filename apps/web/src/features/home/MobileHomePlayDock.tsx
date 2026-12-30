@@ -1,3 +1,4 @@
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import styles from './MobileHomePlayDock.module.css';
 
@@ -11,7 +12,10 @@ export function MobileHomePlayDock({ onPlay }: { onPlay: () => void }) {
           void prefetchMobileScreen('play-online');
           void prefetchMobileScreen('play-bots');
         }}
-        onClick={onPlay}
+        onClick={() => {
+          triggerHaptic('light');
+          onPlay();
+        }}
       >
         Play
       </button>

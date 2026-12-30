@@ -104,3 +104,42 @@ export function createClockTicker({
 
   return { start, stop };
 }
+
+/**
+ * Fires once when a ticking clock crosses downward past `thresholdMs` (> 0).
+ * Re-arms automatically if increment pushes the clock back above `rearmMs` or on reset.
+ */
+export function createLowTimeGuard(thresholdMs = 10_000, rearmMs = 10_500) {
+  const armed = new Map<string, boolean>();
+
+  function arm(key: string, ms: number) {
+    armed.set(key, ms > thresholdMs);
+  }
+
+  function check(key: string, ms: number): boolean {
+    if (ms > rearmMs) {
+      armed.set(key, true);
+      return false;
+    }
+    if (ms > thresholdMs) {
+      if (!armed.has(key)) armed.set(key, true);
+      return false;
+    }
+    if (ms <= 0) {
+      armed.set(key, false);
+      return false;
+    }
+    if (armed.get(key) === true) {
+      armed.set(key, false);
+      return true;
+    }
+    return false;
+  }
+
+  function reset(key?: string) {
+    if (key === undefined) armed.clear();
+    else armed.delete(key);
+  }
+
+  return { arm, check, reset };
+}

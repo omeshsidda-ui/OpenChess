@@ -1,11 +1,21 @@
-export type HapticKind = 'light' | 'medium' | 'success' | 'error';
+import { useSyncExternalStore } from 'react';
+import { readStorageItem, writeStorageItem } from './safeStorage';
+
+export type HapticKind =
+  'light' | 'move' | 'medium' | 'warning' | 'success' | 'error' | 'celebrate';
 
 const HAPTIC_PATTERNS: Record<HapticKind, number | number[]> = {
-  light: 8,
+  light: 7,
+  move: 9,
   medium: 16,
-  success: [10, 40, 14],
-  error: [20, 45, 20],
+  warning: [12, 36, 16],
+  success: [10, 38, 14],
+  error: [20, 42, 20],
+  celebrate: [12, 36, 14, 36, 22],
 };
+
+const HAPTICS_STORAGE_KEY = 'openchess-haptics';
+const HAPTICS_EVENT = 'openchess-haptics-change';
 
 /** Returns true when OS reduced motion OR the in-app Move animation toggle disables motion. */
 export function prefersReducedMotion(): boolean {
@@ -16,12 +26,66 @@ export function prefersReducedMotion(): boolean {
   );
 }
 
+/** Returns true unless the user explicitly disabled haptic feedback. */
+export function isHapticsEnabled(): boolean {
+  return readStorageItem(HAPTICS_STORAGE_KEY) !== 'off';
+}
+
+export function setHapticsEnabled(enabled: boolean): void {
+  writeStorageItem(HAPTICS_STORAGE_KEY, enabled ? 'on' : 'off');
+  if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+    window.dispatchEvent(new CustomEvent(HAPTICS_EVENT));
+  }
+}
+
+function subscribeHaptics(listener: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === HAPTICS_STORAGE_KEY) listener();
+  };
+  window.addEventListener(HAPTICS_EVENT, listener);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(HAPTICS_EVENT, listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function useHapticsPreference() {
+  const enabled = useSyncExternalStore(
+    subscribeHaptics,
+    isHapticsEnabled,
+    () => true,
+  );
+  const toggle = () => {
+    const next = !enabled;
+    setHapticsEnabled(next);
+    if (next) triggerHaptic('light');
+  };
+  return { enabled, toggle, setEnabled: setHapticsEnabled };
+}
+
+/** Maps a canonical SAN move + optional game outcome to a semantic haptic pattern. */
+export function hapticForMove(
+  san: string,
+  outcome?: 'win' | 'lose' | 'draw' | null,
+): HapticKind {
+  if (outcome === 'win') return 'celebrate';
+  if (outcome === 'lose' || outcome === 'draw') return 'medium';
+  if (san.endsWith('#')) return 'celebrate';
+  if (san.endsWith('+')) return 'warning';
+  if (san.includes('=')) return 'success';
+  if (san.includes('x') || san.startsWith('O-O')) return 'medium';
+  return 'move';
+}
+
 /**
  * Progressive-enhancement haptic feedback.
- * Works on Android Chrome; safe no-op on iOS Safari (no Vibration API) and under reduced motion.
+ * Works on Android Chrome; safe no-op on iOS Safari (no Vibration API),
+ * when haptics are disabled in settings, or under reduced motion.
  */
 export function triggerHaptic(kind: HapticKind): void {
-  if (prefersReducedMotion()) return;
+  if (prefersReducedMotion() || !isHapticsEnabled()) return;
   if (
     typeof navigator === 'undefined' ||
     typeof navigator.vibrate !== 'function'

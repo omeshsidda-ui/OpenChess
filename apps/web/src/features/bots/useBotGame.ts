@@ -14,11 +14,13 @@ import {
 import {
   START_FEN,
   createClockTicker,
+  createLowTimeGuard,
   formatClockMs,
   parseUciMove,
   remainingClockMs,
   type ClockAnchor,
 } from '@/shared/board/playGameShared';
+import { hapticForMove, triggerHaptic } from '@/shared/lib/nativeMotion';
 import {
   createMatchRecovery,
   saveLocalResult,
@@ -74,6 +76,15 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   let hintAbort: AbortController | null = null;
   let botTimer: ReturnType<typeof setTimeout> | null = null;
   let clockAnchor: ClockAnchor | null = null;
+  const lowTimeGuard = createLowTimeGuard(10_000, 10_500);
+
+  function playerOutcome(
+    winner: 'w' | 'b' | null,
+    playerColor: 'w' | 'b',
+  ): 'win' | 'lose' | 'draw' {
+    if (!winner) return 'draw';
+    return winner === playerColor ? 'win' : 'lose';
+  }
 
   const recovery = createMatchRecovery<BotMatch>('bot', options.recoverMatches);
   const restored = restoreBotMatch(recovery.read());
@@ -121,6 +132,13 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
   const clockTicker = createClockTicker({
     onTick: (clocks) => {
       if (!clockAnchor || state.status !== 'playing') return;
+      if (
+        clockAnchor.turn === state.playerColor &&
+        lowTimeGuard.check(state.playerColor, clocks[state.playerColor])
+      ) {
+        callbacks.sounds?.play('low-time');
+        triggerHaptic('warning');
+      }
       emit({ clocks });
     },
     onTimeout: (flaggedSide) => {
@@ -199,7 +217,9 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     const finalClocks = clockAnchor
       ? { ...clockAnchor.snapshot, [flaggedSide]: 0 }
       : state.clocks;
-    callbacks.sounds?.play('game-end');
+    const outcomeKind = flaggedSide === state.playerColor ? 'lose' : 'win';
+    callbacks.sounds?.play(outcomeKind === 'win' ? 'game-win' : 'game-lose');
+    triggerHaptic(outcomeKind === 'win' ? 'celebrate' : 'medium');
     finalizeGame(
       buildBotTimeoutOutcome(flaggedSide, state.playerColor, state.activeBot),
       state.moves,
@@ -316,7 +336,17 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       state.activeBot,
     );
 
-    callbacks.sounds?.playMove(played.san, nextFen, Boolean(boardOutcome));
+    const side = expectedSide === state.playerColor ? 'self' : 'opponent';
+    const outcomeKind = boardOutcome
+      ? playerOutcome(boardOutcome.winner, state.playerColor)
+      : undefined;
+    callbacks.sounds?.playMove(played.san, nextFen, Boolean(boardOutcome), {
+      side,
+      outcome: outcomeKind,
+    });
+    if (side === 'self' || boardOutcome) {
+      triggerHaptic(hapticForMove(played.san, outcomeKind));
+    }
     emit({
       fen: nextFen,
       moves: nextMoves,
@@ -361,8 +391,10 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     const color = resolvePlayerColor(nextSide, rng);
 
     let initialClocks: { w: number; b: number } | null = null;
+    lowTimeGuard.reset();
     if (tc.initialMs !== null) {
       initialClocks = { w: tc.initialMs, b: tc.initialMs };
+      lowTimeGuard.arm(color, tc.initialMs);
       clockAnchor = {
         snapshot: { ...initialClocks },
         turn: 'w',
@@ -514,7 +546,8 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
 
   function resign() {
     if (disposed || state.status !== 'playing') return;
-    callbacks.sounds?.play('game-end');
+    callbacks.sounds?.play('game-lose');
+    triggerHaptic('medium');
     finalizeGame(
       buildBotResignOutcome(state.playerColor, state.activeBot),
       state.moves,
@@ -548,6 +581,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     }
     clockTicker.stop();
     clockAnchor = null;
+    lowTimeGuard.reset();
     callbacks.sounds?.stop();
     emit({
       status: 'setup',
@@ -568,6 +602,9 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
             startedAt: performance.now(),
           }
         : null;
+    if (state.clocks) {
+      lowTimeGuard.arm(state.playerColor, state.clocks[state.playerColor]);
+    }
     emit({ status: 'playing', paused: false });
     scheduleClockTimers();
     maybeScheduleBotTurn();
@@ -580,6 +617,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     disposeEngine();
     clockTicker.stop();
     clockAnchor = null;
+    lowTimeGuard.reset();
     callbacks.sounds?.stop();
     emit({
       matchId: null,

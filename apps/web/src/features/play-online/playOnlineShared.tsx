@@ -10,10 +10,12 @@ import {
 } from './lichess';
 import type { LichessPlayerSummary, useLichessGame } from './useLichessGame';
 import type { LichessAccountControl } from './LichessAccountUI';
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { Piece } from '@/shared/board/Piece';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
 import { START_FEN } from '@/shared/board/playGameShared';
 import { usePremovePreference } from '@/shared/board/premove';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 
 export type LichessGameControl = ReturnType<typeof useLichessGame>;
 
@@ -138,12 +140,14 @@ export function useOnlinePlayViewModel({
   pool,
   colorPref,
   rated = true,
+  boardSounds,
 }: {
   account: LichessAccountControl;
   game: LichessGameControl;
   pool: LichessSeekPoolPreset;
   colorPref: LichessColorPreference;
   rated?: boolean;
+  boardSounds?: BoardSoundsControl;
 }) {
   const inMatch = game.status === 'playing' || game.status === 'gameover';
   const premove = usePremovePreference();
@@ -168,6 +172,14 @@ export function useOnlinePlayViewModel({
           game.turn === game.playerColor &&
           !game.pendingMoveUci,
         resetKey: `${game.gameId ?? 'none'}:${game.status}:${game.moveRollbackCount}`,
+      },
+      onPremoveQueued: () => {
+        boardSounds?.play?.('premove');
+        triggerHaptic('light');
+      },
+      onIllegalDrop: () => {
+        boardSounds?.play?.('illegal');
+        triggerHaptic('error');
       },
     },
   );

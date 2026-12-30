@@ -35,6 +35,7 @@ import {
 } from '@/shared/board/playBoardShared';
 import type { BotGameControl } from './useBotGame';
 import { usePremovePreference } from '@/shared/board/premove';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { ReviewBoard } from '@/shared/board/ReviewBoard';
 import '@/shared/styles/mobile-guided.css';
@@ -94,6 +95,14 @@ export function MobilePlayLive({
         canExecute:
           botGame.status === 'playing' && botGame.turn === botGame.playerColor,
         resetKey: `${botGame.matchId ?? 'none'}:${botGame.status}`,
+      },
+      onPremoveQueued: () => {
+        boardSounds.play?.('premove');
+        triggerHaptic('light');
+      },
+      onIllegalDrop: () => {
+        boardSounds.play?.('illegal');
+        triggerHaptic('error');
       },
     },
   );

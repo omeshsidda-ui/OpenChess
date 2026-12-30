@@ -6,10 +6,11 @@ import {
   subscribeOnlineGameLock,
 } from '@/shared/lib/onlineGameLock';
 import { db, type ImportedGame } from '@/shared/data';
-import type { useBoardSounds } from '@/shared/board/boardSounds';
+import type { BoardSoundsApi } from '@/shared/board/boardSounds';
 import {
   START_FEN,
   createClockTicker,
+  createLowTimeGuard,
   formatPgnDate,
   parseUciMove,
   remainingClockMs,
@@ -17,6 +18,7 @@ import {
   type ClockAnchor,
   type MoveLogEntry,
 } from '@/shared/board/playGameShared';
+import { hapticForMove, triggerHaptic } from '@/shared/lib/nativeMotion';
 import {
   createMatchRecovery,
   replayLocalMatch,
@@ -64,10 +66,7 @@ type State = {
 };
 
 type Options = {
-  sounds?: Pick<
-    ReturnType<typeof useBoardSounds>,
-    'play' | 'playMove' | 'stop'
-  >;
+  sounds?: BoardSoundsApi;
   onReviewGame?: (entry: ImportedGame) => void;
   createEngine?: () => ChessEngineAdapter;
   saveGame?: (entry: ImportedGame) => Promise<unknown>;
@@ -132,6 +131,7 @@ export function createPassAndPlayController(options: Options = {}) {
   const restored = restorePassMatch(recovery.read());
   let chess = restored?.board ?? new Chess();
   let anchor: ClockAnchor | null = null;
+  const lowTimeGuard = createLowTimeGuard(10_000, 10_500);
   let time = restored?.time ?? timePresets[0];
   let state: State = restored
     ? {
@@ -196,7 +196,13 @@ export function createPassAndPlayController(options: Options = {}) {
   }
 
   const ticker = createClockTicker({
-    onTick: (clocks) => emit({ clocks }),
+    onTick: (clocks) => {
+      if (anchor && lowTimeGuard.check(anchor.turn, clocks[anchor.turn])) {
+        callbacks.sounds?.play('low-time');
+        triggerHaptic('warning');
+      }
+      emit({ clocks });
+    },
     onTimeout: (side) => endForSide(side, 'timeout', 'Timeout'),
   });
 
@@ -277,6 +283,7 @@ export function createPassAndPlayController(options: Options = {}) {
   ) {
     if (state.status !== 'playing') return;
     callbacks.sounds?.play('game-end');
+    triggerHaptic('medium');
     const clocks = currentClocks();
     if (reason === 'timeout' && clocks) clocks[side] = 0;
     finish(
@@ -311,6 +318,11 @@ export function createPassAndPlayController(options: Options = {}) {
       timePresets.find(({ id }) => id === settings.timeId) ?? timePresets[0];
     const clocks =
       time.initialMs === null ? null : { w: time.initialMs, b: time.initialMs };
+    lowTimeGuard.reset();
+    if (clocks) {
+      lowTimeGuard.arm('w', clocks.w);
+      lowTimeGuard.arm('b', clocks.b);
+    }
     const white = cleanName(settings.white, 'White');
     const black = cleanName(settings.black, 'Black');
     emit({
@@ -376,6 +388,7 @@ export function createPassAndPlayController(options: Options = {}) {
       state.settings.black,
     );
     callbacks.sounds?.playMove(move.san, fen, Boolean(outcome));
+    triggerHaptic(hapticForMove(move.san, outcome ? 'draw' : undefined));
     if (outcome) finish(outcome, clocks, moves);
     else {
       emit({
@@ -509,12 +522,17 @@ export function createPassAndPlayController(options: Options = {}) {
     pausePlay,
     resumePlay() {
       if (!state.canContinue) return false;
+      if (state.clocks) {
+        lowTimeGuard.arm('w', state.clocks.w);
+        lowTimeGuard.arm('b', state.clocks.b);
+      }
       emit({ status: 'playing', canContinue: false });
       startClock(state.clocks);
       return true;
     },
     leavePlay() {
       stopClock();
+      lowTimeGuard.reset();
       cancelHint();
       disposeEngine();
       callbacks.sounds?.stop();
@@ -533,6 +551,7 @@ export function createPassAndPlayController(options: Options = {}) {
       const clocks = currentClocks();
       if (state.status !== 'playing' || checkFlag(clocks)) return;
       callbacks.sounds?.play('game-end');
+      triggerHaptic('medium');
       finish(
         gameOutcome(
           null,

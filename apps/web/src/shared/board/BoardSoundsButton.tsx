@@ -1,9 +1,10 @@
 import { Volume2, VolumeX } from 'lucide-react';
+import type { BoardSoundsApi } from './boardSounds';
 
 export type BoardSoundsControl = {
   enabled: boolean;
   toggle: () => void;
-};
+} & Partial<BoardSoundsApi>;
 
 export function BoardSoundsButton({
   sounds,

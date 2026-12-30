@@ -158,6 +158,7 @@ export function MobilePlayOnlineLive({
     pool: config.pool,
     colorPref: config.colorPref,
     rated: config.rated,
+    boardSounds,
   });
 
   const modalOpen = outcomeKey !== null && dismissedOutcomeKey !== outcomeKey;

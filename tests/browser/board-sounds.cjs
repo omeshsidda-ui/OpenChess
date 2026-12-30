@@ -15,7 +15,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       // Keep the native decoder and playback, and identify the buffer that actually starts.
       const requests = new WeakMap();
       const clips = new WeakMap();
-      window.boardSounds = { loaded: [], played: [] };
+      window.boardSounds = { loaded: [], played: [], synthCount: 0 };
       const arrayBuffer = Response.prototype.arrayBuffer;
       Response.prototype.arrayBuffer = async function () {
         const buffer = await arrayBuffer.call(this);
@@ -41,11 +41,19 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
         if (clips.has(this.buffer))
           window.boardSounds.played.push(clips.get(this.buffer));
       };
+      const oscStart = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...args) {
+        oscStart.apply(this, args);
+        window.boardSounds.synthCount += 1;
+      };
     });
 
     const button = (name) => page.getByRole('button', { name, exact: true });
     const toggle = button('Board sounds');
     const boardSetting = page.getByRole('switch', { name: 'Board sounds' });
+    const hapticsSetting = page.getByRole('switch', {
+      name: 'Haptic feedback',
+    });
     const expectPlayed = async (...clips) => {
       await page.waitForFunction(
         (count) => window.boardSounds.played.length >= count,
@@ -79,6 +87,7 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await button('More').tap();
       await button('Board & Gameplay').tap();
       assert.equal(await boardSetting.isChecked(), false);
+      assert.equal(await hapticsSetting.isChecked(), true);
       assert.deepEqual(
         await page.evaluate(() => window.boardSounds.loaded),
         [],
@@ -87,6 +96,8 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: process.env.BOARD_SOUNDS_SCREENSHOT });
       }
+      await hapticsSetting.tap();
+      assert.equal(await hapticsSetting.isChecked(), false);
       await boardSetting.tap();
       await loaded();
       await button('Go back').tap();
@@ -130,6 +141,9 @@ module.exports = async function checkBoardSounds(browser, base, mobile) {
       await button('More').tap();
       await button('Board & Gameplay').tap();
       assert.equal(await boardSetting.isChecked(), false);
+      assert.equal(await hapticsSetting.isChecked(), false);
+      await hapticsSetting.tap();
+      assert.equal(await hapticsSetting.isChecked(), true);
     } else {
       await button('Learn').click();
       assert.equal(await toggle.getAttribute('aria-pressed'), 'false');

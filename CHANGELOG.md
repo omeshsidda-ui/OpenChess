@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.5] - 2026-12-30
+
+### Added
+
+- **Procedural Web Audio Micro-Sound Engine (`apps/web/src/shared/board/soundSynth.ts`):** Added 14 original zero-asset Web Audio cues covering live gameplay (`premove`, `illegal`, `game-win`, `game-lose`, `draw-offer`, `low-time`), puzzles & progression (`puzzle-correct`, `puzzle-wrong`, `coin-hit`, `hop-land`, `level-up`, `skill-unlock`, `scenery-tap`), and subtle UI confirmation (`ui-click`), with unit coverage in `soundSynth.test.ts` and `0` extra network bytes.
+- **Semantic Haptic Feedback System (`apps/web/src/shared/lib/nativeMotion.ts`, `AppSettings.tsx`):** Added 7 semantic `HapticKind` vibration patterns (`light`, `move`, `medium`, `warning`, `success`, `error`, `celebrate`), `hapticForMove()`, and a persisted **Haptic feedback** switch (`openchess-haptics`, default ON, gated by reduced motion) in `Board & Gameplay` settings.
+- **Low-Time Guard & Board Interaction Hooks (`playGameShared.ts`, `playBoardShared.tsx`):** Added pure `createLowTimeGuard(10_000, 10_500)` with increment re-arming and optional `onPremoveQueued` / `onIllegalDrop` callbacks on `usePlayBoardInteraction`.
+
+### Changed
+
+- **Polyphonic Board Sounds & App-Wide Cue Wiring (`boardSounds.ts`, `features/{bots,play-online,pass-and-play,puzzles,review,home}/`):** Upgraded `boardSounds.ts` to a 4-voice polyphonic pool with 35 ms same-cue dedupe and pitch-shifted `move-opponent` (`0.88×`) while preserving the lazy 7-MP3 load contract (`Board sounds` defaults OFF). Wired distinct audio + haptic feedback across Play Bots, Play Online (including draw offers and low-time warnings), Pass & Play, Puzzles, Game Review retry/skills, and Home primary CTAs (`entryGzipKb: 123.7 / 150`, `initialTotalGzipKb: 249.7 / 280`).
+
 ## [1.7.4] - 2026-12-30
 
 ### Added

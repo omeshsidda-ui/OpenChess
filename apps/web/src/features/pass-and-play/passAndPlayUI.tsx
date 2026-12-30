@@ -18,7 +18,9 @@ import {
   BotClock,
   usePlayBoardInteraction,
 } from '@/shared/board/playBoardShared';
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { formatClockMs } from '@/shared/board/playGameShared';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import { useOnlineGameActive } from '@/shared/lib/onlineGameLock';
 import type { PassAndPlayControl } from './usePassAndPlay';
 
@@ -109,6 +111,7 @@ export function PassPlayer({
 
 export function PassBoard({
   game,
+  boardSounds,
   mobile,
   historicalFen,
   historicalMoveUci,
@@ -117,6 +120,7 @@ export function PassBoard({
   endBadges,
 }: {
   game: PassAndPlayControl;
+  boardSounds?: BoardSoundsControl;
   mobile?: boolean;
   historicalFen?: string;
   historicalMoveUci?: string | null;
@@ -152,7 +156,12 @@ export function PassBoard({
 
   const locked = Boolean(readOnly) || game.status !== 'playing';
   const displayedFen = historicalFen ?? game.fen;
-  const board = usePlayBoardInteraction(displayedFen, locked, game.playMove);
+  const board = usePlayBoardInteraction(displayedFen, locked, game.playMove, {
+    onIllegalDrop: () => {
+      boardSounds?.play?.('illegal');
+      triggerHaptic('error');
+    },
+  });
   const move = readOnly
     ? (historicalMoveUci ?? null)
     : (game.moves.at(-1)?.uci ?? null);

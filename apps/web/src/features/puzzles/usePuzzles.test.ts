@@ -127,6 +127,7 @@ describe('createPuzzlesController', () => {
     expect(controller.getState().status).toBe('wrong');
     expect(controller.getState().stormMistakes).toBe(1);
     expect(controller.getState().stormRemainingMs).toBe(160_000);
+    expect(sounds.play).toHaveBeenCalledWith('puzzle-wrong');
 
     // Synchronous double-move during 'wrong' state is ignored
     expect(controller.playMove(active.moves[1])).toBe(false);
@@ -135,6 +136,43 @@ describe('createPuzzlesController', () => {
     await vi.advanceTimersByTimeAsync(165_000);
     expect(controller.getState().stormRemainingMs).toBe(0);
     expect(controller.getState().status).toBe('storm_over');
+    expect(sounds.play).toHaveBeenCalledWith('low-time');
+    expect(sounds.play).toHaveBeenLastCalledWith('game-end');
+
+    controller.dispose();
+  });
+
+  it('plays distinct puzzle-correct, level-up, and Storm coin-hit audio cues', async () => {
+    const sounds = { play: vi.fn(), playMove: vi.fn(), stop: vi.fn() };
+    const pack = makePack(10);
+    const controller = createPuzzlesController({
+      loadPack: async () => pack,
+      sounds,
+      setupDelayMs: 0,
+      replyDelayMs: 0,
+      solutionStepMs: 0,
+    });
+    controller.mount();
+
+    // Standard path solve -> puzzle-correct (plus level-up once crossing level threshold)
+    await controller.openPuzzles('solve', 'path');
+    for (let i = 0; i < 3; i++) {
+      const current = controller.getState().puzzle!;
+      expect(controller.playMove(current.moves[1])).toBe(true);
+      if (i < 2) controller.nextPuzzle();
+    }
+    expect(sounds.play).toHaveBeenCalledWith('puzzle-correct');
+    expect(sounds.play).toHaveBeenCalledWith('level-up', { variant: 'level' });
+
+    // Storm 5-combo -> coin-hit bonus cue
+    sounds.play.mockClear();
+    await controller.openPuzzles('solve', 'storm');
+    for (let i = 0; i < 5; i++) {
+      const current = controller.getState().puzzle!;
+      expect(controller.playMove(current.moves[1])).toBe(true);
+      await vi.advanceTimersByTimeAsync(250);
+    }
+    expect(sounds.play).toHaveBeenCalledWith('coin-hit', { pitchStep: 0 });
 
     controller.dispose();
   });

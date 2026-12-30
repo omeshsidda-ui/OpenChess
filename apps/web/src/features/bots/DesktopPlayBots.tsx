@@ -39,6 +39,7 @@ import {
 } from '@/shared/board/playBoardShared';
 import type { BotGameControl, PlayBotsStep } from './useBotGame';
 import { usePremovePreference } from '@/shared/board/premove';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import '@/shared/styles/play-workspace.css';
 import './play-bots.css';
 
@@ -106,6 +107,14 @@ export function DesktopPlayBots({
         canExecute:
           botGame.status === 'playing' && botGame.turn === botGame.playerColor,
         resetKey: `${botGame.matchId ?? 'none'}:${botGame.status}`,
+      },
+      onPremoveQueued: () => {
+        boardSounds?.play?.('premove');
+        triggerHaptic('light');
+      },
+      onIllegalDrop: () => {
+        boardSounds?.play?.('illegal');
+        triggerHaptic('error');
       },
     },
   );

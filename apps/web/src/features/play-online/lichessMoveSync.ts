@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import type { ImportedGame } from '@/shared/data';
 import { parseUciMove } from '@/shared/board/playGameShared';
+import { hapticForMove, triggerHaptic } from '@/shared/lib/nativeMotion';
 import {
   LICHESS_ORIGIN,
   abortBoardGame,
@@ -151,6 +152,24 @@ export function createLichessMoveSync(deps: LichessMoveSyncDeps) {
         ? { by: 'b' }
         : null;
 
+    const outcomeKind: 'win' | 'lose' | 'draw' | undefined = outcome
+      ? !outcome.winner
+        ? 'draw'
+        : outcome.winner === context.playerColor
+          ? 'win'
+          : 'lose'
+      : undefined;
+
+    if (
+      drawOffer &&
+      drawOffer.by !== context.playerColor &&
+      state.drawOffer?.by !== drawOffer.by &&
+      !outcome
+    ) {
+      config.sounds?.play('draw-offer');
+      triggerHaptic('light');
+    }
+
     if (isActive && playedStartSoundForGame !== context.gameId) {
       playedStartSoundForGame = context.gameId;
       config.sounds?.play('start');
@@ -168,7 +187,13 @@ export function createLichessMoveSync(deps: LichessMoveSyncDeps) {
         (optimisticConfirmedNow || Boolean(matchedRecentlyConfirmed)) &&
         serverMoves.length === prevConfirmedCount + 1;
       if (!wasOnlyOurOptimisticMove) {
-        config.sounds?.playMove(lastMove.san, lastMove.fen, Boolean(outcome));
+        config.sounds?.playMove(lastMove.san, lastMove.fen, Boolean(outcome), {
+          side: 'opponent',
+          outcome: outcomeKind,
+        });
+        if (outcomeKind) {
+          triggerHaptic(hapticForMove(lastMove.san, outcomeKind));
+        }
       }
     }
 
@@ -185,7 +210,14 @@ export function createLichessMoveSync(deps: LichessMoveSyncDeps) {
       deps.stopClockTicker();
       deps.setClockAnchor(null);
       if (serverMoves.length === prevConfirmedCount) {
-        config.sounds?.play('game-end');
+        config.sounds?.play(
+          outcomeKind === 'win'
+            ? 'game-win'
+            : outcomeKind === 'lose'
+              ? 'game-lose'
+              : 'game-end',
+        );
+        triggerHaptic(outcomeKind === 'win' ? 'celebrate' : 'medium');
       }
 
       let savedEntry: ImportedGame | null = state.savedGame;
@@ -306,6 +338,7 @@ export function createLichessMoveSync(deps: LichessMoveSyncDeps) {
         normalizedUci: played.from + played.to + (played.promotion ?? ''),
         nextFen: chess.fen(),
         gameOver: chess.isGameOver(),
+        checkmate: chess.isCheckmate(),
       };
     } catch {
       return null;
@@ -346,7 +379,16 @@ export function createLichessMoveSync(deps: LichessMoveSyncDeps) {
     };
     pendingMove = moveRecord;
 
-    config.sounds?.playMove(move.san, move.nextFen, move.gameOver);
+    const optimisticOutcome = move.gameOver
+      ? move.checkmate
+        ? 'win'
+        : 'draw'
+      : undefined;
+    config.sounds?.playMove(move.san, move.nextFen, move.gameOver, {
+      side: 'self',
+      outcome: optimisticOutcome,
+    });
+    triggerHaptic(hapticForMove(move.san, optimisticOutcome));
 
     deps.emit({
       fen: move.nextFen,
@@ -386,6 +428,8 @@ export function createLichessMoveSync(deps: LichessMoveSyncDeps) {
       pendingMove = null;
       deps.setClockAnchor(target.clockAnchor);
       deps.getConfig().sounds?.stop();
+      deps.getConfig().sounds?.play('illegal');
+      triggerHaptic('error');
       deps.emit({
         fen: target.fen,
         moves: target.moves,

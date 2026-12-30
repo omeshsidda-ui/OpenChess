@@ -4,6 +4,8 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { createLowTimeGuard } from '@/shared/board/playGameShared';
+import { hapticForMove, triggerHaptic } from '@/shared/lib/nativeMotion';
 import {
   STORM_DURATION_SECONDS,
   STORM_WRONG_PENALTY_SECONDS,
@@ -100,6 +102,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
   let stormInterval: ReturnType<typeof setInterval> | null = null;
   let stormSeen = new Set<string>();
   let stormFlashId = 0;
+  const stormLowTimeGuard = createLowTimeGuard(10_000, 10_500);
 
   let timers: ReturnType<typeof setTimeout>[] = [];
   let activeRun = 0;
@@ -187,6 +190,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
   function finishStormRun() {
     clearTimers();
     clearStormTimer();
+    stormLowTimeGuard.reset('storm');
     activeRun += 1;
     stormRemainingMs = 0;
     status = 'storm_over';
@@ -195,6 +199,8 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       stats = { ...stats, bestStormScore: stormScore };
       writePuzzleStats(stats);
     }
+    sounds?.play('game-end');
+    triggerHaptic('medium');
     emit();
   }
 
@@ -203,6 +209,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     const durationMs = STORM_DURATION_SECONDS * 1000;
     stormDeadlineMs = performance.now() + durationMs;
     stormRemainingMs = durationMs;
+    stormLowTimeGuard.arm('storm', durationMs);
     stormInterval = setInterval(() => {
       if (stormDeadlineMs === null) return;
       const left = stormDeadlineMs - performance.now();
@@ -210,6 +217,10 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
         finishStormRun();
       } else {
         stormRemainingMs = left;
+        if (stormLowTimeGuard.check('storm', left)) {
+          sounds?.play('low-time');
+          triggerHaptic('warning');
+        }
         emit();
       }
     }, 100);
@@ -227,7 +238,13 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     stormFlash = { id: stormFlashId, text: flashText, kind };
     const left = nextDeadline - performance.now();
     if (left <= 0) finishStormRun();
-    else stormRemainingMs = left;
+    else {
+      stormRemainingMs = left;
+      if (stormLowTimeGuard.check('storm', left)) {
+        sounds?.play('low-time');
+        triggerHaptic('warning');
+      }
+    }
   }
 
   function scheduleRunTimer(runId: number, delayMs: number, fn: () => void) {
@@ -271,7 +288,11 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       viewCursor = 0;
       status = 'playing';
       emit();
-      if (playSound) sounds?.playMove(setup.setupSan, setup.fen);
+      if (playSound) {
+        sounds?.playMove(setup.setupSan, setup.fen, false, {
+          side: 'opponent',
+        });
+      }
       return;
     }
 
@@ -285,7 +306,11 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       viewCursor = 0;
       status = 'playing';
       emit();
-      if (playSound) sounds?.playMove(setup.setupSan, setup.fen);
+      if (playSound) {
+        sounds?.playMove(setup.setupSan, setup.fen, false, {
+          side: 'opponent',
+        });
+      }
     });
   }
 
@@ -464,7 +489,8 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
         },
       ];
       viewCursor = steps.length - 1;
-      sounds?.play('check');
+      sounds?.play('puzzle-wrong');
+      triggerHaptic('error');
 
       const resolved = resolveWrongMoveOutcome({
         mode,
@@ -524,14 +550,17 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       stormBestCombo = Math.max(stormBestCombo, stormCombo);
       const bonusSec = stormBonusForCombo(stormCombo);
       if (bonusSec > 0) {
+        const pitchStep = stormCombo >= 20 ? 2 : stormCombo >= 12 ? 1 : 0;
+        sounds?.play('coin-hit', { pitchStep });
+        triggerHaptic('success');
         adjustStormDeadline(bonusSec * 1000, `+${bonusSec}s Combo!`, 'bonus');
       }
     }
 
     if (evaluation.outcome === 'solved') {
-      sounds?.playMove(evaluation.san, evaluation.afterFen, true);
-
       if (mode === 'streak') {
+        sounds?.play('puzzle-correct');
+        triggerHaptic('success');
         streakRun += 1;
         const solved = recordPuzzleSolve(stats, puzzle, {
           ratedWin: false,
@@ -557,6 +586,8 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       }
 
       if (mode === 'storm') {
+        sounds?.play('puzzle-correct');
+        triggerHaptic('success');
         stormScore += 1;
         const solved = recordPuzzleSolve(stats, puzzle, {
           ratedWin: false,
@@ -596,11 +627,21 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       if (solved.ratingDelta !== null) ratingDelta = solved.ratingDelta;
       levelUpBanner = solved.levelUpBanner;
       feedback = solved.feedback;
+      sounds?.play('puzzle-correct');
+      if (solved.levelUpKind) {
+        sounds?.play('level-up', { variant: solved.levelUpKind });
+        triggerHaptic('celebrate');
+      } else {
+        triggerHaptic('success');
+      }
       emit();
       return true;
     }
 
-    sounds?.playMove(evaluation.san, evaluation.afterFen, false);
+    sounds?.playMove(evaluation.san, evaluation.afterFen, false, {
+      side: 'self',
+    });
+    triggerHaptic(hapticForMove(evaluation.san));
     status = 'replying';
     solutionIndex = evaluation.nextIndex;
     feedback = `Good move (${evaluation.san})! Watch the reply…`;
@@ -619,7 +660,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       status = 'playing';
       feedback = 'Keep going — find the next forcing move.';
       emit();
-      sounds?.playMove(oppStep.san, oppStep.fen, false);
+      sounds?.playMove(oppStep.san, oppStep.fen, false, { side: 'opponent' });
     });
     return true;
   }

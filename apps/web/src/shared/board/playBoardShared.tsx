@@ -59,6 +59,8 @@ export function usePlayBoardInteraction(
   options?: {
     autoPromoteQueen?: boolean;
     premove?: PremoveBoardOptions;
+    onPremoveQueued?: () => void;
+    onIllegalDrop?: () => void;
   },
 ) {
   const premoveEnabled = Boolean(options?.premove?.enabled);
@@ -206,7 +208,10 @@ export function usePlayBoardInteraction(
         premovePlayerColor,
         projected.castling,
       );
-      if (!dests.includes(to as Square)) return false;
+      if (!dests.includes(to as Square)) {
+        if (from !== to) options?.onIllegalDrop?.();
+        return false;
+      }
       setSelected(null);
       if (
         isPremovePromotion(
@@ -230,13 +235,17 @@ export function usePlayBoardInteraction(
           { from: from as Square, to: to as Square },
         ],
       }));
+      options?.onPremoveQueued?.();
       return true;
     }
 
     if (locked) return false;
     const legal = chess.moves({ square: from as Square, verbose: true });
     const match = legal.find((candidate) => candidate.to === to);
-    if (!match) return false;
+    if (!match) {
+      if (from !== to) options?.onIllegalDrop?.();
+      return false;
+    }
     setSelected(null);
     if (match.promotion) {
       if (options?.autoPromoteQueen) {
@@ -294,6 +303,7 @@ export function usePlayBoardInteraction(
           },
         ],
       }));
+      options?.onPremoveQueued?.();
       setPromotionState(null);
       return;
     }

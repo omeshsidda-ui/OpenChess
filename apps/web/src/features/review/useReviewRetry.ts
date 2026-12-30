@@ -14,6 +14,7 @@ import {
   type ReviewReport,
 } from '@openchess/review-engine';
 import type { useBoardSounds } from '@/shared/board/boardSounds';
+import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import type {
   DesktopFlowHandle,
   MobileFlowHandle,
@@ -70,7 +71,11 @@ export function useReviewRetry({
   setNotice: (notice: string) => void;
 }) {
   const [retry, setRetry] = useState<RetryState>();
-  const { playMove: playBoardMove, stop: stopBoardSounds } = sounds;
+  const {
+    play: playBoardCue,
+    playMove: playBoardMove,
+    stop: stopBoardSounds,
+  } = sounds;
   const { mobile: isMobileFlow, route: mobileRoute, back: mobileBack } = flow;
 
   const exitedRetryRoute =
@@ -145,10 +150,14 @@ export function useReviewRetry({
         setNotice(verdict.explanation);
         if (verdict.accepted) {
           playBoardMove(san, fen);
+          playBoardCue('puzzle-correct');
+          triggerHaptic('success');
           setRetry(undefined);
           setCurrentId(retry.originId);
           if (isMobileFlow) mobileBack('guided');
         } else {
+          playBoardCue('puzzle-wrong');
+          triggerHaptic('error');
           setRetry({
             ...retry,
             checking: undefined,
@@ -170,6 +179,7 @@ export function useReviewRetry({
     isMobileFlow,
     mobileRoute.overlay,
     mobileBack,
+    playBoardCue,
     playBoardMove,
     onlineLocked,
     setCurrentId,
@@ -248,6 +258,8 @@ export function useReviewRetry({
     }
     setNotice(verdict.explanation);
     if (!verdict.accepted) {
+      sounds.play('puzzle-wrong');
+      triggerHaptic('error');
       setRetry({
         ...retry,
         attempt: verdict.punishment
@@ -258,6 +270,8 @@ export function useReviewRetry({
     }
     setRetry(undefined);
     sounds.playMove(played.san, played.fen);
+    sounds.play('puzzle-correct');
+    triggerHaptic('success');
     setCurrentId(retry.originId);
     if (flow.mobile) flow.back('guided');
     return false;

@@ -17,7 +17,7 @@ import {
   StreakFlameIcon,
 } from '@/shared/icons';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
-import { prefersReducedMotion } from '@/shared/lib/nativeMotion';
+import { prefersReducedMotion, triggerHaptic } from '@/shared/lib/nativeMotion';
 import {
   PATH_ARRIVAL_DURATION_MS,
   animateScrollTop,
@@ -705,6 +705,7 @@ export function PuzzlePathView({
                 type="button"
                 className="puzzle-path-solve-btn"
                 onClick={() => {
+                  triggerHaptic('light');
                   setDrawerOpen(false);
                   void puzzles.launchMode('path');
                 }}
