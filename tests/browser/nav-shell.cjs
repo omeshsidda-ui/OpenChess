@@ -173,7 +173,7 @@ async function checkNavDesktop(browser, base) {
     }
 
     // Open directly so styles prefetched by Play cannot mask a clipped footer.
-    await page.getByRole('button', { name: /Browse Openings/ }).click();
+    await page.getByRole('button', { name: /^Openings$/ }).click();
     const explore = button('Explore with Engine');
     await explore.waitFor();
     assert.ok(
