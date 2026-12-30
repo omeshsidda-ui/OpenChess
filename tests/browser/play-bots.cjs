@@ -50,7 +50,7 @@ async function playDesktop(browser, base) {
     await page.evaluate(() => document.fonts.ready);
 
     // Quick-action strip & preview cards on Desktop Home
-    await button('Play Bots').waitFor();
+    await page.getByRole('button', { name: /Play Bots/ }).waitFor();
     await button('Import Game').waitFor();
     await page
       .getByRole('region', { name: 'Recent Games', exact: true })
@@ -67,7 +67,7 @@ async function playDesktop(browser, base) {
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
 
     // Navigate to Play Bots -> Step 1: Bot Picker
-    await button('Play Bots').click();
+    await page.getByRole('button', { name: /Play Bots/ }).click();
     await page
       .getByRole('heading', { name: 'Play Bots', exact: true })
       .waitFor();

@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-30
+
+### Added
+
+- **Custom 3D Desktop Navigation Icon Pack (`apps/web/src/shared/icons/navIcons.tsx`):** Added 8 bespoke Tier-2 cel-shaded 3D SVG icons (`LearnGradCapIcon`, `GameReviewMagnifierIcon`, `ExploreBoardCompassIcon`, `ImportPgnTrayIcon`, `GameHistoryArchiveIcon`, `PuzzleThemesGridIcon`, `TrainWhistleCoachIcon`, and `EndgamesKingCrownIcon`) with `useId()`-scoped `<defs>` IDs, Light/Dark edge contrast, exports in `shared/icons/index.ts`, and unit tests in `icons.test.tsx`.
+
+### Changed
+
+- **Desktop Sidebar & Flyout 3D Icons (`navConfig.tsx`, `DesktopShell.tsx`, `review.css`):** Wired `24×24px` 3D icons into all 4 primary Desktop sidebar groups (`Play`, `Puzzles`, `Learn`, `Watch`) and `20×20px` 3D icons into all 18 flyout submenu items while keeping bottom utilities (`Light mode` / `Dark mode`, `Settings`) quiet monochrome `20px` glyphs and leaving `MOBILE_TABS` untouched.
+- **Desktop Home Hero & Balanced Play Column (`DesktopHome.tsx`, `DesktopHome.module.css`, `App.tsx`):** Upgraded Desktop Home to exact Chess.com geometry (`1052×408px` outer hero, `248×384px` translucent glass cards, true-square `248×248px` `8×8` boards with cool-slate theme for **`Pip (800)`**, `136px` footers, `40×40px` icons, Puzzles `#fad541` XP progress bar, and `216×48px` `10px`-radius CTAs without chevrons). Always renders the 3 quick-time chips (`10 min`, `10+5`, `15+10`) even when signed out (pre-selecting the chosen pool on `Start Game`), paired with 4 centered `48px` secondary buttons (`Play Online`, `Pass & Play`, `Openings`, `Import Game`).
+- **Dark & Light Surface Contrast (`socialIcons.tsx`, `timeControlIcons.tsx`, `DesktopHome.module.css`):** Strengthened Light Mode contrast on `ChallengeHandPawnIcon`, brightened `ClassicalCrownIcon`, removed nested Light Mode boxes around `Ratings` icons, added crisp Light Mode button borders + empty XP track (`#dcd9d1`), and added tactile Dark Mode `2px` bottom bevel lips across hero buttons.
+
+### Fixed
+
+- **Top-Bar Active Streak Flame (`DesktopHome.tsx`):** Passed `active={progress.streak > 0}` to `StreakFlameIcon` and styled the flush-right `17px / 800` `"N Day Streak"` badge.
+- **`Recent Games` Header Alignment & Single-Line `★ Review` Pill (`review.css`, `library-shared.css`):** Removed the stale 5-column override on `.desktop-table-head`, locked headers and rows to the identical 6-column grid (`Accuracy` and `Date` right-aligned, `Result` centered), and made `★ Review` strictly single-line (`82×32px`).
+- **Right Rail `Training progress` & Narrow Desktop Layout (`DesktopHome.module.css`):** Stacked `Training progress` into clean vertical rows inside the `300px` right rail (eliminating the awkward `Wood · Level / 1` wrap) and spanned the trailing card full-width under `<= 1060px` (`1024×720`) with zero horizontal overflow.
+
 ## [1.7.0] - 2026-12-30
 
 ### Added

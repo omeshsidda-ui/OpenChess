@@ -11,6 +11,7 @@ import {
   Upload,
 } from 'lucide-react';
 import type { ImportedGame } from '@/shared/data';
+import { BOT_PRESETS } from '@/features/bots/bots';
 import {
   LICHESS_SEEK_POOLS,
   type LichessNowPlayingGame,
@@ -25,7 +26,9 @@ import {
 import { resolveResumableGame } from './gameLibraryShared';
 import { Piece } from '@/shared/board/Piece';
 import {
-  DailyPuzzleCalendarIcon,
+  ChallengeHandPawnIcon,
+  GameReviewMagnifierIcon,
+  ImportPgnTrayIcon,
   NeutralPawnAvatar,
   OpeningsBoardIcon,
   PassAndPlayPhoneIcon,
@@ -77,62 +80,33 @@ const QUICK_SEEK_PRESETS: readonly {
   { label: '15+10', pool: LICHESS_SEEK_POOLS[2] },
 ];
 
-const MINI_REVIEW_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
-  ['r', 'b'],
-  null,
-  ['b', 'b'],
-  ['k', 'b'],
-  ['p', 'b'],
-  ['p', 'b'],
-  ['q', 'w'],
-  null,
-  null,
-  null,
-  ['b', 'w'],
-  null,
-  ['p', 'w'],
-  ['p', 'w'],
-  null,
-  ['k', 'w'],
-];
+type MiniCell = readonly [string, 'w' | 'b'] | null;
 
-const MINI_OPENINGS_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
-  null,
-  null,
-  ['n', 'b'],
-  null,
-  null,
-  ['p', 'b'],
-  null,
-  null,
-  null,
-  ['b', 'w'],
-  ['p', 'w'],
-  null,
-  null,
-  ['n', 'w'],
-  null,
-  null,
-];
+function parseFenPlacement(fen: string): MiniCell[] {
+  const boardPart = fen.split(' ')[0] ?? '';
+  const rows = boardPart.split('/');
+  const cells: MiniCell[] = [];
+  for (const row of rows) {
+    for (const ch of row) {
+      if (ch >= '1' && ch <= '8') {
+        for (let i = 0; i < Number(ch); i++) cells.push(null);
+      } else {
+        const color: 'w' | 'b' = ch === ch.toUpperCase() ? 'w' : 'b';
+        cells.push([ch.toLowerCase(), color]);
+      }
+    }
+  }
+  return cells.length === 64 ? cells : Array<MiniCell>(64).fill(null);
+}
 
-const MINI_PUZZLE_BOARD: readonly (readonly [string, 'w' | 'b'] | null)[] = [
-  null,
-  null,
-  ['k', 'b'],
-  null,
-  ['p', 'b'],
-  ['p', 'b'],
-  null,
-  null,
-  null,
-  null,
-  ['r', 'w'],
-  null,
-  null,
-  null,
-  ['k', 'w'],
-  null,
-];
+const PUZZLE_HERO_BOARD = parseFenPlacement('6k1/6pp/8/8/8/8/8/4R2K');
+const REVIEW_HERO_BOARD = parseFenPlacement(
+  'r1b1kb1r/pppp1Qpp/2n5/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR',
+);
+const BOTS_HERO_BOARD = parseFenPlacement(
+  'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR',
+);
+const FEATURED_BOT = BOT_PRESETS.find((b) => b.id === 'pip') ?? BOT_PRESETS[0];
 
 export function DesktopHome({
   localResume,
@@ -165,7 +139,7 @@ export function DesktopHome({
   onResumeOnlineGame?: (game: LichessNowPlayingGame | null) => void;
   progress: TrainingProgress;
   onStats: (perf?: StatsPerf) => void;
-  onPlayOnline: () => void;
+  onPlayOnline: (pool?: LichessSeekPoolPreset) => void;
   onQuickSeek?: (pool: LichessSeekPoolPreset) => void;
   onChallengeFriend?: (username?: string) => void;
   onPlayBots: () => void;
@@ -268,16 +242,22 @@ export function DesktopHome({
         )}
 
         <div className={styles.topMeta}>
-          {progress.streak > 0 && (
-            <button
-              type="button"
-              className={styles.streakBadge}
-              onClick={() => onStats()}
-            >
-              <StreakFlameIcon size={16} aria-hidden="true" />
-              <span>{progress.streak}d streak</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className={styles.streakBadge}
+            onClick={() => onStats()}
+          >
+            <StreakFlameIcon
+              active={progress.streak > 0}
+              size={24}
+              aria-hidden="true"
+            />
+            <span>
+              {progress.streak > 0
+                ? `${progress.streak} Day Streak`
+                : 'Start Streak'}
+            </span>
+          </button>
         </div>
       </header>
 
@@ -294,11 +274,9 @@ export function DesktopHome({
 
       <div className={`desktop-home-hero ${styles.hero}`}>
         <div className={styles.quickCol} aria-label="Quick start">
-          <strong className={styles.quickTitle}>
-            {signedIn ? 'Play Online' : 'Play Chess'}
-          </strong>
+          <div className={styles.quickTopGroup}>
+            <strong className={styles.quickTitle}>Play Online</strong>
 
-          {signedIn && (
             <div
               className={styles.poolChips}
               role="group"
@@ -319,52 +297,67 @@ export function DesktopHome({
                 );
               })}
             </div>
-          )}
 
-          <button
-            type="button"
-            className={`desktop-primary desktop-home-play-cta ${styles.primaryCta}`}
-            onClick={() =>
-              signedIn && onQuickSeek
-                ? onQuickSeek(selectedPool)
-                : onPlayOnline()
-            }
-          >
-            {signedIn ? 'Start Game' : 'Play Online'}
-          </button>
+            <button
+              type="button"
+              className={`desktop-primary desktop-home-play-cta ${styles.primaryCta}`}
+              onClick={() =>
+                signedIn && onQuickSeek
+                  ? onQuickSeek(selectedPool)
+                  : onPlayOnline(selectedPool)
+              }
+            >
+              Start Game
+            </button>
+          </div>
 
-          <button
-            type="button"
-            className={styles.actionBtn}
-            onClick={onPlayBots}
-          >
-            <span className={styles.actionIcon} aria-hidden="true">
-              <PlayBotsCharacterIcon size={24} />
-            </span>
-            <span>Play Bots</span>
-          </button>
-
-          {onPassAndPlay && (
+          <div className={styles.quickActionsStack}>
             <button
               type="button"
               className={styles.actionBtn}
-              onClick={onPassAndPlay}
+              onClick={() => onPlayOnline()}
             >
               <span className={styles.actionIcon} aria-hidden="true">
-                <PassAndPlayPhoneIcon size={22} />
+                <ChallengeHandPawnIcon size={24} />
               </span>
-              <span>Pass &amp; Play</span>
+              <span>Play Online</span>
             </button>
-          )}
 
-          <button type="button" className={styles.actionBtn} onClick={onImport}>
-            <span className={styles.actionIcon} aria-hidden="true">
-              <span className={styles.importIconBadge}>
-                <Upload size={14} strokeWidth={2.4} />
+            {onPassAndPlay && (
+              <button
+                type="button"
+                className={styles.actionBtn}
+                onClick={onPassAndPlay}
+              >
+                <span className={styles.actionIcon} aria-hidden="true">
+                  <PassAndPlayPhoneIcon size={24} />
+                </span>
+                <span>Pass &amp; Play</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className={styles.actionBtn}
+              onClick={onOpenings}
+            >
+              <span className={styles.actionIcon} aria-hidden="true">
+                <OpeningsBoardIcon size={24} />
               </span>
-            </span>
-            <span>Import Game</span>
-          </button>
+              <span>Openings</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.actionBtn}
+              onClick={onImport}
+            >
+              <span className={styles.actionIcon} aria-hidden="true">
+                <ImportPgnTrayIcon size={24} />
+              </span>
+              <span>Import Game</span>
+            </button>
+          </div>
         </div>
 
         <div className={styles.cardsGrid} aria-label="Featured modes">
@@ -374,8 +367,8 @@ export function DesktopHome({
             onClick={onPuzzles}
           >
             <div className={styles.miniBoard} aria-hidden="true">
-              {MINI_PUZZLE_BOARD.map((cell, i) => {
-                const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+              {PUZZLE_HERO_BOARD.map((cell, i) => {
+                const dark = (Math.floor(i / 8) + (i % 8)) % 2 === 1;
                 return (
                   <span
                     key={i}
@@ -386,19 +379,39 @@ export function DesktopHome({
                 );
               })}
             </div>
-            <div className={styles.cardMeta}>
-              <span className={styles.cardIcon} aria-hidden="true">
-                <WoodTierPuzzleBadge size={30} level={progress.level} />
-              </span>
-              <span className={styles.cardText}>
-                <strong>Puzzles</strong>
-                <span>Lichess CC0 tactics</span>
-              </span>
+            <div className={styles.cardContent}>
+              <div className={styles.cardMeta}>
+                <span className={styles.cardIcon} aria-hidden="true">
+                  <WoodTierPuzzleBadge size={40} level={progress.level} />
+                </span>
+                <div className={styles.puzzleProgressCopy}>
+                  <div className={styles.puzzleStatRow}>
+                    <strong>
+                      {progress.xp > 0
+                        ? `${progress.xp.toLocaleString()} XP`
+                        : 'Play to Solve'}
+                    </strong>
+                    {progress.streak > 0 && (
+                      <span className={styles.puzzleStreakInline}>
+                        <StreakFlameIcon active size={15} aria-hidden="true" />
+                        <span>{progress.streak}</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.progressTrack} aria-hidden="true">
+                    {progress.xp > 0 && (
+                      <div
+                        className={styles.progressFill}
+                        style={{
+                          width: `${Math.max(6, Math.min(100, Math.round(progress.levelProgress * 100)))}%`,
+                        }}
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+              <span className={styles.cardCta}>Solve Puzzles</span>
             </div>
-            <span className={styles.cardCta}>
-              Solve Puzzles
-              <ChevronRight size={15} aria-hidden="true" />
-            </span>
           </button>
 
           <button
@@ -409,8 +422,8 @@ export function DesktopHome({
             }
           >
             <div className={styles.miniBoard} aria-hidden="true">
-              {MINI_REVIEW_BOARD.map((cell, i) => {
-                const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+              {REVIEW_HERO_BOARD.map((cell, i) => {
+                const dark = (Math.floor(i / 8) + (i % 8)) % 2 === 1;
                 return (
                   <span
                     key={i}
@@ -421,56 +434,64 @@ export function DesktopHome({
                 );
               })}
             </div>
-            <div className={styles.cardMeta}>
-              <span className={styles.cardIcon} aria-hidden="true">
-                <DailyPuzzleCalendarIcon size={28} />
-              </span>
-              <span className={styles.cardText}>
-                <strong>{canResume ? 'Continue Review' : 'Game Review'}</strong>
-                <span>
-                  {canResume && resumable
-                    ? `${resumable.white} vs ${resumable.black}`
-                    : 'Scholar’s Mate'}
+            <div className={styles.cardContent}>
+              <div className={styles.cardMeta}>
+                <span className={styles.cardIcon} aria-hidden="true">
+                  <GameReviewMagnifierIcon size={40} />
                 </span>
+                <span className={styles.cardText}>
+                  <strong>
+                    {canResume ? 'Continue Review' : 'Game Review'}
+                  </strong>
+                  <span>
+                    {canResume && resumable
+                      ? `${resumable.white} vs ${resumable.black}`
+                      : 'Scholar’s Mate'}
+                  </span>
+                </span>
+              </div>
+              <span className={styles.cardCta}>
+                {canResume ? 'Resume Review' : 'Review Sample'}
               </span>
             </div>
-            <span className={styles.cardCta}>
-              {canResume ? 'Resume Review' : 'Review Sample'}
-              <ChevronRight size={15} aria-hidden="true" />
-            </span>
           </button>
 
           <button
             type="button"
             className={styles.featureCard}
-            onClick={onOpenings}
+            onClick={onPlayBots}
           >
-            <div className={styles.miniBoard} aria-hidden="true">
-              {MINI_OPENINGS_BOARD.map((cell, i) => {
-                const dark = (Math.floor(i / 4) + (i % 4)) % 2 === 1;
+            <div
+              className={`${styles.miniBoard} ${styles.miniBoardSlate}`}
+              aria-hidden="true"
+            >
+              {BOTS_HERO_BOARD.map((cell, i) => {
+                const dark = (Math.floor(i / 8) + (i % 8)) % 2 === 1;
                 return (
                   <span
                     key={i}
-                    className={`${styles.miniSq}${dark ? ` ${styles.miniSqDark}` : ''}`}
+                    className={`${styles.miniSq}${dark ? ` ${styles.miniSqSlateDark}` : ` ${styles.miniSqSlateLight}`}`}
                   >
                     {cell && <Piece type={cell[0]} color={cell[1]} />}
                   </span>
                 );
               })}
             </div>
-            <div className={styles.cardMeta}>
-              <span className={styles.cardIcon} aria-hidden="true">
-                <OpeningsBoardIcon size={28} />
-              </span>
-              <span className={styles.cardText}>
-                <strong>Openings</strong>
-                <span>CC0 ECO opening book</span>
-              </span>
+            <div className={styles.cardContent}>
+              <div className={styles.cardMeta}>
+                <span className={styles.cardIcon} aria-hidden="true">
+                  <PlayBotsCharacterIcon size={40} />
+                </span>
+                <span className={styles.cardText}>
+                  <strong>
+                    {FEATURED_BOT.name}{' '}
+                    <em className={styles.botElo}>({FEATURED_BOT.elo})</em>
+                  </strong>
+                  <span>{FEATURED_BOT.title} bot</span>
+                </span>
+              </div>
+              <span className={styles.cardCta}>Play Bots</span>
             </div>
-            <span className={styles.cardCta}>
-              Browse Openings
-              <ChevronRight size={15} aria-hidden="true" />
-            </span>
           </button>
         </div>
       </div>
@@ -727,7 +748,7 @@ export function DesktopHome({
                 <button
                   type="button"
                   className={styles.connectBtn}
-                  onClick={onPlayOnline}
+                  onClick={() => onPlayOnline()}
                 >
                   Connect Lichess
                 </button>

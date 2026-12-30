@@ -269,7 +269,17 @@ export default function App() {
                     }
                     progress={progress}
                     onStats={lifecycle.openStats}
-                    onPlayOnline={() => desktop.visit('play-online')}
+                    onPlayOnline={(pool) => {
+                      if (pool) {
+                        setOnlineSeekConfig((prev) => ({
+                          ...prev,
+                          pool,
+                          subView: 'seek',
+                          friendUsername: undefined,
+                        }));
+                      }
+                      desktop.visit('play-online');
+                    }}
                     onQuickSeek={(pool) => {
                       setOnlineSeekConfig((prev) => ({
                         ...prev,
