@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-30
+
+### Added
+
+- **Native Antigravity Slash Skills & Custom Subagents (`.agents/skills/`, `.agents/agents/`):** Added 5 one-line slash-command skills (`/mobile`, `/desktop`, `/fix`, `/ship` with `disable-model-invocation: true`, and `/audit`) plus `repo-scout` and `visual-critic` read-only subagents and a bundled Vite HMR visual capture helper (`.agents/skills/chesscom-ui-parity/scripts/capture.mjs`).
+- **Deterministic `PreToolUse` Safety Hooks (`.agents/hooks.json`, `.agents/hooks/`):** Added fast Node guards blocking tracked edits on `main` and `> 18 KB` rule writes (`pre-write-guard.mjs`), blocking force-pushes, `git reset --hard`, `previews/` staging, and heavy builds/Playwright while `browser-box` `:9222` is running plus auto-healing `~/.local/bin` in `PATH` (`pre-command-guard.mjs`), and guarding Playwright MCP when `:9222` is closed (`pre-mcp-guard.mjs`).
+- **Mechanical Quality Gates & Zero-Turn Automation (`scripts/check-bundles.mjs`, `scripts/agent/`, `tests/browser/ui-hygiene.cjs`):** Added bundle/lazy-load verification in CI (entry + `modulepreload` gzip caps and sentinels for `puzzles.json`, `positions.json`, Stockfish, ONNX, and `phonemizer`), `harness.test.mjs` (rule/skill budgets, zero `waitForTimeout`, zero inline lint disables, `.oxlintrc.json` feature isolation, zero `.pyc`/bloat leaks), Playwright `ui-hygiene.cjs` (`0` overflow, `0` broken images, `>= 16px` mobile inputs, `>= 44×44px` mobile primary tap targets across 5 suites), tiered `verify.mjs`, zero-turn `deployment-status.mjs --wait`, and `smoke-live.mjs`.
+
+### Changed
+
+- **Eliminated 24 KB Rule Truncation & Context Bloat (`AGENTS.md`, `apps/web/AGENTS.md`, `docs/architecture/web-map.md`, `PROGRESS.md`):** Slimmed `apps/web/AGENTS.md` from 52.7 KB to 4.4 KB by moving the component map to on-demand `docs/architecture/web-map.md`, added `glob`-scoped `.agents/rules/browser-tests.md`, compacted `PROGRESS.md` to a rolling 3-release summary, updated stale `v1.5` 5-tab copy in `chesscom-ui-parity` and `docs/design/README.md`, and retired unused `scripts/agent/task.mjs` and stale `.agents/skills/designs/`.
+- **Git & Artifact Hygiene (`.gitignore`):** Added `previews/`, `__pycache__/`, and `*.pyc` to `.gitignore` so local Chess.com reference captures and compiled Python bytecode can never be staged.
+
 ## [1.7.1] - 2026-12-30
 
 ### Added
