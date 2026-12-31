@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.6] - 2026-12-31
+
+### Added
+
+- **Unified Mobile Game Over Modal & Local Summary (`apps/web/src/shared/components/MobileGameOverModal.tsx`, `MobileGameOverModal.module.css`, `gameOverSummary.ts`):** Added a shared, native `<dialog>` Game Over modal (`@layer shared`, Dark & Light parity, `0 px` `.guided-board` shift) with 3D player/bot avatars, `#81b64c` winner frame & golden crown, instant local match stats (Moves, lazily-resolved CC0 Opening or Time fallback, Material balance — zero fake accuracy), an outcome-aware Coach Leo teaser, full-width green 3D **Game Review** primary CTA, mode-appropriate secondary actions, and unit tests in `MobileGameOverModal.test.tsx`.
+- **Dismiss-to-Inspect, Persistent Back State & Reopen Triggers (`sheet-motion.css`, `BotOptionsPopover.tsx`, `PassOptionsPopover.tsx`, `OnlineOptionsPopover.tsx`):** Added a GPU-composited `260 ms` spring entrance with `prefers-reduced-motion: reduce` / `[data-motion="off"]` fallbacks, persistent dismissed-state tracking (`useGameOverModalState`) so returning via **Back** from Game Review lands cleanly on the finished board, and a top-right Trophy button (`Show game result`) plus `Options → Show Result` menu item.
+
+### Changed
+
+- **Wired All 3 Mobile Live Modes (`MobilePlay.tsx`, `MobilePassAndPlay.tsx`, `MobilePlayOnline.tsx`, `usePassAndPlay.ts`, `lichess-online.css`):** Enabled `MobileGameOverModal` across Play Bots, Pass & Play, and Play Online (removing `-156` lines of bespoke online modal CSS while keeping `onlineGameLock` clearing, `New Game`, `Lichess ↗`, and `View in Games`), upgraded Pass & Play decisive finish audio/haptics (`game-win` + `celebrate`), and expanded Mobile Playwright coverage (`entryGzipKb: 123.7 / 150`, `initialTotalGzipKb: 249.8 / 280`).
+
+### Fixed
+
+- **Stale Lichess Reconnect Overlay After Game Over (`MobilePlayOnline.tsx`):** Suppressed the `"Reconnecting to Lichess…"` banner and status suffix once `game.status !== 'playing'` so it no longer overlaps the finished board or winner king badge.
+
 ## [1.7.5] - 2026-12-30
 
 ### Added
