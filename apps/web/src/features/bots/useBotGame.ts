@@ -20,6 +20,7 @@ import {
   remainingClockMs,
   type ClockAnchor,
 } from '@/shared/board/playGameShared';
+import { buildOddsFen, type OddsPresetId } from '@/shared/board/oddsPresets';
 import { hapticForMove, triggerHaptic } from '@/shared/lib/nativeMotion';
 import {
   createMatchRecovery,
@@ -49,6 +50,7 @@ import {
   type BotGameState,
   type BotMatch,
   type BotMoveEntry,
+  type BotOddsTarget,
   type BotPlayMode,
   type BotSideChoice,
   type RawBotState,
@@ -109,6 +111,9 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
         activeBotId: rawState.activeBotId,
         activeTimeControlId: rawState.activeTimeControlId,
         activeMode: rawState.activeMode,
+        activeOddsPresetId: rawState.activeOddsPresetId,
+        activeOddsTarget: rawState.activeOddsTarget,
+        startFen: rawState.startFen,
         playerColor: rawState.playerColor,
         flipped: rawState.flipped,
         moves: rawState.moves,
@@ -193,6 +198,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       playerColor: gamePlayerColor,
       timeControl: gameTimeControl,
       outcome: finalOutcome,
+      startFen: state.startFen,
     });
     void saveLocalResult(entry, saveGame, options.recoverMatches).catch(() => {
       if (state.savedGame === entry) emit({ saveError: true });
@@ -248,7 +254,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
 
     void selectBotMove({
       fen: activeFen,
-      startFen: START_FEN,
+      startFen: state.startFen,
       moves: activeMoves.map((m) => m.uci),
       ply: activeMoves.length,
       bot: activeBot,
@@ -377,18 +383,25 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     sideChoice?: BotSideChoice;
     timeControlId?: TimeControlId;
     mode?: BotPlayMode;
+    oddsPresetId?: OddsPresetId;
+    oddsTarget?: BotOddsTarget;
   }) {
     if (disposed) return;
     cancelPending();
     clockTicker.stop();
 
-    board = new Chess();
     const nextBotId = overrides?.botId ?? state.botId;
     const nextSide = overrides?.sideChoice ?? state.sideChoice;
     const nextTcId = overrides?.timeControlId ?? state.timeControlId;
     const nextMode = overrides?.mode ?? state.mode;
+    const nextOddsPresetId = overrides?.oddsPresetId ?? state.oddsPresetId;
+    const nextOddsTarget = overrides?.oddsTarget ?? state.oddsTarget;
     const tc = getTimeControl(nextTcId);
     const color = resolvePlayerColor(nextSide, rng);
+    const giverColor: 'w' | 'b' =
+      nextOddsTarget === 'bot' ? (color === 'w' ? 'b' : 'w') : color;
+    const nextStartFen = buildOddsFen(nextOddsPresetId, giverColor);
+    board = new Chess(nextStartFen);
 
     let initialClocks: { w: number; b: number } | null = null;
     lowTimeGuard.reset();
@@ -411,14 +424,19 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       sideChoice: nextSide,
       timeControlId: nextTcId,
       mode: nextMode,
+      oddsPresetId: nextOddsPresetId,
+      oddsTarget: nextOddsTarget,
       status: 'playing',
       paused: false,
       activeBotId: nextBotId,
       activeTimeControlId: nextTcId,
       activeMode: nextMode,
+      activeOddsPresetId: nextOddsPresetId,
+      activeOddsTarget: nextOddsTarget,
       playerColor: color,
       flipped: color === 'b',
-      fen: START_FEN,
+      startFen: nextStartFen,
+      fen: nextStartFen,
       moves: [],
       botThinking: false,
       hint: null,
@@ -504,7 +522,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     const movesAtRequest = state.moves.map((m) => m.uci);
     void getEngine()
       .evaluate(fenAtRequest, {
-        startFen: START_FEN,
+        startFen: state.startFen,
         moves: movesAtRequest,
         depth: 12,
         budgetMs: 800,
@@ -565,6 +583,8 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       sideChoice: state.sideChoice,
       timeControlId: state.activeTimeControl.id,
       mode: state.activeMode,
+      oddsPresetId: state.activeOddsPresetId,
+      oddsTarget: state.activeOddsTarget,
     });
   }
 
@@ -624,6 +644,7 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
       saveError: false,
       status: 'setup',
       paused: false,
+      startFen: START_FEN,
       fen: START_FEN,
       moves: [],
       botThinking: false,
@@ -706,6 +727,8 @@ export function createBotGameController(options: UseBotGameOptions = {}) {
     setSideChoice: (sideChoice: BotSideChoice) => emit({ sideChoice }),
     setTimeControlId: (timeControlId: TimeControlId) => emit({ timeControlId }),
     setMode: (mode: BotPlayMode) => emit({ mode }),
+    setOddsPresetId: (oddsPresetId: OddsPresetId) => emit({ oddsPresetId }),
+    setOddsTarget: (oddsTarget: BotOddsTarget) => emit({ oddsTarget }),
     flipBoard: () => emit({ flipped: !state.flipped }),
     startGame,
     playPlayerMove,
@@ -742,6 +765,8 @@ export function useBotGame(options: UseBotGameOptions = {}) {
     setSideChoice: controller.setSideChoice,
     setTimeControlId: controller.setTimeControlId,
     setMode: controller.setMode,
+    setOddsPresetId: controller.setOddsPresetId,
+    setOddsTarget: controller.setOddsTarget,
     flipBoard: controller.flipBoard,
     startGame: controller.startGame,
     playPlayerMove: controller.playPlayerMove,

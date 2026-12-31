@@ -1,3 +1,4 @@
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import type { ImportedGame } from '@/shared/data';
 import type { WatchRouteState } from '@/shared/lib/navigationTypes';
 import { useWatchHub } from './useWatchHub';
@@ -16,6 +17,7 @@ export function MobileWatchRouter({
   watchState,
   isActive,
   theme,
+  boardSounds,
   onNavigate,
   onBack,
   onReviewGame,
@@ -23,6 +25,7 @@ export function MobileWatchRouter({
   watchState?: WatchRouteState;
   isActive: boolean;
   theme: 'dark' | 'light';
+  boardSounds?: BoardSoundsControl;
   onNavigate: (next: WatchRouteState, replace?: boolean) => void;
   onBack: () => void;
   onReviewGame: (pgn: string, entry: ImportedGame) => void;
@@ -50,6 +53,7 @@ export function MobileWatchRouter({
         }}
         isActive={isActive}
         theme={theme}
+        boardSounds={boardSounds}
         onBack={onBack}
         onSwitchTvChannel={(channel) =>
           onNavigate({ section: 'board', source: 'tv', channel }, true)

@@ -10,6 +10,10 @@ import {
   Star,
   X,
 } from 'lucide-react';
+import {
+  BoardSoundsButton,
+  type BoardSoundsControl,
+} from '@/shared/board/BoardSoundsButton';
 import { computeCapturedPieces } from '@/shared/board/capturedPieces';
 import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
 import { BotClock } from '@/shared/board/playBoardShared';
@@ -36,6 +40,7 @@ export function MobileWatchBoard({
   target,
   isActive,
   theme,
+  boardSounds,
   onBack,
   onSwitchTvChannel,
   onReviewGame,
@@ -43,11 +48,17 @@ export function MobileWatchBoard({
   target: WatchTarget;
   isActive: boolean;
   theme: 'dark' | 'light';
+  boardSounds?: BoardSoundsControl;
   onBack: () => void;
   onSwitchTvChannel: (channel: WatchTvChannelKey) => void;
   onReviewGame: (pgn: string, entry: ImportedGame) => void;
 }) {
-  const live = useLiveWatchGame({ target, isActive, onReviewGame });
+  const live = useLiveWatchGame({
+    target,
+    isActive,
+    boardSounds,
+    onReviewGame,
+  });
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -142,6 +153,9 @@ export function MobileWatchBoard({
                 live.streamStatus === 'live' ? styles.statusToastLive : ''
               }`}
             >
+              {live.streamStatus === 'live' && (
+                <span className={sharedStyles.liveDot} aria-hidden="true" />
+              )}
               {live.streamStatus === 'live'
                 ? 'LIVE'
                 : live.streamStatus === 'reconnecting'
@@ -150,6 +164,12 @@ export function MobileWatchBoard({
                     ? 'END'
                     : 'SYNC'}
             </span>
+          )}
+          {boardSounds && (
+            <BoardSoundsButton
+              sounds={boardSounds}
+              className={styles.iconBtn}
+            />
           )}
           <button
             type="button"

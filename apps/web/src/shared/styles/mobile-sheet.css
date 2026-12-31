@@ -19,17 +19,29 @@
     background: #0009;
   }
   .mobile-sheet-handle {
+    position: relative;
     width: 36px;
     height: 4px;
     margin: 0 auto 12px;
     border-radius: 4px;
     background: var(--line);
+    touch-action: none;
+    cursor: grab;
+  }
+  .mobile-sheet-handle::after {
+    content: '';
+    position: absolute;
+    inset: -14px -56px;
+  }
+  .mobile-sheet-handle:active {
+    cursor: grabbing;
   }
   .mobile-sheet-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 12px;
+    touch-action: pan-x;
   }
   .mobile-sheet-header h2 {
     margin: 0;

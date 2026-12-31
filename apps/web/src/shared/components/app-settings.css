@@ -275,12 +275,25 @@
   }
 
   .oc-settings-sheet-handle {
+    position: relative;
     width: 38px;
     height: 4px;
     border-radius: 999px;
     background: var(--line);
     margin: 8px auto 0;
     flex-shrink: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .oc-settings-sheet-handle::after {
+    content: '';
+    position: absolute;
+    inset: -14px -56px;
+  }
+
+  .oc-settings-sheet-handle:active {
+    cursor: grabbing;
   }
 
   .oc-settings-sheet-header {
@@ -290,6 +303,7 @@
     padding: 10px 16px 8px;
     border-bottom: 1px solid var(--line);
     flex-shrink: 0;
+    touch-action: pan-x;
   }
 
   .oc-settings-sheet-header h2 {

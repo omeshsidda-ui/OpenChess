@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
-import { Clock, Handshake, Shield, X } from 'lucide-react';
+import { Clock, Handshake, Scale, Shield, X } from 'lucide-react';
 import { BOT_PRESETS, BOT_TIERS, TIME_CONTROLS } from './bots';
 import { BotAvatar } from '@/shared/icons/bots/BotAvatar';
 import { Piece } from '@/shared/board/Piece';
+import { ODDS_PRESETS, getOddsPreset } from '@/shared/board/oddsPresets';
 import {
   BotClock,
   pairBotMoves,
@@ -154,6 +155,61 @@ function QuickMatchOptions({
             ? 'Hints and takebacks allowed.'
             : 'No hints or takebacks.'}
         </p>
+      </div>
+
+      <div className="play-setup-group">
+        <div className="play-setup-label">
+          <Scale size={15} aria-hidden="true" />
+          <span>Odds / Handicap</span>
+        </div>
+        <div
+          className="play-pill-grid play-odds-grid"
+          role="group"
+          aria-label="Odds preset"
+        >
+          {ODDS_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={`play-pill${botGame.oddsPresetId === preset.id ? ' selected' : ''}`}
+              aria-pressed={botGame.oddsPresetId === preset.id}
+              onClick={() => botGame.setOddsPresetId(preset.id)}
+            >
+              {preset.shortLabel}
+            </button>
+          ))}
+        </div>
+        {botGame.oddsPresetId !== 'standard' && (
+          <>
+            <div
+              className="play-pill-grid play-mode-grid"
+              role="group"
+              aria-label="Who gives odds"
+            >
+              <button
+                type="button"
+                className={`play-pill${botGame.oddsTarget === 'bot' ? ' selected' : ''}`}
+                aria-pressed={botGame.oddsTarget === 'bot'}
+                onClick={() => botGame.setOddsTarget('bot')}
+              >
+                Bot gives odds
+              </button>
+              <button
+                type="button"
+                className={`play-pill${botGame.oddsTarget === 'player' ? ' selected' : ''}`}
+                aria-pressed={botGame.oddsTarget === 'player'}
+                onClick={() => botGame.setOddsTarget('player')}
+              >
+                You give odds
+              </button>
+            </div>
+            <p className="play-mode-note">
+              {botGame.oddsTarget === 'bot'
+                ? `${bot.name} starts without a ${getOddsPreset(botGame.oddsPresetId).pieceName}.`
+                : `You start without a ${getOddsPreset(botGame.oddsPresetId).pieceName}.`}
+            </p>
+          </>
+        )}
       </div>
 
       {variant === 'mobile' && (

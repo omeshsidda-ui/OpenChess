@@ -45,27 +45,89 @@ vi.mock('react', () => {
   };
 });
 
-import { useDialogMotion } from './useDialogMotion';
+import {
+  computeSheetRubberBand,
+  shouldDismissSheetDrag,
+  useDialogMotion,
+} from './useDialogMotion';
+
+type PointerHandler = (event: Partial<PointerEvent>) => void;
 
 type FakeDialog = {
   open: boolean;
   dataset: Record<string, string | undefined>;
+  style: {
+    props: Record<string, string>;
+    setProperty: ReturnType<typeof vi.fn>;
+    removeProperty: ReturnType<typeof vi.fn>;
+  };
+  offsetHeight: number;
   showModal: ReturnType<typeof vi.fn>;
   close: ReturnType<typeof vi.fn>;
+  matches: ReturnType<typeof vi.fn>;
+  getBoundingClientRect: ReturnType<typeof vi.fn>;
+  setPointerCapture: ReturnType<typeof vi.fn>;
+  releasePointerCapture: ReturnType<typeof vi.fn>;
+  addEventListener: ReturnType<typeof vi.fn>;
+  removeEventListener: ReturnType<typeof vi.fn>;
+  dispatch: (type: string, event: Partial<PointerEvent>) => void;
 };
 
-function createFakeDialog(initiallyOpen = false): FakeDialog {
+function createFakeDialog(initiallyOpen = false, isSheet = false): FakeDialog {
+  const listeners = new Map<string, Set<PointerHandler>>();
+  const props: Record<string, string> = {};
   const dialog: FakeDialog = {
     open: initiallyOpen,
     dataset: {},
+    offsetHeight: 400,
+    style: {
+      props,
+      setProperty: vi.fn((name: string, value: string) => {
+        props[name] = value;
+      }),
+      removeProperty: vi.fn((name: string) => {
+        delete props[name];
+      }),
+    },
     showModal: vi.fn(() => {
       dialog.open = true;
     }),
     close: vi.fn(() => {
       dialog.open = false;
     }),
+    matches: vi.fn(() => isSheet),
+    getBoundingClientRect: vi.fn(() => ({ height: 400 })),
+    setPointerCapture: vi.fn(),
+    releasePointerCapture: vi.fn(),
+    addEventListener: vi.fn((type: string, fn: PointerHandler) => {
+      if (!listeners.has(type)) listeners.set(type, new Set());
+      listeners.get(type)!.add(fn);
+    }),
+    removeEventListener: vi.fn((type: string, fn: PointerHandler) => {
+      listeners.get(type)?.delete(fn);
+    }),
+    dispatch(type: string, event: Partial<PointerEvent>) {
+      for (const fn of listeners.get(type) ?? []) {
+        fn({
+          isPrimary: true,
+          button: 0,
+          pointerId: 1,
+          preventDefault: vi.fn(),
+          ...event,
+        });
+      }
+    },
   };
   return dialog;
+}
+
+function createTarget(matchingSelectors: readonly string[]) {
+  return {
+    closest: (selector: string) => {
+      const parts = selector.split(',').map((s) => s.trim());
+      return parts.some((p) => matchingSelectors.includes(p)) ? {} : null;
+    },
+  } as unknown as HTMLElement;
 }
 
 function resetHooks() {
@@ -210,5 +272,144 @@ describe('useDialogMotion', () => {
     resetHooks();
     vi.advanceTimersByTime(300);
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('computes smooth rubber-band damping and dismiss thresholds', () => {
+    expect(computeSheetRubberBand(0)).toBe(0);
+    expect(computeSheetRubberBand(50)).toBe(50);
+    const pulledUp = computeSheetRubberBand(-140);
+    expect(pulledUp).toBeLessThan(0);
+    expect(pulledUp).toBeGreaterThan(-18);
+
+    expect(shouldDismissSheetDrag(115, 0.1, 400)).toBe(true); // >= 112 (28% of 400)
+    expect(shouldDismissSheetDrag(50, 0.6, 400)).toBe(true); // velocity flick >= 0.48 with dy >= 36
+    expect(shouldDismissSheetDrag(50, 0.1, 400)).toBe(false);
+    expect(shouldDismissSheetDrag(20, 0.9, 400)).toBe(false); // too short even if fast
+    expect(shouldDismissSheetDrag(-30, 0, 400)).toBe(false);
+  });
+
+  it('dismisses a bottom sheet when dragged down past distance threshold from the handle', () => {
+    stubMotionEnv({ reduced: false, motion: 'on' });
+    const dialog = createFakeDialog(false, true);
+    const dialogRef = { current: dialog };
+    const onClose = vi.fn();
+
+    renderHook(dialogRef, true, onClose, 200);
+    const handleTarget = createTarget(['.mobile-sheet-handle']);
+
+    dialog.dispatch('pointerdown', {
+      target: handleTarget,
+      clientX: 180,
+      clientY: 200,
+      timeStamp: 100,
+    });
+    dialog.dispatch('pointermove', {
+      clientX: 180,
+      clientY: 330,
+      timeStamp: 300,
+    });
+    expect(dialog.dataset.dragging).toBe('true');
+    expect(dialog.style.props['--sheet-drag-y']).toBe('130.0px');
+
+    dialog.dispatch('pointerup', {
+      clientX: 180,
+      clientY: 330,
+      timeStamp: 310,
+    });
+    expect(dialog.dataset.dragging).toBeUndefined();
+    expect(dialog.dataset.dragClosing).toBe('true');
+    expect(onClose).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(200);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(dialog.dataset.dragClosing).toBeUndefined();
+    expect(dialog.style.props['--sheet-drag-y']).toBeUndefined();
+  });
+
+  it('applies upward rubber-band resistance and snaps back when released below threshold', () => {
+    stubMotionEnv({ reduced: false, motion: 'on' });
+    const dialog = createFakeDialog(false, true);
+    const dialogRef = { current: dialog };
+    const onClose = vi.fn();
+
+    renderHook(dialogRef, true, onClose, 200);
+    const handleTarget = createTarget(['.mobile-sheet-handle']);
+
+    dialog.dispatch('pointerdown', {
+      target: handleTarget,
+      clientX: 180,
+      clientY: 200,
+      timeStamp: 100,
+    });
+    dialog.dispatch('pointermove', {
+      clientX: 180,
+      clientY: 120,
+      timeStamp: 200,
+    });
+    const upwardPx = Number.parseFloat(dialog.style.props['--sheet-drag-y']);
+    expect(upwardPx).toBeLessThan(0);
+    expect(upwardPx).toBeGreaterThan(-18);
+
+    dialog.dispatch('pointermove', {
+      clientX: 180,
+      clientY: 245,
+      timeStamp: 500,
+    });
+    dialog.dispatch('pointerup', {
+      clientX: 180,
+      clientY: 245,
+      timeStamp: 520,
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(dialog.dataset.snapping).toBe('true');
+
+    vi.advanceTimersByTime(220);
+    expect(dialog.dataset.snapping).toBeUndefined();
+    expect(dialog.style.props['--sheet-drag-y']).toBeUndefined();
+  });
+
+  it('dismisses immediately under reduced motion and ignores interactive header buttons', () => {
+    stubMotionEnv({ reduced: true, motion: 'on' });
+    const dialog = createFakeDialog(false, true);
+    const dialogRef = { current: dialog };
+    const onClose = vi.fn();
+
+    renderHook(dialogRef, true, onClose, 200);
+
+    // Interactive close button inside header must NOT start a drag
+    const closeBtnTarget = createTarget(['.mobile-sheet-header', 'button']);
+    dialog.dispatch('pointerdown', {
+      target: closeBtnTarget,
+      clientX: 340,
+      clientY: 210,
+      timeStamp: 100,
+    });
+    dialog.dispatch('pointermove', {
+      clientX: 340,
+      clientY: 360,
+      timeStamp: 200,
+    });
+    expect(dialog.dataset.dragging).toBeUndefined();
+
+    // Dragging handle past threshold under reduced motion closes synchronously
+    const handleTarget = createTarget(['.mobile-sheet-handle']);
+    dialog.dispatch('pointerdown', {
+      target: handleTarget,
+      clientX: 180,
+      clientY: 200,
+      timeStamp: 300,
+    });
+    dialog.dispatch('pointermove', {
+      clientX: 180,
+      clientY: 340,
+      timeStamp: 400,
+    });
+    dialog.dispatch('pointerup', {
+      clientX: 180,
+      clientY: 340,
+      timeStamp: 410,
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(dialog.dataset.dragClosing).toBeUndefined();
   });
 });

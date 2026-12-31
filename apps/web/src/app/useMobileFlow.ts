@@ -83,6 +83,65 @@ export function isSameLogicalScreen(a: MobileRoute, b: MobileRoute): boolean {
   return routeIdentityKey(a) === routeIdentityKey(b);
 }
 
+const EDGE_SWIPE_BLOCKED_SCREENS = new Set<MobileScreen>([
+  'play-live',
+  'pass-and-play-live',
+  'play-online-live',
+  'guided',
+  'openings',
+  'board',
+]);
+
+/**
+ * Returns true only on pushed non-board routes so left-edge swipe-back never
+ * conflicts with chessboard piece drags, board touch targets, or open overlays.
+ */
+export function canEdgeSwipeBack(route: MobileRoute): boolean {
+  if (isRootTabRoute(route)) return false;
+  if (route.overlay) return false;
+  if (EDGE_SWIPE_BLOCKED_SCREENS.has(route.screen)) return false;
+  if (route.screen === 'puzzles' && route.puzzle?.view === 'solve') {
+    return false;
+  }
+  if (route.screen === 'watch' && route.watch?.section === 'board') {
+    return false;
+  }
+  return true;
+}
+
+/** Natural parent fallback when edge-swipe back cannot rely on browser history alone. */
+export function getEdgeSwipeFallback(route: MobileRoute): MobileScreen {
+  if (route.screen === 'watch') return 'watch';
+  if (
+    route.screen === 'accounts' ||
+    route.screen === 'review-coach' ||
+    route.screen === 'about' ||
+    route.screen === 'stats'
+  ) {
+    return 'more';
+  }
+  if (
+    route.screen === 'play-bots' ||
+    route.screen === 'pass-and-play' ||
+    route.screen === 'play-online'
+  ) {
+    return 'play';
+  }
+  return 'games';
+}
+
+/** Returns true when a left-edge swipe passes the distance or velocity pop threshold. */
+export function shouldCommitEdgeSwipe(
+  dx: number,
+  velocityX: number,
+  paneWidth: number,
+): boolean {
+  if (dx <= 0) return false;
+  const width = paneWidth > 0 ? paneWidth : 390;
+  const distanceThreshold = Math.max(88, width * 0.32);
+  return dx >= distanceThreshold || (velocityX >= 0.45 && dx >= 48);
+}
+
 export function classifyTransition(
   prev: MobileRoute,
   next: MobileRoute,
@@ -285,8 +344,18 @@ export function useMobileFlow(): MobileFlowHandle {
           window.clearTimeout(backTimerRef.current);
         }
         backTimerRef.current = window.setTimeout(() => {
+          if (!pendingBackRef.current) return;
           pendingBackRef.current = false;
           backTimerRef.current = null;
+          skipNextRef.current = false;
+          visit(
+            { screen: fallback },
+            {
+              replace: true,
+              transition: 'pop',
+              skipAnimation: options?.skipAnimation,
+            },
+          );
         }, 400);
         history.back();
       } else {

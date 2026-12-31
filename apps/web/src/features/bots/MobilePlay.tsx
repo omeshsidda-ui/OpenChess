@@ -34,7 +34,7 @@ import {
   buildCoachGameOverTeaser,
   useGameOverModalState,
 } from '@/shared/components/gameOverSummary';
-import { START_FEN } from '@/shared/board/playGameShared';
+import { getOddsPreset } from '@/shared/board/oddsPresets';
 import { BotAvatar } from '@/shared/icons/bots/BotAvatar';
 import { PlayerAvatar } from '@/shared/icons';
 import { BotOptionsPopover } from './BotOptionsPopover';
@@ -192,8 +192,12 @@ export function MobilePlayLive({
 
   const historicalPos = useMemo(
     () =>
-      resolveDisplayedPosition(botGame.moves, START_FEN, browser.displayedPly),
-    [botGame.moves, browser.displayedPly],
+      resolveDisplayedPosition(
+        botGame.moves,
+        botGame.startFen,
+        browser.displayedPly,
+      ),
+    [botGame.moves, botGame.startFen, browser.displayedPly],
   );
 
   const displayedFen = browser.isLive ? botGame.fen : historicalPos.fen;
@@ -211,12 +215,12 @@ export function MobilePlayLive({
     botGame.moves.length >= 2
       ? botGame.moves[botGame.moves.length - 2].fen
       : botGame.moves.length === 1
-        ? START_FEN
+        ? botGame.startFen
         : undefined;
 
   const capturedSummary = useMemo(
-    () => computeCapturedPieces(START_FEN, displayedFen),
-    [displayedFen],
+    () => computeCapturedPieces(botGame.startFen, displayedFen),
+    [botGame.startFen, displayedFen],
   );
 
   const capturesFor = (color: 'w' | 'b') =>
@@ -422,6 +426,10 @@ export function MobilePlayLive({
                 botGame.status === 'playing' && botGame.turn === bottomColor
               }
             />
+          ) : botGame.activeOddsPresetId !== 'standard' ? (
+            <span className="bot-live-mode-tag">
+              {getOddsPreset(botGame.activeOddsPresetId).label}
+            </span>
           ) : botGame.moves.length > 0 ? (
             <span className="bot-live-mode-tag">
               {botGame.activeMode === 'friendly' ? 'Friendly' : 'Challenge'}
@@ -680,7 +688,7 @@ export function MobilePlayLive({
               black={black}
               winner={outcome.winner}
               score={outcome.result}
-              initialFen={START_FEN}
+              initialFen={botGame.startFen}
               currentFen={botGame.fen}
               moveFens={moveFens}
               movesCount={botGame.moves.length}

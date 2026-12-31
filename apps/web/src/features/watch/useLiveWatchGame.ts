@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { createClockTicker } from '@/shared/board/playGameShared';
 import {
   resolveDisplayedPosition,
@@ -59,6 +60,28 @@ export interface LiveWatchGameControl {
   openInReview: () => Promise<void>;
 }
 
+export interface WatchSoundCursor {
+  streamKey: string;
+  movesLength: number;
+}
+
+/**
+ * Plays a board move sound only when a live watch stream appends a new move on the
+ * same game while the spectator is active and viewing live (never on initial hydration,
+ * channel/board switch, or while scrubbed back in move history).
+ */
+export function shouldPlayLiveWatchMoveSound(
+  prev: WatchSoundCursor | null,
+  next: WatchSoundCursor | null,
+  isActive: boolean,
+  viewingLive: boolean,
+): boolean {
+  if (!isActive || !viewingLive || !prev || !next) return false;
+  return (
+    prev.streamKey === next.streamKey && next.movesLength > prev.movesLength
+  );
+}
+
 /**
  * Unified live spectator controller for Broadcasts, Live TV, and Playing Now games:
  * - Enforces at most 1 open stream at a time
@@ -69,10 +92,12 @@ export interface LiveWatchGameControl {
 export function useLiveWatchGame({
   target,
   isActive,
+  boardSounds,
   onReviewGame,
 }: {
   target: WatchTarget | null;
   isActive: boolean;
+  boardSounds?: BoardSoundsControl;
   onReviewGame: (pgn: string, entry: ImportedGame) => void;
 }): LiveWatchGameControl {
   const [game, setGame] = useState<WatchLiveGameState | null>(null);
@@ -363,6 +388,39 @@ export function useLiveWatchGame({
     movesLength: moveLog.length,
     resetKey: game?.streamKey ?? 'watch-empty',
   });
+
+  const soundCursorRef = useRef<WatchSoundCursor | null>(null);
+  const soundApiRef = useRef(boardSounds);
+  useEffect(() => {
+    soundApiRef.current = boardSounds;
+  }, [boardSounds]);
+
+  useEffect(() => {
+    if (!game) {
+      soundCursorRef.current = null;
+      return;
+    }
+    const nextCursor: WatchSoundCursor = {
+      streamKey: game.streamKey,
+      movesLength: game.moves.length,
+    };
+    const prevCursor = soundCursorRef.current;
+    soundCursorRef.current = nextCursor;
+    if (
+      shouldPlayLiveWatchMoveSound(
+        prevCursor,
+        nextCursor,
+        isActive,
+        browser.isLive,
+      )
+    ) {
+      const latest = game.moves.at(-1);
+      if (latest) {
+        const finished = game.status !== '*' && game.status !== 'started';
+        soundApiRef.current?.playMove?.(latest.san, game.fen, finished);
+      }
+    }
+  }, [game, isActive, browser.isLive]);
   const displayed = resolveDisplayedPosition(
     moveLog,
     initialFen,

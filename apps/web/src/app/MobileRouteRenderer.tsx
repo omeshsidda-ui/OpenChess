@@ -158,6 +158,7 @@ export function createMobileRouteRenderer(deps: MobileRouteRendererDeps) {
           watchState={activeRoute.watch}
           isActive={meta?.isActive ?? true}
           theme={theme}
+          boardSounds={sounds}
           onNavigate={(next, replace) =>
             flow.visit({ screen: 'watch', watch: next }, replace)
           }

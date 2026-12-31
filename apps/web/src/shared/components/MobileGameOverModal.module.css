@@ -363,24 +363,28 @@
     padding: 0 12px;
     border-radius: 11px;
     border: 1px solid var(--line);
-    background: var(--raised);
+    background: var(--cta-secondary-bg);
     color: var(--ink);
     font: 800 14px/1.1 var(--font-ui);
     text-decoration: none;
     cursor: pointer;
     box-sizing: border-box;
-    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+    box-shadow: var(--cta-secondary-shadow);
+    transition:
+      transform var(--dur-press) var(--ease-ios-press),
+      box-shadow var(--dur-press) var(--ease-ios-press);
   }
 
   :global(:root[data-theme='dark']) .secondaryBtn {
     background: #3f3d3a;
     border-color: rgba(255, 255, 255, 0.08);
     color: #ffffff;
-    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+    box-shadow: var(--cta-secondary-shadow);
   }
 
   .secondaryBtn:active {
-    transform: translateY(1px);
+    transform: translateY(var(--cta-press-y-soft));
+    box-shadow: var(--cta-secondary-shadow-pressed);
   }
 
   /* Coach Leo Teaser Strip */
@@ -446,23 +450,21 @@
     padding: 0 16px;
     border: 0;
     border-radius: 12px;
-    background: linear-gradient(180deg, #81b64c 0%, #679c43 100%);
-    color: #ffffff;
+    background: var(--cta-primary-bg);
+    color: var(--on-action);
     font: 880 17px/1.1 var(--font-ui);
     letter-spacing: -0.2px;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.3),
-      0 3px 0 #4b782e,
-      0 6px 14px rgba(0, 0, 0, 0.24);
-    text-shadow: 0 1px 2px rgba(24, 46, 12, 0.35);
+    box-shadow: var(--cta-primary-shadow);
+    text-shadow: var(--cta-primary-text-shadow);
     cursor: pointer;
+    transition:
+      transform var(--dur-press) var(--ease-ios-press),
+      box-shadow var(--dur-press) var(--ease-ios-press);
   }
 
   .primaryBtn:active {
-    transform: translateY(2px);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 1px 0 #4b782e;
+    transform: translateY(var(--cta-press-y));
+    box-shadow: var(--cta-primary-shadow-pressed);
   }
 
   .primaryStar {

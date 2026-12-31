@@ -116,6 +116,47 @@
     animation: oc-scrim-out var(--dur-pop) var(--ease-ios-push) both;
   }
 
+  .oc-edge-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--ios-scrim);
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  .oc-edge-scrim[hidden] {
+    display: none;
+  }
+
+  /* Interactive left-edge swipe-back states on non-board pushed panes */
+  .oc-nav-pane.is-edge-swiping {
+    z-index: 6;
+    box-shadow: var(--ios-push-shadow);
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+    transform: translate3d(var(--edge-drag-x, 0px), 0, 0);
+    will-change: transform;
+    user-select: none;
+  }
+
+  .oc-nav-pane.is-edge-snapping {
+    z-index: 6;
+    box-shadow: var(--ios-push-shadow);
+    transform: translate3d(0, 0, 0);
+    transition: transform 200ms var(--ease-ios-spring);
+    will-change: transform;
+  }
+
+  .oc-nav-pane.is-edge-committing {
+    z-index: 6;
+    box-shadow: var(--ios-push-shadow);
+    transform: translate3d(100%, 0, 0);
+    transition: transform 180ms var(--ease-ios-push);
+    pointer-events: none;
+    will-change: transform;
+  }
+
   @keyframes oc-ios-push-in {
     from {
       transform: translate3d(100%, 0, 0);
@@ -315,7 +356,7 @@
     position: sticky;
     bottom: 0;
     z-index: 3;
-    margin: 0 -16px calc(-1 * max(24px, env(safe-area-inset-bottom)));
+    margin: auto -16px calc(-1 * max(24px, env(safe-area-inset-bottom)));
     padding: 10px max(16px, env(safe-area-inset-right))
       max(12px, env(safe-area-inset-bottom))
       max(16px, env(safe-area-inset-left));
@@ -430,6 +471,11 @@
     .oc-nav-scrim.is-pop {
       animation: none !important;
     }
+    .oc-nav-pane.is-edge-snapping,
+    .oc-nav-pane.is-edge-committing,
+    .oc-edge-scrim {
+      transition: none !important;
+    }
   }
 
   :root[data-motion='off'] .oc-nav-pane.is-entering-push,
@@ -442,6 +488,11 @@
   :root[data-motion='off'] .oc-nav-scrim.is-push,
   :root[data-motion='off'] .oc-nav-scrim.is-pop {
     animation: none !important;
+  }
+  :root[data-motion='off'] .oc-nav-pane.is-edge-snapping,
+  :root[data-motion='off'] .oc-nav-pane.is-edge-committing,
+  :root[data-motion='off'] .oc-edge-scrim {
+    transition: none !important;
   }
 
   /* Play Online seek <-> friend internal transition */

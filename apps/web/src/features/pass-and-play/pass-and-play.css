@@ -118,6 +118,61 @@
     border: 1px solid var(--line);
   }
 
+  .pass-odds-panel {
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  :root[data-theme='dark'] .pass-odds-panel {
+    background: #302f2c;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .pass-odds-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .pass-odds-side-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .pass-odds-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pass-odds-pill.selected {
+    border-color: var(--action-top);
+    background: var(--tint);
+    color: var(--accent-ink);
+  }
+
+  .pass-odds-note {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink-muted);
+  }
+
   .pass-setup-desktop .pass-player-cards {
     display: grid;
     gap: 8px;
@@ -363,16 +418,36 @@
   .pass-primary,
   .guided .pass-primary {
     min-height: 54px;
-    background: var(--primary);
+    background: var(--cta-primary-bg);
     color: var(--on-action);
-    box-shadow: inset 0 -4px var(--action-edge);
+    box-shadow: var(--cta-primary-shadow);
+    text-shadow: var(--cta-primary-text-shadow);
     font-size: 18px;
+    transition:
+      transform var(--dur-press) var(--ease-ios-press),
+      box-shadow var(--dur-press) var(--ease-ios-press);
+  }
+
+  .pass-primary:active:enabled,
+  .guided .pass-primary:active:enabled {
+    transform: translateY(var(--cta-press-y));
+    box-shadow: var(--cta-primary-shadow-pressed);
   }
 
   .pass-secondary,
   .guided .pass-secondary {
-    background: var(--raised);
+    background: var(--cta-secondary-bg);
     color: var(--ink);
+    box-shadow: var(--cta-secondary-shadow);
+    transition:
+      transform var(--dur-press) var(--ease-ios-press),
+      box-shadow var(--dur-press) var(--ease-ios-press);
+  }
+
+  .pass-secondary:active:enabled,
+  .guided .pass-secondary:active:enabled {
+    transform: translateY(var(--cta-press-y-soft));
+    box-shadow: var(--cta-secondary-shadow-pressed);
   }
   .pass-primary:disabled {
     opacity: 0.48;

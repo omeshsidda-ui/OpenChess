@@ -508,6 +508,12 @@ async function playMobile(browser, base) {
     await button('Choose').tap();
     await page.locator('.play-options-sheet[open]').waitFor();
     await button('Untimed').tap();
+    await button('White').tap();
+    await button('Queen').tap();
+    await page
+      .locator('.play-options-sheet[open]')
+      .getByText('Pip starts without a Queen.')
+      .waitFor();
     await button('Start Game').tap();
     await board.waitFor();
     await waitSettled();
@@ -515,6 +521,17 @@ async function playMobile(browser, base) {
       .locator('.bot-live-bubble')
       .getByText("Hi, I'm Pip! Let's play!")
       .waitFor();
+    assert.equal(
+      await board.locator('[data-square="d8"] img.piece').count(),
+      0,
+      'Queen odds removes bot black queen from d8',
+    );
+    assert.equal(
+      await board.locator('[data-square="d1"] img.piece').count(),
+      1,
+      'Player keeps white queen on d1',
+    );
+    await page.locator('.bot-live-mode-tag').getByText('Queen Odds').waitFor();
     await page.screenshot({
       path: `${out}/mobile-play-light.png`,
       fullPage: true,

@@ -135,13 +135,17 @@ export function DesktopPlayBots({
     botGame.moves.length >= 2
       ? botGame.moves[botGame.moves.length - 2].fen
       : botGame.moves.length === 1
-        ? START_FEN
+        ? botGame.startFen
         : undefined;
 
   const displayed = useMemo(
     () =>
-      resolveDisplayedPosition(botGame.moves, START_FEN, browser.displayedPly),
-    [botGame.moves, browser.displayedPly],
+      resolveDisplayedPosition(
+        botGame.moves,
+        botGame.startFen,
+        browser.displayedPly,
+      ),
+    [botGame.moves, botGame.startFen, browser.displayedPly],
   );
 
   const displayedFen =
@@ -160,8 +164,8 @@ export function DesktopPlayBots({
   }, [displayed.fen]);
 
   const capturedSummary = useMemo(
-    () => computeCapturedPieces(START_FEN, displayedFen),
-    [displayedFen],
+    () => computeCapturedPieces(botGame.startFen, displayedFen),
+    [botGame.startFen, displayedFen],
   );
 
   const capturesFor = (color: 'w' | 'b') =>
