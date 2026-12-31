@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.8] - 2026-12-31
+
+### Added
+
+- **Native Bottom-Sheet Swipe-to-Dismiss (`useDialogMotion.ts`, `mobile-sheet.css`, `app-settings.css`, `sheet-motion.css`):** Added 120 Hz vertical pointer-drag dismissal on `.mobile-sheet`, `.oc-settings-sheet`, and `.mobile-online-time-sheet` (grabber pill with expanded `>= 44px` hit target + non-interactive header zones), upward rubber-band damping, distance/velocity dismiss thresholds, spring snap-back, light haptic on dismiss, and reduced-motion fallbacks.
+- **Interactive Left-Edge Swipe-Back & Safe Fallback (`MobileNavShell.tsx`, `useMobileFlow.ts`, `mobile-nav.css`, `App.tsx`):** Added left-edge (`<= 28 px`) interactive pane drag and scrim dimming gated strictly to non-board pushed screens (`canEdgeSwipeBack`) so chessboards, open dialogs, and horizontal scrollers are never interrupted, plus a `400 ms` fallback in `useMobileFlow.back()` when `popstate` does not fire.
+- **Curated Local Odds / Handicap Presets (`oddsPresets.ts`, `botGameModel.ts`, `useBotGame.ts`, `PlayBotsSetup.tsx`, `MobilePlay.tsx`, `DesktopPlayBots.tsx`, `PassAndPlaySetup.tsx`):** Added `Standard`, `Pawn` (f-pawn), `Knight`, `Bishop`, `Rook`, and `Queen` presets with symmetric giver toggles (`Bot` / `You` in Play Bots; `White` / `Black` in Pass & Play alongside `Custom FEN`), stripped Rook-odds castling rights for `chess.js` validity, and propagated `startFen` through bot search, hints, captured-pieces diffing, match recovery, PGN `[SetUp "1"]` / `[FEN]` export, and 1-tap Game Review.
+- **Watch Live Move Sounds & Pulsing `LIVE` Dot (`useLiveWatchGame.ts`, `MobileWatchBoard.tsx`, `DesktopWatchWorkspace.tsx`, `WatchShared.module.css`, `MobileWatchBoard.module.css`):** Added a GPU-composited `2s` pulse ring on `.liveDot::after` (disabled under reduced motion / `data-motion="off"`), including the Mobile Watch Board `LIVE` badge, and wired optional live move sounds via the lazy-loaded `boardSounds` engine (`shouldPlayLiveWatchMoveSound`, defaults OFF, `0` initial fetches, 1-tap `BoardSoundsButton` toggle).
+
+### Changed
+
+- **Unified Tactile 3D CTA Tokens (`design-tokens.css` & CTA stylesheets):** Centralized `--cta-primary-*`, `--cta-secondary-*`, `--cta-press-y`, and `--cta-press-y-soft` tokens for Dark & Light themes (flattened under reduced motion) and adopted them across Home, Play, Game Over, Summary, Pass & Play, and Watch CTAs while tightening Home Play dock bottom clearance (`entryGzipKb: 126.9 / 150`, `initialTotalGzipKb: 253 / 280`).
+
+### Fixed
+
+- **Play Bots Sticky Footer Cascade (`mobile-nav.css`):** Changed `.play-bots-sticky-footer` from `margin: 0 -16px ...` to `margin: auto -16px ...` so `Choose` remains docked at the bottom even while lazy chunks hydrate.
+
 ## [1.7.7] - 2026-12-31
 
 ### Added
