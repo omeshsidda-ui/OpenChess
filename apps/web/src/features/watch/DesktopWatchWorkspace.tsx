@@ -16,6 +16,10 @@ import {
   RotateCw,
   Star,
 } from 'lucide-react';
+import {
+  BoardSoundsButton,
+  type BoardSoundsControl,
+} from '@/shared/board/BoardSoundsButton';
 import { computeCapturedPieces } from '@/shared/board/capturedPieces';
 import { CapturedPiecesRow } from '@/shared/board/CapturedPiecesRow';
 import { BotClock, pairBotMoves } from '@/shared/board/playBoardShared';
@@ -59,12 +63,14 @@ function readThemeSnapshot(): 'dark' | 'light' {
 
 export function DesktopWatchWorkspace({
   target,
+  boardSounds,
   onBack,
   onSwitchTarget,
   onRegisterFlip,
   onReviewGame,
 }: {
   target: WatchTarget;
+  boardSounds?: BoardSoundsControl;
   onBack: () => void;
   onSwitchTarget: (next: WatchTarget) => void;
   onRegisterFlip?: (fn: (() => void) | null) => void;
@@ -85,6 +91,7 @@ export function DesktopWatchWorkspace({
   const live = useLiveWatchGame({
     target: resolvedTarget,
     isActive: true,
+    boardSounds,
     onReviewGame,
   });
 
@@ -661,6 +668,12 @@ export function DesktopWatchWorkspace({
             >
               <RotateCw size={15} aria-hidden="true" />
             </button>
+            {boardSounds && (
+              <BoardSoundsButton
+                sounds={boardSounds}
+                className={styles.toolBtn}
+              />
+            )}
             <button
               type="button"
               className={`${styles.toolBtn} ${live.evalEnabled ? styles.toolBtnActive : ''}`}

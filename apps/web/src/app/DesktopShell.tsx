@@ -541,6 +541,7 @@ export function DesktopShell(p: DesktopShellProps) {
           <Suspense fallback={null}>
             <DesktopWatchRouter
               watchState={p.watch}
+              boardSounds={p.boardSounds}
               onNavigate={p.onWatch}
               onBack={() =>
                 p.watch && p.watch.section !== 'hub'

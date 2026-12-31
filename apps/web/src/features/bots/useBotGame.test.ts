@@ -554,4 +554,71 @@ describe('createBotGameController', () => {
     controller.dispose();
     vi.useRealTimers();
   });
+
+  it('starts odds matches from custom startFen, passes startFen to engine/hints/PGN, and preserves odds on rematch', async () => {
+    vi.useFakeTimers();
+    const saveGame = vi.fn().mockResolvedValue(undefined);
+    const evaluateCalls: Array<{ fen: string; startFen?: string }> = [];
+    const engine = makeFakeEngine(async (fen, options) => {
+      evaluateCalls.push({ fen, startFen: options?.startFen });
+      return { cp: 0, mate: null, pv: ['e7e5'], depth: 2 };
+    });
+    const controller = createBotGameController({
+      createEngine: () => engine,
+      saveGame,
+      openingBook: null,
+      rng: () => 0,
+    });
+
+    controller.setOddsPresetId('queen');
+    controller.setOddsTarget('bot');
+    controller.startGame({
+      botId: 'atlas',
+      sideChoice: 'white',
+      timeControlId: 'untimed',
+      mode: 'friendly',
+    });
+
+    const started = controller.getState();
+    const expectedStartFen =
+      'rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    expect(started.startFen).toBe(expectedStartFen);
+    expect(started.fen).toBe(expectedStartFen);
+    expect(started.activeOddsPresetId).toBe('queen');
+    expect(started.activeOddsTarget).toBe('bot');
+
+    // Player plays 1. e4 -> bot evaluates with startFen set to the odds FEN
+    expect(controller.playPlayerMove('e2e4')).toBe(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(evaluateCalls[0]?.startFen).toBe(expectedStartFen);
+    expect(controller.getState().moves).toHaveLength(2);
+
+    // Resigning saves a PGN with [SetUp "1"] and [FEN "..."]
+    controller.resign();
+    const saved = controller.getState().savedGame;
+    expect(saved).not.toBeNull();
+    expect(saved!.pgn).toContain('[SetUp "1"]');
+    expect(saved!.pgn).toContain(`[FEN "${expectedStartFen}"]`);
+
+    // Rematch preserves the same odds preset and giver target
+    controller.rematch();
+    expect(controller.getState().startFen).toBe(expectedStartFen);
+    expect(controller.getState().activeOddsPresetId).toBe('queen');
+
+    // Player giving Rook odds removes White a1 rook and strips Q castling right
+    controller.startGame({
+      botId: 'pip',
+      sideChoice: 'white',
+      timeControlId: 'untimed',
+      mode: 'friendly',
+      oddsPresetId: 'rook',
+      oddsTarget: 'player',
+    });
+    expect(controller.getState().startFen).toBe(
+      'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/1NBQKBNR w Kkq - 0 1',
+    );
+
+    controller.dispose();
+    vi.useRealTimers();
+  });
 });

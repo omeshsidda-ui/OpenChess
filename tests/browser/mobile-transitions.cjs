@@ -614,6 +614,174 @@ async function checkMobileTransitions(browser, base) {
       `prefers-reduced-motion snaps scrollTop to target ${settledPuzzleScroll} (got ${reducedPuzzleState.scrollTop})`,
     );
 
+    // 7. Native bottom-sheet swipe-to-dismiss + interactive left-edge swipe-back
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await button('Home').tap();
+    await page
+      .getByRole('heading', { name: 'OpenChess', exact: true })
+      .waitFor();
+    await page.locator('.mobile-home-play-cta').tap();
+    await settleNav(page);
+    await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
+
+    // Open Play Bots options bottom sheet and test grabber snap-back then swipe-dismiss
+    await page.getByRole('button', { name: /Play Bots/ }).tap();
+    await settleNav(page);
+    await page
+      .getByRole('heading', { name: 'Play Bots', exact: true })
+      .waitFor();
+    await button('Choose').tap();
+    const sheet = page.locator('.play-options-sheet[open]');
+    await sheet.waitFor();
+
+    // Short drag (30px) snaps back and keeps the sheet open
+    await page.evaluate(() => {
+      const handle = document.querySelector(
+        '.play-options-sheet[open] .mobile-sheet-handle',
+      );
+      const dialog = document.querySelector('.play-options-sheet[open]');
+      if (!handle || !dialog) throw new Error('missing sheet handle');
+      const rect = handle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      handle.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          pointerId: 11,
+          clientX: x,
+          clientY: y,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+      dialog.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          pointerId: 11,
+          clientX: x,
+          clientY: y + 30,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+      dialog.dispatchEvent(
+        new PointerEvent('pointerup', {
+          bubbles: true,
+          pointerId: 11,
+          clientX: x,
+          clientY: y + 30,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+    });
+    await page.waitForFunction(() => {
+      const dialog = document.querySelector('.play-options-sheet[open]');
+      return Boolean(
+        dialog && !dialog.dataset.snapping && !dialog.dataset.dragging,
+      );
+    });
+    assert.equal(
+      await page.locator('.play-options-sheet[open]').count(),
+      1,
+      'short drag below threshold snaps back and keeps sheet open',
+    );
+
+    // Long drag (165px) dismisses the bottom sheet
+    await page.evaluate(() => {
+      const handle = document.querySelector(
+        '.play-options-sheet[open] .mobile-sheet-handle',
+      );
+      const dialog = document.querySelector('.play-options-sheet[open]');
+      if (!handle || !dialog) throw new Error('missing sheet handle');
+      const rect = handle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      handle.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          pointerId: 12,
+          clientX: x,
+          clientY: y,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+      dialog.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          pointerId: 12,
+          clientX: x,
+          clientY: y + 165,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+      dialog.dispatchEvent(
+        new PointerEvent('pointerup', {
+          bubbles: true,
+          pointerId: 12,
+          clientX: x,
+          clientY: y + 165,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+    });
+    await page.waitForFunction(
+      () => !document.querySelector('.play-options-sheet[open]'),
+    );
+
+    // Interactive left-edge swipe-back on non-board pushed screen (Play Bots -> Play)
+    await page.evaluate(() => {
+      const pane = document.querySelector(
+        '.oc-nav-pane.is-pushed[data-active="true"]',
+      );
+      if (!pane) throw new Error('missing pushed pane');
+      pane.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          pointerId: 21,
+          clientX: 12,
+          clientY: 320,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+      pane.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          pointerId: 21,
+          clientX: 40,
+          clientY: 322,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+      pane.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          pointerId: 21,
+          clientX: 210,
+          clientY: 324,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+      pane.dispatchEvent(
+        new PointerEvent('pointerup', {
+          bubbles: true,
+          pointerId: 21,
+          clientX: 210,
+          clientY: 324,
+          button: 0,
+          isPrimary: true,
+        }),
+      );
+    });
+    await page.getByRole('heading', { name: 'Play', exact: true }).waitFor();
+    await settleNav(page);
+
     guard.assertClean('mobile transitions page, console, and network errors');
   } finally {
     await context.close();

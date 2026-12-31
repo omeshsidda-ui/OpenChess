@@ -11,6 +11,7 @@ import {
   parseUciMove,
   type MoveLogEntry,
 } from '@/shared/board/playGameShared';
+import { isOddsPresetId, type OddsPresetId } from '@/shared/board/oddsPresets';
 import { randomId } from '@/shared/lib/randomId';
 import type { OpeningIndex } from '@/shared/openings/openings';
 import {
@@ -26,6 +27,7 @@ import {
 
 export type BotSideChoice = 'white' | 'random' | 'black';
 export type BotPlayMode = 'friendly' | 'challenge';
+export type BotOddsTarget = 'bot' | 'player';
 export type BotGameStatus = 'setup' | 'playing' | 'gameover';
 export type BotGameEndReason =
   | 'checkmate'
@@ -71,6 +73,8 @@ export interface BotGameState {
   sideChoice: BotSideChoice;
   timeControlId: TimeControlId;
   mode: BotPlayMode;
+  oddsPresetId: OddsPresetId;
+  oddsTarget: BotOddsTarget;
 
   status: BotGameStatus;
   paused: boolean;
@@ -78,8 +82,11 @@ export interface BotGameState {
   activeBot: BotPreset;
   activeTimeControl: TimeControlPreset;
   activeMode: BotPlayMode;
+  activeOddsPresetId: OddsPresetId;
+  activeOddsTarget: BotOddsTarget;
   playerColor: 'w' | 'b';
   flipped: boolean;
+  startFen: string;
   fen: string;
   moves: readonly BotMoveEntry[];
   turn: 'w' | 'b';
@@ -100,13 +107,18 @@ export interface RawBotState {
   sideChoice: BotSideChoice;
   timeControlId: TimeControlId;
   mode: BotPlayMode;
+  oddsPresetId: OddsPresetId;
+  oddsTarget: BotOddsTarget;
   status: BotGameStatus;
   paused: boolean;
   activeBotId: string;
   activeTimeControlId: TimeControlId;
   activeMode: BotPlayMode;
+  activeOddsPresetId: OddsPresetId;
+  activeOddsTarget: BotOddsTarget;
   playerColor: 'w' | 'b';
   flipped: boolean;
+  startFen: string;
   fen: string;
   moves: readonly BotMoveEntry[];
   botThinking: boolean;
@@ -128,7 +140,11 @@ export type BotMatch = Pick<
   | 'flipped'
   | 'moves'
   | 'clocks'
->;
+> & {
+  activeOddsPresetId?: OddsPresetId;
+  activeOddsTarget?: BotOddsTarget;
+  startFen?: string;
+};
 
 export function createInitialRawBotState(
   restored?: Partial<RawBotState>,
@@ -140,13 +156,18 @@ export function createInitialRawBotState(
     sideChoice: 'white',
     timeControlId: '10+0',
     mode: 'friendly',
+    oddsPresetId: 'standard',
+    oddsTarget: 'bot',
     status: 'setup',
     paused: false,
     activeBotId: 'pip',
     activeTimeControlId: '10+0',
     activeMode: 'friendly',
+    activeOddsPresetId: 'standard',
+    activeOddsTarget: 'bot',
     playerColor: 'w',
     flipped: false,
+    startFen: START_FEN,
     fen: START_FEN,
     moves: [],
     botThinking: false,
@@ -189,8 +210,19 @@ export function restoreBotMatch(
     !validMatchClocks(clocks, time.initialMs !== null)
   )
     return undefined;
+  const startFen =
+    typeof snapshot.startFen === 'string' && snapshot.startFen.trim().length > 0
+      ? snapshot.startFen
+      : START_FEN;
+  const activeOddsPresetId: OddsPresetId = isOddsPresetId(
+    snapshot.activeOddsPresetId,
+  )
+    ? snapshot.activeOddsPresetId
+    : 'standard';
+  const activeOddsTarget: BotOddsTarget =
+    snapshot.activeOddsTarget === 'player' ? 'player' : 'bot';
   const replay = replayLocalMatch(
-    START_FEN,
+    startFen,
     snapshot.moves,
     time.initialMs !== null,
   );
@@ -206,9 +238,14 @@ export function restoreBotMatch(
       timeControlId: time.id,
       activeMode,
       mode: activeMode,
+      activeOddsPresetId,
+      oddsPresetId: activeOddsPresetId,
+      activeOddsTarget,
+      oddsTarget: activeOddsTarget,
       playerColor,
       flipped,
       clocks,
+      startFen,
       fen: replay.board.fen(),
       moves: replay.history,
       paused: true,
@@ -231,6 +268,7 @@ export function buildBotPgn({
   playerColor,
   timeControl,
   outcome,
+  startFen = START_FEN,
   date = new Date(),
 }: {
   moves: readonly BotMoveEntry[];
@@ -238,9 +276,11 @@ export function buildBotPgn({
   playerColor: 'w' | 'b';
   timeControl: TimeControlPreset;
   outcome: BotGameOutcome;
+  startFen?: string;
   date?: Date;
 }): string {
-  const chess = new Chess();
+  const chess =
+    startFen && startFen !== START_FEN ? new Chess(startFen) : new Chess();
   for (const entry of moves) {
     chess.move(parseUciMove(entry.uci));
   }
@@ -266,14 +306,23 @@ export function buildBotSavedGame({
   playerColor,
   timeControl,
   outcome,
+  startFen = START_FEN,
 }: {
   moves: readonly BotMoveEntry[];
   bot: BotPreset;
   playerColor: 'w' | 'b';
   timeControl: TimeControlPreset;
   outcome: BotGameOutcome;
+  startFen?: string;
 }): ImportedGame {
-  const pgn = buildBotPgn({ moves, bot, playerColor, timeControl, outcome });
+  const pgn = buildBotPgn({
+    moves,
+    bot,
+    playerColor,
+    timeControl,
+    outcome,
+    startFen,
+  });
   const botLabel = `${bot.name} (${bot.elo})`;
   return {
     id: `bot-${randomId()}`,
@@ -392,14 +441,19 @@ export function buildBotGameState(
     sideChoice: raw.sideChoice,
     timeControlId: raw.timeControlId,
     mode: raw.mode,
+    oddsPresetId: raw.oddsPresetId,
+    oddsTarget: raw.oddsTarget,
     status: raw.status,
     paused: raw.paused,
     canContinue: raw.status === 'setup' && raw.paused,
     activeBot: getBotPreset(raw.activeBotId),
     activeTimeControl: getTimeControl(raw.activeTimeControlId),
     activeMode: raw.activeMode,
+    activeOddsPresetId: raw.activeOddsPresetId,
+    activeOddsTarget: raw.activeOddsTarget,
     playerColor: raw.playerColor,
     flipped: raw.flipped,
+    startFen: raw.startFen,
     fen: raw.fen,
     moves: raw.moves,
     turn,

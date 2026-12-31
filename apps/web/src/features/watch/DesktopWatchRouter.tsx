@@ -1,3 +1,4 @@
+import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import type { ImportedGame } from '@/shared/data';
 import type { WatchRouteState } from '@/shared/lib/navigationTypes';
 import { useWatchHub } from './useWatchHub';
@@ -7,12 +8,14 @@ import type { WatchTvChannelKey } from './watchTypes';
 
 export function DesktopWatchRouter({
   watchState,
+  boardSounds,
   onNavigate,
   onBack,
   onRegisterFlip,
   onReviewGame,
 }: {
   watchState?: WatchRouteState;
+  boardSounds?: BoardSoundsControl;
   onNavigate: (next: WatchRouteState, replace?: boolean) => void;
   onBack: () => void;
   onRegisterFlip?: (fn: (() => void) | null) => void;
@@ -36,6 +39,7 @@ export function DesktopWatchRouter({
           channel:
             (watchState?.channel as WatchTvChannelKey | undefined) ?? 'best',
         }}
+        boardSounds={boardSounds}
         onBack={onBack}
         onSwitchTarget={(next) =>
           onNavigate(

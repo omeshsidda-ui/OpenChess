@@ -378,6 +378,7 @@ export default function App() {
             theme={theme}
             onClearTransition={flow.clearTransition}
             onSelectTab={lifecycle.handleSelectMobileTab}
+            onBack={flow.back}
             renderRoute={renderMobileRoute}
           />
         )}

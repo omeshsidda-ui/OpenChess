@@ -427,7 +427,16 @@ async function checkPassMobile(browser, base) {
             .tap();
           await passModal.waitFor();
           await passModal.getByRole('button', { name: 'New Setup' }).tap();
+          await page.getByLabel('Starting Position').selectOption('odds');
+          await button('Rook').tap();
+          await button('White gives odds').tap();
+          await page.getByText('White starts without a Rook.').waitFor();
           await page.getByLabel('Starting Position').selectOption('custom');
+          assert.equal(
+            await fen.inputValue(),
+            'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/1NBQKBNR w Kkq - 0 1',
+            'Rook odds preset populates valid FEN with Q castling stripped',
+          );
           await fen.fill('7k/8/8/8/8/8/p7/7K b - - 0 9');
           await button('Start Game').tap();
           await move('a2', 'a1');

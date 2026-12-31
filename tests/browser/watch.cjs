@@ -380,6 +380,17 @@ async function checkWatchMobile(browser, base) {
     );
     await page.getByText('GM_TopSeed').waitFor();
     await page.getByText('Broadcast Schedule').waitFor();
+    const hubLiveDot = eventsRegion.locator(
+      '[class*="liveBadge"] [class*="liveDot"]',
+    );
+    await hubLiveDot.waitFor();
+    const pulseAnim = await hubLiveDot.evaluate(
+      (el) => getComputedStyle(el, '::after').animationName,
+    );
+    assert.ok(
+      pulseAnim && pulseAnim !== 'none',
+      `LIVE badge dot has GPU pulse animation (got ${pulseAnim})`,
+    );
     await assertUiHygiene(page, { label: 'mobile watch hub', mobile: true });
 
     // 3. Drill down into FIDE Event -> Board 1 -> verify 0 px fixed board geometry on Flip & Eval toggle
@@ -415,6 +426,26 @@ async function checkWatchMobile(browser, base) {
       boxInitial,
       'Eval toggle preserves 0 px fixed-board geometry',
     );
+
+    // Board sounds quick toggle on Mobile Watch board (defaults OFF, 0 px shift)
+    const soundBtn = page.getByRole('button', {
+      name: 'Board sounds',
+      exact: true,
+    });
+    await soundBtn.waitFor();
+    assert.equal(
+      await soundBtn.getAttribute('aria-pressed'),
+      'false',
+      'Watch board sounds default OFF',
+    );
+    await soundBtn.tap();
+    assert.equal(await soundBtn.getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(
+      await board.boundingBox(),
+      boxInitial,
+      'Board sounds toggle preserves 0 px fixed-board geometry',
+    );
+    await soundBtn.tap();
 
     // 4. 1-tap Review handoff into OpenChess Game Review
     await button('Review').tap();

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canEdgeSwipeBack,
   classifyTransition,
+  getEdgeSwipeFallback,
   isRootTabRoute,
   routeIdentityKey,
+  shouldCommitEdgeSwipe,
   type MobileRoute,
 } from './useMobileFlow';
 
@@ -184,5 +187,68 @@ describe('useMobileFlow navigation classification', () => {
         watch: { section: 'board', source: 'tv', channel: 'blitz' },
       }),
     ).toBe('watch:board:tv:blitz');
+  });
+
+  it('enables left-edge swipe-back only on non-board pushed routes without active overlays', () => {
+    const allowed: MobileRoute[] = [
+      { screen: 'play' },
+      { screen: 'play-bots' },
+      { screen: 'pass-and-play' },
+      { screen: 'play-online' },
+      { screen: 'history' },
+      { screen: 'review' },
+      { screen: 'summary' },
+      { screen: 'stats' },
+      { screen: 'accounts' },
+      { screen: 'review-coach' },
+      { screen: 'about' },
+      { screen: 'coming-soon', comingSoon: 'endgames' },
+      { screen: 'watch', watch: { section: 'events' } },
+      { screen: 'watch', watch: { section: 'tv', channel: 'best' } },
+    ];
+    for (const r of allowed) {
+      expect(canEdgeSwipeBack(r), JSON.stringify(r)).toBe(true);
+    }
+
+    const blocked: MobileRoute[] = [
+      { screen: 'games' },
+      { screen: 'puzzles' },
+      { screen: 'train' },
+      { screen: 'watch' },
+      { screen: 'more' },
+      { screen: 'play-live' },
+      { screen: 'pass-and-play-live' },
+      { screen: 'play-online-live' },
+      { screen: 'guided' },
+      { screen: 'openings' },
+      { screen: 'board' },
+      { screen: 'puzzles', puzzle: { view: 'solve', mode: 'path' } },
+      {
+        screen: 'watch',
+        watch: { section: 'board', source: 'tv', channel: 'best' },
+      },
+      { screen: 'history', overlay: 'options', gameId: 'g1' },
+      { screen: 'summary', overlay: 'more' },
+    ];
+    for (const r of blocked) {
+      expect(canEdgeSwipeBack(r), JSON.stringify(r)).toBe(false);
+    }
+  });
+
+  it('resolves logical edge-swipe fallbacks and swipe commit thresholds', () => {
+    expect(getEdgeSwipeFallback({ screen: 'play-bots' })).toBe('play');
+    expect(getEdgeSwipeFallback({ screen: 'pass-and-play' })).toBe('play');
+    expect(getEdgeSwipeFallback({ screen: 'accounts' })).toBe('more');
+    expect(getEdgeSwipeFallback({ screen: 'stats' })).toBe('more');
+    expect(
+      getEdgeSwipeFallback({ screen: 'watch', watch: { section: 'events' } }),
+    ).toBe('watch');
+    expect(getEdgeSwipeFallback({ screen: 'history' })).toBe('games');
+
+    expect(shouldCommitEdgeSwipe(130, 0.1, 390)).toBe(true);
+    expect(shouldCommitEdgeSwipe(55, 0.55, 390)).toBe(true);
+    expect(shouldCommitEdgeSwipe(55, 0.15, 390)).toBe(false);
+    expect(shouldCommitEdgeSwipe(30, 0.9, 390)).toBe(false);
+    expect(shouldCommitEdgeSwipe(-10, 0.5, 390)).toBe(false);
   });
 });

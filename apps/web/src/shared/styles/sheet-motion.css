@@ -110,6 +110,49 @@
     animation: oc-backdrop-fade-out var(--dur-sheet-exit) ease-in both;
   }
 
+  /* Interactive vertical swipe-to-dismiss states (clear filled entrance animation) */
+  dialog:is(
+      .mobile-sheet,
+      .oc-settings-sheet,
+      .mobile-online-time-sheet
+    )[open][data-dragging='true'] {
+    animation: none;
+    transform: translate3d(0, var(--sheet-drag-y, 0px), 0);
+    will-change: transform;
+    user-select: none;
+  }
+
+  dialog:is(
+      .mobile-sheet,
+      .oc-settings-sheet,
+      .mobile-online-time-sheet
+    )[open][data-snapping='true'] {
+    animation: none;
+    transform: translate3d(0, 0, 0);
+    transition: transform 220ms var(--ease-ios-spring);
+    will-change: transform;
+  }
+
+  dialog:is(
+      .mobile-sheet,
+      .oc-settings-sheet,
+      .mobile-online-time-sheet
+    )[open][data-drag-closing='true'] {
+    animation: none;
+    transform: translate3d(0, 100%, 0);
+    transition: transform var(--dur-sheet-exit) var(--ease-ios-press);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  dialog:is(
+      .mobile-sheet,
+      .oc-settings-sheet,
+      .mobile-online-time-sheet
+    )[open][data-drag-closing='true']::backdrop {
+    animation: oc-backdrop-fade-out var(--dur-sheet-exit) ease-in both;
+  }
+
   /* Centered dialogs */
   dialog:is(
       .oc-confirm-dialog,
@@ -218,15 +261,23 @@
     dialog[open],
     dialog[open]::backdrop,
     dialog[open][data-closing='true'],
-    dialog[open][data-closing='true']::backdrop {
+    dialog[open][data-closing='true']::backdrop,
+    dialog[open][data-snapping='true'],
+    dialog[open][data-drag-closing='true'],
+    dialog[open][data-drag-closing='true']::backdrop {
       animation: none !important;
+      transition: none !important;
     }
   }
 
   :root[data-motion='off'] dialog[open],
   :root[data-motion='off'] dialog[open]::backdrop,
   :root[data-motion='off'] dialog[open][data-closing='true'],
-  :root[data-motion='off'] dialog[open][data-closing='true']::backdrop {
+  :root[data-motion='off'] dialog[open][data-closing='true']::backdrop,
+  :root[data-motion='off'] dialog[open][data-snapping='true'],
+  :root[data-motion='off'] dialog[open][data-drag-closing='true'],
+  :root[data-motion='off'] dialog[open][data-drag-closing='true']::backdrop {
     animation: none !important;
+    transition: none !important;
   }
 }
