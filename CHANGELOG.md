@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.7] - 2026-12-31
+
+### Added
+
+- **Puzzle Path Arrival Motion Choreography (`PuzzlePath.tsx`, `PuzzlePathMobile.module.css`, `pathMotion.ts`, `puzzleSessionModel.ts`, `usePuzzles.ts`):** Added GPU-composited (`transform`/`opacity`) return-to-path choreography when returning after solving puzzles: `420 ms` radial node-clear burst + shockwave ring, `520 ms` parabolic knight hop along `ISO_STEP_X=52, ISO_STEP_Y=44` with launch stretch, landing squash, dust ring, `hop-land` audio, and `move` haptic, plus an eased XP bar fill & rolling points counter (`coin-hit` audio) with `+N` delta pill and full reduced-motion fallbacks.
+- **Intro → Idle-Loop Milestone Celebration Modals (`PuzzleCelebrationModal.tsx`, `PuzzleCelebrationModal.module.css`, `sheet-motion.css`):** Added accessible native `<dialog>` celebrations for Level-Up, Tier Promotion, and Prestige milestones with a `0–650 ms` spring burst intro transitioning seamlessly into a low-power `2.4 s` infinite float/shimmer idle loop (`level-up` audio variants + `celebrate` haptic) and static reduced-motion fallbacks.
+- **8-Tier Puzzle Roadmap Sheet (`PuzzleTierRoadmapSheet.tsx`, `PuzzleTierRoadmapSheet.module.css`):** Added an accessible bottom sheet (centered dialog on Desktop) triggered from the Puzzle Path tier badges showing all 8 `PUZZLE_TIERS` (`Wood` → `Legend`), Elo bands, tier progress bars, and the endless Prestige cycle.
+- **Interactive Scenery Tap Reactions (`PuzzlePathScenery.tsx`, `CabinAndBench.tsx`, `PondTreeAndClouds.tsx`):** Added tappable, keyboard-accessible `>= 64×64px` hotspots (`z-index: 2` under stones, `touch-action: pan-y`, `700 ms` per-prop cooldown) with unique animations, `scenery-tap` audio variants, and `light` haptics for the cottage (chimney smoke + bird hop), park bench (bounce + oak leaves), lily pond (concentric ripples + frog hop), and apple tree (canopy shake + falling apple).
+
+### Changed
+
+- **Evolving 5-Tier `StreakFlameIcon` & Shared Live `PuzzleTierBadge` (`apps/web/src/shared/icons/socialIcons.tsx`, `shared/styles/icon-motion.css`, `MobileHomeHero.tsx`, `MobileHomeHeader.tsx`, `DesktopHome.tsx`, `PuzzleSolverChrome.tsx`, `PuzzlesPanel.tsx`, `TilesAndBadges.tsx`):** Upgraded `StreakFlameIcon` across 5 streak tiers (`0` dormant silver, `1–2` ember, `3–6` blaze orange, `7–13` radiant gold with sparks, `14+` blue-white master flame) with subtle GPU flicker across Home, Puzzle Path, and active Puzzle Streak runs, and replaced hardcoded Home Hero wood badges with live 8-tier `PuzzleTierBadge` palettes while keeping `puzzles.json` lazy-loaded off Home (`entryGzipKb: 125 / 150`, `initialTotalGzipKb: 251 / 280`).
+
 ## [1.7.6] - 2026-12-31
 
 ### Added
