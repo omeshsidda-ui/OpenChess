@@ -207,6 +207,25 @@ async function checkPuzzlesDesktop(browser, base) {
       .getByRole('button', { name: 'Scroll to current level', exact: true })
       .waitFor({ state: 'hidden' });
 
+    // Verify 8-Tier Roadmap modal opens from Desktop sidebar and shows all 8 tiers
+    await page
+      .getByRole('button', { name: 'View All 8 Tiers', exact: true })
+      .click();
+    await page
+      .getByRole('heading', { name: 'Puzzle Tiers', exact: true })
+      .waitFor();
+    assert.equal(
+      await page.locator('[data-tier-row]').count(),
+      8,
+      'desktop tier roadmap lists all 8 tiers',
+    );
+    await page
+      .getByRole('button', { name: 'Close tier roadmap', exact: true })
+      .click();
+    await page
+      .getByRole('heading', { name: 'Puzzle Tiers', exact: true })
+      .waitFor({ state: 'hidden' });
+
     // Open bottom-left Browse -> in-place Quick Mode Drawer (≡ morphs to ✕)
     await page.getByRole('button', { name: 'Browse', exact: true }).click();
     await page.locator('.puzzle-path-drawer').waitFor();
@@ -586,6 +605,44 @@ async function checkPuzzlesMobile(browser, base) {
       'Tab bar marks active puzzle subview as path',
     );
 
+    // Tap header tier badge -> opens 8-Tier Roadmap bottom sheet with all 8 tiers + Prestige card
+    await page
+      .getByRole('button', { name: /View tier roadmap/ })
+      .first()
+      .tap();
+    await page
+      .getByRole('heading', { name: 'Puzzle Tiers', exact: true })
+      .waitFor();
+    assert.equal(
+      await page.locator('[data-tier-row]').count(),
+      8,
+      'mobile tier roadmap lists all 8 puzzle tiers',
+    );
+    assert.equal(
+      await page
+        .locator('[data-tier-row="wood"]')
+        .getAttribute('data-tier-state'),
+      'current',
+      'Wood tier marked current on initial roadmap',
+    );
+    await page.getByTestId('prestige-roadmap-card').waitFor();
+    await page
+      .getByRole('button', { name: 'Close tier roadmap', exact: true })
+      .tap();
+    await page
+      .getByRole('heading', { name: 'Puzzle Tiers', exact: true })
+      .waitFor({ state: 'hidden' });
+
+    // Tap interactive cozy cottage scenery hotspot -> triggers tap reaction without breaking stone taps
+    const cabinHotspot = page.locator('[data-scenery-prop="cabin"]');
+    await cabinHotspot.waitFor();
+    await cabinHotspot.tap();
+    assert.equal(
+      await cabinHotspot.getAttribute('data-reacting'),
+      'true',
+      'tapping cabin scenery activates tap reaction state',
+    );
+
     // Scroll up to next-tier cloud horizon -> verify coach hides & ↓ button appears
     await page.locator('.puzzle-path-trail-scroll').evaluate((el) => {
       el.scrollTop = 180;
@@ -897,6 +954,92 @@ async function checkPuzzlesMobile(browser, base) {
     assert.ok(replayLabel.startsWith('#' + replayId + ' · '));
     await page.goBack();
     await history.waitFor();
+
+    // Verify Level-Up Celebration Modal triggers on returning to Puzzle Path after crossing level threshold
+    await page.getByRole('button', { name: 'Back to Browse' }).tap();
+    await page
+      .getByRole('button', { name: /Path/, exact: false })
+      .first()
+      .tap();
+    await page.locator('.puzzle-path-mobile').waitFor();
+    await page
+      .getByRole('button', { name: 'Solve Puzzles', exact: true })
+      .tap();
+    await page.locator('.mobile-puzzles[data-status="playing"]').waitFor();
+    // Solve up to 2 path puzzles to guarantee crossing Wood Lv 1 (40 XP) -> Lv 2
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await solveActivePuzzle(page, true);
+      const pts = Number(
+        await page
+          .locator('.mobile-puzzles')
+          .getByTestId('puzzle-points')
+          .innerText()
+          .then((s) => s.match(/\d+/)?.[0] ?? '0'),
+      );
+      if (pts >= 40) break;
+      await page
+        .getByRole('button', { name: 'Next Puzzle', exact: true })
+        .tap();
+      await page.locator('.mobile-puzzles[data-status="playing"]').waitFor();
+    }
+    await solver.getByRole('button', { name: 'Back', exact: true }).tap();
+    await page.locator('.puzzle-path-mobile').waitFor();
+    const celebration = page.locator('dialog.puzzle-celebration-modal[open]');
+    await celebration.waitFor({ timeout: 5000 });
+    await celebration.getByText(/Level Up|Tier Promotion/).waitFor();
+    await celebration
+      .getByRole('button', { name: 'Continue', exact: true })
+      .tap();
+    await celebration.waitFor({ state: 'hidden' });
+
+    // Verify Home Hero renders live non-Wood tier badge (Stone) & 14-day master flame without eagerly loading puzzle pack
+    await page.route('https://lichess.org/api/**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '{}',
+      });
+    });
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('openchess-puzzle-stats');
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.points = 860;
+      parsed.dailyStreak = 14;
+      localStorage.setItem('openchess-puzzle-stats', JSON.stringify(parsed));
+      localStorage.setItem(
+        'openchess-lichess-auth',
+        JSON.stringify({
+          accessToken: 'lip_test_token',
+          tokenType: 'Bearer',
+          scope: 'board:play',
+          expiresAt: Date.now() + 3600_000,
+          createdAt: Date.now(),
+        }),
+      );
+      localStorage.setItem(
+        'openchess-lichess-profile',
+        JSON.stringify({
+          id: 'alice',
+          username: 'Alice',
+          perfs: { rapid: { rating: 1500, games: 10, prog: 0 } },
+          count: { all: 10, win: 5, loss: 5, draw: 0, playing: 0 },
+          fetchedAt: Date.now(),
+        }),
+      );
+    });
+    await page.goto(base);
+    await page
+      .getByRole('heading', { name: 'OpenChess', exact: true })
+      .waitFor();
+    await page
+      .locator('[data-home-carousel="true"] [data-tier-badge="stone"]')
+      .waitFor();
+    assert.equal(
+      await page.locator('header [data-streak-tier="master"]').count(),
+      1,
+      'Mobile Home Header renders master flame tier for 14-day streak',
+    );
+
     assert.deepEqual(errors, [], 'mobile puzzles page errors');
   } finally {
     await context.close();

@@ -1,0 +1,230 @@
+@layer feature {
+  .sheet {
+    max-height: min(84dvh, 720px);
+    padding: 10px 16px max(18px, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+    font-family: var(--font-ui);
+  }
+
+  @media (min-width: 681px) {
+    .sheet {
+      inset: 0;
+      margin: auto;
+      width: min(calc(100vw - 32px), 460px);
+      max-height: min(82dvh, 660px);
+      border-radius: 18px;
+      border-bottom: 1px solid var(--line);
+      padding: 18px 20px 20px;
+    }
+
+    .handle {
+      display: none;
+    }
+  }
+
+  .header {
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .titleBlock {
+    display: grid;
+    gap: 2px;
+  }
+
+  .headerSub {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--canvas);
+  }
+
+  :global(:root[data-theme='dark']) .row {
+    background: #302e2b;
+    border-color: rgba(255, 255, 255, 0.07);
+  }
+
+  .rowCurrent {
+    border-color: color-mix(
+      in srgb,
+      var(--row-light, #81b64c) 68%,
+      var(--line)
+    );
+    background: color-mix(
+      in srgb,
+      var(--row-accent, #81b64c) 12%,
+      var(--canvas)
+    );
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  :global(:root[data-theme='dark']) .rowCurrent {
+    background: color-mix(in srgb, var(--row-accent, #81b64c) 18%, #302e2b);
+  }
+
+  .rowLocked {
+    opacity: 0.78;
+  }
+
+  .badgeCol {
+    display: grid;
+    place-items: center;
+    width: 40px;
+  }
+
+  .infoCol {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .rowTop {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tierName {
+    font-size: 14.5px;
+    font-weight: 860;
+    color: var(--ink);
+  }
+
+  .ratingRange {
+    font-size: 11.5px;
+    font-weight: 720;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rowMeta {
+    font-size: 12px;
+    font-weight: 640;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progressTrack {
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    overflow: hidden;
+    margin-top: 2px;
+  }
+
+  .progressFill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--row-accent, #74ac4c) 0%,
+      var(--row-light, #8bc65c) 100%
+    );
+  }
+
+  .rowCompleted .progressFill {
+    background: linear-gradient(90deg, #6aa93b 0%, #8bc65c 100%);
+  }
+
+  .statusCol {
+    display: grid;
+    place-items: center;
+  }
+
+  .statusDone {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: #6fa93e;
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+  }
+
+  .statusNow {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #81b64c;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 860;
+    letter-spacing: 0.02em;
+  }
+
+  .statusLocked {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    color: var(--ink-muted);
+    display: grid;
+    place-items: center;
+  }
+
+  .prestigeCard {
+    margin-top: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, #f5b82e 42%, var(--line));
+    background: color-mix(in srgb, #f5b82e 10%, var(--canvas));
+  }
+
+  :global(:root[data-theme='dark']) .prestigeCard {
+    background: color-mix(in srgb, #f5b82e 12%, #302e2b);
+  }
+
+  .prestigeIcon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, #ffe066 0%, #eba01c 100%);
+    color: #2b1a04;
+  }
+
+  .prestigeCopy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .prestigeCopy strong {
+    font-size: 13.5px;
+    font-weight: 860;
+    color: var(--ink);
+  }
+
+  .prestigeCopy p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+}

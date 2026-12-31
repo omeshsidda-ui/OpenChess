@@ -15,6 +15,7 @@
 interface PropPos {
   x: number;
   y: number;
+  reactionTick?: number;
 }
 
 interface Pt {
@@ -153,7 +154,7 @@ const CABIN_SHINGLES = buildShingles();
 const CABIN_DOOR_PLANKS = Array.from({ length: 13 }, (_, i) => i);
 const CABIN_SIDE_PLANKS = Array.from({ length: 10 }, (_, i) => i);
 
-export function LogCabinProp({ x, y }: PropPos) {
+export function LogCabinProp({ x, y, reactionTick = 0 }: PropPos) {
   // Door outer casing & inner wood panel (spans t in [0.18, 0.72], z in [0, 70])
   const dL0 = doorWallPt(0.18, 0);
   const dR0 = doorWallPt(0.72, 0);
@@ -1001,6 +1002,33 @@ export function LogCabinProp({ x, y }: PropPos) {
           />
         </g>
 
+        {/* Interactive tap reaction: hearty chimney smoke burst */}
+        {reactionTick > 0 && (
+          <g key={`cabin-puff-${reactionTick}`} aria-hidden="true">
+            <circle
+              className="puzzle-scenery-cabin-puff"
+              cx="37"
+              cy="-147"
+              r="6.2"
+              fill="#f3f8f4"
+            />
+            <circle
+              className="puzzle-scenery-cabin-puff puff-b"
+              cx="42"
+              cy="-151"
+              r="7.6"
+              fill="#ffffff"
+            />
+            <circle
+              className="puzzle-scenery-cabin-puff puff-c"
+              cx="33"
+              cy="-153"
+              r="5.4"
+              fill="#e4efe7"
+            />
+          </g>
+        )}
+
         {/* Left shaded stone shaft face */}
         <polygon points={polyPts([chL0, chF0, chF1, chL1])} fill="#7a8086" />
         {/* Right sunlit stone shaft face */}
@@ -1073,7 +1101,14 @@ export function LogCabinProp({ x, y }: PropPos) {
           strokeWidth="0.95"
           strokeLinecap="round"
         />
-        <g className="puzzle-bird-bob">
+        <g
+          key={reactionTick > 0 ? `cabin-bird-${reactionTick}` : 'cabin-bird'}
+          className={
+            reactionTick > 0
+              ? 'puzzle-bird-bob puzzle-scenery-bird-hop'
+              : 'puzzle-bird-bob'
+          }
+        >
           {/* Chubby rounded snowy body & cute upturned tail */}
           <path
             d="M-5.0,-0.4 C-5.2,-4.2 -2.2,-6.0 0.8,-4.2 C3.4,-2.8 5.2,-3.4 6.6,-5.0 C7.0,-1.8 5.6,2.2 1.2,3.4 C-2.8,4.0 -5.2,2.4 -5.0,-0.4 Z"
@@ -1166,7 +1201,7 @@ function buildMiniBoardSquares(): Array<{
 
 const MINI_BOARD_SQUARES = buildMiniBoardSquares();
 
-export function ParkBenchProp({ x, y }: PropPos) {
+export function ParkBenchProp({ x, y, reactionTick = 0 }: PropPos) {
   const oy = 12;
   const b00 = benchBoardPt(0, 0);
   const b10 = benchBoardPt(1, 0);
@@ -1412,208 +1447,229 @@ export function ParkBenchProp({ x, y }: PropPos) {
         fill="rgba(10, 24, 10, 0.25)"
       />
 
-      {/* Far carved walnut side frame */}
-      {renderWoodEndFrame(BENCH_U1, true)}
-
-      {/* 3 refined honey-oak backrest slats */}
-      {[
-        { z0: 29.4, z1: 33.4, v: BENCH_V0 - 2.3 },
-        { z0: 24.4, z1: 28.2, v: BENCH_V0 - 1.8 },
-        { z0: 19.4, z1: 23.2, v: BENCH_V0 - 1.3 },
-      ].map((slat, idx) => (
-        <g key={idx}>
-          <polygon
-            points={polyPts([
-              isoPt(BENCH_U0 - 0.6, slat.v, slat.z1, oy),
-              isoPt(BENCH_U1 + 0.6, slat.v, slat.z1, oy),
-              isoPt(BENCH_U1 + 0.6, slat.v + 1.2, slat.z1, oy),
-              isoPt(BENCH_U0 - 0.6, slat.v + 1.2, slat.z1, oy),
-            ])}
-            fill="#d9b485"
-          />
-          <polygon
-            points={polyPts([
-              isoPt(BENCH_U0 - 0.6, slat.v + 1.2, slat.z1, oy),
-              isoPt(BENCH_U1 + 0.6, slat.v + 1.2, slat.z1, oy),
-              isoPt(BENCH_U1 + 0.6, slat.v + 1.2, slat.z0, oy),
-              isoPt(BENCH_U0 - 0.6, slat.v + 1.2, slat.z0, oy),
-            ])}
-            fill="url(#oc-bench-wood-back)"
-          />
-          <line
-            x1={isoPt(BENCH_U0 - 0.5, slat.v + 1.2, slat.z0, oy).x}
-            y1={isoPt(BENCH_U0 - 0.5, slat.v + 1.2, slat.z0, oy).y}
-            x2={isoPt(BENCH_U1 + 0.5, slat.v + 1.2, slat.z0, oy).x}
-            y2={isoPt(BENCH_U1 + 0.5, slat.v + 1.2, slat.z0, oy).y}
-            stroke="#5a3a23"
-            strokeWidth="0.9"
-            opacity="0.7"
-          />
-        </g>
-      ))}
-
-      {/* 3 warm muted-oak seat slats */}
-      {[
-        { v0: BENCH_V0 + 0.5, v1: BENCH_V0 + 5.6 },
-        { v0: BENCH_V0 + 6.3, v1: BENCH_V0 + 11.6 },
-        { v0: BENCH_V0 + 12.3, v1: BENCH_V1 },
-      ].map((band, idx) => (
-        <g key={idx}>
-          <polygon
-            points={polyPts([
-              isoPt(BENCH_U0 - 0.6, band.v0, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U1 + 0.6, band.v0, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U1 + 0.6, band.v1, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U0 - 0.6, band.v1, BENCH_SEAT_Z, oy),
-            ])}
-            fill="url(#oc-bench-wood-seat)"
-          />
-          <polygon
-            points={polyPts([
-              isoPt(BENCH_U0 - 0.6, band.v1, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U1 + 0.6, band.v1, BENCH_SEAT_Z, oy),
-              isoPt(BENCH_U1 + 0.6, band.v1, BENCH_SEAT_Z - 2.1, oy),
-              isoPt(BENCH_U0 - 0.6, band.v1, BENCH_SEAT_Z - 2.1, oy),
-            ])}
-            fill="#89603c"
-          />
-        </g>
-      ))}
-
-      {/* Near carved walnut side frame */}
-      {renderWoodEndFrame(BENCH_U0, false)}
-
-      {/* Crisp 8x8 40.24° mini chessboard resting flat on the left half of the bench */}
-      <g>
-        <polygon
-          points={polyPts([
-            { x: b00.x - 0.6, y: b00.y + 2.0 },
-            { x: b10.x + 1.2, y: b10.y + 2.0 },
-            { x: b11.x + 1.4, y: b11.y + 2.4 },
-            { x: b01.x - 0.4, y: b01.y + 2.4 },
-          ])}
-          fill="rgba(26, 14, 5, 0.34)"
-        />
-        <polygon
-          points={`${fmtPt(b01)} ${fmtPt(b11)} ${b11.x.toFixed(1)},${(b11.y + 2.0).toFixed(1)} ${b01.x.toFixed(1)},${(b01.y + 2.0).toFixed(1)}`}
-          fill="#555248"
-        />
-        <polygon
-          points={`${fmtPt(b10)} ${fmtPt(b11)} ${b11.x.toFixed(1)},${(b11.y + 2.0).toFixed(1)} ${b10.x.toFixed(1)},${(b10.y + 2.0).toFixed(1)}`}
-          fill="#3f3d35"
-        />
-        {MINI_BOARD_SQUARES.map((sq) => (
-          <polygon
-            key={sq.key}
-            points={sq.points}
-            fill={sq.isDark ? '#76955a' : '#e9e8d3'}
-          />
-        ))}
-        <polygon
-          points={polyPts([b00, b10, b11, b01])}
-          fill="none"
-          stroke="#4b4a40"
-          strokeWidth="1.05"
-          strokeLinejoin="round"
-        />
-      </g>
-
-      {/* Plump outline-free 3D porcelain white chess pawn with colorful propeller beanie */}
       <g
-        transform={`translate(${pawnAnchor.x.toFixed(1)}, ${pawnAnchor.y.toFixed(1)}) scale(1.16)`}
+        key={reactionTick > 0 ? `bench-bounce-${reactionTick}` : 'bench-idle'}
+        className={reactionTick > 0 ? 'puzzle-scenery-bench-bounce' : undefined}
       >
-        <ellipse
-          cx="0.6"
-          cy="2.8"
-          rx="9.4"
-          ry="4.6"
-          fill="rgba(34, 18, 6, 0.3)"
-        />
-        {/* Plump circular Staunton base */}
-        <path
-          d="M-8.4,0.8 C-8.4,-1.8 -4.6,-3.6 0,-3.6 C4.6,-3.6 8.4,-1.8 8.4,0.8 L8.4,2.4 C8.4,5.0 4.6,6.8 0,6.8 C-4.6,6.8 -8.4,5.0 -8.4,2.4 Z"
-          fill="url(#oc-bench-pawn)"
-        />
-        <path
-          d="M-7.2,3.4 C-4.0,6.2 4.0,6.2 7.2,3.4"
-          fill="none"
-          stroke="#adb5be"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          opacity="0.7"
-        />
-        {/* Smooth sculpted torso */}
-        <path
-          d="M-6.4,0.6 Q-5.2,-6.4 -3.8,-11.2 L3.8,-11.2 Q5.2,-6.4 6.4,0.6 Q0,3.2 -6.4,0.6 Z"
-          fill="url(#oc-bench-pawn)"
-        />
-        {/* Soft collar ring */}
-        <ellipse cx="0" cy="-11.4" rx="5.4" ry="2.2" fill="#dfe3e7" />
-        <ellipse cx="0" cy="-12.0" rx="5.0" ry="1.9" fill="#f5f7f8" />
-        {/* Plump spherical head */}
-        <circle cx="0" cy="-18.0" r="6.4" fill="url(#oc-bench-pawn)" />
-        <path
-          d="M3.2,-23.0 C6.2,-21.0 7.0,-16.8 4.8,-13.4 C3.2,-11.6 0.6,-11.2 -1.4,-11.8 C2.4,-13.2 4.6,-17.8 3.2,-23.0 Z"
-          fill="#c4cad0"
-          opacity="0.52"
-        />
-        <ellipse
-          cx="-2.4"
-          cy="-19.8"
-          rx="2.0"
-          ry="1.2"
-          transform="rotate(-24 -2.4 -19.8)"
-          fill="#ffffff"
-          opacity="0.92"
-        />
+        {/* Far carved walnut side frame */}
+        {renderWoodEndFrame(BENCH_U1, true)}
 
-        {/* Cheerful sky-blue / coral-red / butter-yellow propeller beanie with spinning blades */}
-        <g transform="translate(0.2, -22.2) rotate(-8)">
-          <path
-            d="M-6.4,1.2 C-6.4,-4.6 -3.4,-6.8 0,-6.8 C3.4,-6.8 6.4,-4.6 6.4,1.2 C2.8,2.8 -2.8,2.8 -6.4,1.2 Z"
-            fill="#e35b49"
-          />
-          <path
-            d="M-6.4,1.2 C-6.4,-4.4 -3.6,-6.6 -0.2,-6.8 C-1.8,-3.2 -2.0,-0.4 -2.0,2.0 C-4.0,1.9 -5.4,1.6 -6.4,1.2 Z"
-            fill="#4d9ee2"
-          />
-          <path
-            d="M6.4,1.2 C6.4,-4.4 3.6,-6.6 0.2,-6.8 C1.8,-3.2 2.0,-0.4 2.0,2.0 C4.0,1.9 5.4,1.6 6.4,1.2 Z"
-            fill="#f2c94c"
-          />
-          {/* Beanie brim rim */}
-          <path
-            d="M-6.5,1.1 C-2.8,2.8 2.8,2.8 6.5,1.1"
-            fill="none"
-            stroke="#5a6570"
-            strokeWidth="0.9"
-            opacity="0.35"
-          />
-          {/* White spinning propeller & knob matching Chess.com */}
-          <circle cx="0" cy="-7.2" r="1.25" fill="#d9dfe6" />
-          <g className="puzzle-propeller-blades">
-            <ellipse
-              cx="-3.6"
-              cy="-8.4"
-              rx="3.8"
-              ry="1.25"
-              transform="rotate(-8 -3.6 -8.4)"
-              fill="#ffffff"
-              opacity="0.92"
+        {/* 3 refined honey-oak backrest slats */}
+        {[
+          { z0: 29.4, z1: 33.4, v: BENCH_V0 - 2.3 },
+          { z0: 24.4, z1: 28.2, v: BENCH_V0 - 1.8 },
+          { z0: 19.4, z1: 23.2, v: BENCH_V0 - 1.3 },
+        ].map((slat, idx) => (
+          <g key={idx}>
+            <polygon
+              points={polyPts([
+                isoPt(BENCH_U0 - 0.6, slat.v, slat.z1, oy),
+                isoPt(BENCH_U1 + 0.6, slat.v, slat.z1, oy),
+                isoPt(BENCH_U1 + 0.6, slat.v + 1.2, slat.z1, oy),
+                isoPt(BENCH_U0 - 0.6, slat.v + 1.2, slat.z1, oy),
+              ])}
+              fill="#d9b485"
             />
-            <ellipse
-              cx="3.6"
-              cy="-8.4"
-              rx="3.8"
-              ry="1.25"
-              transform="rotate(8 3.6 -8.4)"
-              fill="#eef2f6"
-              opacity="0.9"
+            <polygon
+              points={polyPts([
+                isoPt(BENCH_U0 - 0.6, slat.v + 1.2, slat.z1, oy),
+                isoPt(BENCH_U1 + 0.6, slat.v + 1.2, slat.z1, oy),
+                isoPt(BENCH_U1 + 0.6, slat.v + 1.2, slat.z0, oy),
+                isoPt(BENCH_U0 - 0.6, slat.v + 1.2, slat.z0, oy),
+              ])}
+              fill="url(#oc-bench-wood-back)"
+            />
+            <line
+              x1={isoPt(BENCH_U0 - 0.5, slat.v + 1.2, slat.z0, oy).x}
+              y1={isoPt(BENCH_U0 - 0.5, slat.v + 1.2, slat.z0, oy).y}
+              x2={isoPt(BENCH_U1 + 0.5, slat.v + 1.2, slat.z0, oy).x}
+              y2={isoPt(BENCH_U1 + 0.5, slat.v + 1.2, slat.z0, oy).y}
+              stroke="#5a3a23"
+              strokeWidth="0.9"
+              opacity="0.7"
             />
           </g>
-          <circle cx="0" cy="-8.4" r="1.0" fill="#ffffff" />
+        ))}
+
+        {/* 3 warm muted-oak seat slats */}
+        {[
+          { v0: BENCH_V0 + 0.5, v1: BENCH_V0 + 5.6 },
+          { v0: BENCH_V0 + 6.3, v1: BENCH_V0 + 11.6 },
+          { v0: BENCH_V0 + 12.3, v1: BENCH_V1 },
+        ].map((band, idx) => (
+          <g key={idx}>
+            <polygon
+              points={polyPts([
+                isoPt(BENCH_U0 - 0.6, band.v0, BENCH_SEAT_Z, oy),
+                isoPt(BENCH_U1 + 0.6, band.v0, BENCH_SEAT_Z, oy),
+                isoPt(BENCH_U1 + 0.6, band.v1, BENCH_SEAT_Z, oy),
+                isoPt(BENCH_U0 - 0.6, band.v1, BENCH_SEAT_Z, oy),
+              ])}
+              fill="url(#oc-bench-wood-seat)"
+            />
+            <polygon
+              points={polyPts([
+                isoPt(BENCH_U0 - 0.6, band.v1, BENCH_SEAT_Z, oy),
+                isoPt(BENCH_U1 + 0.6, band.v1, BENCH_SEAT_Z, oy),
+                isoPt(BENCH_U1 + 0.6, band.v1, BENCH_SEAT_Z - 2.1, oy),
+                isoPt(BENCH_U0 - 0.6, band.v1, BENCH_SEAT_Z - 2.1, oy),
+              ])}
+              fill="#89603c"
+            />
+          </g>
+        ))}
+
+        {/* Near carved walnut side frame */}
+        {renderWoodEndFrame(BENCH_U0, false)}
+
+        {/* Crisp 8x8 40.24° mini chessboard resting flat on the left half of the bench */}
+        <g>
+          <polygon
+            points={polyPts([
+              { x: b00.x - 0.6, y: b00.y + 2.0 },
+              { x: b10.x + 1.2, y: b10.y + 2.0 },
+              { x: b11.x + 1.4, y: b11.y + 2.4 },
+              { x: b01.x - 0.4, y: b01.y + 2.4 },
+            ])}
+            fill="rgba(26, 14, 5, 0.34)"
+          />
+          <polygon
+            points={`${fmtPt(b01)} ${fmtPt(b11)} ${b11.x.toFixed(1)},${(b11.y + 2.0).toFixed(1)} ${b01.x.toFixed(1)},${(b01.y + 2.0).toFixed(1)}`}
+            fill="#555248"
+          />
+          <polygon
+            points={`${fmtPt(b10)} ${fmtPt(b11)} ${b11.x.toFixed(1)},${(b11.y + 2.0).toFixed(1)} ${b10.x.toFixed(1)},${(b10.y + 2.0).toFixed(1)}`}
+            fill="#3f3d35"
+          />
+          {MINI_BOARD_SQUARES.map((sq) => (
+            <polygon
+              key={sq.key}
+              points={sq.points}
+              fill={sq.isDark ? '#76955a' : '#e9e8d3'}
+            />
+          ))}
+          <polygon
+            points={polyPts([b00, b10, b11, b01])}
+            fill="none"
+            stroke="#4b4a40"
+            strokeWidth="1.05"
+            strokeLinejoin="round"
+          />
+        </g>
+
+        {/* Plump outline-free 3D porcelain white chess pawn with colorful propeller beanie */}
+        <g
+          transform={`translate(${pawnAnchor.x.toFixed(1)}, ${pawnAnchor.y.toFixed(1)}) scale(1.16)`}
+        >
+          <ellipse
+            cx="0.6"
+            cy="2.8"
+            rx="9.4"
+            ry="4.6"
+            fill="rgba(34, 18, 6, 0.3)"
+          />
+          {/* Plump circular Staunton base */}
+          <path
+            d="M-8.4,0.8 C-8.4,-1.8 -4.6,-3.6 0,-3.6 C4.6,-3.6 8.4,-1.8 8.4,0.8 L8.4,2.4 C8.4,5.0 4.6,6.8 0,6.8 C-4.6,6.8 -8.4,5.0 -8.4,2.4 Z"
+            fill="url(#oc-bench-pawn)"
+          />
+          <path
+            d="M-7.2,3.4 C-4.0,6.2 4.0,6.2 7.2,3.4"
+            fill="none"
+            stroke="#adb5be"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          {/* Smooth sculpted torso */}
+          <path
+            d="M-6.4,0.6 Q-5.2,-6.4 -3.8,-11.2 L3.8,-11.2 Q5.2,-6.4 6.4,0.6 Q0,3.2 -6.4,0.6 Z"
+            fill="url(#oc-bench-pawn)"
+          />
+          {/* Soft collar ring */}
+          <ellipse cx="0" cy="-11.4" rx="5.4" ry="2.2" fill="#dfe3e7" />
+          <ellipse cx="0" cy="-12.0" rx="5.0" ry="1.9" fill="#f5f7f8" />
+          {/* Plump spherical head */}
+          <circle cx="0" cy="-18.0" r="6.4" fill="url(#oc-bench-pawn)" />
+          <path
+            d="M3.2,-23.0 C6.2,-21.0 7.0,-16.8 4.8,-13.4 C3.2,-11.6 0.6,-11.2 -1.4,-11.8 C2.4,-13.2 4.6,-17.8 3.2,-23.0 Z"
+            fill="#c4cad0"
+            opacity="0.52"
+          />
+          <ellipse
+            cx="-2.4"
+            cy="-19.8"
+            rx="2.0"
+            ry="1.2"
+            transform="rotate(-24 -2.4 -19.8)"
+            fill="#ffffff"
+            opacity="0.92"
+          />
+
+          {/* Cheerful sky-blue / coral-red / butter-yellow propeller beanie with spinning blades */}
+          <g transform="translate(0.2, -22.2) rotate(-8)">
+            <path
+              d="M-6.4,1.2 C-6.4,-4.6 -3.4,-6.8 0,-6.8 C3.4,-6.8 6.4,-4.6 6.4,1.2 C2.8,2.8 -2.8,2.8 -6.4,1.2 Z"
+              fill="#e35b49"
+            />
+            <path
+              d="M-6.4,1.2 C-6.4,-4.4 -3.6,-6.6 -0.2,-6.8 C-1.8,-3.2 -2.0,-0.4 -2.0,2.0 C-4.0,1.9 -5.4,1.6 -6.4,1.2 Z"
+              fill="#4d9ee2"
+            />
+            <path
+              d="M6.4,1.2 C6.4,-4.4 3.6,-6.6 0.2,-6.8 C1.8,-3.2 2.0,-0.4 2.0,2.0 C4.0,1.9 5.4,1.6 6.4,1.2 Z"
+              fill="#f2c94c"
+            />
+            {/* Beanie brim rim */}
+            <path
+              d="M-6.5,1.1 C-2.8,2.8 2.8,2.8 6.5,1.1"
+              fill="none"
+              stroke="#5a6570"
+              strokeWidth="0.9"
+              opacity="0.35"
+            />
+            {/* White spinning propeller & knob matching Chess.com */}
+            <circle cx="0" cy="-7.2" r="1.25" fill="#d9dfe6" />
+            <g className="puzzle-propeller-blades">
+              <ellipse
+                cx="-3.6"
+                cy="-8.4"
+                rx="3.8"
+                ry="1.25"
+                transform="rotate(-8 -3.6 -8.4)"
+                fill="#ffffff"
+                opacity="0.92"
+              />
+              <ellipse
+                cx="3.6"
+                cy="-8.4"
+                rx="3.8"
+                ry="1.25"
+                transform="rotate(8 3.6 -8.4)"
+                fill="#eef2f6"
+                opacity="0.9"
+              />
+            </g>
+            <circle cx="0" cy="-8.4" r="1.0" fill="#ffffff" />
+          </g>
         </g>
       </g>
+
+      {/* Interactive tap reaction: fluttering oak leaves drifting past the bench */}
+      {reactionTick > 0 && (
+        <g key={`bench-leaves-${reactionTick}`} aria-hidden="true">
+          <path
+            className="puzzle-scenery-leaf"
+            d="M -22,-32 C -17,-36 -11,-34 -13,-28 C -17,-26 -21,-28 -22,-32 Z"
+            fill="#a4d95c"
+          />
+          <path
+            className="puzzle-scenery-leaf leaf-b"
+            d="M 8,-38 C 13,-42 19,-39 16,-33 C 12,-32 9,-34 8,-38 Z"
+            fill="#f2d062"
+          />
+        </g>
+      )}
 
       {/* Delicate meadow wildflowers */}
       {wildflowers.map((fl, idx) => (

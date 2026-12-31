@@ -1,0 +1,80 @@
+@layer shared {
+  /* Subtle 120Hz GPU-composited micro-flicker for evolving StreakFlameIcon tiers */
+  .oc-streak-flame-inner {
+    transform-box: fill-box;
+    transform-origin: 50% 88%;
+    animation: oc-flame-flicker 1.9s ease-in-out infinite;
+  }
+
+  .oc-streak-flame-inner.is-intense {
+    animation: oc-flame-flicker-fast 1.45s ease-in-out infinite;
+  }
+
+  .oc-streak-flame-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: oc-flame-spark 1.8s ease-in-out infinite;
+  }
+
+  .oc-streak-flame-spark.is-delayed {
+    animation-delay: -0.9s;
+  }
+
+  @keyframes oc-flame-flicker {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1, 1);
+      opacity: 0.96;
+    }
+    45% {
+      transform: translate3d(0, -0.55px, 0) scale(0.97, 1.055);
+      opacity: 1;
+    }
+    75% {
+      transform: translate3d(0, -0.2px, 0) scale(1.02, 0.985);
+      opacity: 0.94;
+    }
+  }
+
+  @keyframes oc-flame-flicker-fast {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1, 1);
+      opacity: 0.97;
+    }
+    33% {
+      transform: translate3d(0.25px, -0.75px, 0) scale(0.95, 1.075);
+      opacity: 1;
+    }
+    66% {
+      transform: translate3d(-0.25px, -0.35px, 0) scale(1.03, 0.975);
+      opacity: 0.93;
+    }
+  }
+
+  @keyframes oc-flame-spark {
+    0%,
+    100% {
+      transform: translate3d(0, 0.8px, 0) scale(0.75);
+      opacity: 0.35;
+    }
+    50% {
+      transform: translate3d(0, -1.6px, 0) scale(1.12);
+      opacity: 0.98;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .oc-streak-flame-inner,
+    .oc-streak-flame-inner.is-intense,
+    .oc-streak-flame-spark {
+      animation: none;
+    }
+  }
+
+  :root[data-motion='off'] .oc-streak-flame-inner,
+  :root[data-motion='off'] .oc-streak-flame-inner.is-intense,
+  :root[data-motion='off'] .oc-streak-flame-spark {
+    animation: none;
+  }
+}

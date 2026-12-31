@@ -239,7 +239,13 @@ export function DesktopPuzzlesWorkspace({
           {streakEnded && (
             <PuzzleRunSummary
               testId="streak-summary"
-              icon={<StreakFlameIcon active size={24} />}
+              icon={
+                <StreakFlameIcon
+                  active
+                  streak={Math.max(1, puzzles.streakRun)}
+                  size={24}
+                />
+              }
               title="Streak Complete"
               metrics={[
                 ['Final Streak', puzzles.streakRun],

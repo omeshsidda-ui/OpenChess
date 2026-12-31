@@ -43,6 +43,66 @@ export interface StormFlash {
   kind: 'bonus' | 'penalty';
 }
 
+export type PuzzleCelebrationKind = 'level' | 'tier' | 'prestige';
+
+export interface PendingPathEvent {
+  id: number;
+  fromPoints: number;
+  toPoints: number;
+  fromTierIndex: number;
+  toTierIndex: number;
+  fromLevel: number;
+  toLevel: number;
+  fromPrestige: number;
+  toPrestige: number;
+  celebrationKind: PuzzleCelebrationKind | null;
+}
+
+function resolveCelebrationKind(
+  fromPrestige: number,
+  toPrestige: number,
+  fromTierIndex: number,
+  toTierIndex: number,
+  fromLevel: number,
+  toLevel: number,
+): PuzzleCelebrationKind | null {
+  if (toPrestige > fromPrestige) return 'prestige';
+  if (toTierIndex > fromTierIndex) return 'tier';
+  if (toLevel > fromLevel) return 'level';
+  return null;
+}
+
+export function mergePendingPathEvent(
+  existing: PendingPathEvent | null,
+  prevPoints: number,
+  nextPoints: number,
+  nextId: number,
+): PendingPathEvent | null {
+  if (nextPoints <= prevPoints) return existing;
+  const fromPoints = existing ? existing.fromPoints : prevPoints;
+  const fromProg = getPuzzlePathProgress(fromPoints);
+  const toProg = getPuzzlePathProgress(nextPoints);
+  return {
+    id: nextId,
+    fromPoints,
+    toPoints: nextPoints,
+    fromTierIndex: existing ? existing.fromTierIndex : fromProg.tierIndex,
+    toTierIndex: toProg.tierIndex,
+    fromLevel: existing ? existing.fromLevel : fromProg.level,
+    toLevel: toProg.level,
+    fromPrestige: existing ? existing.fromPrestige : fromProg.prestige,
+    toPrestige: toProg.prestige,
+    celebrationKind: resolveCelebrationKind(
+      existing ? existing.fromPrestige : fromProg.prestige,
+      toProg.prestige,
+      existing ? existing.fromTierIndex : fromProg.tierIndex,
+      toProg.tierIndex,
+      existing ? existing.fromLevel : fromProg.level,
+      toProg.level,
+    ),
+  };
+}
+
 export interface UsePuzzlesOptions {
   sounds?: BoardSoundsApi;
   loadPack?: () => Promise<readonly PuzzleEntry[]>;
@@ -154,6 +214,7 @@ export interface PuzzleSnapshotInput {
   ratingDelta: number | null;
   pointsEarned: number | null;
   levelUpBanner: string | null;
+  pendingPathEvent: PendingPathEvent | null;
   feedback: string;
   streakRun: number;
   streakSkipsLeft: number;
@@ -199,6 +260,7 @@ export function buildPuzzleSnapshot(
     ratingDelta: input.ratingDelta,
     pointsEarned: input.pointsEarned,
     levelUpBanner: input.levelUpBanner,
+    pendingPathEvent: input.pendingPathEvent,
     feedback: input.feedback,
     dailySolvedToday: input.stats.dailyPuzzleSolvedDate === localDateKey(),
     dailyPreviewPuzzle: previews.daily,
