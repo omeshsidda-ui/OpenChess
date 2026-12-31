@@ -362,4 +362,54 @@
     color: var(--warning-ink);
     cursor: pointer;
   }
+
+  .emptyRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink-muted);
+  }
+
+  :global(:root[data-theme='dark']) .emptyRow {
+    background: #333230;
+  }
+
+  :global(:root[data-theme='light']) .emptyRow {
+    border: 1px solid var(--line);
+  }
+
+  .emptyRow p {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 680;
+    color: var(--ink-muted);
+  }
+
+  .emptyAddBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-height: var(--touch-target);
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 0;
+    background: color-mix(in srgb, var(--ink) 10%, var(--surface));
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 820;
+    cursor: pointer;
+  }
+
+  :global(:root[data-theme='dark']) .emptyAddBtn {
+    background: #494846;
+  }
+
+  .emptyAddBtn:active {
+    transform: scale(0.97);
+  }
 }

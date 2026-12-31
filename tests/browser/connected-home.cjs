@@ -9,6 +9,12 @@ const pgn =
 const profile = {
   id: 'alice',
   username: 'Alice',
+  createdAt: Date.UTC(2023, 4, 15),
+  profile: {
+    flag: 'US',
+    firstName: 'Alice',
+    lastName: 'K.',
+  },
   perfs: {
     rapid: { rating: 1755, games: 55, prog: 22 },
     bullet: { rating: 1640, games: 40, prog: 8 },
@@ -255,17 +261,29 @@ module.exports = async function connectedHome(browser, base, mobile) {
 
       await page.goto(base);
       await heading(mobile ? 'OpenChess' : 'Home').waitFor();
-      await button('Profile & Stats').click();
-      await heading('Profile & Stats').waitFor();
-      await settleMobile();
-      await page
-        .getByText('Connect Lichess to sync live ratings and game history.')
-        .waitFor();
-      await page
-        .locator(mobile ? '.oc-nav-pane[data-active="true"]' : 'body')
-        .getByText('0 reviewed', { exact: true })
-        .waitFor();
-      await homeButton.click();
+      if (mobile) {
+        await button('Profile').click();
+        await heading('Your profile').waitFor();
+        await settleMobile();
+        await page.getByText('Local profile on this device').waitFor();
+        await button('Connect Lichess').waitFor();
+        await capture(
+          page,
+          screenshots('profile-signed-out'),
+          button('Connect Lichess'),
+        );
+        await button('Close profile').click();
+        await heading('OpenChess').waitFor();
+        await settleMobile();
+      } else {
+        await button('Profile & Stats').click();
+        await heading('Profile & Stats').waitFor();
+        await page
+          .getByText('Connect Lichess to sync live ratings and game history.')
+          .waitFor();
+        await page.getByText('0 reviewed', { exact: true }).waitFor();
+        await homeButton.click();
+      }
       await settleMobile();
       await openPlay();
       await heading(mobile ? 'Connect Lichess' : 'Play Online').waitFor();
@@ -462,8 +480,76 @@ module.exports = async function connectedHome(browser, base, mobile) {
       await capture(page, screenshots('home'), homeCta);
 
       await button('@Alice').click();
-      await heading('Profile & Stats').waitFor();
-      await settleMobile();
+      if (mobile) {
+        await heading('@Alice').waitFor();
+        await settleMobile();
+        const profilePane = page.locator('.oc-nav-pane[data-active="true"]');
+        await profilePane.getByText('May 2023').waitFor();
+        await profilePane.getByText('Alice K.').waitFor();
+        await profilePane
+          .getByRole('heading', { name: 'Milestones' })
+          .waitFor();
+        // Ensure simultaneous Home + Profile keep DOM IDs unique.
+        const duplicateIds = await page.evaluate(() => {
+          const seen = new Set();
+          const dups = [];
+          for (const el of document.querySelectorAll('[id]')) {
+            if (seen.has(el.id)) dups.push(el.id);
+            seen.add(el.id);
+          }
+          return dups;
+        });
+        assert.deepEqual(
+          duplicateIds,
+          [],
+          `Expected zero duplicate DOM IDs, found: ${duplicateIds.join(', ')}`,
+        );
+        // Bottom tab bar is hidden on full-screen Profile.
+        assert.equal(
+          await page.locator('.oc-mobile-tabbar').isVisible(),
+          false,
+        );
+        await capture(
+          page,
+          screenshots('profile'),
+          profilePane.getByRole('button', { name: 'Add Friends' }),
+        );
+        // Capture lower half showing reused Friends + Game History sections.
+        await profilePane.evaluate((el) => {
+          el.scrollTop = el.scrollHeight;
+        });
+        await capture(
+          page,
+          screenshots('profile-bottom'),
+          profilePane.getByRole('button', { name: 'View All Games' }),
+        );
+        await profilePane.evaluate((el) => {
+          el.scrollTop = 0;
+        });
+        // Opening Profile's Friends sheet must not collide with Home's sheet.
+        await profilePane.getByRole('button', { name: 'Add Friends' }).click();
+        const profileFriendsDialog = page.getByRole('dialog', {
+          name: 'Manage friends',
+        });
+        await profileFriendsDialog.waitFor();
+        assert.equal(
+          await page.locator('dialog[open]').count(),
+          1,
+          'Only one Manage friends dialog should open',
+        );
+        await button('Close friends').click();
+        await profileFriendsDialog.waitFor({ state: 'detached' });
+
+        // Drill into Stats from Profile's Ratings View All button.
+        await profilePane
+          .getByRole('region', { name: 'Lichess player stats' })
+          .getByRole('button', { name: 'View All' })
+          .click();
+        await heading('Profile & Stats').waitFor();
+        await settleMobile();
+      } else {
+        await heading('Profile & Stats').waitFor();
+      }
       await page.getByRole('img', { name: 'Rapid rating history' }).waitFor();
       await page.getByText('20W · 5D · 10L').first().waitFor();
       const timeframe = page.getByRole('combobox', {
@@ -479,6 +565,10 @@ module.exports = async function connectedHome(browser, base, mobile) {
       await slider.blur();
       await capture(page, screenshots('profile-stats'), timeframe);
       await page.goBack();
+      if (mobile) {
+        await heading('@Alice').waitFor();
+        await settleMobile();
+      }
       await page
         .locator('[data-perf="blitz"]')
         .filter({ visible: true })
@@ -488,6 +578,7 @@ module.exports = async function connectedHome(browser, base, mobile) {
       assert.equal(await button('Blitz').getAttribute('aria-pressed'), 'true');
       if (mobile) {
         await page.goBack();
+        await heading('@Alice').waitFor();
         await settleMobile();
         await page
           .locator('[data-perf="bullet"]')
@@ -502,6 +593,10 @@ module.exports = async function connectedHome(browser, base, mobile) {
           'true',
         );
         await page.goBack();
+        await heading('@Alice').waitFor();
+        await settleMobile();
+        await button('Close profile').click();
+        await heading('OpenChess').waitFor();
         await settleMobile();
         await button('Friends').click();
         const friendsDialog = page.getByRole('dialog', {

@@ -1,12 +1,13 @@
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
 import { FriendsDuoIcon, PlayerAvatar, StreakFlameIcon } from '@/shared/icons';
+import { prefetchMobileScreen } from '@/shared/lib/screenPrefetch';
 import styles from './MobileHomeHeader.module.css';
 
 export function MobileHomeHeader({
   signedIn,
   username,
   streak,
-  onStats,
+  onProfile,
   onSignIn,
   onPuzzles,
   onFriends,
@@ -14,7 +15,7 @@ export function MobileHomeHeader({
   signedIn: boolean;
   username?: string;
   streak: number;
-  onStats: () => void;
+  onProfile: () => void;
   onSignIn: () => void;
   onPuzzles: () => void;
   onFriends: () => void;
@@ -26,8 +27,10 @@ export function MobileHomeHeader({
           <button
             type="button"
             className={styles.avatarBtn}
-            aria-label={username ? `@${username}` : 'Profile & Stats'}
-            onClick={onStats}
+            aria-label={username ? `@${username}` : 'Profile'}
+            onPointerDown={() => void prefetchMobileScreen('profile')}
+            onFocus={() => void prefetchMobileScreen('profile')}
+            onClick={onProfile}
           >
             <PlayerAvatar size={30} radius={6} />
           </button>
@@ -46,10 +49,12 @@ export function MobileHomeHeader({
           <button
             type="button"
             className={styles.secondaryAction}
-            onClick={onStats}
+            onPointerDown={() => void prefetchMobileScreen('profile')}
+            onFocus={() => void prefetchMobileScreen('profile')}
+            onClick={onProfile}
           >
-            <span>Profile &amp; Stats</span>
-            <b aria-hidden="true">Stats</b>
+            <span>Profile</span>
+            <b aria-hidden="true">Profile</b>
           </button>
         </div>
       )}

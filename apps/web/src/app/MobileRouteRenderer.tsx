@@ -21,6 +21,11 @@ const MobileGames = lazy(() =>
     default: m.MobileGames,
   })),
 );
+const MobileProfile = lazy(() =>
+  import('@/features/home/MobileProfile').then((m) => ({
+    default: m.MobileProfile,
+  })),
+);
 const MobilePlayLive = lazy(() =>
   import('@/features/bots/MobilePlay').then((m) => ({
     default: m.MobilePlayLive,
@@ -187,6 +192,30 @@ export function createMobileRouteRenderer(deps: MobileRouteRendererDeps) {
             isActive={meta?.isActive}
           />
         )
+      ) : activeRoute.screen === 'profile' ? (
+        <MobileProfile
+          account={lichessAccount}
+          progress={progress}
+          recent={recent}
+          saved={saved}
+          onClose={() => flow.back('games')}
+          onSettings={() => flow.visit({ screen: 'accounts' })}
+          onConnect={() => flow.visit({ screen: 'play-online' })}
+          onStats={lifecycle.openStats}
+          onPuzzles={() => flow.visit({ screen: 'puzzles' })}
+          onSkills={() => flow.visit({ screen: 'review' })}
+          onHistory={() => flow.visit({ screen: 'history' })}
+          onReview={() => flow.visit({ screen: 'review' })}
+          onChallengeFriend={(friendUsername) => {
+            onOnlineSeekConfigChange({
+              ...onlineSeekConfig,
+              subView: 'friend',
+              friendUsername: friendUsername ?? '',
+            });
+            flow.visit({ screen: 'play-online' });
+          }}
+          onOpenGame={(entry) => review.safeOpen(entry.pgn, entry)}
+        />
       ) : activeRoute.screen !== 'summary' &&
         activeRoute.screen !== 'guided' &&
         !isRoutePuzzleLine ? (

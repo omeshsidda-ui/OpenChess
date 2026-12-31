@@ -69,6 +69,10 @@ export interface LichessAccountProfile {
   username: string;
   title?: string;
   url?: string;
+  createdAt?: number;
+  country?: string;
+  firstName?: string;
+  lastName?: string;
   perfs: LichessPerfs;
   count: LichessAccountCount;
   fetchedAt: number;
@@ -420,6 +424,19 @@ function normalizePerf(raw: unknown): LichessPerf | undefined {
   };
 }
 
+function sanitizeCountryCode(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(trimmed) ? trimmed : undefined;
+}
+
+function sanitizeProfileText(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  return trimmed.slice(0, 80);
+}
+
 function normalizeAccountProfile(
   raw: unknown,
   fetchedAt = Date.now(),
@@ -431,6 +448,26 @@ function normalizeAccountProfile(
   if (typeof data.username !== 'string' || !data.username) {
     throw new LichessAuthError('Lichess account response missing username.');
   }
+  const rawProfile =
+    data.profile && typeof data.profile === 'object'
+      ? (data.profile as Record<string, unknown>)
+      : null;
+  const createdAt =
+    typeof data.createdAt === 'number' &&
+    Number.isFinite(data.createdAt) &&
+    data.createdAt > 0
+      ? data.createdAt
+      : undefined;
+  const country =
+    sanitizeCountryCode(rawProfile?.flag) ??
+    sanitizeCountryCode(rawProfile?.country) ??
+    sanitizeCountryCode(data.country);
+  const firstName =
+    sanitizeProfileText(rawProfile?.firstName) ??
+    sanitizeProfileText(data.firstName);
+  const lastName =
+    sanitizeProfileText(rawProfile?.lastName) ??
+    sanitizeProfileText(data.lastName);
   const rawPerfs =
     data.perfs && typeof data.perfs === 'object'
       ? (data.perfs as Record<string, unknown>)
@@ -471,6 +508,10 @@ function normalizeAccountProfile(
       ? { title: data.title }
       : {}),
     ...(typeof data.url === 'string' && data.url ? { url: data.url } : {}),
+    ...(createdAt !== undefined ? { createdAt } : {}),
+    ...(country ? { country } : {}),
+    ...(firstName ? { firstName } : {}),
+    ...(lastName ? { lastName } : {}),
     perfs,
     count,
     fetchedAt,

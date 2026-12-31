@@ -31,6 +31,7 @@ export type LibraryPage =
   | 'more'
   | 'play-bots'
   | 'pass-and-play'
+  | 'profile'
   | 'stats'
   | 'play-online'
   | 'openings'

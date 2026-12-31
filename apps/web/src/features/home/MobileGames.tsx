@@ -522,7 +522,7 @@ export function MobileGames(p: Props) {
           signedIn={isSignedInLichess}
           username={lichessUsername}
           streak={p.progress.streak}
-          onStats={() => p.onStats()}
+          onProfile={() => onPage('profile')}
           onSignIn={() => onPage('play-online')}
           onPuzzles={() => onPage('puzzles')}
           onFriends={() => setFriendsSheetOpen(true)}
@@ -931,7 +931,7 @@ export function MobileGames(p: Props) {
             </button>
             <button type="button" className="pref" onClick={() => p.onStats()}>
               <StatsBarsIcon size={20} />
-              <span>Profile &amp; Stats</span>
+              <span>Stats</span>
               <ChevronRight className="ios-chevron" aria-hidden="true" />
             </button>
             <button

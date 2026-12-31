@@ -43,6 +43,7 @@ describe('useMobileFlow navigation classification', () => {
         watch: { section: 'board', source: 'tv', channel: 'best' },
       },
       { screen: 'openings' },
+      { screen: 'profile' },
       { screen: 'stats' },
       { screen: 'accounts' },
       { screen: 'board' },
@@ -80,6 +81,18 @@ describe('useMobileFlow navigation classification', () => {
   });
 
   it('classifies forward drill-downs as push and back navigation as pop', () => {
+    expect(
+      classifyTransition({ screen: 'games' }, { screen: 'profile' }, 0, 1),
+    ).toBe('push');
+    expect(
+      classifyTransition({ screen: 'profile' }, { screen: 'stats' }, 1, 2),
+    ).toBe('push');
+    expect(
+      classifyTransition({ screen: 'stats' }, { screen: 'profile' }, 2, 1),
+    ).toBe('pop');
+    expect(
+      classifyTransition({ screen: 'profile' }, { screen: 'games' }, 1, 0),
+    ).toBe('pop');
     expect(
       classifyTransition({ screen: 'games' }, { screen: 'play-online' }, 0, 1),
     ).toBe('push');
@@ -198,6 +211,7 @@ describe('useMobileFlow navigation classification', () => {
       { screen: 'history' },
       { screen: 'review' },
       { screen: 'summary' },
+      { screen: 'profile' },
       { screen: 'stats' },
       { screen: 'accounts' },
       { screen: 'review-coach' },
@@ -239,6 +253,7 @@ describe('useMobileFlow navigation classification', () => {
     expect(getEdgeSwipeFallback({ screen: 'play-bots' })).toBe('play');
     expect(getEdgeSwipeFallback({ screen: 'pass-and-play' })).toBe('play');
     expect(getEdgeSwipeFallback({ screen: 'accounts' })).toBe('more');
+    expect(getEdgeSwipeFallback({ screen: 'profile' })).toBe('games');
     expect(getEdgeSwipeFallback({ screen: 'stats' })).toBe('more');
     expect(
       getEdgeSwipeFallback({ screen: 'watch', watch: { section: 'events' } }),

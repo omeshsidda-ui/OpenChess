@@ -15,6 +15,7 @@ const SCREEN_LOADERS: Record<string, Loader> = {
   'review-coach': () => import('@/features/home/MobileGames'),
   about: () => import('@/features/home/MobileGames'),
   'coming-soon': () => import('@/features/home/MobileGames'),
+  profile: () => import('@/features/home/MobileProfile'),
   stats: () => import('@/features/home/ProfileStats'),
   'play-online': () => import('@/features/play-online/MobilePlayOnline'),
   'play-online-live': () => import('@/features/play-online/MobilePlayOnline'),

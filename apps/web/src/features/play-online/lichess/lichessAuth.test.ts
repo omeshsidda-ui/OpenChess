@@ -473,4 +473,87 @@ describe('lichessAuth', () => {
     expect(denied).toEqual([]);
     expect(forbiddenCalled).toBe(true);
   });
+
+  it('normalizes optional profile metadata from API and legacy cached sessions safely', async () => {
+    const createdAt = Date.UTC(2022, 1, 10);
+    const enriched = await fetchLichessAccount('lip_live', {
+      fetchFn: vi.fn().mockResolvedValue(
+        Response.json({
+          id: 'bob',
+          username: 'Bob',
+          createdAt,
+          profile: {
+            flag: 'us',
+            firstName: '  Bob ',
+            lastName: ' Chess  ',
+          },
+          perfs: {},
+          count: { all: 0, win: 0, loss: 0, draw: 0 },
+        }),
+      ) as unknown as typeof fetch,
+    });
+    expect(enriched.createdAt).toBe(createdAt);
+    expect(enriched.country).toBe('US');
+    expect(enriched.firstName).toBe('Bob');
+    expect(enriched.lastName).toBe('Chess');
+
+    persistLichessToken({
+      accessToken: 'lip_live',
+      tokenType: 'Bearer',
+      scope: 'board:play',
+      expiresAt: Date.now() + 60_000,
+      createdAt: Date.now(),
+    });
+    const roundTripped = getStoredLichessSession();
+    expect(roundTripped?.profile?.createdAt).toBe(createdAt);
+    expect(roundTripped?.profile?.country).toBe('US');
+    expect(roundTripped?.profile?.firstName).toBe('Bob');
+    expect(roundTripped?.profile?.lastName).toBe('Chess');
+
+    // Fallback to profile.country and ignore non-ISO special flag tokens
+    const fallbackCountry = await fetchLichessAccount('lip_live', {
+      fetchFn: vi.fn().mockResolvedValue(
+        Response.json({
+          id: 'cara',
+          username: 'Cara',
+          profile: { flag: '_earth', country: 'DE' },
+          perfs: {},
+          count: { all: 0, win: 0, loss: 0, draw: 0 },
+        }),
+      ) as unknown as typeof fetch,
+    });
+    expect(fallbackCountry.country).toBe('DE');
+
+    const invalidFlag = await fetchLichessAccount('lip_live', {
+      fetchFn: vi.fn().mockResolvedValue(
+        Response.json({
+          id: 'dan',
+          username: 'Dan',
+          createdAt: -10,
+          profile: { flag: '_lichess', firstName: '   ' },
+          perfs: {},
+          count: { all: 0, win: 0, loss: 0, draw: 0 },
+        }),
+      ) as unknown as typeof fetch,
+    });
+    expect(invalidFlag.createdAt).toBeUndefined();
+    expect(invalidFlag.country).toBeUndefined();
+    expect(invalidFlag.firstName).toBeUndefined();
+
+    // Legacy cached profile without optional metadata still restores cleanly
+    localStorage.setItem(
+      'openchess-lichess-profile',
+      JSON.stringify({
+        id: 'legacy',
+        username: 'LegacyUser',
+        perfs: {},
+        count: { all: 5, win: 3, loss: 2, draw: 0 },
+        fetchedAt: Date.now(),
+      }),
+    );
+    const legacy = getStoredLichessSession();
+    expect(legacy?.profile?.username).toBe('LegacyUser');
+    expect(legacy?.profile?.createdAt).toBeUndefined();
+    expect(legacy?.profile?.country).toBeUndefined();
+  });
 });
