@@ -6,14 +6,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
-  ExternalLink,
   Menu,
   Search,
   Star,
+  Trophy,
   X,
 } from 'lucide-react';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
-import { formatClockMs } from '@/shared/board/playGameShared';
+import { START_FEN, formatClockMs } from '@/shared/board/playGameShared';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { getScrollBehavior } from '@/shared/board/boardPreferences';
 import { computeCapturedPieces } from '@/shared/board/capturedPieces';
@@ -26,19 +26,21 @@ import {
 } from '@/shared/board/useLiveMoveBrowser';
 import { CoachAvatar } from '@/shared/coach/Coach';
 import type { LichessAccountControl } from './LichessAccountUI';
-import { Piece } from '@/shared/board/Piece';
 import { PlayerAvatar } from '@/shared/icons';
 import { BotClock } from '@/shared/board/playBoardShared';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
-import { useDialogMotion } from '@/shared/components/useDialogMotion';
+import {
+  MobileGameOverModal,
+  type GameOverSecondaryAction,
+} from '@/shared/components/MobileGameOverModal';
+import { buildCoachGameOverTeaser } from '@/shared/components/gameOverSummary';
 import {
   MobilePlayOnlineSetup,
   type OnlineSeekConfig,
 } from './MobilePlayOnlineSetup';
 import { OnlineOptionsPopover } from './OnlineOptionsPopover';
 import {
-  OnlineOutcomePlayers,
   SETUP_INITIAL_CHESS,
   formatOutcomeHeadline,
   useCopyLink,
@@ -53,39 +55,11 @@ import './lichess-online.css';
 
 export { MobilePlayOnlineSetup, type OnlineSeekConfig };
 
-function MiniFinalBoard({ fen, flipped }: { fen: string; flipped: boolean }) {
-  const squares = useMemo(() => {
-    const chess = new Chess(fen);
-    const board = chess.board();
-    const cells: {
-      key: string;
-      dark: boolean;
-      piece?: { color: 'w' | 'b'; type: string };
-    }[] = [];
-    for (let r = 0; r < 8; r += 1) {
-      for (let c = 0; c < 8; c += 1) {
-        const row = flipped ? 7 - r : r;
-        const col = flipped ? 7 - c : c;
-        const sq = board[row]?.[col];
-        cells.push({
-          key: `${row}-${col}`,
-          dark: (row + col) % 2 === 1,
-          piece: sq ? { color: sq.color, type: sq.type } : undefined,
-        });
-      }
-    }
-    return cells;
-  }, [fen, flipped]);
-
-  return (
-    <div className="mobile-online-mini-board" aria-hidden="true">
-      {squares.map((sq) => (
-        <span key={sq.key} className={sq.dark ? 'is-dark' : 'is-light'}>
-          {sq.piece && <Piece color={sq.piece.color} type={sq.piece.type} />}
-        </span>
-      ))}
-    </div>
-  );
+function formatRating(
+  player: LichessGameControl['whitePlayer'],
+): string | undefined {
+  if (!player || typeof player.rating !== 'number') return undefined;
+  return `${player.rating}${player.provisional ? '?' : ''}`;
 }
 
 export function MobilePlayOnlineLive({
@@ -108,7 +82,6 @@ export function MobilePlayOnlineLive({
   onFinishedHistory?: (entry: ImportedGame) => void;
 }) {
   const stripRef = useRef<HTMLDivElement>(null);
-  const modalRef = useRef<HTMLDialogElement>(null);
   const optionsTriggerRef = useRef<HTMLButtonElement>(null);
   const [dismissedOutcomeKey, setDismissedOutcomeKey] = useState<string | null>(
     null,
@@ -162,12 +135,9 @@ export function MobilePlayOnlineLive({
   });
 
   const modalOpen = outcomeKey !== null && dismissedOutcomeKey !== outcomeKey;
-  const { requestClose: requestCloseModal } = useDialogMotion(
-    modalRef,
-    modalOpen,
-    () => setDismissedOutcomeKey(outcomeKey),
-    160,
-  );
+  const dismissModal = () => setDismissedOutcomeKey(outcomeKey);
+  const reopenModal = () => setDismissedOutcomeKey(null);
+  const moveFens = useMemo(() => game.moves.map((m) => m.fen), [game.moves]);
 
   useEffect(() => {
     if (
@@ -309,6 +279,15 @@ export function MobilePlayOnlineLive({
           <h1 className="sr-only">Play Online</h1>
         </div>
         <div className="mobile-online-header-tools">
+          {game.status === 'gameover' && !modalOpen && (
+            <button
+              type="button"
+              aria-label="Show game result"
+              onClick={reopenModal}
+            >
+              <Trophy size={20} aria-hidden="true" />
+            </button>
+          )}
           {game.status === 'gameover' && game.savedGame && (
             <button
               type="button"
@@ -358,7 +337,7 @@ export function MobilePlayOnlineLive({
               : game.status === 'challenging'
                 ? 'Play a Friend · Waiting for opponent'
                 : `${speedLabel} · ${game.rated ? 'Rated' : 'Casual'}${
-                    game.reconnecting
+                    game.status === 'playing' && game.reconnecting
                       ? ' · Reconnecting…'
                       : vm.sentDrawOffer
                         ? ' · Draw offer sent'
@@ -552,11 +531,13 @@ export function MobilePlayOnlineLive({
         </div>
       )}
 
-      {vm.inMatch && game.reconnecting && game.moves.length > 0 && (
-        <div className="mobile-online-reconnect-pill" role="status">
-          Reconnecting to Lichess…
-        </div>
-      )}
+      {game.status === 'playing' &&
+        game.reconnecting &&
+        game.moves.length > 0 && (
+          <div className="mobile-online-reconnect-pill" role="status">
+            Reconnecting to Lichess…
+          </div>
+        )}
 
       {(vm.incomingDrawOffer ||
         vm.sentDrawOffer ||
@@ -780,6 +761,7 @@ export function MobilePlayOnlineLive({
           setConfirmAction({ gameId: game.gameId, kind: 'resign' })
         }
         onNewGame={handleNewGame}
+        onShowResult={isGameOver ? reopenModal : undefined}
       />
 
       <PromotionOverlay
@@ -823,95 +805,95 @@ export function MobilePlayOnlineLive({
         onCancel={() => setConfirmAction(null)}
       />
 
-      <dialog
-        ref={modalRef}
-        className="mobile-play-modal mobile-online-modal"
-        aria-labelledby="mobile-online-gameover-title"
-        onCancel={(event) => {
-          event.preventDefault();
-          requestCloseModal();
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) requestCloseModal();
-        }}
-      >
-        {game.outcome && (
-          <div className="mobile-play-modal-body">
-            <button
-              type="button"
-              className="play-online-modal-close"
-              aria-label="Close game result"
-              onClick={() => requestCloseModal()}
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-            <div className="mobile-online-modal-head">
-              <h2 id="mobile-online-gameover-title">
-                {formatOutcomeHeadline(game.outcome, game.playerColor)}
-              </h2>
-              <p>{game.outcome.message}</p>
-            </div>
-            <OnlineOutcomePlayers
-              whiteName={game.whitePlayer?.name ?? 'White'}
-              blackName={game.blackPlayer?.name ?? 'Black'}
-              result={game.outcome.result}
+      {game.outcome &&
+        (() => {
+          const outcome = game.outcome;
+          const tone = !outcome.winner
+            ? 'draw'
+            : outcome.winner === game.playerColor
+              ? 'win'
+              : 'loss';
+          const hasReview = Boolean(game.savedGame);
+          const speedLabel = game.speed
+            ? game.speed.charAt(0).toUpperCase() + game.speed.slice(1)
+            : config.pool.label;
+          const secondaryActions: GameOverSecondaryAction[] = [];
+          if (hasReview) {
+            secondaryActions.push({
+              label: 'New Game',
+              icon: 'new',
+              onClick: handleNewGame,
+            });
+          }
+          if (game.gameUrl) {
+            secondaryActions.push({
+              kind: 'link',
+              label: 'Lichess',
+              href: game.gameUrl,
+            });
+          }
+          return (
+            <MobileGameOverModal
+              open={modalOpen}
+              onDismiss={dismissModal}
+              dialogClassName="mobile-online-modal"
+              title={formatOutcomeHeadline(outcome, game.playerColor)}
+              subtitle={outcome.message}
+              tone={tone}
+              white={{
+                name: game.whitePlayer?.name ?? 'White',
+                rating: formatRating(game.whitePlayer),
+                avatar: { kind: 'player' },
+              }}
+              black={{
+                name: game.blackPlayer?.name ?? 'Black',
+                rating: formatRating(game.blackPlayer),
+                avatar: { kind: 'player' },
+              }}
+              winner={outcome.winner}
+              score={outcome.result}
+              initialFen={START_FEN}
+              currentFen={game.fen}
+              moveFens={moveFens}
+              movesCount={game.moves.length}
+              timeControlLabel={speedLabel}
+              coachMessage={buildCoachGameOverTeaser({
+                tone,
+                reason: outcome.reason,
+                movesCount: game.moves.length,
+                hasReview,
+              })}
+              primaryAction={
+                hasReview
+                  ? {
+                      label: 'Game Review',
+                      icon: 'review',
+                      onClick: () => {
+                        dismissModal();
+                        game.reviewFinishedGame();
+                      },
+                    }
+                  : {
+                      label: 'New Game',
+                      icon: 'new',
+                      onClick: handleNewGame,
+                    }
+              }
+              secondaryActions={secondaryActions}
+              historyAction={
+                game.savedGame && onFinishedHistory
+                  ? {
+                      label: 'View in Games',
+                      onClick: () => {
+                        dismissModal();
+                        onFinishedHistory(game.savedGame!);
+                      },
+                    }
+                  : undefined
+              }
             />
-            <MiniFinalBoard fen={game.fen} flipped={vm.flipped} />
-            <div className="mobile-play-modal-secondary">
-              <button
-                type="button"
-                className={game.savedGame ? undefined : 'review-game'}
-                onClick={() => {
-                  game.leaveGame();
-                  onBack();
-                }}
-              >
-                New Game
-              </button>
-              {game.gameUrl && (
-                <a
-                  className="play-online-external-link"
-                  href={game.gameUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span>Lichess</span>
-                  <ExternalLink size={14} aria-hidden="true" />
-                </a>
-              )}
-            </div>
-            <div className="mobile-online-modal-coach">
-              <CoachAvatar />
-              <div className="coach-bubble">
-                <p>
-                  Even in a tough game, there’s real value in review. This is a
-                  good chance to see what stood out.
-                </p>
-              </div>
-            </div>
-            {game.savedGame && (
-              <div className="mobile-play-modal-actions">
-                <button
-                  type="button"
-                  className="review-game"
-                  onClick={game.reviewFinishedGame}
-                >
-                  Review Game
-                </button>
-                {onFinishedHistory && (
-                  <button
-                    type="button"
-                    className="mobile-play-modal-history-btn"
-                    onClick={() => onFinishedHistory(game.savedGame!)}
-                  >
-                    View in Games
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </dialog>
+          );
+        })()}
     </main>
   );
 }

@@ -6,6 +6,7 @@ import {
   RotateCcw,
   Settings,
   Share2,
+  Trophy,
   Users,
   Volume2,
   VolumeX,
@@ -24,6 +25,7 @@ export function BotOptionsPopover({
   onRequestRestart,
   onChangeBot,
   onFinishedHistory,
+  onShowResult,
 }: {
   open: boolean;
   botGame: BotGameControl;
@@ -34,6 +36,7 @@ export function BotOptionsPopover({
   onRequestRestart: () => void;
   onChangeBot: () => void;
   onFinishedHistory: (entry: ImportedGame) => void;
+  onShowResult?: () => void;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
@@ -166,6 +169,19 @@ export function BotOptionsPopover({
       >
         {isGameOver ? (
           <>
+            {onShowResult && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onClose();
+                  onShowResult();
+                }}
+              >
+                <Trophy size={18} aria-hidden="true" />
+                <span>Show Result</span>
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"

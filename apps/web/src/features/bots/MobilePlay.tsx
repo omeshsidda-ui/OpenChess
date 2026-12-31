@@ -10,6 +10,7 @@ import {
   Plus,
   Search,
   Star,
+  Trophy,
   Undo2,
 } from 'lucide-react';
 import wordmark from '@/shared/assets/openchess-wordmark.webp';
@@ -25,6 +26,14 @@ import {
 } from '@/shared/board/useLiveMoveBrowser';
 import { MobileSettingsSheet } from '@/shared/components/AppSettings';
 import { ConfirmActionDialog } from '@/shared/components/ConfirmActionDialog';
+import {
+  MobileGameOverModal,
+  type GameOverParticipant,
+} from '@/shared/components/MobileGameOverModal';
+import {
+  buildCoachGameOverTeaser,
+  useGameOverModalState,
+} from '@/shared/components/gameOverSummary';
 import { START_FEN } from '@/shared/board/playGameShared';
 import { BotAvatar } from '@/shared/icons/bots/BotAvatar';
 import { PlayerAvatar } from '@/shared/icons';
@@ -117,13 +126,25 @@ export function MobilePlayLive({
     });
   }, [botGame.moves.length, browser.displayedPly]);
 
+  const isGameOver = botGame.status === 'gameover';
+  const outcomeKey =
+    isGameOver && botGame.outcome
+      ? `${botGame.matchId}:${botGame.outcome.reason}`
+      : null;
+  const {
+    open: modalOpen,
+    dismiss: dismissModal,
+    reopen: reopenModal,
+  } = useGameOverModalState(outcomeKey);
+
   useEffect(() => {
     if (
       optionsOpen ||
       settingsOpen ||
       confirmResign ||
       confirmRestart ||
-      confirmChangeBot
+      confirmChangeBot ||
+      modalOpen
     ) {
       return;
     }
@@ -153,6 +174,7 @@ export function MobilePlayLive({
     confirmChangeBot,
     confirmRestart,
     confirmResign,
+    modalOpen,
     optionsOpen,
     settingsOpen,
   ]);
@@ -161,9 +183,12 @@ export function MobilePlayLive({
   const topColor: 'w' | 'b' = botGame.flipped ? 'w' : 'b';
   const bottomColor: 'w' | 'b' = topColor === 'w' ? 'b' : 'w';
   const topIsBot = topColor === botColor;
-  const isGameOver = botGame.status === 'gameover';
   const showEndBadges =
     isGameOver && browser.isLive && Boolean(botGame.outcome);
+  const moveFens = useMemo(
+    () => botGame.moves.map((m) => m.fen),
+    [botGame.moves],
+  );
 
   const historicalPos = useMemo(
     () =>
@@ -260,6 +285,15 @@ export function MobilePlayLive({
           <h1 className="sr-only">Play Bots</h1>
         </div>
         <div className="bot-live-header-tools">
+          {isGameOver && !modalOpen && (
+            <button
+              type="button"
+              aria-label="Show game result"
+              onClick={reopenModal}
+            >
+              <Trophy size={20} aria-hidden="true" />
+            </button>
+          )}
           {isGameOver && botGame.savedGame && (
             <button
               type="button"
@@ -546,6 +580,7 @@ export function MobilePlayLive({
         onRequestRestart={handleRestartRequest}
         onChangeBot={handleChangeBotRequest}
         onFinishedHistory={onFinishedHistory}
+        onShowResult={isGameOver ? reopenModal : undefined}
       />
 
       <PromotionOverlay
@@ -602,6 +637,109 @@ export function MobilePlayLive({
         }}
         onCancel={() => setConfirmAction(null)}
       />
+
+      {botGame.outcome &&
+        (() => {
+          const outcome = botGame.outcome;
+          const tone = !outcome.winner
+            ? 'draw'
+            : outcome.winner === botGame.playerColor
+              ? 'win'
+              : 'loss';
+          const title =
+            tone === 'draw'
+              ? 'Draw'
+              : tone === 'win'
+                ? 'You Won!'
+                : `${botGame.activeBot.name} Won`;
+          const subtitle =
+            outcome.reason === 'timeout'
+              ? 'on Time'
+              : `by ${outcome.termination}`;
+          const humanParticipant: GameOverParticipant = {
+            name: 'You',
+            avatar: { kind: 'player' },
+          };
+          const botParticipant: GameOverParticipant = {
+            name: botGame.activeBot.name,
+            rating: botGame.activeBot.elo,
+            avatar: { kind: 'bot', botId: botGame.activeBot.id },
+          };
+          const white =
+            botGame.playerColor === 'w' ? humanParticipant : botParticipant;
+          const black =
+            botGame.playerColor === 'b' ? humanParticipant : botParticipant;
+          return (
+            <MobileGameOverModal
+              open={modalOpen}
+              onDismiss={dismissModal}
+              title={title}
+              subtitle={subtitle}
+              tone={tone}
+              white={white}
+              black={black}
+              winner={outcome.winner}
+              score={outcome.result}
+              initialFen={START_FEN}
+              currentFen={botGame.fen}
+              moveFens={moveFens}
+              movesCount={botGame.moves.length}
+              timeControlLabel={botGame.activeTimeControl.label}
+              coachMessage={buildCoachGameOverTeaser({
+                tone,
+                reason: outcome.reason,
+                movesCount: botGame.moves.length,
+                hasReview: Boolean(botGame.savedGame),
+              })}
+              saveError={botGame.saveError}
+              primaryAction={
+                botGame.savedGame
+                  ? {
+                      label: 'Game Review',
+                      icon: 'review',
+                      onClick: () => {
+                        dismissModal();
+                        botGame.reviewFinishedGame();
+                      },
+                    }
+                  : {
+                      label: 'Rematch',
+                      icon: 'rematch',
+                      onClick: () => {
+                        board.clearPremoves();
+                        botGame.rematch();
+                      },
+                    }
+              }
+              secondaryActions={[
+                {
+                  label: 'Rematch',
+                  icon: 'rematch',
+                  onClick: () => {
+                    board.clearPremoves();
+                    botGame.rematch();
+                  },
+                },
+                {
+                  label: 'Change Bot',
+                  icon: 'new',
+                  onClick: onNew,
+                },
+              ]}
+              historyAction={
+                botGame.savedGame
+                  ? {
+                      label: 'View in Games',
+                      onClick: () => {
+                        dismissModal();
+                        onFinishedHistory(botGame.savedGame!);
+                      },
+                    }
+                  : undefined
+              }
+            />
+          );
+        })()}
     </main>
   );
 }
