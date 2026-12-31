@@ -19,6 +19,7 @@ import {
   FriendsDuoIcon,
   GameHistoryArchiveIcon,
   GameReviewMagnifierIcon,
+  getStreakFlameTier,
   HandshakeFriendIcon,
   ImportPgnTrayIcon,
   KnightIcon,
@@ -31,9 +32,11 @@ import {
   PlayBotsCharacterIcon,
   PlayerAvatar,
   PlayingNowIcon,
+  PUZZLE_TIER_BADGE_PALETTES,
   PuzzleRatedTargetIcon,
   PuzzleStormIcon,
   PuzzleThemesGridIcon,
+  PuzzleTierBadge,
   Puzzles3DIcon,
   RapidStopwatchIcon,
   RatingCategoryIcon,
@@ -186,6 +189,51 @@ describe('OpenChess shared 3D SVG icon pack', () => {
     expect(unframedHtml).not.toContain('stroke-width="1.5"');
     expect(unframedHtml).toContain('width="100%"');
     expect(unframedHtml).toContain('height="100%"');
+  });
+
+  it('resolves all 5 StreakFlameIcon milestone tiers and renders distinct tier metadata', () => {
+    expect(getStreakFlameTier(0)).toBe('dormant');
+    expect(getStreakFlameTier(1)).toBe('ember');
+    expect(getStreakFlameTier(2)).toBe('ember');
+    expect(getStreakFlameTier(3)).toBe('blaze');
+    expect(getStreakFlameTier(6)).toBe('blaze');
+    expect(getStreakFlameTier(7)).toBe('radiant');
+    expect(getStreakFlameTier(13)).toBe('radiant');
+    expect(getStreakFlameTier(14)).toBe('master');
+    expect(getStreakFlameTier(30)).toBe('master');
+    expect(getStreakFlameTier(undefined, true)).toBe('blaze');
+    expect(getStreakFlameTier(undefined, false)).toBe('dormant');
+
+    const dormantHtml = renderToStaticMarkup(<StreakFlameIcon streak={0} />);
+    expect(dormantHtml).toContain('data-streak-tier="dormant"');
+    expect(dormantHtml).not.toContain('oc-streak-flame-inner');
+
+    const emberHtml = renderToStaticMarkup(<StreakFlameIcon streak={2} />);
+    expect(emberHtml).toContain('data-streak-tier="ember"');
+    expect(emberHtml).toContain('oc-streak-flame-inner');
+
+    const radiantHtml = renderToStaticMarkup(<StreakFlameIcon streak={9} />);
+    expect(radiantHtml).toContain('data-streak-tier="radiant"');
+    expect(radiantHtml).toContain('oc-streak-flame-spark');
+
+    const masterHtml = renderToStaticMarkup(<StreakFlameIcon streak={21} />);
+    expect(masterHtml).toContain('data-streak-tier="master"');
+    expect(masterHtml).toContain('#52c8ff');
+  });
+
+  it('renders live PuzzleTierBadge across all 8 puzzle tiers', () => {
+    const tierIds = Object.keys(PUZZLE_TIER_BADGE_PALETTES) as Array<
+      keyof typeof PUZZLE_TIER_BADGE_PALETTES
+    >;
+    expect(tierIds).toHaveLength(8);
+    for (const tierId of tierIds) {
+      const html = renderToStaticMarkup(
+        <PuzzleTierBadge tierId={tierId} level={7} size={32} />,
+      );
+      expect(html).toContain(`data-tier-badge="${tierId}"`);
+      expect(html).toContain(PUZZLE_TIER_BADGE_PALETTES[tierId].topLight);
+      expect(html).toContain('>7</text>');
+    }
   });
 
   it('prevents flat <Piece type="p" /> player avatars from creeping back into features/', () => {

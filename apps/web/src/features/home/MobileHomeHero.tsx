@@ -4,7 +4,7 @@ import {
   DailyPuzzleCalendarIcon,
   OpeningsBookIcon,
   PlayBotsCharacterIcon,
-  WoodTierPuzzleBadge,
+  PuzzleTierBadge,
 } from '@/shared/icons';
 import { PuzzlesWoodlandScene } from './MobileHomeArt';
 import type { TrainingProgress } from './TrainingProgress';
@@ -47,7 +47,8 @@ export function MobileHomeHero({
       <button type="button" className={styles.puzzlesHero} onClick={onPuzzles}>
         <PuzzlesWoodlandScene className={styles.puzzlesArt} />
         <span className={styles.puzzlesTop}>
-          <WoodTierPuzzleBadge
+          <PuzzleTierBadge
+            tierId={progress.tierId}
             level={progress.level}
             size={32}
             className={styles.tierBadge}

@@ -13,6 +13,84 @@
     min-width: 14px;
   }
 
+  /* Header & XP tier badge roadmap triggers (>= 44x44px tap targets) */
+  .tierTriggerBtn {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin: -6px -4px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-press) var(--ease-ios-press);
+  }
+
+  .tierTriggerBtn:active {
+    transform: scale(0.92);
+  }
+
+  .tierTriggerBtn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .xpBadgeBtn {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -6px -6px -4px -2px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-press) var(--ease-ios-press);
+  }
+
+  .xpBadgeBtn:active {
+    transform: scale(0.92);
+  }
+
+  .xpBadgeBtn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .sidebarRoadmapBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--ink);
+    font: 760 13px/1.1 var(--font-ui);
+    cursor: pointer;
+    transition:
+      transform var(--dur-press) var(--ease-ios-press),
+      background-color 140ms ease;
+  }
+
+  .sidebarRoadmapBtn:active {
+    transform: scale(0.98);
+  }
+
+  .sidebarRoadmapBtn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
   .returnBtn {
     border: 0;
     background-color: rgba(0, 0, 0, 0.34);
@@ -50,15 +128,493 @@
       0 3px 10px rgba(18, 36, 16, 0.18);
   }
 
+  /* =========================================================================
+     Node-Clear Radial Burst & Shockwave Ring (420ms GPU transform/opacity)
+     ========================================================================= */
+  .nodeBurst {
+    position: absolute;
+    z-index: 4;
+    width: 112px;
+    height: 112px;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .burstRing {
+    position: absolute;
+    width: 68px;
+    height: 54px;
+    border-radius: 50%;
+    border: 3px solid #e2ff9e;
+    box-shadow: 0 0 12px rgba(168, 240, 96, 0.65);
+    animation: ocNodeShockwave 420ms cubic-bezier(0.18, 0.9, 0.28, 1) both;
+  }
+
+  .burstSpark {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 2.5px;
+    background: var(--scol, #fad541);
+    animation: ocNodeSpark 420ms cubic-bezier(0.16, 0.88, 0.3, 1) both;
+  }
+
+  @keyframes ocNodeShockwave {
+    0% {
+      transform: scale(0.52);
+      opacity: 0.95;
+    }
+    70% {
+      opacity: 0.35;
+    }
+    100% {
+      transform: scale(1.68);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ocNodeSpark {
+    0% {
+      transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg);
+      opacity: 0.95;
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(var(--sx), var(--sy), 0) scale(0.75) rotate(68deg);
+      opacity: 0;
+    }
+  }
+
+  /* =========================================================================
+     Parabolic Knight Hop / Land Arc along ISO_STEP_X=52, ISO_STEP_Y=44 (520ms)
+     ========================================================================= */
+  .knightHopping {
+    will-change: transform;
+    animation: ocKnightHopArc 520ms cubic-bezier(0.28, 0.12, 0.24, 1) 80ms both;
+  }
+
+  .knightHopping :global(.puzzle-knight-body) {
+    animation: ocKnightHopSquash 520ms cubic-bezier(0.28, 0.12, 0.24, 1) 80ms
+      both;
+  }
+
+  .knightHopping :global(.puzzle-knight-shadow) {
+    animation: ocKnightHopShadow 520ms ease-in-out 80ms both;
+  }
+
+  @keyframes ocKnightHopArc {
+    0% {
+      transform: translate3d(
+        var(--hop-dx, 52px),
+        calc(var(--hop-dy, 44px) - 20px),
+        0
+      );
+    }
+    18% {
+      transform: translate3d(
+        calc(var(--hop-dx, 52px) * 0.84),
+        calc(var(--hop-dy, 44px) * 0.84 - 38px),
+        0
+      );
+    }
+    48% {
+      transform: translate3d(
+        calc(var(--hop-dx, 52px) * 0.44),
+        calc(var(--hop-dy, 44px) * 0.44 - 60px),
+        0
+      );
+    }
+    78% {
+      transform: translate3d(
+        calc(var(--hop-dx, 52px) * 0.08),
+        calc(var(--hop-dy, 44px) * 0.08 - 30px),
+        0
+      );
+    }
+    88% {
+      transform: translate3d(0, -18px, 0);
+    }
+    100% {
+      transform: translate3d(0, -20px, 0);
+    }
+  }
+
+  @keyframes ocKnightHopSquash {
+    0% {
+      transform: translate3d(0, 2px, 0) scale(1.08, 0.9);
+    }
+    16% {
+      transform: translate3d(0, -2px, 0) scale(0.92, 1.11);
+    }
+    50% {
+      transform: translate3d(0, 0, 0) scale(0.97, 1.04);
+    }
+    86% {
+      transform: translate3d(0, 3px, 0) scale(1.13, 0.85);
+    }
+    95% {
+      transform: translate3d(0, -1px, 0) scale(0.97, 1.03);
+    }
+    100% {
+      transform: translate3d(0, 0, 0) scale(1, 1);
+    }
+  }
+
+  @keyframes ocKnightHopShadow {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    48% {
+      transform: scale(0.55);
+      opacity: 0.32;
+    }
+    86% {
+      transform: scale(1.12);
+      opacity: 0.95;
+    }
+  }
+
+  .landDustRing {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 66px;
+    height: 44px;
+    margin-left: -33px;
+    margin-top: -20px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 252, 224, 0.82);
+    pointer-events: none;
+    animation: ocLandDust 380ms cubic-bezier(0.18, 0.9, 0.3, 1) both;
+  }
+
+  @keyframes ocLandDust {
+    0% {
+      transform: scale(0.45);
+      opacity: 0.85;
+    }
+    100% {
+      transform: scale(1.42);
+      opacity: 0;
+    }
+  }
+
+  /* Rolling XP points floating +N delta */
+  .xpDeltaPop {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(129, 182, 76, 0.94);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    font-variant-numeric: tabular-nums;
+    animation: ocXpDeltaFloat 920ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes ocXpDeltaFloat {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.84);
+    }
+    18% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1.04);
+    }
+    76% {
+      opacity: 1;
+      transform: translate3d(0, -3px, 0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0) scale(0.95);
+    }
+  }
+
+  /* =========================================================================
+     Interactive Scenery Hit Targets (z-index: 2, below .puzzle-stone z: 3)
+     ========================================================================= */
+  .sceneryHitBtn {
+    position: absolute;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    min-width: 64px;
+    min-height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sceneryHitBtn:focus-visible {
+    outline: 2.5px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Scenery one-shot tap reactions (GPU transform/opacity only) */
+  :global(.puzzle-scenery-cabin-puff) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ocSceneryCabinPuff 740ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  :global(.puzzle-scenery-cabin-puff.puff-b) {
+    animation-delay: 85ms;
+  }
+
+  :global(.puzzle-scenery-cabin-puff.puff-c) {
+    animation-delay: 165ms;
+  }
+
+  @keyframes ocSceneryCabinPuff {
+    0% {
+      transform: translate3d(0, 4px, 0) scale(0.45);
+      opacity: 0.92;
+    }
+    60% {
+      transform: translate3d(7px, -22px, 0) scale(1.22);
+      opacity: 0.6;
+    }
+    100% {
+      transform: translate3d(13px, -42px, 0) scale(1.65);
+      opacity: 0;
+    }
+  }
+
+  :global(.puzzle-scenery-bird-hop) {
+    transform-box: fill-box;
+    transform-origin: 50% 90%;
+    animation: ocSceneryBirdHop 560ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+
+  @keyframes ocSceneryBirdHop {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    30% {
+      transform: translate3d(-1px, -6.5px, 0) rotate(-9deg);
+    }
+    62% {
+      transform: translate3d(0, -1.5px, 0) rotate(4deg);
+    }
+  }
+
+  :global(.puzzle-scenery-bench-bounce) {
+    transform-box: fill-box;
+    transform-origin: 50% 85%;
+    animation: ocSceneryBenchBounce 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes ocSceneryBenchBounce {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1, 1);
+    }
+    25% {
+      transform: translate3d(0, 2px, 0) scale(1.03, 0.95);
+    }
+    58% {
+      transform: translate3d(0, -3.5px, 0) scale(0.98, 1.03);
+    }
+  }
+
+  :global(.puzzle-scenery-leaf) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ocSceneryLeafDrift 780ms ease-out both;
+  }
+
+  :global(.puzzle-scenery-leaf.leaf-b) {
+    animation-delay: 110ms;
+  }
+
+  @keyframes ocSceneryLeafDrift {
+    0% {
+      transform: translate3d(0, -6px, 0) rotate(-18deg) scale(0.75);
+      opacity: 0;
+    }
+    22% {
+      opacity: 0.95;
+    }
+    60% {
+      transform: translate3d(10px, 16px, 0) rotate(24deg) scale(1);
+      opacity: 0.86;
+    }
+    100% {
+      transform: translate3d(-4px, 34px, 0) rotate(-12deg) scale(0.82);
+      opacity: 0;
+    }
+  }
+
+  :global(.puzzle-scenery-pond-ring) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ocSceneryPondRipple 760ms cubic-bezier(0.18, 0.86, 0.3, 1) both;
+  }
+
+  :global(.puzzle-scenery-pond-ring.ring-b) {
+    animation-delay: 150ms;
+  }
+
+  @keyframes ocSceneryPondRipple {
+    0% {
+      transform: scale(0.32);
+      opacity: 0.92;
+    }
+    100% {
+      transform: scale(1.92);
+      opacity: 0;
+    }
+  }
+
+  :global(.puzzle-scenery-frog-hop) {
+    transform-box: fill-box;
+    transform-origin: 50% 85%;
+    animation: ocSceneryFrogHop 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes ocSceneryFrogHop {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1, 1);
+    }
+    20% {
+      transform: translate3d(0, 1.4px, 0) scale(1.1, 0.86);
+    }
+    52% {
+      transform: translate3d(-1.5px, -8.5px, 0) scale(0.92, 1.08);
+    }
+    82% {
+      transform: translate3d(0, 1px, 0) scale(1.06, 0.92);
+    }
+  }
+
+  :global(.puzzle-scenery-tree-shake) {
+    transform-box: fill-box;
+    transform-origin: 50% 92%;
+    animation: ocSceneryTreeShake 560ms ease-in-out both;
+  }
+
+  @keyframes ocSceneryTreeShake {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    22% {
+      transform: rotate(-2.6deg);
+    }
+    46% {
+      transform: rotate(2.4deg);
+    }
+    70% {
+      transform: rotate(-1.4deg);
+    }
+    86% {
+      transform: rotate(0.8deg);
+    }
+  }
+
+  :global(.puzzle-scenery-apple-drop) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ocSceneryAppleDrop 800ms cubic-bezier(0.42, 0, 0.58, 1) both;
+  }
+
+  @keyframes ocSceneryAppleDrop {
+    0% {
+      transform: translate3d(0, 0, 0) scale(0.72);
+      opacity: 0;
+    }
+    14% {
+      opacity: 1;
+      transform: translate3d(1px, 3px, 0) scale(1);
+    }
+    64% {
+      transform: translate3d(5px, 36px, 0) scale(1.06, 0.92);
+      opacity: 1;
+    }
+    78% {
+      transform: translate3d(6px, 29px, 0) scale(0.96, 1.04);
+      opacity: 0.95;
+    }
+    90% {
+      transform: translate3d(7px, 36px, 0) scale(1.02, 0.98);
+      opacity: 0.72;
+    }
+    100% {
+      transform: translate3d(7px, 37px, 0) scale(0.92);
+      opacity: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .coachHidden,
-    .returnBtn {
+    .returnBtn,
+    .tierTriggerBtn,
+    .xpBadgeBtn,
+    .sidebarRoadmapBtn {
       transition: none;
+    }
+
+    .nodeBurst,
+    .burstRing,
+    .burstSpark,
+    .knightHopping,
+    .knightHopping :global(.puzzle-knight-body),
+    .knightHopping :global(.puzzle-knight-shadow),
+    .landDustRing,
+    .xpDeltaPop,
+    :global(.puzzle-scenery-cabin-puff),
+    :global(.puzzle-scenery-bird-hop),
+    :global(.puzzle-scenery-bench-bounce),
+    :global(.puzzle-scenery-leaf),
+    :global(.puzzle-scenery-pond-ring),
+    :global(.puzzle-scenery-frog-hop),
+    :global(.puzzle-scenery-tree-shake),
+    :global(.puzzle-scenery-apple-drop) {
+      animation: none !important;
     }
   }
 
   :global(:root[data-motion='off']) .coachHidden,
-  :global(:root[data-motion='off']) .returnBtn {
+  :global(:root[data-motion='off']) .returnBtn,
+  :global(:root[data-motion='off']) .tierTriggerBtn,
+  :global(:root[data-motion='off']) .xpBadgeBtn,
+  :global(:root[data-motion='off']) .sidebarRoadmapBtn {
     transition: none;
+  }
+
+  :global(:root[data-motion='off']) .nodeBurst,
+  :global(:root[data-motion='off']) .burstRing,
+  :global(:root[data-motion='off']) .burstSpark,
+  :global(:root[data-motion='off']) .knightHopping,
+  :global(:root[data-motion='off']) .knightHopping :global(.puzzle-knight-body),
+  :global(:root[data-motion='off'])
+    .knightHopping
+    :global(.puzzle-knight-shadow),
+  :global(:root[data-motion='off']) .landDustRing,
+  :global(:root[data-motion='off']) .xpDeltaPop,
+  :global(:root[data-motion='off']) :global(.puzzle-scenery-cabin-puff),
+  :global(:root[data-motion='off']) :global(.puzzle-scenery-bird-hop),
+  :global(:root[data-motion='off']) :global(.puzzle-scenery-bench-bounce),
+  :global(:root[data-motion='off']) :global(.puzzle-scenery-leaf),
+  :global(:root[data-motion='off']) :global(.puzzle-scenery-pond-ring),
+  :global(:root[data-motion='off']) :global(.puzzle-scenery-frog-hop),
+  :global(:root[data-motion='off']) :global(.puzzle-scenery-tree-shake),
+  :global(:root[data-motion='off']) :global(.puzzle-scenery-apple-drop) {
+    animation: none !important;
   }
 }

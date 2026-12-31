@@ -35,8 +35,8 @@ import {
   PlayBotsCharacterIcon,
   PlayerAvatar,
   RatingCategoryIcon,
+  PuzzleTierBadge,
   StreakFlameIcon,
-  WoodTierPuzzleBadge,
   type RatingIconKind,
 } from '@/shared/icons';
 import { formatRatingTileDisplay } from './MobileHomeRatings';
@@ -250,6 +250,7 @@ export function DesktopHome({
           >
             <StreakFlameIcon
               active={progress.streak > 0}
+              streak={progress.streak}
               size={24}
               aria-hidden="true"
             />
@@ -383,7 +384,11 @@ export function DesktopHome({
             <div className={styles.cardContent}>
               <div className={styles.cardMeta}>
                 <span className={styles.cardIcon} aria-hidden="true">
-                  <WoodTierPuzzleBadge size={40} level={progress.level} />
+                  <PuzzleTierBadge
+                    tierId={progress.tierId}
+                    level={progress.level}
+                    size={40}
+                  />
                 </span>
                 <div className={styles.puzzleProgressCopy}>
                   <div className={styles.puzzleStatRow}>
@@ -394,7 +399,12 @@ export function DesktopHome({
                     </strong>
                     {progress.streak > 0 && (
                       <span className={styles.puzzleStreakInline}>
-                        <StreakFlameIcon active size={15} aria-hidden="true" />
+                        <StreakFlameIcon
+                          active
+                          streak={progress.streak}
+                          size={15}
+                          aria-hidden="true"
+                        />
                         <span>{progress.streak}</span>
                       </span>
                     )}

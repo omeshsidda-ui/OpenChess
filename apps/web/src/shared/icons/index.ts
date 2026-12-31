@@ -23,10 +23,18 @@ export {
 export {
   ChallengeHandPawnIcon,
   FindFriendsIcon,
+  getStreakFlameTier,
   HandshakeFriendIcon,
+  PUZZLE_TIER_BADGE_PALETTES,
+  PuzzleTierBadge,
   ShareQrIcon,
   StreakFlameIcon,
   WoodTierPuzzleBadge,
+} from './socialIcons';
+export type {
+  PuzzleTierBadgePalette,
+  PuzzleTierId,
+  StreakFlameTier,
 } from './socialIcons';
 export {
   EventsTrophyIcon,

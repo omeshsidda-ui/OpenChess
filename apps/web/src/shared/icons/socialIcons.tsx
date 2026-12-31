@@ -1,58 +1,157 @@
 import { useId } from 'react';
+import '@/shared/styles/icon-motion.css';
 import type { IconProps } from './types';
 
-/** Sculpted 3D header streak droplet-flame (brushed silver at 0, luminous warm flame when active). */
+export type StreakFlameTier =
+  'dormant' | 'ember' | 'blaze' | 'radiant' | 'master';
+
+export function getStreakFlameTier(
+  streak?: number,
+  active?: boolean,
+): StreakFlameTier {
+  if (typeof streak === 'number' && Number.isFinite(streak)) {
+    if (streak <= 0) return 'dormant';
+    if (streak <= 2) return 'ember';
+    if (streak <= 6) return 'blaze';
+    if (streak <= 13) return 'radiant';
+    return 'master';
+  }
+  return active ? 'blaze' : 'dormant';
+}
+
+interface FlamePalette {
+  outer: readonly [string, string, string];
+  inner: readonly [string, string, string];
+  rimOpacity: string;
+  spark?: string;
+}
+
+const STREAK_FLAME_PALETTES: Record<StreakFlameTier, FlamePalette> = {
+  dormant: {
+    outer: ['#c8c6c0', '#8a8882', '#52504c'],
+    inner: ['#faf9f5', '#dfddd7', '#a8a6a0'],
+    rimOpacity: '0.45',
+  },
+  ember: {
+    outer: ['#ffc670', '#e66c1c', '#a62f0b'],
+    inner: ['#fff8d6', '#ffcf70', '#f07b22'],
+    rimOpacity: '0.56',
+  },
+  blaze: {
+    outer: ['#ffd85c', '#f97f1a', '#c9380c'],
+    inner: ['#ffffff', '#fff08a', '#ff9d2e'],
+    rimOpacity: '0.64',
+  },
+  radiant: {
+    outer: ['#fff5a6', '#ffc226', '#df6608'],
+    inner: ['#ffffff', '#fff9c4', '#ffd038'],
+    rimOpacity: '0.76',
+    spark: '#ffe875',
+  },
+  master: {
+    outer: ['#e3f9ff', '#52c8ff', '#1c5ed9'],
+    inner: ['#ffffff', '#d4f6ff', '#6fd7ff'],
+    rimOpacity: '0.86',
+    spark: '#bdf2ff',
+  },
+};
+
+/**
+ * Evolving 3D streak droplet-flame across 5 milestone tiers:
+ * - 0 (`dormant`): brushed silver
+ * - 1–2 (`ember`): warm amber-copper
+ * - 3–6 (`blaze`): bright orange-gold
+ * - 7–13 (`radiant`): radiant sun-gold with rising sparks
+ * - 14+ (`master`): incandescent blue-white master flame with plasma wisps
+ */
 export function StreakFlameIcon({
   active = false,
+  streak,
   size = 20,
   className,
 }: {
   active?: boolean;
+  streak?: number;
   size?: number;
   className?: string;
 }) {
   const uid = useId().replace(/:/g, '');
-  const stateKey = active ? 'on' : 'off';
+  const tier = getStreakFlameTier(streak, active);
+  const pal = STREAK_FLAME_PALETTES[tier];
+  const isLit = tier !== 'dormant';
+  const isIntense = tier === 'radiant' || tier === 'master';
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 32 32"
       className={className}
+      data-streak-tier={tier}
       aria-hidden="true"
     >
       <defs>
         <linearGradient
-          id={`${uid}-sf-${stateKey}-outer`}
+          id={`${uid}-sf-${tier}-outer`}
           x1="0.2"
           y1="0.04"
           x2="0.82"
           y2="0.98"
         >
-          <stop offset="0%" stopColor={active ? '#ffd666' : '#c8c6c0'} />
-          <stop offset="48%" stopColor={active ? '#f77d1e' : '#8a8882'} />
-          <stop offset="100%" stopColor={active ? '#c93c0e' : '#52504c'} />
+          <stop offset="0%" stopColor={pal.outer[0]} />
+          <stop offset="48%" stopColor={pal.outer[1]} />
+          <stop offset="100%" stopColor={pal.outer[2]} />
         </linearGradient>
         <radialGradient
-          id={`${uid}-sf-${stateKey}-inner`}
+          id={`${uid}-sf-${tier}-inner`}
           cx="0.45"
           cy="0.65"
           r="0.62"
         >
-          <stop offset="0%" stopColor={active ? '#ffffff' : '#faf9f5'} />
-          <stop offset="52%" stopColor={active ? '#fff08a' : '#dfddd7'} />
-          <stop offset="100%" stopColor={active ? '#ff9d2e' : '#a8a6a0'} />
+          <stop offset="0%" stopColor={pal.inner[0]} />
+          <stop offset="52%" stopColor={pal.inner[1]} />
+          <stop offset="100%" stopColor={pal.inner[2]} />
         </radialGradient>
       </defs>
+      {/* Subtle crown aura & rising sparks for radiant (7+) and master (14+) tiers */}
+      {pal.spark && (
+        <g aria-hidden="true">
+          <circle
+            className="oc-streak-flame-spark"
+            cx="8.4"
+            cy="7.6"
+            r={tier === 'master' ? '1.65' : '1.35'}
+            fill={pal.spark}
+          />
+          <circle
+            className="oc-streak-flame-spark is-delayed"
+            cx="24.2"
+            cy="8.4"
+            r={tier === 'master' ? '1.45' : '1.15'}
+            fill={pal.spark}
+          />
+          {tier === 'master' && (
+            <path
+              className="oc-streak-flame-spark"
+              d="M 16.5 0.8 L 17.6 3.1 L 16.5 4.4 L 15.4 3.1 Z"
+              fill="#ffffff"
+            />
+          )}
+        </g>
+      )}
       {/* Sculpted outer flame silhouette */}
       <path
         d="M 16.5 2 C 19 7.8 25.6 12.2 25.6 19.6 C 25.6 25.4 21.2 29.8 16 29.8 C 10.8 29.8 6.4 25.4 6.4 19.6 C 6.4 15.2 8.8 11.8 11.4 9.2 C 11.2 12.2 12.5 13.8 13.9 14.1 C 12.6 10.4 13.8 5.8 16.5 2 Z"
-        fill={`url(#${uid}-sf-${stateKey}-outer)`}
+        fill={`url(#${uid}-sf-${tier}-outer)`}
       />
-      {/* Luminous inner 3D core */}
+      {/* Luminous inner 3D core with subtle GPU micro-flicker when active */}
       <path
+        className={
+          isLit
+            ? `oc-streak-flame-inner${isIntense ? ' is-intense' : ''}`
+            : undefined
+        }
         d="M 16.2 13.4 C 18.8 17 21.2 19.6 21.2 23 C 21.2 26 18.9 28 16 28 C 13.1 28 10.8 26 10.8 23 C 10.8 20 13 17.4 16.2 13.4 Z"
-        fill={`url(#${uid}-sf-${stateKey}-inner)`}
+        fill={`url(#${uid}-sf-${tier}-inner)`}
       />
       {/* Crisp top-left specular rim highlight */}
       <path
@@ -61,7 +160,7 @@ export function StreakFlameIcon({
         stroke="#ffffff"
         strokeWidth="1.4"
         strokeLinecap="round"
-        opacity={active ? '0.62' : '0.45'}
+        opacity={pal.rimOpacity}
       />
     </svg>
   );
@@ -500,6 +599,77 @@ export function ShareQrIcon({ size = 72, className }: IconProps) {
 const ISOMETRIC_PUZZLE_TOP =
   'M 17.6 5.4 Q 19 4.4 20.4 5.3 L 23.6 7.4 C 24.4 7.9 24.8 7.5 24.6 6.7 C 24.3 5.2 26.0 4.1 27.9 4.9 C 29.8 5.7 30.2 7.8 28.8 9.0 C 28.0 9.6 28.1 10.3 28.9 10.9 L 33.4 13.9 Q 35.0 15.0 33.4 16.1 L 20.6 24.3 Q 19.0 25.3 17.4 24.3 L 4.6 16.1 Q 3.0 15.0 4.6 13.9 L 9.4 10.7 C 10.1 10.3 10.6 10.5 10.5 11.2 C 10.3 12.4 11.6 13.3 13.2 12.7 C 14.8 12.1 15.2 10.5 14.3 9.4 C 13.8 8.8 14.0 8.1 14.7 7.6 Z';
 
+export type PuzzleTierId =
+  | 'wood'
+  | 'stone'
+  | 'bronze'
+  | 'silver'
+  | 'crystal'
+  | 'elite'
+  | 'champion'
+  | 'legend';
+
+export interface PuzzleTierBadgePalette {
+  topLight: string;
+  topMid: string;
+  topEdge: string;
+  sideColor: string;
+}
+
+export const PUZZLE_TIER_BADGE_PALETTES: Record<
+  PuzzleTierId,
+  PuzzleTierBadgePalette
+> = {
+  wood: {
+    topLight: '#f0c784',
+    topMid: '#cf9650',
+    topEdge: '#9c632b',
+    sideColor: '#734219',
+  },
+  stone: {
+    topLight: '#dce2e8',
+    topMid: '#aeb7c2',
+    topEdge: '#7b8591',
+    sideColor: '#565f69',
+  },
+  bronze: {
+    topLight: '#f4bc88',
+    topMid: '#d98e52',
+    topEdge: '#a8602c',
+    sideColor: '#743d17',
+  },
+  silver: {
+    topLight: '#eef5fc',
+    topMid: '#c4d2e0',
+    topEdge: '#8a9aad',
+    sideColor: '#5c6b7c',
+  },
+  crystal: {
+    topLight: '#b8f0ff',
+    topMid: '#66cef2',
+    topEdge: '#2b8fb8',
+    sideColor: '#195f7d',
+  },
+  elite: {
+    topLight: '#dccaff',
+    topMid: '#ab86f5',
+    topEdge: '#6d48b8',
+    sideColor: '#482985',
+  },
+  champion: {
+    topLight: '#ffe794',
+    topMid: '#f5be48',
+    topEdge: '#c77d1a',
+    sideColor: '#854e0b',
+  },
+  legend: {
+    topLight: '#ffb3c4',
+    topMid: '#f46484',
+    topEdge: '#b8324f',
+    sideColor: '#7a1930',
+  },
+};
+
 /**
  * Isometric 3D interlocking wooden/tiered puzzle-piece tier badge
  * (single source of truth for Home Hero cards & Puzzles tier badges).
@@ -512,6 +682,7 @@ export function WoodTierPuzzleBadge({
   topMid = '#cf9650',
   topEdge = '#9c632b',
   sideColor = '#734219',
+  tierId,
 }: {
   level?: number;
   size?: number;
@@ -520,14 +691,21 @@ export function WoodTierPuzzleBadge({
   topMid?: string;
   topEdge?: string;
   sideColor?: string;
+  tierId?: PuzzleTierId;
 }) {
   const uid = useId().replace(/:/g, '');
+  const resolved = tierId ? PUZZLE_TIER_BADGE_PALETTES[tierId] : null;
+  const light = resolved?.topLight ?? topLight;
+  const mid = resolved?.topMid ?? topMid;
+  const edge = resolved?.topEdge ?? topEdge;
+  const side = resolved?.sideColor ?? sideColor;
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 38 36"
       className={className}
+      data-tier-badge={tierId ?? 'wood'}
       aria-hidden="true"
     >
       <defs>
@@ -538,9 +716,9 @@ export function WoodTierPuzzleBadge({
           x2="0.88"
           y2="0.94"
         >
-          <stop offset="0%" stopColor={topLight} />
-          <stop offset="54%" stopColor={topMid} />
-          <stop offset="100%" stopColor={topEdge} />
+          <stop offset="0%" stopColor={light} />
+          <stop offset="54%" stopColor={mid} />
+          <stop offset="100%" stopColor={edge} />
         </linearGradient>
       </defs>
 
@@ -554,7 +732,7 @@ export function WoodTierPuzzleBadge({
       {/* Tab side thickness */}
       <path
         d="M 29.7 7.2 L 29.7 11.2 C 29.4 12.2 28.6 12.9 28.0 13.2 L 28.0 9.4 Z"
-        fill={sideColor}
+        fill={side}
       />
       <path
         d="M 29.7 7.2 L 29.7 11.2 C 29.4 12.2 28.6 12.9 28.0 13.2 L 28.0 9.4 Z"
@@ -564,7 +742,7 @@ export function WoodTierPuzzleBadge({
       {/* Extruded left bevel skirt */}
       <path
         d="M 3.8 14.8 L 3.8 19.8 Q 3.8 21.0 5.0 21.8 L 17.4 29.7 Q 18.2 30.2 19.0 30.2 L 19.0 24.9 L 4.6 16.1 Q 3.9 15.5 3.8 14.8 Z"
-        fill={sideColor}
+        fill={side}
       />
       <path
         d="M 3.8 14.8 L 3.8 19.8 Q 3.8 21.0 5.0 21.8 L 17.4 29.7 Q 18.2 30.2 19.0 30.2 L 19.0 24.9 L 4.6 16.1 Q 3.9 15.5 3.8 14.8 Z"
@@ -574,7 +752,7 @@ export function WoodTierPuzzleBadge({
       {/* Extruded right bevel skirt (deeper shadow) */}
       <path
         d="M 19.0 24.9 L 33.4 16.1 Q 34.1 15.5 34.2 14.8 L 34.2 19.8 Q 34.2 21.0 33.0 21.8 L 20.6 29.7 Q 19.8 30.2 19.0 30.2 Z"
-        fill={sideColor}
+        fill={side}
       />
       <path
         d="M 19.0 24.9 L 33.4 16.1 Q 34.1 15.5 34.2 14.8 L 34.2 19.8 Q 34.2 21.0 33.0 21.8 L 20.6 29.7 Q 19.8 30.2 19.0 30.2 Z"
@@ -585,7 +763,7 @@ export function WoodTierPuzzleBadge({
       <path
         d={ISOMETRIC_PUZZLE_TOP}
         fill={`url(#${uid}-top)`}
-        stroke={sideColor}
+        stroke={side}
         strokeWidth="1.15"
         strokeLinejoin="round"
       />
@@ -626,5 +804,27 @@ export function WoodTierPuzzleBadge({
         </text>
       )}
     </svg>
+  );
+}
+
+/** Live 8-tier isometric puzzle badge for Home Hero cards and Puzzles views. */
+export function PuzzleTierBadge({
+  tierId = 'wood',
+  level,
+  size = 32,
+  className,
+}: {
+  tierId?: PuzzleTierId;
+  level?: number;
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <WoodTierPuzzleBadge
+      tierId={tierId}
+      level={level}
+      size={size}
+      className={className}
+    />
   );
 }

@@ -37,7 +37,7 @@ export function MobileHomeHeader({
             aria-label={`Puzzle streak: ${streak} days`}
             onClick={onPuzzles}
           >
-            <StreakFlameIcon active={streak > 0} size={20} />
+            <StreakFlameIcon active={streak > 0} streak={streak} size={20} />
             <span className={styles.streakCount}>{streak}</span>
           </button>
         </div>

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { WoodTierPuzzleBadge } from '@/shared/icons';
+import { PuzzleTierBadge } from '@/shared/icons';
 import type { PuzzleTier } from '@/features/puzzles/puzzles';
 
 export interface TileAccentPalette {
@@ -747,11 +747,6 @@ export function TierBadge({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const dim = size === 'sm' ? 32 : size === 'lg' ? 46 : 36;
-  const isWood = tier.id === 'wood';
-  const topLight = isWood ? '#f0c784' : tier.accentLight;
-  const topMid = isWood ? '#cf9650' : tier.accentLight;
-  const topEdge = isWood ? '#9c632b' : tier.accent;
-  const sideColor = isWood ? '#734219' : tier.accent;
 
   return (
     <span
@@ -764,14 +759,11 @@ export function TierBadge({
       }
       title={`${tier.name} Tier${level ? ` · Level ${level}` : ''}`}
     >
-      <WoodTierPuzzleBadge
+      <PuzzleTierBadge
+        tierId={tier.id}
         level={level}
         size={dim}
         className="puzzle-tier-emblem"
-        topLight={topLight}
-        topMid={topMid}
-        topEdge={topEdge}
-        sideColor={sideColor}
       />
     </span>
   );

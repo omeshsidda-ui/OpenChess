@@ -4,6 +4,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import type { SoundCue, SoundPlayOptions } from '@/shared/board/boardSounds';
 import { createLowTimeGuard } from '@/shared/board/playGameShared';
 import { hapticForMove, triggerHaptic } from '@/shared/lib/nativeMotion';
 import {
@@ -37,9 +38,12 @@ import {
   buildPuzzleSnapshot,
   createPuzzlePreviewCache,
   initialFeedbackForMode,
+  mergePendingPathEvent,
   pickPuzzleForMode,
   prefersReducedMotion,
   puzzleBackView,
+  type PendingPathEvent,
+  type PuzzleCelebrationKind,
   type PuzzleStatus,
   type PuzzleStep,
   type PuzzleView,
@@ -50,6 +54,8 @@ import {
 export type { PuzzleMode } from './puzzles';
 export { puzzleBackView };
 export type {
+  PendingPathEvent,
+  PuzzleCelebrationKind,
   PuzzleStatus,
   PuzzleStep,
   PuzzleView,
@@ -83,6 +89,8 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
   let ratingDelta: number | null = null;
   let pointsEarned: number | null = null;
   let levelUpBanner: string | null = null;
+  let pendingPathEvent: PendingPathEvent | null = null;
+  let pathEventSeq = 0;
   let feedback = '';
   let usedHint = false;
   let usedSolution = false;
@@ -134,6 +142,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
         ratingDelta,
         pointsEarned,
         levelUpBanner,
+        pendingPathEvent,
         feedback,
         streakRun,
         streakSkipsLeft,
@@ -562,6 +571,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
         sounds?.play('puzzle-correct');
         triggerHaptic('success');
         streakRun += 1;
+        const prevPoints = stats.points;
         const solved = recordPuzzleSolve(stats, puzzle, {
           ratedWin: false,
           mode: 'streak',
@@ -572,6 +582,12 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
           bestStreakRun: Math.max(solved.stats.bestStreakRun, streakRun),
         };
         writePuzzleStats(stats);
+        pendingPathEvent = mergePendingPathEvent(
+          pendingPathEvent,
+          prevPoints,
+          stats.points,
+          ++pathEventSeq,
+        );
         pointsEarned = solved.pointsEarned;
         status = 'solved';
         feedback = `Solved! Streak: ${streakRun} (+${solved.pointsEarned} pts)`;
@@ -589,6 +605,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
         sounds?.play('puzzle-correct');
         triggerHaptic('success');
         stormScore += 1;
+        const prevPoints = stats.points;
         const solved = recordPuzzleSolve(stats, puzzle, {
           ratedWin: false,
           mode: 'storm',
@@ -599,6 +616,12 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
           bestStormScore: Math.max(solved.stats.bestStormScore, stormScore),
         };
         writePuzzleStats(stats);
+        pendingPathEvent = mergePendingPathEvent(
+          pendingPathEvent,
+          prevPoints,
+          stats.points,
+          ++pathEventSeq,
+        );
         status = 'solved';
         feedback = `Solved! Score: ${stormScore}`;
         emit();
@@ -612,6 +635,7 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       }
 
       status = 'solved';
+      const prevPoints = stats.points;
       const solved = resolveSolvedStandardOutcome({
         mode,
         stats,
@@ -623,6 +647,12 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
       });
       stats = solved.stats;
       writePuzzleStats(stats);
+      pendingPathEvent = mergePendingPathEvent(
+        pendingPathEvent,
+        prevPoints,
+        stats.points,
+        ++pathEventSeq,
+      );
       pointsEarned = solved.pointsEarned;
       if (solved.ratingDelta !== null) ratingDelta = solved.ratingDelta;
       levelUpBanner = solved.levelUpBanner;
@@ -800,6 +830,16 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     emit();
   }
 
+  function consumePathEvent(id: number) {
+    if (pendingPathEvent?.id !== id) return;
+    pendingPathEvent = null;
+    emit();
+  }
+
+  function playSound(cue: SoundCue, soundOptions?: SoundPlayOptions) {
+    sounds?.play(cue, soundOptions);
+  }
+
   async function replayHistoryPuzzle(puzzleId: string) {
     const launchId = ++activeLaunch;
     returnView = 'history';
@@ -873,6 +913,8 @@ export function createPuzzlesController(options: UsePuzzlesOptions = {}) {
     getExplorationInput: () => buildExplorationInput(puzzle, steps, viewCursor),
     replayHistoryPuzzle,
     stopStormClock,
+    consumePathEvent,
+    playSound,
   };
 }
 
@@ -908,6 +950,8 @@ export function usePuzzles(options: UsePuzzlesOptions = {}) {
     getExplorationInput: controller.getExplorationInput,
     replayHistoryPuzzle: controller.replayHistoryPuzzle,
     stopStormClock: controller.stopStormClock,
+    consumePathEvent: controller.consumePathEvent,
+    playSound: controller.playSound,
   };
 }
 

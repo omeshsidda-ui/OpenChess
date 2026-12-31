@@ -177,6 +177,53 @@ describe('createPuzzlesController', () => {
     controller.dispose();
   });
 
+  it('tracks and accumulates pendingPathEvent across solves and clears on consumePathEvent', async () => {
+    const sounds = { play: vi.fn(), playMove: vi.fn(), stop: vi.fn() };
+    const pack = makePack(6);
+    const controller = createPuzzlesController({
+      loadPack: async () => pack,
+      sounds,
+      setupDelayMs: 0,
+      replyDelayMs: 0,
+      solutionStepMs: 0,
+    });
+    controller.mount();
+
+    await controller.openPuzzles('solve', 'path');
+    expect(controller.getState().pendingPathEvent).toBeNull();
+
+    // Solve two puzzles in a row -> crosses Wood Lv 1 -> Lv 2 and accumulates fromPoints
+    const p1 = controller.getState().puzzle!;
+    expect(controller.playMove(p1.moves[1])).toBe(true);
+    const afterFirst = controller.getState().pendingPathEvent;
+    expect(afterFirst).not.toBeNull();
+    expect(afterFirst!.fromPoints).toBe(0);
+    expect(afterFirst!.toPoints).toBeGreaterThan(0);
+
+    controller.nextPuzzle();
+    const p2 = controller.getState().puzzle!;
+    expect(controller.playMove(p2.moves[1])).toBe(true);
+    const afterSecond = controller.getState().pendingPathEvent;
+    expect(afterSecond).not.toBeNull();
+    expect(afterSecond!.fromPoints).toBe(0);
+    expect(afterSecond!.toPoints).toBeGreaterThan(afterFirst!.toPoints);
+    expect(afterSecond!.celebrationKind).toBe('level');
+
+    // Consuming with stale ID is a no-op; consuming current ID clears it cleanly
+    controller.consumePathEvent(afterFirst!.id);
+    expect(controller.getState().pendingPathEvent).not.toBeNull();
+    controller.consumePathEvent(afterSecond!.id);
+    expect(controller.getState().pendingPathEvent).toBeNull();
+
+    // playSound delegates cleanly to underlying board sounds controller
+    controller.playSound('scenery-tap', { variant: 'cabin' });
+    expect(sounds.play).toHaveBeenCalledWith('scenery-tap', {
+      variant: 'cabin',
+    });
+
+    controller.dispose();
+  });
+
   it('enforces Streak single skip limit and ends run on wrong move', async () => {
     const pack = makePack(8);
     const controller = createPuzzlesController({

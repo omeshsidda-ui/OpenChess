@@ -446,7 +446,15 @@ export function IsometricGroundSvg({
 // lotus rosettes, outline-free olive-lime lily pads & 3/4 left-facing frog
 // ============================================================================
 
-export function LilyPondProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
+export function LilyPondProp({
+  x = 0,
+  y = 0,
+  reactionTick = 0,
+}: {
+  x?: number;
+  y?: number;
+  reactionTick?: number;
+}) {
   return (
     <g transform={`translate(${x}, ${y})`}>
       <defs>
@@ -528,6 +536,32 @@ export function LilyPondProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
         strokeLinecap="round"
         opacity="0.4"
       />
+
+      {/* Interactive tap reaction: concentric water ripples radiating across the pond */}
+      {reactionTick > 0 && (
+        <g key={`pond-ripples-${reactionTick}`} aria-hidden="true">
+          <ellipse
+            className="puzzle-scenery-pond-ring"
+            cx="2"
+            cy="10"
+            rx="16"
+            ry="11"
+            fill="none"
+            stroke="#c6ecff"
+            strokeWidth="2.4"
+          />
+          <ellipse
+            className="puzzle-scenery-pond-ring ring-b"
+            cx="2"
+            cy="10"
+            rx="12"
+            ry="8"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="1.9"
+          />
+        </g>
+      )}
 
       {/* Large V-notched lily pad (lower-right lagoon basin — subtle water sway) */}
       <g transform="translate(17, 19) rotate(-8)">
@@ -733,55 +767,60 @@ export function LilyPondProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
         />
 
         {/* 3/4 LEFT-FACING plump cute frog gazing over the pond (matching Chess.com!) */}
-        {/* Far orange webbed front foot gripping left edge of stone */}
-        <path
-          d="M-7.4,-0.8 L-10.2,2.4 M-10.2,2.4 L-12.4,2.0 M-10.2,2.4 L-11.4,4.2 M-10.2,2.4 L-8.6,3.8"
-          stroke="#e89444"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        {/* Near folded hind leg on right side */}
-        <path
-          d="M5.2,-2.2 C10.4,-4.4 12.6,0.4 8.6,3.6 C5.8,5.6 2.8,4.6 2.6,2.2 Z"
-          fill="#679b42"
-        />
-        {/* Plump arched green frog body */}
-        <path
-          d="M-9.6,-3.8 C-10.0,-8.8 -5.0,-12.0 1.4,-11.4 C7.6,-10.8 11.4,-6.4 10.6,-1.6 C9.8,2.2 4.6,3.6 -1.6,2.8 C-6.8,2.2 -9.4,0.2 -9.6,-3.8 Z"
-          fill="url(#oc-pond-frog)"
-        />
-        {/* Soft pale-lime underside chin & belly */}
-        <path
-          d="M-8.8,-2.2 C-6.4,0.6 -0.8,1.8 4.4,0.6 C2.6,3.2 -5.4,3.4 -8.8,-2.2 Z"
-          fill="#c4e696"
-        />
-        {/* Near front arm & cute splayed orange webbed toes gripping front of stone */}
-        <path
-          d="M-1.2,-2.4 L-3.4,3.8"
-          stroke="#72a74b"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-        <path
-          d="M-3.4,3.8 L-6.2,4.4 M-3.4,3.8 L-4.8,6.6 M-3.4,3.8 L-1.6,5.8"
-          stroke="#ef9d4c"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-        />
-        {/* Hind orange webbed foot peeking out on right */}
-        <path
-          d="M7.6,3.0 L5.8,4.8 M7.6,3.0 L8.8,5.2 M7.6,3.0 L10.2,3.6"
-          stroke="#e58f3d"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        {/* Two expressive glossy frog eyes perched atop left-facing snout */}
-        <circle cx="-7.2" cy="-8.6" r="3.0" fill="#82b858" />
-        <circle cx="-7.5" cy="-8.8" r="1.95" fill="#1b2418" />
-        <circle cx="-8.1" cy="-9.4" r="0.65" fill="#ffffff" />
-        <circle cx="-3.0" cy="-9.2" r="3.2" fill="#8cc260" />
-        <circle cx="-3.3" cy="-9.4" r="2.05" fill="#1b2418" />
-        <circle cx="-3.9" cy="-10.0" r="0.7" fill="#ffffff" />
+        <g
+          key={reactionTick > 0 ? `frog-hop-${reactionTick}` : 'frog-idle'}
+          className={reactionTick > 0 ? 'puzzle-scenery-frog-hop' : undefined}
+        >
+          {/* Far orange webbed front foot gripping left edge of stone */}
+          <path
+            d="M-7.4,-0.8 L-10.2,2.4 M-10.2,2.4 L-12.4,2.0 M-10.2,2.4 L-11.4,4.2 M-10.2,2.4 L-8.6,3.8"
+            stroke="#e89444"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          {/* Near folded hind leg on right side */}
+          <path
+            d="M5.2,-2.2 C10.4,-4.4 12.6,0.4 8.6,3.6 C5.8,5.6 2.8,4.6 2.6,2.2 Z"
+            fill="#679b42"
+          />
+          {/* Plump arched green frog body */}
+          <path
+            d="M-9.6,-3.8 C-10.0,-8.8 -5.0,-12.0 1.4,-11.4 C7.6,-10.8 11.4,-6.4 10.6,-1.6 C9.8,2.2 4.6,3.6 -1.6,2.8 C-6.8,2.2 -9.4,0.2 -9.6,-3.8 Z"
+            fill="url(#oc-pond-frog)"
+          />
+          {/* Soft pale-lime underside chin & belly */}
+          <path
+            d="M-8.8,-2.2 C-6.4,0.6 -0.8,1.8 4.4,0.6 C2.6,3.2 -5.4,3.4 -8.8,-2.2 Z"
+            fill="#c4e696"
+          />
+          {/* Near front arm & cute splayed orange webbed toes gripping front of stone */}
+          <path
+            d="M-1.2,-2.4 L-3.4,3.8"
+            stroke="#72a74b"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-3.4,3.8 L-6.2,4.4 M-3.4,3.8 L-4.8,6.6 M-3.4,3.8 L-1.6,5.8"
+            stroke="#ef9d4c"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          />
+          {/* Hind orange webbed foot peeking out on right */}
+          <path
+            d="M7.6,3.0 L5.8,4.8 M7.6,3.0 L8.8,5.2 M7.6,3.0 L10.2,3.6"
+            stroke="#e58f3d"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          {/* Two expressive glossy frog eyes perched atop left-facing snout */}
+          <circle cx="-7.2" cy="-8.6" r="3.0" fill="#82b858" />
+          <circle cx="-7.5" cy="-8.8" r="1.95" fill="#1b2418" />
+          <circle cx="-8.1" cy="-9.4" r="0.65" fill="#ffffff" />
+          <circle cx="-3.0" cy="-9.2" r="3.2" fill="#8cc260" />
+          <circle cx="-3.3" cy="-9.4" r="2.05" fill="#1b2418" />
+          <circle cx="-3.9" cy="-10.0" r="0.7" fill="#ffffff" />
+        </g>
       </g>
 
       {/* Tiny bank wildflowers */}
@@ -825,7 +864,15 @@ export function LilyPondProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
 // 3 finely scalloped boxwood-hedge chess topiaries (Rook, Pawn/Shrub, Bishop)
 // ============================================================================
 
-export function AppleTreeProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
+export function AppleTreeProp({
+  x = 0,
+  y = 0,
+  reactionTick = 0,
+}: {
+  x?: number;
+  y?: number;
+  reactionTick?: number;
+}) {
   return (
     <g transform={`translate(${x}, ${y})`}>
       <defs>
@@ -963,54 +1010,126 @@ export function AppleTreeProp({ x = 0, y = 0 }: { x?: number; y?: number }) {
       </g>
 
       {/* Stately 4-tier billowing scalloped apple-tree canopy with clearly visible half-tucked crimson apples */}
-      {/* Tier 1 (wide lower bough) */}
-      <path
-        d="M-26,-11 C-39,-12 -43,-22 -35,-29 C-40,-36 -31,-45 -20,-44 L22,-44 C33,-45 40,-35 34,-27 C40,-19 35,-10 23,-11 C17,-5 7,-5 1,-9 C-7,-5 -19,-6 -26,-11 Z"
-        fill="url(#oc-tree-canopy-dark)"
-      />
-      {/* Tucked lower-left & lower-center apples clearly peeking beneath Tier 2's scalloped hem */}
-      <ellipse cx="-24" cy="-19" rx="4.2" ry="3.6" fill="url(#oc-tree-apple)" />
-      <ellipse cx="-5" cy="-21" rx="4.6" ry="3.8" fill="url(#oc-tree-apple)" />
+      <g
+        key={reactionTick > 0 ? `tree-shake-${reactionTick}` : 'tree-idle'}
+        className={reactionTick > 0 ? 'puzzle-scenery-tree-shake' : undefined}
+      >
+        {/* Tier 1 (wide lower bough) */}
+        <path
+          d="M-26,-11 C-39,-12 -43,-22 -35,-29 C-40,-36 -31,-45 -20,-44 L22,-44 C33,-45 40,-35 34,-27 C40,-19 35,-10 23,-11 C17,-5 7,-5 1,-9 C-7,-5 -19,-6 -26,-11 Z"
+          fill="url(#oc-tree-canopy-dark)"
+        />
+        {/* Tucked lower-left & lower-center apples clearly peeking beneath Tier 2's scalloped hem */}
+        <ellipse
+          cx="-24"
+          cy="-19"
+          rx="4.2"
+          ry="3.6"
+          fill="url(#oc-tree-apple)"
+        />
+        <ellipse
+          cx="-5"
+          cy="-21"
+          rx="4.6"
+          ry="3.8"
+          fill="url(#oc-tree-apple)"
+        />
 
-      {/* Tier 2 (lush wide mid-lower bough) */}
-      <path
-        d="M-31,-24 C-41,-27 -42,-37 -32,-43 C-37,-51 -27,-60 -16,-58 L18,-58 C30,-60 39,-50 33,-41 C41,-35 38,-25 28,-23 C22,-19 14,-21 9,-25 C2,-20 -7,-21 -13,-25 C-19,-21 -26,-22 -31,-24 Z"
-        fill="url(#oc-tree-canopy-mid)"
-      />
-      {/* Tucked mid-right & mid-left apples clearly peeking beneath Tier 3's scalloped hem */}
-      <ellipse cx="19" cy="-35" rx="4.4" ry="3.7" fill="url(#oc-tree-apple)" />
-      <ellipse cx="-18" cy="-40" rx="4.4" ry="3.7" fill="url(#oc-tree-apple)" />
+        {/* Tier 2 (lush wide mid-lower bough) */}
+        <path
+          d="M-31,-24 C-41,-27 -42,-37 -32,-43 C-37,-51 -27,-60 -16,-58 L18,-58 C30,-60 39,-50 33,-41 C41,-35 38,-25 28,-23 C22,-19 14,-21 9,-25 C2,-20 -7,-21 -13,-25 C-19,-21 -26,-22 -31,-24 Z"
+          fill="url(#oc-tree-canopy-mid)"
+        />
+        {/* Tucked mid-right & mid-left apples clearly peeking beneath Tier 3's scalloped hem */}
+        <ellipse
+          cx="19"
+          cy="-35"
+          rx="4.4"
+          ry="3.7"
+          fill="url(#oc-tree-apple)"
+        />
+        <ellipse
+          cx="-18"
+          cy="-40"
+          rx="4.4"
+          ry="3.7"
+          fill="url(#oc-tree-apple)"
+        />
 
-      {/* Tier 3 (upper-mid scalloped bough overlapping those mid apples cleanly) */}
-      <path
-        d="M-26,-43 C-35,-47 -35,-58 -25,-63 C-28,-71 -18,-79 -8,-76 L10,-76 C21,-79 30,-70 26,-61 C34,-55 32,-44 23,-41 C16,-37 8,-40 3,-44 C-4,-39 -13,-40 -18,-44 C-22,-42 -24,-42 -26,-43 Z"
-        fill="url(#oc-tree-canopy-lit)"
-      />
-      {/* Tucked upper-right apple clearly peeking beneath Tier 4 crown */}
-      <ellipse cx="11" cy="-58" rx="4.2" ry="3.5" fill="url(#oc-tree-apple)" />
+        {/* Tier 3 (upper-mid scalloped bough overlapping those mid apples cleanly) */}
+        <path
+          d="M-26,-43 C-35,-47 -35,-58 -25,-63 C-28,-71 -18,-79 -8,-76 L10,-76 C21,-79 30,-70 26,-61 C34,-55 32,-44 23,-41 C16,-37 8,-40 3,-44 C-4,-39 -13,-40 -18,-44 C-22,-42 -24,-42 -26,-43 Z"
+          fill="url(#oc-tree-canopy-lit)"
+        />
+        {/* Tucked upper-right apple clearly peeking beneath Tier 4 crown */}
+        <ellipse
+          cx="11"
+          cy="-58"
+          rx="4.2"
+          ry="3.5"
+          fill="url(#oc-tree-apple)"
+        />
 
-      {/* Tier 4 (plump rounded sunlit storybook crown) */}
-      <path
-        d="M-19,-61 C-26,-67 -23,-78 -13,-81 C-11,-90 2,-94 11,-87 C21,-87 26,-76 19,-68 C22,-61 15,-55 8,-58 C2,-54 -7,-54 -12,-58 C-15,-58 -17,-59 -19,-61 Z"
-        fill="#89b860"
-      />
-      {/* Soft sculpted bough highlights & gentle underside leaf crevices */}
-      <path
-        d="M-26,-31 Q-16,-37 -7,-33 M-20,-50 Q-9,-56 3,-51 M8,-52 Q18,-56 24,-49 M-12,-72 Q-1,-80 10,-74"
-        fill="none"
-        stroke="#9dca6f"
-        strokeWidth="2.0"
-        strokeLinecap="round"
-        opacity="0.52"
-      />
-      <path
-        d="M-26,-24 Q-17,-19 -9,-23 M4,-24 Q14,-19 23,-23 M-18,-43 Q-8,-38 3,-42 M9,-43 Q17,-39 23,-42"
-        fill="none"
-        stroke="#517b35"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        opacity="0.42"
-      />
+        {/* Tier 4 (plump rounded sunlit storybook crown) */}
+        <path
+          d="M-19,-61 C-26,-67 -23,-78 -13,-81 C-11,-90 2,-94 11,-87 C21,-87 26,-76 19,-68 C22,-61 15,-55 8,-58 C2,-54 -7,-54 -12,-58 C-15,-58 -17,-59 -19,-61 Z"
+          fill="#89b860"
+        />
+        {/* Soft sculpted bough highlights & gentle underside leaf crevices */}
+        <path
+          d="M-26,-31 Q-16,-37 -7,-33 M-20,-50 Q-9,-56 3,-51 M8,-52 Q18,-56 24,-49 M-12,-72 Q-1,-80 10,-74"
+          fill="none"
+          stroke="#9dca6f"
+          strokeWidth="2.0"
+          strokeLinecap="round"
+          opacity="0.52"
+        />
+        <path
+          d="M-26,-24 Q-17,-19 -9,-23 M4,-24 Q14,-19 23,-23 M-18,-43 Q-8,-38 3,-42 M9,-43 Q17,-39 23,-42"
+          fill="none"
+          stroke="#517b35"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          opacity="0.42"
+        />
+      </g>
+
+      {/* Interactive tap reaction: ripe crimson apple detaches & bounces softly into grass */}
+      {reactionTick > 0 && (
+        <g
+          key={`apple-drop-${reactionTick}`}
+          className="puzzle-scenery-apple-drop"
+          aria-hidden="true"
+        >
+          <g transform="translate(14, -22)">
+            <ellipse
+              cx="0"
+              cy="0"
+              rx="4.2"
+              ry="3.8"
+              fill="url(#oc-tree-apple)"
+            />
+            <path
+              d="M 0,-3.2 Q 0.9,-5.2 2.0,-5.3"
+              fill="none"
+              stroke="#593318"
+              strokeWidth="1.0"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 1.2,-4.4 Q 4.4,-6.0 4.6,-3.0 Q 2.4,-2.2 1.2,-4.4 Z"
+              fill="#7cb152"
+            />
+            <circle
+              cx="-1.3"
+              cy="-1.1"
+              r="0.95"
+              fill="#ffd2d2"
+              opacity="0.82"
+            />
+          </g>
+        </g>
+      )}
 
       {/* 2. Front-center Topiary: Tall sculpted rounded leafy Pawn / cypress shrub */}
       <g transform="translate(12, 34)">

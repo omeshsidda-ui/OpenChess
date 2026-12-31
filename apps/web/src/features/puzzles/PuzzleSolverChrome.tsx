@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Compass,
   Eye,
-  Flame,
   Lightbulb,
   List,
   RotateCcw,
@@ -19,6 +18,7 @@ import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
 import { PromotionOverlay } from '@/shared/board/PromotionOverlay';
 import { usePlayBoardInteraction } from '@/shared/board/playBoardShared';
 import type { Visuals } from '@/shared/coach/VisualCoaching';
+import { StreakFlameIcon } from '@/shared/icons';
 import { triggerHaptic } from '@/shared/lib/nativeMotion';
 import { TierBadge } from './PuzzlePathScenery';
 import { PUZZLE_THEME_FILTERS, type PuzzleMode } from './puzzles';
@@ -304,7 +304,10 @@ export function PuzzleHud({
           testId="streak-run"
           value={
             <>
-              <Flame size={iconSize} aria-hidden="true" />
+              <StreakFlameIcon
+                streak={puzzles.streakRun}
+                size={isMobile ? 16 : 18}
+              />
               {isMobile ? (
                 <>
                   Streak <b>{puzzles.streakRun}</b>

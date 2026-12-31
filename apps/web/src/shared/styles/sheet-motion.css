@@ -160,20 +160,29 @@
     animation: oc-backdrop-fade-out 160ms ease-in both;
   }
 
-  dialog.mobile-game-over-modal[open] {
+  dialog:is(.mobile-game-over-modal, .puzzle-celebration-modal)[open] {
     animation: oc-gameover-pop-in 260ms var(--ease-ios-spring) both;
   }
 
-  dialog.mobile-game-over-modal[open][data-closing='true'] {
+  dialog:is(
+      .mobile-game-over-modal,
+      .puzzle-celebration-modal
+    )[open][data-closing='true'] {
     animation: oc-modal-pop-out 160ms var(--ease-ios-press) both;
     pointer-events: none;
   }
 
-  dialog.mobile-game-over-modal[open]::backdrop {
+  dialog:is(
+      .mobile-game-over-modal,
+      .puzzle-celebration-modal
+    )[open]::backdrop {
     animation: oc-backdrop-fade-in 200ms ease-out both;
   }
 
-  dialog.mobile-game-over-modal[open][data-closing='true']::backdrop {
+  dialog:is(
+      .mobile-game-over-modal,
+      .puzzle-celebration-modal
+    )[open][data-closing='true']::backdrop {
     animation: oc-backdrop-fade-out 160ms ease-in both;
   }
 
