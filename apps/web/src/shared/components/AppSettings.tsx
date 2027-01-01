@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useDialogMotion } from './useDialogMotion';
 import { Gauge, Moon, Star, Sun, X } from 'lucide-react';
 import type { BoardSoundsControl } from '@/shared/board/BoardSoundsButton';
@@ -8,12 +8,23 @@ import {
   type BoardColorTheme,
 } from '@/shared/board/boardPreferences';
 import { usePremovePreference } from '@/shared/board/premove';
-import { useHapticsPreference } from '@/shared/lib/nativeMotion';
+import {
+  useHapticsPreference,
+  type HapticRequestResult,
+} from '@/shared/lib/nativeMotion';
 import { useSkillEarningPreference } from '@/shared/lib/skillPreference';
 import { CoachSettings } from '@/shared/coach/Coach';
 import { LayerOptions, type Visuals } from '@/shared/coach/VisualCoaching';
 import { ReviewStrengthSelect } from '@/shared/lib/ReviewStrengthSelect';
 import './app-settings.css';
+
+const HAPTIC_STATUS: Record<HapticRequestResult, string> = {
+  disabled: '',
+  'reduced-motion': 'Your device’s Reduce Motion setting pauses vibration.',
+  unavailable: 'Vibration is unavailable in this browser.',
+  rejected: 'The browser couldn’t complete the vibration request.',
+  requested: '',
+};
 
 export function BoardColorPreview() {
   return (
@@ -38,6 +49,8 @@ export function GameplaySettingsSection({
 }) {
   const premove = usePremovePreference();
   const haptics = useHapticsPreference();
+  const [hapticResult, setHapticResult] =
+    useState<HapticRequestResult>('disabled');
   return (
     <section className="oc-settings-section" aria-label="Gameplay settings">
       <h3 className="oc-settings-heading">Gameplay</h3>
@@ -71,9 +84,12 @@ export function GameplaySettingsSection({
             role="switch"
             className="oc-switch"
             checked={haptics.enabled}
-            onChange={haptics.toggle}
+            onChange={() => setHapticResult(haptics.toggle())}
           />
         </label>
+        <small className="oc-settings-status" role="status">
+          {haptics.enabled ? HAPTIC_STATUS[hapticResult] : ''}
+        </small>
         {theme && onThemeChange && (
           <label className="oc-settings-row">
             <span className="oc-settings-label-icon">

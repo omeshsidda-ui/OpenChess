@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.11] - 2027-01-01
+
+### Fixed
+
+- **Mobile haptics:** Keep board vibration on when move animation is off. Control Haptic feedback separately in Board & Gameplay.
+
 ## [1.7.10] - 2027-01-01
 
 ### Added

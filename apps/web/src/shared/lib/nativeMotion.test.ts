@@ -58,7 +58,7 @@ describe('nativeMotion', () => {
     expect(prefersReducedMotion()).toBe(true);
   });
 
-  it('vibrates with semantic patterns only when supported, enabled, and motion is allowed', () => {
+  it('requests semantic patterns while haptics are enabled', () => {
     const vibrate = vi.fn().mockReturnValue(true);
     const storage = new Map<string, string>();
     stubDom({ vibrate, storage });
@@ -72,13 +72,26 @@ describe('nativeMotion', () => {
 
     setHapticsEnabled(false);
     expect(isHapticsEnabled()).toBe(false);
-    triggerHaptic('success');
+    expect(triggerHaptic('success')).toBe('disabled');
     expect(vibrate).toHaveBeenCalledTimes(2);
+  });
 
-    setHapticsEnabled(true);
-    stubDom({ motion: 'off', vibrate, storage });
-    triggerHaptic('success');
-    expect(vibrate).toHaveBeenCalledTimes(2);
+  it('requests haptics with Move animation off even if the browser declines', () => {
+    const vibrate = vi.fn().mockReturnValue(false);
+    stubDom({ motion: 'off', vibrate });
+
+    expect(prefersReducedMotion()).toBe(true);
+    const result = triggerHaptic('light');
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith(7);
+    expect(result).toBe('rejected');
+  });
+
+  it('skips haptics when the OS requests reduced motion', () => {
+    const vibrate = vi.fn();
+    stubDom({ reduced: true, vibrate });
+
+    expect(triggerHaptic('move')).toBe('reduced-motion');
+    expect(vibrate).not.toHaveBeenCalled();
   });
 
   it('maps chess moves and outcomes to appropriate haptic patterns', () => {
@@ -92,8 +105,17 @@ describe('nativeMotion', () => {
     expect(hapticForMove('e4', 'lose')).toBe('medium');
   });
 
-  it('is a safe no-op when navigator.vibrate is missing (iOS Safari)', () => {
-    stubDom({ vibrate: undefined });
-    expect(() => triggerHaptic('medium')).not.toThrow();
+  it('reports an unavailable Vibration API', () => {
+    stubDom({});
+    expect(triggerHaptic('medium')).toBe('unavailable');
+  });
+
+  it('handles a thrown vibration request', () => {
+    const vibrate = vi.fn(() => {
+      throw new Error('Vibration blocked');
+    });
+    stubDom({ vibrate });
+    expect(triggerHaptic('move')).toBe('rejected');
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith(9);
   });
 });
