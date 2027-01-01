@@ -50,13 +50,38 @@ describe('public Lichess stats', () => {
     );
   });
 
-  it('reads game record and peak from the perf response and refreshes when account activity changes', async () => {
+  it('reads game record, peak date, best win, streak, percentile, and avg opponent from the perf response', async () => {
     const response = (rating: number) =>
       Response.json({
         perf: { glicko: { rating }, nb: 10 },
+        rank: 42,
+        percentile: 77.24,
         stat: {
-          highest: { int: 1653 },
-          count: { all: 12, win: 8, draw: 0, loss: 4 },
+          highest: { int: 1653, at: '2026-11-20T19:10:52.073Z' },
+          bestWins: {
+            results: [
+              {
+                opRating: 1865,
+                opId: { name: 'StrongOpp', id: 'strongopp' },
+                at: '2026-11-18T12:00:00.000Z',
+                gameId: 'abc123',
+              },
+            ],
+          },
+          resultStreak: {
+            win: {
+              cur: { v: 2 },
+              max: { v: 6 },
+            },
+          },
+          count: {
+            all: 12,
+            win: 8,
+            draw: 0,
+            loss: 4,
+            opAvg: 1540.6,
+            seconds: 7200,
+          },
         },
       });
     const fetch = vi
@@ -69,9 +94,22 @@ describe('public Lichess stats', () => {
       rating: 1578,
       games: 12,
       peak: 1653,
+      peakAt: '2026-11-20T19:10:52.073Z',
       win: 8,
       draw: 0,
       loss: 4,
+      rank: 42,
+      percentile: 77.2,
+      bestWin: {
+        opponent: 'StrongOpp',
+        opponentRating: 1865,
+        at: '2026-11-18T12:00:00.000Z',
+        gameId: 'abc123',
+      },
+      bestWinStreak: 6,
+      currentWinStreak: 2,
+      avgOpponent: 1541,
+      secondsPlayed: 7200,
     });
     expect(await fetchPerfStats('perfuser', 'blitz', '10')).toEqual(first);
     expect((await fetchPerfStats('perfuser', 'blitz', '11')).data?.rating).toBe(

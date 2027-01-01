@@ -11,13 +11,27 @@ export const STATS_PERFS = {
 export type StatsPerf = keyof typeof STATS_PERFS;
 export type RatingPoint = { date: number; rating: number };
 export type RatingHistory = Partial<Record<StatsPerf, RatingPoint[]>>;
+export type BestWinSummary = {
+  opponent: string;
+  opponentRating: number;
+  at?: string;
+  gameId?: string;
+};
 export type PerfStats = {
   rating?: number;
   peak?: number;
+  peakAt?: string;
   games?: number;
   win?: number;
   draw?: number;
   loss?: number;
+  rank?: number;
+  percentile?: number;
+  bestWin?: BestWinSummary;
+  bestWinStreak?: number;
+  currentWinStreak?: number;
+  avgOpponent?: number;
+  secondsPlayed?: number;
 };
 
 type StatsResult<T> = { data: T | null; unavailable: boolean };
@@ -130,22 +144,98 @@ function finite(value: unknown) {
 function parsePerf(raw: unknown): PerfStats {
   const payload = raw as {
     perf?: { glicko?: { rating?: unknown }; nb?: unknown };
+    rank?: unknown;
+    percentile?: unknown;
     stat?: {
-      highest?: { int?: unknown };
-      count?: { all?: unknown; win?: unknown; draw?: unknown; loss?: unknown };
+      highest?: { int?: unknown; at?: unknown };
+      bestWins?: {
+        results?: Array<{
+          opRating?: unknown;
+          opId?: { name?: unknown; id?: unknown };
+          at?: unknown;
+          gameId?: unknown;
+        }>;
+      };
+      resultStreak?: {
+        win?: {
+          cur?: { v?: unknown };
+          max?: { v?: unknown };
+        };
+      };
+      count?: {
+        all?: unknown;
+        win?: unknown;
+        draw?: unknown;
+        loss?: unknown;
+        opAvg?: unknown;
+        seconds?: unknown;
+      };
     };
   } | null;
   if (!payload?.perf && !payload?.stat)
     throw new Error('Invalid performance stats.');
   const rating = finite(payload.perf?.glicko?.rating);
   const count = payload.stat?.count;
+  const highestAt =
+    typeof payload.stat?.highest?.at === 'string' &&
+    payload.stat.highest.at.trim()
+      ? payload.stat.highest.at.trim()
+      : undefined;
+  const topWin = payload.stat?.bestWins?.results?.[0];
+  const topWinRating = finite(topWin?.opRating);
+  const topWinOpponent =
+    typeof topWin?.opId?.name === 'string' && topWin.opId.name.trim()
+      ? topWin.opId.name.trim()
+      : typeof topWin?.opId?.id === 'string' && topWin.opId.id.trim()
+        ? topWin.opId.id.trim()
+        : undefined;
+  const bestWin: BestWinSummary | undefined =
+    topWinOpponent && topWinRating !== undefined
+      ? {
+          opponent: topWinOpponent,
+          opponentRating: Math.round(topWinRating),
+          at:
+            typeof topWin?.at === 'string' && topWin.at.trim()
+              ? topWin.at.trim()
+              : undefined,
+          gameId:
+            typeof topWin?.gameId === 'string' && topWin.gameId.trim()
+              ? topWin.gameId.trim()
+              : undefined,
+        }
+      : undefined;
+  const avgOpponent = finite(count?.opAvg);
+  const percentile = finite(payload.percentile);
+  const rank = finite(payload.rank);
+  const bestWinStreak = finite(payload.stat?.resultStreak?.win?.max?.v);
+  const currentWinStreak = finite(payload.stat?.resultStreak?.win?.cur?.v);
+  const secondsPlayed = finite(count?.seconds);
+
   return {
     rating: rating === undefined ? undefined : Math.round(rating),
     peak: finite(payload.stat?.highest?.int),
+    ...(highestAt ? { peakAt: highestAt } : {}),
     games: finite(count?.all) ?? finite(payload.perf?.nb),
     win: finite(count?.win),
     draw: finite(count?.draw),
     loss: finite(count?.loss),
+    ...(rank !== undefined ? { rank: Math.round(rank) } : {}),
+    ...(percentile !== undefined
+      ? { percentile: Math.round(percentile * 10) / 10 }
+      : {}),
+    ...(bestWin ? { bestWin } : {}),
+    ...(bestWinStreak !== undefined
+      ? { bestWinStreak: Math.max(0, Math.round(bestWinStreak)) }
+      : {}),
+    ...(currentWinStreak !== undefined
+      ? { currentWinStreak: Math.max(0, Math.round(currentWinStreak)) }
+      : {}),
+    ...(avgOpponent !== undefined && avgOpponent > 0
+      ? { avgOpponent: Math.round(avgOpponent) }
+      : {}),
+    ...(secondsPlayed !== undefined && secondsPlayed >= 0
+      ? { secondsPlayed: Math.round(secondsPlayed) }
+      : {}),
   };
 }
 

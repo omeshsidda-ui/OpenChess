@@ -1,0 +1,103 @@
+@layer feature {
+  .container {
+    display: grid;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+    column-gap: 12px;
+    padding: 8px 0 4px;
+  }
+
+  .row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 8px 0 4px;
+  }
+
+  .cell {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .value {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 850;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    color: var(--ink);
+  }
+
+  .row .value {
+    font-size: 26px;
+  }
+
+  .meta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1.2;
+  }
+
+  .label {
+    color: var(--ink-muted);
+  }
+
+  .pct {
+    color: var(--ink-muted);
+    font-weight: 650;
+  }
+
+  .badge {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 3.5px;
+    flex: none;
+  }
+
+  .badgeGames {
+    background: rgba(255, 255, 255, 0.14);
+    color: #e2e0da;
+  }
+
+  :global(:root[data-theme='light']) .badgeGames {
+    background: #e5e2db;
+    color: #4a4741;
+  }
+
+  .badgeWin {
+    background: #81b64c;
+    color: #162409;
+  }
+
+  .badgeDraw {
+    background: #8b8984;
+    color: #1e1d1b;
+  }
+
+  :global(:root[data-theme='light']) .badgeDraw {
+    background: #b8b5ae;
+    color: #2b2926;
+  }
+
+  .badgeLoss {
+    background: #ca3431;
+    color: #ffffff;
+  }
+}

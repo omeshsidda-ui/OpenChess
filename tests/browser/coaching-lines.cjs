@@ -160,20 +160,30 @@ async function checkCoachingLines(
   await button('Previous move').click();
   await page.waitForFunction(() => window.events.length >= 5);
   assert.equal(await page.evaluate(() => window.events[3]), 'cancel');
-  // Rapid stepping faster than 220 ms debounce should not pile up intermediate audio.
+  // Pin the tap cadence; separate Playwright clicks can exceed the debounce on slow CI.
+  const clockTime = Date.now();
+  await page.clock.install({ time: clockTime });
+  await page.clock.pauseAt(clockTime + 1000);
   const beforeRapid = await page.evaluate(() => window.events.length);
-  await button('Next move').click();
-  await button('Previous move').click();
-  await button('Next move').click();
-  await page.waitForFunction(
-    (n) => window.events.slice(n).some((e) => Array.isArray(e)),
-    beforeRapid,
-  );
-  const rapidSpoken = await page.evaluate(
-    (n) => window.events.slice(n).filter((e) => Array.isArray(e)),
-    beforeRapid,
-  );
-  assert.equal(rapidSpoken.length, 1);
+  const rapidSpoken = () =>
+    page.evaluate(
+      (n) => window.events.slice(n).filter((e) => Array.isArray(e)),
+      beforeRapid,
+    );
+  try {
+    // Dispatch to the real controls without waiting on paused animation frames.
+    await button('Next move').dispatchEvent('click');
+    await page.clock.runFor(50);
+    await button('Previous move').dispatchEvent('click');
+    await page.clock.runFor(50);
+    await button('Next move').dispatchEvent('click');
+    await page.clock.runFor(150);
+    assert.equal((await rapidSpoken()).length, 0);
+    await page.clock.runFor(300);
+    assert.equal((await rapidSpoken()).length, 1);
+  } finally {
+    await page.clock.resume();
+  }
   await button('Show consequence').click();
   await stopped();
   await button('Hide line').click();

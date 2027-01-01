@@ -1,0 +1,243 @@
+@layer feature {
+  .wrap {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .bleed {
+    margin-inline: -16px;
+  }
+
+  .canvas {
+    position: relative;
+    width: 100%;
+    height: 188px;
+    background: var(--stats-chart-bg, rgba(255, 255, 255, 0.025));
+    border-top: 1px solid var(--stats-grid-border, rgba(255, 255, 255, 0.06));
+    border-bottom: 1px solid var(--stats-grid-border, rgba(255, 255, 255, 0.06));
+    overflow: visible;
+  }
+
+  :global(:root[data-theme='light']) .canvas {
+    background: #f5f3ee;
+    border-color: rgba(41, 40, 37, 0.08);
+  }
+
+  .svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+
+  .gradTop {
+    stop-color: #7ad3ee;
+    stop-opacity: 0.34;
+  }
+
+  .gradBottom {
+    stop-color: #7ad3ee;
+    stop-opacity: 0.03;
+  }
+
+  :global(:root[data-theme='light']) .gradTop {
+    stop-color: #1f86a6;
+    stop-opacity: 0.24;
+  }
+
+  :global(:root[data-theme='light']) .gradBottom {
+    stop-color: #1f86a6;
+    stop-opacity: 0.02;
+  }
+
+  .gridLine {
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+
+  :global(:root[data-theme='light']) .gridLine {
+    stroke: rgba(41, 40, 37, 0.11);
+  }
+
+  .line {
+    fill: none;
+    stroke: #8adbf4;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  :global(:root[data-theme='light']) .line {
+    stroke: #1b80a0;
+  }
+
+  .area {
+    pointer-events: none;
+  }
+
+  .guideLine {
+    stroke: rgba(138, 219, 244, 0.55);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+    pointer-events: none;
+  }
+
+  :global(:root[data-theme='light']) .guideLine {
+    stroke: rgba(27, 128, 160, 0.5);
+  }
+
+  .yAxis {
+    position: absolute;
+    inset: 0 auto 0 10px;
+    pointer-events: none;
+  }
+
+  .yLabel {
+    position: absolute;
+    left: 0;
+    transform: translateY(-112%);
+    font-size: 11px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    line-height: 1;
+  }
+
+  .yLabelTop {
+    transform: translateY(4px);
+  }
+
+  :global(:root[data-theme='light']) .yLabel {
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+  }
+
+  .dot {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #8adbf4;
+    border: 2px solid var(--screen-background);
+    box-shadow: 0 0 0 4px rgba(138, 219, 244, 0.24);
+    pointer-events: none;
+  }
+
+  :global(:root[data-theme='light']) .dot {
+    background: #1b80a0;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(27, 128, 160, 0.2);
+  }
+
+  .tooltip {
+    position: absolute;
+    top: 8px;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: #33312d;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f4f3ef;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    pointer-events: none;
+  }
+
+  :global(:root[data-theme='light']) .tooltip {
+    background: #ffffff;
+    border-color: #d8d4cb;
+    color: #1f1e1b;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .tooltip strong {
+    font-size: 13px;
+    font-weight: 850;
+  }
+
+  .tooltip span {
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .xAxis {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xStart {
+    text-align: left;
+  }
+
+  .xCenter {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .xEnd {
+    text-align: right;
+  }
+
+  .empty {
+    min-height: 188px;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.025);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--ink-muted);
+    text-align: center;
+    font-size: 14px;
+  }
+
+  :global(:root[data-theme='light']) .empty {
+    background: #f5f3ee;
+    border-color: rgba(41, 40, 37, 0.08);
+  }
+
+  .empty p {
+    margin: 0;
+  }
+
+  /* Accessible keyboard scrubber kept compact & visually clean */
+  .srScrubber {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    font-size: 16px;
+  }
+
+  .srScrubber:focus-visible {
+    position: static;
+    width: 100%;
+    height: 36px;
+    margin: 4px 0 0;
+    clip-path: none;
+    overflow: visible;
+    accent-color: #8adbf4;
+  }
+}
