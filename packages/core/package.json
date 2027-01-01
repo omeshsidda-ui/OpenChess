@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mliebelt/pgn-parser": "^1.4.19",
+    "@mliebelt/pgn-parser": "^1.6.0",
     "chess.js": "catalog:"
   },
   "devDependencies": {
