@@ -126,11 +126,14 @@
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    min-height: 52px;
-    padding: 0 14px;
+    min-height: 56px;
+    padding: 0 16px;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.06);
+    background: linear-gradient(
+      color-mix(in srgb, var(--well), var(--ink) 10%),
+      var(--well)
+    );
     color: var(--ink);
     font: inherit;
     cursor: pointer;
@@ -179,21 +182,13 @@
 
   .tab {
     position: relative;
-    min-height: 44px;
-    padding: 0 2px;
-    border: 0;
-    background: transparent;
-    color: var(--ink-muted);
-    font: 700 14.5px var(--font-ui);
-    cursor: pointer;
-  }
-
-  .tabActive {
+    margin: 0;
+    padding: 14px 12px;
     color: var(--ink);
-    font-weight: 800;
+    font: 800 14px var(--font-ui);
   }
 
-  .tabActive::after {
+  .tab::after {
     content: '';
     position: absolute;
     left: 0;
@@ -201,7 +196,7 @@
     bottom: -1px;
     height: 3px;
     border-radius: 3px 3px 0 0;
-    background: #81b64c;
+    background: var(--primary);
   }
 
   /* Hero rating + timeframe chips + chart */
@@ -335,6 +330,23 @@
   .breakdownBlock {
     display: grid;
     gap: 6px;
+  }
+
+  .puzzleActivity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--well);
+  }
+
+  .puzzleActivity strong {
+    margin-inline-start: auto;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
   }
 
   .splitNote {

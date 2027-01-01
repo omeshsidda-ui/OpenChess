@@ -652,6 +652,27 @@ module.exports = async function connectedHome(browser, base, mobile) {
         await whiteBtn.click();
         assert.equal(await whiteBtn.getAttribute('aria-pressed'), 'true');
 
+        await statsPane
+          .getByRole('button', { name: 'Select rating category: Blitz' })
+          .click();
+        await pickerDialog.locator('[data-perf="puzzle"]').click();
+        await pickerDialog.waitFor({ state: 'detached' });
+        const puzzleActivity = statsPane.getByRole('region', {
+          name: 'Puzzle activity',
+        });
+        await puzzleActivity.waitFor();
+        assert.match(await puzzleActivity.innerText(), /120/);
+        assert.equal(
+          await statsPane
+            .getByRole('button', { name: 'White', exact: true })
+            .count(),
+          0,
+        );
+        assert.equal(
+          await statsPane.getByText('Wins', { exact: true }).count(),
+          0,
+        );
+
         // Navigate back to Profile and confirm Bullet tile pre-selects Bullet.
         await page.goBack();
         await heading('@Alice').waitFor();

@@ -350,7 +350,7 @@ export function MobileStats({
         ) : (
           <>
             <div ref={sentinelRef} className={styles.identity}>
-              <PlayerAvatar size={58} radius={10} />
+              <PlayerAvatar size={78} radius={8} />
               <div className={styles.identityText}>
                 <div className={styles.handleRow}>
                   <h2>@{username}</h2>
@@ -388,19 +388,8 @@ export function MobileStats({
               />
             </button>
 
-            <div
-              className={styles.tabsRow}
-              role="tablist"
-              aria-label="Stats view"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected="true"
-                className={`${styles.tab} ${styles.tabActive}`}
-              >
-                Overview
-              </button>
+            <div className={styles.tabsRow}>
+              <h2 className={styles.tab}>Overview</h2>
             </div>
 
             <section
@@ -488,11 +477,22 @@ export function MobileStats({
               </div>
             )}
 
-            <OutcomeBreakdownGrid
-              outcomes={activeOutcomes}
-              layout="grid"
-              gamesLabel={perf === 'puzzle' ? 'Puzzles' : 'Games'}
-            />
+            {perf === 'puzzle' ? (
+              <section
+                className={styles.puzzleActivity}
+                aria-label="Puzzle activity"
+              >
+                <RatingCategoryIcon kind="puzzle" size={24} />
+                <span>Puzzles played</span>
+                <strong>
+                  {(
+                    perfStats?.games ?? accountRating?.games
+                  )?.toLocaleString() ?? '—'}
+                </strong>
+              </section>
+            ) : (
+              <OutcomeBreakdownGrid outcomes={activeOutcomes} layout="grid" />
+            )}
 
             {perf !== 'puzzle' && (
               <>

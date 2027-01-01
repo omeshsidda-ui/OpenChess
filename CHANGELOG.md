@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.10] - 2027-01-01
+
+### Added
+
+- **Mobile Stats:** Open rating history, game results by color, and career highlights from your mobile profile. See puzzle activity separately from game outcomes.
+
 ## [1.7.9] - 2027-01-01
 
 ### Added
