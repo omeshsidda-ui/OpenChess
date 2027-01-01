@@ -108,9 +108,27 @@ async function mockLichess(page, base) {
       const perf = profile.perfs[pathname.split('/').at(-1)];
       return json({
         perf: { glicko: { rating: perf.rating }, nb: perf.games },
+        rank: 120,
+        percentile: 77.2,
         stat: {
-          highest: { int: 1900 },
-          count: { all: perf.games, win: 20, draw: 5, loss: 10 },
+          highest: { int: 1900, at: '2026-11-20T19:10:52.073Z' },
+          bestWins: {
+            results: [
+              {
+                opRating: 1865,
+                opId: { name: 'StrongOpp', id: 'strongopp' },
+                at: '2026-11-18T12:00:00.000Z',
+                gameId: 'bestwin1',
+              },
+            ],
+          },
+          resultStreak: {
+            win: {
+              cur: { v: 2 },
+              max: { v: 6 },
+            },
+          },
+          count: { all: perf.games, win: 20, draw: 5, loss: 10, opAvg: 1712 },
         },
       });
     }
@@ -545,38 +563,96 @@ module.exports = async function connectedHome(browser, base, mobile) {
           .getByRole('region', { name: 'Lichess player stats' })
           .getByRole('button', { name: 'View All' })
           .click();
-        await heading('Profile & Stats').waitFor();
+        await heading('Stats').waitFor();
         await settleMobile();
-      } else {
-        await heading('Profile & Stats').waitFor();
-      }
-      await page.getByRole('img', { name: 'Rapid rating history' }).waitFor();
-      await page.getByText('20W · 5D · 10L').first().waitFor();
-      const timeframe = page.getByRole('combobox', {
-        name: 'Rating history timeframe',
-      });
-      await timeframe.selectOption('30');
-      const slider = page.getByRole('slider', {
-        name: 'Inspect rating by date',
-      });
-      assert.equal(await slider.getAttribute('max'), '2');
-      await slider.press('Home');
-      assert.match(await slider.getAttribute('aria-valuetext'), /^1705 on/);
-      await slider.blur();
-      await capture(page, screenshots('profile-stats'), timeframe);
-      await page.goBack();
-      if (mobile) {
-        await heading('@Alice').waitFor();
-        await settleMobile();
-      }
-      await page
-        .locator('[data-perf="blitz"]')
-        .filter({ visible: true })
-        .first()
-        .click();
-      await page.getByRole('img', { name: 'Blitz rating history' }).waitFor();
-      assert.equal(await button('Blitz').getAttribute('aria-pressed'), 'true');
-      if (mobile) {
+        const statsPane = page.locator('.oc-nav-pane[data-active="true"]');
+        await statsPane
+          .getByRole('img', { name: 'Rapid rating history' })
+          .waitFor();
+        await statsPane.getByText('77.2%').waitFor();
+        await statsPane.getByText('1,900').waitFor();
+        assert.equal(
+          await page.locator('.oc-mobile-tabbar').isVisible(),
+          false,
+          'Bottom tab bar is hidden on full-screen Mobile Stats',
+        );
+        // Zero duplicate DOM IDs while Profile and Stats coexist during transition.
+        const statsDupIds = await page.evaluate(() => {
+          const seen = new Set();
+          const dups = [];
+          for (const el of document.querySelectorAll('[id]')) {
+            if (seen.has(el.id)) dups.push(el.id);
+            seen.add(el.id);
+          }
+          return dups;
+        });
+        assert.deepEqual(statsDupIds, [], 'No duplicate DOM IDs on Stats');
+        // Select 30D chip and verify scrubber keyboard behavior.
+        const tf30 = statsPane.getByRole('button', {
+          name: '30D',
+          exact: true,
+        });
+        await tf30.click();
+        assert.equal(await tf30.getAttribute('aria-pressed'), 'true');
+        const slider = statsPane.getByRole('slider', {
+          name: 'Inspect rating by date',
+        });
+        assert.equal(await slider.getAttribute('max'), '2');
+        await slider.press('Home');
+        assert.match(await slider.getAttribute('aria-valuetext'), /^1705 on/);
+        await capture(page, screenshots('profile-stats-scrub'), tf30);
+        await slider.blur();
+        await capture(page, screenshots('profile-stats'), tf30);
+
+        // Expand Show More Stats and verify Highlights + Average Opponent Rating.
+        await statsPane
+          .getByRole('button', { name: 'Show More Stats' })
+          .click();
+        await statsPane.getByText('StrongOpp').waitFor();
+        await statsPane.getByText('1,712').waitFor();
+        await statsPane.evaluate((el) => {
+          el.scrollTop = el.scrollHeight;
+        });
+        await capture(
+          page,
+          screenshots('profile-stats-expanded'),
+          statsPane.getByRole('button', { name: 'Show Less Stats' }),
+        );
+        await statsPane.evaluate((el) => {
+          el.scrollTop = 0;
+        });
+
+        // Switch pools using the bottom sheet picker.
+        await statsPane
+          .getByRole('button', { name: 'Select rating category: Rapid' })
+          .click();
+        const pickerDialog = page.getByRole('dialog', {
+          name: 'Choose rating category',
+        });
+        await pickerDialog.waitFor();
+        await capture(
+          page,
+          screenshots('profile-stats-picker'),
+          pickerDialog.locator('[data-perf="rapid"]'),
+        );
+        await pickerDialog.locator('[data-perf="blitz"]').click();
+        await pickerDialog.waitFor({ state: 'detached' });
+        await statsPane
+          .getByRole('img', { name: 'Blitz rating history' })
+          .waitFor();
+        await statsPane
+          .getByRole('button', { name: 'Select rating category: Blitz' })
+          .waitFor();
+
+        // Test White/Black local split filter switches cleanly.
+        const whiteBtn = statsPane.getByRole('button', {
+          name: 'White',
+          exact: true,
+        });
+        await whiteBtn.click();
+        assert.equal(await whiteBtn.getAttribute('aria-pressed'), 'true');
+
+        // Navigate back to Profile and confirm Bullet tile pre-selects Bullet.
         await page.goBack();
         await heading('@Alice').waitFor();
         await settleMobile();
@@ -588,10 +664,9 @@ module.exports = async function connectedHome(browser, base, mobile) {
         await page
           .getByRole('img', { name: 'Bullet rating history' })
           .waitFor();
-        assert.equal(
-          await button('Bullet').getAttribute('aria-pressed'),
-          'true',
-        );
+        await page
+          .getByRole('button', { name: 'Select rating category: Bullet' })
+          .waitFor();
         await page.goBack();
         await heading('@Alice').waitFor();
         await settleMobile();
@@ -616,6 +691,33 @@ module.exports = async function connectedHome(browser, base, mobile) {
         );
         await page.goBack();
         await settleMobile();
+      } else {
+        await heading('Profile & Stats').waitFor();
+        await page.getByRole('img', { name: 'Rapid rating history' }).waitFor();
+        await page.getByText('20W · 5D · 10L').first().waitFor();
+        const timeframe = page.getByRole('combobox', {
+          name: 'Rating history timeframe',
+        });
+        await timeframe.selectOption('30');
+        const slider = page.getByRole('slider', {
+          name: 'Inspect rating by date',
+        });
+        assert.equal(await slider.getAttribute('max'), '2');
+        await slider.press('Home');
+        assert.match(await slider.getAttribute('aria-valuetext'), /^1705 on/);
+        await slider.blur();
+        await capture(page, screenshots('profile-stats'), timeframe);
+        await page.goBack();
+        await page
+          .locator('[data-perf="blitz"]')
+          .filter({ visible: true })
+          .first()
+          .click();
+        await page.getByRole('img', { name: 'Blitz rating history' }).waitFor();
+        assert.equal(
+          await button('Blitz').getAttribute('aria-pressed'),
+          'true',
+        );
       }
       assert.deepEqual(
         errors,

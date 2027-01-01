@@ -26,6 +26,11 @@ const MobileProfile = lazy(() =>
     default: m.MobileProfile,
   })),
 );
+const MobileStats = lazy(() =>
+  import('@/features/home/stats/MobileStats').then((m) => ({
+    default: m.MobileStats,
+  })),
+);
 const MobilePlayLive = lazy(() =>
   import('@/features/bots/MobilePlay').then((m) => ({
     default: m.MobilePlayLive,
@@ -215,6 +220,19 @@ export function createMobileRouteRenderer(deps: MobileRouteRendererDeps) {
             flow.visit({ screen: 'play-online' });
           }}
           onOpenGame={(entry) => review.safeOpen(entry.pgn, entry)}
+        />
+      ) : activeRoute.screen === 'stats' ? (
+        <MobileStats
+          key={activeRoute.statsPerf ?? 'default'}
+          account={lichessAccount}
+          progress={progress}
+          recent={recent}
+          saved={saved}
+          initialPerf={activeRoute.statsPerf}
+          onBack={() => flow.back('more')}
+          onConnect={() => flow.visit({ screen: 'play-online' })}
+          onPlayBots={() => flow.visit({ screen: 'play-bots' })}
+          onImport={review.showImport}
         />
       ) : activeRoute.screen !== 'summary' &&
         activeRoute.screen !== 'guided' &&
