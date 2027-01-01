@@ -1,9 +1,10 @@
-# OpenChess progress archive (v1.0 – v1.7.7)
+# OpenChess progress archive (v1.0 – v1.7.8)
 
 Archived milestones superseded by [PROGRESS.md](../../PROGRESS.md) and [CHANGELOG.md](../../CHANGELOG.md). Use detailed docs only for the feature in hand.
 
-## v1.2 – v1.7.7 history
+## v1.2 – v1.7.8 history
 
+- **v1.7.8** (PR #56): Added native bottom-sheet swipe-to-dismiss, interactive left-edge swipe-back on non-board pushed routes with 400 ms fallback, unified Dark/Light tactile 3D CTA tokens, curated Pawn–Queen odds presets in Play Bots and Pass & Play (PGN FEN + Review handoff), and Watch pulsing LIVE dot with optional live move sounds.
 - **v1.7.7** (PR #55): Added Puzzle Path return motion (node-clear burst, parabolic knight hop, rolling XP/points), Level/Tier/Prestige intro-to-idle celebration modals, 5-tier evolving StreakFlameIcon, interactive tappable scenery (cottage, bench, pond, tree), 8-tier Puzzle Roadmap sheet, and live Home tier badges.
 - **v1.7.6** (PR #54): Unified Mobile Game Over modal across Play Bots, Pass & Play, and Play Online with 3D avatars, winner crown highlight, instant local stats (moves, lazy opening/time, material), Coach Leo teaser, 1-tap Game Review with clean Back return, Trophy/Options reopen, and suppressed stale Lichess reconnect banners.
 - **v1.7.5** (PR #53): Added a 20-cue polyphonic micro-audio engine (7 CC0 MP3s + 14 zero-asset procedural Web Audio cues for premoves, illegal drops, low-time, win/loss, draw offers, puzzles, and skills) plus a 7-pattern semantic haptic system with a persisted Board & Gameplay toggle across live play, puzzles, and review.

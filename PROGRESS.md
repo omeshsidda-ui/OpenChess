@@ -1,12 +1,12 @@
 # OpenChess progress
 
-See [roadmap](docs/ROADMAP.md), [CHANGELOG.md](CHANGELOG.md), and [v1.0–v1.7.7 archive](docs/archive/PROGRESS-v1.md). Keep only the latest 3 releases here (`<= 350` chars per bullet so `SessionStart` never clips).
+See [roadmap](docs/ROADMAP.md), [CHANGELOG.md](CHANGELOG.md), and [v1.0–v1.7.8 archive](docs/archive/PROGRESS-v1.md). Keep only the latest 3 releases here (`<= 350` chars per bullet so `SessionStart` never clips).
 
 ## Done
 
+- **v1.7.11** (PR #59): Mobile board haptics stay on when move animation is off, with a separate Haptic feedback setting under Board & Gameplay.
 - **v1.7.10** (PR #58): Added Mobile Stats with rating history, color-filtered game results, career highlights, and separate puzzle activity.
 - **v1.7.9** (PR #57): Split Mobile Profile from Stats on <= 680px: full-screen chess-pattern banner, PlayerAvatar with online dot, Lichess joined/flag/name metadata, tinted Streak/Puzzles/Skills tiles, deterministic local Milestones, reused Ratings/Friends/Game History rails with cross-screen friend sync, and clean signed-out flow.
-- **v1.7.8** (PR #56): Added native bottom-sheet swipe-to-dismiss, interactive left-edge swipe-back on non-board pushed routes with 400 ms fallback, unified Dark/Light tactile 3D CTA tokens, curated Pawn–Queen odds presets in Play Bots and Pass & Play (PGN FEN + Review handoff), and Watch pulsing LIVE dot with optional live move sounds.
 
 ## Next tasks
 
