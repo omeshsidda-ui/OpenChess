@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import type { LichessAccountControl } from '@/features/play-online/LichessAccountUI';
 import { useDialogMotion } from '@/shared/components/useDialogMotion';
@@ -16,15 +16,20 @@ export function MobileHomeFriends({
   account,
   recentGames,
   onChallengeFriend,
+  showActionCards = true,
   sheetOpen: controlledOpen,
   onSheetOpenChange,
 }: {
   account: LichessAccountControl;
   recentGames: readonly UnifiedGameItem[];
   onChallengeFriend: (username?: string) => void;
+  showActionCards?: boolean;
   sheetOpen?: boolean;
   onSheetOpenChange?: (open: boolean) => void;
 }) {
+  const uid = useId().replace(/:/g, '');
+  const headingId = `${uid}-friends-heading`;
+  const inputId = `${uid}-add-friend-input`;
   const signedIn = account.status === 'signed_in' && account.profile !== null;
   const selfUsername = account.profile?.username;
   const { friends, addFriend, removeFriend } = useLocalFriends(
@@ -102,13 +107,10 @@ export function MobileHomeFriends({
   }
 
   return (
-    <section
-      className={styles.section}
-      aria-labelledby="mobile-friends-heading"
-    >
+    <section className={styles.section} aria-labelledby={headingId}>
       <div className={styles.head}>
         <div className={styles.headLeft}>
-          <h2 id="mobile-friends-heading" className={styles.heading}>
+          <h2 id={headingId} className={styles.heading}>
             Friends
           </h2>
           {friends.length > 0 && (
@@ -124,72 +126,93 @@ export function MobileHomeFriends({
         </button>
       </div>
 
-      <div
-        className={styles.rail}
-        aria-label="Friends list"
-        data-home-carousel="true"
-      >
-        {friends.map((friend) => (
-          <div className={styles.friendCard} key={friend.id}>
-            <div className={styles.avatarWrap}>
-              <PlayerAvatar size={72} radius={8} className={styles.avatarImg} />
-              {friend.online && (
-                <span className={styles.onlineDot} aria-label="Online" />
-              )}
+      {!showActionCards && friends.length === 0 ? (
+        <div className={styles.emptyRow}>
+          <p>No friends added yet.</p>
+          <button
+            type="button"
+            className={styles.emptyAddBtn}
+            onClick={() => setSheetOpen(true)}
+          >
+            Add Friends
+          </button>
+        </div>
+      ) : (
+        <div
+          className={styles.rail}
+          aria-label="Friends list"
+          data-home-carousel="true"
+        >
+          {friends.map((friend) => (
+            <div className={styles.friendCard} key={friend.id}>
+              <div className={styles.avatarWrap}>
+                <PlayerAvatar
+                  size={72}
+                  radius={8}
+                  className={styles.avatarImg}
+                />
+                {friend.online && (
+                  <span className={styles.onlineDot} aria-label="Online" />
+                )}
+              </div>
+              <strong className={styles.name}>
+                {friend.title ? `${friend.title} ` : ''}
+                {friend.username}
+              </strong>
+              <small className={styles.status}>
+                {formatFriendStatus(friend)}
+              </small>
+              <button
+                type="button"
+                className={styles.challengeBtn}
+                aria-label={`Challenge ${friend.username}`}
+                onClick={() => onChallengeFriend(friend.username)}
+              >
+                Challenge
+              </button>
             </div>
-            <strong className={styles.name}>
-              {friend.title ? `${friend.title} ` : ''}
-              {friend.username}
-            </strong>
-            <small className={styles.status}>
-              {formatFriendStatus(friend)}
-            </small>
-            <button
-              type="button"
-              className={styles.challengeBtn}
-              aria-label={`Challenge ${friend.username}`}
-              onClick={() => onChallengeFriend(friend.username)}
-            >
-              Challenge
-            </button>
-          </div>
-        ))}
+          ))}
 
-        <button
-          type="button"
-          className={styles.actionCard}
-          onClick={() => setSheetOpen(true)}
-        >
-          <span className={styles.actionArt}>
-            <FriendActionIcon kind="add" size={68} />
-          </span>
-          <strong className={styles.actionLabel}>Find Friends</strong>
-        </button>
+          {showActionCards && (
+            <>
+              <button
+                type="button"
+                className={styles.actionCard}
+                onClick={() => setSheetOpen(true)}
+              >
+                <span className={styles.actionArt}>
+                  <FriendActionIcon kind="add" size={68} />
+                </span>
+                <strong className={styles.actionLabel}>Find Friends</strong>
+              </button>
 
-        <button
-          type="button"
-          className={styles.actionCard}
-          onClick={() => onChallengeFriend()}
-        >
-          <span className={styles.actionArt}>
-            <FriendActionIcon kind="challenge" size={74} />
-          </span>
-          <strong className={styles.actionLabel}>Challenge</strong>
-        </button>
+              <button
+                type="button"
+                className={styles.actionCard}
+                onClick={() => onChallengeFriend()}
+              >
+                <span className={styles.actionArt}>
+                  <FriendActionIcon kind="challenge" size={74} />
+                </span>
+                <strong className={styles.actionLabel}>Challenge</strong>
+              </button>
 
-        <button
-          type="button"
-          className={styles.actionCard}
-          onClick={() => void handleShareProfile()}
-        >
-          <span className={styles.actionArt}>
-            <FriendActionIcon kind="share" size={68} />
-          </span>
-          <strong className={styles.actionLabel}>
-            {shareNote || 'Share Profile'}
-          </strong>
-        </button>
-      </div>
+              <button
+                type="button"
+                className={styles.actionCard}
+                onClick={() => void handleShareProfile()}
+              >
+                <span className={styles.actionArt}>
+                  <FriendActionIcon kind="share" size={68} />
+                </span>
+                <strong className={styles.actionLabel}>
+                  {shareNote || 'Share Profile'}
+                </strong>
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {sheetOpen && (
         <dialog
@@ -220,7 +243,7 @@ export function MobileHomeFriends({
 
             <form className={styles.addForm} onSubmit={handleAddSubmit}>
               <input
-                id="home-add-friend-input"
+                id={inputId}
                 type="text"
                 autoComplete="off"
                 autoCapitalize="none"

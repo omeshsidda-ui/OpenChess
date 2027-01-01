@@ -517,7 +517,7 @@ async function checkNavMobile(browser, base) {
         .count(),
       0,
     );
-    await page.getByRole('button', { name: /Profile & Stats/ }).waitFor();
+    await page.getByRole('button', { name: 'Stats', exact: true }).waitFor();
     await page.getByRole('button', { name: /Accounts & Sync/ }).waitFor();
     await page.getByRole('switch', { name: 'Dark mode' }).waitFor();
     await button('Board & Gameplay').waitFor();

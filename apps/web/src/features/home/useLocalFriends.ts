@@ -58,12 +58,28 @@ export function readStoredLocalFriends(): string[] {
   }
 }
 
+const localFriendsListeners = new Set<() => void>();
+
+export function subscribeLocalFriends(listener: () => void): () => void {
+  localFriendsListeners.add(listener);
+  return () => {
+    localFriendsListeners.delete(listener);
+  };
+}
+
+function notifyLocalFriends(): void {
+  for (const listener of localFriendsListeners) {
+    listener();
+  }
+}
+
 export function writeStoredLocalFriends(names: readonly string[]): void {
   try {
     globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(names));
   } catch {
     /* Ignore private-browsing storage errors. */
   }
+  notifyLocalFriends();
 }
 
 export function mergeHomeFriends(
@@ -140,6 +156,12 @@ export function useLocalFriends(
   const [liveStatuses, setLiveStatuses] = useState<
     ReadonlyMap<string, LichessFollowedUser>
   >(() => new Map());
+
+  useEffect(() => {
+    return subscribeLocalFriends(() => {
+      setLocalNames(readStoredLocalFriends());
+    });
+  }, []);
 
   const followingIds = useMemo(
     () => new Set(following.map((u) => u.id.toLowerCase())),
@@ -236,30 +258,26 @@ export function useLocalFriends(
           error: `You already follow @${valid} on Lichess.`,
         };
       }
-      if (localNames.some((n) => n.toLowerCase() === key)) {
+      const current = readStoredLocalFriends();
+      if (current.some((n) => n.toLowerCase() === key)) {
         return {
           ok: false,
           error: `@${valid} is already in your friends list.`,
         };
       }
-      setLocalNames((prev) => {
-        if (prev.some((n) => n.toLowerCase() === key)) return prev;
-        const next = [valid, ...prev].slice(0, 20);
-        writeStoredLocalFriends(next);
-        return next;
-      });
+      const next = [valid, ...current].slice(0, 20);
+      writeStoredLocalFriends(next);
       return { ok: true };
     },
-    [followingIds, localNames, selfUsername],
+    [followingIds, selfUsername],
   );
 
   const removeFriend = useCallback((username: string) => {
     const target = username.toLowerCase();
-    setLocalNames((prev) => {
-      const next = prev.filter((n) => n.toLowerCase() !== target);
-      writeStoredLocalFriends(next);
-      return next;
-    });
+    const next = readStoredLocalFriends().filter(
+      (n) => n.toLowerCase() !== target,
+    );
+    writeStoredLocalFriends(next);
   }, []);
 
   const effectiveStatuses =

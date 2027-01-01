@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.9] - 2027-01-01
+
+### Added
+
+- **Dedicated Mobile Profile Screen (`MobileProfile.tsx`, `MobileProfile.module.css`, `profileMilestones.ts`, `MobileRouteRenderer.tsx`, `mobilePrefetch.ts`, `navigationTypes.ts`):** Split **Profile** from **Stats** on Mobile (`<= 680px`) with a full-screen `profile` route (tab bar hidden, left-edge swipe back to `games`, `X` close, gear → `accounts`), original repeating SVG chess-silhouette banner with smooth Dark/Light fade, overlapping `PlayerAvatar` with green online dot, real-data meta row (`Joined` · `Friends` · `Reviewed`), `Add Friends` + `Share` (copies `https://lichess.org/@/<username>`), 3 tinted highlight tiles (`Streak`, `Puzzles`, `Skills → Review`), deterministic local **Milestones** rail derived strictly from real `TrainingProgress` data (zero invented dates), and a clean signed-out `Your profile` layout with `Connect Lichess`.
+- **Backwards-Compatible Lichess Account Metadata (`lichessAuth.ts`, `lichessAuth.test.ts`):** Added optional `createdAt`, `country` (ISO-2 sanitized from `profile.flag` / `profile.country`), `firstName`, and `lastName` fields on `LichessAccountProfile`, normalizing both raw `/api/account` responses and flat cached `localStorage` profiles cleanly.
+
+### Changed
+
+- **Home Component Reuse & Live Friend Sync (`MobileHomeHeader.tsx`, `MobileGames.tsx`, `MobileHomeFriends.tsx`, `MobileHomeFriends.module.css`, `useLocalFriends.ts`):** Routed Mobile Home's top-left avatar and signed-out **`Profile`** button to `profile`, renamed the `More` tab row to **`Stats`** (still routed to `stats`), reused `MobileHomeRatings` and `UnifiedGameList` (`compactHome`, omitting `FeedFilterBar`) directly, added `showActionCards?: boolean` with an honest empty state and `useId()` DOM IDs to `MobileHomeFriends`, and added a module-level subscriber to `useLocalFriends` so Home and Profile stay synced immediately while both are mounted (`MobileProfile` lazy chunk `4.56 kB gzip`, `initialTotalGzipKb: 253.4 / 280`, Desktop & `ProfileStats.tsx` untouched).
+
 ## [1.7.8] - 2026-12-31
 
 ### Added

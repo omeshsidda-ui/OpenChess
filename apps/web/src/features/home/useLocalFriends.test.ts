@@ -4,6 +4,7 @@ import {
   mergeHomeFriends,
   readStoredLocalFriends,
   sanitizeFriendUsername,
+  subscribeLocalFriends,
   writeStoredLocalFriends,
 } from './useLocalFriends';
 
@@ -99,5 +100,18 @@ describe('useLocalFriends helpers', () => {
         now,
       ),
     ).toBe('Online 9m ago');
+  });
+
+  it('notifies subscribers when local friends change and stops after unsubscribe', () => {
+    const calls: string[][] = [];
+    const unsubscribe = subscribeLocalFriends(() => {
+      calls.push(readStoredLocalFriends());
+    });
+    writeStoredLocalFriends(['Alice']);
+    writeStoredLocalFriends(['Alice', 'Bob']);
+    unsubscribe();
+    writeStoredLocalFriends(['Cara']);
+
+    expect(calls).toEqual([['Alice'], ['Alice', 'Bob']]);
   });
 });
