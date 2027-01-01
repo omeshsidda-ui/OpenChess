@@ -4,6 +4,9 @@ import { readStorageItem, writeStorageItem } from './safeStorage';
 export type HapticKind =
   'light' | 'move' | 'medium' | 'warning' | 'success' | 'error' | 'celebrate';
 
+export type HapticRequestResult =
+  'disabled' | 'reduced-motion' | 'unavailable' | 'rejected' | 'requested';
+
 const HAPTIC_PATTERNS: Record<HapticKind, number | number[]> = {
   light: 7,
   move: 9,
@@ -17,12 +20,19 @@ const HAPTIC_PATTERNS: Record<HapticKind, number | number[]> = {
 const HAPTICS_STORAGE_KEY = 'openchess-haptics';
 const HAPTICS_EVENT = 'openchess-haptics-change';
 
+function prefersOsReducedMotion(): boolean {
+  return (
+    typeof window === 'undefined' ||
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
+}
+
 /** Returns true when OS reduced motion OR the in-app Move animation toggle disables motion. */
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined') return true;
   return (
     document.documentElement.dataset.motion === 'off' ||
-    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    prefersOsReducedMotion()
   );
 }
 
@@ -60,7 +70,7 @@ export function useHapticsPreference() {
   const toggle = () => {
     const next = !enabled;
     setHapticsEnabled(next);
-    if (next) triggerHaptic('light');
+    return next ? triggerHaptic('light') : 'disabled';
   };
   return { enabled, toggle, setEnabled: setHapticsEnabled };
 }
@@ -79,22 +89,19 @@ export function hapticForMove(
   return 'move';
 }
 
-/**
- * Progressive-enhancement haptic feedback.
- * Works on Android Chrome; safe no-op on iOS Safari (no Vibration API),
- * when haptics are disabled in settings, or under reduced motion.
- */
-export function triggerHaptic(kind: HapticKind): void {
-  if (prefersReducedMotion() || !isHapticsEnabled()) return;
-  if (
-    typeof navigator === 'undefined' ||
-    typeof navigator.vibrate !== 'function'
-  ) {
-    return;
-  }
+/** Requests vibration without confirming that the device actually vibrated. */
+export function triggerHaptic(kind: HapticKind): HapticRequestResult {
+  if (!isHapticsEnabled()) return 'disabled';
+  if (prefersOsReducedMotion()) return 'reduced-motion';
   try {
-    navigator.vibrate(HAPTIC_PATTERNS[kind]);
+    if (
+      typeof navigator === 'undefined' ||
+      typeof navigator.vibrate !== 'function'
+    ) {
+      return 'unavailable';
+    }
+    return navigator.vibrate(HAPTIC_PATTERNS[kind]) ? 'requested' : 'rejected';
   } catch {
-    // Ignore blocked vibration calls (e.g. before user activation).
+    return 'rejected';
   }
 }

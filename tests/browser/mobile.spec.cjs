@@ -8,6 +8,13 @@ test('pass and play', async ({ tracedBrowser, baseURL }) => {
   await require('./pass-and-play.cjs').checkPassMobile(tracedBrowser, baseURL);
 });
 
+test('mobile haptics with Move animation off', async ({
+  tracedBrowser,
+  baseURL,
+}) => {
+  await require('./board-haptics.cjs')(tracedBrowser, baseURL);
+});
+
 test('nav shell', async ({ tracedBrowser, baseURL }) => {
   await require('./nav-shell.cjs').checkNavMobile(tracedBrowser, baseURL);
 });

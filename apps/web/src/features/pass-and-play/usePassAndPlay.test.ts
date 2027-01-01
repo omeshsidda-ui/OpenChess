@@ -48,6 +48,37 @@ describe('Pass & Play', () => {
     expect(game.getState().fen).toBe(START_FEN);
   });
 
+  it('keeps recording moves when vibration is rejected, throws, or is unavailable', () => {
+    vi.stubGlobal('window', {
+      matchMedia: () => ({ matches: false }),
+    });
+    vi.stubGlobal('document', {
+      documentElement: { dataset: { motion: 'off' } },
+    });
+    const vibrate = vi
+      .fn()
+      .mockReturnValueOnce(false)
+      .mockImplementationOnce(() => {
+        throw new Error('Vibration blocked');
+      });
+    vi.stubGlobal('navigator', { vibrate });
+
+    const game = createPassAndPlayController();
+    game.startGame(settings);
+    expect(game.playMove('e2e4')).toBe(true);
+    expect(game.playMove('d7d5')).toBe(true);
+    vi.stubGlobal('navigator', {});
+    expect(game.playMove('g1f3')).toBe(true);
+
+    expect(vibrate.mock.calls).toEqual([[9], [9]]);
+    expect(game.getState().moves.map((move) => move.san)).toEqual([
+      'e4',
+      'd5',
+      'Nf3',
+    ]);
+    expect(game.getState().turn).toBe('b');
+  });
+
   it('restores one ply of clocks, freezes on pause and flags after resuming', () => {
     vi.useFakeTimers({
       toFake: [
