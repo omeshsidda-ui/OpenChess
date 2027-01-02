@@ -14,7 +14,11 @@ import {
   type Feed,
   type ImportedGame,
 } from '@/shared/data';
-import { playerColor, type RecentGames } from '@/shared/data/recentGames';
+import {
+  playerColor,
+  putRecentFeed,
+  type RecentGames,
+} from '@/shared/data/recentGames';
 
 export { playerColor, type RecentGames };
 
@@ -31,8 +35,11 @@ export interface RecentGamesDeps {
     nextFeed: Feed,
     signal: AbortSignal,
   ) => Promise<unknown>;
-  putFeed?: (feed: Feed) => Promise<unknown>;
-  deleteFeed?: (source: Provider) => Promise<unknown>;
+  putFeed?: (feed: Feed, signal?: AbortSignal) => Promise<unknown>;
+  deleteFeed?: (
+    source: Provider,
+    expectedUsername?: string,
+  ) => Promise<unknown>;
   now?: () => number;
 }
 
@@ -44,7 +51,7 @@ export function createRecentGamesManager(deps: RecentGamesDeps = {}) {
         username,
         options,
       ));
-  const putFeed = deps.putFeed ?? ((feed) => db.feeds.put(feed));
+  const putFeed = deps.putFeed ?? putRecentFeed;
   const commitFeedIfUnchanged =
     deps.commitFeedIfUnchanged ??
     ((source, username, expectedCheckedAt, nextFeed, signal) =>
@@ -58,7 +65,16 @@ export function createRecentGamesManager(deps: RecentGamesDeps = {}) {
           await db.feeds.put(nextFeed);
         }
       }));
-  const deleteFeed = deps.deleteFeed ?? ((source) => db.feeds.delete(source));
+  const deleteFeed =
+    deps.deleteFeed ??
+    ((source, expectedUsername) =>
+      expectedUsername === undefined
+        ? db.feeds.delete(source)
+        : db.feeds
+            .where('source')
+            .equals(source)
+            .and((feed) => feed.username === expectedUsername)
+            .delete());
   const nowFn = deps.now ?? Date.now;
 
   const pending = new Map<Provider, AbortController>();
@@ -82,19 +98,24 @@ export function createRecentGamesManager(deps: RecentGamesDeps = {}) {
     source: Provider,
     username: string,
     games: ImportedGame[],
+    signal?: AbortSignal,
   ) {
+    signal?.throwIfAborted();
     cancel(source);
-    await putFeed({
-      source,
-      username,
-      games: games.slice(0, 5),
-      checkedAt: nowFn(),
-    });
+    await putFeed(
+      {
+        source,
+        username,
+        games: games.slice(0, 5),
+        checkedAt: nowFn(),
+      },
+      signal,
+    );
   }
 
-  async function remove(source: Provider) {
+  async function remove(source: Provider, expectedUsername?: string) {
     cancel(source);
-    await deleteFeed(source);
+    await deleteFeed(source, expectedUsername);
   }
 
   async function update(feed: Feed, manual: boolean) {

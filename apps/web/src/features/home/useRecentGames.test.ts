@@ -101,12 +101,15 @@ describe('createRecentGamesManager', () => {
     // Remembering a newer feed cancels the in-flight request before resolving
     await manager.remember('lichess', 'Alice', [sampleGame('fresh')]);
     expect(capturedSignal?.aborted).toBe(true);
-    expect(putFeed).toHaveBeenCalledWith({
-      source: 'lichess',
-      username: 'Alice',
-      games: [sampleGame('fresh')],
-      checkedAt: clock,
-    });
+    expect(putFeed).toHaveBeenCalledWith(
+      {
+        source: 'lichess',
+        username: 'Alice',
+        games: [sampleGame('fresh')],
+        checkedAt: clock,
+      },
+      undefined,
+    );
     expect(manager.getMessages().lichess).toBeUndefined();
 
     // Even when the aborted network promise finally resolves, no commit runs

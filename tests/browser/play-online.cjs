@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { expect } = require('@playwright/test');
 const {
   attachPageErrorGuard,
   contextOptions,
@@ -565,14 +566,15 @@ async function setupLichessRoutes(page, state) {
     const method = route.request().method();
 
     if (url.endsWith('/api/account')) {
+      state.onAccountRequest?.();
       return route.fulfill({
         status: 200,
         headers,
         json: {
           id: 'alice',
-          username: 'Alice',
+          username: state.username ?? 'Alice',
           title: 'WIM',
-          perfs: {
+          perfs: state.perfs ?? {
             rapid: { rating: 1755, games: 55, prog: 22 },
             blitz: { rating: 1680, games: 80, prog: -4 },
             classical: { rating: 1810, games: 20, prog: 11 },
@@ -609,20 +611,28 @@ async function setupLichessRoutes(page, state) {
     }
 
     if (url.includes('/api/games/user/')) {
+      state.onGamesRequest?.();
+      if (state.gamesOutcome === 'error') {
+        return route.fulfill({ status: 503, headers });
+      }
+      await state.holdGames;
       return route.fulfill({
         status: 200,
         headers: {
           'access-control-allow-origin': '*',
           'content-type': 'application/x-ndjson',
         },
-        body: [
-          JSON.stringify({
-            id: 'synced1',
-            lastMoveAt: Date.UTC(2026, 11, 14, 18, 0),
-            status: 'mate',
-            pgn: '[Site "https://lichess.org/synced1"]\n[White "Alice"]\n[Black "Carlos"]\n[TimeControl "600+0"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0',
-          }),
-        ].join('\n'),
+        body:
+          state.gamesOutcome === 'empty'
+            ? ''
+            : [
+                JSON.stringify({
+                  id: 'synced1',
+                  lastMoveAt: Date.UTC(2026, 11, 14, 18, 0),
+                  status: 'mate',
+                  pgn: '[Site "https://lichess.org/synced1"]\n[White "Alice"]\n[Black "Carlos"]\n[TimeControl "600+0"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0',
+                }),
+              ].join('\n'),
       });
     }
 
@@ -1382,4 +1392,211 @@ async function playOnlineMobile(browser, base) {
   }
 }
 
-module.exports = { playOnlineDesktop, playOnlineMobile };
+async function accountsSyncMobile(browser, base) {
+  const context = await browser.newContext(
+    contextOptions(browser, {
+      viewport: { width: 320, height: 667 },
+      hasTouch: true,
+      reducedMotion: 'reduce',
+    }),
+  );
+  try {
+    const page = await context.newPage();
+    const guard = attachPageErrorGuard(page, {
+      base,
+      allowConsole: [/503|Failed to load resource/i],
+    });
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    const openAccounts = async () => {
+      await button('More').tap();
+      await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
+    };
+    let accounts = 0;
+    let gameRequests = 0;
+    const username = 'SyntheticPlayerWithAVeryLongNameForMobile';
+    const state = {
+      username,
+      perfs: {
+        rapid: { rating: 1755, games: 2, prov: true, prog: 24 },
+        blitz: { rating: 1510, games: 32, prog: -13 },
+      },
+      onAccountRequest: () => accounts++,
+      onGamesRequest: () => gameRequests++,
+    };
+    await setupLichessRoutes(page, state);
+    await page.goto(base);
+    await openAccounts();
+    const connect = button('Connect Lichess');
+    for (const theme of ['dark', 'light']) {
+      await connect.waitFor();
+      assert.equal(
+        await page.locator('html').getAttribute('data-theme'),
+        theme,
+      );
+      const { ratio, opaqueSolid } = await connect.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const luminance = (color) => {
+          const channels = color
+            .match(/[\d.]+/g)
+            .slice(0, 3)
+            .map(Number);
+          const linear = channels.map((channel) => {
+            const srgb = channel / 255;
+            return srgb <= 0.04045
+              ? srgb / 12.92
+              : ((srgb + 0.055) / 1.055) ** 2.4;
+          });
+          return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+        };
+        const text = luminance(style.color);
+        const background = luminance(style.backgroundColor);
+        return {
+          ratio:
+            (Math.max(text, background) + 0.05) /
+            (Math.min(text, background) + 0.05),
+          opaqueSolid:
+            style.backgroundImage === 'none' &&
+            style.backgroundColor.startsWith('rgb(') &&
+            style.color.startsWith('rgb(') &&
+            style.opacity === '1',
+        };
+      });
+      expect
+        .soft(opaqueSolid, `${theme} CTA uses opaque solid colors`)
+        .toBe(true);
+      expect.soft(ratio, `${theme} CTA contrast`).toBeGreaterThanOrEqual(4.5);
+      await button('Go back').tap();
+      await page.getByRole('switch', { name: 'Dark mode' }).click();
+      await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
+    }
+    await page.getByText(/Game Review works without an account/).waitFor();
+    await page.getByRole('region', { name: 'Public game lookup' }).waitFor();
+    await button('Find games on Lichess').tap();
+    await page.locator('#import-player-search').waitFor();
+    await button('Close import').tap();
+
+    await seedLichessSession(page);
+    await page.reload();
+    await openAccounts();
+    const sync = page.getByRole('region', { name: 'Recent game sync' });
+    const ratings = page.getByRole('region', { name: 'Lichess ratings' });
+    await sync.getByText(/1 recent game checked/).waitFor();
+    await page.getByText(/Lichess sync already uses this username/).waitFor();
+    await page
+      .locator('.mobile-lichess-settings')
+      .getByText(`@${username}`, { exact: false })
+      .waitFor();
+    const rapid = ratings.getByRole('definition').filter({ hasText: '1755' });
+    const blitz = ratings.getByRole('definition').filter({ hasText: '1510' });
+    await expect
+      .soft(rapid.getByText('+24', { exact: true }))
+      .toBeVisible({ timeout: 1500 });
+    await expect
+      .soft(blitz.getByText('-13', { exact: true }))
+      .toBeVisible({ timeout: 1500 });
+    await expect
+      .soft(rapid)
+      .toMatchAriaSnapshot(
+        `- definition: 1755, provisional, rating increased by 24 points`,
+        { timeout: 1500 },
+      );
+    await expect
+      .soft(blitz)
+      .toMatchAriaSnapshot(
+        `- definition: 1510, rating decreased by 13 points`,
+        { timeout: 1500 },
+      );
+    assert.equal(
+      await ratings.getByText('No rating yet', { exact: true }).count(),
+      2,
+    );
+    const previousAccountRequests = accounts;
+    const previousGameRequests = gameRequests;
+    await ratings.getByRole('button', { name: 'Refresh ratings' }).tap();
+    await ratings.getByText('Ratings refreshed.').waitFor();
+    assert.equal(accounts, previousAccountRequests + 1);
+    assert.equal(gameRequests, previousGameRequests);
+
+    state.gamesOutcome = 'error';
+    await sync.getByRole('button', { name: 'Sync now' }).tap();
+    await sync.getByRole('alert').waitFor();
+    await sync.getByText(/1 recent game checked/).waitFor();
+    let releaseGames;
+    state.holdGames = new Promise((resolve) => {
+      releaseGames = resolve;
+    });
+    state.gamesOutcome = 'empty';
+    await sync.getByRole('button', { name: 'Retry sync' }).tap();
+    await sync.getByText('Checking Lichess for recent games…').waitFor();
+    assert.equal(
+      await sync.getByRole('button', { name: 'Syncing…' }).isDisabled(),
+      true,
+    );
+    releaseGames();
+    await sync.getByText(/No recent games found/).waitFor();
+    assert.equal(await sync.getByRole('alert').count(), 0);
+    assert.equal(
+      await sync
+        .getByRole('switch', { name: 'Auto-sync recent games' })
+        .isChecked(),
+      true,
+    );
+    await sync
+      .getByRole('switch', { name: 'Auto-sync recent games' })
+      .uncheck();
+    assert.equal(
+      await sync
+        .getByRole('switch', { name: 'Auto-sync recent games' })
+        .isChecked(),
+      false,
+    );
+
+    await page.waitForFunction(
+      () => document.documentElement.scrollWidth === innerWidth,
+    );
+    for (const control of [
+      button('Disconnect'),
+      button('Sync now'),
+      button('Refresh ratings'),
+      button('Find games on Lichess'),
+      button('Remove Lichess'),
+    ]) {
+      const rect = await control.boundingBox();
+      assert.ok(rect && rect.width >= 44 && rect.height >= 44);
+    }
+    await page.setViewportSize({ width: 680, height: 844 });
+    await button('Go back').tap();
+    await page.getByRole('switch', { name: 'Dark mode' }).click();
+    await page.getByRole('button', { name: /Accounts & Sync/ }).tap();
+    await sync.waitFor();
+    await page.waitForFunction(
+      () => document.documentElement.scrollWidth === innerWidth,
+    );
+
+    await button('Remove Lichess').tap();
+    const remove = page.getByRole('dialog', {
+      name: 'Remove public username?',
+    });
+    await remove
+      .getByText(new RegExp(`Cached recent games for @${username}`))
+      .waitFor();
+    await remove.getByRole('button', { name: 'Cancel' }).tap();
+    await remove.waitFor({ state: 'hidden' });
+    await button('Remove Lichess').tap();
+    await remove.getByRole('button', { name: 'Remove username' }).tap();
+    await button('Remove Lichess').waitFor({ state: 'hidden' });
+    await sync.waitFor();
+    await button('Disconnect').tap();
+    await page
+      .getByRole('dialog', { name: 'Disconnect Lichess?' })
+      .getByRole('button', { name: 'Disconnect' })
+      .tap();
+    await button('Connect Lichess').waitFor();
+    assert.equal(await sync.count(), 0);
+    guard.assertClean('mobile Accounts & Sync');
+  } finally {
+    await context.close();
+  }
+}
+
+module.exports = { accountsSyncMobile, playOnlineDesktop, playOnlineMobile };

@@ -121,7 +121,15 @@ module.exports = async function recentGames(browser, base, mobile) {
     await page.getByText(/limiting requests/).waitFor();
     await button('Accounts').click();
     await button('Remove Chess.com').click();
-    await button('Add Chess.com').waitFor();
+    if (mobile) {
+      await page
+        .getByRole('dialog', { name: 'Remove public username?' })
+        .getByRole('button', { name: 'Remove username' })
+        .click();
+    }
+    await button(
+      mobile ? 'Find games on Chess.com' : 'Add Chess.com',
+    ).waitFor();
     await page.reload();
     await rows.first().waitFor();
     // 5 Lichess feed games + saved Chess.com game(s) merged into one deduplicated preview

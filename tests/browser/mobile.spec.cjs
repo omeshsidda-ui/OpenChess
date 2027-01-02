@@ -39,6 +39,10 @@ test('play bots', async ({ tracedBrowser, baseURL }) => {
   await require('./play-bots.cjs').playMobile(tracedBrowser, baseURL);
 });
 
+test('accounts and sync', async ({ tracedBrowser, baseURL }) => {
+  await require('./play-online.cjs').accountsSyncMobile(tracedBrowser, baseURL);
+});
+
 test('play online', async ({ tracedBrowser, baseURL }) => {
   await require('./play-online.cjs').playOnlineMobile(tracedBrowser, baseURL);
 });

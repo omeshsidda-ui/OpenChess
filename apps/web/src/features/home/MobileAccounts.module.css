@@ -1,0 +1,109 @@
+@layer feature {
+  .page {
+    display: grid;
+    gap: 18px;
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+    padding-block: 4px 16px;
+    color: var(--ink);
+  }
+
+  .lookup {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding-block-start: 14px;
+    border-block-start: 1px solid var(--row-divider);
+  }
+
+  .lookup .heading {
+    margin: 0;
+    color: var(--ink);
+    font: 850 17px / 1.2 var(--font-ui);
+  }
+
+  .copy,
+  .error {
+    margin: 0;
+    color: var(--ink-muted);
+    font: 650 14px / 1.4 var(--font-ui);
+    overflow-wrap: anywhere;
+  }
+
+  .error {
+    color: var(--warning-ink);
+  }
+
+  .providers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .provider {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding-block: 5px;
+  }
+
+  .provider + .provider {
+    border-block-start: 1px solid var(--row-divider);
+  }
+
+  .providerIdentity {
+    display: grid;
+    flex: 1 1 72px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .providerIdentity strong {
+    color: var(--ink);
+    font: 800 15px / 1.3 var(--font-ui);
+  }
+
+  .providerIdentity span {
+    color: var(--ink-muted);
+    font: 650 13px / 1.3 var(--font-ui);
+  }
+
+  .provider p {
+    flex-basis: 100%;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .actions button {
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--control-radius);
+    background: transparent;
+    color: var(--accent-ink);
+    font: 800 14px / 1.25 var(--font-ui);
+  }
+
+  .actions button + button {
+    color: var(--ink-muted);
+  }
+
+  .actions button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .actions button:disabled {
+    opacity: 0.7;
+    cursor: default;
+  }
+}

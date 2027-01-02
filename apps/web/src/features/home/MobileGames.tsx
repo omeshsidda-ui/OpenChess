@@ -40,12 +40,13 @@ import type { LichessNowPlayingGame } from '@/features/play-online/lichess';
 import type { LibraryPage } from '@/shared/lib/navigationTypes';
 import {
   LichessResumeBanner,
-  MobileLichessSettingsGroup,
   type LichessAccountControl,
 } from '@/features/play-online/LichessAccountUI';
 import type { OnlineSeekConfig } from '@/features/play-online/MobilePlayOnline';
 import type { LichessGameControl } from '@/features/play-online/PlayOnlinePanel';
-import { PublicUsernamesManager } from './RecentGames';
+import { MobileLichessSettings } from '@/features/play-online/MobileLichessSettings';
+import { MobilePublicGameLookup } from './RecentGames';
+import accountsStyles from './MobileAccounts.module.css';
 import type { RecentGames } from './useRecentGames';
 import {
   EndgamesKingCrownIcon,
@@ -994,17 +995,21 @@ export function MobileGames(p: Props) {
       )}
 
       {page === 'accounts' && (
-        <div className="mobile-settings-page">
-          <MobileLichessSettingsGroup
+        <div className={accountsStyles.page}>
+          <MobileLichessSettings
+            key={p.lichessAccount.token}
             account={p.lichessAccount}
             onDisconnect={() => {
               p.lichessGame.leaveGame();
               p.lichessGame.stopEventStream();
             }}
           />
-          <div className="mobile-settings-recent-wrap">
-            <PublicUsernamesManager recent={p.recent} onImport={p.onImport} />
-          </div>
+          <MobilePublicGameLookup
+            recent={p.recent}
+            connectedUsername={p.lichessAccount.profile?.username}
+            autoSync={p.lichessAccount.autoSync}
+            onImport={p.onImport}
+          />
         </div>
       )}
 

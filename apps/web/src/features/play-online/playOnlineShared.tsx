@@ -310,6 +310,7 @@ export function OnlineSignedOutCard({
       setStartingLogin(false);
     });
   }
+  const error = account.error ?? account.refreshError ?? account.syncError;
   return (
     <div
       className={
@@ -323,9 +324,9 @@ export function OnlineSignedOutCard({
         Connect your free account to find a match, challenge a friend and sync
         your ratings and games.
       </p>
-      {(account.error || loginFailed) && (
+      {(error || loginFailed) && (
         <p className="lichess-inline-error" role="alert">
-          {account.error ?? 'Could not start Lichess sign-in. Try again.'}
+          {error ?? 'Could not start Lichess sign-in. Try again.'}
         </p>
       )}
       <button

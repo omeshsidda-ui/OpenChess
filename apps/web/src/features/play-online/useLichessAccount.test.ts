@@ -3,6 +3,7 @@ import type { ImportedGame } from '@/shared/data';
 import {
   beginLichessLogin,
   clearStoredLichessSession,
+  getStoredLichessSession,
   persistLichessProfile,
   persistLichessToken,
 } from './lichess';
@@ -143,7 +144,12 @@ describe('createLichessAccountController', () => {
       'Alice',
       expect.objectContaining({ limit: 5 }),
     );
-    expect(remember).toHaveBeenCalledWith('lichess', 'Alice', syncedGames);
+    expect(remember).toHaveBeenCalledWith(
+      'lichess',
+      'Alice',
+      syncedGames,
+      expect.any(AbortSignal),
+    );
 
     // Toggle autoSync persists preference
     controller.toggleAutoSync();
@@ -156,6 +162,181 @@ describe('createLichessAccountController', () => {
     expect(controller.getState().activeGame).toBeNull();
     controller.dispose();
   });
+
+  function storeSession(username: string) {
+    persistLichessToken({
+      accessToken: `lip_${username}`,
+      tokenType: 'Bearer',
+      scope: 'board:play',
+      expiresAt: null,
+      createdAt: Date.now(),
+    });
+    persistLichessProfile(profile(username));
+  }
+
+  function profile(username: string, rating = 1700) {
+    return {
+      id: username.toLowerCase(),
+      username,
+      perfs: { rapid: { rating, games: 10, prog: 0 } },
+      count: { all: 10, win: 5, loss: 4, draw: 1 },
+      fetchedAt: Date.now(),
+    };
+  }
+
+  function deferred<T>() {
+    let resolve!: (value: T) => void;
+    const promise = new Promise<T>((done) => {
+      resolve = done;
+    });
+    return { promise, resolve };
+  }
+
+  const game: ImportedGame = {
+    id: 'lichess:synthetic',
+    source: 'lichess',
+    pgn: '[Result "1-0"]\n\n1. e4 e5 1-0',
+    white: 'Alice',
+    black: 'Bob',
+    result: '1-0',
+  };
+
+  it('reports empty and successful syncs, keeps errors separate, and coalesces duplicate requests', async () => {
+    storeSession('Alice');
+    const pending = deferred<ImportedGame[]>();
+    const importGames = vi
+      .fn(async () => [game])
+      .mockImplementationOnce(() => pending.promise)
+      .mockRejectedValueOnce(new Error('Games are temporarily unavailable.'));
+    const remember = vi.fn(async () => {});
+    const controller = createLichessAccountController({
+      fetchFn: async (url) =>
+        String(url).endsWith('/playing')
+          ? Response.json({ nowPlaying: [] })
+          : Response.json(profile('Alice')),
+      importGames,
+      recent: { remember },
+    });
+    await controller.initialize();
+    const first = controller.syncRecentGames();
+    const duplicate = controller.syncRecentGames();
+    pending.resolve([]);
+    await Promise.all([first, duplicate]);
+    expect(importGames).toHaveBeenCalledTimes(1);
+    expect(remember).not.toHaveBeenCalled();
+    expect(controller.getState().syncResult).toEqual({
+      checkedAt: expect.any(Number),
+      count: 0,
+    });
+
+    await controller.syncRecentGames();
+    expect(controller.getState().error).toBeNull();
+    expect(controller.getState().syncError).toBe(
+      'Games are temporarily unavailable.',
+    );
+    expect(controller.getState().syncResult?.count).toBe(0);
+    await controller.refreshRatings();
+    expect(controller.getState().syncError).toBe(
+      'Games are temporarily unavailable.',
+    );
+
+    await controller.syncRecentGames();
+    expect(controller.getState().syncError).toBeNull();
+    expect(controller.getState().syncResult?.count).toBe(1);
+    await controller.logout();
+    expect(controller.getState().syncResult).toBeNull();
+    expect(controller.getState().syncError).toBeNull();
+    controller.dispose();
+  });
+
+  it('coalesces ratings refreshes without syncing games even with automatic sync enabled', async () => {
+    storeSession('Alice');
+    const ratings = deferred<Response>();
+    const importGames = vi.fn(async () => []);
+    const accountFetch = vi
+      .fn(async () => Response.json(profile('Alice')))
+      .mockImplementationOnce(async () => Response.json(profile('Alice')))
+      .mockImplementationOnce(() => ratings.promise);
+    const controller = createLichessAccountController({
+      defaultAutoSync: true,
+      importGames,
+      fetchFn: async (url) =>
+        String(url).endsWith('/playing')
+          ? Response.json({ nowPlaying: [] })
+          : accountFetch(),
+    });
+    await controller.initialize();
+    await vi.waitFor(() => expect(controller.getState().syncing).toBe(false));
+    const first = controller.refreshRatings();
+    const duplicate = controller.refreshRatings();
+    expect(controller.getState().refreshing).toBe(true);
+    ratings.resolve(Response.json(profile('Alice', 1800)));
+    await Promise.all([first, duplicate]);
+    expect(accountFetch).toHaveBeenCalledTimes(2);
+    expect(importGames).toHaveBeenCalledTimes(1);
+    expect(controller.getState().ratings?.rapid?.rating).toBe(1800);
+    expect(controller.getState().refreshing).toBe(false);
+    controller.dispose();
+  });
+
+  it.each([
+    { sessionEnd: 'logout', playingStatus: 200 },
+    { sessionEnd: 'unauthorized', playingStatus: 401 },
+    { sessionEnd: 'failed refresh then logout', playingStatus: 502 },
+  ])(
+    'blocks pending games and ratings from a previous session after $sessionEnd',
+    async ({ playingStatus }) => {
+      storeSession('Alice');
+      const games = deferred<ImportedGame[]>();
+      const ratings = deferred<Response>();
+      const importGames = vi.fn(() => games.promise);
+      const remember = vi.fn(async () => {});
+      const accountFetch = vi
+        .fn(async () => Response.json(profile('Bob', 1950)))
+        .mockResolvedValueOnce(Response.json(profile('Alice')))
+        .mockImplementationOnce(() => ratings.promise);
+      let status = 200;
+      const controller = createLichessAccountController({
+        importGames,
+        recent: { remember },
+        fetchFn: async (url) => {
+          if (String(url).endsWith('/playing')) {
+            return status === 200
+              ? Response.json({ nowPlaying: [] })
+              : new Response(null, { status });
+          }
+          if (String(url).endsWith('/token'))
+            return new Response(null, { status: 204 });
+          return accountFetch();
+        },
+      });
+      await controller.initialize();
+      status = playingStatus;
+      const oldGames = controller.syncRecentGames();
+      const oldRatings = controller.refresh();
+      await vi.waitFor(() => expect(accountFetch).toHaveBeenCalledTimes(2));
+      if (playingStatus !== 200) await oldRatings;
+      if (playingStatus !== 401) await controller.logout();
+      expect(controller.getState().status).toBe('signed_out');
+      status = 200;
+      storeSession('Bob');
+      await controller.initialize();
+
+      games.resolve([game]);
+      ratings.resolve(Response.json(profile('Alice', 2250)));
+      await Promise.all([oldGames, oldRatings]);
+      // A failed playing request can settle the refresh before the profile body.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      expect(remember).not.toHaveBeenCalled();
+      expect(controller.getState().profile?.username).toBe('Bob');
+      expect(controller.getState().ratings?.rapid?.rating).toBe(1950);
+      expect(controller.getState().syncResult).toBeNull();
+      expect(controller.getState().syncError).toBeNull();
+      expect(controller.getState().refreshError).toBeNull();
+      expect(getStoredLichessSession()?.profile?.username).toBe('Bob');
+      controller.dispose();
+    },
+  );
 
   it('clears expired/revoked session on 401 refresh', async () => {
     persistLichessToken({
@@ -300,7 +481,7 @@ describe('createLichessAccountController', () => {
     await controller.refresh();
     expect(controller.getState().status).toBe('signed_in');
     expect(controller.getState().token).toBe('lip_ok');
-    expect(controller.getState().error).toBeTruthy();
+    expect(controller.getState().refreshError).toBeTruthy();
 
     controller.dispose();
   });
